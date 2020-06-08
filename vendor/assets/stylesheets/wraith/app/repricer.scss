@@ -82,8 +82,9 @@
     content: "";
     height: 21px;
     width: 21px;
-    left: 2px;
-    bottom: 2px;
+    left: 0px;
+    bottom: -0.4px;
+    z-index: 10;
     background-color: white;
     -webkit-transition: 0.4s;
     transition: 0.4s;

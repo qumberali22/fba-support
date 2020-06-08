@@ -10,7 +10,18 @@ class Grid extends React.Component {
     extremeSectionNoCompetitor: 'byCompetition',
     extremeSectionOfferBelowYourMinimumPrice: 'byCompetition',
     extremeSectionOfferAboveYourMaximumPrice: 'dontReprice',
-    extremeSectionOnlySeller: 'setMaximum'
+    extremeSectionOnlySeller: 'setMaximum',
+    competeDifferentlyWithAmazon: false,
+    competeDifferentlyWithFBA: false,
+    competeDifferentlyWithFBM: false,
+    defaultCompetitorFieldFlag: true,
+    amazonCompetitorFieldFlag: true,
+    fbaCompetitorFieldFlag: true,
+    fbmCompetitorFieldFlag: true,
+    acquiredBuyBoxFieldFlag: true,
+    extremeSectionNoCompetitorFieldFlag: true,
+    extremeSectionBelowMinimumPriceFieldFlag: true,
+    extremeSectionAboveMaximumPriceFieldFlag: true,
   }
 
   componentDidMount() {
@@ -27,12 +38,30 @@ class Grid extends React.Component {
 
   prepareValuesForHashGenerator = (values) => {
     let modifiedValues = values;
-    const { strategyType, extremeSectionNoCompetitor, extremeSectionOfferBelowYourMinimumPrice, extremeSectionOfferAboveYourMaximumPrice, extremeSectionOnlySeller } = this.state;
+    const {
+      strategyType,
+      extremeSectionNoCompetitor,
+      extremeSectionOfferBelowYourMinimumPrice,
+      extremeSectionOfferAboveYourMaximumPrice,
+      extremeSectionOnlySeller,
+      competeDifferentlyWithAmazon,
+      competeDifferentlyWithFBA,
+      competeDifferentlyWithFBM
+    } = this.state;
     modifiedValues.competitionType = strategyType;
     modifiedValues.extremeSectionNoCompetitor = extremeSectionNoCompetitor;
     modifiedValues.offerBelowYourMinimumPrice = extremeSectionOfferBelowYourMinimumPrice;
     modifiedValues.offerAboveYourMaximumPrice = extremeSectionOfferAboveYourMaximumPrice;
     modifiedValues.extremeSectionOnlySeller = extremeSectionOnlySeller;
+    if (!competeDifferentlyWithAmazon) {
+      modifiedValues.amazonRepricingStrategy = null;
+    }
+    if (!competeDifferentlyWithFBA) {
+      modifiedValues.fbaRepricingStrategy = null;
+    }
+    if (!competeDifferentlyWithFBM) {
+      modifiedValues.fbmRepricingStrategy = null;
+    }
     return modifiedValues;    
   }
 
@@ -299,6 +328,28 @@ class Grid extends React.Component {
     }
   }
   
+  resetFormState = () => {
+    this.setState({
+      currentStep: 0,
+      strategyType: null,
+      extremeSectionNoCompetitor: 'byCompetition',
+      extremeSectionOfferBelowYourMinimumPrice: 'byCompetition',
+      extremeSectionOfferAboveYourMaximumPrice: 'dontReprice',
+      extremeSectionOnlySeller: 'setMaximum',
+      competeDifferentlyWithAmazon: false,
+      competeDifferentlyWithFBA: false,
+      competeDifferentlyWithFBM: false,
+      defaultCompetitorFieldFlag: true,
+      amazonCompetitorFieldFlag: true,
+      fbaCompetitorFieldFlag: true,
+      fbmCompetitorFieldFlag: true,
+      acquiredBuyBoxFieldFlag: true,
+      extremeSectionNoCompetitorFieldFlag: true,
+      extremeSectionBelowMinimumPriceFieldFlag: true,
+      extremeSectionAboveMaximumPriceFieldFlag: true,
+    });
+  }
+
   handleSubmit = () => {
     const { form } = this.props;
     form.validateFieldsAndScroll((err, values) => {
@@ -375,6 +426,7 @@ class Grid extends React.Component {
                           message: 'Please input Strategy Name!',
                         }
                       ],
+                      initialValue: ''
                     })(<input type="text" className="form-control" id="" placeholder="Strategy Name" />)}
                     {/* <input type="text" className="form-control" id="" placeholder="Strategy Name" /> */}
                     </div>
@@ -460,13 +512,13 @@ class Grid extends React.Component {
                           {getFieldDecorator('defaultRepricingStrategy', {
                             initialValue: '-',
                           })(
-                            <select className="selectpicker">
+                            <select className="selectpicker" onChange={(e) => this.setState({ defaultCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
                               <option value="+">Add to Price</option>
                               <option value="-">Subtract from Price</option>
                               <option value="=">Match Price</option>
                             </select>
                           )}
-                          <div className="dollor-drop">
+                          <div className="dollor-drop" style={this.state.defaultCompetitorFieldFlag ? {} : { display: 'none' }}>
                             <div className="price-select">
                               {getFieldDecorator('defaultRepricingUnit', {
                                 initialValue: '$',
@@ -477,8 +529,100 @@ class Grid extends React.Component {
                                 </select>
                               )}
                             </div>
+                            <div className="form-group">
+                              {getFieldDecorator('defaultRepricingValue', {
+                                // rules: [{
+                                //   validator: this.isNumberValidator,
+                                // }],
+                                initialValue: 0.01
+                              })(
+                                <input type="text" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="price-differntly-wrapper">
+                          <div className="price-toggle">
+                            <div className="price-tile">Price differently against Amazon</div>
+                            <Switch onChange={(value) => this.setState({ competeDifferentlyWithAmazon: value })} />
+                            {/* <div className="toggle-btn">
+                              <label className="switch">
+                                <input type="checkbox" onChange={(e) => this.sampleOnChange(e)}/>
+                                <span className="slider round"></span>
+                              </label>
+                            </div> */}
+                          </div>
+                        </div>
+                        <div className="select-wrapper" style= { this.state.competeDifferentlyWithAmazon ? {} : { display: 'none' }}>
+                          {getFieldDecorator('amazonRepricingStrategy', {
+                            initialValue: '-',
+                          })(
+                            <select className="selectpicker" onChange={(e) => this.setState({ amazonCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
+                              <option value="+">Add to Price</option>
+                              <option value="-">Subtract from Price</option>
+                              <option value="=">Match Price</option>
+                            </select>
+                          )}
+                          <div className="dollor-drop" style={this.state.amazonCompetitorFieldFlag ? {} : { display: 'none' }}>
+                            <div className="price-select">
+                              {getFieldDecorator('amazonRepricingUnit', {
+                                initialValue: '$',
+                              })(
+                                <select className="selectpicker">
+                                  <option value="$">$</option>
+                                  <option value="%">%</option>
+                                </select>
+                              )}
+                            </div>
                           <div className="form-group">
-                          {getFieldDecorator('defaultRepricingValue', {
+                            {getFieldDecorator('amazonRepricingValue', {
+                              // rules: [{
+                              //   validator: this.isNumberValidator,
+                              // }],
+                              initialValue: 0.01
+                            })(
+                              <input type="text" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" />
+                            )}
+                          </div>
+                          </div>
+                        </div>
+
+                        <div className="price-differntly-wrapper">
+                          <div className="price-toggle">
+                            <div className="price-tile">Price differently against FBA</div>
+                            <Switch onChange={(value) => this.setState({ competeDifferentlyWithFBA: value })} />
+                            {/* <div className="toggle-btn">
+                              <label className="switch">
+                                <input type="checkbox" onChange={(e) => this.sampleOnChange(e)}/>
+                                <span className="slider round"></span>
+                              </label>
+                            </div> */}
+                          </div>
+                        </div>
+                        <div className="select-wrapper" style= { this.state.competeDifferentlyWithFBA ? {} : { display: 'none' }}>
+                          {getFieldDecorator('fbaRepricingStrategy', {
+                            initialValue: '-',
+                          })(
+                            <select className="selectpicker" onChange={(e) => this.setState({ fbaCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
+                              <option value="+">Add to Price</option>
+                              <option value="-">Subtract from Price</option>
+                              <option value="=">Match Price</option>
+                            </select>
+                          )}
+                          <div className="dollor-drop" style={this.state.fbaCompetitorFieldFlag ? {} : { display: 'none' }}>
+                            <div className="price-select">
+                              {getFieldDecorator('fbaRepricingUnit', {
+                                initialValue: '$',
+                              })(
+                                <select className="selectpicker">
+                                  <option value="$">$</option>
+                                  <option value="%">%</option>
+                                </select>
+                              )}
+                            </div>
+                          <div className="form-group">
+                          {getFieldDecorator('fbaRepricingValue', {
                             // rules: [{
                             //   validator: this.isNumberValidator,
                             // }],
@@ -492,21 +636,46 @@ class Grid extends React.Component {
 
                         <div className="price-differntly-wrapper">
                           <div className="price-toggle">
-                            <div className="price-tile">Price differently against FBA and SFP</div>
-                            <div className="toggle-btn">
+                            <div className="price-tile">Price differently against FBM</div>
+                            <Switch onChange={(value) => this.setState({ competeDifferentlyWithFBM: value })} />
+                            {/* <div className="toggle-btn">
                               <label className="switch">
-                                <input type="checkbox" checked onChange={(e) => this.sampleOnChange(e.target.value)}/>
+                                <input type="checkbox" onChange={(e) => this.sampleOnChange(e)}/>
                                 <span className="slider round"></span>
                               </label>
-                            </div>
+                            </div> */}
                           </div>
-                          <div className="price-toggle">
-                            <div className="price-tile">Price differently against Amazon</div>
-                            <div className="toggle-btn">
-                              <label className="switch">
-                                <input type="checkbox" checked onChange={(e) => this.sampleOnChange(e.target.value)}/>
-                                <span className="slider round"></span>
-                              </label>
+                        </div>
+                        <div className="select-wrapper" style= { this.state.competeDifferentlyWithFBM ? {} : { display: 'none' }}>
+                          {getFieldDecorator('fbmRepricingStrategy', {
+                            initialValue: '-',
+                          })(
+                            <select className="selectpicker" onChange={(e) => this.setState({ fbmCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
+                              <option value="+">Add to Price</option>
+                              <option value="-">Subtract from Price</option>
+                              <option value="=">Match Price</option>
+                            </select>
+                          )}
+                          <div className="dollor-drop" style={this.state.fbmCompetitorFieldFlag ? {} : { display: 'none' }}>
+                            <div className="price-select">
+                              {getFieldDecorator('fbmRepricingUnit', {
+                                initialValue: '$',
+                              })(
+                                <select className="selectpicker">
+                                  <option value="$">$</option>
+                                  <option value="%">%</option>
+                                </select>
+                              )}
+                            </div>
+                            <div className="form-group">
+                              {getFieldDecorator('fbmRepricingValue', {
+                                // rules: [{
+                                //   validator: this.isNumberValidator,
+                                // }],
+                                initialValue: 0.01
+                              })(
+                                <input type="text" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" />
+                              )}
                             </div>
                           </div>
                         </div>
@@ -520,6 +689,47 @@ class Grid extends React.Component {
                             <div onClick={()=>this.setState({ extremeSectionNoCompetitor: 'byCompetition' })} className={this.getActiveClassNoCompetitor('byCompetition', 'customize brdr')}>Customize</div>
                           </div>
                         </div>
+
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+                        {/* <div className="set-to-section" style={this.state.extremeSectionNoCompetitor !== 'byCompetition' ? {display: 'none'} : {}}>
+                          <label htmlFor="">Set to</label>
+                          <div className="select-wrapper">
+                            {getFieldDecorator('noCompetitorPriceStrategy', {
+                              initialValue: '-',
+                            })(
+                              <select className="selectpicker" onChange={(e) => this.setState({ extremeSectionNoCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
+                                <option value="+">Add to Price</option>
+                                <option value="-">Subtract from Price</option>
+                                <option value="=">Match Price</option>
+                              </select>
+                            )}
+                            <div className="dollor-drop" style={this.state.extremeSectionNoCompetitorFieldFlag ? {} : { display: 'none' }}>
+                              <div className="price-select">
+                                {getFieldDecorator('noCompetitorPriceUnit', {
+                                  initialValue: '$',
+                                })(
+                                  <select className="selectpicker">
+                                    <option value="$">$</option>
+                                    <option value="%">%</option>
+                                  </select>
+                                )}
+                              </div>
+                              <div className="form-group">
+                                {getFieldDecorator('noCompetitorPriceValue', {
+                                  // rules: [{
+                                  //   validator: this.isNumberValidator,
+                                  // }],
+                                  initialValue: 0.01
+                                })(
+                                  <input type="text" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div> */}
+
 
                         <div className="set-to-section" style={this.state.extremeSectionNoCompetitor !== 'byCompetition' ? {display: 'none'} : {}}>
                           <label htmlFor="">Set to</label>
@@ -567,18 +777,62 @@ class Grid extends React.Component {
                             </div>
                           </div>
                         </div>
-
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
                         {/* Below your minimum price section */}
                         <div className="set-price-section">
                           <label htmlFor="">If the competition is below your minimum price</label>
                           <div className="choose-price">
-                            <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'setMaximum' })} className={this.getActiveClassOfferBelowYourMinimumPrice('setMaximum', 'max brdr')}>Max</div>
+                            <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'setMinimum' })} className={this.getActiveClassOfferBelowYourMinimumPrice('setMaximum', 'max brdr')}>Use Minimum</div>
                             <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'dontReprice' })} className={this.getActiveClassOfferBelowYourMinimumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
                             <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'byCompetition' })} className={this.getActiveClassOfferBelowYourMinimumPrice('byCompetition', 'customize brdr')}>Customize</div>
                           </div>
                         </div>
-
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
                         <div className="set-to-section" style={this.state.extremeSectionOfferBelowYourMinimumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
+                          <label htmlFor="">Set to</label>
+                          <div className="select-wrapper">
+                            {getFieldDecorator('offerBelowYourMinimumPriceStrategy', {
+                              initialValue: '-',
+                            })(
+                              <select className="selectpicker" onChange={(e) => this.setState({ extremeSectionBelowMinimumPriceFieldFlag: (e.target.value === '=') ? false : true })}>
+                                <option value="+">Add to Price</option>
+                                <option value="-">Subtract from Price</option>
+                                <option value="=">Match Price</option>
+                              </select>
+                            )}
+                            <div className="dollor-drop" style={this.state.extremeSectionBelowMinimumPriceFieldFlag ? {} : { display: 'none' }}>
+                              <div className="price-select">
+                                {getFieldDecorator('offerBelowYourMinimumPriceUnit', {
+                                  initialValue: '$',
+                                })(
+                                  <select className="selectpicker">
+                                    <option value="$">$</option>
+                                    <option value="%">%</option>
+                                  </select>
+                                )}
+                              </div>
+                              <div className="form-group">
+                                {getFieldDecorator('offerBelowYourMinimumPriceValue', {
+                                  // rules: [{
+                                  //   validator: this.isNumberValidator,
+                                  // }],
+                                  initialValue: 0.01
+                                })(
+                                  <input type="text" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+
+
+
+                        {/* <div className="set-to-section" style={this.state.extremeSectionOfferBelowYourMinimumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
                           <label htmlFor="">Set to</label>
                           <div className="select-grid">
                             <div className="max-price">
@@ -623,19 +877,65 @@ class Grid extends React.Component {
                               </div>
                             </div>
                           </div>
-                        </div>
-
+                        </div> */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
                         {/* Above maximum price section */}
                         <div className="set-price-section">
                           <label htmlFor="">If the competition above your maximum price</label>
                           <div className="choose-price">
-                            <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'setMaximum' })} className={this.getActiveClassOfferAboveYourMaximumPrice('setMaximum', 'max brdr')}>Max</div>
+                            <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'setMaximum' })} className={this.getActiveClassOfferAboveYourMaximumPrice('setMaximum', 'max brdr')}>Use Maximum</div>
                             <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'dontReprice' })} className={this.getActiveClassOfferAboveYourMaximumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
                             <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'byCompetition' })} className={this.getActiveClassOfferAboveYourMaximumPrice('byCompetition', 'customize brdr')}>Customize</div>
                           </div>
                         </div>
 
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+
                         <div className="set-to-section" style={this.state.extremeSectionOfferAboveYourMaximumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
+                          <label htmlFor="">Set to</label>
+                          <div className="select-wrapper">
+                            {getFieldDecorator('offerAboveYourMaximumPriceStrategy', {
+                              initialValue: '-',
+                            })(
+                              <select className="selectpicker" onChange={(e) => this.setState({ extremeSectionAboveMaximumPriceFieldFlag: (e.target.value === '=') ? false : true })}>
+                                <option value="+">Add to Price</option>
+                                <option value="-">Subtract from Price</option>
+                                <option value="=">Match Price</option>
+                              </select>
+                            )}
+                            <div className="dollor-drop" style={this.state.extremeSectionAboveMaximumPriceFieldFlag ? {} : { display: 'none' }}>
+                              <div className="price-select">
+                                {getFieldDecorator('offerAboveYourMaximumPriceUnit', {
+                                  initialValue: '$',
+                                })(
+                                  <select className="selectpicker">
+                                    <option value="$">$</option>
+                                    <option value="%">%</option>
+                                  </select>
+                                )}
+                              </div>
+                              <div className="form-group">
+                                {getFieldDecorator('offerAboveYourMaximumPriceValue', {
+                                  // rules: [{
+                                  //   validator: this.isNumberValidator,
+                                  // }],
+                                  initialValue: 0.01
+                                })(
+                                  <input type="text" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+
+
+
+                        {/* <div className="set-to-section" style={this.state.extremeSectionOfferAboveYourMaximumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
                           <label htmlFor="">Set to</label>
                           <div className="select-grid">
                             <div className="max-price">
@@ -680,12 +980,14 @@ class Grid extends React.Component {
                               </div>
                             </div>
                           </div>
-                        </div>
-
+                        </div> */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
+{/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */}
                         <div className="set-price-section">
-                          <label htmlFor="">If your price reaches your min price</label>
+                          <label htmlFor="">If You Are Only Seller</label> {/* If your price reaches your min price */}
                           <div className="choose-price">
-                            <div onClick={()=>this.setState({ extremeSectionOnlySeller: 'setMaximum' })} className={this.getActiveClassOnlySeller('setMaximum', 'max brdr')}>Max</div>
+                            <div onClick={()=>this.setState({ extremeSectionOnlySeller: 'setMaximum' })} className={this.getActiveClassOnlySeller('setMaximum', 'max brdr')}>Set to Maximum</div>
                             <div onClick={()=>this.setState({ extremeSectionOnlySeller: 'dontReprice' })} className={this.getActiveClassOnlySeller('dontReprice', 'reprice brdr')}>Don't reprice</div>
                           </div>
                         </div>
@@ -729,13 +1031,13 @@ class Grid extends React.Component {
                             {getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
                               initialValue: '-',
                             })(
-                              <select className="selectpicker">
+                              <select className="selectpicker" onChange={(e) => this.setState({ acquiredBuyBoxFieldFlag: (e.target.value === '=') ? false : true })}>
                                 <option value="+">Add to Price</option>
                                 <option value="-">Subtract from Price</option>
                                 <option value="=">Match Price</option>
                               </select>
                             )}
-                            <div className="dollor-drop">
+                            <div className="dollor-drop" style={this.state.acquiredBuyBoxFieldFlag ? {} : { display: 'none' }}>
                               <div className="price-select">
                                 {getFieldDecorator('noOfferBelowEqualToBuyBoxUnit', {
                                   initialValue: '$',
