@@ -90,6 +90,10 @@ class PendingPoIndex < ApplicationRecord
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
       hash[:ship_to_addresses] = current_ship_to_addresses
+      hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
+      hash[:total_warehouse_pending_quantity] = total_warehouse_pending_quantity
+      hash[:total_amz_received_quantity] = total_amz_received_quantity
+      hash[:total_amz_reimbursed_quantity] = total_amz_reimbursed_quantity
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
@@ -129,6 +133,22 @@ class PendingPoIndex < ApplicationRecord
 
   def total_shipped_pack_to_amz
     pending_pos.joins(work_orders: {inbound_shipment_item: :inbound_shipment}).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
+  end
+
+  def total_warehouse_received_quantity
+    pending_pos.sum(&:warehouse_received_quantity)
+  end
+
+  def total_warehouse_pending_quantity
+    pending_pos.sum(&:warehouse_pending_quantity)
+  end
+
+  def total_amz_received_quantity
+    pending_pos.sum(&:amz_received_quantity)
+  end
+
+  def total_amz_reimbursed_quantity
+    pending_pos.sum(&:amz_reimbursed_quantity)
   end
 
   def missing_quantity
