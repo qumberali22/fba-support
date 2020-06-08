@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Tag, Switch, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Tag, Switch, Descriptions, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
@@ -205,7 +205,15 @@ class Grid extends React.Component {
     }, {
       headerName: 'Quantity',
       children: [{
-        headerName: 'Order',
+        headerName: 'Bundle',
+        field: 'bundle_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => (value || 0)
+      }]
+    }, {
+      headerName: '@Vendor',
+      children: [{
+        headerName: 'On Order',
         field: 'order_quantity',
         width: 120,
         editable: true,
@@ -221,15 +229,120 @@ class Grid extends React.Component {
         },
         valueSetter: this.pendingPoUpdate
       }, {
+        headerName: 'On Invoice',
+        field: 'quantity_on_invoice',
+        width: 100,
+        editable: true,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          return (
+            <div>
+              { value? value : 0 }
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      }]
+    }, {
+      headerName: '@3PL',
+      children: [{
         headerName: 'Recieved',
         field: 'received_quantity',
         width: 100,
-        cellRenderer: ({ value }) => (value || 0)
+        width: 120,
+        filter: false,
+        cellStyle: (params) => {
+           const { data, value } = params;
+           const { quantity_on_invoice } = data;
+          if(value && value == quantity_on_invoice)
+          {
+            return {
+              "background-color": "green",
+              color: "white"
+            }
+          }
+          else{
+            return null;
+          }
+        },
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        },
+      },{
+        headerName: 'Pending',
+        field: 'warehouse_pending_quantity',
+        width: 120,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        },
       }, {
-        headerName: 'Bundle',
-        field: 'bundle_quantity',
+        headerName: 'Shipped',
+        field: 'in_shipment_quantity',
         width: 100,
-        cellRenderer: ({ value }) => (value || 0)
+        cellStyle: (params) => {
+          const { data, value } = params;
+          const { received_quantity } = data;
+          if(value && value == received_quantity)
+          {
+            return {
+              "background-color": "green",
+              color: "white"
+            }
+          }
+          else{
+            return null;
+          }
+        },
+       cellRenderer: ({ value }) => {
+         if (value || value >= 0){
+           return value;
+         }
+         return 'N/A';
+       },
+      }]
+    }, {
+      headerName: '@Amazon',
+      children: [{
+        headerName: 'Received',
+        field: 'amz_received_quantity',
+        width: 120,
+        cellStyle: (params) => {
+          const { data, value } = params;
+          const { shipped } = data;
+          if(value && value == shipped)
+          {
+            return {
+              "background-color": "green",
+              color: "white"
+            }
+          }
+          else{
+            return null;
+          }
+        },
+       cellRenderer: ({ value }) => {
+         if (value || value >= 0){
+           return value;
+         }
+         return 'N/A';
+       },
+      }, {
+        headerName: 'Reimbursed',
+        field: 'reimbursed',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        }
       }]
     }, {
       headerName: 'Cost',
@@ -444,6 +557,15 @@ class Grid extends React.Component {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
   }
+  onBtnExport = () => {
+    var excelParams = {
+      columnKeys: ['id', 'vendortitle', 'sku', 'asin'],
+      allColumns: false,
+      fileName: 'Pending Pos.csv',
+      skipHeader: false
+  }
+    this.gridApi.exportDataAsCsv(excelParams);
+  };
 
   onKeywordFilterChange = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getPendingPoDetails } = this.props;
@@ -457,16 +579,41 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total_records, pendingPos, fetching } = this.props;
+    // const {  } = pendingPos;
     
     return (
       <div id='mainDivForPendingPos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '65px' }}
           title='Pending POs'
           extra={[
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by ASIN, SKU and Product Name' style={{ width: 260 }} />
+            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by ASIN, SKU and Product Name' style={{ width: 260 }} />,
+            <Button type="primary" onClick={this.onBtnExport}>Export</Button>
           ]}
         />
+        <div style={{ textAlign:'center' }}>
+          <Row>
+            <Col span={8}>
+              <Descriptions bordered title="@Vendor" size="small" column={1}>
+                <Descriptions.Item label="Total Ordered">123</Descriptions.Item>
+                <Descriptions.Item label="Total On Invoice">123</Descriptions.Item>
+              </Descriptions>
+            </Col>
+            <Col span={8}>
+              <Descriptions bordered title="@3PL" size="small" column={1}>
+                <Descriptions.Item label="Total Received">123</Descriptions.Item>
+                <Descriptions.Item label="Total Shipped">123</Descriptions.Item>
+                <Descriptions.Item label="Total Pending">123</Descriptions.Item>
+              </Descriptions>
+              </Col>
+            <Col span={8}>
+              <Descriptions bordered title="@Amazon" size="small" column={1}>
+                <Descriptions.Item label="Total Received">123</Descriptions.Item>
+                <Descriptions.Item label="Total Reimbursed">123</Descriptions.Item>
+              </Descriptions>
+            </Col>
+          </Row>
+        </div>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
@@ -520,3 +667,4 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+
