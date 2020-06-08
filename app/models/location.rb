@@ -16,6 +16,7 @@
 #
 
 class Location < ApplicationRecord
+
   belongs_to :user, optional: true
   has_many :location_histories
   has_many :location_items
@@ -34,7 +35,7 @@ class Location < ApplicationRecord
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
     items.to_a.each do |item|
       item[:storeditem_id] = get_storeditem_id(item, vendor_id)
-      return ["Missing Parameters!", 422] if [item[:storeditem_id]].any?(&:blank?)
+      return ["Item doesn't exist!", 422] if [item[:storeditem_id]].any?(&:blank?)
       add_location_item(item)
     end
     ['Items Added/Updated successfully!', 200]
@@ -60,35 +61,40 @@ class Location < ApplicationRecord
   def item_by_ref(item, vendor_id)
     if item[:item_ref].length == 10
       vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
-      ReListSkuWorker.new.fill_vendorasin([vendorasin.id])
-      Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create.id
+      vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      UpdateItemByReference.perform_async(vendorasin.id, vendoritem.id) if !(vendoritem.seller_sku.present?)
+      vendoritem.id
     elsif item[:item_ref].length == 12
       vendorasin = Vendorasin.where(upc: item[:item_ref]).first
+      vendoritem = nil
       if vendorasin.present?
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+        UpdateItemByReference.perform_async(vendorasin.id, vendoritem.id) if !(vendoritem.seller_sku.present?)
       else
-        parse_product_data(item[:item_ref])
+        vendorasin = parse_product_data(item[:item_ref])
+        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
+        UpdateItemByReference.perform_async(vendorasin.id, vendoritem.id) if vendorasin && !(vendoritem.seller_sku.present?)
       end
-      ReListSkuWorker.new.fill_vendorasin([vendorasin.id]).id
+      vendoritem&.id
     else
 
     end
   end
 
-
-    def parse_product_data upc
+  def parse_product_data upc
+    vendorasin = nil
+    begin
       matching_products = user.set_client.get_matching_product_for_id('UPC', upc).parse
       asins = [product_data["Products"]["Product"]].flatten
       asins.each do |asin_data|
         asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
+        vendorasin = Vendorasin.where(asin: asin).first_or_create
+        break
       end
-  end
-
-  def fill_vendorasin(vendorasin_ids)
-    refresh_bbp_by_asin(vendorasin_ids)
-    refresh_fee_by_asin(vendorasin_ids)
-    refresh_asin_product_adv(vendorasin_ids)
-    refres_estimated_sales(vendorasin_ids)
+      vendorasin
+    rescue Exception => e
+      vendorasin
+    end
   end
 
   def add_items(items)
