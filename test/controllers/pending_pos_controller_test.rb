@@ -26,6 +26,10 @@
 #  bundle_quantity              :integer
 #  case_quantity                :integer
 #  order_id                     :string(255)
+#  in_shipment_quantity         :integer          default(0)
+#  invoice_number               :string(255)
+#  ship_fee                     :float(24)        default(0.0)
+#  completed                    :boolean          default(FALSE)
 #
 # Indexes
 #

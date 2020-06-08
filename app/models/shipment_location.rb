@@ -9,6 +9,7 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  user_id             :integer
+#  assigned_by         :integer
 #
 # Indexes
 #
@@ -37,7 +38,8 @@ class ShipmentLocation < ApplicationRecord
       shipment_destination: inbound_shipment&.destination_fulfillment_center_id,
       items_count: inbound_shipment&.inbound_shipment_items&.count,
       processing_remaining: inbound_shipment&.outbound_shipments&.where(removal_label_status: nil)&.count,
-      user: inbound_shipment&.user
+      user: inbound_shipment&.user,
+      assigned_by: User.find_by_id(assigned_by)
     }
   end
 end
