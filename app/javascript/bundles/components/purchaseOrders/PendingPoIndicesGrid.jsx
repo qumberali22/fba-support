@@ -408,7 +408,7 @@ class Grid extends React.Component {
       headerName: '@3PL',
       children: [{
         headerName: 'Recieved',
-        field: 'received_quantity',
+        field: 'total_warehouse_received_quantity',
         width: 100,
         cellStyle: (params) => {
           const { data, value } = params;
@@ -432,7 +432,7 @@ class Grid extends React.Component {
         },
       },{
         headerName: 'Pending',
-        field: 'pending',
+        field: 'total_warehouse_pending_quantity',
         width: 120,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
@@ -446,8 +446,8 @@ class Grid extends React.Component {
         width: 100,
         cellStyle: (params) => {
           const { data, value } = params;
-          const { received_quantity } = data;
-          if(value && value == received_quantity)
+          const { total_warehouse_received_quantity } = data;
+          if(value && value == total_warehouse_received_quantity)
           {
             return {
               "background-color": "green",
@@ -469,7 +469,7 @@ class Grid extends React.Component {
       headerName: '@Amazon',
       children: [{
         headerName: 'Received',
-        field: 'received',
+        field: 'total_amz_received_quantity',
         width: 120,
         cellStyle: (params) => {
           const { data, value } = params;
@@ -493,7 +493,7 @@ class Grid extends React.Component {
        },
       }, {
         headerName: 'Reimbursed',
-        field: 'reimbursed',
+        field: 'total_amz_reimbursed_quantity',
         width: 100,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){

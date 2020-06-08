@@ -579,7 +579,6 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total_records, pendingPos, fetching } = this.props;
-    // const {  } = pendingPos;
     
     return (
       <div id='mainDivForPendingPos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -591,29 +590,6 @@ class Grid extends React.Component {
             <Button type="primary" onClick={this.onBtnExport}>Export</Button>
           ]}
         />
-        <div style={{ textAlign:'center' }}>
-          <Row>
-            <Col span={8}>
-              <Descriptions bordered title="@Vendor" size="small" column={1}>
-                <Descriptions.Item label="Total Ordered">123</Descriptions.Item>
-                <Descriptions.Item label="Total On Invoice">123</Descriptions.Item>
-              </Descriptions>
-            </Col>
-            <Col span={8}>
-              <Descriptions bordered title="@3PL" size="small" column={1}>
-                <Descriptions.Item label="Total Received">123</Descriptions.Item>
-                <Descriptions.Item label="Total Shipped">123</Descriptions.Item>
-                <Descriptions.Item label="Total Pending">123</Descriptions.Item>
-              </Descriptions>
-              </Col>
-            <Col span={8}>
-              <Descriptions bordered title="@Amazon" size="small" column={1}>
-                <Descriptions.Item label="Total Received">123</Descriptions.Item>
-                <Descriptions.Item label="Total Reimbursed">123</Descriptions.Item>
-              </Descriptions>
-            </Col>
-          </Row>
-        </div>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
