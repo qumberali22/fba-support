@@ -319,8 +319,8 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { selectedSKU, isReceivedQuantityEntered } = this.state;
     const { getLocationsForUser } = this.props;
 
-    const { inventory_action, inventory_action_completed, user_id } = selectedSKU;
-    let { sellable_quantity, unsellable_quantity } = selectedSKU;
+    const { inventory_action, inventory_action_completed, user_id, sellable_quantity, unsellable_quantity } = selectedSKU;
+    const isSubmit = !sellable_quantity || (!unsellable_quantity && unsellable_quantity !== 0) || inventory_action_completed;
 
     return (
       <div
@@ -335,14 +335,14 @@ class FbaRemovalShipmentDetails extends React.Component {
           onClick={this.saveShipmentForRemoval}
           style={{ marginRight: 5 }}
           type='primary'
-          disabled={!sellable_quantity || (!unsellable_quantity && unsellable_quantity !== 0)}>
+          disabled={isSubmit}>
           Submit
         </Button>
         {
           !inventory_action || inventory_action === 'PUT_TO_STORAGE'
           && (
             <Button
-              disabled={isReceivedQuantityEntered}
+              disabled={isReceivedQuantityEntered || inventory_action_completed || !sellable_quantity}
               onClick={() => getLocationsForUser(user_id)
                 .then(() => this.setState({ isModalForStorageOpen: true }))}
               type='primary'
