@@ -366,6 +366,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     if location.present?
       location.update(inbound_shipment_id: shipment.id)
+      location.update(assigned_by: current_user.id)
       render json: {shipment: shipment, message: "Location assigned successfully!"}, status: 200
     else
       render json: {success: false, message: "Location not available!"}, status: 422
@@ -382,7 +383,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
 
     if ["CLOSED", "DELETED", "SHIPPED", "DELIVERED", "CANCELLED"].include? shipment.shipment_status
-      shipment.shipment_locations.update(inbound_shipment_id: nil)
+      shipment.shipment_locations.update(inbound_shipment_id: nil, assigned_by: nil)
       ((render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200);return)
     end
 
@@ -395,7 +396,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       total_units = shipment.inbound_shipment_items.sum(:quantity_shipped)
       shipment.generate_invoice
       shipment.generate_shipment_invoice
-      shipment.shipment_locations.update(inbound_shipment_id: nil)
+      shipment.shipment_locations.update(inbound_shipment_id: nil, assigned_by: nil)
       shipment.outbound_shipments.update(removal_label_status: "HIDDEN")
       UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment.shipment_id).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
@@ -611,7 +612,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
 
-    shipment.shipment_locations.update(inbound_shipment_id: nil)
+    shipment.shipment_locations.update(inbound_shipment_id: nil, assigned_by: nil)
     render json: {success: true, message: "Locations have been released!"}, status: 200
   end
 
@@ -819,6 +820,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           locations_count = end_user.shipment_locations.count
           location = (location.present?) ? location : end_user.shipment_locations.where(location_number: (locations_count+1)).first_or_create
           location.update(inbound_shipment_id: @shipment.id)
+          location.update(assigned_by: current_user.id)
         end
         ship_plan.inbound_shipplan_items.each do |item|
           if by_ppo
