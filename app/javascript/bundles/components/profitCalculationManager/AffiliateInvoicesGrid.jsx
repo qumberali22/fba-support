@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Tag } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { MonthPicker } = DatePicker;
@@ -351,8 +351,11 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { affiliateInvoices }  = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices, regenertateInvoices, latestUpdatedAt }  = this.props;
+    const { fetching: loadingRegenerate } = regenertateInvoices || {};
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
+    const isRegenerateInvoice = moment(latestUpdatedAt).add(1, 'hour') < moment() || !affiliateInvoices || !affiliateInvoices.length;
+
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
 
@@ -367,54 +370,68 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForProfitCalculationManagerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '85px' }}
           title='Invoices'
-          extra={[
-            this.showAffiliateManagerDropdown(),
-
-            <Tooltip key='2' title='Select User:'>
-              <Select
-                loading={fetchingUsers}
-                placeholder="Select a User"
-                showSearch
-                optionFilterProp="label"
-                allowClear={true}
-                style={{ width: '200px', marginRight: 5 }}
-                defaultActiveFirstOption={false}
-                onChange={this.onUserDropDownChange}
-                value={selectedUser}
-              >
-                {userOptions}
-              </Select>
-            </Tooltip>,
-
+          extra={
+            <div style={{ marginRight: '-13px' }}>
+              {this.showAffiliateManagerDropdown()}
+              <Tooltip key='2' title='Select User:'>
+                <Select
+                  loading={fetchingUsers}
+                  placeholder="Select a User"
+                  showSearch
+                  optionFilterProp="label"
+                  allowClear={true}
+                  style={{ width: '200px', marginRight: 5 }}
+                  defaultActiveFirstOption={false}
+                  onChange={this.onUserDropDownChange}
+                  value={selectedUser}>
+                  {userOptions}
+                </Select>
+              </Tooltip>
             <MonthPicker
-              key='4'
-              format='MMMM/YYYY'
-              defaultValue={moment().subtract(1, 'month')}
-              disabledDate={this.disabledDate}
-              onChange={this.onMonthChange}
-              style={{
-                width:160,
-                marginRight:5
-              }}
-              placeholder='Select month'
-            />,
-
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />,
-
+                key='4'
+                format='MMMM/YYYY'
+                defaultValue={moment().subtract(1, 'month')}
+                disabledDate={this.disabledDate}
+                onChange={this.onMonthChange}
+                style={{
+                  width: 160,
+                  marginRight: 5
+                }}
+                placeholder='Select month'
+              />
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
             <Tooltip key='6' placement='top' title={this.getExportAllToolTipTitle(totalInvoices)}>
-              <Button
-                key='exportAll'
-                style={{ marginRight: 5 }}
-                disabled={this.canExportAll(totalInvoices)}
-                icon='file-pdf'
-                href={`https://fba-skynets-csvs.s3.amazonaws.com/${this.state.exportMonth}_${this.state.exportYear}_manager_${affiliate_manager_id}_pdfs.zip`}
-              >
-                Export All
-              </Button>
-            </Tooltip>
-          ]}
+                <Button
+                  key='exportAll'
+                  style={{ marginLeft: 5 }}
+                  disabled={this.canExportAll(totalInvoices)}
+                  icon='file-pdf'
+                  href={`https://fba-skynets-csvs.s3.amazonaws.com/${this.state.exportMonth}_${this.state.exportYear}_manager_${affiliate_manager_id}_pdfs.zip`}>
+                  Export All
+                </Button>
+              </Tooltip>
+              <div style={{ marginTop: '5px' }}>
+                <div style={{ float: 'right' }}>
+                  <Popconfirm
+                    title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes and you will receive an email notification once invoices re generated.'
+                    onConfirm={regeneratePreviousMonthInvoices}
+                    placement='left'
+                    okText='yes'
+                    cancelText='No'
+                    disabled={isRegenerateInvoice}>
+                    <Button
+                      disabled={isRegenerateInvoice}
+                      loading={loadingRegenerate}
+                      type='primary'>
+                      Regenerate Previous Month Invoices
+                  </Button>
+                  </Popconfirm>
+                </div>
+              </div>
+            </div>
+          }
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>

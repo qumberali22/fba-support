@@ -112,8 +112,20 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    const { total_invoices: totalInvoices, affiliate_invoices: invoices } = data;
-    return dispatch({ type: 'GET_AFFILIATE_INVOICES_SUCCESS', payload: { invoices, totalInvoices } });
+    const {
+      total_invoices: totalInvoices,
+      affiliate_invoices: invoices,
+      latest_updated_at: latestUpdatedAt
+    } = data;
+
+    return dispatch({
+      type: 'GET_AFFILIATE_INVOICES_SUCCESS',
+      payload: {
+        invoices,
+        totalInvoices,
+        latestUpdatedAt
+      }
+    });
   }).catch((error) => {
     notification.error({
       message: 'GET AFFILIATE INVOICES',
@@ -165,4 +177,38 @@ export const getUsers = () => (dispatch, getState) => {
     });
     return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_FAILED' });
   });
+};
+
+export const regeneratePreviousMonthInvoices = () => (dispatch) => {
+  dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: '/api/v2/affiliate_invoices/regenerate_invoices',
+  })
+    .then(({ data }) => {
+      const { message, latest_updated_at: latestUpdatedAt } = data || {};
+      notification.success({
+        message: 'REGENERATE PREVIOUS MONTH AFFILIATE INVOICES',
+        description: message,
+        top: 65
+      });
+
+      return dispatch({
+        type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_SUCCESS',
+        payload: { latestUpdatedAt }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REGENERATE PREVIOUS MONTH AFFILIATE INVOICES',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_FAILED' });
+    });
 };

@@ -7,10 +7,14 @@ const initialState = {
   total_records: 0,
   totalInvoices: 0,
   filters: [],
+  latestUpdatedAt: null,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  regenertateInvoices: {
+    fetching: false
   }
 };
 
@@ -85,6 +89,26 @@ const affiliateInvoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         fetchingUsers: false
+      };
+    }
+    case 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST': {
+      return {
+        ...state,
+        regenertateInvoices: {
+          ...state.regenertateInvoices,
+          fetching: true
+        }
+      };
+    }
+    case 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_FAILED':
+    case 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        regenertateInvoices: {
+          ...state.regenertateInvoices,
+          fetching: false
+        }
       };
     }
     default:
