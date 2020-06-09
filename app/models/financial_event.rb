@@ -25,9 +25,8 @@
 class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
   belongs_to :user
-  default_scope { where.not(transaction_type: 'RefundEventList') }
 
-  scope :principal, ->             { where(amount_type:  "Principal") }
+  scope :principal, ->             { where(amount_type:  "Principal").where.not(transaction_type: 'RefundEventList') }
   scope :comission, ->             { where(amount_type:  "Commission") }
   scope :tax, ->                   { where(amount_type:  "Tax") }
   scope :shipping_charge, ->       { where(amount_type:  "ShippingCharge") }
@@ -39,6 +38,7 @@ class FinancialEvent < ApplicationRecord
   scope :gift_wrap, ->             { where(amount_type:  "GiftWrap") }
   scope :gift_wrap_tax, ->         { where(amount_type:  "GiftWrapTax") }
   scope :gift_wrap_charge_back, -> { where(amount_type:  "GiftwrapChargeback") }
+  scope :refund_principal,      -> { where(amount_type:  "Principal").where(transaction_type: 'RefundEventList') }
 
   scope :fba_per_unit_fulfillment_fee, -> {
     where(amount_type:  "FBAPerUnitFulfillmentFee")

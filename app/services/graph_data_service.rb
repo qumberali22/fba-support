@@ -7,7 +7,9 @@ class GraphDataService
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
     SUM(financials_data.total_quantity) AS total_quantity_sum,
-    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
+    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
+    SUM(financials_data.refund_units) AS refund_units,
+    SUM(financials_data.refund_sale) AS refund_sale
   SQL
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
     SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price,
@@ -42,7 +44,9 @@ class GraphDataService
                                         total_other_finances: financial_stats.total_other_finances_sum.abs,
                                         total_gross_profit: (financial_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price),
                                         total_net_profit: total_net_profit,
-                                        total_units_sold: financial_stats.total_quantity_sum)
+                                        total_units_sold: financial_stats.total_quantity_sum,
+                                        refund_units: financial_stats&.refund_units,
+                                        refund_sale: financial_stats&.refund_sale)
       else
         add_data_attributes!(data_hash, date: date)
       end
@@ -61,13 +65,15 @@ class GraphDataService
       total_other_finances: [],
       total_gross_profit: [],
       total_net_profit: [],
-      total_units_sold: []
+      total_units_sold: [],
+      refund_units: [],
+      refund_sale: []
     }
   end
 
   def self.add_data_attributes!(data_hash, date:, total_orders: 0, total_sale_amount: 0.0,
                                 total_sale_cost_price: 0.0, total_amazon_fee: 0.0, total_taxes: 0.0, total_promotions: 0.0,
-                                total_other_finances: 0.0, total_gross_profit: 0.0, total_net_profit: 0.0, total_units_sold: 0.0)
+                                total_other_finances: 0.0, total_gross_profit: 0.0, total_net_profit: 0.0, total_units_sold: 0.0, refund_units: 0, refund_sale: 0.0)
     data_hash[:total_orders]          << [date, total_orders]
     data_hash[:total_sale_amount]     << [date, total_sale_amount]
     data_hash[:total_sale_cost_price] << [date, total_sale_cost_price]
@@ -78,6 +84,8 @@ class GraphDataService
     data_hash[:total_gross_profit]    << [date, total_gross_profit.round(2)]
     data_hash[:total_net_profit]      << [date, total_net_profit.round(2)]
     data_hash[:total_units_sold]      << [date, total_units_sold]
+    data_hash[:refund_units]          << [date, refund_units]
+    data_hash[:refund_sale]           << [date, refund_sale]
   end
 
   private_class_method :create_data_hash, :add_data_attributes!

@@ -57,7 +57,9 @@ class FetchDateWiseFinancialStats
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit,
-      sales_price_profit: sales_price_profit
+      sales_price_profit: sales_price_profit,
+      refund_units: financials_stats&.refund_units,
+      refund_sale: financials_stats&.refund_sale
     }
   end
 end

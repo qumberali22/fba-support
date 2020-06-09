@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200602091025) do
+ActiveRecord::Schema.define(version: 20200603104943) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -320,6 +320,9 @@ ActiveRecord::Schema.define(version: 20200602091025) do
     t.integer  "user_id"
     t.integer  "seller_sku_id"
     t.integer  "total_quantity"
+    t.integer  "refund_units"
+    t.float    "refund_cost",             limit: 24
+    t.float    "refund_sale",             limit: 24
     t.index ["asin", "sku", "purchase_date", "user_id"], name: "aspu_columns_uniq_index", unique: true, using: :btree
     t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
     t.index ["seller_sku_id"], name: "index_financials_data_on_seller_sku_id", using: :btree
