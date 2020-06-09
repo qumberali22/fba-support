@@ -261,7 +261,7 @@ class Grid extends React.Component {
             optionFilterProp="label"
             loading={fetchingUsers}
             key='affiliate_manager'
-            style={{ width: '200px', marginRight: 5 }}
+            style={{ width: '200px', marginRight: 5, height: '30px' }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}

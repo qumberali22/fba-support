@@ -1,3 +1,5 @@
+import moment from 'moment';
+
 const initialState = {
   fetching: false,
   fetchingUsers: false,
@@ -6,7 +8,12 @@ const initialState = {
   invoices: [],
   total_records: 0,
   totalInvoices: 0,
-  filters: [],
+  filters: [
+  //   {
+  //   field: 'month',
+  //   value: moment().add(-1, 'month').startOf('month').toISOString()
+  // }
+],
   latestUpdatedAt: null,
   sortOptions: {},
   pagination: {
