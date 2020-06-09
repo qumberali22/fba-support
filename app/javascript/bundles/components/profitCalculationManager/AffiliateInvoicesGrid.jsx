@@ -414,7 +414,12 @@ class Grid extends React.Component {
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
                   <Popconfirm
-                    title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes and you will receive an email notification once invoices re generated.'
+                    title={
+                      <div>
+                        'Are you sure you want to regenerate?<br/>
+                        It will take around 25 to 30 minutes and you will receive an email notification once invoices re generated.'   
+                      </div>
+                    }
                     onConfirm={regeneratePreviousMonthInvoices}
                     placement='left'
                     okText='yes'
