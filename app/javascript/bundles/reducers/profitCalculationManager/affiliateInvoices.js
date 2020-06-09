@@ -115,7 +115,8 @@ const affiliateInvoices = (state = initialState, action) => {
         ...action.payload,
         regenertateInvoices: {
           ...state.regenertateInvoices,
-          fetching: false
+          fetching: false,
+          ...action.payload
         }
       };
     }
