@@ -33,6 +33,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    no_bbp_vendorasin_ids = pos.map{|po| po.vendoritem.vendorasin.id if [nil, 0].include?(po.vendoritem.vendorasin.buyboxprice)}.compact
+    refresh_pos(no_bbp_vendorasin_ids) unless no_bbp_vendorasin_ids.blank?
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
@@ -119,7 +121,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
-    result = create_skus_from_vendor(vendoritem_ids)
+    result = create_skus_from_vendor(vendoritem_ids, true)
     error_sku_create = nil
 
     if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
@@ -184,6 +186,18 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def purchase_order_params
     params[:purchase_order] = JSON.parse(params[:purchase_order])
-    params.require(:purchase_order).permit(:bundle_quantity, :order_quantity, :ship_fee)
+    params.require(:purchase_order).permit(:bundle_quantity, :order_quantity, :ship_fee, :list_price)
+  end
+
+  def refresh_pos(vendorasin_ids)
+    base_worker = BaseWorker.new
+    begin
+      base_worker.refresh_bbp_by_asin(vendorasin_ids)
+      base_worker.refresh_fee_by_asin(vendorasin_ids)
+      base_worker.refresh_asin_product_adv(vendorasin_ids)
+      base_worker.refres_estimated_sales(vendorasin_ids)
+    rescue Exception => error
+      puts"Refresh pos which have no bbp: #{error}"
+    end
   end
 end
