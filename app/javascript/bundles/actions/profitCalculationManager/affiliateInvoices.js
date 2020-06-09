@@ -119,7 +119,7 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       latest_updated_at: latestUpdatedAt
     } = data;
 
-    const isRegenerateInvoice = !latestUpdatedAt ||  moment(latestUpdatedAt).add(1, 'hour') < moment();
+    const isRegenerateInvoice = latestUpdatedAt &&  moment(latestUpdatedAt).add(1, 'hour') < moment();
 
     return dispatch({
       type: 'GET_AFFILIATE_INVOICES_SUCCESS',
