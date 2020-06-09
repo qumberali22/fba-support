@@ -81,7 +81,8 @@ export const saveItemForStorage = ({
   sellableQuantity,
   unSellableQuantity,
   userID,
-  vendorItemId
+  vendorItemId,
+  removalId
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
   let locationItems = [];
@@ -98,6 +99,7 @@ export const saveItemForStorage = ({
     url: '/api/v2/locations',
     params: {
       location: {
+        fba_removal_shipment_id: removalId,
         pallet: palletNumberForStorage,
         row: rowNumberForStorage,
         user_id: userID,

@@ -340,12 +340,18 @@ class FbaRemovalShipmentDetails extends React.Component {
           disabled={isSubmit}>
           Submit
         </Button>
-        <Button
-          type='primary'
-          style={{ marginLeft: '5px' }}
-          onClick={() => this.setState({ isAddToWorkOrderModalOpen: true })}>
-          Add to Work Order
-        </Button>
+        {
+          inventory_action === 'SHIP_BACK'
+          && (
+            <Button
+              disabled={isReceivedQuantityEntered || inventory_action_completed || !sellable_quantity}
+              type='primary'
+              style={{ marginRight: '5px' }}
+              onClick={() => this.setState({ isAddToWorkOrderModalOpen: true })}>
+              Add to Work Order
+            </Button>
+          )
+        }
         {
           !inventory_action || inventory_action === 'PUT_TO_STORAGE'
           && (
@@ -600,7 +606,8 @@ class FbaRemovalShipmentDetails extends React.Component {
       disposition,
       rs_images,
       user_note,
-      vendoritem
+      vendoritem,
+      id: removalId
     } = selectedSKU;
 
     const { vendor_obj, asin, id: vendorItemId } = vendoritem || {};
@@ -771,12 +778,14 @@ class FbaRemovalShipmentDetails extends React.Component {
                   unSellableQuantity: unsellable,
                   sellableQuantity: sellable,
                   userID: userId,
-                  vendorItemId: vendorItemId
+                  vendorItemId: vendorItemId,
+                  removalId
                 })
                   .then(({ success }) => {
                     if (!success) return;
                     resetFields();
                     this.setState({ isModalForStorageOpen: false });
+                    this.componentDidMount();
                   });
               }}
             />
