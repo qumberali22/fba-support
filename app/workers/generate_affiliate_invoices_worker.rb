@@ -2,7 +2,7 @@ class GenerateAffiliateInvoicesWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: false, backtrace: true, queue: :file_uploads
+  sidekiq_options retry: false, backtrace: true, queue: :default
   def perform(months_ago)
     date = [months_ago, 1].max.month.ago
     month = I18n.l(date, format: "%B")
