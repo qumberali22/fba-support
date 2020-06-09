@@ -558,13 +558,7 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
   onBtnExport = () => {
-    var excelParams = {
-      columnKeys: ['id', 'vendortitle', 'sku', 'asin'],
-      allColumns: false,
-      fileName: 'Pending Pos.csv',
-      skipHeader: false
-  }
-    this.gridApi.exportDataAsCsv(excelParams);
+    this.gridApi.exportDataAsCsv();
   };
 
   onKeywordFilterChange = _.debounce(function (event) {
