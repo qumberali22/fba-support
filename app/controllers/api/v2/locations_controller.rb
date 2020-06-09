@@ -27,7 +27,7 @@ class Api::V2::LocationsController < ActionController::API
     ((render json: {success: false, message: 'Invalid user id!'}, status: 422);return) if user.blank?
     render json: user.vendors, status: 200
   end
-  
+
   def get
     if current_user.admin?
       render json: Location.all.as_json, status: 200
@@ -55,7 +55,9 @@ class Api::V2::LocationsController < ActionController::API
   def create
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["pallet"], location_params["row"]].any?(&:blank?)
     assign_location
-    render json: {success: true, message: @location.add_items(location_params["location_items"])}, status: 200
+    message = @location.add_items(location_params["location_items"])
+    FbaRemovalShipment.find_by_id(params[:fba_removal_shipment_id]).update(inventory_action_completed: true) if params[:fba_removal_shipment_id] && FbaRemovalShipment.find_by_id(params[:fba_removal_shipment_id]) && (message.include? " successfully")
+    render json: {success: true, message: message}, status: 200
   end
 
   def add_items_to_storage

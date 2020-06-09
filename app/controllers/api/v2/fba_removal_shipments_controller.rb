@@ -170,9 +170,6 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       if vendoritem.seller_sku_id.present?
         @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: item_sku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
         @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
-
-        @fba_removal_shipment.auto_add_to_po(vendoritem)
-        @fba_removal_shipment.update(inventory_action_completed: true)
       else
         @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments], inventory_action_completed: true)
         if Rails.env.production? || Rails.env.staging?
