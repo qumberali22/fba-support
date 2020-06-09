@@ -163,7 +163,7 @@ export default class AddToShipmentModal extends Component {
                 style={{ width: '200px' }}
               />,
               <Popconfirm
-                title='Working shipments already exist. Do you want to create new Shipment?'
+                title='Working Shipment already exist. Would you like to create a new Shipment?'
                 placement='left'
                 key={1}
                 okText='Yes'
