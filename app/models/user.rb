@@ -102,6 +102,7 @@ class User < ApplicationRecord
   has_many  :locations
   has_many  :location_histories
   has_many  :inventory_supply_lists
+  has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
@@ -239,10 +240,6 @@ class User < ApplicationRecord
     email == 'steven@wraithco.com'
   end
 
-  def worker_of_owner?
-    is_owner? || warehouse_manager&.is_owner?
-  end
-
   def admin?
     return false if role.blank?
     role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
@@ -267,7 +264,6 @@ class User < ApplicationRecord
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
-      hash[:worker_of_owner] = worker_of_owner?
       hash[:warehouse] = warehouse
       unless options[:for_drop_down]
         hash[:role] = role

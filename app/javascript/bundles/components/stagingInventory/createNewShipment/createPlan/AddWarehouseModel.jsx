@@ -7,16 +7,8 @@ class Grid extends React.Component {
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
     const { warehousesProp, form } = this.props;
-    const { saveCompanyAddress, getWarehouses, selectedWorkOrder } = warehousesProp || {};
-
-    const { workable } = selectedWorkOrder || {};
-    const { pending_po_index } = workable || {};
-    const { vendor } = pending_po_index || {};
-    const { user } = vendor || {};
-
-    const companyId = user && user.company && user.company.id;
-
-    console.log('Company ID: ', companyId);
+    const { saveCompanyAddress, getWarehouses, current_user } = warehousesProp || {};
+    const companyId = current_user && current_user.company && current_user.company.id;
 
     form.validateFieldsAndScroll((err, values) => {
       const { closeModalForCompanyAddress } = this.props;

@@ -58,6 +58,7 @@ class OutboundShipment < ApplicationRecord
     belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 
     after_update :update_storage
+    after_destroy :re_sync_quantity
 
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
@@ -129,7 +130,7 @@ class OutboundShipment < ApplicationRecord
       ppo_bundle_quantity
     end
 
-    def as_json(*)
+    def as_json(options = {})
         super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
@@ -152,11 +153,12 @@ class OutboundShipment < ApplicationRecord
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
-            hash["inbound_shipment_item"] =  inbound_shipment_item
+            hash["inbound_shipment_item"] =  inbound_shipment_item.as_json(current_user: options[:current_user])
             hash["work_order_detail"] =  work_order_detail
             hash["received_by"] = receiver
             hash["warehouse"] = receiver&.warehouse
         end
+
     end
 
     def boxable_quantity
@@ -233,7 +235,9 @@ class OutboundShipment < ApplicationRecord
           changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
           shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
         end
-        workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
+        sellable_quantity = sellable_quantity - shipment_quantity
+        staging_quantity = (staging_quantity - shipment_quantity)
+        workable.update(sellable_quantity: (sellable_quantity < 0) ? 0 : sellable_quantity , staging_quantity:  (staging_quantity < 0) ? 0 : staging_quantity)
       end
       update_columns(working_status: 'Completed')
     end
@@ -315,6 +319,18 @@ class OutboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def re_sync_quantity
+    if workable_type == "LocationItem"
+      returned_quantity = received_quantity * ppo_bundle_quantity
+      workable.sellable_quantity = (workable.sellable_quantity + returned_quantity) if (stage_status == "SHIPMENT")
+      workable.staging_quantity = ((workable.staging_quantity - returned_quantity) < 0) ? 0 : (workable.staging_quantity - returned_quantity) unless (stage_status == "SHIPMENT")
+      workable.save
+    elsif workable_type == "FbaRemovalShipment"
+      workable.sellable_quantity = (workable.sellable_quantity + received_quantity)
+      workable.save
+    end
   end
 
   def self.mix_2d_removal_update(work_orders)
