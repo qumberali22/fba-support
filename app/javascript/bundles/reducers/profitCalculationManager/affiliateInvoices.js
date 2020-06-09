@@ -49,12 +49,13 @@ const affiliateInvoices = (state = initialState, action) => {
       };
     }
     case 'GET_AFFILIATE_INVOICES_SUCCESS': {
-      const { invoices, totalInvoices } = action.payload;
+      const { invoices, totalInvoices, latestUpdatedAt } = action.payload;
       return {
         ...state,
         fetching: false,
         invoices,
-        totalInvoices
+        totalInvoices,
+        latestUpdatedAt
       };
     }
     case 'GET_AFFILIATE_INVOICES_FAILED': {
