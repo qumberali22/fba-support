@@ -385,7 +385,7 @@ class Grid extends React.Component {
       children: [{
         headerName: 'On Order',
         field: 'order_qty',
-        width: 120,
+        width: 100,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
             return value;
@@ -433,7 +433,7 @@ class Grid extends React.Component {
       },{
         headerName: 'Pending',
         field: 'total_warehouse_pending_quantity',
-        width: 120,
+        width: 100,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
             return value;
@@ -470,7 +470,7 @@ class Grid extends React.Component {
       children: [{
         headerName: 'Received',
         field: 'total_amz_received_quantity',
-        width: 120,
+        width: 100,
         cellStyle: (params) => {
           const { data, value } = params;
           const { total_shipped_pack_to_amz } = data;
