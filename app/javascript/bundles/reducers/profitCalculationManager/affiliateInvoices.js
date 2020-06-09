@@ -14,7 +14,7 @@ const initialState = {
   //   value: moment().add(-1, 'month').startOf('month').toISOString()
   // }
 ],
-  latestUpdatedAt: null,
+isRegenerateInvoice: false,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
@@ -49,13 +49,13 @@ const affiliateInvoices = (state = initialState, action) => {
       };
     }
     case 'GET_AFFILIATE_INVOICES_SUCCESS': {
-      const { invoices, totalInvoices, latestUpdatedAt } = action.payload;
+      const { invoices, totalInvoices, isRegenerateInvoice } = action.payload;
       return {
         ...state,
         fetching: false,
         invoices,
         totalInvoices,
-        latestUpdatedAt
+        isRegenerateInvoice
       };
     }
     case 'GET_AFFILIATE_INVOICES_FAILED': {
@@ -115,8 +115,7 @@ const affiliateInvoices = (state = initialState, action) => {
         ...action.payload,
         regenertateInvoices: {
           ...state.regenertateInvoices,
-          fetching: false,
-          ...action.payload
+          fetching: false
         }
       };
     }

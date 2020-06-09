@@ -351,10 +351,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { affiliateInvoices, regeneratePreviousMonthInvoices, regenertateInvoices, latestUpdatedAt }  = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices, regenertateInvoices, isRegenerateInvoice }  = this.props;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
-    const isRegenerateInvoice = moment(latestUpdatedAt).add(1, 'hour') < moment() || !affiliateInvoices || !affiliateInvoices.length;
 
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
@@ -420,9 +419,9 @@ class Grid extends React.Component {
                     placement='left'
                     okText='yes'
                     cancelText='No'
-                    disabled={isRegenerateInvoice}>
+                    disabled={!isRegenerateInvoice}>
                     <Button
-                      disabled={isRegenerateInvoice}
+                      disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices

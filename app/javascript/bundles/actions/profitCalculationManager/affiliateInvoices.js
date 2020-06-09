@@ -2,6 +2,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
+import moment from 'moment';
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_FOR_AFFILIATE_INVOICES', payload: { pageNumber } });
@@ -118,12 +119,14 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       latest_updated_at: latestUpdatedAt
     } = data;
 
+    const isRegenerateInvoice = !latestUpdatedAt ||  moment(latestUpdatedAt).add(1, 'hour') < moment();
+
     return dispatch({
       type: 'GET_AFFILIATE_INVOICES_SUCCESS',
       payload: {
         invoices,
         totalInvoices,
-        latestUpdatedAt
+        isRegenerateInvoice
       }
     });
   }).catch((error) => {
@@ -187,6 +190,9 @@ export const regeneratePreviousMonthInvoices = () => (dispatch) => {
   })
     .then(({ data }) => {
       const { message, latest_updated_at: latestUpdatedAt } = data || {};
+
+      const isRegenerateInvoice = latestUpdatedAt &&  moment(latestUpdatedAt).add(1, 'hour') < moment();
+
       notification.success({
         message: 'REGENERATE PREVIOUS MONTH AFFILIATE INVOICES',
         description: message,
@@ -195,7 +201,7 @@ export const regeneratePreviousMonthInvoices = () => (dispatch) => {
 
       return dispatch({
         type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_SUCCESS',
-        payload: { latestUpdatedAt }
+        payload: { isRegenerateInvoice }
       });
     })
     .catch((error) => {
