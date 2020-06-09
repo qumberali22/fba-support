@@ -1,4 +1,6 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
+  include ::SellerSkusHelper
+
   before_action :authenticate_user!
   before_action :check_authorise_user, only: [:by_tracking_id, :presigned_urls]
   before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po, :generate_work_order]
@@ -205,12 +207,52 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def generate_work_order
-    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:quantity], params[:bundle_quantity]].any?(&:blank?)
-    stag_qty = params[:quantity].to_i * params[:bundle_quantity].to_i
-    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) if stag_qty > @fba_removal_shipment.sellable_quantity
+    box_qty = params[:box_qty].to_i
+    case_qty = params[:case_qty].to_i
+    quantity = params[:quantity].to_i
+    loose_box = params[:loose_box]
 
-    @fba_removal_shipment.add_to_work_order(params[:quantity].to_i, params[:bundle_quantity].to_i)
-    render json: {fba_removal_shipment: @fba_removal_shipment, success: true, message: "Item has been successfully added to Work Order."}, status: 200
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:bundle_quantity]].any?(&:blank?)
+    ppo_bundle_quantity = (params[:bundle_quantity].to_i < 1) ? 1 : params[:bundle_quantity].to_i
+
+    seller_sku = @fba_removal_shipment.try(:vendoritem).try(:seller_sku)
+    if seller_sku.nil?
+      render json: {success: false,msg: 'SellerSku is not created yet.'}, status: 422
+      return
+    end
+
+    unless seller_sku.user.mws_key_valid
+      render json: {success: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
+      return
+    end
+    if seller_sku.needed_refresh_prep
+      update_prepinstructions(seller_sku.id)
+      seller_sku.reload
+    end
+
+    if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
+      update_shipplaninformation(seller_sku.id)
+      seller_sku.reload
+    end
+
+    unless seller_sku.is_valid_fnsku
+      render json: {success: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
+      return
+    end
+    if loose_box && (quantity > 0)
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @fba_removal_shipment.sync_quantity(quantity)
+      work_order = @fba_removal_shipment.work_orders.create({working_quantity: quantity, vendoritem_id: @fba_removal_shipment.vendoritem.id, loose_box: true, by_new_flow: true, cost: (quantity * @fba_removal_shipment.vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity })
+      render json: {success: true, message: "Added to work order successfully!", fba_removal_shipment: @fba_removal_shipment}, status: 200
+      return
+    else
+      quantity = (box_qty * case_qty)
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @fba_removal_shipment.sync_quantity(quantity)
+      work_order = @fba_removal_shipment.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: @fba_removal_shipment.vendoritem.id, by_new_flow: true, cost: ((box_qty * case_qty) * @fba_removal_shipment.vendoritem.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity }])
+      render json: {success: true, message: "Added to work order successfully!", fba_removal_shipment: @fba_removal_shipment}, status: 200
+      return
+    end
+    @fba_removal_shipment.update(inventory_action_completed: true)
+    render json: {success: false, msg: 'Error occured when generate work order.'}, status: 422
   end
 
   private

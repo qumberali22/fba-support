@@ -53,11 +53,11 @@ export const getStagingInventory = () => (dispatch, getState) => {
 
 export const setStageableType = (stageableType) => (dispatch, getState) => {
   const { filters } = getState().stagingInventory;
-  const filterIndex = findIndex(filters, { field: 'stageable_type' });
+  const filterIndex = findIndex(filters, { field: 'workable_type' });
   if (filterIndex === -1) {
     if (stageableType) {
       filters.push({
-        field: 'stageable_type',
+        field: 'workable_type',
         operator: '=',
         value: stageableType
       });
@@ -247,7 +247,10 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
     url: `/api/v2/addresses/${companyId}/company_addresses`
   })
     .then(({ data }) => {
-      const { addresses: warehouses } = data || {};
+      let { addresses: warehouses } = data || {};
+
+      warehouses = warehouses.filter(({ addressable_id }) => (addressable_id === companyId));
+
       dispatch({
         type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS',
         payload: { warehouses }

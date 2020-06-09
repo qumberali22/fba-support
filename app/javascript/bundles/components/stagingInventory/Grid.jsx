@@ -70,7 +70,7 @@ class Grid extends React.Component {
           field: 'workable.pending_po_index.po_code',
           width: 120,
           cellRenderer: ({ value, data }) => {
-            return (value || data.workable.pending_po_index.po_name || 'N/A');
+            return (value || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
           }
         }, {
           headerName: 'Title',
@@ -665,16 +665,8 @@ class Grid extends React.Component {
   }
 
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, selectedWorkOrder } = this.props;
-
-    const { workable } = selectedWorkOrder || {};
-    const { pending_po_index } = workable || {};
-    const { vendor } = pending_po_index || {};
-    const { user } = vendor || {};
-
-    const companyId = user && user.company && user.company.id;
-
-    console.log('Company ID: ', companyId);
+    const { getWarehouses, current_user } = this.props;
+    const companyId = current_user && current_user.company && current_user.company.id;
 
     getWarehouses({ companyId });
     this.setState({ isAddToNewShipmentDrawerOpen: true });
@@ -930,6 +922,8 @@ class Grid extends React.Component {
             placeholder='Select stageable type'
             onChange={this.selectStageableType}>
             <Option value='PendingPo'>Pending PO</Option>
+            <Option value='LocationItem'>Internal Storage</Option>
+            <Option value='FbaRemovalShipment'>Fba Removal Shipment</Option>
           </Select>
         )
       },

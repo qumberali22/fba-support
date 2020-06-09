@@ -314,6 +314,7 @@ Rails.application.routes.draw do
           get :stored_items
           get :users
           get :vendors
+          get :get
         end
         member do
           delete :remove_items

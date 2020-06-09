@@ -83,26 +83,20 @@ class Grid extends React.Component {
     width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
-      const { current_user } = this.props;
-      const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
       const showAttachLocation = () => {
-        if (isAdmin) {
-          return (
-            <Tooltip
-              title='Attach Location'
-              placement='topRight'>
-              <Button
-                style={{ width: 35, marginRight: 5 }}
-                size='small'
-                onClick={() => this.handleAttachLocation({ data })}>
-                <Icon type='tags-o' />
-              </Button>
-            </Tooltip>
-          )
-        }
-
-        return null;
+        return (
+          <Tooltip
+            title='Attach Location'
+            placement='topRight'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              size='small'
+              onClick={() => this.handleAttachLocation({ data })}>
+              <Icon type='tags-o' />
+            </Button>
+          </Tooltip>
+        );
       }
 
       return (
@@ -365,20 +359,15 @@ class Grid extends React.Component {
                 placeholder="Shipment ID"
                 style={{ width: '150px', marginRight: '5px' }}
               />
-              {
-                isAdmin
-                && (
-                  <Tooltip
-                    title='Show Locations'
-                    placement='topRight'>
-                    <Button
-                      type='primary'
-                      icon='inbox'
-                      onClick={() => this.handleOpenLocstionOpen()}
-                    />
-                  </Tooltip>
-                )
-              }
+              <Tooltip
+                title='Show Locations'
+                placement='topRight'>
+                <Button
+                  type='primary'
+                  icon='inbox'
+                  onClick={() => this.handleOpenLocstionOpen()}
+                />
+              </Tooltip>
               <div style={{ marginTop: '5px'}}>
                 <div style={{ float: 'right' }}>
                   <Input

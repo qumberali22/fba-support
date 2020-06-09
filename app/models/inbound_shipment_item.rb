@@ -126,7 +126,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def as_json(option={})
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
-      hash[:inbound_shipment] = inbound_shipment
+      hash[:inbound_shipment] = inbound_shipment.as_json(current_user: option[:current_user])
       hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
@@ -166,6 +166,18 @@ class InboundShipmentItem < ApplicationRecord
 
   def item_sku
     inbound_shipment.user.seller_skus.find_by(sku: seller_sku)
+  end
+
+  def sync_internal_storage_quantity
+    outbound_shipments.each do |work_order|
+      if work_order.workable_type == 'LocationItem'
+        workable = work_order.workable
+        returned_quantity = work_order.in_shipment_quantity
+        workable.staging_quantity = workable.staging_quantity + returned_quantity
+        workable.sellable_quantity = workable.sellable_quantity + returned_quantity
+        workable.save
+      end
+    end
   end
 
   private

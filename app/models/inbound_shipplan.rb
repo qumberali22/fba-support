@@ -54,7 +54,7 @@ class InboundShipplan < ApplicationRecord
         sku_count: sku_count,
         ship_qty: ship_qty,
         inbound_shipplan_items: inbound_shipplan_items.as_json,
-        expected_location: (option[:current_user] && option[:current_user].worker_of_owner?) ? expected_location : nil
+        expected_location: expected_location
     }
     end
 
