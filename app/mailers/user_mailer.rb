@@ -291,4 +291,10 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
   end
 
+  def affiliate_invoices_generated(month)
+    @month = month
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address("steven@sales.support"), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
+  end
+
 end

@@ -2,6 +2,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
+import moment from 'moment';
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_FOR_AFFILIATE_INVOICES', payload: { pageNumber } });
@@ -112,8 +113,22 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    const { total_invoices: totalInvoices, affiliate_invoices: invoices } = data;
-    return dispatch({ type: 'GET_AFFILIATE_INVOICES_SUCCESS', payload: { invoices, totalInvoices } });
+    const {
+      total_invoices: totalInvoices,
+      affiliate_invoices: invoices,
+      latest_updated_at: latestUpdatedAt
+    } = data;
+
+    const isRegenerateInvoice = latestUpdatedAt &&  moment(latestUpdatedAt).add(1, 'hour') < moment();
+
+    return dispatch({
+      type: 'GET_AFFILIATE_INVOICES_SUCCESS',
+      payload: {
+        invoices,
+        totalInvoices,
+        isRegenerateInvoice
+      }
+    });
   }).catch((error) => {
     notification.error({
       message: 'GET AFFILIATE INVOICES',
@@ -165,4 +180,41 @@ export const getUsers = () => (dispatch, getState) => {
     });
     return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_FAILED' });
   });
+};
+
+export const regeneratePreviousMonthInvoices = () => (dispatch) => {
+  dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: '/api/v2/affiliate_invoices/regenerate_invoices',
+  })
+    .then(({ data }) => {
+      const { message, latest_updated_at: latestUpdatedAt } = data || {};
+
+      const isRegenerateInvoice = latestUpdatedAt &&  moment(latestUpdatedAt).add(1, 'hour') < moment();
+
+      notification.success({
+        message: 'REGENERATE PREVIOUS MONTH AFFILIATE INVOICES',
+        description: message,
+        top: 65
+      });
+
+      return dispatch({
+        type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_SUCCESS',
+        payload: { isRegenerateInvoice }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REGENERATE PREVIOUS MONTH AFFILIATE INVOICES',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_FAILED' });
+    });
 };
