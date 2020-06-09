@@ -351,9 +351,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { affiliateInvoices, regeneratePreviousMonthInvoices, regenertateInvoices, isRegenerateInvoice }  = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices }  = this.props;
+    const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
-    const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
 
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
@@ -369,7 +369,7 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForProfitCalculationManagerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '85px' }}
+          style={{ height: '86px' }}
           title='Invoices'
           extra={
             <div style={{ marginRight: '-13px' }}>
