@@ -418,7 +418,7 @@ export const getLocations = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_REQUEST' });
   return axios({
     method: 'GET',
-    url: '/api/v2/locations',
+    url: '/api/v2/locations/get',
     params: {
       user_id: userId
     }
