@@ -56,8 +56,7 @@ class Api::V2::LocationsController < ActionController::API
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["pallet"], location_params["row"]].any?(&:blank?)
     assign_location
     message = @location.add_items(location_params["location_items"])
-    binding.pry
-    FbaRemovalShipment.find_by_id(params[:fba_removal_shipment_id]).update(inventory_action_completed: true) if params[:fba_removal_shipment_id] && FbaRemovalShipment.find_by_id(params[:fba_removal_shipment_id]) && (message.include? " successfully")
+    FbaRemovalShipment.find_by_id(location_params["fba_removal_shipment_id"]).update(inventory_action_completed: true) if location_params["fba_removal_shipment_id"] && FbaRemovalShipment.find_by_id(location_params["fba_removal_shipment_id"]) && (message.include? " successfully")
     render json: {success: true, message: message}, status: 200
   end
 
