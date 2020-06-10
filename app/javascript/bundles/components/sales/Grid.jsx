@@ -59,8 +59,8 @@ class Grid extends React.Component {
             { data: total_other_finances, name: 'Others', color: '#965B33'},
             { data: total_orders, name: 'Total Orders', color: '#E9AD02'},
             { data: total_units_sold, name: 'Units Sold', color: '#26292A'},
-            { data: refund_sale, name: 'Refund Sale', color: '#23b7e5'},
-            { data: refund_units, name: 'Refund Units', color: '#8085e8'}
+            { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5'},
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8'}
           ]
         }
       });
@@ -247,17 +247,18 @@ class Grid extends React.Component {
         },
         {
           type: 'column',
-          name: 'Refund Sale',
+          name: 'Sale Refunded',
           data: [],
           color: '#23b7e5',
           stack: 'sale'
         },
         {
-          type: 'column',
-          name: 'Refund Units',
+          type: 'line',
+          name: 'Units Refunded',
           data: [],
           color: '#8085e8',
-          stack: 'sale'
+          stack: 'sale',
+          yAxis: 1
         }
       ]
     },
@@ -317,7 +318,12 @@ class Grid extends React.Component {
             }
             return 'N/A'
           }
-        }, {
+        },
+      ]
+    },
+    {
+      headerName: 'Units',
+      children: [{
           headerName: 'Sold',
           field: 'sold_units',
           width: 90,
@@ -329,9 +335,9 @@ class Grid extends React.Component {
             return 'N/A'
           }
         }, {
-          headerName: 'Refund Units',
+          headerName: 'Refunded',
           field: 'refund_units',
-          width: 90,
+          width: 110,
           sortable: false,
           cellRenderer: ({ value }) => {
             if (value || value === 0){
@@ -350,19 +356,24 @@ class Grid extends React.Component {
           width: 90,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
-        }, {
-          headerName: 'Sale',
-          field: 'sold_amount_for_sales',
-          width: 90,
-          sortable: false,
-          cellRenderer: (params) => this.formatAmount(params.value)
-        }, {
-          headerName: 'Refund Sales',
-          field: 'refund_sales',
-          width: 90,
-          sortable: false,
-          cellRenderer: (params) => this.formatAmount(params.value)
         }
+      ]
+    },
+    {
+      headerName: 'Sale',
+      children: [{
+        headerName: 'Total',
+        field: 'sold_amount_for_sales',
+        width: 90,
+        sortable: false,
+        cellRenderer: (params) => this.formatAmount(params.value)
+      }, {
+        headerName: 'Refunded',
+        field: 'refund_sales',
+        width: 110,
+        sortable: false,
+        cellRenderer: (params) => this.formatAmount(params.value)
+      }
       ]
     }, {
       headerName: 'Total Fees',
@@ -485,8 +496,8 @@ class Grid extends React.Component {
           { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-          { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-          { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+          { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
         ]
       }
     });
@@ -540,8 +551,8 @@ class Grid extends React.Component {
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
+              { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -569,8 +580,8 @@ class Grid extends React.Component {
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
+              { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -610,8 +621,8 @@ class Grid extends React.Component {
             { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-            { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-            { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
+            { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
           ]
         }
       });
@@ -653,8 +664,8 @@ class Grid extends React.Component {
             { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-            { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-            { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+            { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
           ]
         }
       });
@@ -690,8 +701,8 @@ class Grid extends React.Component {
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -719,8 +730,8 @@ class Grid extends React.Component {
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -748,8 +759,8 @@ class Grid extends React.Component {
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -777,8 +788,8 @@ class Grid extends React.Component {
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Refund Units', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -813,8 +824,8 @@ class Grid extends React.Component {
             { data: total_other_finances, name: 'Others', color: '#965B33' },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02' },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A'},
-            { data: refund_sale, name: 'Refund Sale', color: '#23b7e5' },
-            { data: refund_units, name: 'Refund Units', color: '#8085e8' }
+            { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' },
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8' }
           ]
         }
       });
@@ -856,43 +867,42 @@ class Grid extends React.Component {
     const salesList = [];
     Object.entries(aggregate_data).forEach(([key, value]) => {
       if (key.includes('orders')){
-        salesList.push({key: 'Orders', value, color: '#E9AD02'});
+        salesList.push({key: 'Orders', value, order: 1, color: '#E9AD02'});
       } else if (key == 'total_units_sold') {
-        salesList.push({ key: 'Units Sold', value, color: '#27292A' });
+        salesList.push({ key: 'Units Sold', value, order: 2, color: '#27292A' });
+      } else if (key == 'refund_units') {
+        salesList.push({ key: 'Units Refunded', value, order: 3, color: '#8085e8' });
       } else if (key.includes('amount')) {
         const sales = this.formatAmount(value);
-        salesList.push({ key: 'Sale', value: sales, color: '#DEDEDE' });
-      } else if (key.includes('cost')) {
-        const costPrice = this.formatAmount(value);
-        salesList.push({ key: 'Cost Price', value: costPrice, color: '#1679C1' });
-      } else if (key.includes('amazon')) {
-        const amazonFees = this.formatAmount(value);
-        salesList.push({ key: 'Amazon Fees', value: amazonFees, color: '#CF191A' });
-      } else if (key.includes('taxes')) {
-        const taxes = this.formatAmount(value);
-        salesList.push({ key: 'Taxes', value: taxes, color: '#D837FF' });
-      } else if (key.includes('promotions')) {
-        const promotions = this.formatAmount(value);
-        salesList.push({ key: 'Promotions', value: promotions, color: 'orange' });
-      } else if (key.includes('finances')) {
-        const finances = this.formatAmount(value);
-        salesList.push({ key: 'Others', value: finances, color: '#965B33' });
-      } else if (key.includes('gross')) {
-        const grossProfit = this.formatAmount(value);
-        salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
-      } else if (key.includes('net')) {
-        const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
+        salesList.push({ key: 'Sale', value: sales, order: 4, color: '#DEDEDE' });
       } else if (key == 'refund_sale') {
         const refundSale = this.formatAmount(value);
-        salesList.push({ key: 'Refund Sale', value: refundSale, color: '#23b7e5' });
-      } else if (key == 'refund_units') {
-        const refundUnits = this.formatAmount(value);
-        salesList.push({ key: 'Refund Units', value: refundUnits, color: '#8085e8' });
+        salesList.push({ key: 'Sale Refunded', value: refundSale, order: 5, color: '#23b7e5' });
+      } else if (key.includes('cost')) {
+        const costPrice = this.formatAmount(value);
+        salesList.push({ key: 'Cost Price', value: costPrice, order: 6, color: '#1679C1' });
+      } else if (key.includes('amazon')) {
+        const amazonFees = this.formatAmount(value);
+        salesList.push({ key: 'Amazon Fees', value: amazonFees, order: 7, color: '#CF191A' });
+      } else if (key.includes('taxes')) {
+        const taxes = this.formatAmount(value);
+        salesList.push({ key: 'Taxes', value: taxes, order: 8, color: '#D837FF' });
+      } else if (key.includes('promotions')) {
+        const promotions = this.formatAmount(value);
+        salesList.push({ key: 'Promotions', value: promotions, order: 9, color: 'orange' });
+      } else if (key.includes('finances')) {
+        const finances = this.formatAmount(value);
+        salesList.push({ key: 'Others', value: finances, order: 10, color: '#965B33' });
+      } else if (key.includes('gross')) {
+        const grossProfit = this.formatAmount(value);
+        salesList.push({ key: 'Gross Profit', value: grossProfit, order: 11, color: '#DEDEDE' });
+      } else if (key.includes('net')) {
+        const netProfit = this.formatAmount(value);
+        salesList.push({ key: 'Net Profit', value: netProfit, order: 12, color: '#16AA3A' });
       }
     });
 
-    return salesList;
+    return salesList.sort((a, b) =>  a.order - b.order);
   }
 
   handleOpenChange = (status) => {
