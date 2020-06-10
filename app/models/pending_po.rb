@@ -346,7 +346,7 @@ class PendingPo < ApplicationRecord
   end
 
   def warehouse_pending_quantity
-    in_shipment_quantity_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status NOT IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS + InboundShipment::CANCELLED_SHIPMENT_STATUSES).sum("in_shipment_quantity * ppo_bundle_quantity")
+    in_shipment_quantity_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity * ppo_bundle_quantity")
     workable_quantity_in_units = work_orders.sum(&:workable_quantity_in_units)
     in_shipment_quantity_in_units + workable_quantity_in_units
   end
