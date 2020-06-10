@@ -93,9 +93,11 @@ class PendingPoIndex < ApplicationRecord
       hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
       hash[:ship_to_addresses] = current_ship_to_addresses
       hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
+      hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
       hash[:total_warehouse_pending_quantity] = total_warehouse_pending_quantity
+      hash[:total_warehouse_pending_quantity_in_units] = total_warehouse_pending_quantity_in_units
       hash[:total_amz_received_quantity] = total_amz_received_quantity
-      hash[:total_amz_reimbursed_quantity] = total_amz_reimbursed_quantity
+      hash[:total_amz_received_quantity_in_units] = total_amz_received_quantity_in_units
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
@@ -137,20 +139,36 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(work_orders: {inbound_shipment_item: :inbound_shipment}).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 
+  def total_shipped_pack_to_amz_in_units
+    pending_pos.joins(work_orders: {inbound_shipment_item: :inbound_shipment}).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity), 0) AS final_quantity").first.final_quantity
+  end
+
   def total_warehouse_received_quantity
     pending_pos.sum(&:warehouse_received_quantity)
+  end
+
+  def total_warehouse_received_quantity_in_units
+    pending_pos.sum(&:warehouse_received_quantity_in_units)
   end
 
   def total_warehouse_pending_quantity
     pending_pos.sum(&:warehouse_pending_quantity)
   end
 
+  def total_warehouse_pending_quantity_in_units
+    pending_pos.sum(&:warehouse_pending_quantity_in_units)
+  end
+
   def total_amz_received_quantity
     pending_pos.sum(&:amz_received_quantity)
   end
 
-  def total_amz_reimbursed_quantity
-    pending_pos.sum(&:amz_reimbursed_quantity)
+  def total_amz_received_quantity_in_units
+    pending_pos.sum(&:amz_received_quantity_in_units)
+  end
+
+  def total_reimbursed
+    pending_pos.sum(:reimbursed)
   end
 
   def missing_quantity

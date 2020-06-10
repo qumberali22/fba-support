@@ -31,6 +31,7 @@
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
+#  reimbursed                   :integer
 #
 # Indexes
 #

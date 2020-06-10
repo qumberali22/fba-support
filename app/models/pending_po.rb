@@ -31,6 +31,7 @@
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
+#  reimbursed                   :integer
 #
 # Indexes
 #
@@ -237,10 +238,13 @@ class PendingPo < ApplicationRecord
       hash["order_quantity"] = order_quantity
       hash["shipped_packs"] = shipped_packs
       hash["shipped_to_amz"] = shipped_to_amz
+      hash["shipped_to_amz_in_units"] = shipped_to_amz_in_units
       hash["warehouse_received_quantity"] = warehouse_received_quantity
+      hash["warehouse_received_quantity_in_units"] = warehouse_received_quantity_in_units
       hash["warehouse_pending_quantity"] = warehouse_pending_quantity
+      hash["warehouse_pending_quantity_in_units"] = warehouse_pending_quantity_in_units
       hash["amz_received_quantity"] = amz_received_quantity
-      hash["amz_reimbursed_quantity"] = amz_reimbursed_quantity
+      hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
@@ -342,25 +346,39 @@ class PendingPo < ApplicationRecord
   end
 
   def warehouse_received_quantity
+    work_orders.sum(&:received_quantity)
+  end
+
+  def warehouse_received_quantity_in_units
     work_orders.sum(&:received_quantity_in_units)
   end
 
   def warehouse_pending_quantity
+    in_shipment_quantity = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity")
+    workable_quantity = work_orders.sum(&:workable_quantity)
+    in_shipment_quantity + workable_quantity
+  end
+
+  def warehouse_pending_quantity_in_units
     in_shipment_quantity_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity * ppo_bundle_quantity")
     workable_quantity_in_units = work_orders.sum(&:workable_quantity_in_units)
     in_shipment_quantity_in_units + workable_quantity_in_units
   end
 
   def shipped_to_amz
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
+  end
+
+  def shipped_to_amz_in_units
     work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
   def amz_received_quantity
-    work_orders.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
+    work_orders.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received")
   end
 
-  def amz_reimbursed_quantity
-    [shipped_to_amz - amz_received_quantity, 0].max
+  def amz_received_quantity_in_units
+    work_orders.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
 end
