@@ -425,6 +425,10 @@ class SellerSku < ApplicationRecord
     financial_events.principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
   end
 
+  def refunds_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    financial_events.refund_principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+  end
+
   def quantity_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     @quantity_sold_between ||= {}
     @quantity_sold_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('quantity')
@@ -616,6 +620,8 @@ class SellerSku < ApplicationRecord
       'sold_units' => quantity_sold_between(start_date, end_date),
       'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
+      'refund_units' => refunds_between(start_date, end_date).sum(:quantity),
+      'refund_sales' => refunds_between(start_date, end_date).sum(:amount),
       'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
       'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
