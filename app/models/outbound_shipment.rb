@@ -101,6 +101,10 @@ class OutboundShipment < ApplicationRecord
       end
     end
 
+    def workable_quantity_in_units
+      workable_quantity * bundle_quantity
+    end
+
     def received_quantity_pack
       (received_quantity / bundle_quantity).to_i
     end
