@@ -19,8 +19,8 @@ const RepriceApp = (props) => (
   <Provider store={configureStore(props)}>
     <BrowserRouter>
       <Switch>
-        <ContainerRoute exact path="/react/reprice/strategy/new-strategy" component={RepriceContainer} />
-        <ContainerRoute exact path="/react/reprice/strategy/listing" component={StrategyListingContainer} />
+        <ContainerRoute exact path="/react/reprice/strategy/:id" component={RepriceContainer} />
+        <ContainerRoute exact path="/react/reprice/strategies" component={StrategyListingContainer} />
         <ContainerRoute exact path="/react/reprice/products" component={ProductListingContainer} />
         <ContainerRoute exact path="/react/reprice/price-history" component={PriceHistoryContainer} />
         <ContainerRoute exact path="/react/reprice/settings" component={SettingsContainer} />

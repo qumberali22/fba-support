@@ -28,6 +28,31 @@ class Api::V2::RepricerController < ActionController::API
     render json: response
   end
 
+  def get_strategy
+    query_params = request_url.split('/get_strategy')[1]
+    url = action_url + "get_strategy/" + query_params
+    begin
+      response = HTTParty.get(url)
+      if response['error']
+        response =  {
+          success: false,
+          error: response['error']
+        }
+      else
+        response = {
+          success: true,
+          strategy: response['strategy'],
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
+  end
+
   def get_strategies
     query_params = request_url.split('/get_strategies')[1]
     url = action_url + "get_strategies/" + query_params
@@ -82,31 +107,6 @@ class Api::V2::RepricerController < ActionController::API
 
   def update_strategy
     url = action_url  + "strategies/" + params[:id]
-
-    begin
-      response = HTTParty.patch(url, body: params[:strategy])
-
-      if response['error']
-        render json: {
-          success: false,
-          error: response['error']
-        }
-      else
-        render json: {
-          success: true,
-          strategy: response['strategy']
-        }
-      end
-    rescue => e
-      render json: {
-        success: false,
-        error: e.to_s
-      }
-    end
-  end
-
-  def min_max_pricing
-    url = action_url  + "strategies/min-max-pricing/" + params[:id]
 
     begin
       response = HTTParty.patch(url, body: params[:strategy])

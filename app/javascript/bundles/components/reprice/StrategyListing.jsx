@@ -39,6 +39,11 @@ class Listing extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  getCompetitionTypeText = (value) => {
+    if (value === 'onlyLowest') return 'Only Lowest'
+    if (value === 'onlyBuyBox') return 'Only Buy Box'
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -55,6 +60,12 @@ class Listing extends React.Component {
       filter: true,
       width: 600,
       cellRenderer: ({ value }) => value
+    }, {
+      headerName: 'Competition Type',
+      field: 'competitionType',
+      filter: true,
+      width: 600,
+      cellRenderer: ({ value }) => this.getCompetitionTypeText(value)
     // }, {
     //   headerName: 'Assigned Products',
     //   field: 'assignedProducts',
@@ -88,7 +99,7 @@ class Listing extends React.Component {
                 onClick={() => this.handleCloneStrategy(data)}
               />
             </Tooltip> */}
-            <Tooltip title='View Strategy'>
+            {/* <Tooltip title='View Strategy'>
               <Button
                 key='eye'
                 style={{ marginRight: 5 }}
@@ -96,14 +107,14 @@ class Listing extends React.Component {
                 icon='eye'
                 onClick={() => this.handleViewStrategy(data)}
                 />
-            </Tooltip>
+            </Tooltip> */}
             <Tooltip placement='right' title='Edit Strategy'>
               <Button
                 key='edit'
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='edit'
-                onClick={() => this.handleEditStrategy(data)}
+                onClick={() => this.handleEditStrategy(data._id)}
               />
             </Tooltip>
             <Tooltip title='Delete Strategy'>
@@ -124,13 +135,11 @@ class Listing extends React.Component {
   handleViewStrategy = (hash) => {    
     this.props.setViewingFlag(true);
     this.props.loadHashToAddStrategyForm(hash);
-    this.props.history.push('/react/reprice/strategy/new-strategy');
+    window.open('/react/reprice/strategy/+', '_self');
   }
 
-  handleEditStrategy = (hash) => {
-    this.props.setEditStrategy(true);
-    this.props.loadHashToAddStrategyForm(hash);
-    this.props.history.push('/react/reprice/strategy/new-strategy');
+  handleEditStrategy = (id) => {
+    window.open(`/react/reprice/strategy/${id}`, '_self');
   }
   
   handleDeleteStrategy = (data) => {
@@ -313,8 +322,8 @@ class Listing extends React.Component {
           style={{ height: '54px' }}
           title='Strategies'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>,
-            <Button key='update' onClick={() => this.props.history.push('/react/reprice/strategy/new-strategy')}>Add New Strategy</Button>
+            <Input key='filter' placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>,
+            <Button type='primary' key='update' onClick={() => window.open('/react/reprice/strategy/+', '_self')}>Add New Strategy</Button>
           ]}
         />
           <Spin tip='Loading...' spinning={fetching}>

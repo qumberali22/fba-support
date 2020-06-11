@@ -49,7 +49,7 @@ export const Strategies = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_STRATEGIES_REQUEST': {
+    case 'GET_STRATEGIES_REQUEST': case 'GET_STRATEGY_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -64,10 +64,16 @@ export const Strategies = (state = initialState, action) => {
         strategies
       };
     }
-    case 'GET_STRATEGIES_FAILED': {
+    case 'GET_STRATEGIES_FAILED': case 'GET_STRATEGY_FAILED': {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'GET_STRATEGY_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
       };
     }
     case 'ADD_STRATEGY_REQUEST': {

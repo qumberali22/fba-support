@@ -30,6 +30,32 @@ export const getStrategies = () => (dispatch, getState) => {
   });
 };
 
+export const getStrategy = (strategyId) => (dispatch, getState) => {
+  // const { pageSize, pageNumber } = getState().Strategies.pagination;
+  // const { filters, sortOptions } = getState().Strategies;
+  const { id: USER_ID } = getState().currentUser;
+  dispatch({ type: 'GET_STRATEGY_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/repricer/get_strategy',
+    params: {
+      user_id: USER_ID,
+      _id: strategyId
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_STRATEGY_SUCCESS', payload: { hashToLoad: data.strategy } });
+    // dispatch({ type: 'GET_STRATEGIES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'Get Strategies',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_STRATEGY_FAILED' });
+  });
+};
+
 export const addStrategy = (strategy) => (dispatch, getState) => {
   dispatch({ type: 'ADD_STRATEGY_REQUEST' });
 

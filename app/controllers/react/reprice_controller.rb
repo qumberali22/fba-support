@@ -5,6 +5,9 @@ class React::RepriceController < ApplicationController
   def repricing_strategy_listing
   end
 
+  def repricing_add_strategy
+  end
+
   def repricing_products_listing
   end
 
