@@ -83,6 +83,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:received_quantity] = received_quantity
       hash[:total_shipped_pack] = total_shipped_pack
       hash[:total_shipped_pack_to_amz] = total_shipped_pack_to_amz
+      hash[:total_shipped_pack_to_amz_in_units] = total_shipped_pack_to_amz_in_units
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
@@ -98,6 +99,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:total_warehouse_pending_quantity_in_units] = total_warehouse_pending_quantity_in_units
       hash[:total_amz_received_quantity] = total_amz_received_quantity
       hash[:total_amz_received_quantity_in_units] = total_amz_received_quantity_in_units
+      hash[:total_reimbursed] = total_reimbursed
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
