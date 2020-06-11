@@ -199,7 +199,7 @@ class SellerSku < ApplicationRecord
   def total_amazon_fee(start_date, end_date)
     @total_amazon_fee ||= {}
     @total_amazon_fee["#{start_date}_#{end_date}"] ||=
-      financial_events.with_orders
+      financial_events.with_orders.where.not(transaction_type: 'RefundEventList')
                       .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                       .total_amount_for_financials.sum(:amount)
   end
@@ -207,7 +207,7 @@ class SellerSku < ApplicationRecord
   def others_amazon_financials(start_date, end_date)
     @others_amazon_financials ||= {}
     @others_amazon_financials["#{start_date}_#{end_date}"] ||=
-      financial_events.with_orders
+      financial_events.with_orders.where.not(transaction_type: 'RefundEventList')
                       .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                       .others_for_financials.sum(:amount)
   end
@@ -215,7 +215,7 @@ class SellerSku < ApplicationRecord
   def amazon_promotions(start_date, end_date)
     @amazon_promotions ||= {}
     @amazon_promotions["#{start_date}_#{end_date}"] ||=
-      financial_events.with_orders
+      financial_events.with_orders.where.not(transaction_type: 'RefundEventList')
                       .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                       .promotional_for_financials.sum(:amount)
   end
@@ -418,7 +418,7 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
+    joins(:financial_events).where.not(transaction_type: 'RefundEventList').where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
   end
 
   def items_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -432,21 +432,6 @@ class SellerSku < ApplicationRecord
   def quantity_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     @quantity_sold_between ||= {}
     @quantity_sold_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('quantity')
-  end
-
-  def self.total_gross_profit_between(start_date = (DateTime.now - 3.month), end_date = DateTime.now)
-    sold_in_range = sold_between(start_date, end_date)
-    sale_amount = sold_in_range.total_sales_amount
-    total_cost = sold_in_range.sold_items_cost
-    (sale_amount - total_cost).round(2)
-  end
-
-  def self.total_net_profit_between(financial_data, start_date = (DateTime.now - 3.month), end_date = DateTime.now)
-    sold_in_range = sold_between(start_date, end_date)
-    sale_amount = sold_in_range.total_sales_amount
-    total_cost = sold_in_range.sold_items_cost
-    total_fee = financial_data.sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sale_amount - total_fee.abs) - total_cost).round(2)
   end
 
   def self.total_sales_amount

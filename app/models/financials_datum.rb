@@ -2,29 +2,34 @@
 #
 # Table name: financials_data
 #
-#  id                      :integer          not null, primary key
-#  asin                    :string(255)
-#  sku                     :string(255)
-#  total_amazon_fee        :float(24)        default(0.0)
-#  total_fee               :float(24)        default(0.0)
-#  total_gross_profit      :float(24)        default(0.0)
-#  total_net_profit        :float(24)        default(0.0)
-#  total_orders            :float(24)        default(0.0)
-#  total_other_finances    :float(24)        default(0.0)
-#  purchase_date           :datetime
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  total_sale_price_profit :float(24)        default(0.0)
-#  total_buy_box_profit    :float(24)        default(0.0)
-#  total_income            :float(24)        default(0.0)
-#  total_taxes             :float(24)        default(0.0)
-#  total_promotions        :float(24)        default(0.0)
-#  user_id                 :integer
-#  seller_sku_id           :integer
-#  total_quantity          :integer
-#  refund_units            :integer
-#  refund_cost             :float(24)
-#  refund_sale             :float(24)
+#  id                          :integer          not null, primary key
+#  asin                        :string(255)
+#  sku                         :string(255)
+#  total_amazon_fee            :float(24)        default(0.0)
+#  total_fee                   :float(24)        default(0.0)
+#  total_gross_profit          :float(24)        default(0.0)
+#  total_net_profit            :float(24)        default(0.0)
+#  total_orders                :float(24)        default(0.0)
+#  total_other_finances        :float(24)        default(0.0)
+#  purchase_date               :datetime
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  total_sale_price_profit     :float(24)        default(0.0)
+#  total_buy_box_profit        :float(24)        default(0.0)
+#  total_income                :float(24)        default(0.0)
+#  total_taxes                 :float(24)        default(0.0)
+#  total_promotions            :float(24)        default(0.0)
+#  user_id                     :integer
+#  seller_sku_id               :integer
+#  total_quantity              :integer
+#  refund_units                :integer
+#  refund_cost                 :float(24)
+#  refund_sale                 :float(24)
+#  refund_total_amazon_fee     :float(24)
+#  refund_total_orders         :integer
+#  refund_total_taxes          :float(24)
+#  refund_total_promotions     :float(24)
+#  refund_total_other_finances :float(24)
 #
 # Indexes
 #
@@ -52,18 +57,6 @@ class FinancialsDatum < ApplicationRecord
     super.tap do |hash|
       hash["purchase_date"] = purchase_date.in_time_zone("Pacific Time (US & Canada)")
     end
-  end
-
-  def self.total_gross_profit_between()
-    total_cost = left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost')
-    (sum(:total_income) - total_cost).round(2)
-  end
-
-
-  def self.total_net_profit_between
-    total_cost = left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost')
-    total_fee = sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sum(:total_income) - (total_fee).abs) - total_cost).round(2)
   end
 
 end

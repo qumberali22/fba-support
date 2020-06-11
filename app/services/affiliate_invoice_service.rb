@@ -91,7 +91,7 @@ class AffiliateInvoiceService
     skus = []
     affiliate_skus.each do |seller_sku|
       sku_data = {sku: seller_sku.sku, orders: []}
-      financial_events = seller_sku.financial_events.with_orders.where(query).order("posted_date DESC")
+      financial_events = seller_sku.financial_events.with_orders.where.not(transaction_type: 'RefundEventList').where(query).order("posted_date DESC")
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, financial_events.last.posted_date - 1.month).sum(:case_qty)
       # next unless work_orders_quantity > 0
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
