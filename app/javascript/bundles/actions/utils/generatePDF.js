@@ -32,6 +32,36 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     } = invoiceItem;
     let { upc, vendor_sku: vendorSku } = invoiceItem;
 
+    let prepRequired = '';
+    if (includePrepFee) {
+      let prepInstructions = [];
+      if (!isEmpty(invoiceItem.prep_instructions)) {
+        prepInstructions = invoiceItem.prep_instructions.split(',');
+      }
+
+      prepInstructions.forEach((key) => {
+        key = key.replace(/\s+/g, '').toLowerCase();
+        if (quantityInCase >= 2 && key === 'polybagging') { }
+        else {
+          let value = PREP_FEE_LIST[key] || 0;
+
+          const feeChangeDate = moment("2020-04-20").endOf('day');
+
+          if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
+            value = 0.34;
+          }
+
+          prepRequired += `${upperFirst(key)}: ${formatValue(value)}\n`;
+        }
+      });
+
+      if (quantityInCase >= 2) {
+        const packFee = 0.46;
+        prepRequired += `Pack: ${formatValue(packFee)}`;
+      }
+    }
+
+
     let packString = '';
     if (includePrepFee) {
       let prepInstructions = [];
@@ -39,6 +69,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         prepInstructions = invoiceItem.prep_instructions.split(',');
       }
 
+      let prepRequiredTotal = 0;
       prepInstructions.forEach((key) => {
         key = key.replace(/\s+/g, '').toLowerCase();
         if (quantityInCase >= 2 && key === 'polybagging') { }
@@ -53,13 +84,18 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
 
           prepTotal += value;
           packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+          prepRequiredTotal += value;
         }
       });
+
       if (quantityInCase >= 2) {
         const packFee = ((packQuantity || 0) * 0.46);
-        packString += `Pack: ${formatValue(packFee)}`;
+        prepRequiredTotal += packFee;
+        packString += `Pack: ${formatValue(packFee)}\n`;
         prepTotal += packFee;
       }
+
+      packString += `Total: ${formatValue(prepRequiredTotal)}`
     }
 
     upc = upc || '--';
@@ -68,11 +104,13 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     if (invoiceItem.include_cost === false) {
       return {
         title,
-        vendorSku: `${vendorSku}\n${upc}`,
+        vendorSku: vendorSku,
+        upc: upc,
         single: (single || 0),
         packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
-        packString
+        packString,
+        prepRequired
       };
     }
 
@@ -163,36 +201,52 @@ const generatePDF = ({
   });
 
   const columns = [
-    { title: 'Description', dataKey: 'title' },
-    { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
-    { title: 'Pack Fees', dataKey: 'packString' },
+    { title: 'Description', dataKey: 'title', colSpan: 2 },
+    { title: 'Vendor SKU', dataKey: 'vendorSku' },
+    { title: 'UPC', dataKey: 'upc' },
+    { title: 'Prep Required', dataKey: 'prepRequired' },
+    { title: 'Bundle Quantity', dataKey: 'quantityInCase' },
+    { title: 'Shipped Bundles', dataKey: 'packQuantity' },
+    { title: 'Total', dataKey: 'packString' },
     { title: 'Single', dataKey: 'single' },
-    { title: 'PC', dataKey: 'quantityInCase' },
-    { title: 'Shipped', dataKey: 'packQuantity' },
     { title: 'Price', dataKey: 'costPrice' },
     { title: 'Total', dataKey: 'totalPrice' }
   ];
 
   const totalDataRows = invoiceItems.length;
 
+  pdfDoc.setFillColor(69, 194, 233);
+  pdfDoc.rect(230, 230, 254, 19, 'F');
+  pdfDoc.rect(485, 230, 100, 19, 'F');
+
+  pdfDoc.setFontSize(9);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(255, 255, 255);
+
+  pdfDoc.text('Prep Totals', 235, 242);
+  pdfDoc.text('Product Costs', 490, 242);
+  
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: 125 },
-      vendorSku: { cellWidth: 95 },
-      single: { cellWidth: 40 },
-      packQuantity: { cellWidth: 50 },
-      quantityInCase: { cellWidth: 30 },
-      costPrice: { cellWidth: 50 },
-      totalPrice: { cellWidth: 60 },
-      packString: { cellWidth: 110 }
+      title: { cellWidth: 100 },
+      vendorSku: { cellWidth: 40 },
+      upc: { cellWidth: 65 },
+      prepRequired: { cellWidth: 80},
+      quantityInCase: { cellWidth: 45 },
+      packQuantity: { cellWidth: 45 },
+      packString: { cellWidth: 80 },
+
+      single: { cellWidth: 35 },
+      costPrice: { cellWidth: 30 },
+      totalPrice: { cellWidth: 30 }
     },
-    startY: 230,
+    startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 12,
+      fontSize: 9,
       minCellHeight: 'auto',
       font: 'Times'
     },
@@ -214,7 +268,7 @@ const generatePDF = ({
     }
   });
 
-  tableHeight += 20;
+  tableHeight += 40;
   pdfDoc.setFontSize(12);
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
@@ -261,6 +315,7 @@ const generatePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(0, 0, 0);
 
   if (invoice.current_default_source_bank) {
     pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.account_last_four}`, 25, tableHeight);
