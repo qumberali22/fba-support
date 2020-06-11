@@ -93,6 +93,10 @@ class OutboundShipment < ApplicationRecord
       received_quantity * bundle_quantity
     end
 
+    def received_cost_in_units
+      received_quantity * bundle_quantity * cost
+    end
+
     def workable_quantity
       if work_order_detail
         work_order_detail.received_quantity - work_order_detail.in_shipment_quantity
@@ -103,6 +107,10 @@ class OutboundShipment < ApplicationRecord
 
     def workable_quantity_in_units
       workable_quantity * bundle_quantity
+    end
+
+    def workable_cost_in_units
+      workable_quantity * bundle_quantity * cost
     end
 
     def received_quantity_pack

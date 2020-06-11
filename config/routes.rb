@@ -368,6 +368,7 @@ Rails.application.routes.draw do
       resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
+          get :stats
         end
         member do
           post :send_email
