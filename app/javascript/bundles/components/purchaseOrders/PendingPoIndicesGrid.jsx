@@ -493,7 +493,17 @@ class Grid extends React.Component {
        },
       }, {
         headerName: 'Reimbursed',
-        field: 'total_amz_reimbursed_quantity',
+        field: 'total_reimbursed',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        }
+      }, {
+        headerName: 'Missing',
+        field: 'missing_quantity',
         width: 100,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
