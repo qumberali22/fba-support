@@ -26,28 +26,29 @@ class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
   belongs_to :user
 
-  scope :principal, ->             { where(amount_type:  "Principal").where.not(transaction_type: 'RefundEventList') }
-  scope :comission, ->             { where(amount_type:  "Commission").where.not(transaction_type: 'RefundEventList') }
-  scope :tax, ->                   { where(amount_type:  "Tax").where.not(transaction_type: 'RefundEventList') }
-  scope :shipping_charge, ->       { where(amount_type:  "ShippingCharge").where.not(transaction_type: 'RefundEventList') }
-  scope :shipping_charge_back, ->  { where(amount_type:  "ShippingChargeback").where.not(transaction_type: 'RefundEventList') }
-  scope :variable_closing_fee, ->  { where(amount_type:  "VariableClosingFee").where.not(transaction_type: 'RefundEventList') }
-  scope :refund_commission, ->     { where(amount_type:  "RefundCommission").where.not(transaction_type: 'RefundEventList') }
-  scope :shipping_tax, ->          { where(amount_type:  "ShippingTax").where.not(transaction_type: 'RefundEventList') }
-  scope :total_amount, ->          { where(amount_type:  "TotalAmount").where.not(transaction_type: 'RefundEventList') }
-  scope :gift_wrap, ->             { where(amount_type:  "GiftWrap").where.not(transaction_type: 'RefundEventList') }
-  scope :gift_wrap_tax, ->         { where(amount_type:  "GiftWrapTax").where.not(transaction_type: 'RefundEventList') }
-  scope :gift_wrap_charge_back, -> { where(amount_type:  "GiftwrapChargeback").where.not(transaction_type: 'RefundEventList') }
+  scope :principal, ->             { where(amount_type:  "Principal").without_refunds }
+  scope :comission, ->             { where(amount_type:  "Commission").without_refunds }
+  scope :tax, ->                   { where(amount_type:  "Tax").without_refunds }
+  scope :shipping_charge, ->       { where(amount_type:  "ShippingCharge").without_refunds }
+  scope :shipping_charge_back, ->  { where(amount_type:  "ShippingChargeback").without_refunds }
+  scope :variable_closing_fee, ->  { where(amount_type:  "VariableClosingFee").without_refunds }
+  scope :refund_commission, ->     { where(amount_type:  "RefundCommission").without_refunds }
+  scope :shipping_tax, ->          { where(amount_type:  "ShippingTax").without_refunds }
+  scope :total_amount, ->          { where(amount_type:  "TotalAmount").without_refunds }
+  scope :gift_wrap, ->             { where(amount_type:  "GiftWrap").without_refunds }
+  scope :gift_wrap_tax, ->         { where(amount_type:  "GiftWrapTax").without_refunds }
+  scope :gift_wrap_charge_back, -> { where(amount_type:  "GiftwrapChargeback").without_refunds }
   scope :refund_principal,      -> { where(amount_type:  "Principal").where(transaction_type: 'RefundEventList') }
+  scope :without_refunds,        -> { where.not(transaction_type: 'RefundEventList') }
 
   scope :fba_per_unit_fulfillment_fee, -> {
-    where(amount_type:  "FBAPerUnitFulfillmentFee").where.not(transaction_type: 'RefundEventList')
+    where(amount_type:  "FBAPerUnitFulfillmentFee").without_refunds
   }
   scope :market_place_facilitator, -> {
-    where(amount_type:  "MarketplaceFacilitator").where.not(transaction_type: 'RefundEventList')
+    where(amount_type:  "MarketplaceFacilitator").without_refunds
   }
   scope :promotion_md_definition_value, -> {
-    where(amount_type:  "PromotionMetaDataDefinitionValue").where.not(transaction_type: 'RefundEventList')
+    where(amount_type:  "PromotionMetaDataDefinitionValue").without_refunds
   }
 
   scope :with_orders, -> { where.not(amazon_order_id:  nil) }
@@ -87,10 +88,10 @@ class FinancialEvent < ApplicationRecord
                                 'MarketplaceFacilitator']
   OTHERS_FINANCIAL_EVENTS = [TOTAL_AMOUNT_FINANCIAL_EVENTS, TOTAL_TAX_FINANCIAL_EVENTS, "PromotionMetaDataDefinitionValue", "Principal"].flatten
 
-  scope :total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS).where.not(transaction_type: 'RefundEventList') }
-  scope :total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS).where.not(transaction_type: 'RefundEventList') }
-  scope :promotional_for_financials,  -> { where(amount_type:  "PromotionMetaDataDefinitionValue").where.not(transaction_type: 'RefundEventList') }
-  scope :others_for_financials,       -> { where.not(amount_type:  OTHERS_FINANCIAL_EVENTS).where.not(transaction_type: 'RefundEventList') }
+  scope :total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS).without_refunds }
+  scope :total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS).without_refunds }
+  scope :promotional_for_financials,  -> { where(amount_type:  "PromotionMetaDataDefinitionValue").without_refunds }
+  scope :others_for_financials,       -> { where.not(amount_type:  OTHERS_FINANCIAL_EVENTS).without_refunds }
 
   scope :refund_total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS, transaction_type: 'RefundEventList') }
   scope :refund_total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS, transaction_type: 'RefundEventList') }
