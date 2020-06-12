@@ -117,6 +117,7 @@ class InboundShipment < ApplicationRecord
   end
 
   def end_user(current_user)
+    return if current_user.blank?
     case current_user.role.name
     when "Buyer", "Manager", "Warehouse"
       current_user
