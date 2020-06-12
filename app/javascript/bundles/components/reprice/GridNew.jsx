@@ -47,8 +47,10 @@ class Grid extends React.Component {
         .then(() => {
           const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
           this.props.form.setFieldsValue(generatedFieldsData);
-          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); console.log(this.state.allShown); }.bind(this), 2000);
+          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 2000);
         })
+    } else {
+      this.setState({ allShown: false });
     }
   }
 
