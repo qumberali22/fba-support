@@ -186,6 +186,8 @@ const InternalStorageModal = ({
               <Select
                 {...{
                   placeholder: "Select user",
+                  showSearch: true,
+                  optionFilterProp: "children",
                   onChange: (userId) => {
                     onChangeUser(userId);
                     resetFields(['location', 'vendor']);
@@ -211,6 +213,8 @@ const InternalStorageModal = ({
                     {...{
                       disabled: !getFieldValue('user'),
                       loading: loadingVendor,
+                      showSearch: true,
+                      optionFilterProp: "children",
                       placeholder: 'Select vendor'
                     }}
                     {...vendorProps}>
