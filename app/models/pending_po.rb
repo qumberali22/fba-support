@@ -346,57 +346,57 @@ class PendingPo < ApplicationRecord
   end
 
   def warehouse_received_quantity
-    work_orders.sum(&:received_quantity)
+    work_orders.by_new_flow.sum(&:received_quantity)
   end
 
   def warehouse_received_quantity_in_units
-    work_orders.sum(&:received_quantity_in_units)
+    work_orders.by_new_flow.sum(&:received_quantity_in_units)
   end
 
   def warehouse_received_cost_in_units
-    work_orders.sum(&:received_cost_in_units)
+    work_orders.by_new_flow.sum(&:received_cost_in_units)
   end
 
   def warehouse_pending_quantity
-    in_shipment_quantity = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity")
-    workable_quantity = work_orders.sum(&:workable_quantity)
+    in_shipment_quantity = work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity")
+    workable_quantity = work_orders.by_new_flow.sum(&:workable_quantity)
     in_shipment_quantity + workable_quantity
   end
 
   def warehouse_pending_quantity_in_units
-    in_shipment_quantity_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity * ppo_bundle_quantity")
-    workable_quantity_in_units = work_orders.sum(&:workable_quantity_in_units)
+    in_shipment_quantity_in_units = work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity * ppo_bundle_quantity")
+    workable_quantity_in_units = work_orders.by_new_flow.sum(&:workable_quantity_in_units)
     in_shipment_quantity_in_units + workable_quantity_in_units
   end
 
   def warehouse_pending_cost_in_units
-    in_shipment_cost_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum{|wo| (wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost)}
-    workable_cost_in_units = work_orders.sum(&:workable_cost_in_units)
+    in_shipment_cost_in_units = work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum{|wo| (wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost)}
+    workable_cost_in_units = work_orders.by_new_flow.sum(&:workable_cost_in_units)
     in_shipment_cost_in_units + workable_cost_in_units
   end
 
   def shipped_to_amz
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
+    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
   end
 
   def shipped_to_amz_in_units
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
+    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
   end
 
   def amz_received_quantity
-    work_orders.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received")
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received")
   end
 
   def amz_received_quantity_in_units
-    work_orders.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
   def amz_received_cost_in_units
-    work_orders.joins(:inbound_shipment_item).uniq.sum{|wo| wo.inbound_shipment_item.quantity_received * wo.ppo_bundle_quantity * wo.workable.cost}
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.inbound_shipment_item.quantity_received * wo.ppo_bundle_quantity * wo.workable.cost}
   end
 
   def self.stats(ids)
