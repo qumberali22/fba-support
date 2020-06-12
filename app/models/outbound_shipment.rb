@@ -58,7 +58,7 @@ class OutboundShipment < ApplicationRecord
     belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 
     after_update :update_storage
-    after_destroy :re_sync_quantity
+    # after_destroy :re_sync_quantity
 
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
