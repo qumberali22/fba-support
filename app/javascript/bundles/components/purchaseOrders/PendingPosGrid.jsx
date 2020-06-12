@@ -283,7 +283,7 @@ class Grid extends React.Component {
       headerName: '@3PL',
       children: [{
         headerName: 'Recieved',
-        field: 'warehouse_received_quantity',
+        field: 'warehouse_received_quantity_in_units',
         width: 100,
         filter: false,
         cellStyle: (params) => {
@@ -308,7 +308,7 @@ class Grid extends React.Component {
         },
       },{
         headerName: 'Pending',
-        field: 'warehouse_pending_quantity',
+        field: 'warehouse_pending_quantity_in_units',
         width: 100,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
@@ -318,10 +318,9 @@ class Grid extends React.Component {
         },
       }, {
         headerName: 'Shipped',
-        field: 'shipped_to_amz',
         children: [{
           headerName: 'In Units',
-          field: 'warehouse_received_quantity_in_units',
+          field: 'shipped_to_amz_in_units',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -331,7 +330,7 @@ class Grid extends React.Component {
           },
       }, {
           headerName: 'Bundle',
-          field: 'warehouse_received_quantity',
+          field: 'shipped_to_amz',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -347,7 +346,7 @@ class Grid extends React.Component {
         headerName: 'Received',
         children: [{
           headerName: 'In Units',
-          field: 'shipped_to_amz_in_units',
+          field: 'amz_received_quantity_in_units',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -357,7 +356,7 @@ class Grid extends React.Component {
           },
       }, {
           headerName: 'Bundle',
-          field: 'shipped_to_amz',
+          field: 'amz_received_quantity',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
