@@ -104,13 +104,13 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     if (invoiceItem.include_cost === false) {
       return {
         title,
-        vendorSku: vendorSku,
-        upc: upc,
+        vendorSku: `${vendorSku}\n${upc}`,
         single: (single || 0),
         packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
         packString,
-        prepRequired
+        prepRequired,
+        costPrice: formatValue(costPrice),
       };
     }
 
@@ -124,6 +124,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       packQuantity: (packQuantity || 0),
       quantityInCase: (quantityInCase || 1),
       packString,
+      prepRequired,
       costPrice: formatValue(costPrice),
       totalPrice: formatValue(totalPrice)
     };
@@ -203,7 +204,6 @@ const generatePDF = ({
   const columns = [
     { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU', dataKey: 'vendorSku' },
-    { title: 'UPC', dataKey: 'upc' },
     { title: 'Prep Required', dataKey: 'prepRequired' },
     { title: 'Bundle Quantity', dataKey: 'quantityInCase' },
     { title: 'Shipped Bundles', dataKey: 'packQuantity' },
@@ -216,15 +216,15 @@ const generatePDF = ({
   const totalDataRows = invoiceItems.length;
 
   pdfDoc.setFillColor(69, 194, 233);
-  pdfDoc.rect(230, 230, 254, 19, 'F');
-  pdfDoc.rect(485, 230, 100, 19, 'F');
+  pdfDoc.rect(195, 230, 254, 19, 'F');
+  pdfDoc.rect(450, 230, 139, 19, 'F');
 
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255, 255, 255);
 
-  pdfDoc.text('Prep Totals', 235, 242);
-  pdfDoc.text('Product Costs', 490, 242);
+  pdfDoc.text('Prep Totals', 200, 242);
+  pdfDoc.text('Product Costs', 455, 242);
   
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
@@ -232,16 +232,15 @@ const generatePDF = ({
     margin: { left: 25, right: 25 },
     columnStyles: {
       title: { cellWidth: 100 },
-      vendorSku: { cellWidth: 40 },
-      upc: { cellWidth: 65 },
+      vendorSku: { cellWidth: 70 },
       prepRequired: { cellWidth: 80},
       quantityInCase: { cellWidth: 45 },
       packQuantity: { cellWidth: 45 },
       packString: { cellWidth: 80 },
 
       single: { cellWidth: 35 },
-      costPrice: { cellWidth: 30 },
-      totalPrice: { cellWidth: 30 }
+      costPrice: { cellWidth: 45 },
+      totalPrice: { cellWidth: 55 }
     },
     startY: 250,
     styles: {
