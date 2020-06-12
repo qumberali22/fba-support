@@ -1,5 +1,5 @@
 import React from 'react';
-import { Steps, Icon, PageHeader, Input, Select, Switch, Button, Form, notification, Card } from 'antd';
+import { Steps, Icon, PageHeader, Input, Select, Switch, Button, Form, Spin, Card } from 'antd';
 
 const { Step } = Steps;
 let strategyID = null;
@@ -7,6 +7,7 @@ let strategyID = null;
 class Grid extends React.Component {
   state = {
     currentStep: 0,
+    allShown: true,
     strategyType: 'onlyBuyBox',
     competeDifferentlyWithAmazon: false,
     competeDifferentlyWithFBA: false,
@@ -45,10 +46,10 @@ class Grid extends React.Component {
       this.props.getStrategy(strategyID)
         .then(() => {
           const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
-          setTimeout(function(){ this.props.form.setFieldsValue(generatedFieldsData) }.bind(this), 500);
+          this.props.form.setFieldsValue(generatedFieldsData);
+          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); console.log(this.state.allShown); }.bind(this), 2000);
         })
     }
-    
   }
 
   generateFieldsDataUsingHash = (hashFromBackend) => {
@@ -760,6 +761,7 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '100%', overflowY: 'auto' }}>
         <div style={{ height: '100%' }}>
+        <Spin spinning={this.state.allShown} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
             title='Strategy'
@@ -787,7 +789,7 @@ class Grid extends React.Component {
             <div id="page-content-wrapper">
               <div className="main-content">
                 
-                <div className="step-1"  style={ currentStep !== 0 ? { display: 'none' } : {}}>
+                <div className="step-1"  style={ (currentStep === 0 || this.state.allShown) ? {} : { display: 'none' }}>
                   <div className="main-icon">
                     <img src={require("../../../../assets/images/repricer/strategy-icon.svg")} alt="Strategy Name"/>
                   </div>
@@ -810,7 +812,7 @@ class Grid extends React.Component {
                   </div>
                 </div>
 
-                <div className="step-2" style={ currentStep !== 1 ? { display: 'none' } : {}}>
+                <div className="step-2" style={ (currentStep === 1 || this.state.allShown) ? {} : { display: 'none' }}>
                   <div className="main-icon">
                     <img src={require("../../../../assets/images/repricer/strategy-selection.svg")} alt="Strategy Selection"/>
                   </div>
@@ -869,7 +871,7 @@ class Grid extends React.Component {
                   </div>
                 </div>
 
-                <div className="step-3" style={ currentStep !== 2 ? { display: 'none' } : {}}>
+                <div className="step-3" style={ (currentStep === 2 || this.state.allShown) ? {} : { display: 'none' }}>
                   <div className="main-icon">
                     <img src={require("../../../../assets/images/repricer/startegy-box.svg")} alt="Strategy Box"/>
                   </div>
@@ -1214,7 +1216,7 @@ class Grid extends React.Component {
                   </div>
                 </div>
 
-                <div className="step-4"  style={ currentStep !== 3 ? { display: 'none' } : {}}>
+                <div className="step-4"  style={ (currentStep === 3 || this.state.allShown) ? {} : { display: 'none' }}>
                   <div className="main-icon">
                     <img src={require("../../../../assets/images/repricer/maximize-icon.svg")} alt="Strategy Name"/>
                   </div>
@@ -1269,7 +1271,7 @@ class Grid extends React.Component {
                   </div>
                 </div>
 
-                <div className="step-5" style={ currentStep !== 4 ? { display: 'none' } : {}}>
+                <div className="step-5" style={ (currentStep === 4 || this.state.allShown) ? {} : { display: 'none' }}>
                   <div className="main-icon">
                     <img src={require("../../../../assets/images/repricer/min-max-icon.svg")} alt="Strategy Selection"/>
                   </div>
@@ -1410,6 +1412,7 @@ class Grid extends React.Component {
             </div>
 
           </div>
+          </Spin>
         </div>
       </div>
     );
