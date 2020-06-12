@@ -394,7 +394,7 @@ class Grid extends React.Component {
         },
       }, {
         headerName: 'On Invoice',
-        field: 'paid_qty',
+        field: 'total_on_invoice',
         width: 100,
 
         cellRenderer: ({ value }) => {
@@ -408,7 +408,7 @@ class Grid extends React.Component {
       headerName: '@3PL',
       children: [{
         headerName: 'Recieved',
-        field: 'total_warehouse_received_quantity',
+        field: 'total_warehouse_received_quantity_in_units',
         width: 100,
         cellStyle: (params) => {
           const { data, value } = params;
@@ -432,7 +432,7 @@ class Grid extends React.Component {
         },
       },{
         headerName: 'Pending',
-        field: 'total_warehouse_pending_quantity',
+        field: 'total_warehouse_pending_quantity_in_units',
         width: 100,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
@@ -442,7 +442,7 @@ class Grid extends React.Component {
         },
       }, {
         headerName: 'Shipped',
-        field: 'total_shipped_pack_to_amz',
+        field: 'total_shipped_pack_to_amz_in_units',
         width: 100,
         cellStyle: (params) => {
           const { data, value } = params;
@@ -469,7 +469,7 @@ class Grid extends React.Component {
       headerName: '@Amazon',
       children: [{
         headerName: 'Received',
-        field: 'total_amz_received_quantity',
+        field: 'total_amz_received_quantity_in_units',
         width: 100,
         cellStyle: (params) => {
           const { data, value } = params;
