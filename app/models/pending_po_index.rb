@@ -100,6 +100,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:total_amz_received_quantity] = total_amz_received_quantity
       hash[:total_amz_received_quantity_in_units] = total_amz_received_quantity_in_units
       hash[:total_reimbursed] = total_reimbursed
+      hash[:total_on_invoice] = total_on_invoice
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
@@ -171,6 +172,10 @@ class PendingPoIndex < ApplicationRecord
 
   def total_reimbursed
     pending_pos.sum(:reimbursed)
+  end
+
+  def total_on_invoice
+    pending_pos.sum(:quantity_on_invoice)
   end
 
   def missing_quantity
