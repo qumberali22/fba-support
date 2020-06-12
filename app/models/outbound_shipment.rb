@@ -73,6 +73,9 @@ class OutboundShipment < ApplicationRecord
 
     scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
+    scope :by_new_flow, ->{ where(by_new_flow: true)}
+    scope :by_old_flow, ->{ where(by_new_flow: false)}
+
     def shipplan_creatable
       if stage_status == "SHIPMENT"
         false
