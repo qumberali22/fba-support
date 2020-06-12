@@ -19,6 +19,20 @@
         height: 100%;
     }
 
+    #wrapper_dragger .ant-upload-list{
+        height: 50%;
+        overflow: auto;
+    }
+
+    #wrapper_dragger .ant-upload-drag{
+        height: 50%
+    }
+
+    .ant-carousel .slick-dots li button {
+        height: 10px !important;
+        background: black;
+        opacity: 1;
+    }
 </style>
 <%= react_component("InboundFlowApp",
     props: { current_user: current_user },

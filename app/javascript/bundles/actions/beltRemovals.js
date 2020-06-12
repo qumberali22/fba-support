@@ -63,11 +63,14 @@ export const setScanFilter = (shipmentId, fnskus) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_FOR_BELT_REMOVAL', payload: { filters } });
 };
 
-export const removeFromBelt = (id) => (dispatch) => {
+export const removeFromBelt = (id, removeQuantity) => (dispatch) => {
   dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_REQUEST' });
   return axios({
     method: 'PUT',
-    url: `/api/v2/outbound_shipments/${id}/remove_from_belt`
+    url: `/api/v2/outbound_shipments/${id}/remove_from_belt`,
+    params: {
+      quantity: removeQuantity
+    }
   })
     .then(({ data }) => {
       const { success, message, work_order } = data;

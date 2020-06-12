@@ -22,6 +22,9 @@
 #  user_id                 :integer
 #  seller_sku_id           :integer
 #  total_quantity          :integer
+#  refund_units            :integer
+#  refund_cost             :float(24)
+#  refund_sale             :float(24)
 #
 # Indexes
 #

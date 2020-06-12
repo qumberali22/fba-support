@@ -1,3 +1,5 @@
+import moment from 'moment';
+
 const initialState = {
   fetching: false,
   fetchingUsers: false,
@@ -6,11 +8,20 @@ const initialState = {
   invoices: [],
   total_records: 0,
   totalInvoices: 0,
-  filters: [],
+  filters: [
+  //   {
+  //   field: 'month',
+  //   value: moment().add(-1, 'month').startOf('month').toISOString()
+  // }
+],
+isRegenerateInvoice: false,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  regenertateInvoices: {
+    fetching: false
   }
 };
 
@@ -38,12 +49,13 @@ const affiliateInvoices = (state = initialState, action) => {
       };
     }
     case 'GET_AFFILIATE_INVOICES_SUCCESS': {
-      const { invoices, totalInvoices } = action.payload;
+      const { invoices, totalInvoices, isRegenerateInvoice } = action.payload;
       return {
         ...state,
         fetching: false,
         invoices,
-        totalInvoices
+        totalInvoices,
+        isRegenerateInvoice
       };
     }
     case 'GET_AFFILIATE_INVOICES_FAILED': {
@@ -85,6 +97,26 @@ const affiliateInvoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         fetchingUsers: false
+      };
+    }
+    case 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST': {
+      return {
+        ...state,
+        regenertateInvoices: {
+          ...state.regenertateInvoices,
+          fetching: true
+        }
+      };
+    }
+    case 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_FAILED':
+    case 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        regenertateInvoices: {
+          ...state.regenertateInvoices,
+          fetching: false
+        }
       };
     }
     default:
