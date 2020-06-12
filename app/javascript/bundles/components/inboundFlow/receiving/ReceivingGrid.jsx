@@ -850,10 +850,15 @@ class Grid extends React.Component {
           }}
           loadingVendor={fetchingVendors}
           loadingLocation={fetchingLocations}
-          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, ...rest }) => {
+          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
             saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
               if (!isAdded) return;
-              getLocations({ userId });
+
+              const { row, pallet } = rest;
+              getLocations({ userId }).then(({ locations }) => {
+                const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+                setParentFields({ location: id });
+              });
               setIsLocationPanelOpen(false);
             });
           }}

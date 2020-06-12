@@ -62,13 +62,30 @@ export const getLocationsForUser = (userId) => (dispatch) => {
     params: {
       user_id: userId
     }
-  }).then(({ data }) => dispatch({ type: 'GET_USER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
-    notification.error({
-      top: 80,
-      message: 'Error in getUserLocations'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_USER_LOCATIONS_SUCCESS',
+        payload: data
+      });
+
+      return { locations: data };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET USER LOCATIONS',
+        top: 80,
+        description: message || error.message
+      });
+
+      dispatch({ type: 'GET_USER_LOCATIONS_FAILED' });
+
+      return { error };
     });
-    return dispatch({ type: 'GGET_USER_LOCATIONS_FAILED' });
-  });
 };
 
 export const clearUserLocations = () => (dispatch) => {

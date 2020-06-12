@@ -428,6 +428,7 @@ export const getLocations = ({ userId }) => (dispatch) => {
         type: 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_SUCCESS',
         payload: { locations: data }
       });
+      return { locations: data };
     })
     .catch((error) => {
       const { response } = error || {};
