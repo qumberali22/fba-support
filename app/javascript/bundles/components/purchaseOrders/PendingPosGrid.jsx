@@ -246,6 +246,16 @@ class Grid extends React.Component {
         cellRenderer: ({ value }) => (value || 0)
       }]
     }, {
+      headerName: 'Missing',
+      field: 'missing',
+      width: 100,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
       headerName: '@Vendor',
       children: [{
         headerName: 'On Order',
@@ -365,16 +375,6 @@ class Grid extends React.Component {
             return 'N/A';
           }
       },]
-      }, {
-        headerName: 'Missing',
-        field: 'missing',
-        width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
       }, {
         headerName: 'Reimbursed',
         field: 'reimbursed',

@@ -360,26 +360,21 @@ class Grid extends React.Component {
       valueSetter: this.pendingPoUpdate,
     },
     {
-      headerName: "Quantity",
-      children: [
-        {
-          headerName: "Missing",
-          field: "missing_quantity",
-          width: 90,
-          cellRenderer: (params) => {
-            let { value, node } = params;
-            const { data } = node;
-            if (value || value >= 0) {
-              const { first_received_48_hours_ago } = data;
-              if(first_received_48_hours_ago === false){
-                return 0;
-              }
-              return value;
-            }
-            return "N/A";
-          },
-        },
-      ],
+      headerName: "Missing",
+      field: "missing_quantity",
+      width: 90,
+      cellRenderer: (params) => {
+        let { value, node } = params;
+        const { data } = node;
+        if (value || value >= 0) {
+          const { first_received_48_hours_ago } = data;
+          if(first_received_48_hours_ago === false){
+            return 0;
+          }
+          return value;
+        }
+        return "N/A";
+      },
     }, {
       headerName: '@Vendor',
       children: [{
