@@ -25,7 +25,7 @@ module SellerSkusHelper
       return result
     end
 
-    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header = ['sku','product-id',  'product-id-type', 'price',   'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
     header.each do |head|
         feed = "#{feed}#{head}\t"
     end
@@ -41,11 +41,10 @@ module SellerSkusHelper
         delete_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
         bbp = vendoritem.vendorasin.buyboxprice
-        if bbp == 0
-            bbp = 9999.99
-        end
+        bbp = vendoritem.po&.list_price.to_f if bbp == 0
+        bbp = 9999.99 if bbp == 0
         weight = vendoritem.vendorasin.packageweight.nil? ? vendoritem.vendorasin.packageweight : 0
-        feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t\t\11\tx\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+        feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t11\tx\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if Rails.env.production?
@@ -278,7 +277,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL OR seller_skus.sku_status like ? OR seller_skus.sku_status like ? ", "%UNKNOWN_SKU%", "%NOT_IN_PRODUCT_CATALOG%")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -294,7 +293,7 @@ module SellerSkusHelper
       return result
     end
 
-    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header = ['sku','product-id',  'product-id-type', 'price',  'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
     header.each do |head|
         feed = "#{feed}#{head}\t"
     end
@@ -305,7 +304,7 @@ module SellerSkusHelper
     sku_titles = []
 
     vendoritems.each do |vendoritem|
-      if vendoritem.seller_sku.present?
+      if vendoritem.seller_sku.present? && vendoritem.seller_sku.sku_status != "This SKU is currently not in your FBA Catalog. Please try confirming again!"
         sku_title = vendoritem.seller_sku.sku
       else
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
@@ -313,10 +312,7 @@ module SellerSkusHelper
 
         sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
         sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
-        unless sku.nil?
-          vendoritem.update(seller_sku_id: sku.id)
-          next
-        end
+
         count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
         sku_titles << sku_title
 
@@ -329,18 +325,19 @@ module SellerSkusHelper
       end
 
 
-      creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
+      creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id, seller_sku: vendoritem.seller_sku}
 
       bbp = vendoritem.vendorasin.buyboxprice.to_f
       bbp = sku.price if bbp == 0 and sku.present?
       bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = vendoritem.po&.list_price.to_f if bbp == 0
       bbp = 9999 if bbp == 0
 
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
       asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
-      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if creating_list.count == 0
@@ -362,7 +359,7 @@ module SellerSkusHelper
         return result
       rescue Exception => error
         result[:status] = 500;
-        result[:error_message] = error.to_s
+        result[:error_message] = error.to_s unless (error.to_s.include? 'seller account is not approved to offer seller-fulfilled')
         return result
       end
 
@@ -402,10 +399,10 @@ module SellerSkusHelper
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
                             item.po.update(sku_status: error_msg) if item && item.po
                             item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
-                            error_message = "#{error_message}#{sku}: #{error_msg}\n"
+                            error_message = "#{error_message}#{sku}: #{error_msg}\n" unless ((error_msg.include? 'seller account is not approved to offer seller-fulfilled') || (error_message.include? 'seller account is not approved to offer seller-fulfilled'))
                             puts "sku_feed#{error_message}"
                           end
-                          error_list << sku
+                          error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
                       end
                   end
 
@@ -422,7 +419,7 @@ module SellerSkusHelper
               retry
             end
             result[:status] = 500;
-            error_message = error.to_s
+            error_message = error.to_s unless (error.to_s.include? 'seller account is not approved to offer seller-fulfilled')
             return result
           end
       end
@@ -433,6 +430,7 @@ module SellerSkusHelper
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
+          item[:seller_sku].update(sku: item[:sku_title]) if item[:seller_sku]
           new_sku = user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).first_or_create
           user.vendoritems.where(:vendorasin_id => item[:asin_id]).each do |vi|
             vi.seller_sku_id = new_sku.id
@@ -468,7 +466,7 @@ module SellerSkusHelper
       return result
     end
 
-    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header = ['sku','product-id',  'product-id-type', 'price', 'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
     header.each do |head|
         feed = "#{feed}#{head}\t"
     end
@@ -502,11 +500,12 @@ module SellerSkusHelper
       bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = vendoritem.po&.list_price.to_f if bbp == 0
       bbp = 9999 if bbp == 0
 
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
       asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
-      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if creating_list.count == 0

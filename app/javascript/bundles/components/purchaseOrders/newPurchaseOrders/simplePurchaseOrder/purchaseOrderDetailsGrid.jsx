@@ -145,11 +145,11 @@ class Grid extends React.Component {
       }
     }
   }
-  updateAdditionalCost = (params) => {
+  updateAdditionalCost = ({ params, columnName }) => {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const additionalCost = Number(params.newValue);
-        if (additionalCost >= 0){
+        if (additionalCost > 0){
           const { data, node } = params;
           const { id } = data;
           const { updatePOItem, clearSelectedItems } = this.props;
@@ -157,7 +157,7 @@ class Grid extends React.Component {
 
           updatePOItem({
             purchaseOrderItemId: id,
-            columnName: 'ship_fee',
+            columnName,
             updatedValue: params.newValue
           });
 
@@ -167,7 +167,7 @@ class Grid extends React.Component {
           return true;
         } else {
           notification.warning({
-            message: 'Please enter a valid cost!',
+            message: 'Please enter a valid Value!',
             duration: 3,
             top: 60
           });
@@ -175,7 +175,7 @@ class Grid extends React.Component {
         }
       } else {
         notification.warning({
-          message: 'Please enter a valid cost!',
+          message: 'Please enter a valid Value!',
           duration: 3,
           top: 60
         });
@@ -538,7 +538,7 @@ class Grid extends React.Component {
             </div>
           );
         },
-        valueSetter: this.updateAdditionalCost
+        valueSetter: (params) => this.updateAdditionalCost({ params, columnName: 'ship_fee' })
       }, {
         headerName: 'Order',
         field: 'order_cost',
@@ -559,6 +559,40 @@ class Grid extends React.Component {
           return value;
         }
         return 'N/A';
+      }
+    },{
+      headerName: 'Sell Price',
+      field: 'list_price',
+      width: 130,
+      editable: (params) => (!params.data.buyboxprice),
+      cellStyle: ({ value, data }) => {
+        value = data.buyboxprice || value;
+        if (!value) {
+          return ({'background-color': 'red', color: 'black', 'text-align': 'center'})
+        }
+
+        return ({'text-align': 'center'})
+      },
+      valueSetter: (params) => this.updateAdditionalCost({ params, columnName: 'list_price' }),
+      cellRendererFramework: ({ value, data }) => {
+        value = data.buyboxprice || value;
+
+        if (data.buyboxprice) {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          );
+        }
+
+        return (
+          <Tooltip title="We don't have any Buy Box available. So please add Sell Price.">
+            <div>
+              {this.formatAmount(value)}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          </Tooltip>
+        );
       }
     },{
       headerName: 'BBP',
@@ -1354,12 +1388,18 @@ class Grid extends React.Component {
 
   handleSelectedConfirm = () => {
     const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
-    const isInvalid = selectedItems.filter(({ poItem }) => (!poItem.order_quantity || poItem.order_quantity <= 0));
+
+    const isInvalid = selectedItems.filter(({ poItem }) => {
+      if (!poItem.order_quantity || poItem.order_quantity <= 0 || (!poItem.buyboxprice && !poItem.list_price)) {
+        return true;
+      }
+      return false;
+    });
 
     if (isInvalid.length) {
       notification.error({
-        message: 'Please add valid Order Quantity for selcted rows.',
-        duration: 5,
+        message: 'Please enter valid Order Quantity and Sell Price for selected Products !',
+        duration: 10,
         top: 60
       });
 

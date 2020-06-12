@@ -293,9 +293,6 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.datetime "updated_at",                                      null: false
     t.string   "reconcile_status",            default: "pending"
     t.integer  "user_id"
-    t.index ["amazon_order_id"], name: "index_financial_events_on_amazon_order_id", using: :btree
-    t.index ["amount_type"], name: "index_financial_events_on_amount_type", using: :btree
-    t.index ["posted_date"], name: "index_financial_events_on_posted_date", using: :btree
     t.index ["seller_sku_id"], name: "index_financial_events_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_financial_events_on_user_id", using: :btree
   end
@@ -524,18 +521,6 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.index ["user_id"], name: "index_invoice_references_on_user_id", using: :btree
   end
 
-  create_table "invoiceables", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
-    t.integer  "invoice_id"
-    t.integer  "invoice_type"
-    t.float    "amount_due",   limit: 24
-    t.float    "amount_paid",  limit: 24
-    t.float    "tax",          limit: 24
-    t.float    "invoice_name", limit: 24
-    t.datetime "paid_at"
-    t.datetime "created_at",              null: false
-    t.datetime "updated_at",              null: false
-  end
-
   create_table "invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "user_id"
     t.string   "invoice_name"
@@ -578,6 +563,7 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.integer  "sellable_quantity",   default: 0
     t.integer  "unsellable_quantity", default: 0
     t.integer  "staging_quantity",    default: 0
+    t.string   "item_status"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
@@ -737,8 +723,9 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.integer  "ppo_bundle_quantity",                 default: 1
     t.integer  "removed_from_belt",                   default: 0
     t.string   "removal_label_status"
-    t.integer  "receiver_id"
     t.integer  "printed_labels_count",                default: 0
+    t.integer  "receiver_id"
+    t.integer  "removed_quantity",                    default: 0
     t.string   "po_name"
     t.string   "order_id"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
@@ -796,10 +783,9 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.string   "customer_code"
     t.string   "po_code"
     t.string   "labels_status"
-    t.integer  "warehouse_id"
     t.string   "labels_error_message"
     t.boolean  "for_bulk_shipment",    default: false
-    t.index ["invoice_number"], name: "index_pending_po_indices_on_invoice_number", using: :btree
+    t.integer  "warehouse_id"
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
@@ -834,6 +820,7 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.float    "ship_fee",              limit: 24,                           default: 0.0
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
+    t.index ["invoice_number"], name: "index_pending_pos_on_invoice_number", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
     t.index ["order_id"], name: "index_pending_pos_on_order_id", using: :btree
     t.index ["pending_po_index_id"], name: "index_pending_pos_on_pending_po_index_id", using: :btree
@@ -857,6 +844,7 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.string   "sku_status"
     t.boolean  "automatic_generated", default: false
     t.float    "ship_fee",     limit: 24, default: 0.0
+    t.float    "list_price",          limit: 24
     t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
@@ -1150,6 +1138,7 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.datetime "created_at",          null: false
     t.datetime "updated_at",          null: false
     t.integer  "user_id"
+    t.integer  "assigned_by"
     t.index ["inbound_shipment_id"], name: "index_shipment_locations_on_inbound_shipment_id", using: :btree
     t.index ["user_id"], name: "index_shipment_locations_on_user_id", using: :btree
   end
@@ -1382,8 +1371,8 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.boolean  "is_affiliate_manager",                        default: false
     t.string   "stripe_subscription_id"
     t.boolean  "valid_subscription",                          default: true
-    t.string   "coupon_code"
     t.string   "bqool_file_path"
+    t.string   "coupon_code"
     t.integer  "warehouse_manager_id"
     t.integer  "warehouse_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
@@ -1504,6 +1493,7 @@ ActiveRecord::Schema.define(version: 20200610115440) do
     t.float    "inbound_fee",      limit: 24
     t.float    "catalog_cost",     limit: 24,                                default: 0.0
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
+    t.index ["case_quantity"], name: "index_vendoritems_on_case_quantity", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
     t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree

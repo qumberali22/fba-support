@@ -98,7 +98,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def first_received_48_hours_ago?
-    pending_pos.joins(:outbound_shipments).where('outbound_shipments.created_at < ?', 2.days.ago).present?
+    OutboundShipment.where('po_name = ? AND created_at < ?', po_code || po_name, 2.days.ago).present?
   end
 
   def order_qty

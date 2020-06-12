@@ -335,6 +335,7 @@ Rails.application.routes.draw do
         collection do
           get :user_invoices
           get :users
+          post :regenerate_invoices
         end
       end
 
