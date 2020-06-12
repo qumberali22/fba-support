@@ -64,6 +64,8 @@ class ShipmentInvoice < ApplicationRecord
       hash["preparation_charges"] = preparation_charges.as_json
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
       hash["ship_cost"] = shipment_invoice_items.where(include_cost: true).map{|item| item.single * item.cost.to_f}.sum
+      hash["total"] = total
+      hash["prep_total"] = prep_total
     end
   end
 
@@ -95,7 +97,7 @@ class ShipmentInvoice < ApplicationRecord
       invoice_ref.update(
         amount_due: total,
         amount_paid: paid_date ? total : 0,
-        tax: (prep_total * tax_rate * 0.01),
+        tax: (prep_total * tax_rate.to_f * 0.01),
         invoice_name: shipment_name.presence || inbound_shipment.name,
         paid_at: paid_date,
         approved_at: approval_date,

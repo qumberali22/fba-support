@@ -55,6 +55,8 @@ class OutboundShipment < ApplicationRecord
     belongs_to :work_order_detail
     has_many   :outbound_shipmemt_packages
     has_many   :packages, through: :outbound_shipmemt_packages
+    has_many :images
+    accepts_nested_attributes_for :images, allow_destroy: true
     belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 
     after_update :update_storage
@@ -154,6 +156,8 @@ class OutboundShipment < ApplicationRecord
             # hash["item_id"] =  pending_po.vendoritem.id
             hash["inbound_shipment_item"] =  inbound_shipment_item.as_json(current_user: options[:current_user])
             hash["work_order_detail"] =  work_order_detail
+            hash["images"] = images
+
             hash["received_by"] = receiver
             hash["warehouse"] = receiver&.warehouse
         end
