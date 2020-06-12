@@ -36,7 +36,7 @@ class GlobalReadReportWorker
                                 :price, :item_quantity, :open_date ,
                                 :image_url, :product_id_type, :item_note ,
                                 :item_condition, :fulfillment_channel ,
-                                :sku_status, :status, :vendorasin_id ]
+                                :status, :vendorasin_id ]
 
       active_skus = []
       seller_skus = []
@@ -87,8 +87,8 @@ class GlobalReadReportWorker
 
         fulfillment_channel = line["fulfillment-channel"].to_s
         seller_sku_data['fulfillment_channel'] = line["fulfillment-channel"].to_s
-
-        seller_sku_data['sku_status'] = "OK"
+        ##sku_status should not be set OK for old seller_skus in this report, talk to ASAD
+        # seller_sku_data['sku_status'] = "OK"
         seller_sku_data['status'] = line["status"]
 
         active_skus << seller_sku_data['sku']

@@ -6,6 +6,7 @@ const initialState = {
   total_records: 0,
   filters: [],
   sortOptions: {},
+  stats: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -21,7 +22,8 @@ const pendingPos = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_PENDING_PO_DETAILS_REQUEST': {
+    case 'GET_PENDING_PO_DETAILS_REQUEST':
+    case 'GET_TOTAL_QUANTITIES_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -35,6 +37,13 @@ const pendingPos = (state = initialState, action) => {
         pendingPos: pending_pos,
         pending_PoIndex: pending_po_index,
         total_records
+      };
+    }
+    case 'GET_TOTAL_QUANTITIES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
       };
     }
     case 'SET_PAGINATION_PENDING_PO_DETAILS': {
