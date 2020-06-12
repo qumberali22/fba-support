@@ -370,7 +370,7 @@ class PendingPo < ApplicationRecord
   end
 
   def warehouse_pending_cost_in_units
-    in_shipment_cost_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity * ppo_bundle_quantity * cost")
+    in_shipment_cost_in_units = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum{|wo| (wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost)}
     workable_cost_in_units = work_orders.sum(&:workable_cost_in_units)
     in_shipment_cost_in_units + workable_cost_in_units
   end
@@ -384,7 +384,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity * cost")
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
   end
 
   def amz_received_quantity
@@ -396,26 +396,26 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity * outbound_shipments.cost")
+    work_orders.joins(:inbound_shipment_item).uniq.sum{|wo| wo.inbound_shipment_item.quantity_received * wo.ppo_bundle_quantity * wo.workable.cost}
   end
 
   def self.stats(ids)
     ppos = where(id: ids)
     {
       order_quantity: ppos.sum(:order_quantity),
-      order_cost: ppos.sum("order_quantity * cost"),
+      order_cost: ppos.sum("order_quantity * cost").to_f,
       quantity_on_invoice: ppos.sum(:quantity_on_invoice),
-      cost_on_invoice: ppos.sum("quantity_on_invoice * cost"),
+      cost_on_invoice: ppos.sum("quantity_on_invoice * cost").to_f,
       warehouse_received_quantity: ppos.sum(&:warehouse_received_quantity_in_units),
-      warehouse_received_cost: ppos.sum(&:warehouse_received_cost_in_units),
+      warehouse_received_cost: ppos.sum(&:warehouse_received_cost_in_units).to_f,
       shipped_to_amz_quantity: ppos.sum(&:shipped_to_amz_in_units),
-      shipped_to_amz_cost: ppos.sum(&:shipped_to_amz_cost_in_units),
+      shipped_to_amz_cost: ppos.sum(&:shipped_to_amz_cost_in_units).to_f,
       warehouse_pending_quantity: ppos.sum(&:warehouse_pending_quantity_in_units),
-      warehouse_pending_cost: ppos.sum(&:warehouse_pending_cost_in_units),
+      warehouse_pending_cost: ppos.sum(&:warehouse_pending_cost_in_units).to_f,
       amz_received_quantity: ppos.sum(&:amz_received_quantity_in_units),
-      amz_received_cost: ppos.sum(&:amz_received_cost_in_units),
+      amz_received_cost: ppos.sum(&:amz_received_cost_in_units).to_f,
       reimbursed_quantity: ppos.sum(:reimbursed),
-      reimbursed_cost: ppos.sum("reimbursed * cost")
+      reimbursed_cost: ppos.sum("reimbursed * cost").to_f
     }
   end
 
