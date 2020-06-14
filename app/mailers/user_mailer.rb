@@ -291,4 +291,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
   end
 
+  def item_added_to_work_order_by_is(sku, asin, quantity)
+    @sku = sku
+    @asin = asin
+    @quantity = quantity
+    mail(to: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
+  end
+
 end
