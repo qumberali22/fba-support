@@ -33,7 +33,8 @@ const NewLocation = ({
   onSubmitNewLocation,
   getParentFields,
   loadingNewLocation = false,
-  setIsLocationPanelOpen
+  setIsLocationPanelOpen,
+  setParentFields
 }) => {
   const { getFieldDecorator, validateFieldsAndScroll } = form;
 
@@ -42,7 +43,7 @@ const NewLocation = ({
     validateFieldsAndScroll((err, values) => {
       if (!err) {
         const userId = getParentFields('user');
-        onSubmitNewLocation({ ...values, userId, setIsLocationPanelOpen });
+        onSubmitNewLocation({ ...values, userId, setIsLocationPanelOpen, setParentFields });
       }
     });
   }
@@ -126,14 +127,14 @@ const InternalStorageModal = ({
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
 
-  const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields } = form;
+  const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
   const { sellable, unsellable, vendor, user, identity, location } = initialValues;
 
-  const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
+  const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
   const usersList = users.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
   const vendorList = vendors.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>);
 
-  const handleSubmitNewLocation = () => {
+  const handleSubmitNewStorage = () => {
     validateFieldsAndScroll((err, values) => {
       if (!err) onSubmitNewStorage({ ...values, resetFields });
     });
@@ -148,7 +149,7 @@ const InternalStorageModal = ({
       destroyOnClose={true}
       maskClosable={false}
       okText='Add To Internal Storage'
-      onOk={handleSubmitNewLocation}
+      onOk={handleSubmitNewStorage}
       onCancel={() => {
         onClose();
         resetFields();
@@ -314,6 +315,7 @@ const InternalStorageModal = ({
             <NewLocationForm
               {...rest}
               getParentFields={getFieldValue}
+              setParentFields={setFieldsValue}
               setIsLocationPanelOpen={setIsLocationPanelOpen}
             />
           )}

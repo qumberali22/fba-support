@@ -214,6 +214,7 @@ class Grid extends React.Component {
             <Group compact>
               <Tooltip title='Add to Work Order'>
                 <Button
+                  disabled={relist_status == 'Pending'}
                   size='small'
                   icon='inbox'
                   onClick={() => {

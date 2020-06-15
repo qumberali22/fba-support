@@ -401,7 +401,6 @@ class Grid extends React.Component {
 
         return (
           <div style={{textAlign:'center'}}>
-            {showAddToPoButton()}
             {showRemoveButton()}
           </div>
         );
@@ -684,10 +683,15 @@ class Grid extends React.Component {
           }}
           loadingVendor={fetching}
           loadingLocation={fetching}
-          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, ...rest }) => {
+          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, setParentFields, ...rest }) => {
             saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
               if (!isAdded) return;
-              getAllLocationsForUser(userId);
+              
+              const { row, pallet } = rest;
+              getAllLocationsForUser(userId).then(({ locations }) => {
+                const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+                setParentFields({ location: id });
+              });
               setIsLocationPanelOpen(false);
             });
           }}

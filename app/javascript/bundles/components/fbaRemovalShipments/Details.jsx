@@ -353,7 +353,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           )
         }
         {
-          !inventory_action || inventory_action === 'PUT_TO_STORAGE'
+          (!inventory_action || inventory_action === 'PUT_TO_STORAGE')
           && (
             <Button
               disabled={isReceivedQuantityEntered || inventory_action_completed || !sellable_quantity}
@@ -757,7 +757,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               unsellableProps={{ disabled: true }}
               locations={userLocations}
               loadingNewLocation={fetching}
-              onSubmitNewLocation={({ setIsLocationPanelOpen, row, pallet }) => {
+              onSubmitNewLocation={({ setIsLocationPanelOpen, row, pallet, setParentFields }) => {
                 saveItemForStorage({
                   rowNumberForStorage: row,
                   palletNumberForStorage: pallet,
@@ -765,7 +765,11 @@ class FbaRemovalShipmentDetails extends React.Component {
                 })
                   .then(({ success }) => {
                     if (!success) return;
-                    getLocationsForUser(userId);
+
+                    getLocationsForUser(userId).then(({ locations }) => {
+                      const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+                      setParentFields({ location: id });
+                    });
                     setIsLocationPanelOpen(false);
                   });
               }}

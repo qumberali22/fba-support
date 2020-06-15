@@ -63,6 +63,14 @@ class LocationModal extends Component {
         return shipment_id ? moment(created_at).format('LL') : 'N/A'
       }
     }, {
+      headerName: 'Assigned By',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { shipment_id, assigned_by } = data || {};
+        return !shipment_id || !assigned_by ? 'N/A' : assigned_by.full_name
+      }
+    }, {
       headerName: 'Actions',
       pinned: 'right',
       width: 140,

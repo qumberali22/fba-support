@@ -402,25 +402,33 @@ export const getAllLocationsForUser = (id) => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: `/api/v2/locations?user_id=${id}`
-  }).then(({ data }) => dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_SUCCESS', payload: data })).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    if (!(isEmpty(data))) {
+    url: '/api/v2/locations/get',
+    params: {
+      user_id: id
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_ALL_LOCATIONS_FOR_USER_SUCCESS',
+        payload: data
+      });
+
+      return { locations: data };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'GET ALL LOCATIONS FOR USER',
-        description: data.message,
+        description: message || error.message,
         top: 65
       });
-      return dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_FAILED' });
-    }
-    notification.error({
-      message: 'GET ALL LOCATIONS FOR USER',
-      description: error.message,
-      top: 65
+
+      dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_FAILED' });
+      return { error };
     });
-    return dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_FAILED' });
-  });
 };
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST' });

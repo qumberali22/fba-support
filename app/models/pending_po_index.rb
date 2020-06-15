@@ -16,9 +16,9 @@
 #  customer_code        :string(255)
 #  po_code              :string(255)
 #  labels_status        :string(255)
-#  warehouse_id         :integer
 #  labels_error_message :string(255)
 #  for_bulk_shipment    :boolean          default(FALSE)
+#  warehouse_id         :integer
 #
 # Indexes
 #
@@ -98,7 +98,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def first_received_48_hours_ago?
-    pending_pos.joins(:outbound_shipments).where('outbound_shipments.created_at < ?', 2.days.ago).present?
+    OutboundShipment.where('po_name = ? AND created_at < ?', po_code || po_name, 2.days.ago).present?
   end
 
   def order_qty
