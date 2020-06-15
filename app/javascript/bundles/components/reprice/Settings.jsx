@@ -35,9 +35,13 @@ class Settings extends React.Component {
     }
   }
 
+  handleRepricerModeChange = (value) => {
+    this.props.setRepricerMode(this.props.currentUser._id, value);
+  }
+
   render() {
-    const { isRepricerLive } = this.state;
-    const { repricerEnabled } = this.props.Setting;
+    // const { isRepricerLive } = this.state;
+    const { repricerEnabled, isRepricerLive } = this.props.Setting;
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -109,7 +113,7 @@ class Settings extends React.Component {
             }}
           >
             <Radio.Group
-              onChange={() => this.setState({ isRepricerLive: !isRepricerLive })}
+              onChange={(e) => this.handleRepricerModeChange(e.target.value)}
               value={isRepricerLive ? 'live' : 'test'}
             >
               <Radio.Button value='live' style={isRepricerLive ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue'  }}>

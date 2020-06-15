@@ -413,6 +413,91 @@ export const enableRepricer = (user) => (dispatch) => {
   });
 };
 
+export const setRepricerMode = (_id, mode) => (dispatch) => {
+  dispatch({ type: 'SET_REPRICER_MODE_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/repricer/set_repricer_mode',
+    params: {
+      repricer: {
+        _id,
+        mode
+      }
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'Repricer Mode',
+        description: 'Repricer Mode has been Changed Successfully.',
+        top: 65
+      });
+
+      return dispatch({ type: 'SET_REPRICER_MODE_SUCCESS', payload: { isRepricerLive: (mode ==='live') } });
+    }
+
+    const { error } = data;
+    notification.error({
+      message: 'Repricer Mode',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'SET_REPRICER_MODE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Repricer Mode',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+  });
+};
+
+export const assignStrategy = (strategyId, productsList) => (dispatch) => {
+  dispatch({ type: 'ASSIGN_STRATEGY_REQUEST' });
+  console.log({ strategyId, productsList });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/repricer/assign_strategy',
+    params: {
+      repricer: {
+        strategyId,
+        productsList
+      }
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'Assign Strategy',
+        description: 'Strategy Mode has been assigned Successfully.',
+        top: 65
+      });
+
+      return dispatch({ type: 'ASSIGN_STRATEGY_SUCCESS' });
+    }
+
+    const { error } = data;
+    notification.error({
+      message: 'Assign Strategy',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'ASSIGN_STRATEGY_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Assign Strategy',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+  });
+};
+
 export const disableRepricer = () => (dispatch, getState) => {
   dispatch({ type: 'DISABLE_REPRICER_REQUEST' });
   const { _id } = getState().currentUser;

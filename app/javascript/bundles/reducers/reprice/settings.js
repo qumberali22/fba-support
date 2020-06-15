@@ -1,6 +1,7 @@
 const initialState = {
   fetching: false,
-  repricerEnabled: null
+  repricerEnabled: null,
+  isRepricerLive: null
 };
 
 
@@ -13,10 +14,9 @@ const Settings = (state = initialState, action) => {
       };
     }
     case 'GET_REPRICER_STATUS_SUCCESS': {
-      const { repricerEnabled } = action.payload;
       return {
         ...state,
-        repricerEnabled,
+        ...action.payload,
         fetching: false
       };
     }
@@ -59,6 +59,25 @@ const Settings = (state = initialState, action) => {
       };
     }
     case 'ENABLE_REPRICER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_REPRICER_MODE_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'SET_REPRICER_MODE_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      };
+    }
+    case 'SET_REPRICER_MODE_FAILED': {
       return {
         ...state,
         fetching: false

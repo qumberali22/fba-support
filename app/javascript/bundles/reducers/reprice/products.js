@@ -113,6 +113,12 @@ const Products = (state = initialState, action) => {
         filters
       };
     }
+    case 'SET_SELECTED_ITEMS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
 
     default:
       return state;

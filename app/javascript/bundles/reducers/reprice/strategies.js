@@ -37,12 +37,6 @@ export const Strategies = (state = initialState, action) => {
         }
       };
     }
-    case 'SET_SELECTED_ITEMS': {
-      return {
-        ...state,
-        ...action.payload
-      };
-    }
     case 'LOAD_HASH_TO_FORM': {
       return {
         ...state,

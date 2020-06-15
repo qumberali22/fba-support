@@ -58,24 +58,24 @@ class Listing extends React.Component {
       headerName: 'Name',
       field: 'name',
       filter: true,
-      width: 600,
+      width: 250,
       cellRenderer: ({ value }) => value
     }, {
       headerName: 'Competition Type',
       field: 'competitionType',
       filter: true,
-      width: 600,
+      width: 250,
       cellRenderer: ({ value }) => this.getCompetitionTypeText(value)
     // }, {
     //   headerName: 'Assigned Products',
     //   field: 'assignedProducts',
     //   filter: true,
-    //   width: 600,
+    //   width: 250,
     //   // cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
     //   cellRendererFramework: ({ value }) => (<Button type='link' onClick={() => window.location.assign('/react/reprice/strategy/products')} >{value}</Button>)
     }, {
       headerName: "Actions",
-      width: 400,
+      width: 200,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;

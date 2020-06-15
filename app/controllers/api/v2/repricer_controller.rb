@@ -331,6 +331,52 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def set_repricer_mode
+    url = action_url  + "users/set-repricer-mode"
+    begin
+      response = HTTParty.post(url, body: params[:repricer])
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          user: response['user']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def assign_strategy
+    url = action_url  + "users/assign-strategy"
+    begin
+      response = HTTParty.post(url, body: params[:repricer])
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          user: response['user']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def unsubscribe_repricer
     url = action_url  + "users/unsubscribe-to-repricer/" + params[:id]
 

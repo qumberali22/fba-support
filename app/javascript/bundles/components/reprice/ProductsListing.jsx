@@ -1,9 +1,10 @@
 import React from 'react';
-import { Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination } from 'antd';
+import { Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
 
 const { Option } = Select;
+const { confirm } = Modal;
 let rowNodeToBeRemembered;
 const sideBar = {
   toolPanels: [{
@@ -29,6 +30,7 @@ const sideBar = {
 
 class Products extends React.Component {
   state = {
+    strategyToBeAssigned: null
   }
 
   componentDidMount() {
@@ -158,20 +160,20 @@ class Products extends React.Component {
 
   columnDefinitions = [
     {
-    //   headerName: '',
-    //   field: '',
-    //   menuTabs: [],
-    //   pinned: 'left',
-    //   width: 40,
-    //   checkboxSelection: true,
-    //   headerCheckboxSelection: true,
-    //   sortable: false,
-    //   cellRenderer: (params) => {
-    //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-    //       params.node.setSelected(true);
-    //     }
-    //   }
-    // }, {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: 'left',
+      width: 40,
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      sortable: false,
+      cellRenderer: (params) => {
+        if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
+          params.node.setSelected(true);
+        }
+      }
+    }, {
       headerName: 'Title',
       field: 'title',
       width: 230,
@@ -372,22 +374,6 @@ class Products extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-  handleViewStrategy = () => {
-    this.props.setViewingFlag(true);
-    this.props.history.push('/react/reprice/strategy');
-  }
-
-  handleEditStrategy = () => {
-    this.props.setEditStrategy(true);
-    this.props.history.push('/react/reprice/strategy');
-  }
-
-  clearLocalState = () => {
-    this.setState({
-      isDrawerVisible: false
-    });
-  }
-
   onPageSizeChange = (current, pageSize) => {
     const { setProductsPageSize } = this.props;
     setProductsPageSize(pageSize);
@@ -401,11 +387,11 @@ class Products extends React.Component {
   }
   
   handleSelectionChange = () => {
+    console.log('In Handle Selection');
+    
     if (this.gridApi) {
       const selectedItemsThisPage = this.gridApi.getSelectedNodes().map((row) => {
-        return {
-          sellerSku: row.data.sellerSku
-        };
+        return row.data.sellerSku;
       });
       this.props.setSelectedItems(selectedItemsThisPage);
     }
@@ -439,6 +425,40 @@ class Products extends React.Component {
     resizable: true,
   }
 
+  assignStrategyToSelectedProducts = () => {
+    const ref = this;
+    confirm({
+      title: 'Please select a strategy you want to assign to selected Products.',
+      content: 
+        (<Select
+          key='strategyAssign'
+          style={{ width: '300px', padding: '0px 8px' }}
+          placeholder='Select Strategy'
+          bordered={false}
+          onChange={(value) => this.setState({ strategyToBeAssigned: value })}
+        >
+          {this.getOptions()}
+        </Select>),
+      onOk() {
+        if (ref.state.strategyToBeAssigned === null) {
+          notification.error({
+            message: 'Select Strategy',
+            description: 'Please select a strategy to assign to products.',
+            top: 90,
+            duration: 0
+          });
+          return;
+        }
+        ref.props.assignStrategy(ref.state.strategyToBeAssigned, ref.props.Products.selectedItems).then(() => {
+          window.location.reload();
+        });
+      },
+      onCancel() {
+      },
+    })
+
+  }
+
   render() {
     const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
     return (
@@ -447,9 +467,12 @@ class Products extends React.Component {
           style={{ height: '54px' }}
           title='Repricer/Products'
           extra={[
+            <Button onClick={() => this.assignStrategyToSelectedProducts()} style={this.props.Products.selectedItems.length !== 0 ? {} : { display: 'none' }}>
+              Assign Strategy
+            </Button>,
             <Select
               key='strategy'
-              style={{ width: '200px' }}
+              style={{ width: '200px', padding: '0px 8px' }}
               placeholder='Select Strategy'
               bordered={false}
               allowClear={true}
@@ -458,7 +481,7 @@ class Products extends React.Component {
               {this.getOptions()}
             </Select>,
             <Select
-              key='reprice'
+              key='reprice1'
               style={{ width: '200px', padding: '0px 8px' }}
               placeholder='Repricer Filter'
               bordered={false}
@@ -469,7 +492,7 @@ class Products extends React.Component {
               <Option value='false'>Disabled</Option>
             </Select>,
             <Select
-              key='reprice'
+              key='reprice2'
               style={{ width: '200px', padding: '0px 8px' }}
               placeholder='Product Status'
               bordered={false}

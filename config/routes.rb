@@ -517,6 +517,8 @@ Rails.application.routes.draw do
           get :get_repricer_status
           post :bulk_update_products
           post :subscribe_repricer
+          post :set_repricer_mode
+          post :assign_strategy
         end
 
         member do
