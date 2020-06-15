@@ -1,8 +1,21 @@
 import React from 'react';
 import { Steps, Icon, PageHeader, Input, Select, Switch, Button, Form, Spin, Card } from 'antd';
+import { round } from 'lodash';
 
 const { Step } = Steps;
 let strategyID = null;
+const MONTHLY_STORAGE_FEE = {
+  STANDARD: {
+    JAN_SEP: 0.75,
+    OCT_DEC: 2.40
+  },
+  OVERSIZE: {
+    JAN_SEP: 0.48,
+    OCT_DEC: 1.20
+  },
+  JAN_SEP: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  OCT_DEC: [10, 11, 12]
+};
 
 class Grid extends React.Component {
   state = {
@@ -35,9 +48,12 @@ class Grid extends React.Component {
     inputBelowMinimumError: false,
     inputAboveMaximumError: false,
     inputAccuiredBuyBoxError: false,
+    minimumSellPrice: 0,
+    maximumSellPrice: 0,
   }
 
   componentDidMount() {
+    this.props.getProduct();
     const queryString = location.pathname;
     const formattedQueryString = queryString.split('/');
     strategyID = formattedQueryString[4];
@@ -298,12 +314,12 @@ class Grid extends React.Component {
     if (profitType === 'manualPricing') {
       modifiedValues.minimumProfit = null;
       modifiedValues.maximumProfit = null;
-    } else if (profitType === 'roiPercentage' || profitType === 'profitMargin') {
-      modifiedValues.minMaxPricingOperator = '%';
-      modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
-      modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
+    // } else if (profitType === 'roiPercentage' || profitType === 'profitMargin') {
+    //   modifiedValues.minMaxPricingOperator = '%';
+    //   modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
+    //   modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
     } else {
-      modifiedValues.minMaxPricingOperator = '$';
+      modifiedValues.minMaxPricingOperator = '%';
       modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
       modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
     }
@@ -664,6 +680,135 @@ class Grid extends React.Component {
           console.log(err);
         }
       });
+    }
+  }
+
+  calculateMinMaxByFixedProfit = ({ operator, minimumProfit, maximumProfit, costPrice }) => {
+    let minimumPrice = null;
+    let maximumPrice = null;
+
+    if (operator === '$') {
+      minimumPrice = (costPrice + minimumProfit);
+      maximumPrice = (costPrice + maximumProfit);
+    } else {
+      minimumPrice = costPrice + (costPrice * minimumProfit * 0.01);
+      maximumPrice = costPrice + (costPrice * maximumProfit * 0.01);
+    }
+
+    return {
+      minimumSellPrice: round(minimumPrice, 2),
+      maximumSellPrice: round(maximumPrice, 2)
+    };
+  }
+
+  calculateMinMaxByProfitMargin = ({ operator, minimumProfit, maximumProfit, costPrice, fee }) => {
+    let { feePercentage } = fee;
+    feePercentage = (feePercentage * 0.01);
+
+    const { otherFees, monthlyStorageFeeOct, monthlyStorageFeeJan } = fee;
+
+    let monthlyStorageFee = null;
+    const currentMonth = moment().month() + 1;
+    if (MONTHLY_STORAGE_FEE.JAN_SEP.includes(currentMonth)) {
+      monthlyStorageFee = monthlyStorageFeeJan;
+    } else {
+      monthlyStorageFee = monthlyStorageFeeOct;
+    }
+    monthlyStorageFee = (monthlyStorageFee || 0);
+
+    let minimumPrice = null;
+    let maximumPrice = null;
+    if (operator === '$') {
+      minimumPrice = (costPrice + otherFees + monthlyStorageFee + minimumProfit) / (1 - feePercentage);
+      maximumPrice = (costPrice + otherFees + monthlyStorageFee + maximumProfit) / (1 - feePercentage);
+    } else {
+      minimumProfit = (minimumProfit * 0.01);
+      maximumProfit = (maximumProfit * 0.01);
+
+      minimumPrice = (costPrice + otherFees + monthlyStorageFee) / (1 - feePercentage - minimumProfit);
+      maximumPrice = (costPrice + otherFees + monthlyStorageFee) / (1 - feePercentage - maximumProfit);
+    }
+
+    return {
+      minimumSellPrice: round(minimumPrice, 2),
+      maximumSellPrice: round(maximumPrice, 2)
+    };
+  }
+
+  calculateMinMaxByROI = ({ operator, minimumProfit, maximumProfit, costPrice, fee }) => {
+    let { feePercentage } = fee;
+    feePercentage = (feePercentage * 0.01);
+
+    const { otherFees, monthlyStorageFeeOct, monthlyStorageFeeJan } = fee;
+
+    let monthlyStorageFee = null;
+    const currentMonth = moment().month() + 1;
+    if (MONTHLY_STORAGE_FEE.JAN_SEP.includes(currentMonth)) {
+      monthlyStorageFee = monthlyStorageFeeJan;
+    } else {
+      monthlyStorageFee = monthlyStorageFeeOct;
+    }
+    monthlyStorageFee = (monthlyStorageFee || 0);
+
+    let minimumPrice = null;
+    let maximumPrice = null;
+    if (operator === '%') {
+      minimumProfit = (minimumProfit * costPrice * 0.01);
+      maximumProfit = (maximumProfit * costPrice * 0.01);
+    }
+
+    minimumPrice = (costPrice + otherFees + monthlyStorageFee + minimumProfit) / (1 - feePercentage);
+    maximumPrice = (costPrice + otherFees + monthlyStorageFee + maximumProfit) / (1 - feePercentage);
+
+    return {
+      minimumSellPrice: round(minimumPrice, 2),
+      maximumSellPrice: round(maximumPrice, 2)
+    };
+  }
+
+  handleMinMaxPriceCalculation = () => {
+    const isValid = this.onStep5;
+    if (isValid) {
+      let minMaxParams = {
+        operator: '%',
+        minimumProfit: null,
+        maximumProfit: null
+      }
+      this.props.form.validateFieldsAndScroll((err, values) => {
+        minMaxParams.minimumProfit = parseFloat(values.minimumProfit);
+        minMaxParams.maximumProfit = parseFloat(values.maximumProfit);
+      });
+      const { productForMinMaxPricing } = this.props.Strategies;
+      let { costPrice, bundleQuantity, fee } = productForMinMaxPricing;
+      costPrice = (costPrice * (bundleQuantity || 1)); //Bundle Cost
+      let result = {};      
+      
+      switch (this.state.profitType) {
+        case 'roiPercentage':
+          result = this.calculateMinMaxByROI({
+            ...minMaxParams,
+            costPrice,
+            fee
+          });
+          break;
+
+        case 'profitMargin':
+          result = this.calculateMinMaxByProfitMargin({
+            ...minMaxParams,
+            costPrice,
+            fee
+          });
+          break;
+
+        case 'fixedProfit':
+          result = this.calculateMinMaxByFixedProfit({
+            ...minMaxParams,
+            costPrice
+          });
+          break;
+      }
+      const { minimumSellPrice, maximumSellPrice } = result;
+      this.setState({ minimumSellPrice, maximumSellPrice });
     }
   }
 
@@ -1335,7 +1480,8 @@ class Grid extends React.Component {
                               })(
                                 <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0.00" style={this.state.inputMinimumProfitError ? { border: '1px solid red' } : {}}/>
                               )}
-                              <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span>
+                              <span className="input-group-append">%</span>
+                              {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
                             </div>
                           </form>
                           </div>
@@ -1351,22 +1497,32 @@ class Grid extends React.Component {
                               })(
                                 <input type="number" className="form-control" placeholder="0.00" style={this.state.inputMaximumProfitError ? { border: '1px solid red' } : {}}/>
                               )}
-                              <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span>
+                              <span className="input-group-append">%</span>
+                              {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
                             </div>
                           </div>
                         </div>
 
                         <div className="sample-calculation">
                           <div className="items-grid">
+                            {this.props.Strategies.productForMinMaxPricing ?
                             <div className="items-info">
-                              <div><img src={require("../../../../assets/images/repricer/item.png")} alt="item" /></div>
-                              <div className="img-info">
-                                BSN N.O.-XPLODE Pre Workout
-                                <div className="product">B00KZNOYDG</div>
+                              {/* <div><img src={require("../../../../assets/images/repricer/item.png")} alt="item" /></div> */}
+                              <div>
+                                <img
+                                  style={{ width: '50px', height: '60' }}
+                                  src={`http://ecx.images-amazon.com/images/I/${this.props.Strategies.productForMinMaxPricing.imageUrl}`}
+                                  alt="item"
+                                />
                               </div>
-                            </div>
+                              <div className="img-info">
+                                {this.props.Strategies.productForMinMaxPricing.title}
+                                <div className="product">{this.props.Strategies.productForMinMaxPricing.asin}</div>
+                              </div>
+                            </div> : null
+                            }
                             <div className="reload-btn">
-                              <a href="#">RELOAD</a>
+                              <a href="#" onClick={() => this.handleMinMaxPriceCalculation()}>RELOAD</a>
                             </div>
                           </div>
                           <div className="sample-price-bar">
@@ -1374,10 +1530,10 @@ class Grid extends React.Component {
                               <div className="progress-bar-warpper">
                                 <div className="progress-circle">
                                   <div className="barOverflow">
-                                    <div className="bar" style={{ transform: "rotate(140deg)"}}></div>
+                                    <div className="bar" style={{ transform: `rotate(${((this.state.minimumSellPrice / 100 ) * 225) + 50}deg)`}}></div>
                                   </div>
                                   <div className="bottom-text">
-                                    <span className="value">$0</span>
+                                    <span className="value">${this.state.minimumSellPrice}</span>
                                     <span>Sample Min Price</span>
                                   </div>
                                 </div>
@@ -1387,10 +1543,10 @@ class Grid extends React.Component {
                               <div className="progress-bar-warpper">
                                 <div className="progress-circle">
                                   <div className="barOverflow">
-                                    <div className="bar orange" style={{ transform: "rotate(140deg)" }}></div>
+                                    <div className="bar orange" style={{ transform: `rotate(${((this.state.maximumSellPrice / 100 ) * 225) + 50}deg)` }}></div>
                                   </div>
                                   <div className="bottom-text">
-                                    <span className="value orange">$74,56</span>
+                                    <span className="value orange">${this.state.maximumSellPrice}</span>
                                     <span>Sample Max Price</span>
                                   </div>
                                 </div>

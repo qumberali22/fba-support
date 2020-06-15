@@ -512,6 +512,7 @@ Rails.application.routes.draw do
           delete :delete_strategy
 
           get :list_products
+          get :get_product
           get :list_price_history
           get :get_repricer_status
           post :bulk_update_products

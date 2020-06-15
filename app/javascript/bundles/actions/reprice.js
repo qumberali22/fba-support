@@ -31,8 +31,6 @@ export const getStrategies = () => (dispatch, getState) => {
 };
 
 export const getStrategy = (strategyId) => (dispatch, getState) => {
-  // const { pageSize, pageNumber } = getState().Strategies.pagination;
-  // const { filters, sortOptions } = getState().Strategies;
   const { id: USER_ID } = getState().currentUser;
   dispatch({ type: 'GET_STRATEGY_REQUEST' });
 
@@ -44,8 +42,7 @@ export const getStrategy = (strategyId) => (dispatch, getState) => {
       _id: strategyId
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_STRATEGY_SUCCESS', payload: { hashToLoad: data.strategy } });
-    // dispatch({ type: 'GET_STRATEGIES_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_STRATEGY_SUCCESS', payload: { hashToLoad: data.strategy, productForMinMaxPricing: data.product } });
   }).catch((error) => {
     notification.error({
       message: 'Get Strategies',
@@ -53,6 +50,28 @@ export const getStrategy = (strategyId) => (dispatch, getState) => {
       top: 65
     });
     return dispatch({ type: 'GET_STRATEGY_FAILED' });
+  });
+};
+
+export const getProduct = (strategyId) => (dispatch, getState) => {
+  const { id: USER_ID } = getState().currentUser;
+  dispatch({ type: 'GET_PRODUCT_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/repricer/get_product',
+    params: {
+      user_id: USER_ID
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_PRODUCT_SUCCESS', payload: { productForMinMaxPricing: data.product } });
+  }).catch((error) => {
+    notification.error({
+      message: 'Get Strategies',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_PRODUCT_FAILED' });
   });
 };
 

@@ -42,6 +42,32 @@ class Api::V2::RepricerController < ActionController::API
         response = {
           success: true,
           strategy: response['strategy'],
+          product: response['product'],
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
+  end
+
+  def get_product
+    query_params = request_url.split('/get_product')[1]
+    url = action_url + "get_product/" + query_params
+    begin
+      response = HTTParty.get(url)
+      if response['error']
+        response =  {
+          success: false,
+          error: response['error']
+        }
+      else
+        response = {
+          success: true,
+          product: response['product'],
         }
       end
     rescue => e
