@@ -44,8 +44,8 @@ class Location < ApplicationRecord
   def add_location_item(item)
     location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id]).first_or_create
     location_item.update(item_status: item[:item_status])
-    location_item.update(sellable_quantity: item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
-    location_item.update(unsellable_quantity: item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
+    location_item.update(sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
+    location_item.update(unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
     location_item
   end
 
@@ -109,8 +109,8 @@ class Location < ApplicationRecord
 
   def update_or_add_location(item)
     location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"]).first_or_create
-    location_item.update(sellable_quantity: item["sellable_quantity"].to_i) if item["sellable_quantity"].present?
-    location_item.update(unsellable_quantity: item["unsellable_quantity"].to_i) if item["unsellable_quantity"].present?
+    location_item.update(sellable_quantity: location_item.sellable_quantity + item["sellable_quantity"].to_i) if item["sellable_quantity"].present?
+    location_item.update(unsellable_quantity: location_item.unsellable_quantity + item["unsellable_quantity"].to_i) if item["unsellable_quantity"].present?
     location_item
   end
 
