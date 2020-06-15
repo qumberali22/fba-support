@@ -16,9 +16,9 @@ class Api::V2::LocationsController < ActionController::API
 
   def index
     if params[:user_id].present?
-      render json: Location.where('user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
+      render json: Location.joins(:location_items).distinct.where('locations.user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
     else
-      render json: Location.all.as_json, status: 200
+      render json: Location.joins(:location_items).distinct.as_json, status: 200
     end
   end
 
@@ -30,24 +30,27 @@ class Api::V2::LocationsController < ActionController::API
 
   def get
     if current_user.admin?
-      render json: Location.all.as_json, status: 200
+      render json: Location.joins(:location_items).distinct.as_json, status: 200
     else
-      render json: current_user.locations, status: 200
+      render json: current_user.locations.joins(:location_items).distinct, status: 200
     end
   end
 
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    query = FiltersService.generate_query(params[:filters_hash], "location_items")
-    location_items = current_user.location_items.where(query).joins(storeditem: :seller_sku)
+    map_filters(params[:filters_hash])
+    location_items = current_user.location_items.joins(storeditem: [:seller_sku, :vendorasin]).where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    location_items = location_items.where(location_id: @location_id) if @location_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
 
   def stored_items
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    query = FiltersService.generate_query(params[:filters_hash], "location_items")
-    location_items = LocationItem.where(query).joins(storeditem: :seller_sku)
+    map_filters(params[:filters_hash])
+    location_items = LocationItem.joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    location_items = location_items.where(user_id: @user_id) if @user_id.present?
+    location_items = location_items.where(location_id: @location_id) if @location_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -178,6 +181,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   private
+
+  def map_filters(filters_hash)
+    return if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "keyword"
+        @search = filter[:value]
+      when "user_id"
+        @user_id = filter[:value]
+      when "location_id"
+        @location_id = filter[:value]
+      end
+    end
+  end
 
   def check_quantity
     @location = Location.find(params[:id])
