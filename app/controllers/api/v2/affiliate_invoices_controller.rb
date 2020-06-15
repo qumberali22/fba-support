@@ -10,7 +10,8 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
       affiliate_invoices = affiliate_invoices.where(@query)
       total_records = affiliate_invoices.count
       affiliate_invoices = affiliate_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
-      render json: { affiliate_invoices: affiliate_invoices, total_invoices: total_records }, status: 200
+      latest_updated_at = AffiliateInvoice.where(month: I18n.l(1.month.ago, format: "%B")).order("updated_at").last&.updated_at
+      render json: { affiliate_invoices: affiliate_invoices, total_invoices: total_records, latest_updated_at: latest_updated_at }, status: 200
     else
       (render json: {status:false, message: 'You are not allowed to do this action'}, status: 404)
     end
@@ -37,6 +38,15 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def regenerate_invoices
+    date = [params[:months_ago].to_i, 1].max.months.ago
+    month = I18n.l(date, format: "%B")
+    invoice = AffiliateInvoice.where(month: month).last
+    invoice.update_column(:updated_at, Time.now) if invoice
+    GenerateAffiliateInvoicesWorker.perform_async([params[:months_ago].to_i, 1].max)
+    render json: {success: true, message: "Affiliates invoices for the month of #{month} are being generated in background. You will be notified by email when it will be completed.", latest_updated_at: invoice&.updated_at}
   end
 
   def generate_query

@@ -106,8 +106,24 @@ class InboundShipment < ApplicationRecord
         transport_plan: latest_transport_plan,
         created_at: created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,
-        locations: option[:current_user].present? ? shipment_locations.where(user_id: option[:current_user].id) : nil
+        postal_code: postal_code,
+        country_code: country_code,
+        state_or_province_code: state_or_province_code,
+        address_line1: address_line1,
+        address_line2: address_line2,
+        city: city,
+        locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil
       }
+  end
+
+  def end_user(current_user)
+    return if current_user.blank?
+    case current_user.role.name
+    when "Buyer", "Manager", "Warehouse"
+      current_user
+    when "Worker"
+      current_user.warehouse_manager
+    end
   end
 
   def set_invoice_status

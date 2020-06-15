@@ -11,6 +11,9 @@ import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
+import UploadPictureDrawer from './UploadPictureDrawer';
+import GatedActions from './GatedActions';
+import DefaultActions from './DefaultActions';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -25,6 +28,7 @@ class Grid extends React.Component {
   state = {
     isAddToNewShipmentDrawerOpen: false,
     isBoxContentModelOpen: false,
+    isUploadPuctureDrawerOpen: false,
     isBeltMode: false
   }
 
@@ -304,28 +308,25 @@ class Grid extends React.Component {
       headerName: 'Actions',
       pinned: 'right',
       width: 170,
-      cellRendererFramework: ({ data }) => {
+      cellRendererFramework: ({ data, node }) => {
         const {
           id,
-          loose_box: looseBox,
           vendoritem,
           box_qty,
           case_qty,
           work_order_detail,
           inbound_shipment_item,
-          printed_labels_count
+          images,
+          isCheckSKULoading
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
-        const { fnsku, item_name } = seller_sku || {};
+        const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
         const hasDetails = work_order_detail != null;
-        const { small_image, name } = vendorasin || {};
-
+        const { name } = vendorasin || {};
+      
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
-        const maxLabels = box_qty - printed_labels_count;
-        let userBoxQty = maxLabels;
-        let printLocation = true;
-
+      
         let location = ''
         if (locations && locations.length) {
           let firstTwoLocation = locations
@@ -338,196 +339,76 @@ class Grid extends React.Component {
           });
         }
 
-        const { GetFBALabel, getStagingInventory } = this.props;
+        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
 
-        const popover2D = () => (
-          <Popover
-            placement="left"
-            title="2D Label"
-            trigger="click"
-            content={
-              <div>
-                <Checkbox
-                  defaultChecked={printLocation}
-                  onChange={({ target: { checked } }) => printLocation = checked}
-                  style={{ marginBottom: '5px', fontWeight: 'normal' }}>
-                  Print Location on Label
-                </Checkbox>
-                <div style={{ display: 'flex', flexDirection: 'row' }}>
-                  <div>
-                    <span
-                      style={{
-                        marginRight: '5px',
-                        position: 'relative',
-                        top: '3px'
-                      }}>
-                      Number of Labels
-                    </span>
-                  </div>
-                  <div>
-                    <Group compact>
-                      <InputNumber
-                        autoFocus={true}
-                        min={1}
-                        max={maxLabels}
-                        onChange={(qty) => userBoxQty = qty}
-                        defaultValue={maxLabels}
-                        size="small"
-                        style={{ width: '60px' }}
-                      />
-                      <Button
-                        type='primary'
-                        disabled={printed_labels_count == box_qty}
-                        onClick={() => {
-                          this.handleBoxCententLabel({
-                            shipmentId,
-                            fnsku,
-                            numberOfBox: userBoxQty,
-                            qtyInBox: case_qty,
-                            userName,
-                            id,
-                            shipmentName: shipment_name,
-                            title: name || item_name || vendortitle,
-                            locations: location,
-                            dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                            printLocation
-                          });
-
-                          GetFBALabel({
-                            stageId: id,
-                            noOfLabels: userBoxQty
-                          }).then(({ isDownloaded }) => {
-                            if (!isDownloaded) return;
-                            getStagingInventory();
-                          });
-                        }}
-                        size="small">
-                        Get
-                      </Button>
-                    </Group>
-                  </div>
-                  <div>
-                    <Button
-                      type='primary'
-                      style={{ marginLeft: '10px' }}
-                      onClick={() => {
-                        this.handleBoxCententLabel({
-                          shipmentId,
-                          fnsku,
-                          numberOfBox: box_qty,
-                          qtyInBox: case_qty,
-                          userName,
-                          id,
-                          shipmentName: shipment_name,
-                          title: name || item_name || vendortitle,
-                          locations: location,
-                          dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                          printLocation
-                        });
-
-                        GetFBALabel({
-                          stageId: id,
-                          noOfLabels: null
-                        }).then(({ isDownloaded }) => {
-                          if (!isDownloaded) return;
-                          getStagingInventory();
-                        });
-                      }}
-                      size="small">
-                      Get All
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            }>
-            <Tooltip title='2D Label'>
-              <Button
-                disabled={!shipmentId || looseBox}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                2D
-                </Button>
-            </Tooltip>
-          </Popover>
-        );
+        if (stranded || sku_status != 'OK') {
+          return (
+            <GatedActions
+              recheckingSKU={isCheckSKULoading}
+              onClickRecheckSKU={() => this.handleCheckSku({ node })}
+              onClickUpload={() => {
+                this.setState({ isUploadPuctureDrawerOpen: true });
+                this.UploadPictureDrawer.setState({ urls: images });
+                setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
+              }}
+            />
+          );
+        }
 
         return (
-          <div>
-            <Popconfirm
-              disabled={true}
-              placement="left"
-              title="Please select the type of shipment you want to create?"
-              onCancel={() => this.handleModalOpen({ id, hasDetails })}
-              onConfirm={() => this.handleModalOpen({ id, isCasePack: true, hasDetails })}
-              icon={
-                <Icon type="question-circle" />
-              }
-              okText="Case Pack"
-              cancelText="Loose Pack">
-              <Tooltip title='Add to Shipment'>
-                <Button
-                  disabled={shipmentId}
-                  onClick={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
-                  style={{ width: 35, marginRight: 5 }}
-                  size='small'>
-                  <Icon type='car' />
-                </Button>
-              </Tooltip>
-            </Popconfirm>
+          <DefaultActions
+            data={data}
+            onClickGet2D={({ userBoxQty, printLocation }) => {
+              this.handleBoxCententLabel({
+                shipmentId,
+                fnsku,
+                numberOfBox: userBoxQty,
+                qtyInBox: case_qty,
+                userName,
+                id,
+                shipmentName: shipment_name,
+                title: name || item_name || vendortitle,
+                locations: location,
+                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                printLocation
+              });
 
-            {
-              !shipmentId || looseBox
-                ? (
-                  <Tooltip title='2D Label'>
-                    <Button
-                      disabled={!shipmentId || looseBox}
-                      style={{ width: 35, marginRight: 5 }}
-                      size='small'>
-                      2D
-                    </Button>
-                  </Tooltip>
-                )
-                : popover2D()
-            }
+              GetFBALabel({
+                stageId: id,
+                noOfLabels: userBoxQty
+              }).then(({ isDownloaded }) => {
+                if (!isDownloaded) return;
+                getStagingInventory();
+              });
+            }}
+            onClickGetAll2D={({ printLocation }) => {
+              this.handleBoxCententLabel({
+                shipmentId,
+                fnsku,
+                numberOfBox: box_qty,
+                qtyInBox: case_qty,
+                userName,
+                id,
+                shipmentName: shipment_name,
+                title: name || item_name || vendortitle,
+                locations: location,
+                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                printLocation
+              });
 
-            <Tooltip title='Mix 2D Label'>
-              <Button
-                disabled={!shipmentId || !looseBox}
-                onClick={() => this.handleMix2DLabel({ shipmentId, data })}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                <Icon type='barcode' />
-              </Button>
-            </Tooltip>
-
-            <Popconfirm
-              placement="left"
-              disabled={!shipmentId}
-              title="This product is already added to a shipment. Are you sure you want to remove it from the shipment?"
-              onConfirm={() => this.handleDeleteWorkOrder({ id })}
-              okText='Delete'
-              okButtonProps={{
-                type: 'danger',
-                style: {
-                  backgroundColor: '#f5222d',
-                  color: '#fff'
-                }
-              }}
-            >
-              <Tooltip title='Delete'>
-                <Button
-                  type='danger'
-                  style={{
-                    width: 35,
-                    marginRight: 5
-                  }}
-                  icon='delete'
-                  size='small'
-                  onClick={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
-                />
-              </Tooltip>
-            </Popconfirm>
-          </div>
+              GetFBALabel({
+                stageId: id,
+                noOfLabels: null
+              }).then(({ isDownloaded }) => {
+                if (!isDownloaded) return;
+                getStagingInventory();
+              });
+            }}
+            onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
+            onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
+            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
+            onClickDelete={() => this.handleDeleteWorkOrder({ id })}
+          />
         );
       }
     }, {
@@ -568,8 +449,7 @@ class Grid extends React.Component {
                 backgroundColor: '#f5222d',
                 color: '#fff'
               }
-            }}
-          >
+            }}>
             <Tooltip title='Remove from Belt'>
               <Button
                 disabled={!shipment_id}
@@ -587,6 +467,28 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleCheckSku = ({ node }) => {
+    const { data } = node;
+    const { id } = data || {};
+
+    const { checkSKU } = this.props;
+
+    node.data.isCheckSKULoading = true;
+    this.gridApi.redrawRows({ rowNodes: [node]});
+    checkSKU({ id }).then(({ workOrder }) => {
+      if (workOrder) {
+        node.data = workOrder;
+      }
+
+      node.data.isCheckSKULoading = false;
+      this.gridApi.redrawRows({ rowNodes: [node]});
+    });
+  }
+
+  handleOnCloseUploadDrawer = () => {
+    this.setState({ isUploadPuctureDrawerOpen: false });
+  }
 
   handleDeleteWorkOrder = ({ id }) => {
     const { deleteWorkOrder, getStagingInventory, getReceivings } = this.props;
@@ -800,10 +702,12 @@ class Grid extends React.Component {
     setGatedFilter({ isGated: checked ? checked : null });
     setPageNumber(1);
     getStagingInventory();
+    this.handleOnChangeGated();
   }
 
   handleOnChangeMode = (isBeltMode = false) => {
-    const { setScanFilter, getStagingInventory, filters } = this.props;
+    const { filters, setScanFilter, getStagingInventory } = this.props;
+
     [
       { id: 'beltModeActions', value: isBeltMode },
       { id: 'workorderModeActions', value: !isBeltMode }
@@ -813,6 +717,18 @@ class Grid extends React.Component {
 
     this.setState({ isBeltMode });
 
+    if (!isBeltMode) {
+      const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+      if (isScanFilterApplied) {
+        setScanFilter({});
+        getStagingInventory();
+      }
+    }
+  }
+
+  handleOnChangeGated = () => {
+    const { filters } = this.props;
+    const { isBeltMode } = this.state;
     if (!isBeltMode) {
       const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
       if (isScanFilterApplied) {
@@ -1073,6 +989,12 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}
+        />
+        <UploadPictureDrawer
+          {...this.props}
+          {...this.state}
+          ref={(ref) => this.UploadPictureDrawer = ref}
+          onClose={this.handleOnCloseUploadDrawer}
         />
       </div>
     );
