@@ -37,9 +37,9 @@ class GraphDataService
                                         total_other_finances: financial_with_sku_stats.total_other_finances_sum.abs,
                                         total_gross_profit: (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price),
                                         total_net_profit: total_net_profit,
-                                        total_units_sold: financial_stats.total_quantity_sum,
-                                        refund_units: financial_stats&.refund_units,
-                                        refund_sale: financial_stats&.refund_sale)
+                                        total_units_sold: financial_with_sku_stats.total_quantity_sum,
+                                        refund_units: financial_with_sku_stats&.refund_units,
+                                        refund_sale: financial_with_sku_stats&.refund_sale)
       else
         add_data_attributes!(data_hash, date: date)
       end
