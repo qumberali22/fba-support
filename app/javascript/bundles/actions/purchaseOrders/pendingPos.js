@@ -84,6 +84,28 @@ export const deletePendingPO = (id) => (dispatch) => {
       return dispatch({ type: 'UPDATE_PENDING_PO_FAILED' });
     });
   };
+export const getTotalQuantities = (ids) => (dispatch) => {
+  dispatch({ type: 'GET_TOTAL_QUANTITIES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/stats',
+    params: {
+      pending_pos_ids: ids
+    }
+  }).then(({ data }) => {
+    const { stats } = data;
+    return dispatch({ type: 'GET_TOTAL_QUANTITIES_SUCCESS', payload: { stats } });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET TOTAL QUANTITIES REQUEST',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_TOTAL_QUANTITIES_FAILED' });
+  });
+};
+
   export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     const { filters } = getState().pendingPos;
     const filterIndex = findIndex(filters, { field: 'keyword' });

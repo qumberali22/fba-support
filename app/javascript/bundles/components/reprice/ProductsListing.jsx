@@ -363,10 +363,10 @@ class Products extends React.Component {
         const options = strategies.map(strg => (
           <Option key={strg._id} value={strg._id}>{strg.name}</Option>
         ));
-        options.push(<Option key='N/A' value='N/A'>N/A</Option>);
+        options.push(<Option key='N/A' value='N/A'>Not Attached</Option>);
         return options;
       }
-      return (<Option key='N/A' value='N/A'>N/A</Option>);
+      return (<Option key='N/A' value='N/A'>Not Attached</Option>);
   }
 
   gridReady = (params) => {

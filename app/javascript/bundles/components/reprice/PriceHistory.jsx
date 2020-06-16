@@ -405,7 +405,7 @@ class PriceHistory extends React.Component {
           style={{ height: '54px' }}
           title='Reprice/PriceHistory'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+            <Input key='filter' placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
