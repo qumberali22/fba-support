@@ -164,6 +164,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: response
   end
 
+  def stats
+    ((render json: {success: false, message: "Please send pending_po ids for stats."}, status: 404);return) if params[:pending_pos_ids].compact.blank?
+    stats = PendingPo.stats(params[:pending_pos_ids])
+    render json: {stats: stats}
+  end
+
   private
 
   def pending_po_indices_params
