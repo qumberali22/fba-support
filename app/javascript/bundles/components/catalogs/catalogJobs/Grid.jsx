@@ -963,11 +963,18 @@ class Grid extends React.Component {
         field: 'current_progress',
         width: 200,
         sortable: false,
-        cellRendererFramework: ({data}) => {
-          const { status, current_progress } = data;
+        cellRendererFramework: ({ data }) => {
+          const { status, current_progress, error_message } = data;
           return (
             <div>
-                <Progress percent={current_progress} status={status === 'error' ? 'exception' : (current_progress === 100 ? 'success' : 'active') } />
+              {status == 'error' && <span>{error_message}</span>}
+              {status != 'error'
+                && (
+                  <Progress
+                    percent={current_progress}
+                    status={current_progress === 100 ? 'success' : 'active'}
+                  />
+                )}
             </div>
           );
         }
