@@ -355,7 +355,7 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def assign_strategy
-    url = action_url  + "users/assign-strategy"
+    url = action_url  + "products/assign-strategy"
     begin
       response = HTTParty.post(url, body: params[:repricer])
       if response['error']

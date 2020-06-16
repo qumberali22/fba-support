@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification } from 'antd';
+import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
 
@@ -462,53 +462,59 @@ class Products extends React.Component {
   render() {
     const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
     return (
-      <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${this.props.Products.selectedItems.length !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
           title='Repricer/Products'
           extra={[
-            <Button onClick={() => this.assignStrategyToSelectedProducts()} style={this.props.Products.selectedItems.length !== 0 ? {} : { display: 'none' }}>
-              Assign Strategy
-            </Button>,
-            <Select
-              key='strategy'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Select Strategy'
-              bordered={false}
-              allowClear={true}
-              onChange={(value) => this.handleStrategyFilter(value)}
-            >
-              {this.getOptions()}
-            </Select>,
-            <Select
-              key='reprice1'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Repricer Filter'
-              bordered={false}
-              allowClear={true}
-              onChange={(value) => this.handleRepriceFilter(value)}
-            >
-              <Option value='true'>Enabled</Option>
-              <Option value='false'>Disabled</Option>
-            </Select>,
-            <Select
-              key='reprice2'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Product Status'
-              bordered={false}
-              allowClear={true}
-              onChange={(value) => this.handleStatusFilter(value)}
-            >
-              <Option value='Active'>Active</Option>
-              <Option value='Inactive'>InActive</Option>
-            </Select>,
-            <Input
-              key='filter'
-              style={{ borderRadius: '8px'}}
-              placeholder='Search Products'
-              style={{width: '200px'}}
-              onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
-            />
+            <Row>
+              <Col>
+                <Select
+                  key='strategy'
+                  style={{ width: '200px', padding: '0px 8px' }}
+                  placeholder='Select Strategy'
+                  bordered={false}
+                  allowClear={true}
+                  onChange={(value) => this.handleStrategyFilter(value)}
+                  >
+                  {this.getOptions()}
+                </Select>
+                <Select
+                  key='reprice1'
+                  style={{ width: '200px', padding: '0px 8px' }}
+                  placeholder='Repricer Filter'
+                  bordered={false}
+                  allowClear={true}
+                  onChange={(value) => this.handleRepriceFilter(value)}
+                  >
+                  <Option value='true'>Enabled</Option>
+                  <Option value='false'>Disabled</Option>
+                </Select>
+                <Select
+                  key='reprice2'
+                  style={{ width: '200px', padding: '0px 8px' }}
+                  placeholder='Product Status'
+                  bordered={false}
+                  allowClear={true}
+                  onChange={(value) => this.handleStatusFilter(value)}
+                  >
+                  <Option value='Active'>Active</Option>
+                  <Option value='Inactive'>InActive</Option>
+                </Select>
+                <Input
+                  key='filter'
+                  style={{ borderRadius: '8px'}}
+                  placeholder='Search Products'
+                  style={{width: '200px'}}
+                  onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
+                  />
+              </Col>
+              <Col style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right'} : { display: 'none' }}>
+                <Button onClick={() => this.assignStrategyToSelectedProducts()}>
+                  Assign Strategy
+                </Button>
+              </Col>
+            </Row>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
