@@ -363,10 +363,10 @@ class Products extends React.Component {
         const options = strategies.map(strg => (
           <Option key={strg._id} value={strg._id}>{strg.name}</Option>
         ));
-        options.push(<Option key='N/A' value='N/A'>N/A</Option>);
+        options.push(<Option key='N/A' value='N/A'>Not Attached</Option>);
         return options;
       }
-      return (<Option key='N/A' value='N/A'>N/A</Option>);
+      return (<Option key='N/A' value='N/A'>Not Attached</Option>);
   }
 
   gridReady = (params) => {
@@ -472,7 +472,7 @@ class Products extends React.Component {
             </Button>,
             <Select
               key='strategy'
-              style={{ width: '200px', padding: '0px 8px' }}
+              style={{ width: '180px', padding: '0px 8px' }}
               placeholder='Select Strategy'
               bordered={false}
               allowClear={true}
@@ -482,8 +482,8 @@ class Products extends React.Component {
             </Select>,
             <Select
               key='reprice1'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Repricer Filter'
+              style={{ width: '180px', padding: '0px 8px' }}
+              placeholder='Repricer'
               bordered={false}
               allowClear={true}
               onChange={(value) => this.handleRepriceFilter(value)}
@@ -493,8 +493,8 @@ class Products extends React.Component {
             </Select>,
             <Select
               key='reprice2'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Product Status'
+              style={{ width: '180px', padding: '0px 8px' }}
+              placeholder='Status'
               bordered={false}
               allowClear={true}
               onChange={(value) => this.handleStatusFilter(value)}
@@ -505,8 +505,13 @@ class Products extends React.Component {
             <Input
               key='filter'
               style={{ borderRadius: '8px'}}
-              placeholder='Search Products'
-              style={{width: '200px'}}
+              placeholder='Search ...'
+              suffix={
+                <Tooltip key='1' title="SKU/ASIN/Title">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              style={{width: '230px'}}
               onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
             />
           ]}
