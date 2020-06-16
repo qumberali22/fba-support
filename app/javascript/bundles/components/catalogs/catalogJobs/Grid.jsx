@@ -967,8 +967,8 @@ class Grid extends React.Component {
           const { status, current_progress, error_message } = data;
           return (
             <div>
-              {status == 'error' && <span>{error_message}</span>}
-              {status != 'error'
+              {status == 'errored' && <span>{error_message}</span>}
+              {status != 'errored'
                 && (
                   <Progress
                     percent={current_progress}
