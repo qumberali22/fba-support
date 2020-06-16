@@ -60,6 +60,7 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #
 # Indexes
 #
