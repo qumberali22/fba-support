@@ -275,11 +275,7 @@ class PendingPo < ApplicationRecord
   end
 
   def missing
-    if received_quantity > order_quantity.to_i
-      0
-    else
-      received_quantity - order_quantity.to_i
-    end
+    [(quantity_on_invoice || order_quantity.to_i) - received_quantity, 0].max
   end
 
   def self.number_compare(op, value, field)

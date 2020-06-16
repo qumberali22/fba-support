@@ -179,8 +179,8 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def missing_quantity
-    # pending_pos.joins(vendoritem: :seller_sku).sum(&:missing)
-    received_quantity  > order_qty ? 0 : order_qty -  received_quantity
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing)
+    # received_quantity  > order_qty ? 0 : order_qty -  received_quantity
   end
 
   def sku_count
