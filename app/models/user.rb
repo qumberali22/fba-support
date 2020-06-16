@@ -302,9 +302,12 @@ class User < ApplicationRecord
     sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true)
     {
       sales_unit: sales_data[:total_units_sold],
+      refund_unit: sales_data[:refund_units],
       sales_cost: sales_data[:total_sale_amount],
+      refund_sale: sales_data[:refund_sale],
       cost: sales_data[:total_sale_cost_price],
-      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee],
+      refund_cost: sales_data[:total_refund_sale_cost_price],
+      profit_with_cost: sales_data[:total_sale_amount] + sales_data[:refund_sale] - sales_data[:total_sale_cost_price] + sales_data[:total_refund_sale_cost_price] + sales_data[:total_amazon_fee].to_f + sales_data[:total_refund_amazon_fee].to_f + sales_data[:total_promotions].to_f + sales_data[:total_refund_promotions].to_f + sales_data[:others_amazon_financials].to_f  + sales_data[:others_refund_amazon_financials].to_f  - sales_data[:prep_fee],
       prep_fee: sales_data[:prep_fee]
     }
   end
