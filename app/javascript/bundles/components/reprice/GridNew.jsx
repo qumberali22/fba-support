@@ -4,6 +4,7 @@ import { round } from 'lodash';
 
 const { Step } = Steps;
 let strategyID = null;
+let loading = false;
 const MONTHLY_STORAGE_FEE = {
   STANDARD: {
     JAN_SEP: 0.75,
@@ -645,15 +646,16 @@ class Grid extends React.Component {
         if (!err) {
           const modifiedValues = this.prepareValuesForHashGenerator(values);
           const hashForBackend = this.generateHashForBackend(modifiedValues);
+          loading = true;
           
           updateStrategy(hashForBackend)
             .then((move) => {
               if (move) {
                 window.location.assign('/react/reprice/strategies');
+                // form.resetFields();
+                // this.resetFormState();
               }
             });
-          form.resetFields();
-          this.resetFormState();
         }
       });
     }
@@ -667,15 +669,15 @@ class Grid extends React.Component {
         if (!err) {
           const modifiedValues = this.prepareValuesForHashGenerator(values);
           const hashForBackend = this.generateHashForBackend(modifiedValues);
-
+          loading = true;
           this.props.addStrategy(hashForBackend)
             .then((move) => {
               if (move) {
                 window.location.assign('/react/reprice/strategies');
+                // form.resetFields();
+                // this.resetFormState();
               }
             });
-          form.resetFields();
-          this.resetFormState();
         } else {
           console.log(err);
         }
@@ -908,7 +910,7 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '100%', overflowY: 'auto' }}>
         <div style={{ height: '100%' }}>
-        <Spin spinning={this.state.allShown} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+        <Spin spinning={this.state.allShown || loading} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
             title='Strategy'
@@ -1504,27 +1506,26 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="sample-calculation">
-                          {this.props.Strategies.productForMinMaxPricing ?
+
                           <div className="items-grid">
                             <div className="items-info">
                               {/* <div><img src={require("../../../../assets/images/repricer/item.png")} alt="item" /></div> */}
                               <div>
                                 <img
                                   style={{ width: '50px', height: '60' }}
-                                  src={`http://ecx.images-amazon.com/images/I/${this.props.Strategies.productForMinMaxPricing.imageUrl}`}
+                                  src={this.props.Strategies.productForMinMaxPricing ? `http://ecx.images-amazon.com/images/I/${this.props.Strategies.productForMinMaxPricing.imageUrl }` : require("../../../../assets/images/repricer/item.png")}
                                   alt="item"
                                 />
                               </div>
                               <div className="img-info">
-                                {this.props.Strategies.productForMinMaxPricing.title}
-                                <div className="product">{this.props.Strategies.productForMinMaxPricing.asin}</div>
+                                {this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.title : 'Title'}
+                                <div className="product">{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.asin : 'ASIN'}</div>
                               </div>
                             </div>
                             <div className="reload-btn">
                               <a href="#" onClick={() => this.handleMinMaxPriceCalculation()}>RELOAD</a>
                             </div>
-                          </div> : null
-                          }
+                          </div>
                           <div className="sample-price-bar">
                             <div className="min-bar">
                               <div className="progress-bar-warpper">
