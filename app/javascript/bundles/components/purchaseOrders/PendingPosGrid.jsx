@@ -33,11 +33,18 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getPendingPoDetails } = this.props;
+    const { getPendingPoDetails, getTotalQuantities } = this.props;
     const queryString = location.pathname;
     const formattedQueryString = queryString.split('/');
     const poId = Number(formattedQueryString[3]);
-    getPendingPoDetails(poId);
+    getPendingPoDetails(poId).then(()=>{
+      let selectedPendingIdList = [];
+      getTotalQuantities(selectedPendingIdList, poId).then(({payload}) => {
+        const { stats } = payload;
+        this.setState({totalStats: stats});
+      });
+      
+    });
   }
   state = {
     totalStats: {}
@@ -71,14 +78,22 @@ class Grid extends React.Component {
 
 
     const { getTotalQuantities } = this.props;
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    const poId = Number(formattedQueryString[3]);
     if(selectedPendingIdList.length){
-      getTotalQuantities(selectedPendingIdList).then(({payload})=>{
+      getTotalQuantities(selectedPendingIdList, poId).then(({payload})=>{
        const { stats } = payload;
        this.setState({totalStats: stats});
       });
     }
     else{
+      let selectedPendingIdList= [];
       this.setState({totalStats: {}});
+      getTotalQuantities(selectedPendingIdList, poId).then(({payload})=>{
+        const { stats } = payload;
+        this.setState({totalStats: stats});
+       });
     }
   }
 
@@ -282,7 +297,7 @@ class Grid extends React.Component {
           let { value } = params;
           return (
             <div>
-              { value? value : 0 }
+              { (value && value >= 0)? value : 'N/A' }
               <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
             </div>
           );
