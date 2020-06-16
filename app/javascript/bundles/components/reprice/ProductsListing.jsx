@@ -34,7 +34,6 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    this.props.getStrategiesForDropdown();
     this.props.getProducts();
   }
 
@@ -179,9 +178,8 @@ class Products extends React.Component {
       width: 230,
       sortable: false,
       cellRenderer: ({ data, value }) => {
-        // const { imageUrl } = data;
-        // return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/images/no-image.png'}' />${value}`;
-        return value;
+        const { imageUrl } = data;
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/assets/no-image.png'}' />${value}`;
       }
     }, {
       headerName: 'ASIN',
@@ -450,7 +448,7 @@ class Products extends React.Component {
           return;
         }
         ref.props.assignStrategy(ref.state.strategyToBeAssigned, ref.props.Products.selectedItems).then(() => {
-          window.location.reload();
+          ref.props.getProducts();
         });
       },
       onCancel() {
@@ -468,7 +466,7 @@ class Products extends React.Component {
           title='Repricer/Products'
           extra={[
             <Row>
-              <Col>
+              <Col key='col1'>
                 <Select
                   key='strategy'
                   style={{ width: '200px', padding: '0px 8px' }}
@@ -487,8 +485,8 @@ class Products extends React.Component {
                   allowClear={true}
                   onChange={(value) => this.handleRepriceFilter(value)}
                   >
-                  <Option value='true'>Enabled</Option>
-                  <Option value='false'>Disabled</Option>
+                  <Option key='enable' value='true'>Enabled</Option>
+                  <Option key='disable' value='false'>Disabled</Option>
                 </Select>
                 <Select
                   key='reprice2'
@@ -498,19 +496,24 @@ class Products extends React.Component {
                   allowClear={true}
                   onChange={(value) => this.handleStatusFilter(value)}
                   >
-                  <Option value='Active'>Active</Option>
-                  <Option value='Inactive'>InActive</Option>
+                  <Option key='active' value='Active'>Active</Option>
+                  <Option key='inactive' value='Inactive'>InActive</Option>
                 </Select>
                 <Input
+                  suffix={
+                    <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
                   key='filter'
                   style={{ borderRadius: '8px'}}
-                  placeholder='Search Products'
+                  placeholder='Search'
                   style={{width: '200px'}}
                   onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
-                  />
+                />
               </Col>
-              <Col style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right'} : { display: 'none' }}>
-                <Button onClick={() => this.assignStrategyToSelectedProducts()}>
+              <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right'} : { display: 'none' }}>
+                <Button key='btn1' onClick={() => this.assignStrategyToSelectedProducts()}>
                   Assign Strategy
                 </Button>
               </Col>
@@ -552,7 +555,7 @@ class Products extends React.Component {
             // showQuickJumper
             total={totalProducts}
             onChange={this.onPageChange}
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
+            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Products`}
           />
         </div>
       </div>

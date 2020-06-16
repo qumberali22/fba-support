@@ -208,7 +208,8 @@ export const getProducts = () => (dispatch, getState) => {
     if (success) {
       return dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: {
         totalProducts: data.total_records,
-        products: data.products
+        products: data.products,
+        strategies: data.strategies
       } });
     }
 

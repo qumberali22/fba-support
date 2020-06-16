@@ -953,7 +953,7 @@ class Grid extends React.Component {
                         }
                       ],
                       initialValue: ''
-                    })(<input type="text" className="form-control input-error" id="" placeholder="Strategy Name" style={this.state.strategyNameError ? { border: '1px solid red' } : { color: 'black' }} /*ref={this.strategyNameRef}*/ />)}
+                    })(<input type="text" className="form-control input-error" id="" placeholder="Strategy Name" style={this.state.strategyNameError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} /*ref={this.strategyNameRef}*/ />)}
                     </div>
                     <div className="btn-section">
                       <a href="#" className="btn btn-primary" onClick={() => this.step1To2()}>Continue</a>
@@ -1061,7 +1061,7 @@ class Grid extends React.Component {
                                 }],
                                 initialValue: 0.01
                               })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputDefaultCompetitorError ? { border: '1px solid red' } : { color: 'black' }} />
+                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputDefaultCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
                               )}
                             </div>
                           </div>
@@ -1102,7 +1102,7 @@ class Grid extends React.Component {
                                 }],
                               initialValue: 0.01
                             })(
-                              <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAmazonCompetitorError ? { border: '1px solid red' } : { color: 'black' }}/>
+                              <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAmazonCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                             )}
                           </div>
                           </div>
@@ -1143,7 +1143,7 @@ class Grid extends React.Component {
                                 }],
                             initialValue: 0.01
                           })(
-                            <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBACompetitorError ? { border: '1px solid red' } : { color: 'black' }}/>
+                            <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBACompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                           )}
                           </div>
                           </div>
@@ -1184,7 +1184,7 @@ class Grid extends React.Component {
                                 }],
                                 initialValue: 0.01
                               })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBMCompetitorError ? { border: '1px solid red' } : { color: 'black' }}/>
+                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBMCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                               )}
                             </div>
                           </div>
@@ -1231,7 +1231,7 @@ class Grid extends React.Component {
                                   }],
                                   initialValue: 0.01
                                 })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputNoCompititorError ? { border: '1px solid red' } : { color: 'black' }}/>
+                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputNoCompititorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                                 )}
                               </div>
                             </div>
@@ -1279,7 +1279,7 @@ class Grid extends React.Component {
                                   }],
                                   initialValue: 0.01
                                 })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputBelowMinimumError ? { border: '1px solid red' } : { color: 'black' }}/>
+                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputBelowMinimumError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                                 )}
                               </div>
                             </div>
@@ -1327,7 +1327,7 @@ class Grid extends React.Component {
                                   }],
                                   initialValue: 0.01
                                 })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAboveMaximumError ? { border: '1px solid red' } : { color: 'black' }}/>
+                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAboveMaximumError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                                 )}
                               </div>
                             </div>
@@ -1406,7 +1406,7 @@ class Grid extends React.Component {
                                   }],
                                   initialValue: 0.01
                                 })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAccuiredBuyBoxError ? { border: '1px solid red' } : { color: 'black' }}/>
+                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAccuiredBuyBoxError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
                                 )}
                             </div>
                             </div>

@@ -199,7 +199,8 @@ class Api::V2::RepricerController < ActionController::API
         render json: {
           success: true,
           products: response['products'],
-          total_records: response['total']
+          total_records: response['total'],
+          strategies: response['strategies'],
         }
       end
     rescue => e
