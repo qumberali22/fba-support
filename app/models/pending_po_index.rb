@@ -115,7 +115,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def order_e_cost
-    pending_pos.joins(vendoritem: :seller_sku).sum("order_quantity * cost")
+    pending_pos.joins(vendoritem: :seller_sku).sum("order_quantity * pending_pos.cost")
   end
 
   def confirmed_qty
@@ -127,7 +127,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def confiremd_e_cost
-    pending_pos.joins(vendoritem: :seller_sku).sum("confirmed_qty * cost")
+    pending_pos.joins(vendoritem: :seller_sku).sum("confirmed_qty * pending_pos.cost")
   end
 
   def received_quantity
