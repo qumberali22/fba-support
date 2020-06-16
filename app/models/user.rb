@@ -61,6 +61,7 @@
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
 #  allow_editing_of_costs           :boolean          default(TRUE)
+#  additional_cost                  :float(24)        default(0.0)
 #
 # Indexes
 #
