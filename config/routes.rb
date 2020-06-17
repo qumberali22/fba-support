@@ -380,6 +380,7 @@ Rails.application.routes.draw do
           get :check_labels_status
           post :upload_invoice_file
           get :get_ppoi
+          get :stats
         end
       end
 
