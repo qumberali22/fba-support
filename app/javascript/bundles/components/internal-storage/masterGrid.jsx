@@ -224,6 +224,17 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Vendor',
+      field: 'stored_item.vendor_obj.name',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
       headerName: 'Stored Item',
       children: [
         {
