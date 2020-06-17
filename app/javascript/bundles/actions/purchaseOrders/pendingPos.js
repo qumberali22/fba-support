@@ -84,12 +84,11 @@ export const deletePendingPO = (id) => (dispatch) => {
       return dispatch({ type: 'UPDATE_PENDING_PO_FAILED' });
     });
   };
-export const getTotalQuantities = (ids) => (dispatch) => {
+export const getTotalQuantities = (ids, poId) => (dispatch) => {
   dispatch({ type: 'GET_TOTAL_QUANTITIES_REQUEST' });
-
   return axios({
     method: 'get',
-    url: '/api/v2/pending_po_indices/stats',
+    url: `/api/v2/pending_po_indices/${poId}/stats`,
     params: {
       pending_pos_ids: ids
     }
