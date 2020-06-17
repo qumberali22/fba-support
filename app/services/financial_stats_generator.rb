@@ -12,7 +12,8 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.refund_units) AS total_refund_units_sum, SUM(financials_data.refund_sale) AS total_refund_sale_sum
   SQL
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
+    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.ship_fee) AS total_sale_ship_fee
   SQL
 
   FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
@@ -96,7 +97,9 @@ class FinancialStatsGenerator < ApplicationService
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_refund_other_finances: financials_with_sku_stats&.total_refund_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit
+      total_net_profit: total_net_profit,
+      refund_units: financials_with_sku_stats&.total_refund_units_sum,
+      refund_sale: financials_with_sku_stats&.total_refund_sale_sum
     }
   end
 
