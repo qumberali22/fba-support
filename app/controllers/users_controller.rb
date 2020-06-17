@@ -97,6 +97,7 @@ class UsersController < ApplicationController
   end
 
   def generate_link_for_bqool
+    current_user.update(additional_cost: params[:additional_cost])
     file = current_user.generate_csv_for_bqool
     redirect_to file
   end
