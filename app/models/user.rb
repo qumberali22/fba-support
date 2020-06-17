@@ -553,6 +553,19 @@ class User < ApplicationRecord
   end
 
   def work_orders_for_affiliates
-    work_orders = OutboundShipment.all
+    affiliate_work_orders = OutboundShipment.joins(vendoritem: {vendor: :user}).where(users: {id: affiliates.ids}).ids
+    work_orders = OutboundShipment.where(id: [self.work_orders.ids])
+    work_orders = work_orders.or(OutboundShipment.where(id: affiliate_work_orders)) if is_affiliate_manager?
+
+    work_orders.where(removal_label_status: nil)
+  end
+
+  def inbound_shipments_for_work_order
+    shipments = if is_affiliate_manager?
+                  InboundShipment.where(user_id: [id, affiliates.ids].flatten)
+                else
+                  inbound_shipments
+                end
+    shipments
   end
 end
