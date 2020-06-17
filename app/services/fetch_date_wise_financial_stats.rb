@@ -6,7 +6,12 @@ class FetchDateWiseFinancialStats
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
-    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
+    SUM(financials_data.refund_total_amazon_fee + financials_data.refund_total_taxes + financials_data.refund_total_promotions + financials_data.refund_total_other_finances) AS total_refund_fee_sum,
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
+    SUM(financials_data.refund_units) AS total_refund_units_sum, SUM(financials_data.refund_sale) AS total_refund_sale_sum,
+    SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price,
+    SUM(financials_data.refund_total_amazon_fee) AS total_refund_amazon_fee_sum, SUM(financials_data.refund_total_taxes) AS total_refund_taxes_sum,
+    SUM(financials_data.refund_total_promotions) AS total_refund_promotions_sum, SUM(financials_data.refund_total_other_finances) AS total_refund_other_finances_sum
   SQL
 
   def initialize(days=30)
@@ -58,8 +63,8 @@ class FetchDateWiseFinancialStats
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit,
       sales_price_profit: sales_price_profit,
-      refund_units: financials_with_sku_stats&.refund_units,
-      refund_sale: financials_with_sku_stats&.refund_sale
+      refund_units: financials_with_sku_stats&.total_refund_units_sum,
+      refund_sale: financials_with_sku_stats&.total_refund_sale_sum
     }
   end
 end

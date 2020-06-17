@@ -80,10 +80,10 @@ class FinancialStatsGenerator < ApplicationService
   def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee, beta_prep_fee)
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f
-    total_net_profit = (total_net_profit + financials_with_sku_stats&.total_refund_sale_sum + financials_with_sku_stats&.total_refund_fee_sum.to_f + financials_with_sku_stats&.total_refund_sale_cost_price.to_f).round(2)
+    total_net_profit = (total_net_profit + financials_with_sku_stats&.total_refund_sale_sum.to_f + financials_with_sku_stats&.total_refund_fee_sum.to_f + financials_with_sku_stats&.total_refund_sale_cost_price.to_f).round(2)
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
-      refund_units: financials_with_sku_stats&.total_refund_units_sum,
+      refund_units: financials_with_sku_stats&.total_refund_units_sum.to_i,
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
       refund_sale: financials_with_sku_stats&.total_refund_sale_sum.to_f,
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
@@ -98,8 +98,6 @@ class FinancialStatsGenerator < ApplicationService
       total_refund_other_finances: financials_with_sku_stats&.total_refund_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit,
-      refund_units: financials_with_sku_stats&.total_refund_units_sum,
-      refund_sale: financials_with_sku_stats&.total_refund_sale_sum
     }
   end
 

@@ -4,18 +4,16 @@ class AffiliateInvoiceService
   OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
     financial_events.seller_sku_id AS seller_sku_id, amazon_order_id AS amazon_order_id,
-    SUM(IF(financial_events.amount_type = 'Principal', financial_events.quantity, 0)) AS principal_quantity_sum,
-    SUM(IF(financial_events.amount_type = 'Principal', financial_events.amount, 0)) AS principal_amount_sum,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
-  SQL
-  INVENTORY_HISTORY_STATS_SQL = <<-SQL.squish
-    inventory_histories.seller_sku_id AS seller_sku_id,
-    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 1.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_1_day,
-    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 7.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_7_days,
-    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 30.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_30_days,
-    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type <> 'RefundEventList', financial_events.quantity, 0)) AS principal_quantity_sum,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type <> 'RefundEventList', financial_events.amount, 0)) AS principal_amount_sum,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type = 'RefundEventList', financial_events.quantity, 0)) AS total_refund_units_sum,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type = 'RefundEventList', financial_events.amount, 0)) AS total_refund_sale_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type <> 'RefundEventList' AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS refund_amazon_fee_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type <> 'RefundEventList' AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS refund_amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type <> 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS refund_amazon_promotions_sum
   SQL
 
   def create_pdf(month, year, affiliate, sales_data, invoice)
@@ -60,17 +58,17 @@ class AffiliateInvoiceService
       sheet.add_row ["Valiant Share", total_stats[5].to_f * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
-      headers = ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
+      headers = ["Order Id", "Sales Units", "Refund Units", "Sales Amount", "Refund Sales Amount", "Pack Cost", "Refund Pack Cost", "Amazon Finalcials Total", "Refund Amazon Finalcials Total", "Amazon Promotions Total", "Refund Amazon Promotions Total", "Amazon Fee Total", "Refund Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
       header_row = sheet.add_row headers, b: true, sz: 15, a: true
       user_skus.each do |skue|
         sheet.add_row [skue[:sku], '', '', '', '', '', '', '', '']
         skue[:orders].each do |order|
-           sheet.add_row [order[:amazon_order_id], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:prep_fee], order[:sales_price_profit], order[:sales_price_profit].to_f * 0.3]
+           sheet.add_row [order[:amazon_order_id], order[:sales_units], order[:refund_units], order[:sales_amount], order[:refund_sales_amount], order[:total_pack_cost], order[:total_refund_pack_cost], order[:amazon_finalcials_total], order[:refund_amazon_finalcials_total], order[:amazon_promotions_total], order[:refund_amazon_promotions_total], order[:amazon_fee_total], order[:refund_amazon_fee_total],order[:prep_fee], order[:sales_price_profit], order[:sales_price_profit].to_f * 0.3]
         end
       end
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
+    # s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
 
@@ -92,14 +90,15 @@ class AffiliateInvoiceService
     skus = []
     affiliate_skus.each do |seller_sku|
       sku_data = {sku: seller_sku.sku, orders: []}
-      financial_events = seller_sku.financial_events.with_orders.where.not(transaction_type: 'RefundEventList').where(query).order("posted_date DESC")
-      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, financial_events.last.posted_date - 1.month).sum(:case_qty)
+      financial_events = seller_sku.financial_events.with_orders.where(query).order("posted_date DESC")
+      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, (financial_events.last&.posted_date || Date.current) - 1.month).sum(:case_qty)
       # next unless work_orders_quantity > 0
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
         total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
+        total_refund_pack_cost = (seller_sku.pack_cost * e[:total_refund_units_sum].to_i)
         prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
-        sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - prep_fee)
-        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, work_orders_quantity: work_orders_quantity}
+        sales_price_profit = (e[:principal_amount_sum].to_f + e[:total_refund_sale_sum]) - (total_pack_cost + total_refund_pack_cost) + (e[:amazon_fee_sum].to_f + e[:refund_amazon_fee_sum]) + (e[:amazon_promotions_sum].to_f + e[:refund_amazon_promotions_sum].to_f) + (e[:amazon_financials_sum].to_f + e[:refund_amazon_financials_sum].to_f) - prep_fee
+        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, refund_units: e[:total_refund_units_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), refund_sales_amount: e[:total_refund_sale_sum], total_pack_cost: total_pack_cost.to_f.round(2), total_refund_pack_cost: total_refund_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.round(2), refund_amazon_finalcials_total: e[:refund_amazon_financials_sum], amazon_promotions_total: e[:amazon_promotions_sum].to_f.round(2), refund_amazon_promotions_total: e[:refund_amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.round(2), refund_amazon_fee_total: e[:refund_amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, work_orders_quantity: work_orders_quantity}
       end
       skus << sku_data
     end
