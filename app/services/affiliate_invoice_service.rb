@@ -68,7 +68,7 @@ class AffiliateInvoiceService
       end
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    # s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
+    3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
 
@@ -97,7 +97,7 @@ class AffiliateInvoiceService
         total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
         total_refund_pack_cost = (seller_sku.pack_cost * e[:total_refund_units_sum].to_i)
         prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
-        sales_price_profit = (e[:principal_amount_sum].to_f + e[:total_refund_sale_sum]) - (total_pack_cost + total_refund_pack_cost) + (e[:amazon_fee_sum].to_f + e[:refund_amazon_fee_sum]) + (e[:amazon_promotions_sum].to_f + e[:refund_amazon_promotions_sum].to_f) + (e[:amazon_financials_sum].to_f + e[:refund_amazon_financials_sum].to_f) - prep_fee
+        sales_price_profit = (e[:principal_amount_sum].to_f + e[:total_refund_sale_sum]) - total_pack_cost + total_refund_pack_cost + (e[:amazon_fee_sum].to_f + e[:refund_amazon_fee_sum]) + (e[:amazon_promotions_sum].to_f + e[:refund_amazon_promotions_sum].to_f) + (e[:amazon_financials_sum].to_f + e[:refund_amazon_financials_sum].to_f) - prep_fee
         sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, refund_units: e[:total_refund_units_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), refund_sales_amount: e[:total_refund_sale_sum], total_pack_cost: total_pack_cost.to_f.round(2), total_refund_pack_cost: total_refund_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.round(2), refund_amazon_finalcials_total: e[:refund_amazon_financials_sum], amazon_promotions_total: e[:amazon_promotions_sum].to_f.round(2), refund_amazon_promotions_total: e[:refund_amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.round(2), refund_amazon_fee_total: e[:refund_amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, work_orders_quantity: work_orders_quantity}
       end
       skus << sku_data
