@@ -3,6 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetching: false,
   invoices: [],
+  cities: [],
   total_records: 0,
   filters: [],
   totalBalanceToCharge: -1,
@@ -38,6 +39,25 @@ const customerInvoices = (state = initialState, action) => {
     case 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED': {
       return {
         ...state
+      };
+    }
+    case 'GET_CITY_NAMES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_CITY_NAMES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        cities: [...action.payload]
+      };
+    }
+    case 'GET_CITY_NAMES_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     case 'SET_FILTERS_CUSTOMER_INVOICES': {
