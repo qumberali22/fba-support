@@ -203,7 +203,7 @@ const generatePDF = ({
 
   const columns = [
     { title: 'Description', dataKey: 'title', colSpan: 2 },
-    { title: 'Vendor SKU', dataKey: 'vendorSku' },
+    { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
     { title: 'Prep Required', dataKey: 'prepRequired' },
     { title: 'Bundle Quantity', dataKey: 'quantityInCase' },
     { title: 'Shipped Bundles', dataKey: 'packQuantity' },
@@ -215,25 +215,30 @@ const generatePDF = ({
 
   const totalDataRows = invoiceItems.length;
 
-  pdfDoc.setFillColor(69, 194, 233);
-  pdfDoc.rect(195, 230, 254, 19, 'F');
-  pdfDoc.rect(450, 230, 139, 19, 'F');
+  pdfDoc.setFillColor(255, 144, 43);
+  pdfDoc.rect(197, 230, 254, 19, 'F');
+  pdfDoc.setFillColor(234 ,255 ,0);
+  pdfDoc.rect(452, 230, 137, 19, 'F');
 
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255, 255, 255);
 
   pdfDoc.text('Prep Totals', 200, 242);
+
+  pdfDoc.setTextColor(0, 0, 0);
   pdfDoc.text('Product Costs', 455, 242);
   
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
-    headStyles: { fillColor: [69, 194, 233] },
+    headStyles: {
+      fillColor: [69, 194, 233]
+    },
     margin: { left: 25, right: 25 },
     columnStyles: {
       title: { cellWidth: 100 },
       vendorSku: { cellWidth: 70 },
-      prepRequired: { cellWidth: 80},
+      prepRequired: { cellWidth: 80 },
       quantityInCase: { cellWidth: 45 },
       packQuantity: { cellWidth: 45 },
       packString: { cellWidth: 80 },
@@ -259,6 +264,22 @@ const generatePDF = ({
       if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
         data.cell.styles.halign = 'center';
         data.cell.text = ['--'];
+      }
+      const { cell, column, section } = data;
+      if (section == 'head'
+        && ( column.dataKey == 'prepRequired'
+          || column.dataKey == 'quantityInCase'
+          || column.dataKey == 'packQuantity'
+          || column .dataKey == 'packString')) {
+        cell.styles.fillColor = [255, 144, 43];
+      }
+
+      if (section == 'head'
+        && ( column.dataKey == 'single'
+          || column.dataKey == 'costPrice'
+          || column .dataKey == 'totalPrice')) {
+        cell.styles.fillColor = [234 ,255 ,0];
+        cell.styles.textColor = [0 ,0 ,0];
       }
     },
     didDrawCell(hookData) {
