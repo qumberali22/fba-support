@@ -19,7 +19,7 @@ class Api::V2::AddressesController < ActionController::API
     if @company
       response = {
         status: 200,
-        addresses: Address.where(id: [@company.addresses.ids, Address.owner_addresses.ids].flatten),
+        addresses: Address.where(id: [@company.addresses.ids, Address.owner_addresses.ids, current_user.affiliate_manager_company.try(:addresses).try(:ids)].flatten),
       }
     else
       response = {

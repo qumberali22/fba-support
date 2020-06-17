@@ -535,4 +535,24 @@ class User < ApplicationRecord
   def owner_worker?
     warehouse_manager.present? && warehouse_manager.is_owner?
   end
+
+  def is_affiliate?
+    affiliate_manager.present?
+  end
+
+  def affiliate_manager_company
+    is_affiliate? ? affiliate_manager.company : company
+  end
+
+  def pending_pos_for_work_orders
+    total_pos = PendingPo.joins(pending_po_index: {vendor: :user})
+    pending_pos = total_pos.where(users: {id: id})
+    pending_pos = pending_pos.or(total_pos.where(users: {id: affiliates.ids})) if is_affiliate_manager?
+
+    pending_pos
+  end
+
+  def work_orders_for_affiliates
+    work_orders = OutboundShipment.all
+  end
 end
