@@ -34,10 +34,12 @@ class Location < ApplicationRecord
     lh = location_histories.find_by(user_id: user_id)
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
     items.to_a.each do |item|
-      item[:storeditem_id] = get_storeditem_id(item, vendor_id)
+      item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
       return ["Item doesn't exist!", 422] if [item[:storeditem_id]].any?(&:blank?)
-      add_location_item(item)
+      location_item = add_location_item(item)
+      UpdateItemByReference.new.perform(vendorasin_id, item[:storeditem_id], location_item.id) unless Vendoritem.find_by_id(item[:storeditem_id]).seller_sku.present?
     end
+
     ['Items Added/Updated successfully!', 200]
   end
 
@@ -62,22 +64,19 @@ class Location < ApplicationRecord
     if item[:item_ref].length == 10
       vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
       vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-      UpdateItemByReference.perform_async(vendorasin.id, vendoritem.id) if !(vendoritem.seller_sku.present?)
-      vendoritem.id
+      [vendoritem&.id, vendorasin&.id]
     elsif item[:item_ref].length == 12
       vendorasin = Vendorasin.where(upc: item[:item_ref]).first
       vendoritem = nil
       if vendorasin.present?
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-        UpdateItemByReference.perform_async(vendorasin.id, vendoritem.id) if !(vendoritem.seller_sku.present?)
       else
         vendorasin = parse_product_data(item[:item_ref])
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
-        UpdateItemByReference.perform_async(vendorasin.id, vendoritem.id) if vendorasin && !(vendoritem.seller_sku.present?)
       end
-      vendoritem&.id
+      [vendoritem&.id, vendorasin&.id]
     else
-
+      [nil, nil]
     end
   end
 
