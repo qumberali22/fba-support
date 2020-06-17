@@ -52,6 +52,7 @@ class Api::V2::InvoicesController < ActionController::API
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
+      @invoices = @invoices.where(inbound_shipments: {city: filter[:value]}) if filter[:field] == "city" and filter[:value].present?
     end
   end
 
@@ -154,6 +155,17 @@ class Api::V2::InvoicesController < ActionController::API
       ),
       shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
     }, status: 200
+  end
+
+  def cities
+    cities = if current_user.admin?
+               InboundShipment.pluck(:city).uniq
+             else
+               current_user.inbound_shipments.pluck(:city).uniq
+             end
+    render json: {
+      cities: cities
+    }
   end
 
   private
