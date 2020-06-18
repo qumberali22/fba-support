@@ -18,12 +18,12 @@ class AffiliateInvoiceService
     COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days
   SQL
 
-  def create_pdf(month, year, affiliate, sales_data, invoice)
+  def create_pdf(month, year, affiliate, sales_data, invoice, sales_support_charges)
     s3_pdf_object = nil
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
     FileUtils::mkdir_p "public/affiliate_data/pdfs" unless File.directory?('public/affiliate_data/pdfs')
     pdf = WickedPdf.new.pdf_from_string(
-      view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice})
+      view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, sales_support_charges: sales_support_charges})
       )
     save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf")
     File.open(save_path, 'wb') do |file|
@@ -50,14 +50,15 @@ class AffiliateInvoiceService
 
       pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum("preparation_charges.units * preparation_charges.unit_price")
       shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum(:shipping_handling_fee)
-      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit] ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
+      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee] ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
 
       sheet.add_row ["Total Sales", total_stats[0].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Total Product Cost", total_stats[1].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fees", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales.Support Fees", pallet_charges + shipping_handling_charges], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit", total_stats[5].to_f], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share", total_stats[5].to_f * 0.3], b: true, sz: 15, a: true
+      sheet.add_row ["Total Prep Fee", total_stats[6].to_f], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit", (total_stats[5].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f))], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share", (total_stats[5].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
       headers = ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
