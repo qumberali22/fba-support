@@ -33,35 +33,6 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     let { upc, vendor_sku: vendorSku } = invoiceItem;
 
     let prepRequired = '';
-    if (includePrepFee) {
-      let prepInstructions = [];
-      if (!isEmpty(invoiceItem.prep_instructions)) {
-        prepInstructions = invoiceItem.prep_instructions.split(',');
-      }
-
-      prepInstructions.forEach((key) => {
-        key = key.replace(/\s+/g, '').toLowerCase();
-        if (quantityInCase >= 2 && key === 'polybagging') { }
-        else {
-          let value = PREP_FEE_LIST[key] || 0;
-
-          const feeChangeDate = moment("2020-04-20").endOf('day');
-
-          if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
-            value = 0.34;
-          }
-
-          prepRequired += `${upperFirst(key)}: ${formatValue(value)}\n`;
-        }
-      });
-
-      if (quantityInCase >= 2) {
-        const packFee = 0.46;
-        prepRequired += `Pack: ${formatValue(packFee)}`;
-      }
-    }
-
-
     let packString = '';
     if (includePrepFee) {
       let prepInstructions = [];
@@ -74,25 +45,32 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         key = key.replace(/\s+/g, '').toLowerCase();
         if (quantityInCase >= 2 && key === 'polybagging') { }
         else {
-          let value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+          let each = PREP_FEE_LIST[key] || 0;
+          let value = ((packQuantity || 0) * each);
 
           const feeChangeDate = moment("2020-04-20").endOf('day');
 
           if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
-            value = ((packQuantity || 0) * (0.34));
+            each = 0.34;
+            value = ((packQuantity || 0) * each);
           }
 
           prepTotal += value;
           packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
           prepRequiredTotal += value;
+
+          prepRequired += `${upperFirst(key)}: ${formatValue(each)}\n`;
         }
       });
 
       if (quantityInCase >= 2) {
-        const packFee = ((packQuantity || 0) * 0.46);
+        const each = 0.46;
+        const packFee = ((packQuantity || 0) * each);
         prepRequiredTotal += packFee;
         packString += `Pack: ${formatValue(packFee)}\n`;
         prepTotal += packFee;
+
+        prepRequired += `Pack: ${formatValue(each)}`;
       }
 
       packString += `Total: ${formatValue(prepRequiredTotal)}`
