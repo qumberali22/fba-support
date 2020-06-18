@@ -56,7 +56,7 @@ class AffiliateInvoiceService
       sheet.add_row ["Total Product Cost", total_stats[1].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fees", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales.Support Fees", pallet_charges + shipping_handling_charges], b: true, sz: 15, a: true
-      sheet.add_row ["Total Prep Fee", total_stats[6].to_f], b: true, sz: 15, a: true
+      # sheet.add_row ["Total Prep Fee", total_stats[6].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Total Profit", (total_stats[5].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f))], b: true, sz: 15, a: true
       sheet.add_row ["Valiant Share", (total_stats[5].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
