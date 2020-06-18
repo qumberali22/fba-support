@@ -397,14 +397,15 @@ export const saveItemForStorage = ({
   });
 };
 
-export const getAllLocationsForUser = (id) => (dispatch) => {
+export const getAllLocationsForUser = (id, locationWithItems) => (dispatch) => {
   dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/locations/get',
     params: {
-      user_id: id
+      user_id: id,
+      location_with_items: locationWithItems
     }
   })
     .then(({ data }) => {

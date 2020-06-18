@@ -82,7 +82,10 @@ export const getUserLocations = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/locations/get'
+    url: '/api/v2/locations/get',
+    params: {
+      location_with_items: true
+    }
   }).then(({ data }) => dispatch({ type: 'GET_CURRENT_USER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
     notification.error({
       top: 80,

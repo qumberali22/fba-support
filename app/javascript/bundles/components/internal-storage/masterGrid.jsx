@@ -56,7 +56,7 @@ class Grid extends React.Component {
     const { getStorageLocationsItems, getUsers, getAllLocations } = this.props;
     getStorageLocationsItems();
     getUsers();
-    getAllLocations();
+    getAllLocations(null, true);
   }
 
   componentDidUpdate() {
@@ -690,7 +690,7 @@ class Grid extends React.Component {
           users={users}
           onChangeUser={(userId) => {
             getVendors(userId);
-            getAllLocationsForUser(userId);
+            getAllLocationsForUser(userId, false);
           }}
           loadingVendor={fetching}
           loadingLocation={fetching}
@@ -699,7 +699,7 @@ class Grid extends React.Component {
               if (!isAdded) return;
               
               const { row, pallet } = rest;
-              getAllLocationsForUser(userId).then(({ locations }) => {
+              getAllLocationsForUser(userId, false).then(({ locations }) => {
                 const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
                 setParentFields({ location: id });
               });
