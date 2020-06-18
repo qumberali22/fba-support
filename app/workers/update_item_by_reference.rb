@@ -3,13 +3,15 @@ class UpdateItemByReference < BaseWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
   sidekiq_options retry: 3
-  def perform(vendorasin_id, vendoritem_id, location_item_id)
+  def perform(vendorasin_id, vendoritem_id, location_item_id, user_id)
     begin
+      user = User.find(user_id)
       vendoritem = Vendoritem.find_by(id: vendoritem_id)
+      vendorasin = Vendorasin.find_by(id: vendorasin_id)
       location_item = LocationItem.find(location_item_id)
       seller_sku_id = vendoritem.seller_sku_id
       vendoritem.update(seller_sku_id: nil)
-      fill_vendorasin([vendorasin_id])
+      fill_vendorasin([vendorasin_id], vendorasin.asin, user)
       result = create_skus_from_vendor([vendoritem_id], location_item)
       if result[:error_message].present?
         result[:error_message] = result[:error_message][0..240]
@@ -27,9 +29,15 @@ class UpdateItemByReference < BaseWorker
     end
   end
 
-  def fill_vendorasin(vendorasin_ids)
-    refresh_bbp_by_asin(vendorasin_ids)
-    refresh_fee_by_asin(vendorasin_ids)
+  def fill_vendorasin(vendorasin_id, asin, user)
+    begin
+      refresh_bbp_by_asin([vendorasin_id])
+      refresh_fee_by_asin([vendorasin_id])
+      product_data = user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', asin).parse
+      parse_product_data product_data
+    rescue Exception => e
+      puts e.message
+    end
   end
 
 end
