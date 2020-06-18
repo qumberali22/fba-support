@@ -29,10 +29,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def get
-    if current_user.admin?
-      render json: Location.joins(:location_items).distinct.as_json, status: 200
+    if params[:location_with_items] == "true"
+      if current_user.admin?
+        locations = params[:user_id].present? ? Location.joins(:location_items).where('locations.user_id=? OR locations.user_id IS NULL', params[:user_id]) : Location.joins(:location_items)
+      else
+        locations = current_user.locations.joins(:location_items)
+      end
+      render json: locations.distinct, status: 200
     else
-      render json: current_user.locations.joins(:location_items).distinct, status: 200
+      if current_user.admin?
+        locations = params[:user_id].present? ? Location.where('user_id=? OR user_id IS NULL', params[:user_id]) : Location.all
+      else
+        locations = current_user.locations
+      end
+      render json: locations, status: 200
     end
   end
 
