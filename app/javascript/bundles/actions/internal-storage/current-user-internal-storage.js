@@ -180,17 +180,23 @@ export const submitAddToWorkOrder = ({
           }
         }
       });
+      
+      notification.success({
+        message: 'ADD TO WORK ORDER',
+        description: 'Item has been added successfully into work order',
+        top: 65
+      });
 
       return { locationItem: location_item };
     })
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      const { message } = data || {};
+      const { msg } = data || {};
 
       notification.error({
         message: 'ADD TO WORK ORDER FOR',
-        description: message || error.message,
+        description: msg || error.message,
         top: 65
       });
 
