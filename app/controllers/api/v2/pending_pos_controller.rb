@@ -385,7 +385,7 @@ class Api::V2::PendingPosController < ActionController::API
     elsif current_user.warehouse_worker?
       current_user.warehouse_manager.pending_pos
     else
-      current_user.pending_pos
+      current_user.pending_pos_for_work_orders
     end
   end
 
