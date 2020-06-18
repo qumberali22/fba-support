@@ -427,11 +427,11 @@ class BaseWorker
         sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
         sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-        count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title) + "-#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
         sku_titles << sku_title
 
         if count > 0
-          sku_title = "#{sku_title}-#{count}"
+          sku_title = "#{sku_title}-#{count}" + "-#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
           unless SellerSku.find_by(sku: sku_title).nil?
             sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
           end

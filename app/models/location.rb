@@ -37,7 +37,7 @@ class Location < ApplicationRecord
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
       return ["Item doesn't exist!", 422] if [item[:storeditem_id]].any?(&:blank?)
       location_item = add_location_item(item)
-      UpdateItemByReference.new.perform(vendorasin_id, item[:storeditem_id], location_item.id, user_id) unless Vendoritem.find_by_id(item[:storeditem_id]).seller_sku.present?
+      UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id) unless Vendoritem.find_by_id(item[:storeditem_id]).seller_sku.present?
     end
 
     ['Items Added/Updated successfully!', 200]
