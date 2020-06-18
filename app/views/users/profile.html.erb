@@ -101,9 +101,16 @@
         <div class="panel-title">Link For BQool Repricer </div>
       </div>
       <div class="panel-body">
-        <div class="form-group has-feedback">
-          <span><%= link_to "Click here", generate_link_for_bqool_users_path, class: "btn btn-success btn-sm", target: "_blank" %> to download your file for BQool Repricer</span>
-        </div>
+        <%= form_tag generate_link_for_bqool_users_url, method: :get do %>
+          <div class="col-md-3">
+            <%= label_tag :additional_cost, "Additional Cost", style: "margin-top: 7px;" %>
+          </div>
+
+          <div class="col-md-3">
+            <%= text_field_tag :additional_cost, current_user.additional_cost, class: "form-control" %>
+          </div>
+          <%= submit_tag "Get BQool File", class: "btn btn-sm btn-success" %>
+        <% end %>
       </div>
       <% if @without_cost_skus != 0 %>
         <div class="panel-heading">

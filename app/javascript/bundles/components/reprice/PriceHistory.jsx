@@ -70,6 +70,12 @@ class PriceHistory extends React.Component {
     //   width: 600,
     //   cellRenderer: ({ value }) => value
     // }, {
+      headerName: 'Date',
+      field: 'updatedAt',
+      filter: true,
+      width: 190,
+      cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
+    }, {
       headerName: 'Asin',
       field: 'asin',
       width: 120,
@@ -133,12 +139,6 @@ class PriceHistory extends React.Component {
           <p>{getChangeType(REPRICE_CHANGE_TREE_CODES, value)}</p>
         )
       }
-    }, {
-      headerName: 'Date',
-      field: 'updatedAt',
-      filter: true,
-      width: 190,
-      cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
     }, {
       headerName: "Actions",
       width: 120,
@@ -396,6 +396,10 @@ class PriceHistory extends React.Component {
     this.props.getPriceHistories();
   }
 
+  refreshGrid = () => {
+    this.props.getPriceHistories();
+  }
+
   render() {
     const { fetching, pagination, priceHistories, totalHistories } = this.props.History;
     return (
@@ -405,7 +409,7 @@ class PriceHistory extends React.Component {
           style={{ height: '54px' }}
           title='Reprice/PriceHistory'
           extra={[
-            <Input key='filter' placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+            <Input key='filter' style={{width: '200px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -430,19 +434,28 @@ class PriceHistory extends React.Component {
             />
           </div>
         </Spin>
-        <div>
-          <Pagination
-            style={{ float: 'right' }}
-            current={pagination.pageNumber}
-            defaultPageSize={pagination.pageSize}
-            pageSizeOptions={['25', '50', '100']}
-            showSizeChanger
-            onShowSizeChange={this.onPageSizeChange}
-            // showQuickJumper
-            total={totalHistories}
-            onChange={this.onPageChange}
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Price Histories`}
-          />
+        <div style={{ marginTop: '5px', height: '20px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalHistories}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Price Histories`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
         </div>
         {this.viewDrawerForPriceHistoryDetail()}
 

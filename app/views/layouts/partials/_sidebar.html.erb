@@ -161,7 +161,6 @@
            </li>
          <% end %>
 
-         <% if current_user.is_owner_repricer? %>
             <li class="<%= 'active' if controller?('react/reprice') %>">
                <a href='#react-rp' data-toggle="collapse">
                   <em class="fa fa-tags"></em>
@@ -185,7 +184,6 @@
                   </li>
                </ul>
             </li>
-         <% end %>
 
          <li class="<%= 'active' if controller?('inbound_flow') %>">
             <a href="#inbound_flow" title="Layouts" data-toggle="collapse">

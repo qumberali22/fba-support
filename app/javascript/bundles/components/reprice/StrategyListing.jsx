@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card } from 'antd';
+import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card, Row, Col } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { confirm } = Modal;
@@ -315,6 +315,10 @@ class Listing extends React.Component {
     this.props.getStrategies();
   }
 
+  refreshGrid = () => {
+    this.props.getStrategies();
+  }
+
   render() {
     const { pagination, fetching, strategies, totalStartegies } = this.props.Strategies;
     return (
@@ -347,19 +351,28 @@ class Listing extends React.Component {
               />
             </div>
           </Spin>
-        <div>
-          <Pagination
-            style={{ float: 'right' }}
-            current={pagination.pageNumber}
-            defaultPageSize={pagination.pageSize}
-            pageSizeOptions={['25', '50', '100']}
-            showSizeChanger
-            onShowSizeChange={this.onPageSizeChange}
-            // showQuickJumper
-            total={totalStartegies}
-            onChange={this.onPageChange}
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
-          />
+        <div style={{ marginTop: '5px', height: '20px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalStartegies}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
         </div>
         {this.viewDrawerForInvoiceView()}
       </div>
