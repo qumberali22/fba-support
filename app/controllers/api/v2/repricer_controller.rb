@@ -211,6 +211,34 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def get_daily_histories
+    request_url = request.original_fullpath
+    query_params = request_url.split('/get_daily_histories')[1]
+
+    url = action_url + "dashboard/get-daily-histories" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          dailyHistories: response['dailyHistories']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def update_product
     url = action_url  + "products/" + params[:id]
     begin

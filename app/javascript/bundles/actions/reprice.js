@@ -231,6 +231,48 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
+export const getDailyHistoriesGraphData = (startDate, endDate) => (dispatch, getState) => {
+  // const { pageSize, pageNumber } = getState().Products.pagination;
+  // const { filters, sortOptions } = getState().Products;
+  const { id } = getState().currentUser;
+  dispatch({ type: 'GET_DAILY_HISTORY_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/repricer/get_daily_histories',
+    params: {
+      user_id: id,
+      startDate,
+      endDate
+      // page: (pageNumber || 1),
+      // per_page: (pageSize || 25),
+      // filters: JSON.stringify(filters),
+      // sortOptions: (sortOptions || {})
+    }
+  }).then(({ data }) => {
+    const { success, error } = data;
+    if (success) {
+      return dispatch({ type: 'GET_DAILY_HISTORY_SUCCESS', payload: { graphData: data.dailyHistories } });
+    }
+
+    notification.error({
+      message: 'Get Daily History',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_DAILY_HISTORY_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Get Daily History',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_DAILY_HISTORY_FAILED' });
+  });
+};
+
 export const updateProduct = ({
   _id,
   costPrice,

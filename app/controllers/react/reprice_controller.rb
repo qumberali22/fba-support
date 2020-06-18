@@ -2,6 +2,9 @@ class React::RepriceController < ApplicationController
   before_action :authenticate_user!
   before_action :authenticate_daily_distro_admin
 
+  def repricing_dashboard
+  end
+
   def repricing_strategy_listing
   end
 

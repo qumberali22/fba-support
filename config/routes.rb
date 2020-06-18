@@ -519,6 +519,7 @@ Rails.application.routes.draw do
           get :get_product
           get :list_price_history
           get :get_repricer_status
+          get :get_daily_histories
           post :bulk_update_products
           post :subscribe_repricer
           post :set_repricer_mode
@@ -690,6 +691,7 @@ Rails.application.routes.draw do
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
+  get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'
   get '/react/reprice/strategies' => 'react/reprice#repricing_strategy_listing'
   get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
