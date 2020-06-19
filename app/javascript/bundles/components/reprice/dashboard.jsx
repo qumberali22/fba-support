@@ -5,6 +5,8 @@ import HighchartsReact from 'highcharts-react-official'
 
 const { RangePicker } = DatePicker;
 
+const DATA_GROUPING = { forced: true ,units: [['day', [1]]] };
+
 class Settings extends React.Component {
   state = {
     chartOptions: {
@@ -176,11 +178,11 @@ class Settings extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', color: '#FA870C' },
-            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', color: '#16AA3A' },
-            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', color: '#D837FF' },
-            { data: allRepricedProducts, name: 'Repriced Products', color: '#1679C1' },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', color: '#CF191A' },
+            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING , color: '#FA870C' },
+            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#16AA3A' },
+            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING, color: '#D837FF' },
+            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING, color: '#1679C1' },
+            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#CF191A' },
           ]
         }
       });
@@ -201,11 +203,11 @@ class Settings extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', color: '#FA870C' },
-            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', color: '#16AA3A' },
-            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', color: '#D837FF' },
-            { data: allRepricedProducts, name: 'Repriced Products', color: '#1679C1' },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', color: '#CF191A' },
+            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#FA870C' },
+            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#16AA3A' },
+            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING, color: '#D837FF' },
+            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING, color: '#1679C1' },
+            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#CF191A' },
           ]
         }
       });
