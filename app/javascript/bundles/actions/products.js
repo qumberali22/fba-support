@@ -37,7 +37,7 @@ export const getProducts = () => (dispatch, getState) => {
         pageNumber: (pageNumber || 1),
         limit: (pageSize || 25),
         filters: (filters || []),
-        // sortOptions: (sortOptions || {})
+        sortOptions: (sortOptions || {})
       }
     }
   }).then(({ data }) => {
