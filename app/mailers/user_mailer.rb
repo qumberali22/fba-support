@@ -265,7 +265,7 @@ class UserMailer < ApplicationMailer
   def invoice_attached_notification(user, pending_po_index)
     @user = user
     @pending_po_index = pending_po_index
-    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Invoice attached to PO")
+    mail(to: get_to_address(user.email), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
   def financials_daily_log(file_path)
