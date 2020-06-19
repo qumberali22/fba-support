@@ -220,6 +220,30 @@ class SellerSku < ApplicationRecord
                       .promotional_for_financials.sum(:amount)
   end
 
+  def total_amazon_fee_refund(start_date, end_date)
+    @total_amazon_fee_refund ||= {}
+    @total_amazon_fee_refund["#{start_date}_#{end_date}"] ||=
+      financial_events.with_orders.where(transaction_type: 'RefundEventList')
+                      .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+                      .total_amount_for_financials.sum(:amount)
+  end
+
+  def others_amazon_financials_refund(start_date, end_date)
+    @others_amazon_financials_refund ||= {}
+    @others_amazon_financials_refund["#{start_date}_#{end_date}"] ||=
+      financial_events.with_orders.where(transaction_type: 'RefundEventList')
+                      .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+                      .others_for_financials.sum(:amount)
+  end
+
+  def amazon_promotions_refund(start_date, end_date)
+    @amazon_promotions_refund ||= {}
+    @amazon_promotions_refund["#{start_date}_#{end_date}"] ||=
+      financial_events.with_orders.where(transaction_type: 'RefundEventList')
+                      .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+                      .promotional_for_financials.sum(:amount)
+  end
+
   def related_vendor_items
     vendoritems.joins(:vendor).where(vendors: { user_id: user_id })
   end
@@ -348,7 +372,7 @@ class SellerSku < ApplicationRecord
 
   def sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? && end_date.present?
-      sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
+      (sold_amount_between(start_date, end_date).to_f + sold_amount_between_refund(start_date, end_date).to_f) - (pack_cost_of_sales(start_date, end_date).to_f + total_refund_cost(start_date, end_date).to_f) + (total_amazon_fee(start_date, end_date).to_f + total_amazon_fee_refund(start_date, end_date).to_f) + (amazon_promotions(start_date, end_date).to_f + amazon_promotions_refund(start_date, end_date).to_f) + (others_amazon_financials(start_date, end_date).to_f + others_amazon_financials_refund(start_date, end_date).to_f)
     else
       price - pack_cost - gross_fba_fee
     end
@@ -434,6 +458,11 @@ class SellerSku < ApplicationRecord
     @quantity_sold_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('quantity')
   end
 
+  def quantity_sold_between_refund(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    @quantity_sold_between_refund ||= {}
+    @quantity_sold_between_refund["#{start_date}_#{end_date}"] ||= refunds_between(start_date, end_date).sum('quantity')
+  end
+
   def self.total_sales_amount
     sum('mws_order_items.item_price').to_f
   end
@@ -452,9 +481,18 @@ class SellerSku < ApplicationRecord
     (pack_cost * quantity_sold).round(2)
   end
 
+  def total_refund_cost(start_date, end_date)
+    (quantity_sold_between_refund(start_date, end_date) * pack_cost).round(2)
+  end
+
   def sold_amount_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     @sold_amount_between ||= {}
     @sold_amount_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('amount')
+  end
+
+  def sold_amount_between_refund(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    @sold_amount_between_refund ||= {}
+    @sold_amount_between_refund["#{start_date}_#{end_date}"] ||= refunds_between(start_date, end_date).sum('amount')
   end
 
   def memorize_inventory_history_stats(inventory_history_stats)
@@ -558,6 +596,13 @@ class SellerSku < ApplicationRecord
     @amazon_promotions = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_promotions_sum }
     @sold_amount_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_amount_sum }
     @quantity_sold_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_quantity_sum }
+
+    @total_amazon_fee_refund = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_fee_sum_refund }
+    @others_amazon_financials_refund = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_financials_sum_refund }
+    @amazon_promotions_refund = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_promotions_sum_refund }
+    @quantity_sold_between_refund = { "#{start_date}_#{end_date}" => financial_events_stats.total_refund_units_sum }
+    @sold_amount_between_refund = { "#{start_date}_#{end_date}" => financial_events_stats.total_refund_sale_sum }
+
   end
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil)
@@ -605,14 +650,15 @@ class SellerSku < ApplicationRecord
       'sold_units' => quantity_sold_between(start_date, end_date),
       'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
-      'refund_units' => refunds_between(start_date, end_date).sum(:quantity),
-      'refund_sales' => refunds_between(start_date, end_date).sum(:amount),
+      'refund_units' => quantity_sold_between_refund(start_date, end_date),
+      'refund_sales' => sold_amount_between_refund(start_date, end_date),
       'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
-      'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
-      'total_fees' => total_amazon_fee(start_date, end_date),
-      'others' => others_amazon_financials(start_date, end_date),
-      'promotions' => amazon_promotions(start_date, end_date),
+      'total_refund_cost' => total_refund_cost(start_date, end_date),
+      'percentage_profit' => (sale_price_profit(start_date, end_date) / (sold_amount_between(start_date, end_date) + sold_amount_between_refund(start_date, end_date)) ) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date) / (pack_cost_of_sales(start_date, end_date) + total_refund_cost(start_date, end_date)) ) * 100,
+      'total_fees' => (total_amazon_fee(start_date, end_date) + total_amazon_fee_refund(start_date, end_date)),
+      'others' => (others_amazon_financials(start_date, end_date) + others_amazon_financials_refund(start_date, end_date)),
+      'promotions' => (amazon_promotions(start_date, end_date) + amazon_promotions_refund(start_date, end_date)),
       'bundle_cost' => pack_cost,
       "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
       "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),
