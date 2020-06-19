@@ -348,12 +348,19 @@ class Grid extends React.Component {
         }
       ]
     },{
-      headerName: 'Price',
+      headerName: 'Cost',
       children: [
         {
-          headerName: 'Cost',
+          headerName: 'Total',
           field: 'total_cost',
           width: 90,
+          sortable: false,
+          cellRenderer: (params) => this.formatAmount(params.value)
+        },
+        {
+          headerName: 'Refunded',
+          field: 'total_refund_cost',
+          width: 110,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
         }
@@ -872,31 +879,34 @@ class Grid extends React.Component {
         salesList.push({ key: 'Units Sold', value, order: 2, color: '#27292A' });
       } else if (key == 'refund_units') {
         salesList.push({ key: 'Units Refunded', value, order: 3, color: '#8085e8' });
-      } else if (key.includes('amount')) {
+      } else if (key == 'total_sale_amount' ) {
         const sales = this.formatAmount(value);
         salesList.push({ key: 'Sale', value: sales, order: 4, color: '#DEDEDE' });
       } else if (key == 'refund_sale') {
         const refundSale = this.formatAmount(value);
         salesList.push({ key: 'Sale Refunded', value: refundSale, order: 5, color: '#23b7e5' });
-      } else if (key.includes('cost')) {
+      } else if (key =='total_sale_cost_price') {
         const costPrice = this.formatAmount(value);
-        salesList.push({ key: 'Cost Price', value: costPrice, order: 6, color: '#1679C1' });
-      } else if (key.includes('amazon')) {
+        salesList.push({ key: 'Cost', value: costPrice, order: 6, color: '#1679C1' });
+      }  else if (key =='total_refund_sale_cost_price') {
+        const costPrice = this.formatAmount(value);
+        salesList.push({ key: 'Cost Refunded', value: costPrice, order: 6, color: '#D68910' });
+      } else if (key == 'total_amazon_fee') {
         const amazonFees = this.formatAmount(value);
         salesList.push({ key: 'Amazon Fees', value: amazonFees, order: 7, color: '#CF191A' });
       } else if (key.includes('taxes')) {
         const taxes = this.formatAmount(value);
         salesList.push({ key: 'Taxes', value: taxes, order: 8, color: '#D837FF' });
-      } else if (key.includes('promotions')) {
+      } else if (key == 'total_promotions') {
         const promotions = this.formatAmount(value);
         salesList.push({ key: 'Promotions', value: promotions, order: 9, color: 'orange' });
-      } else if (key.includes('finances')) {
+      } else if (key == 'total_other_finances') {
         const finances = this.formatAmount(value);
         salesList.push({ key: 'Others', value: finances, order: 10, color: '#965B33' });
-      } else if (key.includes('gross')) {
+      } else if (key == 'total_gross_profit') {
         const grossProfit = this.formatAmount(value);
         salesList.push({ key: 'Gross Profit', value: grossProfit, order: 11, color: '#DEDEDE' });
-      } else if (key.includes('net')) {
+      } else if (key == 'total_net_profit') {
         const netProfit = this.formatAmount(value);
         salesList.push({ key: 'Net Profit', value: netProfit, order: 12, color: '#16AA3A' });
       }
