@@ -41,8 +41,7 @@ class Api::V2::RepricerController < ActionController::API
       else
         response = {
           success: true,
-          strategy: response['strategy'],
-          product: response['product'],
+          strategy: response['strategy']
         }
       end
     rescue => e

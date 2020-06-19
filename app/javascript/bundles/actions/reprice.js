@@ -42,7 +42,7 @@ export const getStrategy = (strategyId) => (dispatch, getState) => {
       _id: strategyId
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_STRATEGY_SUCCESS', payload: { hashToLoad: data.strategy, productForMinMaxPricing: data.product } });
+    return dispatch({ type: 'GET_STRATEGY_SUCCESS', payload: { hashToLoad: data.strategy } });
   }).catch((error) => {
     notification.error({
       message: 'Get Strategies',
