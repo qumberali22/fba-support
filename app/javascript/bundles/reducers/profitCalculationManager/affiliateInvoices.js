@@ -8,13 +8,14 @@ const initialState = {
   invoices: [],
   total_records: 0,
   totalInvoices: 0,
-  filters: [
-  //   {
-  //   field: 'month',
-  //   value: moment().add(-1, 'month').startOf('month').toISOString()
-  // }
-],
-isRegenerateInvoice: false,
+  filters: [{
+    field: 'month',
+    value: moment().format('MMMM')
+  }, {
+    field: 'year',
+    value: moment().format('YYYY')
+  }],
+  isRegenerateInvoice: false,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
