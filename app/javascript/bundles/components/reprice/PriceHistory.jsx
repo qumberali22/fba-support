@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
+import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin, Avatar } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -64,16 +64,19 @@ class PriceHistory extends React.Component {
       // headerCheckboxSelection: true,
       // sortable: false,
     // }, {
-    //   headerName: 'Name',
-    //   field: 'name',
-    //   filter: true,
-    //   width: 600,
-    //   cellRenderer: ({ value }) => value
-    // }, {
+      headerName: 'Title',
+      field: 'title',
+      width: 230,
+      sortable: false,
+      cellRenderer: ({ data, value }) => {
+        const { imageUrl } = data;
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/assets/no-image.png'}' />${value}`;
+      }
+    }, {
       headerName: 'Date',
       field: 'updatedAt',
       filter: true,
-      width: 190,
+      width: 160,
       cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
     }, {
       headerName: 'Asin',
@@ -81,20 +84,27 @@ class PriceHistory extends React.Component {
       width: 120,
       cellRenderer: ({ value }) => value
     }, {
-      headerName: 'Reprice Type',
+      headerName: 'Repricer',
       field: 'type',
-      width: 130,
-      cellRenderer: ({ value }) => value
+      width: 100,
+      // cellRenderer: ({ value }) => value,
+      cellRendererFramework: ({ value, data }) => {
+        if (value === 'history') {
+          return <span>Live</span>;
+        } else if (value === 'suggestion') {
+          return <span>Test</span>;
+        }
+      }
     }, {
-      headerName: 'Feed Status',
+      headerName: 'Status',
       field: 'feedStatus',
-      width: 130,
+      width: 100,
       cellRendererFramework: ({ value, data }) => {
         if (data.type !== 'suggestion') {
           if (value === 'Done') {
-            return (<Tag color={'teal'}>{value}</Tag>);
+            return (<Tag color={'teal'}>Completed</Tag>);
           } else if (value === 'Error') {
-            return (<Tag color={'red'}>{value}</Tag>);
+            return (<Tag color={'red'}>Processing</Tag>);
           }
 
           return (<Tag color={'blue'}>{value}</Tag>);
@@ -105,7 +115,7 @@ class PriceHistory extends React.Component {
     }, {
       headerName: 'Error',
       field: 'error',
-      width: 130,
+      width: 100,
       cellRendererFramework: ({ value }) => {
         if (value) {
           return (<Tooltip placement="leftBottom" title={value}>{value}</Tooltip>)
@@ -114,22 +124,25 @@ class PriceHistory extends React.Component {
         return (<div>N/A</div>);
       }
     }, {
-      headerName: 'Current Price',
-      field: 'currentPrice',
-      width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Change Price',
-      width: 120,
-      cellRendererFramework: ({ data }) => {
-        const { currentPrice, newPrice } = data;
-        return (<span>{this.formatAmount(newPrice - currentPrice)}</span>);
-      }
-    }, {
-      headerName: 'New Price',
-      field: 'newPrice',
-      width: 110,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      headerName: 'Price',
+      children: [{
+        headerName: 'Current',
+        field: 'currentPrice',
+        width: 120,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Change',
+        width: 120,
+        cellRendererFramework: ({ data }) => {
+          const { currentPrice, newPrice } = data;
+          return (<span>{this.formatAmount(newPrice - currentPrice)}</span>);
+        }
+      }, {
+        headerName: 'New',
+        field: 'newPrice',
+        width: 110,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }]
     }, {
       headerName: 'Change Type',
       field: 'changeType',
@@ -202,14 +215,19 @@ class PriceHistory extends React.Component {
         >
           <div>
             <Row gutter={24}>
-              {/* <Col span={8}>
-                <Avatar shape="square" size={100} icon="user" />
-              </Col> */}
-              <Col span={24}>
-                {/* <Row>
-                  <Statistic style={{ padding: '7px' }} value='Product Title' />
+              <Col span={5}>
+                <Avatar
+                  src={hashForDrawer.imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${hashForDrawer.imageUrl}` : '/assets/no-image.png'}
+                  shape="square"
+                  size={170}
+                  icon="user"
+                />
+              </Col>
+              <Col span={19}>
+                <Row>
+                  <Statistic style={{ padding: '7px' }} value={hashForDrawer.title} />
                 </Row>
-                <Divider style={{ margin: '1px 0px' }}/> */}
+                <Divider style={{ margin: '1px 0px' }}/>
                 <Row gutter={24}>
                   <Col span={8}>
                     <Statistic title="Asin" value={hashForDrawer.asin} />
@@ -401,7 +419,7 @@ class PriceHistory extends React.Component {
   }
 
   render() {
-    const { fetching, pagination, priceHistories, totalHistories } = this.props.History;
+    const { fetching, pagination, priceHistories, totalHistories, totalRecords } = this.props.History;
     return (
       <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
 
@@ -445,7 +463,7 @@ class PriceHistory extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={totalHistories}
+                total={totalRecords}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Price Histories`}
               />

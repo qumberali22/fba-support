@@ -1,5 +1,5 @@
 import React from 'react';
-import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification } from 'antd';
+import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
 
@@ -462,9 +462,19 @@ class Products extends React.Component {
   }
 
   render() {
-    const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
+    const { pagination, fetching, products, totalProducts, strategies, allExistingProducts } = this.props.Products;
     return (
-      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${this.props.Products.selectedItems.length !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
+        {allExistingProducts === 0 ?
+          <div>
+            <Alert
+              message='Please wait! While we are setting up repricer, which may take upto 30 minutes.'
+              type='info'
+              showIcon
+              closable
+            />
+          </div> : null
+        }
         <PageHeader
           style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
           title='Repricer/Products'

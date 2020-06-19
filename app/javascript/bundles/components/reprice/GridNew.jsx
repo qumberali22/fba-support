@@ -1191,7 +1191,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-price-section">
-                          <label htmlFor="">Set price if there is no competitor</label>
+                          <label htmlFor="">Set price if there is no competition</label>
                           <div className="choose-price">
                             {/* <div onClick={()=>this.setState({ extremeSectionNoCompetitor: '' })} className="min brdr">Min</div> */}
                             <div onClick={()=>this.setState({ extremeSectionNoCompetitor: 'setMaximum' })} className={this.getActiveClassNoCompetitor('setMaximum', 'max brdr')}>Max</div>
@@ -1201,7 +1201,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-to-section" style={this.state.extremeSectionNoCompetitor !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Compete to competitor above minimum</label>
+                          <label htmlFor="">Set to</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('noCompetitorPriceStrategy', {
                               initialValue: '-',
@@ -1240,7 +1240,7 @@ class Grid extends React.Component {
 
                         {/* Below your minimum price section */}
                         <div className="set-price-section">
-                          <label htmlFor="">If the competitor is below your minimum price</label>
+                          <label htmlFor="">If the competition is below your minimum price</label>
                           <div className="choose-price">
                             <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'setMinimum' })} className={this.getActiveClassOfferBelowYourMinimumPrice('setMinimum', 'max brdr')}>Use Minimum</div>
                             <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'dontReprice' })} className={this.getActiveClassOfferBelowYourMinimumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
@@ -1249,7 +1249,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-to-section" style={this.state.extremeSectionOfferBelowYourMinimumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Compete to competitor above minimum</label>
+                          <label htmlFor="">Set to</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('offerBelowYourMinimumPriceStrategy', {
                               initialValue: '-',
@@ -1288,7 +1288,7 @@ class Grid extends React.Component {
 
                         {/* Above maximum price section */}
                         <div className="set-price-section">
-                          <label htmlFor="">If the competitor above your maximum price</label>
+                          <label htmlFor="">If the competition above your maximum price</label>
                           <div className="choose-price">
                             <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'setMaximum' })} className={this.getActiveClassOfferAboveYourMaximumPrice('setMaximum', 'max brdr')}>Use Maximum</div>
                             <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'dontReprice' })} className={this.getActiveClassOfferAboveYourMaximumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
@@ -1297,7 +1297,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-to-section" style={this.state.extremeSectionOfferAboveYourMaximumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Compete to competitor below maximum</label>
+                          <label htmlFor="">Set to</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('offerAboveYourMaximumPriceStrategy', {
                               initialValue: '-',
@@ -1519,7 +1519,8 @@ class Grid extends React.Component {
                               </div>
                               <div className="img-info">
                                 {this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.title : 'Title'}
-                                <div className="product">{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.asin : 'ASIN'}</div>
+                                <div className="product"><b>Asin: </b>{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.asin : 'ASIN'}</div>
+                                <div className="product"><b>Cost Price: </b>{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.costPrice : 'Cost Price'}</div>
                               </div>
                             </div>
                             <div className="reload-btn">

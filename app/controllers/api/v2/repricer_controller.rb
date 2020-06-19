@@ -200,6 +200,7 @@ class Api::V2::RepricerController < ActionController::API
           products: response['products'],
           total_records: response['total'],
           strategies: response['strategies'],
+          allExistingProducts: response['allExistingProducts']
         }
       end
     rescue => e
@@ -447,8 +448,8 @@ class Api::V2::RepricerController < ActionController::API
       else
         render json: {
           success: true,
-          price_history_list: response['priceHistoryList'],
-          total_records: response['total']
+          priceHistories: response['priceHistoryList'],
+          totalRecords: response['histories']
         }
       end
     rescue => e

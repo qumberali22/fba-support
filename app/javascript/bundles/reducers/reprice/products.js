@@ -10,7 +10,8 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  totalProducts: 0
+  totalProducts: 0,
+  allExistingProducts: 0
 };
 
 const Products = (state = initialState, action) => {
@@ -22,7 +23,7 @@ const Products = (state = initialState, action) => {
       };
     }
     case 'GET_PRODUCTS_SUCCESS': {
-      const { totalProducts, strategies } = action.payload;
+      const { totalProducts, strategies, allExistingProducts } = action.payload;
       let { products } = action.payload;
       products = products.map((pro) => {
         const proDup = pro;
@@ -36,7 +37,8 @@ const Products = (state = initialState, action) => {
         fetching: false,
         totalProducts,
         products,
-        strategies
+        strategies,
+        allExistingProducts
       };
     }
     case 'GET_PRODUCTS_FAILED': {

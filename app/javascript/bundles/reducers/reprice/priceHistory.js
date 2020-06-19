@@ -9,7 +9,7 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  totalHistories: 0
+  totalRecords: 0
 };
 
 const PriceHistory = (state = initialState, action) => {
@@ -21,12 +21,12 @@ const PriceHistory = (state = initialState, action) => {
       };
     }
     case 'GET_PRICE_HISTORY_SUCCESS': {
-      const { price_history_list: priceHistories, total_records: totalHistories } = action.payload;
+      const { priceHistories, totalRecords } = action.payload;
       return {
         ...state,
         fetching: false,
-        totalHistories,
-        priceHistories
+        priceHistories,
+        totalRecords
       };
     }
     case 'GET_PRICE_HISTORY_FAILED': {

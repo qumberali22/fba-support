@@ -82,12 +82,12 @@ class Settings extends React.Component {
             {isRepricerLive ?
               <div style={{ paddingTop: '30px' }}>
                 <h3 style={{ color: 'deepskyblue' }} >Repricing is in LIVE MODE</h3>
-                <h6>Prices will directly update on Amazon When a competitor changes their prices. Click here to see all the price changes.</h6>
+                <h6>Prices will directly update on Amazon When a competitor changes their prices.</h6>
               </div>
               :
               <div style={{ paddingTop: '30px' }}>
                 <h3 style={{ color: 'grey' }} >Repricing is in TEST MODE.</h3>
-                <h6>You can see update prices on Suggestions page and confirm to update on Amazon. Click here to see all the price suggestions.</h6>
+                <h6>You can see update prices on Suggestions page and confirm to update on Amazon.</h6>
               </div>
             }
           </Card>
