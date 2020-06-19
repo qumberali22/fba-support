@@ -113,7 +113,7 @@ class Grid extends React.Component {
             }
           });
       } else {
-        if(field == "ship_fee" || field == "cost"){
+        if(field == "ship_fee"){
           var isNumber = /^-?\d+\.?\d*$/.test(newValue);
           if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
             newValue = parseFloat(newValue, 10);
@@ -134,7 +134,35 @@ class Grid extends React.Component {
                 });
             }
         }
-      } else {
+      } else if(field == "cost"){
+        var isNumber = /^-?\d+\.?\d*$/.test(newValue);
+        if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
+          newValue = parseFloat(newValue, 10);
+          oldValue = parseFloat(oldValue, 10);
+            if (newValue > 0 && newValue !== oldValue) {
+              params.data[field]= newValue;
+              isValueChanged = true;
+              updatePendingPo({
+                id,
+                updateObj: pending_po_index
+              }).then(({ payload }) => {
+                if (payload) {
+                  node.data = payload.pending_po;
+                  this.gridApi.redrawRows({
+                    rowNodes: [node]
+                  });
+                }
+              });
+          }
+          else{
+            notification.warning({
+              message: 'Please Enter a Valid Cost Value',
+              duration: 3,
+              top: 60
+            });
+          }
+      }
+    } else {
           newValue = parseInt(newValue, 10);
           oldValue = parseInt(oldValue, 10);
           if (newValue >= 0 && newValue !== oldValue) {

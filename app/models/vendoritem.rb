@@ -54,7 +54,7 @@ class Vendoritem < ApplicationRecord
   after_update :update_ssku_cost, if: :cost_changed?
 
   def update_ssku_cost
-    seller_sku.update(cost: cost) if seller_sku
+    seller_sku.update(cost: cost) if seller_sku && cost.to_f > 0.0
   end
 
   def update_pos_and_pending_pos
