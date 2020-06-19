@@ -1,48 +1,41 @@
 # frozen_string_literal: true
 
 class GraphDataService
-  FINANCIALS_STATS_SQL = <<-SQL.squish
+  FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
     SUM(financials_data.total_orders) AS total_orders_count,
     MAX(financials_data.purchase_date) AS purchase_date, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
     SUM(financials_data.total_quantity) AS total_quantity_sum,
-    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
-  SQL
-  FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price,
-    MAX(financials_data.purchase_date) AS purchase_date
+    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
+    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price
   SQL
 
-  def self.generate(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month)
+  def self.generate(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
     data_hash = create_data_hash
     return if financial_data.count.zero?
 
     financials = financial_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_stats = financials.group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_STATS_SQL).to_a
-    financials_with_sku_stats = financials.left_outer_joins(:seller_sku).group('TO_DAYS(financials_data.purchase_date)')
-                                          .select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
+    financials_with_sku_stats = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
 
     (start_date..end_date).each do |date|
-      financial_stats = financials_stats.find { |stats| stats.purchase_date.to_date == date }
+
+      financial_with_sku_stats = financials_with_sku_stats.find { |stats| stats.purchase_date.to_date == date }
       date = date.strftime('%Q').to_i
 
-      if financial_stats
-        purchase_date = financial_stats.purchase_date.to_date
-        financial_with_sku_stats = financials_with_sku_stats.find { |stats| stats.purchase_date.to_date == purchase_date }
+      if financial_with_sku_stats
+        total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
 
-        total_net_profit = ((financial_stats.total_income_sum - financial_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
-
-        add_data_attributes!(data_hash, date: date, total_orders: financial_stats.total_orders_count,
-                                        total_sale_amount: financial_stats.total_income_sum,
+        add_data_attributes!(data_hash, date: date, total_orders: financial_with_sku_stats.total_orders_count,
+                                        total_sale_amount: financial_with_sku_stats.total_income_sum,
                                         total_sale_cost_price: financial_with_sku_stats.total_sale_cost_price.to_f,
-                                        total_amazon_fee: financial_stats.total_amazon_fee_sum.abs,
-                                        total_taxes: financial_stats.total_taxes_sum.abs,
-                                        total_promotions: financial_stats.total_promotions_sum.abs,
-                                        total_other_finances: financial_stats.total_other_finances_sum.abs,
-                                        total_gross_profit: (financial_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price),
+                                        total_amazon_fee: financial_with_sku_stats.total_amazon_fee_sum.abs,
+                                        total_taxes: financial_with_sku_stats.total_taxes_sum.abs,
+                                        total_promotions: financial_with_sku_stats.total_promotions_sum.abs,
+                                        total_other_finances: financial_with_sku_stats.total_other_finances_sum.abs,
+                                        total_gross_profit: (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price),
                                         total_net_profit: total_net_profit,
-                                        total_units_sold: financial_stats.total_quantity_sum)
+                                        total_units_sold: financial_with_sku_stats.total_quantity_sum)
       else
         add_data_attributes!(data_hash, date: date)
       end

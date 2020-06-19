@@ -50,7 +50,7 @@ class InboundShipment < ApplicationRecord
 
   SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
   WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
-  FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
+  FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CLOSED"]
 
   belongs_to  :user
   belongs_to  :pending_po_index
@@ -112,8 +112,18 @@ class InboundShipment < ApplicationRecord
         address_line1: address_line1,
         address_line2: address_line2,
         city: city,
-        locations: option[:current_user].present? ? shipment_locations.where(user_id: option[:current_user].id) : nil
+        locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil
       }
+  end
+
+  def end_user(current_user)
+    return if current_user.blank?
+    case current_user.role.name
+    when "Buyer", "Manager", "Warehouse"
+      current_user
+    when "Worker"
+      current_user.warehouse_manager
+    end
   end
 
   def set_invoice_status
