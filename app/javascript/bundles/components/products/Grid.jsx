@@ -217,6 +217,7 @@ const columnsForAggregateData = [
     dataIndex: 'sellable',
   }
 ];
+
 const sideBar = {
   toolPanels: [{
     id: 'columns',
@@ -332,7 +333,7 @@ class Grid extends React.Component {
 
     return false;
   }
-
+  sortingOrder = ['desc', 'asc', 'no sort'];
   columnDefinitions = [
     {
       headerName: '',
@@ -1353,6 +1354,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
+              sortingOrder={this.sortingOrder}
               rowData={items}
               rowHeight={30}
               enableCellTextSelection={true}
