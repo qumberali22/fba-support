@@ -192,11 +192,21 @@
 
               <tr class="item">
                   <td>
+                      Sales.Support Charges
+                  </td>
+
+                  <td>
+                      $<%= sales_support_charges.to_f.round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
                       Profit
                   </td>
 
                   <td>
-                      $<%= (sales_data[:profit_with_cost]).round(2) %>
+                      $<%= (sales_data[:profit_with_cost] - sales_support_charges.to_f).round(2) %>
                   </td>
               </tr>
 
@@ -206,7 +216,7 @@
                   </td>
 
                   <td>
-                      $<%= (sales_data[:profit_with_cost] * 0.3).round(2) %>
+                      $<%= ((sales_data[:profit_with_cost] - sales_support_charges.to_f) * 0.3).round(2) %>
                   </td>
               </tr>
           </table>
