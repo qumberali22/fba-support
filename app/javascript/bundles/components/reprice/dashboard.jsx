@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, PageHeader, DatePicker } from 'antd';
+import { Icon, PageHeader, DatePicker, Spin } from 'antd';
 import Highcharts from 'highcharts/highstock'
 import HighchartsReact from 'highcharts-react-official'
 
@@ -14,7 +14,7 @@ class Settings extends React.Component {
       tooltip: {
         shared: true,
         split:false,
-        valueDecimals: 2,
+        valueDecimals: 0,
         useHTML: true,
         // formatter: function () {
         //   const formats = {
@@ -164,7 +164,7 @@ class Settings extends React.Component {
     defaultValueForMonth: moment(),
     isOpenForQuarter: false,
     yearValueWithQuarter: null,
-    startDate: moment().subtract(1, 'month').subtract(1, 'day').format(),
+    startDate: moment().subtract(1, 'week').subtract(1, 'day').format(),
     endDate: moment().subtract(1, 'day').format()
   }
 
@@ -217,26 +217,28 @@ class Settings extends React.Component {
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Reprice -> Dashboard'
-          extra={[
-            <RangePicker
-              key='rangeSelector'
-              defaultValue={[moment().subtract(1, 'month').subtract(1, 'day'), moment().subtract(1, 'day')]}
-              allowClear={false}
-              onChange={this.setCustomPeriod}
-              style={{ width: 240, marginRight: 5 }}
-            />
-          ]}
-        />
-        <div style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-          <HighchartsReact
-            highcharts={Highcharts}
-            options={chartOptions}
-            constructorType='stockChart'
+        <Spin spinning={this.props.Dashboard.fetching} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+          <PageHeader
+            style={{ height: '54px' }}
+            title='Reprice -> Dashboard'
+            extra={[
+              <RangePicker
+                key='rangeSelector'
+                defaultValue={[moment().subtract(1, 'week').subtract(1, 'day'), moment().subtract(1, 'day')]}
+                allowClear={false}
+                onChange={this.setCustomPeriod}
+                style={{ width: 240, marginRight: 5 }}
+              />
+            ]}
           />
-        </div>
+          <div style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+            <HighchartsReact
+              highcharts={Highcharts}
+              options={chartOptions}
+              constructorType='stockChart'
+            />
+          </div>
+        </Spin>
       </div>
     )
   }
