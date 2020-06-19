@@ -23,7 +23,7 @@ class Settings extends React.Component {
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
-        <Spin spinning={this.props.Setting.fetching} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+        <Spin spinning={this.props.Setting.fetching} tip="Processing..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
             title='Reprice -> Settings'
