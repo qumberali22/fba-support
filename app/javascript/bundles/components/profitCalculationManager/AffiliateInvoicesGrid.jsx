@@ -2,11 +2,13 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;
+const { Group } = Input;
+message.config({ top: 60 });
 
 const sideBar = {
   toolPanels: [{
@@ -142,39 +144,64 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: "Actions",
-      width: 160,
+      width: 230,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { pdf_url, csv_url } = params.data;
 
         return (
-          <div style={{ textAlign: 'center' }}>
-            <Tooltip placement='left' title='Download PDF'>
-              <Button
-                key='pdf'
-                style={{ marginRight: 5 }}
-                size='small'
-                icon='download'
-                href={pdf_url}
-                target='_blank'
-                >PDF
-              </Button>
-            </Tooltip>
-            <Tooltip title='Download CSV'>
-              <Button
-                key='csv'
-                size='small'
-                icon='download'
-                href={csv_url}
-                target='_blank'
-                >CSV
-              </Button>
-            </Tooltip>
+          <div style={{ display: 'flex' }}>
+            <Group compact>
+              <Tooltip placement='left' title='Download PDF'>
+                <Button
+                  key='pdf'
+                  size='small'
+                  icon='download'
+                  href={pdf_url}
+                  target='_blank'>
+                  PDF
+                </Button>
+              </Tooltip>
+              <Tooltip placement='left' title='Copy PDF URL to Clipboard'>
+                <Button
+                  style={{ marginRight: 5 }}
+                  size='small'
+                  icon='copy'
+                  onClick={() => this.handleCopyToClipboard(pdf_url)}
+                />
+              </Tooltip>
+            </Group>
+
+            <Group compact>
+              <Tooltip title='Download CSV' placement='left'>
+                <Button
+                  key='csv'
+                  size='small'
+                  icon='download'
+                  href={csv_url}
+                  target='_blank'>
+                  CSV
+                </Button>
+              </Tooltip>
+              <Tooltip placement='left' title='Copy CSV URL to Clipboard'>
+                <Button
+                  size='small'
+                  icon='copy'
+                  onClick={() => this.handleCopyToClipboard(csv_url)}
+                />
+              </Tooltip>
+            </Group>
           </div>
         );
       },
     }
   ];
+
+  handleCopyToClipboard = (text) => {
+    navigator.clipboard.writeText(text)
+      .then(() => message.success(text))
+      .catch((err) => message.error(err.message));
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getAffiliateInvoices, affiliateInvoices } = this.props;
