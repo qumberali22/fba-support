@@ -78,9 +78,8 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee, beta_prep_fee)
-    total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
-    total_net_profit = total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f
-    total_net_profit = (total_net_profit + financials_with_sku_stats&.total_refund_sale_sum.to_f + financials_with_sku_stats&.total_refund_fee_sum.to_f + financials_with_sku_stats&.total_refund_sale_cost_price.to_f).round(2)
+    total_net_profit = (financials_with_sku_stats.total_income_sum + financials_with_sku_stats.total_refund_units_sum)  + (financials_with_sku_stats.total_fee_sum + financials_with_sku_stats.total_refund_amazon_fee_sum) - (financials_with_sku_stats.total_sale_cost_price + financials_with_sku_stats.total_refund_sale_cost_price)
+    total_gross_profit = (financials_with_sku_stats.total_income_sum + financials_with_sku_stats.total_refund_units_sum) - (financials_with_sku_stats.total_sale_cost_price + financials_with_sku_stats.total_refund_sale_cost_price)
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       refund_units: financials_with_sku_stats&.total_refund_units_sum.to_i,

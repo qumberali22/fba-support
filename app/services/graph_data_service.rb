@@ -10,7 +10,9 @@ class GraphDataService
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
     SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price,
     SUM(financials_data.refund_units) AS refund_units,
-    SUM(financials_data.refund_sale) AS refund_sale
+    SUM(financials_data.refund_sale) AS refund_sale, SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price,
+    SUM(financials_data.refund_total_amazon_fee) AS total_refund_amazon_fee_sum, SUM(financials_data.refund_total_taxes) AS total_refund_taxes_sum,
+    SUM(financials_data.refund_total_promotions) AS total_refund_promotions_sum, SUM(financials_data.refund_total_other_finances) AS total_refund_other_finances_sum
   SQL
 
   def self.generate(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
@@ -26,7 +28,8 @@ class GraphDataService
       date = date.strftime('%Q').to_i
 
       if financial_with_sku_stats
-        total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
+        total_net_profit = (financial_with_sku_stats.total_income_sum + financial_with_sku_stats.refund_sale)  + (financial_with_sku_stats.total_fee_sum + financial_with_sku_stats.total_refund_amazon_fee_sum) - (financial_with_sku_stats.total_sale_cost_price + financial_with_sku_stats.total_refund_sale_cost_price)
+        total_gross_profit = (financial_with_sku_stats.total_income_sum + financial_with_sku_stats.refund_sale) - (financial_with_sku_stats.total_sale_cost_price + financial_with_sku_stats.total_refund_sale_cost_price)
 
         add_data_attributes!(data_hash, date: date, total_orders: financial_with_sku_stats.total_orders_count,
                                         total_sale_amount: financial_with_sku_stats.total_income_sum,
@@ -35,11 +38,15 @@ class GraphDataService
                                         total_taxes: financial_with_sku_stats.total_taxes_sum.abs,
                                         total_promotions: financial_with_sku_stats.total_promotions_sum.abs,
                                         total_other_finances: financial_with_sku_stats.total_other_finances_sum.abs,
-                                        total_gross_profit: (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price),
+                                        total_gross_profit: total_gross_profit,
                                         total_net_profit: total_net_profit,
                                         total_units_sold: financial_with_sku_stats.total_quantity_sum,
                                         refund_units: financial_with_sku_stats&.refund_units,
-                                        refund_sale: financial_with_sku_stats&.refund_sale)
+                                        refund_sale: financial_with_sku_stats&.refund_sale,
+                                        total_refund_sale_cost_price: financial_with_sku_stats&.total_refund_sale_cost_price.to_f,
+                                        total_refund_amazon_fee: financial_with_sku_stats&.total_refund_amazon_fee_sum.to_f,
+                                        total_refund_promotions: financial_with_sku_stats&.total_refund_promotions_sum.to_f,
+                                        total_refund_other_finances: financial_with_sku_stats&.total_refund_other_finances_sum.to_f)
       else
         add_data_attributes!(data_hash, date: date)
       end
@@ -60,25 +67,35 @@ class GraphDataService
       total_net_profit: [],
       total_units_sold: [],
       refund_units: [],
-      refund_sale: []
+      refund_sale: [],
+      total_refund_sale_cost_price: [],
+      total_refund_amazon_fee: [],
+      total_refund_promotions: [],
+      total_refund_other_finances: []
     }
   end
 
   def self.add_data_attributes!(data_hash, date:, total_orders: 0, total_sale_amount: 0.0,
                                 total_sale_cost_price: 0.0, total_amazon_fee: 0.0, total_taxes: 0.0, total_promotions: 0.0,
-                                total_other_finances: 0.0, total_gross_profit: 0.0, total_net_profit: 0.0, total_units_sold: 0.0, refund_units: 0, refund_sale: 0.0)
-    data_hash[:total_orders]          << [date, total_orders]
-    data_hash[:total_sale_amount]     << [date, total_sale_amount]
-    data_hash[:total_sale_cost_price] << [date, total_sale_cost_price]
-    data_hash[:total_amazon_fee]      << [date, total_amazon_fee]
-    data_hash[:total_taxes]           << [date, total_taxes]
-    data_hash[:total_promotions]      << [date, total_promotions]
-    data_hash[:total_other_finances]  << [date, total_other_finances]
-    data_hash[:total_gross_profit]    << [date, total_gross_profit.round(2)]
-    data_hash[:total_net_profit]      << [date, total_net_profit.round(2)]
-    data_hash[:total_units_sold]      << [date, total_units_sold]
-    data_hash[:refund_units]          << [date, refund_units]
-    data_hash[:refund_sale]           << [date, refund_sale]
+                                total_other_finances: 0.0, total_gross_profit: 0.0, total_net_profit: 0.0, total_units_sold: 0.0,
+                                refund_units: 0, refund_sale: 0.0, total_refund_sale_cost_price: 0.0, total_refund_amazon_fee: 0.0,
+                                total_refund_promotions:0.0, total_refund_other_finances: 0.0)
+    data_hash[:total_orders]                  << [date, total_orders]
+    data_hash[:total_sale_amount]             << [date, total_sale_amount]
+    data_hash[:total_sale_cost_price]         << [date, total_sale_cost_price]
+    data_hash[:total_amazon_fee]              << [date, total_amazon_fee]
+    data_hash[:total_taxes]                   << [date, total_taxes]
+    data_hash[:total_promotions]              << [date, total_promotions]
+    data_hash[:total_other_finances]          << [date, total_other_finances]
+    data_hash[:total_gross_profit]            << [date, total_gross_profit.round(2)]
+    data_hash[:total_net_profit]              << [date, total_net_profit.round(2)]
+    data_hash[:total_units_sold]              << [date, total_units_sold]
+    data_hash[:refund_units]                  << [date, refund_units]
+    data_hash[:refund_sale]                   << [date, refund_sale]
+    data_hash[:total_refund_sale_cost_price]  << [date, total_refund_sale_cost_price]
+    data_hash[:total_refund_amazon_fee]       << [date, total_refund_amazon_fee]
+    data_hash[:total_refund_promotions]       << [date, total_refund_promotions]
+    data_hash[:total_refund_other_finances]   << [date, total_refund_other_finances]
   end
 
   private_class_method :create_data_hash, :add_data_attributes!
