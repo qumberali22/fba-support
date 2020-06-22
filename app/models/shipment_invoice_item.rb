@@ -47,21 +47,21 @@ class ShipmentInvoiceItem < ApplicationRecord
   def prep_fee_total
     prep_fee_total = 0
     sku = inbound_shipment_item.item_sku
-
-    unless sku&.prepinstruction.nil?
-      if sku.prepinstruction.downcase.include?("Labeling".downcase)
+    prep_instructions = inbound_shipment_item&.prep_instructions
+    unless prep_instructions.nil?
+      if prep_instructions.downcase.include?("Labeling".downcase)
         prep_fee_total += shipment_invoice.labeling_charges * pack_quantity
       end
-      if sku.prepinstruction.downcase.include?("Bubble".downcase)
+      if prep_instructions.downcase.include?("Bubble".downcase)
         prep_fee_total += BUBBLE_CHARGES * pack_quantity
       end
-      if sku.prepinstruction.downcase.include?("Polybag".downcase) && quantity_in_case.to_i <= 1
+      if prep_instructions.downcase.include?("Polybag".downcase) && quantity_in_case.to_i <= 1
         prep_fee_total += POLYBAG_CHARGES * pack_quantity
       end
-      if sku.prepinstruction.downcase.include?("Box".downcase)
+      if prep_instructions.downcase.include?("Box".downcase)
         prep_fee_total += BOX_CHARGES * pack_quantity
       end
-      if sku.prepinstruction.downcase.include?("Taping".downcase)
+      if prep_instructions.downcase.include?("Taping".downcase)
         prep_fee_total += TAPING_CHARGES * pack_quantity
       end
     end
