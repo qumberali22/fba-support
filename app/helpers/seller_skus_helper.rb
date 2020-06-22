@@ -772,7 +772,8 @@ module SellerSkusHelper
       if error_sku.blank?
         sku = extract_string(error_message, "sku=", ",")
         error_sku = user.seller_skus.find_by(sku: sku)
-        @reason = extract_string(error_message, "reason=", "]").delete(")")
+        @reason = extract_string(error_message, "reason=", "]")&.delete(")")
+
       end
 
       if error_sku.present?
