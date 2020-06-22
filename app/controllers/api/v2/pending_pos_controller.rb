@@ -208,6 +208,11 @@ class Api::V2::PendingPosController < ActionController::API
       response = {
         users: @users
       }
+    elsif current_user.is_affiliate_manager?
+      @users = current_user.affiliates.joins(:pending_pos).distinct
+      response = {
+        users: @users
+      }
     else
       response = {
         status: 404,
