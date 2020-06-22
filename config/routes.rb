@@ -264,6 +264,7 @@ Rails.application.routes.draw do
           get :users
           delete :remove_prep_fee
           get :user_invoices
+          get :cities
         end
         member do
           post :manage_prep_fee
@@ -369,7 +370,6 @@ Rails.application.routes.draw do
       resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
-          get :stats
         end
         member do
           post :send_email
@@ -377,6 +377,7 @@ Rails.application.routes.draw do
           get :check_labels_status
           post :upload_invoice_file
           get :get_ppoi
+          get :stats
         end
       end
 

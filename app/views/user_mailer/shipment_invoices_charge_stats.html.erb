@@ -25,8 +25,8 @@
   </tbody>
 </table>
 
-<% if @stats_by_receivers.length > 0 %>
-  <h4>Received Quantity Stats(By Users)</h4>
+<% if @stats_by_managers.length > 0 %>
+  <h4>Received Quantity Stats(By Managers)</h4>
   <table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
     <tbody>
       <tr style="background-color: rgb(37, 229, 255); ">
@@ -37,15 +37,26 @@
         <th>Received Packs</th>
         <th>Received Prep Fee</th>
       </tr>
-      <% @stats_by_receivers.each_with_index do |h, index|%>
+      <% @stats_by_managers.each_with_index do |manager_stat, manager_index|%>
         <tr>
-          <td><%= index + 1 %></td>
-          <td><%= h[:full_name] %></td>
-          <td><%= h[:email] %></td>
-          <td><%= h[:received_in_units] %></td>
-          <td><%= h[:received_in_packs] %></td>
-          <td><%= h[:prep_fee] %></td>
+          <td><b><%= manager_index + 1 %></b></td>
+          <td><b><%= manager_stat[:manager_stats][:full_name] %></b></td>
+          <td><b><%= manager_stat[:manager_stats][:email] %></b></td>
+          <td><b><%= manager_stat[:manager_stats][:received_in_units] %></b></td>
+          <td><b><%= manager_stat[:manager_stats][:received_in_packs] %></b></td>
+          <td><b><%= manager_stat[:manager_stats][:prep_fee] %></b></td>
+          <td><b></b></td>
         </tr>
+        <% manager_stat[:stats_by_receivers].each_with_index do |receiver_stat, receiver_index|%>
+          <tr>
+            <td><%= (manager_index + 1).to_s + '.' + (receiver_index + 1).to_s %></td>
+            <td><%= receiver_stat[:full_name] %></td>
+            <td><%= receiver_stat[:email] %></td>
+            <td><%= receiver_stat[:received_in_units] %></td>
+            <td><%= receiver_stat[:received_in_packs] %></td>
+            <td><%= receiver_stat[:prep_fee] %></td>
+          </tr>
+        <% end %>
       <% end %>
     <tbody>
   </table>

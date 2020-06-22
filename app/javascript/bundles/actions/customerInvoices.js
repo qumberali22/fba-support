@@ -41,6 +41,28 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
   });
 }
 
+export const setCityFilter = (city) => (dispatch, getState) => {
+  const { filters } = getState().customerInvoices;
+  const filterIndex = findIndex(filters, { field: 'city' });
+  if (filterIndex === -1) {
+    if (city) {
+      filters.push({
+        field: 'city',
+        operator: 'in',
+        value: city
+      });
+    }
+  } else {
+    if (city) {
+      filters[filterIndex].value = city;
+    } else if (!city) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+};
+
 export const setUserFilter = (userId) => (dispatch, getState) => {
   const { filters } = getState().customerInvoices;
   const filterIndex = findIndex(filters, { field: 'user_id' });
@@ -109,7 +131,26 @@ export const getCustomerInvoices = () => (dispatch, getState) => {
 
     return dispatch({ type: 'GET_CUSTOMER_INVOICES_FAILED' });
   });
-}
+};
+
+export const fetchCityNames = () => (dispatch) => {
+  dispatch({ type: 'GET_CITY_NAMES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/invoices/cities'
+  }).then(({ data }) => {
+    const { message, cities } = data;
+    return dispatch({ type: 'GET_CITY_NAMES_SUCCESS', payload: cities });
+  }).catch((error) => {
+    notification['error']({
+      message: 'FetchCityNames',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_CITY_NAMES_FAILED' });
+  });
+};
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageNumber } });

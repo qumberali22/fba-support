@@ -870,8 +870,8 @@ class Grid extends React.Component {
                 showQuickJumper
                 total={total_records}
                 onChange={this.onPageChange}
-                showTotal={(total, range) =>
-                  `${range[0]}-${range[1]} of ${total} items`
+                showTotal={(total, [start, end]) =>
+                  `${start}-${end} of ${total} items`
                 }
               />
             </Col>

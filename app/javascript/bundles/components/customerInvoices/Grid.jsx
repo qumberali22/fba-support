@@ -36,9 +36,10 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices,getUsers, setApprovalStatusFilter} = this.props;
+    const { getCustomerInvoices,getUsers, setApprovalStatusFilter, fetchCityNames} = this.props;
     setApprovalStatusFilter(false);
     getCustomerInvoices().then(() => {
+      fetchCityNames();
       getUsers();
     });
   }
@@ -483,6 +484,13 @@ class Grid extends React.Component {
     getCustomerInvoices();
   }
 
+  selectCityFilter = (cityName) => {
+    const { setCityFilter, setPageNumber, getCustomerInvoices } = this.props;
+    setCityFilter(cityName);
+    setPageNumber(1);
+    getCustomerInvoices();
+  }
+
   toggleInvoiceStatus = (isStatusForInvoiceWaiting) => {
     const { setApprovalStatusFilter, getCustomerInvoices } = this.props;
 
@@ -535,7 +543,7 @@ class Grid extends React.Component {
     }
     return (
       <Select
-      key='3'
+      key='4'
       maxTagTextLength={10}
       showSearch
       allowClear
@@ -558,12 +566,20 @@ class Grid extends React.Component {
   }
   render() {
     const { customerInvoices } = this.props;
-    const { pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
+    const { pagination, total_records, invoices, fetching, totalBalanceToCharge, cities } = customerInvoices;
     const { invoiceStatus, selectedRow, openModalForAmountCharge } = this.state;
     const { data } = selectedRow;
     const { inbound_shipment } = data || {};
     const { user } = inbound_shipment || {};
     const { full_name, email } = user || {};
+    let cityNamesList = [];
+    let id = 0;
+    if (cities && cities.length) {
+      cityNamesList = cities.map((name) => {
+        id = id + 1;
+        return <Option key={id} value={name}>{name}</Option>;
+      });
+    }
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -572,8 +588,22 @@ class Grid extends React.Component {
           extra={[
             <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
             <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,
+            <Select
+              key='3'
+              showSearch
+              optionFilterProp='children'
+              maxTagCount={1}
+              maxTagTextLength={6}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 10 }}
+              placeholder='Search by City'
+              onChange={this.selectCityFilter}>
+              {cityNamesList && cityNamesList}
+            </Select>,
             this.showShipmentUsersDropdown(),
-            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
