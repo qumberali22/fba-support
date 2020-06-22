@@ -370,13 +370,13 @@ class SellerSku < ApplicationRecord
     CONDITIONS[item_condition]
   end
 
-  def sale_price_profit(start_date = nil, end_date = nil)
-    if start_date.present? && end_date.present?
-      (sold_amount_between(start_date, end_date).to_f + sold_amount_between_refund(start_date, end_date).to_f) - (pack_cost_of_sales(start_date, end_date).to_f + total_refund_cost(start_date, end_date).to_f) + (total_amazon_fee(start_date, end_date).to_f + total_amazon_fee_refund(start_date, end_date).to_f) + (amazon_promotions(start_date, end_date).to_f + amazon_promotions_refund(start_date, end_date).to_f) + (others_amazon_financials(start_date, end_date).to_f + others_amazon_financials_refund(start_date, end_date).to_f)
-    else
-      price - pack_cost - gross_fba_fee
+    def sale_price_profit(start_date = nil, end_date = nil)
+      if start_date.present? && end_date.present?
+        (sold_amount_between(start_date, end_date).to_f + sold_amount_between_refund(start_date, end_date).to_f) - pack_cost_of_sales(start_date, end_date).to_f + total_refund_cost(start_date, end_date).to_f + (total_amazon_fee(start_date, end_date).to_f + total_amazon_fee_refund(start_date, end_date).to_f) + (amazon_promotions(start_date, end_date).to_f + amazon_promotions_refund(start_date, end_date).to_f) + (others_amazon_financials(start_date, end_date).to_f + others_amazon_financials_refund(start_date, end_date).to_f)
+      else
+        price - pack_cost - gross_fba_fee
+      end
     end
-  end
 
   def pack_sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? && end_date.present?
