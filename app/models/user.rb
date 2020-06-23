@@ -137,6 +137,8 @@ class User < ApplicationRecord
   scope :in_active_users, -> {where(active: false)}
   scope :valid_users, -> {where(mws_key_valid: true, valid_subscription: true)}
   scope :invalid_users, -> {where('mws_key_valid = ? OR valid_subscription = ?', false, false)}
+  scope :warehouse_workers, -> { where.not(warehouse_manager_id: nil) }
+  scope :warehouse_managers, -> { where(id: warehouse_workers.pluck(:warehouse_manager_id)) }
 
 
   after_save :validate_mws_credentials
