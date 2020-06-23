@@ -63,12 +63,12 @@ class FinancialStatsGenerator < ApplicationService
 
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
-      prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
+      prep_fee += SellerSku.find_by(sku: f_data[:sku])&.prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
     end
 
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", f_data[:sku]).sum(:case_qty)
-      beta_prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
+      beta_prep_fee += SellerSku.find_by(sku: f_data[:sku])&.prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
     end
     if @for_invoices
       aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee, beta_prep_fee)
@@ -81,8 +81,8 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee, beta_prep_fee)
-    total_net_profit = (financials_with_sku_stats.total_income_sum + financials_with_sku_stats.total_refund_sale_sum)  + (financials_with_sku_stats.total_fee_sum + financials_with_sku_stats.total_refund_amazon_fee_sum) - financials_with_sku_stats.total_sale_cost_price + financials_with_sku_stats.total_refund_sale_cost_price
-    total_gross_profit = (financials_with_sku_stats.total_income_sum + financials_with_sku_stats.total_refund_sale_sum) - financials_with_sku_stats.total_sale_cost_price + financials_with_sku_stats.total_refund_sale_cost_price
+    total_net_profit = (financials_with_sku_stats.total_income_sum.to_f + financials_with_sku_stats.total_refund_sale_sum.to_f)  + (financials_with_sku_stats.total_fee_sum.to_f + financials_with_sku_stats.total_refund_amazon_fee_sum.to_f) - financials_with_sku_stats.total_sale_cost_price.to_f + financials_with_sku_stats.total_refund_sale_cost_price.to_f
+    total_gross_profit = (financials_with_sku_stats.total_income_sum.to_f + financials_with_sku_stats.total_refund_sale_sum.to_f) - financials_with_sku_stats.total_sale_cost_price.to_f + financials_with_sku_stats.total_refund_sale_cost_price.to_f
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       refund_units: financials_with_sku_stats&.total_refund_units_sum.to_i,
