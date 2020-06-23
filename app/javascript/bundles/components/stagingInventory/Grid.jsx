@@ -752,7 +752,7 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
-    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager);
 
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
