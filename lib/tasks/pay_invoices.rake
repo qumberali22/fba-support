@@ -140,9 +140,9 @@ namespace :pay_invoices do
     stats_by_managers = []
 
     warehouse_managers.each do |manager|
-      next if work_orders.where(receiver_id: [manager.id] + manager.workers.pluck(:id)).blank?
+      next if work_orders.where(receiver_id: [manager.id, manager.workers.pluck(:id)].flatten).blank?
       stats_by_receivers = []
-      receivers.where("warehouse_manager_id = ? OR id = ?", manager.id, manager.id).each do |user|
+        receivers.where("warehouse_manager_id = :manager_id OR id = :manager_id.", manager_id: manager.id).each do |user|
         receiver_work_orders = work_orders.where(receiver_id: user.id)
         received_in_units = receiver_work_orders.map(&:received_quantity_in_units).sum
         received_in_packs = receiver_work_orders.map(&:received_quantity).sum
