@@ -583,7 +583,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     if current_user.admin? || current_user.owner_worker?
       OutboundShipment.where(removal_label_status: nil)
     elsif current_user.warehouse_worker?
-      current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      if current_user.worker_of_affiliate?
+        current_user.warehouse_manager.work_orders_for_affiliates
+      else
+        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      end
     else
       current_user.work_orders_for_affiliates
     end

@@ -570,4 +570,8 @@ class User < ApplicationRecord
                 end
     shipments
   end
+
+  def worker_of_affiliate?
+    warehouse_manager.present? && warehouse_manager.is_affiliate_manager?
+  end
 end

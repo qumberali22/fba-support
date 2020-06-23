@@ -388,7 +388,11 @@ class Api::V2::PendingPosController < ActionController::API
     if current_user.admin? || current_user.owner_worker?
       PendingPo.all
     elsif current_user.warehouse_worker?
-      current_user.warehouse_manager.pending_pos
+      if current_user.worker_of_affiliate?
+        current_user.warehouse_manager.pending_pos_for_work_orders
+      else
+        current_user.warehouse_manager.pending_pos
+      end
     else
       current_user.pending_pos_for_work_orders
     end
