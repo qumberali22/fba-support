@@ -61,7 +61,7 @@ class AffiliateInvoiceService
       sheet.add_row ["Valiant Share", (total_stats[8].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
-      headers = ["Order Id", "Sales Units", "Sales Amount", "Product Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
+      headers = ["Order Id", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
       header_row = sheet.add_row headers, b: true, sz: 15, a: true
       user_skus.each do |skue|
         sheet.add_row [skue[:sku], '', '', '', '', '', '', '', '']
