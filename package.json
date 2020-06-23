@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "start": "concurrently --kill-others \"yarn back-end\" \"yarn front-end\"",
+    "front-end": "ruby ./bin/webpack-dev-server",
+    "back-end": "rails s"
+  },
   "dependencies": {
     "@babel/core": "^7.5.4",
     "@babel/plugin-proposal-class-properties": "^7.5.0",
@@ -51,6 +56,7 @@
     "xlsx": "^0.15.5"
   },
   "devDependencies": {
+    "concurrently": "^5.2.0",
     "eslint": "^6.6.0",
     "eslint-config-airbnb": "^18.0.1",
     "eslint-plugin-import": "^2.18.2",
