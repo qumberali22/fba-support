@@ -77,24 +77,7 @@ namespace :pay_invoices do
     work_orders = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:vendoritem)
     received_quantity_in_units = work_orders.map(&:received_quantity_in_units).sum
     received_quantity_in_packs = work_orders.map(&:received_quantity).sum
-
-    receivers = User.where(id: work_orders.pluck(:receiver_id))
-    warehouse_managers = User.where(id: receivers.pluck(:warehouse_manager_id).uniq)
-    stats_by_managers = []
-    warehouse_managers.each do |manager|
-      stats_by_receivers = []
-      receivers.where("warehouse_manager_id = ? OR id = ?", manager.id, manager.id).each do |user|
-        receiver_work_orders = work_orders.where(receiver_id: user.id)
-        received_in_units = receiver_work_orders.map(&:received_quantity_in_units).sum
-        received_in_packs = receiver_work_orders.map(&:received_quantity).sum
-        prep_fee = receiver_work_orders.sum{|w_o| w_o.vendoritem.seller_sku.prep_fee * w_o.received_quantity}.round(2)
-        stats_by_receivers << {full_name: user.full_name, email: user.email, received_in_units: received_in_units, received_in_packs: received_in_packs, prep_fee: prep_fee}
-      end
-      manager_received_in_units = stats_by_receivers.sum{|receiver_stats| receiver_stats[:received_in_units] }
-      manager_received_in_packs = stats_by_receivers.sum{|receiver_stats| receiver_stats[:received_in_packs] }
-      manager_prep_fee = stats_by_receivers.sum{|receiver_stats| receiver_stats[:prep_fee] }.round(2)
-      stats_by_managers << {manager_stats: {full_name: manager.full_name, email: manager.email, received_in_units: manager_received_in_units, received_in_packs: manager_received_in_packs, prep_fee: manager_prep_fee }, stats_by_receivers: stats_by_receivers}
-    end
+    stats_by_managers = managers_wise_stats(work_orders)
 
     received_prep_fee = work_orders.sum{|w_o| w_o.vendoritem.seller_sku.prep_fee * w_o.received_quantity}.round(2)
     charged_prep_fee = ShipmentInvoice.where(paid_date: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
@@ -147,6 +130,40 @@ namespace :pay_invoices do
       end
     end
     shipped_units_csv
+  end
+
+  def managers_wise_stats(work_orders)
+    return [] if work_orders.blank?
+
+    receivers = User.where(id: work_orders.pluck(:receiver_id))
+    warehouse_managers = User.warehouse_managers
+    stats_by_managers = []
+
+    warehouse_managers.each do |manager|
+      next if work_orders.where(receiver_id: [manager.id, manager.workers.pluck(:id)].flatten).blank?
+      stats_by_receivers = []
+        receivers.where("warehouse_manager_id = :manager_id OR id = :manager_id.", manager_id: manager.id).each do |user|
+        receiver_work_orders = work_orders.where(receiver_id: user.id)
+        received_in_units = receiver_work_orders.map(&:received_quantity_in_units).sum
+        received_in_packs = receiver_work_orders.map(&:received_quantity).sum
+        prep_fee = receiver_work_orders.sum{|w_o| w_o.vendoritem.seller_sku.prep_fee * w_o.received_quantity}.round(2)
+        stats_by_receivers << {full_name: user.full_name, email: user.email, received_in_units: received_in_units, received_in_packs: received_in_packs, prep_fee: prep_fee}
+      end
+      manager_received_in_units = stats_by_receivers.sum{|receiver_stats| receiver_stats[:received_in_units] }
+      manager_received_in_packs = stats_by_receivers.sum{|receiver_stats| receiver_stats[:received_in_packs] }
+      manager_prep_fee = stats_by_receivers.sum{|receiver_stats| receiver_stats[:prep_fee] }.round(2)
+      stats_by_managers << {manager_stats: {full_name: manager.full_name, email: manager.email, received_in_units: manager_received_in_units, received_in_packs: manager_received_in_packs, prep_fee: manager_prep_fee }, stats_by_receivers: stats_by_receivers}
+    end
+
+    other_managers = receivers.where(warehouse_manager_id: nil).where.not(id: warehouse_managers.pluck(:id))
+    other_managers.each do |o_manager|
+      own_work_orders = work_orders.where(receiver_id: o_manager.id)
+      received_in_units = own_work_orders.map(&:received_quantity_in_units).sum
+      received_in_packs = own_work_orders.map(&:received_quantity).sum
+      prep_fee = own_work_orders.sum{|w_o| w_o.vendoritem.seller_sku.prep_fee * w_o.received_quantity}.round(2)
+      stats_by_managers << {manager_stats: {full_name: o_manager.full_name, email: o_manager.email, received_in_units: received_in_units, received_in_packs: received_in_packs, prep_fee: prep_fee}, stats_by_receivers: []}
+    end
+    stats_by_managers
   end
 
 end
