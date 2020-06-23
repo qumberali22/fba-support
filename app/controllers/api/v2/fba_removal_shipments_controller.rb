@@ -89,9 +89,6 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
 
-    @fba_removal_shipment.auto_add_to_po(vendoritem)
-    @fba_removal_shipment.update(inventory_action_completed: true)
-
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
 
@@ -171,7 +168,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
         @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: item_sku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
         @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
       else
-        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments], inventory_action_completed: true)
+        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments])
         if Rails.env.production? || Rails.env.staging?
           ReListSkuWorker.perform_async('FbaRemovalShipment', @fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
         end

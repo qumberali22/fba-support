@@ -18,7 +18,6 @@ class ReListSkuWorker < BaseWorker
         else
           @relist_object.update(relist_status: 'Error', relist_message: result[:error_message])
           vendoritem.update(seller_sku_id: seller_sku_id)
-          @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
         end
       else
         @relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
@@ -27,7 +26,6 @@ class ReListSkuWorker < BaseWorker
     rescue Exception => e
       vendoritem.update(seller_sku_id: seller_sku_id)
       @relist_object.update(relist_status: 'Error', relist_message: e.message[0..240])
-      @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
     end
   end
 
