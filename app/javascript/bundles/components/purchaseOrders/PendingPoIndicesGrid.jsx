@@ -360,85 +360,153 @@ class Grid extends React.Component {
       valueSetter: this.pendingPoUpdate,
     },
     {
-      headerName: "Quantity",
-      children: [
-        {
-          headerName: "Ordered",
-          field: "order_qty",
-          width: 90,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0) {
-              return value;
-            }
-            return "N/A";
-          },
+      headerName: "Missing",
+      field: "missing_quantity",
+      width: 90,
+      cellRenderer: (params) => {
+        let { value, node } = params;
+        const { data } = node;
+        if (value || value >= 0) {
+          const { first_received_48_hours_ago } = data;
+          if(first_received_48_hours_ago === false){
+            return 0;
+          }
+          return value;
+        }
+        return "N/A";
+      },
+    }, {
+      headerName: '@Vendor',
+      children: [{
+        headerName: 'On Order',
+        field: 'order_qty',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         },
-        ,
-        {
-          headerName: "Received",
-          field: "received_quantity",
-          width: 100,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0) {
-              return value;
-            }
-            return "N/A";
-          },
+      }, {
+        headerName: 'On Invoice',
+        field: 'total_on_invoice',
+        width: 100,
+
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         },
-        {
-          headerName: "Paid",
-          field: "paid_qty",
-          width: 90,
-          filter: false,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0) {
-              return value;
-            }
-            return "N/A";
-          },
+      }]
+    }, {
+      headerName: '@3PL',
+      children: [{
+        headerName: 'Recieved',
+        field: 'total_warehouse_received_quantity_in_units',
+        width: 100,
+        cellStyle: (params) => {
+          const { data, value } = params;
+          const { paid_qty } = data;
+         if(value && value == paid_qty)
+         {
+           return {
+             "background-color": "green",
+             color: "white"
+           }
+         }
+         else{
+           return null;
+         }
+       },
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         },
-        {
-          headerName: "Shipped",
-          field: "total_shipped_pack_to_amz",
-          width: 90,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0) {
-              return value;
-            }
-            return "N/A";
-          },
+      },{
+        headerName: 'Pending',
+        field: 'total_warehouse_pending_quantity_in_units',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         },
-        {
-          headerName: "Missing",
-          field: "missing_quantity",
-          width: 90,
-          cellStyle: (params) => {
-            const { value, node } = params;
-            const { data } = node;
-            const { first_received_48_hours_ago } = data;
-            if(value <= 0 || first_received_48_hours_ago === false){
-              return;
+      }, {
+        headerName: 'Shipped',
+        field: 'total_shipped_pack_to_amz_in_units',
+        width: 100,
+        cellStyle: (params) => {
+          const { data, value } = params;
+          const { total_warehouse_received_quantity } = data;
+          if(value && value == total_warehouse_received_quantity)
+          {
+            return {
+              "background-color": "green",
+              color: "white"
             }
-            else {
-                 return ({"background-color": "red",
-                  color: "white",
-                  "text-align": "center"});
-                }
-          },
-          cellRenderer: (params) => {
-            let { value, node } = params;
-            const { data } = node;
-            if (value || value >= 0) {
-              const { first_received_48_hours_ago } = data;
-              if(first_received_48_hours_ago === false){
-                return 0;
-              }
-              return value;
-            }
-            return "N/A";
-          },
+          }
+          else{
+            return null;
+          }
         },
-      ],
+       cellRenderer: ({ value }) => {
+         if (value || value >= 0){
+           return value;
+         }
+         return 'N/A';
+       },
+      }]
+    }, {
+      headerName: '@Amazon',
+      children: [{
+        headerName: 'Received',
+        field: 'total_amz_received_quantity_in_units',
+        width: 100,
+        cellStyle: (params) => {
+          const { data, value } = params;
+          const { total_shipped_pack_to_amz } = data;
+          if(value && value == total_shipped_pack_to_amz)
+          {
+            return {
+              "background-color": "green",
+              color: "white"
+            }
+          }
+          else{
+            return null;
+          }
+        },
+       cellRenderer: ({ value }) => {
+         if (value || value >= 0){
+           return value;
+         }
+         return 'N/A';
+       },
+      }, {
+        headerName: 'Reimbursed',
+        field: 'total_reimbursed',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        }
+      }, {
+        headerName: 'Missing',
+        field: 'missing_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        }
+      }]
     },
     {
       headerName: "ORDERS E.COST",
@@ -802,8 +870,8 @@ class Grid extends React.Component {
                 showQuickJumper
                 total={total_records}
                 onChange={this.onPageChange}
-                showTotal={(total, range) =>
-                  `${range[0]}-${range[1]} of ${total} items`
+                showTotal={(total, [start, end]) =>
+                  `${start}-${end} of ${total} items`
                 }
               />
             </Col>

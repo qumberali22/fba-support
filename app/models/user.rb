@@ -56,10 +56,12 @@
 #  is_affiliate_manager             :boolean          default(FALSE)
 #  stripe_subscription_id           :string(255)
 #  valid_subscription               :boolean          default(TRUE)
-#  coupon_code                      :string(255)
 #  bqool_file_path                  :string(255)
+#  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  additional_cost                  :float(24)        default(0.0)
 #
 # Indexes
 #
@@ -461,11 +463,11 @@ class User < ApplicationRecord
     file_path = local_bqool_file_path
     output_file_url = "#{Rails.root}/#{file_path}"
 
-    CSV.open(file_path, "w") do |csv|
-      csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"]
-      csv << ["Channel", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
+    File.open(file_path, "w") do |csv|
+      csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"].join("\t") + "\n"
+      csv << ["Channel", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"].join("\t") + "\n"
       seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
-        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Compete for the Buy Box - Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
+        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, additional_cost, "Compete for the Buy Box - Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1].join("\t") + "\n"
       end
     end
     s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
@@ -477,7 +479,7 @@ class User < ApplicationRecord
     directory_path = "bqool_csvs/#{id}"
     FileUtils.mkdir_p directory_path
 
-    "#{directory_path}/#{full_name.first(25)} - bqool.csv"
+    "#{directory_path}/#{full_name.first(25)} - bqool.tsv"
   end
 
   def current_subscription

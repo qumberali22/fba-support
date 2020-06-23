@@ -164,6 +164,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: response
   end
 
+  def stats
+    ppo_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppo_index
+    pending_pos_ids = params[:pending_pos_ids].present? ? params[:pending_pos_ids] : ppo_index.pending_pos.joins(vendoritem: :seller_sku).pluck(:id)
+    stats = PendingPo.stats(pending_pos_ids)
+    render json: {stats: stats}
+  end
+
   private
 
   def pending_po_indices_params

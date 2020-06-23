@@ -297,7 +297,7 @@ class Api::V2::PendingPosController < ActionController::API
       if error_sku.blank?
         sku_n = extract_string(error_message, "sku=", ",")
         error_sku = user.seller_skus.find_by(sku: sku_n)
-        @reason = extract_string(error_message, "reason=", "]").delete(")")
+        @reason = extract_string(error_message, "reason=", "]")&.delete(")")
       end
 
       if error_sku.present?
@@ -447,7 +447,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee)
+    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed)
   end
 
 end
