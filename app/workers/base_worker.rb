@@ -558,6 +558,7 @@ class BaseWorker
       creating_list.each do |item|
         if !(error_list.include? item[:sku_title]) || (error_message.include? 'seller account is not approved to offer seller-fulfilled')
           new_sku = user.seller_skus.where(sku: item[:sku_title]).first_or_create
+          relist_object.update(seller_sku_id: new_sku.id) if relist_object.class.name == "FbaRemovalShipment"
           new_sku.update(vendorasin_id: item[:asin_id])
           vendoritems.where(vendorasin_id: item[:asin_id]).each do |vi|
             vi.seller_sku_id = new_sku.id
