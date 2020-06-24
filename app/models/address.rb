@@ -88,7 +88,7 @@ class Address < ApplicationRecord
   end
 
   def as_json(opts = {})
-    address_ids = opts[:ids]
+    address_ids = opts[:ids] || []
     super.tap do |hash|
       hash[:affiliate_address] = address_ids.include?(id) && !(owner_address)
     end
