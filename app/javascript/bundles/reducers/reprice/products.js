@@ -87,28 +87,6 @@ const Products = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
-      const { strategies } = action.payload;
-      const strategiesNames = strategies.map((strg) => strg.name);
-      return {
-        ...state,
-        fetching: false,
-        strategies,
-        strategiesNames
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
     case 'SET_KEYWORD_FILTER_FOR_PRODUCTS': {
       const { filters } = action.payload;
       return {

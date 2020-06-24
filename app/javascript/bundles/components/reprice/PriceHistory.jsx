@@ -37,6 +37,7 @@ class PriceHistory extends React.Component {
 
   componentDidMount() {
     this.props.getPriceHistories();
+    this.props.getStrategiesForDropdown();
   }
 
   gridReady = (params) => {
@@ -104,10 +105,10 @@ class PriceHistory extends React.Component {
           if (value === 'Done') {
             return (<Tag color={'teal'}>Completed</Tag>);
           } else if (value === 'Error') {
-            return (<Tag color={'red'}>Processing</Tag>);
+            return (<Tag color={'red'}>Error</Tag>);
           }
 
-          return (<Tag color={'blue'}>{value}</Tag>);
+          return (<Tag color={'blue'}>Processing</Tag>);
         }
 
         return (<div>N/A</div>);
@@ -195,15 +196,21 @@ class PriceHistory extends React.Component {
     );
   }
 
+  getStrategyName = (strategyId) => {
+    const { strategies } = this.props.History;
+    const ourStrategy = strategies.filter((str) => str._id === strategyId);
+    return ourStrategy.length !== 0 ? ourStrategy[0].name : 'N/A';
+  }
+
   viewDrawerForPriceHistoryDetail = () => {
     const { isDrawerVisible, hashForDrawer } = this.state;
 
     return hashForDrawer ? (
       <div>
         <Drawer
-          title='Summary'
+          // title='Summary'
           width='70%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
+          bodyStyle={{height:'calc(100% - 70px)'}}
           style={{marginTop:'55px'}}
           placement='right'
           closable={true}
@@ -215,61 +222,58 @@ class PriceHistory extends React.Component {
         >
           <div>
             <Row gutter={24}>
-              <Col span={5}>
+              <Col span={2}>
                 <Avatar
+                  // style={{ paddingTop: '20px' }}
                   src={hashForDrawer.imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${hashForDrawer.imageUrl}` : '/assets/no-image.png'}
                   shape="square"
-                  size={170}
+                  size={75}
                   icon="user"
                 />
               </Col>
-              <Col span={19}>
+              <Col span={1}/>
+              <Col span={21}>
                 <Row>
-                  <Statistic style={{ padding: '7px' }} value={hashForDrawer.title} />
+                  <Statistic style={{ padding: '2px' }} valueStyle={{ fontSize: '15px' }} value={hashForDrawer.title} />
                 </Row>
-                <Divider style={{ margin: '1px 0px' }}/>
                 <Row gutter={24}>
                   <Col span={8}>
-                    <Statistic title="Asin" value={hashForDrawer.asin} />
+                    <Statistic valueStyle={{ fontSize: '15px', marginTop: '-12px' }} title="ASIN" value={hashForDrawer.asin} />
                   </Col>
                   <Col span={8}>
-                    <Statistic title="Seller SKU" value={hashForDrawer.sellerSku} />
+                    <Statistic valueStyle={{ fontSize: '15px', marginTop: '-12px' }} title="Seller SKU" value={hashForDrawer.sellerSku} />
                   </Col>
                   <Col span={8}>
-                    <Statistic title="Condition" value='New' />
+                    <Statistic valueStyle={{ fontSize: '15px', marginTop: '-12px' }} title="Condition" value='New' />
                   </Col>
                 </Row>
               </Col>
             </Row>
 
-            <Divider />
+            <Divider style={{ margin: '5px' }} />
 
-            <h5 style={{color: 'grey'}}>
+            <h6 style={{color: 'grey'}}>
               On <b>{hashForDrawer.timeOfOfferChange}</b> a price revision was made.
-            </h5>
+            </h6>
 
-            <h2>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h2>
+            <h3>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h3>
 
             {this.priceBreakdownString(hashForDrawer)}
 
-            <div style={{ padding: '10px' }}/>
+            <div style={{ padding: '5px' }}/>
 
             <Card
-              style={{
-                boxShadow: 'deepskyblue -4px -1px 1px',
-                borderRadius: '8px',
-                textAlign: 'center'
-              }}
+              bordered={false}
               bodyStyle={{
-                padding: '10px'
+                padding: '5px'
               }}
             >
               <h4>Repricing Insight</h4>
               <List
                 dataSource={[
                   { 
-                    title: 'Strategy ID',
-                    value: hashForDrawer.strategyId
+                    title: 'Strategy Name',
+                    value: this.getStrategyName(hashForDrawer.strategyId)
                   },
                   {
                     title: 'Change Amount',
@@ -306,13 +310,14 @@ class PriceHistory extends React.Component {
             
             {hashForDrawer.competitionInsights ?
             <Card
-              style={{
-                boxShadow: 'deepskyblue -4px -1px 1px',
-                borderRadius: '8px',
-                textAlign: 'center'
-              }}
+              // style={{
+              //   boxShadow: 'deepskyblue -4px -1px 1px',
+              //   borderRadius: '8px',
+              //   textAlign: 'center'
+              // }}
+              bordered={false}
               bodyStyle={{
-                padding: '10px'
+                padding: '5px'
               }}
             >
               <h4>Competition Insight</h4>
@@ -363,7 +368,7 @@ class PriceHistory extends React.Component {
             }
           </div>
 
-          <div  style={{ height: '110px' }}/>
+          {/* <div  style={{ height: '110px' }}/>
             <div
               style={{
                 height: '110px',
@@ -385,7 +390,7 @@ class PriceHistory extends React.Component {
               >
                 Close
               </Button>
-            </div>
+            </div> */}
         </Drawer>
       </div>
     ) : null;

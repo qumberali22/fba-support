@@ -51,6 +51,28 @@ const PriceHistory = (state = initialState, action) => {
         filters: key ? { keyword: { value: key } } : {}
       };
     }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
+      const { strategies } = action.payload;
+      const strategiesNames = strategies.map((strg) => strg.name);
+      return {
+        ...state,
+        fetching: false,
+        strategies,
+        strategiesNames
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
 
     default:
       return state;

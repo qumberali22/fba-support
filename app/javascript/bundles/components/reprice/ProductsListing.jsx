@@ -157,6 +157,15 @@ class Products extends React.Component {
     return value;
   }
 
+  formatPercentage = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `%${value}`;
+    }
+    return value;
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -184,14 +193,14 @@ class Products extends React.Component {
     }, {
       headerName: 'ASIN',
       field: 'asin',
-      width: 120,
+      width: 100,
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => `<a target="_blank" href='https://www.amazon.com/gp/product/${value}'>${value}</a>`
     }, {
       headerName: 'Seller SKU',
       field: 'sellerSku',
-      width: 120,
+      width: 110,
       filter: false,
       sortable: false
     }, {
@@ -210,21 +219,87 @@ class Products extends React.Component {
         return value ? value : 'N/A';
       }
     }, {
-      headerName: 'Sell Price',
-      field: 'listPrice',
-      width: 120,
-      sortable: false,
-      cellRendererFramework: ({ value }) => {
-        return (
-          <div>
-            {this.formatAmount(value)}
-          </div>
-        )
-      }
+      headerName: 'Price',
+      children: [{
+        headerName: 'Sell',
+        field: 'listPrice',
+        width: 70,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Buy Box',
+        field: 'buyBoxPrice',
+        width: 80,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Break Even',
+        field: 'breakEvenPrice',
+        width: 100,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }]
+    }, {
+      headerName: 'Profit',
+      children: [{
+        headerName: 'Sale Price',
+        field: 'salesPriceProfit',
+        width: 90,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatPercentage(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Buy Box',
+        field: 'buyBoxProfit',
+        width: 75,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatPercentage(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Margin',
+        field: 'profitMargin',
+        width: 75,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatPercentage(value)}
+            </div>
+          )
+        }
+      }]
     }, {
       headerName: 'Unit Cost',
       field: 'costPrice',
-      width: 100,
+      width: 80,
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => {
@@ -244,7 +319,7 @@ class Products extends React.Component {
       children: [{
         headerName: 'Min',
         field: 'reprice.minimumSellPrice',
-        width: 110,
+        width: 100,
         filter: false,
         // sortable: true,
         pinned:'right',
@@ -261,7 +336,7 @@ class Products extends React.Component {
       }, {
         headerName: 'Max',
         field: 'reprice.maximumSellPrice',
-        width: 110,
+        width: 100,
         filter: false,
         // sortable: true,
         pinned:'right',
@@ -385,8 +460,6 @@ class Products extends React.Component {
   }
   
   handleSelectionChange = () => {
-    console.log('In Handle Selection');
-    
     if (this.gridApi) {
       const selectedItemsThisPage = this.gridApi.getSelectedNodes().map((row) => {
         return row.data.sellerSku;

@@ -277,6 +277,7 @@ class Grid extends React.Component {
       if(hashFromBackend.minMaxPricing.profitType !== 'manualPricing') {
         fieldsData.minimumProfit = hashFromBackend.minMaxPricing.minimumProfit;
         fieldsData.maximumProfit = hashFromBackend.minMaxPricing.maximumProfit;
+        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee ? hashFromBackend.minMaxPricing.fixedFee : 0;
       }
     } else {
       this.setState({ profitType: null });
@@ -323,6 +324,7 @@ class Grid extends React.Component {
       modifiedValues.minMaxPricingOperator = '%';
       modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
       modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
+      modifiedValues.fixedFee = parseFloat(values.fixedFee);
     }
     return modifiedValues;    
   }
@@ -531,6 +533,9 @@ class Grid extends React.Component {
       minMaxPricing.operator = values.minMaxPricingOperator;
       minMaxPricing.minimumProfit = values.minimumProfit;
       minMaxPricing.maximumProfit = values.maximumProfit;
+      if (values.profitType !== 'fixedProfit') {
+        minMaxPricing.fixedFee = values.fixedFee;
+      }
     }
     hashForBackend.minMaxPricing = minMaxPricing;
 
@@ -774,15 +779,18 @@ class Grid extends React.Component {
       let minMaxParams = {
         operator: '%',
         minimumProfit: null,
-        maximumProfit: null
+        maximumProfit: null,
+        fixedFee: null
       }
       this.props.form.validateFieldsAndScroll((err, values) => {
         minMaxParams.minimumProfit = parseFloat(values.minimumProfit);
         minMaxParams.maximumProfit = parseFloat(values.maximumProfit);
+        minMaxParams.fixedFee = parseFloat(values.fixedFee);
       });
       const { productForMinMaxPricing } = this.props.Strategies;
       let { costPrice, bundleQuantity, fee } = productForMinMaxPricing;
       costPrice = (costPrice * (bundleQuantity || 1)); //Bundle Cost
+      costPrice = costPrice + (minMaxParams.fixedFee || 0); //Bundle Cost + Fixed Fees
       let result = {};      
       
       switch (this.state.profitType) {
@@ -821,7 +829,8 @@ class Grid extends React.Component {
       if (!err) {
         this.setState({ currentStep: currentStep + 1, strategyNameError: false });
       } else {
-        this.setState({ strategyNameError: true });
+        const errorFields = Object.keys(err);
+        if (errorFields.includes('strategyName')) this.setState({ strategyNameError: true });
       }
     });
   }
@@ -885,12 +894,14 @@ class Grid extends React.Component {
       form.validateFieldsAndScroll((err, values) => {
         if (!err) {
           this.setState({
+            inputFixedFeeError: false,
             inputMinimumProfitError: false,
             inputMaximumProfitError: false,
           });
           errorFlag = false;
         } else {
           const errorFields = Object.keys(err);
+          if (errorFields.includes('fixedFee')) this.setState({ inputFixedFeeError: true });
           if (errorFields.includes('minimumProfit')) this.setState({ inputMinimumProfitError: true });
           if (errorFields.includes('maximumProfit')) this.setState({ inputMaximumProfitError: true });
           errorFlag = true;
@@ -1469,6 +1480,24 @@ class Grid extends React.Component {
                       </div>
                       <div className="bars-section pt-3" style={(profitType === 'manualPricing') ? { display: 'none' } : {}}>
                         <div className="min-max-section">
+                          <div style={(profitType === 'manualPricing' || profitType === 'fixedProfit') ? { display: 'none' } : {}} >
+                            <label>Fixed Fee</label>
+                            <div className="input-group">
+                              {getFieldDecorator('fixedFee', {
+                                rules: [{
+                                  required: true,
+                                  // validator: this.isNumberValidator,
+                                }],
+                                initialValue: 0
+                              })(
+                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0.00" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}}/>
+                              )}
+                              <span className="input-group-append">$</span>
+                              {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
+                            </div>
+                          </div>
+                        {/* </div>
+                        <div className="min-max-section"> */}
                           <div>
                           <form action="">
                             <label>{this.minMaxPricingLabel('Minimum')}</label>

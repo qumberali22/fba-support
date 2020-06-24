@@ -67,7 +67,7 @@ export const getProduct = (strategyId) => (dispatch, getState) => {
     return dispatch({ type: 'GET_PRODUCT_SUCCESS', payload: { productForMinMaxPricing: data.product } });
   }).catch((error) => {
     notification.error({
-      message: 'Get Strategies',
+      message: 'Get Product',
       description: error.message,
       top: 65
     });
@@ -233,8 +233,6 @@ export const getProducts = () => (dispatch, getState) => {
 };
 
 export const getDailyHistoriesGraphData = (startDate, endDate) => (dispatch, getState) => {
-  // const { pageSize, pageNumber } = getState().Products.pagination;
-  // const { filters, sortOptions } = getState().Products;
   const { id } = getState().currentUser;
   dispatch({ type: 'GET_DAILY_HISTORY_REQUEST' });
 
@@ -245,10 +243,6 @@ export const getDailyHistoriesGraphData = (startDate, endDate) => (dispatch, get
       user_id: id,
       startDate,
       endDate
-      // page: (pageNumber || 1),
-      // per_page: (pageSize || 25),
-      // filters: JSON.stringify(filters),
-      // sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
     const { success, error } = data;
@@ -702,4 +696,42 @@ export const setPriceHistoryKeywordFilter = (key) => (dispatch) => {
 
 export const setStrategyKeywordFilter = (key) => (dispatch) => {
   dispatch({ type: 'SET_KEYWORD_FILTER_FOR_STRATEGIES', payload: { key } });
+};
+
+export const costPriceUpdated = (sellerSku) => (dispatch, getState) => {
+  const { id } = getState().currentUser;
+  // const { _id } = getState().currentUser;
+  dispatch({ type: 'SYNC_UPDATED_COST_PRICE_REQUEST' });
+  return axios({
+    method: 'patch',
+    url: `/api/v2/repricer/${sellerSku}/sync_updated_cost_price`,
+    params: {
+      product: {
+        userId: id,
+        costPrice: 12,
+        bundleQuantity: 1
+      }
+    }
+  }).then(({ data }) => {
+    const { success, strategy, error } = data;
+    if (success) {
+      return dispatch({ type: 'SYNC_UPDATED_COST_PRICE_SUCCESS', payload: { strategy } });
+    }
+
+    notification.error({
+      message: 'Sync Cost Price',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'SYNC_UPDATED_COST_PRICE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Sync Cost Price',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SYNC_UPDATED_COST_PRICE_FAILED' });
+  });
 };
