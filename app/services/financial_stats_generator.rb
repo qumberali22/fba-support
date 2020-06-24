@@ -104,8 +104,8 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def aggregate_data_hash(financials_stats:, financials_with_sku_stats:)
-    total_net_profit = (financials_stats.total_income_sum + financials_stats.total_refund_sale_sum)  + (financials_stats.total_fee_sum + financials_stats.total_refund_amazon_fee_sum) - financials_with_sku_stats.total_sale_cost_price + financials_with_sku_stats.total_refund_sale_cost_price
-    total_gross_profit = (financials_stats.total_income_sum + financials_stats.total_refund_sale_sum) - financials_with_sku_stats.total_sale_cost_price + financials_with_sku_stats.total_refund_sale_cost_price
+    total_net_profit = (financials_stats.total_income_sum.to_f + financials_stats.total_refund_sale_sum.to_f)  + (financials_stats.total_fee_sum.to_f + financials_stats.total_refund_amazon_fee_sum.to_f) - financials_with_sku_stats.total_sale_cost_price.to_f + financials_with_sku_stats.total_refund_sale_cost_price.to_f
+    total_gross_profit = (financials_stats.total_income_sum.to_f + financials_stats.total_refund_sale_sum.to_f) - financials_with_sku_stats.total_sale_cost_price.to_f + financials_with_sku_stats.total_refund_sale_cost_price.to_f
 
     {
       total_orders: financials_stats&.total_orders_count.to_i,

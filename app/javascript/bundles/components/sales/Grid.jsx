@@ -47,7 +47,7 @@ class Grid extends React.Component {
 
     getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
-      const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+      const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
       this.setState({
         chartOptions: {
           series: [
@@ -60,7 +60,8 @@ class Grid extends React.Component {
             { data: total_orders, name: 'Total Orders', color: '#E9AD02'},
             { data: total_units_sold, name: 'Units Sold', color: '#26292A'},
             { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5'},
-            { data: refund_units, name: 'Units Refunded', color: '#8085e8'}
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8'},
+            { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910'}
           ]
         }
       });
@@ -259,7 +260,14 @@ class Grid extends React.Component {
           color: '#8085e8',
           stack: 'sale',
           yAxis: 1
-        }
+        },
+        {
+          type: 'column',
+          name: 'Total Cost Refunded',
+          data: [],
+          color: '#D68910',
+          stack: 'sale'
+        },
       ]
     },
     selectedPeriod: 'monthly',
@@ -490,7 +498,7 @@ class Grid extends React.Component {
 
   selectGroupPeriod = (groupPeriod) => {
     const { graph_data } = this.props;
-    const {total_sale_cost_price, total_amazon_fee, total_net_profit, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+    const {total_sale_cost_price, total_amazon_fee, total_net_profit, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
     this.setState({
       groupPeriod,
       chartOptions: {
@@ -504,7 +512,8 @@ class Grid extends React.Component {
           { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-          { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+          { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
         ]
       }
     });
@@ -545,7 +554,7 @@ class Grid extends React.Component {
 
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
 
         this.setState({
           chartOptions: {
@@ -559,7 +568,8 @@ class Grid extends React.Component {
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -575,7 +585,7 @@ class Grid extends React.Component {
       });
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
         this.setState({
           chartOptions: {
             series: [
@@ -588,7 +598,8 @@ class Grid extends React.Component {
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -616,7 +627,7 @@ class Grid extends React.Component {
 
     getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
-      const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+      const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
       this.setState({
         chartOptions: {
           series: [
@@ -629,7 +640,8 @@ class Grid extends React.Component {
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-            { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['day', [1]]] }  }
           ]
         }
       });
@@ -659,7 +671,7 @@ class Grid extends React.Component {
 
     getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
-      const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+      const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
       this.setState({
         chartOptions: {
           series: [
@@ -672,7 +684,8 @@ class Grid extends React.Component {
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-            { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
           ]
         }
       });
@@ -696,7 +709,7 @@ class Grid extends React.Component {
 
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
         this.setState({
           chartOptions: {
             series: [
@@ -709,7 +722,8 @@ class Grid extends React.Component {
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -725,7 +739,7 @@ class Grid extends React.Component {
 
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units} = graph_data;
+        const {total_sale_cost_price, total_net_profit, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, total_units_sold, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
         this.setState({
           chartOptions: {
             series: [
@@ -738,7 +752,8 @@ class Grid extends React.Component {
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -754,7 +769,7 @@ class Grid extends React.Component {
 
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_net_profit, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, refund_sale, refund_units} = graph_data;
+        const {total_sale_cost_price, total_net_profit, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
         this.setState({
           chartOptions: {
             series: [
@@ -767,7 +782,8 @@ class Grid extends React.Component {
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -783,7 +799,7 @@ class Grid extends React.Component {
 
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_net_profit, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, refund_sale, refund_units} = graph_data;
+        const {total_sale_cost_price, total_net_profit, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
         this.setState({
           chartOptions: {
             series: [
@@ -796,7 +812,8 @@ class Grid extends React.Component {
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
+              { data: refund_units, name: 'Units Refunded', color: '#8085e8' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' ,dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -819,7 +836,7 @@ class Grid extends React.Component {
 
     getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
-      const {total_sale_cost_price, total_net_profit, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, refund_sale, refund_units} = graph_data;
+      const {total_sale_cost_price, total_net_profit, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances, refund_sale, refund_units, total_refund_sale_cost_price} = graph_data;
       this.setState({
         chartOptions: {
           series: [
@@ -832,7 +849,8 @@ class Grid extends React.Component {
             { data: total_orders, name: 'Total Orders', color: '#E9AD02' },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A'},
             { data: refund_sale, name: 'Sale Refunded', color: '#23b7e5' },
-            { data: refund_units, name: 'Units Refunded', color: '#8085e8' }
+            { data: refund_units, name: 'Units Refunded', color: '#8085e8' },
+            { data: total_refund_sale_cost_price, name: 'Total Cost Refunded', color: '#D68910' }
           ]
         }
       });
