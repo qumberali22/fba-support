@@ -2,7 +2,6 @@
 #
 # Table name: financials_data
 #
-<<<<<<< HEAD
 #  id                          :integer          not null, primary key
 #  asin                        :string(255)
 #  sku                         :string(255)
@@ -31,28 +30,6 @@
 #  refund_total_taxes          :float(24)
 #  refund_total_promotions     :float(24)
 #  refund_total_other_finances :float(24)
-=======
-#  id                      :integer          not null, primary key
-#  asin                    :string(255)
-#  sku                     :string(255)
-#  total_amazon_fee        :float(24)        default(0.0)
-#  total_fee               :float(24)        default(0.0)
-#  total_gross_profit      :float(24)        default(0.0)
-#  total_net_profit        :float(24)        default(0.0)
-#  total_orders            :float(24)        default(0.0)
-#  total_other_finances    :float(24)        default(0.0)
-#  purchase_date           :datetime
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  total_sale_price_profit :float(24)        default(0.0)
-#  total_buy_box_profit    :float(24)        default(0.0)
-#  total_income            :float(24)        default(0.0)
-#  total_taxes             :float(24)        default(0.0)
-#  total_promotions        :float(24)        default(0.0)
-#  user_id                 :integer
-#  seller_sku_id           :integer
-#  total_quantity          :integer
->>>>>>> ab814575ea38e2a590d73522b29a3cd276fd8121
 #
 # Indexes
 #
