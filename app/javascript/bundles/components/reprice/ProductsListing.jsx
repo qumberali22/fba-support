@@ -267,7 +267,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatPercentage(value)}
+              {this.formatAmount(value)}
             </div>
           )
         }
@@ -279,7 +279,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatPercentage(value)}
+              {this.formatAmount(value)}
             </div>
           )
         }
