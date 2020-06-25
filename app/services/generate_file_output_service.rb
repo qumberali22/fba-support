@@ -5,8 +5,8 @@ class GenerateFileOutputService
   end
 
   def generate_catalog_output
-    directory_name = "output_files"
-    Dir.mkdir(directory_name) unless File.exists?(directory_name)
+    directory_path = "output_files"
+    FileUtils.mkdir_p directory_path
 
     headers = ["ASIN", "AMAZON UPC", "Cost", "Bundle Quantity", "Bundle Cost", "Case Quantity",
                "ESTIMATED amzn bundle cost", "ESTIMATED amazon bundle quantity", "ITEM NUMBER",
