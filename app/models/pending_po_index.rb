@@ -77,6 +77,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:ship_to] = company_address
       hash[:order_qty] = order_qty
       hash[:order_e_cost] = order_e_cost
+      hash[:invoice_e_cost] = invoice_e_cost
       hash[:confirmed_qty] = confirmed_qty
       hash[:paid_qty] = paid_qty
       hash[:confiremd_e_cost] = confiremd_e_cost
@@ -116,6 +117,10 @@ class PendingPoIndex < ApplicationRecord
 
   def order_e_cost
     pending_pos.joins(vendoritem: :seller_sku).sum("order_quantity * pending_pos.cost")
+  end
+
+  def invoice_e_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum("quantity_on_invoice * pending_pos.cost")
   end
 
   def confirmed_qty
