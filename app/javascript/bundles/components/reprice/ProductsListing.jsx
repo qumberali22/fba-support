@@ -161,7 +161,7 @@ class Products extends React.Component {
     let value = 'N/A';
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
-      value = `%${value}`;
+      value = `${value}%`;
     }
     return value;
   }
