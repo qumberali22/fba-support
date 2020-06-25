@@ -570,8 +570,6 @@ class SellerSku < ApplicationRecord
         bundleQuantity: pack_count
       }
 
-      puts '*****', url, body
-
       response = HTTParty.patch(url, body: body)
     rescue => e
       ExceptionNotifier.notify_exception(
