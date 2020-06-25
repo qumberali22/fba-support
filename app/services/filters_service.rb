@@ -144,12 +144,12 @@ class FiltersService
   end
 
   def self.make_aggregate_records_hash(inventories, user)
-    last_1_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 1.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_7_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 7.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_30_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 30.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_60_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 60.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_90_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 90.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_360_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 360.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    last_1_day_stats = SaleStatsByOrdersService.call(user: user, start_date: Time.now.beginning_of_day, end_date: Time.now)
+    last_7_day_stats = SaleStatsByOrdersService.call(user: user, start_date: Time.now - 6.day, end_date: Time.now)
+    last_30_day_stats = SaleStatsByOrdersService.call(user: user, start_date: Time.now - 29.day, end_date: Time.now)
+    last_60_day_stats = SaleStatsByOrdersService.call(user: user, start_date: Time.now - 59.day, end_date: Time.now)
+    last_90_day_stats = SaleStatsByOrdersService.call(user: user, start_date: Time.now - 89.day, end_date: Time.now)
+    last_360_day_stats = SaleStatsByOrdersService.call(user: user, start_date: Time.now - 359.day, end_date: Time.now)
 
     last1daysales = last_1_day_stats[:total_units_sold]
     last7daysales = last_7_day_stats[:total_units_sold]
@@ -179,13 +179,13 @@ class FiltersService
         last90dayincome:  last_90_day_stats[:total_sale_amount].to_f,
         last360dayincome: last_360_day_stats[:total_sale_amount].to_f
       },
-      inventory_cost_data: {
-        last1daycost: last_1_day_stats[:total_sale_cost_price],
-        last7daycost: last_7_day_stats[:total_sale_cost_price],
-        last30daycost: last_30_day_stats[:total_sale_cost_price],
-        last60daycost: last_60_day_stats[:total_sale_cost_price],
-        last90daycost: last_90_day_stats[:total_sale_cost_price],
-        last360daycost: last_360_day_stats[:total_sale_cost_price]
+      inventory_orders_data: {
+        last1daycost: last_1_day_stats[:orders_count],
+        last7daycost: last_7_day_stats[:orders_count],
+        last30daycost: last_30_day_stats[:orders_count],
+        last60daycost: last_60_day_stats[:orders_count],
+        last90daycost: last_90_day_stats[:orders_count],
+        last360daycost: last_360_day_stats[:orders_count]
       },
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
