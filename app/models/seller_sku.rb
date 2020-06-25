@@ -569,10 +569,13 @@ class SellerSku < ApplicationRecord
         costPrice: cost,
         bundleQuantity: pack_count
       }
+
+      puts '*****', url, body
+
       response = HTTParty.patch(url, body: body)
     rescue => e
       ExceptionNotifier.notify_exception(
-        ex,
+        e,
         data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
       )
     end
