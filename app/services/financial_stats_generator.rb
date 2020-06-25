@@ -52,16 +52,15 @@ class FinancialStatsGenerator < ApplicationService
 
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
-      prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
-    end
+      prep_fee += SellerSku.find_by(sku: f_data[:sku])&.prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
 
-    financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
-      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", f_data[:sku]).sum(:case_qty)
-      beta_prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
+      beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", f_data[:sku]).sum(:case_qty)
+      beta_prep_fee += SellerSku.find_by(sku: f_data[:sku])&.prep_fee.to_f * (f_data[:amz_quantity] >= beta_work_orders_quantity ? beta_work_orders_quantity : f_data[:amz_quantity])
     end
 
     if @for_invoices
-      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee, beta_prep_fee)
+      missing_cost_skus = financials_with_skus.where.not("cost > 0").pluck(:sku).uniq
+      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee, beta_prep_fee, missing_cost_skus)
     else
       aggregate_data_hash(
         financials_stats: financial_data.select(FINANCIALS_STATS_SQL).first,
@@ -70,9 +69,11 @@ class FinancialStatsGenerator < ApplicationService
     end
   end
 
-  def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee, beta_prep_fee)
+  def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee, beta_prep_fee, missing_cost_skus)
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
+    sale_price_profit = total_net_profit - prep_fee
+    margin = (sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f)
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
@@ -83,7 +84,10 @@ class FinancialStatsGenerator < ApplicationService
       beta_prep_fee: beta_prep_fee,
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit
+      total_net_profit: total_net_profit,
+      sale_price_profit: sale_price_profit,
+      missing_cost_skus: missing_cost_skus.count,
+      margin: margin.nan? ? 0 : margin
     }
   end
 
