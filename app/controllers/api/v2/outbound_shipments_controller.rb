@@ -551,7 +551,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
     pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
-    total_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+
+    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
+    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
+
+    work_orders = OutboundShipment.where(id: orders_with_pendings.ids + work_orders.ids).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]) if orders_with_pendings.present?
+
+    total_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
     total_orders = total_orders.where(workable_type: @workable_type) if @workable_type.present?
     total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
 
@@ -567,9 +573,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     elsif @sku_status == false
       work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
     end
-    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
-    ids = orders_with_pendings.present? ? (orders_with_pendings.ids + work_orders.ids) : work_orders.ids
-    work_orders = OutboundShipment.where(id: ids)
+
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
