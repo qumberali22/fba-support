@@ -561,9 +561,8 @@ class SellerSku < ApplicationRecord
 
   def call_repricer_api
     return if cost <= 0
-
     begin
-      url = ACTION_URL_FOR_REPRICER  + "sync-updated-cost-price/" + user.id
+      url = ACTION_URL_FOR_REPRICER  + "sync-updated-cost-price/" + user.id.to_s
       body = {
         sellerSku: sku,
         costPrice: cost,
@@ -572,7 +571,7 @@ class SellerSku < ApplicationRecord
       response = HTTParty.patch(url, body: body)
     rescue => e
       ExceptionNotifier.notify_exception(
-        ex,
+        e,
         data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
       )
     end
