@@ -271,7 +271,7 @@ class Grid extends React.Component {
     {
       headerName: "Ship To",
       field: "company_address_id",
-      width: 300,
+      width: 250,
       cellRendererFramework: ({ value, data }) => {
         const { ship_to_addresses, id } = data;
 
@@ -280,13 +280,13 @@ class Grid extends React.Component {
           addressList = ship_to_addresses.map(({ id, title, affiliate_address }) => {
             return (
               <Option key={id} value={id}>
-                <span>
-                  {title}
-                  {(affiliate_address)
-                    && (
-                      <Tag style={{ fontSize: '9px', marginLeft: '5px', height: '20px' }} color='red'>Manager</Tag>
-                    )}
-                </span>
+                <div>{title}</div>
+                {(affiliate_address)
+                  && (
+                    <div style={{ fontSize: "13px", marginTop: '5px' }}>
+                      <Tag color='red'>Manager</Tag>
+                    </div>
+                  )}
               </Option>
             );
           });
@@ -297,7 +297,7 @@ class Grid extends React.Component {
             key='3'
             size='small'
             maxTagTextLength={10}
-            style={{ width: '270px' }}
+            style={{ width: '220px' }}
             placeholder='Select Ship To'
             defaultValue={value}
             onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}>
