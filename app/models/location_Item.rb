@@ -47,7 +47,8 @@ class LocationItem < ApplicationRecord
       relist_asin: relist_asin,
       location: location,
       stored_item: storeditem,
-      user: user
+      user: user,
+      exist_in_work_order: work_orders.present?
     }
   end
 
