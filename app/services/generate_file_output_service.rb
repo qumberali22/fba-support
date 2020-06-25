@@ -28,7 +28,7 @@ class GenerateFileOutputService
 
     vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {id_type => id_values}).or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: asins}))
     output_file_name = "#{@file_upload.file_name.gsub('.csv', '')}-#{@file_upload.id}-#{@file_upload.created_at.strftime("%d%m%Y")}.xlsx"
-    output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
+    output_file_url = "#{directory_path}/#{output_file_name}"
 
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
