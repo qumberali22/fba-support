@@ -21,7 +21,7 @@ const MONTHLY_STORAGE_FEE = {
 class Grid extends React.Component {
   state = {
     currentStep: 0,
-    allShown: true,
+    allShown: false,
     strategyType: 'onlyBuyBox',
     competeDifferentlyWithAmazon: false,
     competeDifferentlyWithFBA: false,
@@ -64,7 +64,8 @@ class Grid extends React.Component {
         .then(() => {
           const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
           this.props.form.setFieldsValue(generatedFieldsData);
-          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 2000);
+          // if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 500);
+          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 100);
         })
     } else {
       this.setState({ allShown: false });
