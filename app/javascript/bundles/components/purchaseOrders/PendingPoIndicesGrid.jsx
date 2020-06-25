@@ -515,6 +515,12 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => this.formatAmount(value),
     },
     {
+      headerName: "INVOICE E.COST",
+      field: "invoice_e_cost",
+      width: 150,
+      cellRenderer: ({ value }) => this.formatAmount(value),
+    },
+    {
       headerName: "Tracking #",
       field: "tracking_number",
       width: 130,

@@ -460,9 +460,14 @@ class Grid extends React.Component {
         },
         valueSetter: this.pendingPoUpdate
       }, {
-        headerName: 'Order',
+        headerName: 'On Order',
         field: 'order_cost',
         width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'On Invoice',
+        field: 'invoice_cost',
+        width: 110,
         cellRenderer: ({ value }) => this.formatAmount(value)
       }, {
         headerName: 'Bundle',
