@@ -529,6 +529,7 @@ Rails.application.routes.draw do
 
         member do
           patch :update_strategy
+          patch :sync_updated_cost_price
           patch :min_max_pricing
           patch :update_product
           patch :update_product_with_sellersku

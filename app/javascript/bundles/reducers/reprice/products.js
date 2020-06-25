@@ -11,7 +11,7 @@ const initialState = {
     pageSize: 25
   },
   totalProducts: 0,
-  allExistingProducts: 0
+  allExistingProducts: null
 };
 
 const Products = (state = initialState, action) => {
@@ -82,28 +82,6 @@ const Products = (state = initialState, action) => {
       };
     }
     case 'UPDATE_PRODUCT_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
-      const { strategies } = action.payload;
-      const strategiesNames = strategies.map((strg) => strg.name);
-      return {
-        ...state,
-        fetching: false,
-        strategies,
-        strategiesNames
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
       return {
         ...state,
         fetching: false

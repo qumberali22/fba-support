@@ -67,7 +67,7 @@ export const getProduct = (strategyId) => (dispatch, getState) => {
     return dispatch({ type: 'GET_PRODUCT_SUCCESS', payload: { productForMinMaxPricing: data.product } });
   }).catch((error) => {
     notification.error({
-      message: 'Get Strategies',
+      message: 'Get Product',
       description: error.message,
       top: 65
     });
@@ -233,8 +233,6 @@ export const getProducts = () => (dispatch, getState) => {
 };
 
 export const getDailyHistoriesGraphData = (startDate, endDate) => (dispatch, getState) => {
-  // const { pageSize, pageNumber } = getState().Products.pagination;
-  // const { filters, sortOptions } = getState().Products;
   const { id } = getState().currentUser;
   dispatch({ type: 'GET_DAILY_HISTORY_REQUEST' });
 
@@ -245,10 +243,6 @@ export const getDailyHistoriesGraphData = (startDate, endDate) => (dispatch, get
       user_id: id,
       startDate,
       endDate
-      // page: (pageNumber || 1),
-      // per_page: (pageSize || 25),
-      // filters: JSON.stringify(filters),
-      // sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
     const { success, error } = data;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, PageHeader, Modal, Radio, Spin, Card } from 'antd';
+import { Icon, PageHeader, Modal, Radio, Spin, Card, Divider } from 'antd';
 
 class Settings extends React.Component {
   componentDidMount() {
@@ -22,18 +22,20 @@ class Settings extends React.Component {
     const { repricerEnabled, isRepricerLive } = this.props.Setting;
 
     return (
-      <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForRepriceModule' style={{ height: '100%'/*'calc(100% - 43px)'*/, marginLeft: '-20px', marginRight: '-20px' }}>
         <Spin spinning={this.props.Setting.fetching} tip="Processing..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
-            title='Reprice -> Settings'
+            title='Settings'
           />
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+          <Divider style={{ margin: '0px' }}/>
           <Card
-            style={{
-              boxShadow: `${repricerEnabled ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
-              borderRadius: '10px'
-            }}
+            bordered={false}
+            // style={{
+            //   boxShadow: `${repricerEnabled ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+            //   borderRadius: '10px'
+            // }}
           >
             <Radio.Group
               onChange={(e) => this.handleRepricerStatusChange(e.target.value)}
@@ -48,24 +50,25 @@ class Settings extends React.Component {
             </Radio.Group>
 
             {repricerEnabled ?
-              <div style={{ paddingTop: '30px' }}>
+              <div style={{ paddingTop: '15px' }}>
                 <h3 style={{ color: 'deepskyblue' }} >Repricer is Enabled</h3>
-                <h6>Repricer will Reprice your Products.</h6>
+                <h6 style={{ marginTop: '-10px' }}>(Repricer will Reprice your Products.)</h6>
               </div>
               :
-              <div style={{ paddingTop: '30px' }}>
+              <div style={{ paddingTop: '15px' }}>
                 <h3 style={{ color: 'grey' }} >Repricer is Disabled</h3>
-                <h6>Repricer will not Reprice your Products.</h6>
+                <h6 style={{ marginTop: '-10px' }}>(Repricer will not Reprice your Products.)</h6>
               </div>
             }
           </Card>
-
+          <Divider style={{ margin: '0px' }} />
           <Card
-            style={{
-              marginTop: '15px',
-              boxShadow: `${isRepricerLive ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
-              borderRadius: '10px'
-            }}
+            bordered={false}
+            // style={{
+            //   marginTop: '15px',
+            //   boxShadow: `${isRepricerLive ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+            //   borderRadius: '10px'
+            // }}
           >
             <Radio.Group
               onChange={(e) => this.handleRepricerModeChange(e.target.value)}
@@ -80,17 +83,18 @@ class Settings extends React.Component {
             </Radio.Group>
 
             {isRepricerLive ?
-              <div style={{ paddingTop: '30px' }}>
+              <div style={{ paddingTop: '15px' }}>
                 <h3 style={{ color: 'deepskyblue' }} >Repricing is in LIVE MODE</h3>
-                <h6>Prices will directly update on Amazon When a competitor changes their prices.</h6>
+                <h6 style={{ marginTop: '-10px' }} >(Prices will directly update on Amazon When a competitor changes their prices.)</h6>
               </div>
               :
-              <div style={{ paddingTop: '30px' }}>
+              <div style={{ paddingTop: '15px' }}>
                 <h3 style={{ color: 'grey' }} >Repricing is in TEST MODE.</h3>
-                <h6>You can see update prices on Suggestions page and confirm to update on Amazon.</h6>
+                <h6 style={{ marginTop: '-10px' }} >(You can see update prices on Suggestions page and confirm to update on Amazon.)</h6>
               </div>
             }
           </Card>
+          <Divider style={{ margin: '0px' }}/>
           </div>
         </Spin>
       </div>
