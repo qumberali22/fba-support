@@ -11,7 +11,7 @@ const initialState = {
     pageSize: 25
   },
   totalProducts: 0,
-  allExistingProducts: 0
+  allExistingProducts: null
 };
 
 const Products = (state = initialState, action) => {
