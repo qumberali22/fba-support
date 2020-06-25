@@ -73,7 +73,7 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
-    margin = (sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f)
+    margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,

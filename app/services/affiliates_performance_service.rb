@@ -18,7 +18,7 @@ class AffiliatesPerformanceService
         total_stats = []
         work_book.styles.fonts.first.name = 'Calibri'
 
-        headers = ["#", "Name", "Email", "Sales Units", "Sales Amount", "Cost", "Profit", "30\% Profit", "Margin", "Skus Missing Cost", "# Of stranded skus", "30 day average", "Total Sellable Cost", "Inbound Quantity", "Sell Through Rate"]
+        headers = ["#", "Name", "Email", "Sales Units", "Sales Amount", "Cost", "Profit", "30\% Profit", "Margin", "Skus Missing Cost", "# Of stranded skus", "30 day average", "Total Sellable Cost", "Inbound Cost", "Sell Through Rate"]
         header_row = sheet.add_row headers, b: true, sz: 15, a: true
 
         manager.affiliates.each_with_index do |affiliate, index|
@@ -32,10 +32,11 @@ class AffiliatesPerformanceService
 
   def affiliate_performance_from_financials user, index
     sales_data = FinancialStatsGenerator.call(user: user, start_date: @start_date, end_date: @end_date, for_invoices: true)
-    sales_data_30_days = FinancialStatsGenerator.call(user: user, start_date: 1.month.ago, end_date: Date.current, for_invoices: true)
-    sellable_cost = user.fba_removal_shipments.joins(:seller_sku).sum("fba_removal_shipments.sellable_quantity * seller_skus.cost * seller_skus.pack_count")
+    sales_data_30_days = FinancialStatsGenerator.call(user: user, start_date: 30.days.ago, end_date: Date.current, for_invoices: true)
+    sales_data_1_day = FinancialStatsGenerator.call(user: user, start_date: Date.current, end_date: Date.current, for_invoices: true)
+    sellable_cost = user.seller_skus.valid.where(stranded: false).sum{|ssku| ssku.sellable_cost}
     sell_through_rate = sales_data[:total_sale_amount] / sales_data[:total_sale_cost_price]
-    [index + 1, user.full_name, user.email, sales_data[:total_units_sold], sales_data[:total_sale_amount], sales_data[:total_sale_cost_price], sales_data[:sale_price_profit], sales_data[:sale_price_profit] * 0.3, sales_data[:margin], sales_data[:missing_cost_skus], user.seller_skus.where(stranded: true).count, sales_data_30_days[:total_sale_amount] / 30, sellable_cost, user.seller_skus.sum(:inbound_quantity), sell_through_rate]
+    [index + 1, user.full_name, user.email, sales_data[:total_units_sold], sales_data[:total_sale_amount], sales_data[:total_sale_cost_price], sales_data[:sale_price_profit], sales_data[:sale_price_profit] * 0.3, sales_data[:margin], sales_data[:missing_cost_skus], user.seller_skus.where(stranded: true).count, sales_data_30_days[:total_sale_amount] / 30, sellable_cost, user.seller_skus.sum("inbound_quantity * cost"), sell_through_rate.nan? ? 0 : sell_through_rate]
   end
 
 end
