@@ -94,7 +94,7 @@ class GenerateTestShipmentPlanService
       if @seller_sku.blank?
         sku = extract_string(error_message, "sku=", ",")
         @seller_sku = @user.seller_skus.find_by(sku: sku)
-        @reason = extract_string(error_message, "reason=", "]").delete(")")
+        @reason = extract_string(error_message, "reason=", "]")&.delete(")")
       end
 
       if @seller_sku.present?
