@@ -267,6 +267,7 @@ class User < ApplicationRecord
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:warehouse] = warehouse
+      hash[:worker_of_affiliate] = worker_of_affiliate?
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
