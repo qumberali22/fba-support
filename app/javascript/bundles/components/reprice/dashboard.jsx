@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, PageHeader, DatePicker, Spin } from 'antd';
+import { Icon, PageHeader, DatePicker, Spin, Row, Col, List, Statistic } from 'antd';
 import Highcharts from 'highcharts/highstock'
 import HighchartsReact from 'highcharts-react-official'
 
@@ -178,7 +178,7 @@ class Settings extends React.Component {
     endDate: moment().subtract(1, 'day').format()
   }
 
-  componentDidMount() {
+  getGraphData = () => {
     const { startDate, endDate } = this.state;
     this.props.getDailyHistoriesGraphData(startDate, endDate).then(() => {
       const { graphData } = this.props.Dashboard;
@@ -186,44 +186,39 @@ class Settings extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING},
-            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING },
-            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING },
-            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING },
+            { data: allLessThan6BuyBoxWinner, name: 'Total Buy Box Winners (<6h/d)', dataGrouping: DATA_GROUPING},
+            { data: allBetween6And15BuyBoxWinner, name: 'Total Buy Box Winners (6h-15h/d)', dataGrouping: DATA_GROUPING },
+            { data: allBetween15And24BuyBoxWinner, name: 'Total Buy Box Winners (>15h/d)', dataGrouping: DATA_GROUPING },
+            { data: allRepricedProducts, name: 'Total Repriced Products', dataGrouping: DATA_GROUPING },
+            { data: allTotalBuyBoxWinner, name: 'Buy Box Winners', dataGrouping: DATA_GROUPING },
           ]
         }
       });
     });
+  }
+
+  componentDidMount() {
+    this.getGraphData();
   }
  
   setCustomPeriod = (customPeriod) => {
     const startDate = moment(customPeriod[0]).format();
     const endDate = moment(customPeriod[1]).format();
-    this.setState({
-      startDate,
-      endDate
-    });
+    this.setState({ startDate, endDate });
 
-    this.props.getDailyHistoriesGraphData(startDate, endDate).then(() => {
-      const { graphData } = this.props.Dashboard;
-      const { allRepricedProducts, allTotalBuyBoxWinner, allLessThan6BuyBoxWinner, allBetween6And15BuyBoxWinner, allBetween15And24BuyBoxWinner } = graphData;
-      this.setState({
-        chartOptions: {
-          series: [
-            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING },
-            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING },
-            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING },
-            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING },
-          ]
-        }
-      });
-    });
+    this.getGraphData();
   }
 
   render() {
     const { chartOptions } = this.state;
+
+    const data = [
+      { name: 'Total Repriced Products', value: 100},
+      { name: 'Buy Box Winners', value: 70},
+      { name: 'Total Buy Box Winners (<6h/d)', value: 30},
+      { name: 'Total Buy Box Winners (6h-15h/d)', value: 25},
+      { name: 'Total Buy Box Winners (>15h/d)', value: 15},
+    ];
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -242,11 +237,31 @@ class Settings extends React.Component {
             ]}
           />
           <div style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-            <HighchartsReact
-              highcharts={Highcharts}
-              options={chartOptions}
-              constructorType='stockChart'
-            />
+
+          < Row style={{ marginTop: 5 }}>
+              <Col span={14}>
+                <HighchartsReact
+                  highcharts={Highcharts}
+                  options={chartOptions}
+                  constructorType='stockChart'
+                />
+              </Col>
+              <Col span={1}></Col>
+              <Col span={9} style={{ background: 'white', height: '400px' }}>
+                <List
+                  bordered
+                  dataSource={data}
+                  renderItem={item => (
+                    <List.Item>
+                      <span>
+                        <Statistic title="" value={item.value} />
+                        {item.name}
+                      </span>
+                    </List.Item>
+                  )}
+                />
+              </Col>
+            </Row>
           </div>
         </Spin>
       </div>
