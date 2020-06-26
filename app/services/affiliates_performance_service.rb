@@ -6,16 +6,18 @@ class AffiliatesPerformanceService
     @end_date = end_date
   end
 
-  def agenerate_reports
+  def generate_reports
     FileUtils::mkdir_p 'public/affiliates_performance_reports' unless File.directory?('public/affiliates_performance_reports')
-    save_path = Rails.root.join("public/affiliates_performance_reports","affiliates_performance_report_#{Date.current.to_s}.xlsx")
-    xlsx_package = Axlsx::Package.new
-    xlsx_package.use_autowidth = true
-    work_book = xlsx_package.workbook
-    xlsx_package.use_autowidth = true
-
+    dir_path = Rails.root.join("public/affiliates_performance_reports")
     User.affiliate_managers.each do |manager|
-      work_book.add_worksheet(name: "#{manager.full_name}") do |sheet|
+      save_path = dir_path.join("#{manager.email}_affiliates_performance_report_#{Date.current.to_s}.xlsx")
+
+      xlsx_package = Axlsx::Package.new
+      xlsx_package.use_autowidth = true
+      work_book = xlsx_package.workbook
+      xlsx_package.use_autowidth = true
+
+      work_book.add_worksheet(name: "#{manager.full_name || manager.email}") do |sheet|
         # sheet.column_widths nil, 15, 30, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil ###for custom width of column
         affiliates_stats = all_affiliates_stats(manager)
         # affiliates_stats.map{|a| a[3..7]}.transpose.map {|x| x.reduce(:+)}
@@ -39,9 +41,11 @@ class AffiliatesPerformanceService
           sheet.add_row stat_row, sz: 15, a: true
         end
       end
+
+      File.write(save_path, xlsx_package.to_stream.read)
+      UserMailer.affiliates_performance_report(manager.email, save_path).deliver_now
     end
-    File.write(save_path, xlsx_package.to_stream.read)
-    UserMailer.affiliates_performance_report(save_path).deliver_now
+    `rm -fr public/affiliates_performance_reports`
   end
 
   def all_affiliates_stats(manager)
