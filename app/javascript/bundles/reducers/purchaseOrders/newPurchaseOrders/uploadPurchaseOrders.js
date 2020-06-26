@@ -57,4 +57,4 @@ export const uploadPurchaseOrder = (state = initialState, action) => {
       return state;
   }
 };
-export const currentUser = (state = initialState) => state;
+export const currentUser = (state = '') => state;
