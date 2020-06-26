@@ -22,8 +22,8 @@ class SaleStatsByOrdersService < ApplicationService
 
   def aggregate_data_hash(orders_data)
     {
-      units_sold: orders_data.sum("mws_order_items.quantity").to_i,
-      sale_amount: orders_data.sum("mws_order_items.item_price").to_f,
+      total_units_sold: orders_data.sum("mws_order_items.quantity").to_i,
+      total_sale_amount: orders_data.sum("mws_order_items.item_price").to_f,
       orders_count: orders_data.count
     }
   end
