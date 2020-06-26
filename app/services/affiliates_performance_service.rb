@@ -41,7 +41,7 @@ class AffiliatesPerformanceService
       end
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    # UserMailer.affiliates_performance_report().deliver_now
+    UserMailer.affiliates_performance_report(save_path).deliver_now
   end
 
   def all_affiliates_stats(manager)
@@ -56,7 +56,8 @@ class AffiliatesPerformanceService
     sales_data = FinancialStatsGenerator.call(user: user, start_date: @start_date, end_date: @end_date, for_invoices: true)
     sales_data_30_days = FinancialStatsGenerator.call(user: user, start_date: 31.days.ago, end_date: Date.yesterday, for_invoices: true)
     sellable_cost = user.seller_skus.valid.where(stranded: false).sum{|ssku| ssku.sellable_cost}
-    sell_through_rate = sales_data[:total_sale_amount] / sales_data[:total_sale_cost_price]
+    sell_through_rate = sales_data[:total_sale_amount].to_f / sellable_cost.to_f * 100
+    sell_through_rate = 0 if (sell_through_rate.nan? || sell_through_rate.infinite?)
     # [index + 1, user.full_name, user.email, sales_data[:total_units_sold], sales_data[:total_sale_amount], sales_data[:missing_cost_skus], sales_data[:total_sale_cost_price], sales_data[:sale_price_profit], sales_data[:sale_price_profit] * 0.3, sales_data[:margin], user.seller_skus.where(stranded: true).count, sales_data_30_days[:total_sale_amount] / 30, sellable_cost, user.seller_skus.sum("inbound_quantity * cost"), sell_through_rate.nan? ? 0 : sell_through_rate]
     {
       index: index + 1,
@@ -73,7 +74,7 @@ class AffiliatesPerformanceService
       avg_30_days: (sales_data_30_days[:total_sale_amount] / 30).to_f.round(2),
       sellable_cost: sellable_cost.to_f.round(2),
       inbound_cost: user.seller_skus.sum("inbound_quantity * cost").to_f.round(2),
-      sell_through_rate: sell_through_rate.nan? ? 0 : sell_through_rate.to_f.round(2)
+      sell_through_rate: sell_through_rate.to_f.round(2).to_s + '%'
     }
   end
 

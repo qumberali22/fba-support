@@ -297,4 +297,10 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
+  def affiliates_performance_report(file_path)
+    attachments["affiliates_performance_report.xlsx"] = File.read(file_path)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address("steven@sales.support"), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Affiliates Performance Report")
+  end
+
 end
