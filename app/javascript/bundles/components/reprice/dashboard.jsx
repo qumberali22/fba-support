@@ -70,9 +70,17 @@ class Settings extends React.Component {
       },
       plotOptions: {
         column: {
-          borderRadius: 1,
           stacking: 'normal',
-          pointWidth: 13
+          dataLabels: {
+              enabled: true,
+              color: 'white'
+          }
+        },
+        line: {
+          dataLabels: {
+            enabled: true,
+            color: 'black'
+        }
         }
       },
       xAxis: {
@@ -114,37 +122,37 @@ class Settings extends React.Component {
       series: [
         {
           type: 'column',
-          name: 'Less Than 6Hour Buy Box Winner',
-          color: '#16AA3A',
+          name: 'Total Buy Box Winners (<6h/d)',
+          color: '#f2b720',
           data: [],
         }, {
           type: 'column',
-          name: 'Between 6Hour & 15Hour Buy Box Winner',
-          color: '#1679C1',
+          name: 'Total Buy Box Winners (6h-15h/d)',
+          color: '#3fc829',
           data: [],
         }, {
           type: 'column',
-          name: 'Between 15Hour & 24Hour BuyBox Winner',
-          color: '#FA870C',
+          name: 'Total Buy Box Winners (>15h/d)',
+          color: '#36d7b0',
           data: [],
         }, {
           type: 'line',
-          name: 'Repriced Products',
+          name: 'Total Repriced Products',
           data: [],
-          color: '#E9AD02',
+          color: '#fc7a1d',
           marker: {
-            lineWidth: 2,
+            lineWidth: 4,
             lineColor: Highcharts.getOptions().colors[2],
             fillColor: 'white'
           },
           // yAxis: 1
         },{
           type: 'line',
-          name: 'Buy Box Winner',
+          name: 'Buy Box Winners',
           data: [],
-          color: '#26292A',
+          color: '#ff2a2a',
           marker: {
-            lineWidth: 2,
+            lineWidth: 5,
             lineColor: Highcharts.getOptions().colors[2],
             fillColor: 'white'
           },
@@ -178,11 +186,11 @@ class Settings extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING , color: '#FA870C' },
-            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#16AA3A' },
-            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING, color: '#D837FF' },
-            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING, color: '#1679C1' },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#CF191A' },
+            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING},
+            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING },
+            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING },
+            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING },
+            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING },
           ]
         }
       });
@@ -203,11 +211,11 @@ class Settings extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#FA870C' },
-            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#16AA3A' },
-            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING, color: '#D837FF' },
-            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING, color: '#1679C1' },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING, color: '#CF191A' },
+            { data: allLessThan6BuyBoxWinner, name: 'Less Than 6Hour Buy Box Winner', dataGrouping: DATA_GROUPING },
+            { data: allBetween6And15BuyBoxWinner, name: 'Between 6Hour & 15Hour Buy Box Winner', dataGrouping: DATA_GROUPING },
+            { data: allBetween15And24BuyBoxWinner, name: 'Between 15Hour & 24Hour BuyBox Winner', dataGrouping: DATA_GROUPING },
+            { data: allRepricedProducts, name: 'Repriced Products', dataGrouping: DATA_GROUPING },
+            { data: allTotalBuyBoxWinner, name: 'Buy Box Winner', dataGrouping: DATA_GROUPING },
           ]
         }
       });
