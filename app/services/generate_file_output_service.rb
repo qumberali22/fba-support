@@ -5,8 +5,8 @@ class GenerateFileOutputService
   end
 
   def generate_catalog_output
-    directory_name = "output_files"
-    Dir.mkdir(directory_name) unless File.exists?(directory_name)
+    directory_path = "output_files"
+    FileUtils.mkdir_p directory_path
 
     headers = ["ASIN", "AMAZON UPC", "Cost", "Bundle Quantity", "Bundle Cost", "Case Quantity",
                "ESTIMATED amzn bundle cost", "ESTIMATED amazon bundle quantity", "ITEM NUMBER",
@@ -28,7 +28,7 @@ class GenerateFileOutputService
 
     vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {id_type => id_values}).or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: asins}))
     output_file_name = "#{@file_upload.file_name.gsub('.csv', '')}-#{@file_upload.id}-#{@file_upload.created_at.strftime("%d%m%Y")}.xlsx"
-    output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
+    output_file_url = "#{directory_path}/#{output_file_name}"
 
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
