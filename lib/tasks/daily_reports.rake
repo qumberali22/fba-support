@@ -15,4 +15,9 @@ namespace :reports do
       UserMailer.affiliates_stats_for_manager(manager, affiliates_data).deliver_now
     end
   end
+
+  desc "Affiliate Daily Performance Report To Manager"
+  task affiliates_performance_report_to_manager: :environment do
+    AffiliatesPerformanceService.new.generate_reports
+  end
 end
