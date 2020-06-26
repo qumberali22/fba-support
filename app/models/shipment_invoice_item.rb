@@ -46,7 +46,6 @@ class ShipmentInvoiceItem < ApplicationRecord
 
   def prep_fee_total
     prep_fee_total = 0
-    sku = inbound_shipment_item.item_sku
     prep_instructions = inbound_shipment_item&.prep_instructions
     unless prep_instructions.nil?
       if prep_instructions.downcase.include?("Labeling".downcase)
