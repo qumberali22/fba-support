@@ -980,7 +980,7 @@ class Grid extends React.Component {
                   <div className="icon-title">Let's Select Strategy to Get You Win</div>
                   <div className="description">
                     Select any of these prepared special for you strategies to compare against vendors.
-                     Optionally, you can define minimum and maximum price for listings assigned to this strategy.
+                    Optionally, you can define minimum and maximum price for listings assigned to this strategy.
                   </div>
                   <div className="let-thumbnail">
                     <div className="box-section">
@@ -1043,7 +1043,7 @@ class Grid extends React.Component {
                   <div className="content-wrapper">
                     <div className="grey-section">
                       <form action="" className='form' style={{ textAlign: 'left' }} >
-                        <label htmlFor="">Price against the competition</label>
+                        <label htmlFor="">Price against the competitor</label>
                         <div className="select-wrapper">
                           {getFieldDecorator('defaultRepricingStrategy', {
                             initialValue: '-',
@@ -1203,7 +1203,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-price-section">
-                          <label htmlFor="">Set price if there is no competition</label>
+                          <label htmlFor="">Set price if there is no competitor</label>
                           <div className="choose-price">
                             {/* <div onClick={()=>this.setState({ extremeSectionNoCompetitor: '' })} className="min brdr">Min</div> */}
                             <div onClick={()=>this.setState({ extremeSectionNoCompetitor: 'setMaximum' })} className={this.getActiveClassNoCompetitor('setMaximum', 'max brdr')}>Max</div>
@@ -1213,7 +1213,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-to-section" style={this.state.extremeSectionNoCompetitor !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Set to</label>
+                          <label htmlFor="">Set price to competition above your minimum price</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('noCompetitorPriceStrategy', {
                               initialValue: '-',
@@ -1261,7 +1261,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-to-section" style={this.state.extremeSectionOfferBelowYourMinimumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Set to</label>
+                          <label htmlFor="">Set price to competition above your minimum price</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('offerBelowYourMinimumPriceStrategy', {
                               initialValue: '-',
@@ -1309,7 +1309,7 @@ class Grid extends React.Component {
                         </div>
 
                         <div className="set-to-section" style={this.state.extremeSectionOfferAboveYourMaximumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Set to</label>
+                          <label htmlFor="">Set price to competition below your maximum price</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('offerAboveYourMaximumPriceStrategy', {
                               initialValue: '-',
@@ -1381,14 +1381,14 @@ class Grid extends React.Component {
                   <div className="main-icon">
                     <img src={require("../../../../assets/images/repricer/maximize-icon.svg")} alt="Strategy Name"/>
                   </div>
-                  <div className="icon-title">Maximize your time</div>
+                  <div className="icon-title">Maximize your profit</div>
                   <div className="description">
-                    We will maximize your time in the Buy Box once you've won competition.
+                    We will maximize your profit in the Buy Box once you've won competition.
                   </div>
                   <div className="content-wrapper">
                     <form action="">
                       <div className="grey-section">
-                        <label htmlFor="">When you've acquired the buy box</label>
+                        <label htmlFor="">When you've acquired the buy box, Set price to higher competition</label>
                           <div className="select-wrapper">
                             {getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
                               initialValue: '-',
