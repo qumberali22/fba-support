@@ -158,12 +158,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, stats_by_receivers)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
     @units_processed = units_processed
-    @stats_by_receivers = stats_by_receivers
+    @stats_by_managers = stats_by_managers
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
     mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "asad.ur.rehman@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
@@ -265,7 +265,7 @@ class UserMailer < ApplicationMailer
   def invoice_attached_notification(user, pending_po_index)
     @user = user
     @pending_po_index = pending_po_index
-    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Invoice attached to PO")
+    mail(to: get_to_address(user.email), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
   def financials_daily_log(file_path)

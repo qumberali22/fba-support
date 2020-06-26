@@ -264,6 +264,7 @@ Rails.application.routes.draw do
           get :users
           delete :remove_prep_fee
           get :user_invoices
+          get :cities
         end
         member do
           post :manage_prep_fee

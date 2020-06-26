@@ -130,7 +130,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
-      hash[:prep_instruction] = item_sku&.prepinstruction
+      hash[:prep_instruction] = prep_instructions
       hash[:title] = title
       hash[:cost_price] = cost_price
       hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
@@ -178,6 +178,12 @@ class InboundShipmentItem < ApplicationRecord
         workable.save
       end
     end
+  end
+
+ 
+
+  def prep_instructions
+    item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
   end
 
   private

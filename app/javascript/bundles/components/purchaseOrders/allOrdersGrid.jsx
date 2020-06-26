@@ -1,7 +1,7 @@
 import React from 'react';
 import { round, filter } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Tag, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, DatePicker, Tag, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import pendingPosStatus from '../../constants/posStatuses';
 
@@ -93,25 +93,53 @@ class allOrdersGrid extends React.Component {
           });
       }
       else{
-        newValue = parseInt(newValue, 10);
-        oldValue = parseInt(oldValue, 10);
-  
-        if (newValue >= 0 && newValue !== oldValue) {
-          params.data[field]= newValue;
-          isValueChanged = true;
-          updatePendingPos({
-            id,
-            updateObj: pending_pos_index
-          }).then((payloads)=>{
-            if (payloads) {
-              const { payload } = payloads;
-              node.data = payload.pending_po;
-              this.gridApi.redrawRows({
-                rowNodes: [node]
-              });
-            }
-          });
+        if(field == "cost"){
+          newValue = parseFloat(newValue, 10);
+          oldValue = parseFloat(oldValue, 10);
+          if (newValue > 0 && newValue !== oldValue) {
+            params.data[field]= newValue;
+            isValueChanged = true;
+            updatePendingPos({
+              id,
+              updateObj: pending_pos_index
+            }).then((payloads)=>{
+              if (payloads) {
+                const { payload } = payloads;
+                node.data = payload.pending_po;
+                this.gridApi.redrawRows({
+                  rowNodes: [node]
+                });
+              }
+            });
+          }
+          else {
+            notification.warning({
+              message: 'Please Enter a Valid Cost Value',
+              top: 60
+            });
+          }
         }
+        else{
+          newValue = parseInt(newValue, 10);
+          oldValue = parseInt(oldValue, 10);
+          if (newValue >= 0 && newValue !== oldValue) {
+            params.data[field]= newValue;
+            isValueChanged = true;
+            updatePendingPos({
+              id,
+              updateObj: pending_pos_index
+            }).then((payloads)=>{
+              if (payloads) {
+                const { payload } = payloads;
+                node.data = payload.pending_po;
+                this.gridApi.redrawRows({
+                  rowNodes: [node]
+                });
+              }
+            });
+          }
+        }
+
       }
       
     }

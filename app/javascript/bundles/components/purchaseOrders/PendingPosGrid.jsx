@@ -33,15 +33,12 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getPendingPoDetails, getTotalQuantities } = this.props;
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    const poId = Number(formattedQueryString[3]);
-    getPendingPoDetails(poId).then(()=>{
-      let selectedPendingIdList = [];
-      getTotalQuantities(selectedPendingIdList, poId);
-      
-    });
+    const { getPendingPoDetails, getTotalQuantities, match } = this.props;
+    const { params } = match || {};
+    const { id } = params || {};
+
+    getPendingPoDetails(id)
+      .then(() => getTotalQuantities([], id));
   }
 
   formatAmount = (amount) => {
@@ -71,22 +68,16 @@ class Grid extends React.Component {
       }
     });
 
+    const { getTotalQuantities, match } = this.props;
+    const { params } = match || {};
+    const { id } = params || {};
 
-    const { getTotalQuantities } = this.props;
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    const poId = Number(formattedQueryString[3]);
-    if(selectedPendingIdList.length){
-      getTotalQuantities(selectedPendingIdList, poId);
-    }
-    else{
-      let selectedPendingIdList= [];
-      getTotalQuantities(selectedPendingIdList, poId);
-    }
+    getTotalQuantities(selectedPendingIdList, id);
   }
 
   pendingPoUpdate = (params) => {
     const { updatePendingPo } = this.props;
+
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
@@ -110,10 +101,12 @@ class Grid extends React.Component {
               this.gridApi.redrawRows({
                 rowNodes: [node]
               });
+
+              this.selectPendingRow();
             }
           });
       } else {
-        if(field == "ship_fee" || field == "cost"){
+        if(field == "ship_fee"){
           var isNumber = /^-?\d+\.?\d*$/.test(newValue);
           if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
             newValue = parseFloat(newValue, 10);
@@ -130,11 +123,43 @@ class Grid extends React.Component {
                     this.gridApi.redrawRows({
                       rowNodes: [node]
                     });
+
+                    this.selectPendingRow()
                   }
                 });
             }
         }
-      } else {
+      } else if(field == "cost"){
+        var isNumber = /^-?\d+\.?\d*$/.test(newValue);
+        if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
+          newValue = parseFloat(newValue, 10);
+          oldValue = parseFloat(oldValue, 10);
+            if (newValue > 0 && newValue !== oldValue) {
+              params.data[field]= newValue;
+              isValueChanged = true;
+              updatePendingPo({
+                id,
+                updateObj: pending_po_index
+              }).then(({ payload }) => {
+                if (payload) {
+                  node.data = payload.pending_po;
+                  this.gridApi.redrawRows({
+                    rowNodes: [node]
+                  });
+
+                  this.selectPendingRow();
+                }
+              });
+          }
+          else{
+            notification.warning({
+              message: 'Please Enter a Valid Cost Value',
+              duration: 3,
+              top: 60
+            });
+          }
+      }
+    } else {
           newValue = parseInt(newValue, 10);
           oldValue = parseInt(oldValue, 10);
           if (newValue >= 0 && newValue !== oldValue) {
@@ -149,6 +174,8 @@ class Grid extends React.Component {
                 this.gridApi.redrawRows({
                   rowNodes: [node]
                 });
+
+                this.selectPendingRow();
               }
             });
           }
@@ -285,7 +312,7 @@ class Grid extends React.Component {
           let { value } = params;
           return (
             <div>
-              { (value && value >= 0)? value : 'N/A' }
+              {value || 0}
               <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
             </div>
           );
@@ -433,9 +460,14 @@ class Grid extends React.Component {
         },
         valueSetter: this.pendingPoUpdate
       }, {
-        headerName: 'Order',
+        headerName: 'On Order',
         field: 'order_cost',
         width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'On Invoice',
+        field: 'invoice_cost',
+        width: 110,
         cellRenderer: ({ value }) => this.formatAmount(value)
       }, {
         headerName: 'Bundle',
@@ -593,10 +625,11 @@ class Grid extends React.Component {
   }
 
   refreshGrid = () => {
-    const { getPendingPoDetails } = this.props;
+    const { getPendingPoDetails, getTotalQuantities } = this.props;
     const { pending_PoIndex } = this.props;
     const { id } = pending_PoIndex;
     getPendingPoDetails(id);
+    getTotalQuantities([], id);
   }
 
   defaultColDef = {

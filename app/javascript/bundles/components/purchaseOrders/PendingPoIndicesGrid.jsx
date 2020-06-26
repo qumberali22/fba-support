@@ -509,10 +509,19 @@ class Grid extends React.Component {
       }]
     },
     {
-      headerName: "ORDERS E.COST",
-      field: "order_e_cost",
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value),
+      headerName: 'Cost',
+      children: [{
+        headerName: "Order",
+        field: "order_e_cost",
+        width: 120,
+        cellRenderer: ({ value }) => this.formatAmount(value),
+      },
+      {
+        headerName: "Invoice",
+        field: "invoice_e_cost",
+        width: 120,
+        cellRenderer: ({ value }) => this.formatAmount(value),
+      }]
     },
     {
       headerName: "Tracking #",
@@ -870,8 +879,8 @@ class Grid extends React.Component {
                 showQuickJumper
                 total={total_records}
                 onChange={this.onPageChange}
-                showTotal={(total, range) =>
-                  `${range[0]}-${range[1]} of ${total} items`
+                showTotal={(total, [start, end]) =>
+                  `${start}-${end} of ${total} items`
                 }
               />
             </Col>
