@@ -34,6 +34,8 @@ class FiltersService
         order_string += "final_fullfillable_quantity"
       elsif key == "total_cost"
         order_string += "seller_skus.cost * item_quantity #{value.upcase}";
+      elsif  key == "break_even"
+        order_string += "(seller_skus.cost * seller_skus.pack_count) + vendorasins.fbafee +vendorasins.storagefee + vendorasins.commissiionfee ";
       else
         order_string += "#{key}"
       end
