@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import { currentUserInternalStorage } from './internal-storage/currentUserInternalStorage';
 
 const initialState = {
   fetching: false,
@@ -183,6 +184,8 @@ const products = (state = initialState, action) => {
   }
 };
 
-const productsReducer = combineReducers({ products });
+export const currentUser = (state = initialState) => state;
+
+const productsReducer = combineReducers({ products, currentUserInternalStorage, currentUser });
 
 export default productsReducer;
