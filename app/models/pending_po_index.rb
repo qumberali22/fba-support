@@ -237,7 +237,7 @@ class PendingPoIndex < ApplicationRecord
 
   def current_ship_to_addresses(user = nil)
     company_addresses = company ? company.addresses.ids : []
-    addresses = Address.where(id: [company_addresses, Address.owner_addresses.ids].flatten)
+    addresses = Address.where(id: [company_addresses, Address.owner_addresses.ids, company_address_id].flatten)
     return addresses if user.blank? || user.affiliate_manager.blank?
 
     affiliate_manager_addresses = Address.where(id: user.affiliate_manager&.company&.addresses&.ids)
