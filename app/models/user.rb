@@ -579,4 +579,18 @@ class User < ApplicationRecord
   def global_workable?
     is_owner? || owner_worker? || is_affiliate_manager? || worker_of_affiliate?
   end
+
+  def vendors_for_workers
+    total_vendors = Vendor.joins(:pending_po_indices, :user)
+    vendors = if is_affiliate_manager?
+                total_vendors.where(users: {id: [affiliates.ids, self.vendors.ids].flatten})
+              elsif worker_of_affiliate?
+                total_vendors.where(users: {id: warehouse_manager.affiliates.ids})
+              elsif warehouse_worker?
+                total_vendors.where(users: {id: warehouse_manager_id})
+              else
+                self.vendors
+              end
+    vendors
+  end
 end
