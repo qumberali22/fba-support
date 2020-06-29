@@ -575,4 +575,8 @@ class User < ApplicationRecord
   def worker_of_affiliate?
     warehouse_manager.present? && warehouse_manager.is_affiliate_manager?
   end
+
+  def global_workable?
+    is_owner? || owner_worker? || is_affiliate_manager? || worker_of_affiliate?
+  end
 end
