@@ -172,8 +172,8 @@ class Settings extends React.Component {
         },
         aggregateStatList: [
           { name: 'Total Repriced Products', value: combinedRepricedProducts},
-          { name: 'Total Buy Box Winners', value: combinedTotalBuyBoxWinner},
           { name: 'Total Eligible For Buy Box', value: combinedTotalEligibleBuyBoxWinner},
+          { name: 'Total Buy Box Winners', value: combinedTotalBuyBoxWinner},
           { name: 'Total Buy Box Winners (<6h/d)', value: combinedLessThan6BuyBoxWinner},
           { name: 'Total Buy Box Winners (6h-15h/d)', value: combinedBetween6And15BuyBoxWinner},
           { name: 'Total Buy Box Winners (>15h/d)', value: combinedBetween15And24BuyBoxWinner},
