@@ -22,7 +22,7 @@ class Api::V2::PendingPosController < ActionController::API
     order_string = FiltersService.get_order_string_new(params[:filters_hash][:sortOptions], "pending_pos")
     per_page   = params[:per] || 10
     page_num   = params[:page] || 1
-    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query).order(order_string)
+    pending_pos = user_pending_pos.where(query).order(order_string)
     total_records = pending_pos.count
 
     render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
@@ -385,6 +385,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def user_pending_pos
+    byebug
     if current_user.admin? || current_user.owner_worker?
       PendingPo.all
     elsif current_user.warehouse_worker?
