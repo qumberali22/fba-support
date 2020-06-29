@@ -441,7 +441,7 @@ class Grid extends React.Component {
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">
-              <div style={{ height: '57vh', margin: '-20px -20px 0px -20px' }}>
+              <div style={{ height: '57vh', margin: '20px -20px 0px -20px' }}>
                 <InternalStorage />
               </div>
             </TabPane>
