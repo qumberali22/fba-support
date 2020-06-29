@@ -385,7 +385,6 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def user_pending_pos
-    byebug
     if current_user.admin? || current_user.owner_worker?
       PendingPo.all
     elsif current_user.warehouse_worker?
