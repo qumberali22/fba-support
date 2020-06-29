@@ -423,16 +423,31 @@ class Grid extends React.Component {
     );
 
     return (
-      <div id='mainDivForProductsModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <Tabs type="card">
-          <TabPane tab="Amazon" key="1">
-            <ProductGrid {...this.props} />
-          </TabPane>
-          <TabPane tab="Local" key="2">
-            <InternalStorage/>
-          </TabPane>
-        </Tabs>
-        <div style={{marginTop:'14px'}} id='divForAggregateDataTable'>
+      <div
+        id='mainDivForProductsModule'
+        style={{
+          height: '100%',
+          marginLeft: '-20px',
+          marginRight: '-20px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between'
+        }}>
+        <div style={{ height: '100%' }}>
+          <Tabs type="card" style={{ height: '100%' }}>
+            <TabPane tab="Amazon" key="1">
+              <div style={{ height: '57vh'}}>
+                <ProductGrid {...this.props} />
+              </div>
+            </TabPane>
+            <TabPane tab="Local" key="2">
+              <div style={{ height: '57vh', margin: '-20px -20px 0px -20px' }}>
+                <InternalStorage />
+              </div>
+            </TabPane>
+          </Tabs>
+        </div>
+        <div style={{ marginBottom: '-20px' }} id='divForAggregateDataTable'>
           <Spin tip="Loading..." spinning={fetchingAggregateData}>
             <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
               <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
