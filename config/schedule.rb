@@ -165,6 +165,10 @@ when 'production'
     runner "StatsForReOrderSkusWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '12:00 pm' do
+    runner "GenerateRepricerCsvsWorker.perform_async", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
@@ -173,10 +177,6 @@ when 'staging'
 
   every 4.hours do
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :staging
-  end
-
-  every 30.minutes do
-    rake "reports:process_stranded_reports", :environment => :staging
   end
 
   every 1.day, at: '7:00 am' do
