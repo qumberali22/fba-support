@@ -185,14 +185,14 @@ class FiltersService
         last90dayincome:  last_90_day_stats[:total_sale_amount].to_f,
         last360dayincome: last_360_day_stats[:total_sale_amount].to_f
       },
-      inventory_orders_data: {
-        last1dayorders: last_1_day_stats[:orders_count],
-        last7dayorders: last_7_day_stats[:orders_count],
-        last15dayorders: last_15_day_stats[:orders_count],
-        last30dayorders: last_30_day_stats[:orders_count],
-        last60dayorders: last_60_day_stats[:orders_count],
-        last90dayorders: last_90_day_stats[:orders_count],
-        last360dayorders: last_360_day_stats[:orders_count]
+      inventory_cost_data: {
+        last1daycost: last_1_day_stats[:total_sale_cost_price],
+        last7daycost: last_7_day_stats[:total_sale_cost_price],
+        last15daycost: last_15_day_stats[:total_sale_cost_price],
+        last30daycost: last_30_day_stats[:total_sale_cost_price],
+        last60daycost: last_60_day_stats[:total_sale_cost_price],
+        last90daycost: last_90_day_stats[:total_sale_cost_price],
+        last360daycost: last_360_day_stats[:total_sale_cost_price]
       },
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
