@@ -28,6 +28,7 @@ class TransportPlansController < ApplicationController
 
   def show
     @transport_content = TransportContent.find_by(id: params[:id])
+    redirect_to react_catalog_jobs_path if @transport_content.blank?
   end
 
   def create

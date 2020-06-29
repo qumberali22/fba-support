@@ -807,7 +807,7 @@ class Grid extends React.Component {
       } else if (key.includes('amount')) {
         const sales = this.formatAmount(value);
         salesList.push({ key: 'Sale', value: sales, color: '#DEDEDE' });
-      } else if (key.includes('cost')) {
+      } else if (key.includes('total_sale_cost_price')) {
         const costPrice = this.formatAmount(value);
         salesList.push({ key: 'Cost Price', value: costPrice, color: '#1679C1' });
       } else if (key.includes('amazon')) {
@@ -1063,6 +1063,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-

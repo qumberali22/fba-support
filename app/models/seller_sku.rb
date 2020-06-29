@@ -370,6 +370,10 @@ class SellerSku < ApplicationRecord
     @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
+  def sellable_cost
+    quantity_for_restocking * cost
+  end
+
   def update_filterable_data
     update_columns(sales_velocity_for_1_days: sales_velocity_for(1),
                    sales_velocity_for_7_days: sales_velocity_for(7),
