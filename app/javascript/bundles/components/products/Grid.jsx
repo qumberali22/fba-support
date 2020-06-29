@@ -185,7 +185,7 @@ const columnsForAggregateData = [
     title: 'Sales'
   },
   {
-    title: 'Last 1 Day',
+    title: 'Today',
     dataIndex: 'day1'
   },
   {
