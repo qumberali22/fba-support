@@ -948,7 +948,7 @@ class Grid extends React.Component {
           title={headerTitle}
           extra={
             <div style={{ display: 'flex', justifyContent: 'right', alignItems: 'center' }}>
-              <Group compact style={{ width: '332px', marginRight: '10px' }}>
+              <Group compact style={{ width: '360px' }}>
                 <Button
                   onClick={this.renderGridForStranded}
                   disabled={fetching}

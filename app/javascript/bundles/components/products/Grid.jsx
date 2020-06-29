@@ -3,6 +3,7 @@ import { round } from 'lodash';
 import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs } from 'antd';
 import ProductGrid from './grid/ProductList';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
+import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
 
 const { TabPane } = Tabs;
 
@@ -337,9 +338,10 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors } = this.props;
+    const { vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
+    const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
 
     const data = [
       {
@@ -436,13 +438,17 @@ class Grid extends React.Component {
         <div style={{ height: '100%' }}>
           <Tabs type="card" style={{ height: '100%' }}>
             <TabPane tab="Amazon" key="1">
-              <div style={{ height: '57vh'}}>
+              <div style={{ height: 'calc(100vh - 256px)'}}>
                 <ProductGrid {...this.props} />
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">
-              <div style={{ height: '57vh', margin: '20px -20px 0px -20px' }}>
-                <InternalStorage />
+              <div style={{ height: 'calc(100vh - 257px)', margin: '-16px 20px 2px 20px' }}>
+                {
+                  isAdmin
+                    ? <MasterInternalStorage/>
+                    : <InternalStorage/>
+                }
               </div>
             </TabPane>
           </Tabs>
