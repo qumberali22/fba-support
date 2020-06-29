@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, PageHeader, DatePicker, Spin, Row, Col, List, Statistic } from 'antd';
+import { Icon, PageHeader, DatePicker, Spin, Row, Col, List, Card } from 'antd';
 import Highcharts from 'highcharts/highstock'
 import HighchartsReact from 'highcharts-react-official'
 
@@ -11,43 +11,13 @@ class Settings extends React.Component {
   state = {
     chartOptions: {
       title: {
-        text: 'Daily Histories Chart'
+        text: ''
       },
       tooltip: {
         shared: true,
         split:false,
         valueDecimals: 0,
         useHTML: true,
-        // formatter: function () {
-        //   const formats = {
-        //     hour: '%A, %b %e, %H:%M',
-        //     day: '%A, %b %e, %Y',
-        //     week: 'Week from %A, %b %e, %Y',
-        //     month: '%B %Y',
-        //     year: '%Y'
-        //   };
-
-        //   let totalSale = 0;
-        //   let formatedString = '';
-        //   $.each(this.points, (index, point) => {
-        //     const seriesName = point.series.name;
-        //     const seriesType = point.series.type;
-        //     const value = point.y;
-        //     if (seriesType === 'line') {
-        //       formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
-        //     } else {
-        //       totalSale += value;
-        //       formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
-        //     }
-        //   });
-
-        //   const unit = $('input[name=frequency]:checked').val();
-        //   const dateString = `<br/> <hr/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
-
-        //   const saleString = `Total Sale: <b> $${totalSale.toFixed(2)} </b> <br/> <br/>`;
-
-        //   return `${saleString} ${formatedString}  ${dateString}`;
-        // },
         borderColor: 'black',
         borderRadius: 10,
         borderWidth: 3,
@@ -73,13 +43,19 @@ class Settings extends React.Component {
           stacking: 'normal',
           dataLabels: {
               enabled: true,
-              color: 'white'
+              color: 'white',
+              style: {
+                'font-family': 'initial',
+              }
           }
         },
         line: {
           dataLabels: {
             enabled: true,
-            color: 'black'
+            color: 'black',
+            style: {
+              'font-family': 'initial',
+            }
         }
         }
       },
@@ -106,19 +82,6 @@ class Settings extends React.Component {
         },
         opposite: false
       }],
-      // [{
-      //   className: 'highcharts-color-0',
-      //   title: {
-      //     text: 'Uints'
-      //   },
-      //   opposite: false
-      // }, {
-      //   className: 'highcharts-color-1',
-      //   opposite: true,
-      //   title: {
-      //     text: 'Unit'
-      //   }
-      // }],
       series: [
         {
           type: 'column',
@@ -141,22 +104,25 @@ class Settings extends React.Component {
           data: [],
           color: '#fc7a1d',
           marker: {
-            lineWidth: 4,
-            lineColor: Highcharts.getOptions().colors[2],
+            lineWidth: 5,
             fillColor: 'white'
           },
-          // yAxis: 1
         },{
           type: 'line',
-          name: 'Buy Box Winners',
+          name: 'Total Buy Box Winners',
           data: [],
           color: '#ff2a2a',
           marker: {
             lineWidth: 5,
-            lineColor: Highcharts.getOptions().colors[2],
-            fillColor: 'white'
           },
-          // yAxis: 1
+        }, {
+          type: 'line',
+          name: 'Total Eligible For Buy Box',
+          data: [],
+          color: '#f833d8',
+          marker: {
+            lineWidth: 5,
+          },
         }
       ],
       credits: {
@@ -182,7 +148,17 @@ class Settings extends React.Component {
     const { startDate, endDate } = this.state;
     this.props.getDailyHistoriesGraphData(startDate, endDate).then(() => {
       const { graphData } = this.props.Dashboard;
-      const { allRepricedProducts, allTotalBuyBoxWinner, allLessThan6BuyBoxWinner, allBetween6And15BuyBoxWinner, allBetween15And24BuyBoxWinner } = graphData;
+      const { allRepricedProducts, allTotalEligibleBuyBoxWinner, allTotalBuyBoxWinner, allLessThan6BuyBoxWinner, allBetween6And15BuyBoxWinner, allBetween15And24BuyBoxWinner, aggregateStats } = graphData;
+
+      const {
+        combinedRepricedProducts,
+        combinedTotalBuyBoxWinner,
+        combinedTotalEligibleBuyBoxWinner,
+        combinedLessThan6BuyBoxWinner,
+        combinedBetween6And15BuyBoxWinner,
+        combinedBetween15And24BuyBoxWinner
+      } = aggregateStats;
+
       this.setState({
         chartOptions: {
           series: [
@@ -190,9 +166,18 @@ class Settings extends React.Component {
             { data: allBetween6And15BuyBoxWinner, name: 'Total Buy Box Winners (6h-15h/d)', dataGrouping: DATA_GROUPING },
             { data: allBetween15And24BuyBoxWinner, name: 'Total Buy Box Winners (>15h/d)', dataGrouping: DATA_GROUPING },
             { data: allRepricedProducts, name: 'Total Repriced Products', dataGrouping: DATA_GROUPING },
-            { data: allTotalBuyBoxWinner, name: 'Buy Box Winners', dataGrouping: DATA_GROUPING },
+            { data: allTotalBuyBoxWinner, name: 'Total Buy Box Winners', dataGrouping: DATA_GROUPING },
+            { data: allTotalEligibleBuyBoxWinner, name: 'Total Eligible For Buy Box', dataGrouping: DATA_GROUPING },
           ]
-        }
+        },
+        aggregateStatList: [
+          { name: 'Total Repriced Products', value: combinedRepricedProducts},
+          { name: 'Total Buy Box Winners', value: combinedTotalBuyBoxWinner},
+          { name: 'Total Eligible For Buy Box', value: combinedTotalEligibleBuyBoxWinner},
+          { name: 'Total Buy Box Winners (<6h/d)', value: combinedLessThan6BuyBoxWinner},
+          { name: 'Total Buy Box Winners (6h-15h/d)', value: combinedBetween6And15BuyBoxWinner},
+          { name: 'Total Buy Box Winners (>15h/d)', value: combinedBetween15And24BuyBoxWinner},
+        ]
       });
     });
   }
@@ -210,18 +195,10 @@ class Settings extends React.Component {
   }
 
   render() {
-    const { chartOptions } = this.state;
-
-    const data = [
-      { name: 'Total Repriced Products', value: 100},
-      { name: 'Buy Box Winners', value: 70},
-      { name: 'Total Buy Box Winners (<6h/d)', value: 30},
-      { name: 'Total Buy Box Winners (6h-15h/d)', value: 25},
-      { name: 'Total Buy Box Winners (>15h/d)', value: 15},
-    ];
+    const { chartOptions, aggregateStatList } = this.state;
 
     return (
-      <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForRepriceModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <Spin spinning={this.props.Dashboard.fetching} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
@@ -236,30 +213,30 @@ class Settings extends React.Component {
               />
             ]}
           />
-          <div style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-
-          < Row style={{ marginTop: 5 }}>
-              <Col span={14}>
-                <HighchartsReact
-                  highcharts={Highcharts}
-                  options={chartOptions}
-                  constructorType='stockChart'
-                />
+          <div style={{ height: 'calc(100% - 55px)', padding: '10px', marginBottom: '10px' }}>
+            < Row style={{ marginTop: 5, backgroundColor: '#f5f7fa', height: '100%' }}>
+              <Col span={17} style={{ paddingRight: '10px', height: '100%'}}>
+                <Card>
+                  <HighchartsReact
+                    highcharts={Highcharts}
+                    options={chartOptions}
+                    constructorType='stockChart'
+                  />
+                </Card>
               </Col>
-              <Col span={1}></Col>
-              <Col span={9} style={{ background: 'white', height: '400px' }}>
-                <List
-                  bordered
-                  dataSource={data}
-                  renderItem={item => (
-                    <List.Item>
-                      <span>
-                        <Statistic title="" value={item.value} />
-                        {item.name}
-                      </span>
-                    </List.Item>
-                  )}
-                />
+              <Col span={7} style={{ background: 'white', height: '400px' }}>
+                <Card style={{ height: '450px'}}>
+                  <List
+                    dataSource={aggregateStatList}
+                    renderItem={item => (
+                      <List.Item>
+                        <span>
+                          <strong style={{ fontSize: '27px', color: '#2fb4de' }}> {item.value} </strong>{item.name}
+                        </span>
+                      </List.Item>
+                    )}
+                  />
+                </Card>
               </Col>
             </Row>
           </div>
