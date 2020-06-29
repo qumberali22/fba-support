@@ -583,7 +583,7 @@ class User < ApplicationRecord
   def vendors_for_workers
     total_vendors = Vendor.joins(:pending_po_indices, :user)
     vendors = if is_affiliate_manager?
-                total_vendors.where(users: {id: [affiliates.ids, self.vendors.ids].flatten})
+                total_vendors.where(users: {id: [affiliates.ids, id].flatten})
               elsif worker_of_affiliate?
                 total_vendors.where(users: {id: warehouse_manager.affiliates.ids})
               elsif warehouse_worker?
