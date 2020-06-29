@@ -51,7 +51,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def vendors
     vendors = if current_user.admin? || current_user.owner_worker?
                 Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
-              elsif current_user.warehouse_worker?
+              elsif current_user.is_affiliate_manager? || current_user.warehouse_worker?
                 current_user.vendors_for_workers.distinct.select("vendors.id, vendors.name, vendors.user_id")
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
