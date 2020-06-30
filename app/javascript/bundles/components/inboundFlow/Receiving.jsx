@@ -484,7 +484,8 @@ class Grid extends React.Component {
     const { vendoritem, bundle_quantity } = pending_po;
     const { seller_sku, title } = vendoritem || {};
     const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
-    const { full_name } = user || {};
+    const { full_name, company } = user || {};
+    const { name: companyName } = company || {};
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition);
     const { label } = CONDITION_TYPE[conditationKey] || {};
@@ -499,6 +500,7 @@ class Grid extends React.Component {
       packageQuantity: bundle_quantity,
       numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,
+      companyName,
       prepInstruction: prepinstruction
     });
   }
