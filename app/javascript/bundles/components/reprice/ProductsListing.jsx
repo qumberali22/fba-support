@@ -166,6 +166,14 @@ class Products extends React.Component {
     return value;
   }
 
+  manualPricingChecker = (id) => {
+    if (!id) return true;
+    const { strategies } = this.props.Products;
+    const [reqStrategy] = strategies.filter((str) => str._id === id);
+    if (reqStrategy && reqStrategy.minMaxPricing && reqStrategy.minMaxPricing.profitType === 'manualPricing') return true;
+    return false;
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -321,15 +329,14 @@ class Products extends React.Component {
         field: 'reprice.minimumSellPrice',
         width: 100,
         filter: false,
-        // sortable: true,
         pinned:'right',
-        editable: true,
+        editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
         valueSetter: this.minimumSellPriceSetter,
-        cellRendererFramework: ({ value }) => {
+        cellRendererFramework: (params) => {
           return (
-            <div>
-              {this.formatAmount(value)}
-              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
+            <div style={{ float: 'right'}}>
+              {this.formatAmount(params.value)}
+              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null }
             </div>
           );
         }
@@ -340,13 +347,13 @@ class Products extends React.Component {
         filter: false,
         // sortable: true,
         pinned:'right',
-        editable: true,
+        editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
         valueSetter: this.maximumSellPriceSetter,
-        cellRendererFramework: ({ value }) => {
+        cellRendererFramework: (params) => {
           return (
-            <div>
-              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
-              {this.formatAmount(value)}
+            <div style={{ float: 'right'}}>
+              {this.formatAmount(params.value)}
+              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null }
             </div>
           );
         }

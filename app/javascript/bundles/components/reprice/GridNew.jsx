@@ -23,6 +23,7 @@ class Grid extends React.Component {
     currentStep: 0,
     allShown: false,
     strategyType: 'onlyBuyBox',
+    assignAllProduct: false,
     competeDifferentlyWithAmazon: false,
     competeDifferentlyWithFBA: false,
     competeDifferentlyWithFBM: false,
@@ -32,7 +33,7 @@ class Grid extends React.Component {
     fbmCompetitorFieldFlag: true,
     extremeSectionNoCompetitor: 'byCompetition',
     extremeSectionOfferBelowYourMinimumPrice: 'byCompetition',
-    extremeSectionOfferAboveYourMaximumPrice: 'dontReprice',
+    extremeSectionOfferAboveYourMaximumPrice: 'setMaximum',
     extremeSectionOnlySeller: 'setMaximum',
     extremeSectionNoCompetitorFieldFlag: true,
     extremeSectionBelowMinimumPriceFieldFlag: true,
@@ -278,11 +279,19 @@ class Grid extends React.Component {
       if(hashFromBackend.minMaxPricing.profitType !== 'manualPricing') {
         fieldsData.minimumProfit = hashFromBackend.minMaxPricing.minimumProfit;
         fieldsData.maximumProfit = hashFromBackend.minMaxPricing.maximumProfit;
-        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee ? hashFromBackend.minMaxPricing.fixedFee : 0;
+        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee ? hashFromBackend.minMaxPricing.fixedFee : '';
       }
     } else {
       this.setState({ profitType: null });
     }
+
+    // Assign All Product Section
+    if (hashFromBackend.assignAllProduct) {
+      this.setState({ assignAllProduct: true });
+    } else {
+      this.setState({ assignAllProduct: false });
+    }
+
     return fieldsData;
   }
 
@@ -297,7 +306,8 @@ class Grid extends React.Component {
       competeDifferentlyWithAmazon,
       competeDifferentlyWithFBA,
       competeDifferentlyWithFBM,
-      profitType
+      profitType,
+      assignAllProduct
     } = this.state;
     modifiedValues.competitionType = strategyType;
     modifiedValues.extremeSectionNoCompetitor = extremeSectionNoCompetitor;
@@ -327,6 +337,13 @@ class Grid extends React.Component {
       modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
       modifiedValues.fixedFee = parseFloat(values.fixedFee);
     }
+
+    if (assignAllProduct) {
+      modifiedValues.assignAllProduct = true;
+    } else {
+      modifiedValues.assignAllProduct = false;
+    }
+    
     return modifiedValues;    
   }
 
@@ -436,33 +453,33 @@ class Grid extends React.Component {
     hashForBackend.buyBoxWinner = buyBoxWinner;
 
     // Exclude Sellers
-    const excludeSeller = {};
+    // const excludeSeller = {};
     
-    if(values.sellerRating){
-      excludeSeller.ratingLessThan = parseFloat(values.sellerRating);
-    }
-    if(values.sellerFeedbackCount){
-      excludeSeller.feedbackCountLessThan = parseFloat(values.sellerFeedbackCount);
-    }
-    if(values.sellerIdWantToCompeteWith){
-      const splitedIds = values.sellerIdWantToCompeteWith.split(',');
-      const trimedIds = splitedIds.map((id) => id.trim());
-      const filteredIds = trimedIds.filter((id) => { if(id) return true; });
-      excludeSeller.byIds = filteredIds;
-    }
-    if(values.ifAmazon){
-      excludeSeller.ifAmazon = true;
-    }
-    if(values.amazonWarehouseDeals){
-      excludeSeller.ifAmazonWarehouse = true;
-    }
-    if(values.withFreeShipping){
-      excludeSeller.withFreeShipping = true;
-    }
-    if(values.ignoreBackordered){
-      excludeSeller.ignoreBackordered = true;
-    }
-    hashForBackend.excludeSeller = excludeSeller;
+    // if(values.sellerRating){
+    //   excludeSeller.ratingLessThan = parseFloat(values.sellerRating);
+    // }
+    // if(values.sellerFeedbackCount){
+    //   excludeSeller.feedbackCountLessThan = parseFloat(values.sellerFeedbackCount);
+    // }
+    // if(values.sellerIdWantToCompeteWith){
+    //   const splitedIds = values.sellerIdWantToCompeteWith.split(',');
+    //   const trimedIds = splitedIds.map((id) => id.trim());
+    //   const filteredIds = trimedIds.filter((id) => { if(id) return true; });
+    //   excludeSeller.byIds = filteredIds;
+    // }
+    // if(values.ifAmazon){
+    //   excludeSeller.ifAmazon = true;
+    // }
+    // if(values.amazonWarehouseDeals){
+    //   excludeSeller.ifAmazonWarehouse = true;
+    // }
+    // if(values.withFreeShipping){
+    //   excludeSeller.withFreeShipping = true;
+    // }
+    // if(values.ignoreBackordered){
+    //   excludeSeller.ignoreBackordered = true;
+    // }
+    // hashForBackend.excludeSeller = excludeSeller;
 
     // Extremes
     // belowMinimum
@@ -539,6 +556,8 @@ class Grid extends React.Component {
       }
     }
     hashForBackend.minMaxPricing = minMaxPricing;
+
+    hashForBackend.assignAllProduct = values.assignAllProduct;
 
     return hashForBackend;
   }
@@ -620,6 +639,7 @@ class Grid extends React.Component {
       extremeSectionOfferAboveYourMaximumPrice: 'dontReprice',
       extremeSectionOnlySeller: 'setMaximum',
       competeDifferentlyWithAmazon: false,
+      assignAllProduct: false,
       competeDifferentlyWithFBA: false,
       competeDifferentlyWithFBM: false,
       defaultCompetitorFieldFlag: true,
@@ -645,8 +665,8 @@ class Grid extends React.Component {
   }
 
   handleUpdate = () => {
-    const isStep5Valid = this.onStep5();
-    if (isStep5Valid) {
+    // const isStep5Valid = this.onStep5();
+    // if (isStep5Valid) {
       const { form, updateStrategy } = this.props;
       form.validateFieldsAndScroll((err, values) => {
         if (!err) {
@@ -664,31 +684,33 @@ class Grid extends React.Component {
             });
         }
       });
-    }
+    // }
   }
 
   handleSubmit = () => {
-    const isStep5Valid = this.onStep5();
-    if (isStep5Valid) {
+    // const isStep5Valid = this.onStep5();
+    // if (isStep5Valid) {
       const { form } = this.props;
       form.validateFieldsAndScroll((err, values) => {
         if (!err) {
           const modifiedValues = this.prepareValuesForHashGenerator(values);
           const hashForBackend = this.generateHashForBackend(modifiedValues);
-          loading = true;
           this.props.addStrategy(hashForBackend)
             .then((move) => {
-              if (move) {
+              loading = true;
+              if (move.type !== 'ADD_STRATEGY_FAILED') {
                 window.location.assign('/react/reprice/strategies');
                 // form.resetFields();
                 // this.resetFormState();
+              } else {
+                loading = false;
               }
             });
         } else {
           console.log(err);
         }
       });
-    }
+    // }
   }
 
   calculateMinMaxByFixedProfit = ({ operator, minimumProfit, maximumProfit, costPrice }) => {
@@ -775,7 +797,7 @@ class Grid extends React.Component {
   }
 
   handleMinMaxPriceCalculation = () => {
-    const isValid = this.onStep5;
+    const isValid = this.onStep5CalculateStats;
     if (isValid) {
       let minMaxParams = {
         operator: '%',
@@ -783,7 +805,7 @@ class Grid extends React.Component {
         maximumProfit: null,
         fixedFee: null
       }
-      this.props.form.validateFieldsAndScroll((err, values) => {
+      this.props.form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
         minMaxParams.minimumProfit = parseFloat(values.minimumProfit);
         minMaxParams.maximumProfit = parseFloat(values.maximumProfit);
         minMaxParams.fixedFee = parseFloat(values.fixedFee);
@@ -826,7 +848,7 @@ class Grid extends React.Component {
   step1To2 = () => {
     const { currentStep } = this.state;
     const { form } = this.props;
-    form.validateFieldsAndScroll((err, values) => {
+    form.validateFieldsAndScroll(['strategyName'], (err, values) => {
       if (!err) {
         this.setState({ currentStep: currentStep + 1, strategyNameError: false });
       } else {
@@ -846,7 +868,15 @@ class Grid extends React.Component {
   step3To4 = () => {
     const { currentStep } = this.state;
     const { form } = this.props;
-    form.validateFieldsAndScroll((err, values) => {
+    form.validateFieldsAndScroll([
+      'defaultRepricingValue',
+      'amazonRepricingValue',
+      'fbaRepricingValue',
+      'fbmRepricingValue',
+      'noCompetitorPriceValue',
+      'offerBelowYourMinimumPriceValue',
+      'offerAboveYourMaximumPriceValue'
+    ],(err, values) => {
       if (!err) {
         this.setState({
           currentStep: currentStep + 1,
@@ -875,7 +905,7 @@ class Grid extends React.Component {
   step4To5 = () => {
     const { currentStep } = this.state;
     const { form } = this.props;
-    form.validateFieldsAndScroll((err, values) => {
+    form.validateFieldsAndScroll(['noOfferBelowEqualToBuyBoxValue'], (err, values) => {
       if (!err) {
         this.setState({
           currentStep: currentStep + 1,
@@ -888,18 +918,81 @@ class Grid extends React.Component {
     });
   }
 
-  onStep5 = () => {
+  step5To6 = () => {
+    this.setState({ inputFixedFeeError: false, inputMaximumProfitError: false, inputMinimumProfitError: false });
+    const { currentStep, profitType } = this.state;
+    if (profitType !== null) {
+      if (this.state.profitType === 'manualPricing') {
+        this.setState({ currentStep: currentStep + 1 });
+      }
+      const { form } = this.props;
+      form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
+        if (!err) {
+          const { fixedFee, minimumProfit, maximumProfit } = values;
+
+          if (fixedFee === 0 || minimumProfit === 0 || maximumProfit === 0) {
+            if (fixedFee === 0) {
+              this.setState({ inputFixedFeeError: true });
+            }
+            if (minimumProfit === 0 || minimumProfit > maximumProfit) {
+              this.setState({ inputMinimumProfitError: true });
+            }
+            if (maximumProfit === 0 || minimumProfit > maximumProfit) {
+              this.setState({ inputMaximumProfitError: true });
+            }
+          } else if (minimumProfit > maximumProfit) {
+            this.setState({ inputMinimumProfitError: true, inputMaximumProfitError: true });
+          } else {
+            this.setState({
+              inputFixedFeeError: false,
+              inputMinimumProfitError: false,
+              inputMaximumProfitError: false,
+            });
+            this.setState({ currentStep: currentStep + 1 });
+          }
+        } else {
+          const errorFields = Object.keys(err);
+          if (errorFields.includes('fixedFee')) this.setState({ inputFixedFeeError: true });
+          if (errorFields.includes('minimumProfit')) this.setState({ inputMinimumProfitError: true });
+          if (errorFields.includes('maximumProfit')) this.setState({ inputMaximumProfitError: true });
+        }
+      });
+    }
+  }
+
+  onStep5CalculateStats = () => {
     let errorFlag = false;
     if (this.state.profitType !== null) {
+      if (this.state.profitType === 'manualPricing') return true;
       const { form } = this.props;
-      form.validateFieldsAndScroll((err, values) => {
+      form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
         if (!err) {
-          this.setState({
-            inputFixedFeeError: false,
-            inputMinimumProfitError: false,
-            inputMaximumProfitError: false,
-          });
-          errorFlag = false;
+          const { fixedFee, minimumProfit, maximumProfit } = values;
+
+          if (fixedFee === 0 || minimumProfit === 0 || maximumProfit === 0) {
+            if (fixedFee === 0) {
+              this.setState({ inputFixedFeeError: true });
+              errorFlag = true;
+            }
+            if (minimumProfit === 0 || minimumProfit > maximumProfit) {
+              this.setState({ inputMinimumProfitError: true });
+              errorFlag = true;
+            }
+            if (maximumProfit === 0 || minimumProfit > maximumProfit) {
+              this.setState({ inputMaximumProfitError: true });
+              errorFlag = true;
+            }
+          } else if (minimumProfit > maximumProfit) {
+            this.setState({ inputMinimumProfitError: true, inputMaximumProfitError: true });
+            errorFlag = true;
+          } else {
+            this.setState({
+              inputFixedFeeError: false,
+              inputMinimumProfitError: false,
+              inputMaximumProfitError: false,
+            });
+            errorFlag = false;
+          }
         } else {
           const errorFields = Object.keys(err);
           if (errorFields.includes('fixedFee')) this.setState({ inputFixedFeeError: true });
@@ -936,6 +1029,7 @@ class Grid extends React.Component {
                   <Step status={this.getStepState(2)}/>
                   <Step status={this.getStepState(3)}/>
                   <Step status={this.getStepState(4)}/>
+                  <Step status={this.getStepState(5)}/>
               </Steps>
               {/* 
               <div className="steps complete">1</div>
@@ -1482,6 +1576,8 @@ class Grid extends React.Component {
                       <div className="bars-section pt-3" style={(profitType === 'manualPricing') ? { display: 'none' } : {}}>
                         <div className="min-max-section">
                           <div style={(profitType === 'manualPricing' || profitType === 'fixedProfit') ? { display: 'none' } : {}} >
+                          {(profitType === 'profitMargin' || profitType === 'roiPercentage') ?
+                            <div>
                             <label>Fixed Fee</label>
                             <div className="input-group">
                               {getFieldDecorator('fixedFee', {
@@ -1489,18 +1585,19 @@ class Grid extends React.Component {
                                   required: true,
                                   // validator: this.isNumberValidator,
                                 }],
-                                initialValue: 0
+                                initialValue: ''
                               })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0.00" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}}/>
+                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}}/>
                               )}
                               <span className="input-group-append">$</span>
                               {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
                             </div>
+                            </div> : null }
                           </div>
                         {/* </div>
                         <div className="min-max-section"> */}
+                        {(profitType !== 'manualPricing') ? 
                           <div>
-                          <form action="">
                             <label>{this.minMaxPricingLabel('Minimum')}</label>
                             <div className="input-group">
                               {getFieldDecorator('minimumProfit', {
@@ -1508,15 +1605,15 @@ class Grid extends React.Component {
                                   required: true,
                                   // validator: this.isNumberValidator,
                                 }],
-                                initialValue: 0
+                                initialValue: ''
                               })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0.00" style={this.state.inputMinimumProfitError ? { border: '1px solid red' } : {}}/>
+                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputMinimumProfitError ? { border: '1px solid red' } : {}}/>
                               )}
                               <span className="input-group-append">%</span>
                               {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
                             </div>
-                          </form>
-                          </div>
+                          </div> : null }
+                        {(profitType !== 'manualPricing') ? 
                           <div>
                             <label>{this.minMaxPricingLabel('Maximum')}</label>
                             <div className="input-group">
@@ -1525,14 +1622,14 @@ class Grid extends React.Component {
                                   required: true,
                                   // validator: this.isNumberValidator,
                                 }],
-                                initialValue: 0
+                                initialValue: ''
                               })(
-                                <input type="number" className="form-control" placeholder="0.00" style={this.state.inputMaximumProfitError ? { border: '1px solid red' } : {}}/>
+                                <input type="number" className="form-control" style={this.state.inputMaximumProfitError ? { border: '1px solid red' } : {}}/>
                               )}
                               <span className="input-group-append">%</span>
                               {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
                             </div>
-                          </div>
+                          </div> : null }
                         </div>
 
                         <div className="sample-calculation">
@@ -1590,6 +1687,33 @@ class Grid extends React.Component {
                     </div>
                     <div className="btn-section">
                       <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>Go back</a>
+                      <a href="#" className="btn btn-primary" onClick={() => this.step5To6() }>Continue</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="step-4"  style={ (currentStep === 5 || this.state.allShown) ? {} : { display: 'none' }}>
+                  <div className="main-icon">
+                    <img src={require("../../../../assets/images/repricer/FV.svg")} alt="Assign Products"/>
+                  </div>
+                  <div className="icon-title">Assign to Products</div>
+                  <div className="description">
+                    By checking below option, you are going to assign this strategy to all those products which have not been assigned any strategy yet.
+                  </div>
+                  <div className="content-wrapper">
+                    <form action="">
+                      <div className="grey-section">
+                        <div className="price-differntly-wrapper">
+                          <div className="price-toggle">
+                            <div className="price-tile">Assign strategy to all remaining Products</div>
+                            <Switch checked={this.state.assignAllProduct} onChange={(value) => this.setState({ assignAllProduct: value })} />
+                          </div>
+                        </div>
+                      </div>
+                    </form>
+                    <div className="btn-section">
+                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
+                      {/* <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a> */}
                       {(strategyID !== '+') ?
                         <a href="#" className="btn btn-primary" onClick={() => this.handleUpdate()}>Update Startegy</a> :
                         <a href="#" className="btn btn-primary" onClick={() => this.handleSubmit()}>Done!</a>
@@ -1597,7 +1721,6 @@ class Grid extends React.Component {
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
 
