@@ -585,7 +585,7 @@ class User < ApplicationRecord
     vendors = if is_affiliate_manager?
                 total_vendors.where(users: {id: [affiliates.ids, id].flatten})
               elsif worker_of_affiliate?
-                total_vendors.where(users: {id: warehouse_manager.affiliates.ids})
+                total_vendors.where(users: {id: [warehouse_manager.affiliates.ids, warehouse_manager_id].flatten})
               elsif warehouse_worker?
                 total_vendors.where(users: {id: warehouse_manager_id})
               else
