@@ -138,10 +138,10 @@ class Api::V2::PendingPosController < ActionController::API
       update_shipplaninformation(seller_sku.id)
       seller_sku.reload
 
-      unless seller_sku.is_valid_fnsku
-        render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
-        return
-      end
+      # unless seller_sku.is_valid_fnsku
+      #   render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
+      #   return
+      # end
       ppo_bundle_quantity = (pending_po.bundle_quantity.to_i < 1) ? 1 : pending_po.bundle_quantity.to_i
       work_order = nil
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
