@@ -106,6 +106,10 @@ class PendingPo < ApplicationRecord
     order_quantity.to_i * cost
   end
 
+  def invoice_cost
+    quantity_on_invoice.to_i * cost
+  end
+
   def shipped_packs
     return 0 if vendoritem.blank?
     (received_quantity / ( bundle_quantity || vendoritem.packcount)).to_i
@@ -212,6 +216,7 @@ class PendingPo < ApplicationRecord
       hash["bundle_quantity"] = bundle_quantity
       hash["bundle_cost"] = bundle_cost
       hash["order_cost"] = order_cost
+      hash["invoice_cost"] = invoice_cost
       hash["confirmed_cost"] = confirmed_cost
       hash["confiremd_pack_qty"] = confiremd_pack_qty
       hash["missing"] = missing

@@ -32,6 +32,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     } = invoiceItem;
     let { upc, vendor_sku: vendorSku } = invoiceItem;
 
+    let prepRequired = '';
     let packString = '';
     if (includePrepFee) {
       let prepInstructions = [];
@@ -39,27 +40,40 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         prepInstructions = invoiceItem.prep_instructions.split(',');
       }
 
+      let prepRequiredTotal = 0;
       prepInstructions.forEach((key) => {
         key = key.replace(/\s+/g, '').toLowerCase();
         if (quantityInCase >= 2 && key === 'polybagging') { }
         else {
-          let value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+          let each = PREP_FEE_LIST[key] || 0;
+          let value = ((packQuantity || 0) * each);
 
           const feeChangeDate = moment("2020-04-20").endOf('day');
 
           if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
-            value = ((packQuantity || 0) * (0.34));
+            each = 0.34;
+            value = ((packQuantity || 0) * each);
           }
 
           prepTotal += value;
           packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+          prepRequiredTotal += value;
+
+          prepRequired += `${upperFirst(key)}: ${formatValue(each)}\n`;
         }
       });
+
       if (quantityInCase >= 2) {
-        const packFee = ((packQuantity || 0) * 0.46);
-        packString += `Pack: ${formatValue(packFee)}`;
+        const each = 0.46;
+        const packFee = ((packQuantity || 0) * each);
+        prepRequiredTotal += packFee;
+        packString += `Pack: ${formatValue(packFee)}\n`;
         prepTotal += packFee;
+
+        prepRequired += `Pack: ${formatValue(each)}`;
       }
+
+      packString += `Total: ${formatValue(prepRequiredTotal)}`
     }
 
     upc = upc || '--';
@@ -72,7 +86,9 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         single: (single || 0),
         packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
-        packString
+        packString,
+        prepRequired,
+        costPrice: formatValue(costPrice),
       };
     }
 
@@ -86,6 +102,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       packQuantity: (packQuantity || 0),
       quantityInCase: (quantityInCase || 1),
       packString,
+      prepRequired,
       costPrice: formatValue(costPrice),
       totalPrice: formatValue(totalPrice)
     };
@@ -163,36 +180,55 @@ const generatePDF = ({
   });
 
   const columns = [
-    { title: 'Description', dataKey: 'title' },
+    { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
-    { title: 'Pack Fees', dataKey: 'packString' },
+    { title: 'Prep Required', dataKey: 'prepRequired' },
+    { title: 'Bundle Quantity', dataKey: 'quantityInCase' },
+    { title: 'Shipped Bundles', dataKey: 'packQuantity' },
+    { title: 'Total', dataKey: 'packString' },
     { title: 'Single', dataKey: 'single' },
-    { title: 'PC', dataKey: 'quantityInCase' },
-    { title: 'Shipped', dataKey: 'packQuantity' },
     { title: 'Price', dataKey: 'costPrice' },
     { title: 'Total', dataKey: 'totalPrice' }
   ];
 
   const totalDataRows = invoiceItems.length;
 
+  pdfDoc.setFillColor(255, 144, 43);
+  pdfDoc.rect(197, 230, 254, 19, 'F');
+  pdfDoc.setFillColor(234 ,255 ,0);
+  pdfDoc.rect(452, 230, 137, 19, 'F');
+
+  pdfDoc.setFontSize(9);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(255, 255, 255);
+
+  pdfDoc.text('Prep Totals', 200, 242);
+
+  pdfDoc.setTextColor(0, 0, 0);
+  pdfDoc.text('Product Costs', 455, 242);
+  
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
-    headStyles: { fillColor: [69, 194, 233] },
+    headStyles: {
+      fillColor: [69, 194, 233]
+    },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: 125 },
-      vendorSku: { cellWidth: 95 },
-      single: { cellWidth: 40 },
-      packQuantity: { cellWidth: 50 },
-      quantityInCase: { cellWidth: 30 },
-      costPrice: { cellWidth: 50 },
-      totalPrice: { cellWidth: 60 },
-      packString: { cellWidth: 110 }
+      title: { cellWidth: 100 },
+      vendorSku: { cellWidth: 70 },
+      prepRequired: { cellWidth: 80 },
+      quantityInCase: { cellWidth: 45 },
+      packQuantity: { cellWidth: 45 },
+      packString: { cellWidth: 80 },
+
+      single: { cellWidth: 35 },
+      costPrice: { cellWidth: 45 },
+      totalPrice: { cellWidth: 55 }
     },
-    startY: 230,
+    startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 12,
+      fontSize: 9,
       minCellHeight: 'auto',
       font: 'Times'
     },
@@ -207,6 +243,22 @@ const generatePDF = ({
         data.cell.styles.halign = 'center';
         data.cell.text = ['--'];
       }
+      const { cell, column, section } = data;
+      if (section == 'head'
+        && ( column.dataKey == 'prepRequired'
+          || column.dataKey == 'quantityInCase'
+          || column.dataKey == 'packQuantity'
+          || column .dataKey == 'packString')) {
+        cell.styles.fillColor = [255, 144, 43];
+      }
+
+      if (section == 'head'
+        && ( column.dataKey == 'single'
+          || column.dataKey == 'costPrice'
+          || column .dataKey == 'totalPrice')) {
+        cell.styles.fillColor = [234 ,255 ,0];
+        cell.styles.textColor = [0 ,0 ,0];
+      }
     },
     didDrawCell(hookData) {
       const { row } = hookData;
@@ -214,7 +266,7 @@ const generatePDF = ({
     }
   });
 
-  tableHeight += 20;
+  tableHeight += 40;
   pdfDoc.setFontSize(12);
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
@@ -261,6 +313,7 @@ const generatePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(0, 0, 0);
 
   if (invoice.current_default_source_bank) {
     pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.account_last_four}`, 25, tableHeight);

@@ -208,7 +208,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { node, data } = params;
-        const { relist_status } = data || {};
+        const { relist_status, exist_in_work_order } = data || {};
         return (
           <div>
             <Group compact>
@@ -229,7 +229,7 @@ class Grid extends React.Component {
 
               <Button
                 disabled={
-                  ['Completed', 'Pending', 'Error'].includes(relist_status)
+                  ['Completed', 'Pending', 'Error'].includes(relist_status) || exist_in_work_order
                 }
                 size='small'
                 onClick={() => {
