@@ -39,9 +39,9 @@ class Grid extends React.Component {
         }).catch(() => {
           this.clearFieldsAndFileData();
         });
-        if(identityType === 'asin') {
-          updateServerlessDB(fileName);
-        }
+        // if(identityType === 'asin') {
+        //   updateServerlessDB(fileName);
+        // }
       }).catch(() => {
         this.clearFieldsAndFileData();
       });
@@ -371,9 +371,9 @@ class Grid extends React.Component {
             }).catch(() => {
               this.clearFieldsAndFileData();
             });
-            if(values.identityType === 'asin') {
-              updateServerlessDB(fileName);
-            }
+            // if (values.identityType === 'asin') {
+              // updateServerlessDB(fileName);
+            // }
           }).catch(() => {
             this.clearFieldsAndFileData();
           });

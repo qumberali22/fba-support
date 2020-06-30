@@ -1,9 +1,10 @@
 import React from 'react';
-import { Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination } from 'antd';
+import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
 
 const { Option } = Select;
+const { confirm } = Modal;
 let rowNodeToBeRemembered;
 const sideBar = {
   toolPanels: [{
@@ -29,10 +30,10 @@ const sideBar = {
 
 class Products extends React.Component {
   state = {
+    strategyToBeAssigned: null
   }
 
   componentDidMount() {
-    this.props.getStrategiesForDropdown();
     this.props.getProducts();
   }
 
@@ -156,42 +157,58 @@ class Products extends React.Component {
     return value;
   }
 
+  formatPercentage = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  manualPricingChecker = (id) => {
+    if (!id) return true;
+    const { strategies } = this.props.Products;
+    const [reqStrategy] = strategies.filter((str) => str._id === id);
+    if (reqStrategy && reqStrategy.minMaxPricing && reqStrategy.minMaxPricing.profitType === 'manualPricing') return true;
+    return false;
+  }
+
   columnDefinitions = [
     {
-    //   headerName: '',
-    //   field: '',
-    //   menuTabs: [],
-    //   pinned: 'left',
-    //   width: 40,
-    //   checkboxSelection: true,
-    //   headerCheckboxSelection: true,
-    //   sortable: false,
-    //   cellRenderer: (params) => {
-    //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-    //       params.node.setSelected(true);
-    //     }
-    //   }
-    // }, {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: 'left',
+      width: 40,
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      sortable: false,
+      cellRenderer: (params) => {
+        if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
+          params.node.setSelected(true);
+        }
+      }
+    }, {
       headerName: 'Title',
       field: 'title',
       width: 230,
       sortable: false,
       cellRenderer: ({ data, value }) => {
-        // const { imageUrl } = data;
-        // return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/images/no-image.png'}' />${value}`;
-        return value;
+        const { imageUrl } = data;
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/assets/no-image.png'}' />${value}`;
       }
     }, {
       headerName: 'ASIN',
       field: 'asin',
-      width: 120,
+      width: 100,
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => `<a target="_blank" href='https://www.amazon.com/gp/product/${value}'>${value}</a>`
     }, {
       headerName: 'Seller SKU',
       field: 'sellerSku',
-      width: 120,
+      width: 110,
       filter: false,
       sortable: false
     }, {
@@ -210,21 +227,87 @@ class Products extends React.Component {
         return value ? value : 'N/A';
       }
     }, {
-      headerName: 'Sell Price',
-      field: 'listPrice',
-      width: 120,
-      sortable: false,
-      cellRendererFramework: ({ value }) => {
-        return (
-          <div>
-            {this.formatAmount(value)}
-          </div>
-        )
-      }
+      headerName: 'Price',
+      children: [{
+        headerName: 'Sell',
+        field: 'listPrice',
+        width: 70,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Buy Box',
+        field: 'buyBoxPrice',
+        width: 80,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Break Even',
+        field: 'breakEvenPrice',
+        width: 100,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }]
+    }, {
+      headerName: 'Profit',
+      children: [{
+        headerName: 'Sale Price',
+        field: 'salesPriceProfit',
+        width: 90,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Buy Box',
+        field: 'buyBoxProfit',
+        width: 75,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Margin',
+        field: 'profitMargin',
+        width: 75,
+        sortable: false,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatPercentage(value)}
+            </div>
+          )
+        }
+      }]
     }, {
       headerName: 'Unit Cost',
       field: 'costPrice',
-      width: 100,
+      width: 80,
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => {
@@ -244,34 +327,33 @@ class Products extends React.Component {
       children: [{
         headerName: 'Min',
         field: 'reprice.minimumSellPrice',
-        width: 110,
+        width: 100,
         filter: false,
-        // sortable: true,
         pinned:'right',
-        editable: true,
+        editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
         valueSetter: this.minimumSellPriceSetter,
-        cellRendererFramework: ({ value }) => {
+        cellRendererFramework: (params) => {
           return (
-            <div>
-              {this.formatAmount(value)}
-              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
+            <div style={{ float: 'right'}}>
+              {this.formatAmount(params.value)}
+              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null }
             </div>
           );
         }
       }, {
         headerName: 'Max',
         field: 'reprice.maximumSellPrice',
-        width: 110,
+        width: 100,
         filter: false,
         // sortable: true,
         pinned:'right',
-        editable: true,
+        editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
         valueSetter: this.maximumSellPriceSetter,
-        cellRendererFramework: ({ value }) => {
+        cellRendererFramework: (params) => {
           return (
-            <div>
-              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
-              {this.formatAmount(value)}
+            <div style={{ float: 'right'}}>
+              {this.formatAmount(params.value)}
+              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null }
             </div>
           );
         }
@@ -361,31 +443,15 @@ class Products extends React.Component {
         const options = strategies.map(strg => (
           <Option key={strg._id} value={strg._id}>{strg.name}</Option>
         ));
-        options.push(<Option key='N/A' value='N/A'>N/A</Option>);
+        options.push(<Option key='N/A' value='N/A'>Not Attached</Option>);
         return options;
       }
-      return (<Option key='N/A' value='N/A'>N/A</Option>);
+      return (<Option key='N/A' value='N/A'>Not Attached</Option>);
   }
 
   gridReady = (params) => {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-  }
-
-  handleViewStrategy = () => {
-    this.props.setViewingFlag(true);
-    this.props.history.push('/react/reprice/strategy');
-  }
-
-  handleEditStrategy = () => {
-    this.props.setEditStrategy(true);
-    this.props.history.push('/react/reprice/strategy');
-  }
-
-  clearLocalState = () => {
-    this.setState({
-      isDrawerVisible: false
-    });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -403,9 +469,7 @@ class Products extends React.Component {
   handleSelectionChange = () => {
     if (this.gridApi) {
       const selectedItemsThisPage = this.gridApi.getSelectedNodes().map((row) => {
-        return {
-          sellerSku: row.data.sellerSku
-        };
+        return row.data.sellerSku;
       });
       this.props.setSelectedItems(selectedItemsThisPage);
     }
@@ -439,53 +503,115 @@ class Products extends React.Component {
     resizable: true,
   }
 
+  assignStrategyToSelectedProducts = () => {
+    const ref = this;
+    confirm({
+      title: 'Please select a strategy you want to assign to selected Products.',
+      content: 
+        (<Select
+          key='strategyAssign'
+          style={{ width: '300px', padding: '0px 8px' }}
+          placeholder='Select Strategy'
+          bordered={false}
+          onChange={(value) => this.setState({ strategyToBeAssigned: value })}
+        >
+          {this.getOptions()}
+        </Select>),
+      onOk() {
+        if (ref.state.strategyToBeAssigned === null) {
+          notification.error({
+            message: 'Select Strategy',
+            description: 'Please select a strategy to assign to products.',
+            top: 90,
+            duration: 0
+          });
+          return;
+        }
+        ref.props.assignStrategy(ref.state.strategyToBeAssigned, ref.props.Products.selectedItems).then(() => {
+          ref.props.getProducts();
+        });
+      },
+      onCancel() {
+      },
+    })
+
+  }
+
+  refreshGrid = () => {
+    this.props.getProducts();
+  }
+
   render() {
-    const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
+    const { pagination, fetching, products, totalProducts, strategies, allExistingProducts } = this.props.Products;
     return (
-      <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
+        {allExistingProducts === 0 ?
+          <div>
+            <Alert
+              message='Please wait! While we are setting up repricer, which may take upto 30 minutes.'
+              type='info'
+              showIcon
+              closable
+            />
+          </div> : null
+        }
         <PageHeader
-          style={{ height: '54px' }}
+          style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
           title='Repricer/Products'
           extra={[
-            <Select
-              key='strategy'
-              style={{ width: '200px' }}
-              placeholder='Select Strategy'
-              bordered={false}
-              allowClear={true}
-              onChange={(value) => this.handleStrategyFilter(value)}
-            >
-              {this.getOptions()}
-            </Select>,
-            <Select
-              key='reprice'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Repricer Filter'
-              bordered={false}
-              allowClear={true}
-              onChange={(value) => this.handleRepriceFilter(value)}
-            >
-              <Option value='true'>Enabled</Option>
-              <Option value='false'>Disabled</Option>
-            </Select>,
-            <Select
-              key='reprice'
-              style={{ width: '200px', padding: '0px 8px' }}
-              placeholder='Product Status'
-              bordered={false}
-              allowClear={true}
-              onChange={(value) => this.handleStatusFilter(value)}
-            >
-              <Option value='Active'>Active</Option>
-              <Option value='Inactive'>InActive</Option>
-            </Select>,
-            <Input
-              key='filter'
-              style={{ borderRadius: '8px'}}
-              placeholder='Search Products'
-              style={{width: '200px'}}
-              onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
-            />
+            <Row>
+              <Col key='col1'>
+                <Select
+                  key='strategy'
+                  style={{ width: '200px', padding: '0px 8px' }}
+                  placeholder='Select Strategy'
+                  bordered={false}
+                  allowClear={true}
+                  onChange={(value) => this.handleStrategyFilter(value)}
+                  >
+                  {this.getOptions()}
+                </Select>
+                <Select
+                  key='reprice1'
+                  style={{ width: '200px', padding: '0px 8px' }}
+                  placeholder='Repricer Filter'
+                  bordered={false}
+                  allowClear={true}
+                  onChange={(value) => this.handleRepriceFilter(value)}
+                  >
+                  <Option key='enable' value='true'>Enabled</Option>
+                  <Option key='disable' value='false'>Disabled</Option>
+                </Select>
+                <Select
+                  key='reprice2'
+                  style={{ width: '200px', padding: '0px 8px' }}
+                  placeholder='Product Status'
+                  bordered={false}
+                  allowClear={true}
+                  onChange={(value) => this.handleStatusFilter(value)}
+                  >
+                  <Option key='active' value='Active'>Active</Option>
+                  <Option key='inactive' value='Inactive'>InActive</Option>
+                </Select>
+                <Input
+                  suffix={
+                    <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                  key='filter'
+                  style={{ borderRadius: '8px'}}
+                  placeholder='Search'
+                  style={{width: '200px'}}
+                  onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
+                />
+              </Col>
+              <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right'} : { display: 'none' }}>
+                <Button key='btn1' onClick={() => this.assignStrategyToSelectedProducts()}>
+                  Assign Strategy
+                </Button>
+              </Col>
+            </Row>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -512,19 +638,28 @@ class Products extends React.Component {
             />
           </div>
         </Spin>
-        <div>
-          <Pagination
-            style={{ float: 'right' }}
-            current={pagination.pageNumber}
-            defaultPageSize={pagination.pageSize}
-            pageSizeOptions={['25', '50', '100']}
-            showSizeChanger
-            onShowSizeChange={this.onPageSizeChange}
-            // showQuickJumper
-            total={totalProducts}
-            onChange={this.onPageChange}
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
-          />
+        <div style={{ marginTop: '5px', height: '20px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalProducts}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Products`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
         </div>
       </div>
     )

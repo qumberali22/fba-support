@@ -1,30 +1,9 @@
 import React from 'react';
-import { Tooltip, Icon, PageHeader, Modal, Select, Col, Radio, Spin, Button, Pagination, Card } from 'antd';
-
-const { confirm } = Modal;
+import { Icon, PageHeader, Modal, Radio, Spin, Card, Divider } from 'antd';
 
 class Settings extends React.Component {
-  state = {
-    isRepricerLive: false
-  }
-
   componentDidMount() {
     this.props.getRepricerStatus();
-  }
- 
-  handleDeleteStrategy = () => {
-    const instance = this;
-    confirm({
-      title: 'Delete Strategy',
-      content: `Do you really want to Delete Strategy '${name}'?`,
-      okText: 'Yes',
-      cancelText: 'No',
-      onOk() {
-        // instance.props.deleteStrategy(_id);
-      },
-      onCancel() {
-      },
-    });
   }
 
   handleRepricerStatusChange = (value) => {
@@ -35,81 +14,64 @@ class Settings extends React.Component {
     }
   }
 
+  handleRepricerModeChange = (value) => {
+    this.props.setRepricerMode(this.props.currentUser._id, value);
+  }
+
   render() {
-    const { isRepricerLive } = this.state;
-    const { repricerEnabled } = this.props.Setting;
+    const { repricerEnabled, isRepricerLive } = this.props.Setting;
 
     return (
-      <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Reprice -> Settings'
-        />
-        <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-        <Card
-          style={{
-            boxShadow: `${repricerEnabled ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
-            borderRadius: '10px'
-          }}
-        >
-          <Radio.Group
-            onChange={(e) => this.handleRepricerStatusChange(e.target.value)}
-            value={repricerEnabled ? 'enable' : 'disable'}
-          >
-            <Radio.Button value='enable' style={repricerEnabled ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue' }}>
-              Enable
-            </Radio.Button>
-            <Radio.Button value='disable' style={repricerEnabled ? { color: 'grey', borderColor: 'grey' } : { backgroundColor: 'grey', color: 'white' }}>
-              Disable
-            </Radio.Button>
-          </Radio.Group>
-
-          {repricerEnabled ?
-            <div style={{ paddingTop: '30px' }}>
-              <h3 style={{ color: 'deepskyblue' }} >Repricer is Enabled</h3>
-              <h6>Repricer will Reprice your Products.</h6>
-            </div>
-            :
-            <div style={{ paddingTop: '30px' }}>
-              <h3 style={{ color: 'grey' }} >Repricer is Disabled</h3>
-              <h6>Repricer will not Reprice your Products.</h6>
-            </div>
-          }
-        </Card>
-
-
-
-          {/* <Select defaultValue='2' style={{ width: '70px'}}>
-            <Select.Option value='1'>1</Select.Option>
-            <Select.Option value='2'>2</Select.Option>
-            <Select.Option value='3'>3</Select.Option>
-            <Select.Option value='4'>4</Select.Option>
-            <Select.Option value='5'>5</Select.Option>
-            <Select.Option value='6'>6</Select.Option>
-            <Select.Option value='7'>7</Select.Option>
-            <Select.Option value='8'>8</Select.Option>
-            <Select.Option value='9'>9</Select.Option>
-            <Select.Option value='10'>10</Select.Option>
-            <Select.Option value='11'>11</Select.Option>
-            <Select.Option value='12'>12</Select.Option>
-          </Select>
-
-          <Radio.Group defaultValue='am'>
-            <Radio value='am'>AM</Radio>
-            <Radio value='pm'>PM</Radio>
-          </Radio.Group> */}
-
-
-
+      <div id='mainDivForRepriceModule' style={{ height: '100%'/*'calc(100% - 43px)'*/, marginLeft: '-20px', marginRight: '-20px' }}>
+        <Spin spinning={this.props.Setting.fetching} tip="Processing..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+          <PageHeader
+            style={{ height: '54px' }}
+            title='Settings'
+          />
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+          <Divider style={{ margin: '0px' }}/>
           <Card
-            style={{
-              marginTop: '15px',
-              boxShadow: `${isRepricerLive ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
-              borderRadius: '10px'
-            }}
+            bordered={false}
+            // style={{
+            //   boxShadow: `${repricerEnabled ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+            //   borderRadius: '10px'
+            // }}
           >
             <Radio.Group
-              onChange={() => this.setState({ isRepricerLive: !isRepricerLive })}
+              onChange={(e) => this.handleRepricerStatusChange(e.target.value)}
+              value={repricerEnabled ? 'enable' : 'disable'}
+            >
+              <Radio.Button value='enable' style={repricerEnabled ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue' }}>
+                Enable
+              </Radio.Button>
+              <Radio.Button value='disable' style={repricerEnabled ? { color: 'grey', borderColor: 'grey' } : { backgroundColor: 'grey', color: 'white' }}>
+                Disable
+              </Radio.Button>
+            </Radio.Group>
+
+            {repricerEnabled ?
+              <div style={{ paddingTop: '15px' }}>
+                <h3 style={{ color: 'deepskyblue' }} >Repricer is Enabled</h3>
+                <h6 style={{ marginTop: '-10px' }}>(Repricer will Reprice your Products.)</h6>
+              </div>
+              :
+              <div style={{ paddingTop: '15px' }}>
+                <h3 style={{ color: 'grey' }} >Repricer is Disabled</h3>
+                <h6 style={{ marginTop: '-10px' }}>(Repricer will not Reprice your Products.)</h6>
+              </div>
+            }
+          </Card>
+          <Divider style={{ margin: '0px' }} />
+          <Card
+            bordered={false}
+            // style={{
+            //   marginTop: '15px',
+            //   boxShadow: `${isRepricerLive ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+            //   borderRadius: '10px'
+            // }}
+          >
+            <Radio.Group
+              onChange={(e) => this.handleRepricerModeChange(e.target.value)}
               value={isRepricerLive ? 'live' : 'test'}
             >
               <Radio.Button value='live' style={isRepricerLive ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue'  }}>
@@ -121,21 +83,20 @@ class Settings extends React.Component {
             </Radio.Group>
 
             {isRepricerLive ?
-              <div style={{ paddingTop: '30px' }}>
+              <div style={{ paddingTop: '15px' }}>
                 <h3 style={{ color: 'deepskyblue' }} >Repricing is in LIVE MODE</h3>
-                <h6>Prices will directly update on Amazon When a competitor changes their prices. Click here to see all the price changes.</h6>
+                <h6 style={{ marginTop: '-10px' }} >(Prices will directly update on Amazon When a competitor changes their prices.)</h6>
               </div>
               :
-              <div style={{ paddingTop: '30px' }}>
+              <div style={{ paddingTop: '15px' }}>
                 <h3 style={{ color: 'grey' }} >Repricing is in TEST MODE.</h3>
-                <h6>You can see update prices on Suggestions page and confirm to update on Amazon. Click here to see all the price suggestions.</h6>
+                <h6 style={{ marginTop: '-10px' }} >(You can see update prices on Suggestions page and confirm to update on Amazon.)</h6>
               </div>
             }
           </Card>
-
-
-
-        </div>
+          <Divider style={{ margin: '0px' }}/>
+          </div>
+        </Spin>
       </div>
     )
   }

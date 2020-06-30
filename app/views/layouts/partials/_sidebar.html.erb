@@ -161,18 +161,20 @@
            </li>
          <% end %>
 
-         <% if current_user.is_owner_repricer? %>
             <li class="<%= 'active' if controller?('react/reprice') %>">
                <a href='#react-rp' data-toggle="collapse">
                   <em class="fa fa-tags"></em>
-                  <span>Repricer [Beta]</span>
+                  <span>Repricer</span>
                </a>
                <ul id="react-rp" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
+                     <%= link_to 'Dashboard', react_reprice_dashboard_path %>
+                  </li>
                   <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
                      <%= link_to 'Products', react_reprice_products_path %>
                   </li>
                   <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
-                     <%= link_to 'Strategies', react_reprice_strategy_listing_path %>
+                     <%= link_to 'Strategies', react_reprice_strategies_path %>
                   </li>
                   <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_price_history') %>">
                      <%= link_to 'Price History', react_reprice_price_history_path %>
@@ -182,7 +184,6 @@
                   </li>
                </ul>
             </li>
-         <% end %>
 
          <li class="<%= 'active' if controller?('inbound_flow') %>">
             <a href="#inbound_flow" title="Layouts" data-toggle="collapse">

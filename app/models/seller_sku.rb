@@ -135,6 +135,7 @@ class SellerSku < ApplicationRecord
 
   after_save :update_filterable_data
   after_update :update_sibling_skus, if: :pack_count_changed?
+  after_save :call_repricer_api, if: :cost_changed?
 
   def update_sibling_skus
     vendorasin.update_bundle_quantity_to_roots(pack_count, user_id) if vendorasin
@@ -560,6 +561,25 @@ class SellerSku < ApplicationRecord
       gating_code = "The item has a new FNSKU and can longer be posted under the existing one."
     end
     gating_code
+  end
+
+  def call_repricer_api
+    return if cost <= 0
+    begin
+      url = ACTION_URL_FOR_REPRICER  + "sync-updated-cost-price/" + user.id.to_s
+      body = {
+        sellerSku: sku,
+        costPrice: cost,
+        bundleQuantity: pack_count
+      }
+
+      response = HTTParty.patch(url, body: body.to_json)
+    rescue => e
+      ExceptionNotifier.notify_exception(
+        e,
+        data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
+      )
+    end
   end
 
   private

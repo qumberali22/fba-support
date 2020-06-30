@@ -28,6 +28,56 @@ class Api::V2::RepricerController < ActionController::API
     render json: response
   end
 
+  def get_strategy
+    query_params = request_url.split('/get_strategy')[1]
+    url = action_url + "get_strategy/" + query_params
+    begin
+      response = HTTParty.get(url)
+      if response['error']
+        response =  {
+          success: false,
+          error: response['error']
+        }
+      else
+        response = {
+          success: true,
+          strategy: response['strategy']
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
+  end
+
+  def get_product
+    query_params = request_url.split('/get_product')[1]
+    url = action_url + "get_product/" + query_params
+    begin
+      response = HTTParty.get(url)
+      if response['error']
+        response =  {
+          success: false,
+          error: response['error']
+        }
+      else
+        response = {
+          success: true,
+          product: response['product'],
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
+  end
+
   def get_strategies
     query_params = request_url.split('/get_strategies')[1]
     url = action_url + "get_strategies/" + query_params
@@ -105,6 +155,30 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def sync_updated_cost_price
+    url = action_url  + "sync-updated-cost-price/" + params[:id]
+
+    begin
+      response = HTTParty.patch(url, body: params[:product])
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def delete_strategy
     url = action_url  + "strategies/" + params[:id]
 
@@ -148,7 +222,37 @@ class Api::V2::RepricerController < ActionController::API
         render json: {
           success: true,
           products: response['products'],
-          total_records: response['total']
+          total_records: response['total'],
+          strategies: response['strategies'],
+          allExistingProducts: response['allExistingProducts']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def get_daily_histories
+    request_url = request.original_fullpath
+    query_params = request_url.split('/get_daily_histories')[1]
+
+    url = action_url + "dashboard/get-daily-histories" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          dailyHistories: response['dailyHistories']
         }
       end
     rescue => e
@@ -280,6 +384,52 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def set_repricer_mode
+    url = action_url  + "users/set-repricer-mode"
+    begin
+      response = HTTParty.post(url, body: params[:repricer])
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          user: response['user']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def assign_strategy
+    url = action_url  + "products/assign-strategy"
+    begin
+      response = HTTParty.post(url, body: params[:repricer])
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          user: response['user']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def unsubscribe_repricer
     url = action_url  + "users/unsubscribe-to-repricer/" + params[:id]
 
@@ -322,8 +472,8 @@ class Api::V2::RepricerController < ActionController::API
       else
         render json: {
           success: true,
-          price_history_list: response['priceHistoryList'],
-          total_records: response['total']
+          priceHistories: response['priceHistoryList'],
+          totalRecords: response['histories']
         }
       end
     rescue => e

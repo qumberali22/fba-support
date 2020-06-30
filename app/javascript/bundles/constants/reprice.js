@@ -153,19 +153,19 @@ export const REPRICE_CHANGE_TREE_CODES = {
 };
 
 const REPRICE_MAPPING = {
-  buyBoxThenLowest: 'Competition type buybox then lowest',
-  lowestThenBuyBox: 'Competition type lowest then buybox',
-  onlyBuyBox: 'Competition type BuyBox',
-  onlyLowest: 'Competition type Lowest',
-  default: 'Price calculation according to Strategy',
-  belowMinimum: 'Competitor price is below minimum',
-  aboveMaximum: 'Competitor price is above maximum',
+  buyBoxThenLowest: '',
+  lowestThenBuyBox: '',
+  onlyBuyBox: 'Competiting for BuyBox',
+  onlyLowest: 'Competiting against Lowest Offer',
+  default: 'Calculated price based on strategy',
+  belowMinimum: 'it is below minimum price',
+  aboveMaximum: 'it is above maximum price',
   noCompetitor: 'No competitor found',
   ifYouAreOnlySeller: 'You are only seller',
   dontReprice: 'Do not reprice',
   setMinimum: 'Set price to minimum',
   setMaximum: 'Set price to maximum',
-  byCompetition: 'Reprice by competiton',
+  byCompetition: 'Reprice to competition above minimum price',
   buyBoxWinner: 'You are buybox winner',
   competitionBelowBuyBoxExists: 'If offers below or equal buybox exist',
   competitionBelowBuyBoxNotExists: 'If offers below or equal buybox not exist',
@@ -184,7 +184,10 @@ export const getChangeType = (obj, endValue) => {
     if (typeof v === 'object') {
       const childKey = getChangeType(v, endValue);
       if (childKey) {
-        return (`${REPRICE_MAPPING[key]} , ${childKey}`);
+        if (REPRICE_MAPPING[key] !== '') {
+          return (`${REPRICE_MAPPING[key]} , ${childKey}`);
+        }
+        return childKey;
       }
     } else if (v === endValue) {
       return REPRICE_MAPPING[key];
