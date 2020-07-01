@@ -1,6 +1,5 @@
-import React from 'react';
-import { Card, Button, Input, Modal, Form, Select, notification } from 'antd';
-// import Stripe from 'stripe';
+import React, { useState } from 'react';
+import { Input, Modal, Form, Select, notification } from 'antd';
 const { Group } = Input;
 const { Option } = Select;
 
@@ -10,14 +9,24 @@ const formItemStyle = {
 
 const stripe = Stripe(process.env.STRIPE_PUBLISHABLE_KEY);
 
-const BankAccountModal = ({ form, isAddBankModalOpen, onClose }) => {
-  const { getFieldDecorator, validateFieldsAndScroll } = form;
+const BankAccountModal = ({
+  form,
+  isAddBankModalOpen,
+  onClose,
+  addBankAccountWithStripe,
+  getCardsForUser,
+  current_user
+}) => {
+  const [loading, setLoading] = useState(false);
+  const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
+  const { id: userId } = current_user;
 
   const handleSubmitAccount = () => {
     validateFieldsAndScroll((err, values) => {
       if (err) return;
 
       const { name, rountingNumber, type, accountNo } = values;
+      setLoading(true);
 
       stripe
         .createToken('bank_account', {
@@ -38,11 +47,16 @@ const BankAccountModal = ({ form, isAddBankModalOpen, onClose }) => {
             });
           }
 
-          notification.success({
-            message: 'ADD BANK ACCOUNT',
-            description: 'Bank account has been added successfully.',
-            top: 65
-          });
+          addBankAccountWithStripe({ token: token.id })
+            .then(({ isAdded }) => {
+              setLoading(false);
+              if (!isAdded) return;
+
+              getCardsForUser(userId);
+              resetFields();
+              onClose();
+            });
+
         });
     });
   }
@@ -53,6 +67,8 @@ const BankAccountModal = ({ form, isAddBankModalOpen, onClose }) => {
       title='Add New Bank Account'
       visible={isAddBankModalOpen}
       onOk={handleSubmitAccount}
+      okText='Add Bank Account'
+      confirmLoading={loading}
       destroyOnClose={true}
       onCancel={onClose}
       maskClosable={false}>

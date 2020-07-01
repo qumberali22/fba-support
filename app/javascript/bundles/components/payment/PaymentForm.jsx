@@ -337,6 +337,7 @@ class PaymentForm extends React.Component {
 
         <BankAccountModal
           {...this.state}
+          {...paymentFormProps}
           onClose={() => this.setState({ isAddBankModalOpen: false })}
         />
       </div>

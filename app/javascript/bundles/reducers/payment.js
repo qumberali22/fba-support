@@ -17,7 +17,10 @@ const initialState = {
     filters: [],
     sortOptions: {}
   },
-  coupon_code: null
+  coupon_code: null,
+  bankAccount: {
+    loading: false
+  }
 };
 
 const payment = (state = initialState, action) => {
@@ -274,6 +277,25 @@ const payment = (state = initialState, action) => {
       return {
         ...state,
         loading: false
+      };
+    }
+    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST': {
+      return {
+        ...state,
+        bankAccount: {
+          ...state.bankAccount,
+          loading: true
+        }
+      };
+    }
+    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED':
+    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS': {
+      return {
+        ...state,
+        bankAccount: {
+          ...state.bankAccount,
+          loading: false
+        }
       };
     }
     default:
