@@ -44,9 +44,10 @@ class ShipmentInvoice < ApplicationRecord
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
 
   scope :requested, -> { where.not(payment_requested_at: nil).where(paid_date: nil) }
+  scope :declined, -> { where(declined: true) }
 
   after_create :generate_preparation_charges
-  after_save :set_invoice_reference
+  after_save :set_invoice_reference, :set_declined_status
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
@@ -158,5 +159,9 @@ class ShipmentInvoice < ApplicationRecord
 
   def labeling_charges
     (created_at > "20 April 2020".to_date.end_of_day) ? 0.34 : 0.22
+  end
+
+  def set_declined_status
+    update_columns(declined: false) if paid_date.present?
   end
 end
