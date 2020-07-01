@@ -298,6 +298,12 @@ class Grid extends React.Component {
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      headerName: 'Expiry Date',
+      field: 'expired_date',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
       headerName: 'Created at',
       field: 'created_at',
       width: 170,
