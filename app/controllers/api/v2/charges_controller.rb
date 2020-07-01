@@ -238,4 +238,8 @@ class Api::V2::ChargesController < ActionController::API
     end
 
   end
+
+  def verify_bank_account
+    binding.pry
+  end
 end
