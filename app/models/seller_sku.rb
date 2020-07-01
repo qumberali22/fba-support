@@ -98,6 +98,7 @@
 #  pack_count                               :integer          default(1)
 #  skip_from_calculation                    :boolean          default(FALSE)
 #  stranded                                 :boolean          default(FALSE)
+#  ship_fee                                 :float(24)        default(0.0)
 #
 # Indexes
 #
@@ -117,7 +118,8 @@ class SellerSku < ApplicationRecord
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'
   has_many    :vendoritems
   has_many    :pending_pos, through: :vendoritems
-  has_many    :mws_order_items, foreign_key: :sku, primary_key: :sku
+  has_many    :mws_order_items
+  # , foreign_key: :sku, primary_key: :sku
   has_many    :inventory_histories, dependent: :destroy
   has_many    :financial_events
   has_many    :fba_removal_shipments
