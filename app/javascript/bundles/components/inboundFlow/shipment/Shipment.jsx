@@ -288,7 +288,7 @@ class Grid extends React.Component {
 
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [], current_user } = this.props;
-    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
     const filterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[filterIndex] || {};

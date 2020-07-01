@@ -93,7 +93,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:warehouse] = warehouse
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact
-      hash[:ship_to_addresses] = current_ship_to_addresses
+      hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
       hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
       hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
       hash[:total_warehouse_pending_quantity] = total_warehouse_pending_quantity
@@ -240,8 +240,13 @@ class PendingPoIndex < ApplicationRecord
     vendor&.user&.company
   end
 
-  def current_ship_to_addresses
+  def current_ship_to_addresses(user = nil)
     company_addresses = company ? company.addresses.ids : []
-    Address.where(id: [company_addresses, Address.owner_addresses.ids].flatten)
+    addresses = Address.where(id: [company_addresses, Address.owner_addresses.ids, company_address_id].flatten)
+    return addresses if user.blank? || user.affiliate_manager.blank?
+
+    affiliate_manager_addresses = Address.where(id: user.affiliate_manager&.company&.addresses&.ids)
+    addresses = addresses.or(affiliate_manager_addresses)
+    addresses.as_json(ids: affiliate_manager_addresses.ids)
   end
 end
