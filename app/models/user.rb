@@ -539,4 +539,8 @@ class User < ApplicationRecord
   def owner_worker?
     warehouse_manager.present? && warehouse_manager.is_owner?
   end
+
+  def declined_invoices_present?
+    shipment_invoices.declined.present?
+  end
 end
