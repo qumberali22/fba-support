@@ -512,7 +512,7 @@ export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
 
   return axios({
     method: 'POST',
-    url: 'api/v2/charges/verify_bank_account',
+    url: '/api/v2/charges/verify_bank_account',
     data: {
       bank_account_token: token
     }
