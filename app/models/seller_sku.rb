@@ -98,6 +98,7 @@
 #  pack_count                               :integer          default(1)
 #  skip_from_calculation                    :boolean          default(FALSE)
 #  stranded                                 :boolean          default(FALSE)
+#  ship_fee                                 :float(24)        default(0.0)
 #
 # Indexes
 #
