@@ -386,12 +386,12 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_pending_pos
     if current_user.admin? || current_user.owner_worker?
-      PendingPo.all
+      PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor])
     elsif current_user.warehouse_worker?
       if current_user.worker_of_affiliate?
         current_user.warehouse_manager.pending_pos_for_work_orders
       else
-        current_user.warehouse_manager.pending_pos
+        current_user.warehouse_manager.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor])
       end
     else
       current_user.pending_pos_for_work_orders
