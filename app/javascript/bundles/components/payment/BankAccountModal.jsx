@@ -39,6 +39,7 @@ const BankAccountModal = ({
         })
         .then(({ token, error }) => {
           if (error) {
+            setLoading(false)
             const { message } = error || {};
             return notification.error({
               message: 'ADD BANK ACCOUNT',
@@ -70,7 +71,10 @@ const BankAccountModal = ({
       okText='Add Bank Account'
       confirmLoading={loading}
       destroyOnClose={true}
-      onCancel={onClose}
+      onCancel={() => {
+        resetFields();
+        onClose();
+      }}
       maskClosable={false}>
       <Form
         layout='vertical'
