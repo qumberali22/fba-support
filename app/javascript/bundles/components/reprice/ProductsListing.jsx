@@ -167,7 +167,7 @@ class Products extends React.Component {
   }
 
   manualPricingChecker = (id) => {
-    if (!id) return false;
+    if (!id) return true;
     const { strategies } = this.props.Products;
     const [reqStrategy] = strategies.filter((str) => str._id === id);
     if (reqStrategy && reqStrategy.minMaxPricing && reqStrategy.minMaxPricing.profitType === 'manualPricing') return true;
