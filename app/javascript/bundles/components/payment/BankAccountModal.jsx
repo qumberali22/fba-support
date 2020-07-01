@@ -48,7 +48,9 @@ const BankAccountModal = ({
             });
           }
 
-          addBankAccountWithStripe({ token: token.id })
+          const { bank_account } = token || {};
+
+          addBankAccountWithStripe({ token: bank_account.id })
             .then(({ isAdded }) => {
               setLoading(false);
               if (!isAdded) return;
