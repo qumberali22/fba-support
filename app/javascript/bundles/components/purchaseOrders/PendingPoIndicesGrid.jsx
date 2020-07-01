@@ -278,15 +278,16 @@ class Grid extends React.Component {
         let addressList = [];
         if (ship_to_addresses && ship_to_addresses.length) {
           addressList = ship_to_addresses.map(({ id, title, affiliate_address }) => {
+            if (affiliate_address) {
+              return (
+                <Option key={id} value={id}>
+                  <div>{title} (Manager)</div>
+                </Option>
+              );
+            }
             return (
               <Option key={id} value={id}>
                 <div>{title}</div>
-                {(affiliate_address)
-                  && (
-                    <div style={{ fontSize: "13px", marginTop: '5px' }}>
-                      <Tag color='red'>Manager</Tag>
-                    </div>
-                  )}
               </Option>
             );
           });
