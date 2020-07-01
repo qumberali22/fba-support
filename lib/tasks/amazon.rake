@@ -26,6 +26,23 @@ namespace :amazon do
     end
   end
 
+  desc "Update Seller sku id in order items"
+  task update_order_item_ref: :environment do
+    puts User.where(mws_key_valid: true).count
+    User.where(mws_key_valid: true, mws_access_acces_key: nil).each_with_index do |user, index|
+      puts index
+      user.mws_orders.each do |mws_order|
+        mws_order.mws_order_items.each do |mws_order_item|
+          seller_sku = user.seller_skus.find_by(sku: mws_order_item.sku)
+          if seller_sku&.sku
+            mws_order_item.update(seller_sku_id: seller_sku.id) if mws_order_item.seller_sku_id.blank?
+          end
+        end
+      end
+      user.update_columns(mws_access_acces_key: "done")
+    end
+  end
+
   def format_fields(financial_data, data_hash, prefix_name)
     return if data_hash.blank?
     financial_data[prefix_name + 'CurrencyAmount'] = data_hash['CurrencyAmount']
