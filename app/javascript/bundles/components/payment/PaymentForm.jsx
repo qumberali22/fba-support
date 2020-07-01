@@ -6,6 +6,8 @@ import InvoiceGrid from './InvoiceGrid';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
 
+import BankAccountModal from './BankAccountModal';
+
 class PaymentForm extends React.Component {
   componentDidMount() {
     const { paymentFormProps } = this.props;
@@ -16,7 +18,8 @@ class PaymentForm extends React.Component {
   }
 
   state = {
-    isCardModalOpen: false
+    isCardModalOpen: false,
+    isAddBankModalOpen: false
   }
 
   submit = (e) => {
@@ -176,7 +179,7 @@ class PaymentForm extends React.Component {
               <PlaidLink
                 key='3'
                 style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                clientName="React Plaid Setup"
+                clientName="Sales.Support"
                 env={process.env.PLAID_ENV}
                 selectAccount
                 product={[process.env.PLAID_PRODUCTS]}
@@ -185,16 +188,15 @@ class PaymentForm extends React.Component {
                 onSuccess={this.handleOnSuccess}
               >
                 <Icon type='bank'/>
-                <span  style={{ paddingLeft: '5px' }}>Add Bank Account</span>
-              </PlaidLink>: null
-              // <Button
-              //   key='2'
-              //   type='danger'
-              //   style={{ marginRight: '31px' }}
-              //   onClick={() => deleteAcount()}
-              //   icon='delete'>
-              //   Delete Account
-              // </Button>
+                <span  style={{ paddingLeft: '5px' }}>Add Bank Account with PLAID</span>
+              </PlaidLink>: null,
+              <Button
+                key='4'
+                onClick={() => this.setState({ isAddBankModalOpen: true })}
+                style={{ marginRight: '31px' }}
+                icon='bank'>
+                Add Bank Account with Stripe
+              </Button>
             ]}
           />
         </div>
@@ -274,7 +276,7 @@ class PaymentForm extends React.Component {
                     ? <PlaidLink
                       key='7'
                       style={{ width: '100%', background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                      clientName="React Plaid Setup"
+                      clientName="Sales.Support"
                       env={process.env.PLAID_ENV}
                       selectAccount
                       product={[process.env.PLAID_PRODUCTS]}
@@ -332,6 +334,11 @@ class PaymentForm extends React.Component {
         <div style={{ height: '70%' }}>
           <InvoiceGrid/>
         </div>
+
+        <BankAccountModal
+          {...this.state}
+          onClose={() => this.setState({ isAddBankModalOpen: false })}
+        />
       </div>
     );
   }
