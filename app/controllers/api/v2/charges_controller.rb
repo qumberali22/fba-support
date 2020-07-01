@@ -240,6 +240,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def verify_bank_account
-    binding.pry
+    bank_account = BankAccountManagementService.new(current_user).generate_bank_account_by_token(params[:bank_account_token])
+    bank_account.verify({amounts: [32, 45]})
   end
 end
