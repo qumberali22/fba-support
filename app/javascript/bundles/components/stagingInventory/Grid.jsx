@@ -317,7 +317,8 @@ class Grid extends React.Component {
           work_order_detail,
           inbound_shipment_item,
           images,
-          isCheckSKULoading
+          isCheckSKULoading,
+          expired_date
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
@@ -355,6 +356,11 @@ class Grid extends React.Component {
           );
         }
 
+        let exp = null;
+        if (expired_date) {
+          exp = moment(expired_date, 'YYYY-MM-DD').format('DDMMYY');
+        }
+
         return (
           <DefaultActions
             data={data}
@@ -370,7 +376,8 @@ class Grid extends React.Component {
                 title: name || item_name || vendortitle,
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation
+                printLocation,
+                exp
               });
 
               GetFBALabel({
@@ -393,7 +400,8 @@ class Grid extends React.Component {
                 title: name || item_name || vendortitle,
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation
+                printLocation,
+                exp
               });
 
               GetFBALabel({
@@ -519,10 +527,11 @@ class Grid extends React.Component {
     title,
     locations,
     dateCreated,
-    printLocation
+    printLocation,
+    exp
   }) => {
     const items = [
-      { fnsku, qty: qtyInBox }
+      { fnsku, qty: qtyInBox, exp }
     ];
 
     mix2DLabel({
@@ -535,7 +544,7 @@ class Grid extends React.Component {
       is2D: true,
       locations,
       dateCreated,
-      printLocation
+      printLocation,
     });
   }
 
