@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 
-import GridReceiving from '../../components/inboundFlow/Receiving';
+import GridReceiving from '../../components/inboundFlow/receiving/ReceivingGrid';
 import GridShipment from '../../components/inboundFlow/shipment/Shipment';
 import GridWorkOrder from '../../components/stagingInventory/Grid';
 

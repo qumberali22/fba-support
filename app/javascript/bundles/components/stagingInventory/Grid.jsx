@@ -74,7 +74,7 @@ class Grid extends React.Component {
           field: 'workable.pending_po_index.po_code',
           width: 120,
           cellRenderer: ({ value, data }) => {
-            return (value || data.workable.pending_po_index.po_name || 'N/A');
+            return (value || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
           }
         }, {
           headerName: 'Title',
@@ -838,6 +838,8 @@ class Grid extends React.Component {
             placeholder='Select stageable type'
             onChange={this.selectStageableType}>
             <Option value='PendingPo'>Pending PO</Option>
+            <Option value='LocationItem'>Internal Storage</Option>
+            <Option value='FbaRemovalShipment'>Fba Removal Shipment</Option>
           </Select>
         )
       },

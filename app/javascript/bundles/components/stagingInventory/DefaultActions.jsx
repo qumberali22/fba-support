@@ -15,7 +15,8 @@ export default ({
     loose_box: looseBox,
     box_qty,
     inbound_shipment_item,
-    printed_labels_count
+    printed_labels_count,
+    workable_type
   } = data;
 
   const { inbound_shipment } = inbound_shipment_item || {};
@@ -152,6 +153,7 @@ export default ({
         }}>
         <Tooltip title='Delete'>
           <Button
+            disabled={['LocationItem', 'FbaRemovalShipment'].includes(workable_type)}
             type='danger'
             style={{ width: 35 }}
             icon='delete'

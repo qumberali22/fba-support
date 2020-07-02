@@ -183,9 +183,9 @@ when 'staging'
     runner "PullInventoryOrderWorker.new.perform()", :environment => :staging
   end
 
-  every 4.hours do
-    rake "re_order:build_inventory", :environment => :staging
-  end
+  # every 4.hours do
+  #   rake "re_order:build_inventory", :environment => :staging
+  # end
 
   every 8.hours do
     runner "SyncEstimatedFeesWorker.perform_async()", :environment => :staging

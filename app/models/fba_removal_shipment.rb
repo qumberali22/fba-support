@@ -40,9 +40,11 @@ class FbaRemovalShipment < ApplicationRecord
   belongs_to :user
   belongs_to :seller_sku
   has_many :rs_images
+  has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
   accepts_nested_attributes_for :rs_images, allow_destroy: true
   validates :relist_asin, presence: {if: :assign_to_same_shipments, message: "Relist ASIN must be present if assigning all shipments"}
   validates :relist_sku, presence: {if: :assign_to_same_shipments, message: "Relist SKU must be present if assigning all shipments"}
+
 
   after_save :update_invoice, if: :received_quantity_changed?
 
@@ -150,8 +152,9 @@ class FbaRemovalShipment < ApplicationRecord
     purchase_order
   end
 
-  def add_to_work_order(quantity, bundle_quantity = nil)
-    work_orders.create({working_quantity: quantity, vendoritem_id: vendoritem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: bundle_quantity.nil? ? vendoritem.packcount : bundle_quantity, receiver_id: current_user.id })
+  def vendoritem
+    vendor = user.vendors.where(name: 'Removal Order').first_or_create
+    Vendoritem.find_by(vendorasin_id: seller_sku.vendorasin_id, vendor_id: vendor.id)
   end
 
   def manage_po_for_quantity vendor, previous_sellable_quantity
@@ -174,6 +177,14 @@ class FbaRemovalShipment < ApplicationRecord
     end
 
     purchase_order.update(order_quantity: purchase_order.order_quantity - quantity_to_be_deducted)
+  end
+
+  def sync_quantity(quantity)
+    if quantity > sellable_quantity.to_i
+      false
+    else
+      update(sellable_quantity: (sellable_quantity.to_i - quantity) )
+    end
   end
 
 end

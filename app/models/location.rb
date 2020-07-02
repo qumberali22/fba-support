@@ -16,6 +16,7 @@
 #
 
 class Location < ApplicationRecord
+
   belongs_to :user, optional: true
   has_many :location_histories
   has_many :location_items
@@ -27,6 +28,77 @@ class Location < ApplicationRecord
   def set_removal_action
     self.removal_action = false if user_id_changed?
     true
+  end
+
+  def insert_items(items, vendor_id)
+    lh = location_histories.find_by(user_id: user_id)
+    lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
+    items.to_a.each do |item|
+      item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
+      return ["Item doesn't exist!", 422] if [item[:storeditem_id]].any?(&:blank?)
+      location_item = add_location_item(item)
+      if Vendoritem.find_by_id(item[:storeditem_id]).seller_sku.blank?
+        UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
+        location_item.update(relist_status: "Pending")
+      else
+        location_item.update(relist_status: "Completed")
+      end
+    end
+
+    ['Items Added/Updated successfully!', 200]
+  end
+
+  def add_location_item(item)
+    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id]).first_or_create
+    location_item.update(item_status: item[:item_status])
+    location_item.update(sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
+    location_item.update(unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
+    location_item
+  end
+
+  def get_storeditem_id(item, vendor_id)
+    case item[:item_status]
+    when 'PackCount','General','Gated'
+      item[:item_ref].to_i
+    when 'Excessive'
+      item_by_ref(item, vendor_id)
+    end
+  end
+
+  def item_by_ref(item, vendor_id)
+    if item[:item_ref].length == 10
+      vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
+      vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      [vendoritem&.id, vendorasin&.id]
+    elsif item[:item_ref].length == 12
+      vendorasin = Vendorasin.where(upc: item[:item_ref]).first
+      vendoritem = nil
+      if vendorasin.present?
+        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      else
+        vendorasin = parse_product_data(item[:item_ref])
+        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
+      end
+      [vendoritem&.id, vendorasin&.id]
+    else
+      [nil, nil]
+    end
+  end
+
+  def parse_product_data upc
+    vendorasin = nil
+    begin
+      matching_products = user.set_client.get_matching_product_for_id('UPC', upc).parse
+      asins = [product_data["Products"]["Product"]].flatten
+      asins.each do |asin_data|
+        asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
+        vendorasin = Vendorasin.where(asin: asin).first_or_create
+        break
+      end
+      vendorasin
+    rescue Exception => e
+      vendorasin
+    end
   end
 
   def add_items(items)
@@ -41,8 +113,8 @@ class Location < ApplicationRecord
 
   def update_or_add_location(item)
     location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"]).first_or_create
-    location_item.update(sellable_quantity: item["sellable_quantity"].to_i) if item["sellable_quantity"].present?
-    location_item.update(unsellable_quantity: item["unsellable_quantity"].to_i) if item["unsellable_quantity"].present?
+    location_item.update(sellable_quantity: location_item.sellable_quantity + item["sellable_quantity"].to_i) if item["sellable_quantity"].present?
+    location_item.update(unsellable_quantity: location_item.unsellable_quantity + item["unsellable_quantity"].to_i) if item["unsellable_quantity"].present?
     location_item
   end
 
