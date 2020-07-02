@@ -29,7 +29,6 @@
 #  default_source_bank   :boolean          default(FALSE)
 #  source_last_four      :string(255)
 #  chargeable_total      :float(24)
-#  declined              :boolean          default(FALSE)
 #
 
 class ShipmentInvoice < ApplicationRecord

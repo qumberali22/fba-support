@@ -165,7 +165,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
-          order_quantity: po_item.order_quantity,
+          order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
           case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee

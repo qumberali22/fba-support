@@ -32,6 +32,7 @@
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
 #  reimbursed                   :integer
+#  buy_box_price                :float(24)
 #
 # Indexes
 #
