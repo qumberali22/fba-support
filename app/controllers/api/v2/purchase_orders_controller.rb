@@ -124,6 +124,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     vendoritem_ids = po_items.pluck(:vendoritem_id)
     result = create_skus_from_vendor(vendoritem_ids, true)
     error_sku_create = nil
+    errored_skus = result[:error_list]
 
     if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
       error_sku_create = "Seller SKU is not created."
@@ -147,7 +148,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       user = po_item.vendoritem.vendor.user
       sku = po_item.vendoritem.seller_sku
 
-      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
+      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity, errored_skus).generate_shipment_plan
       if final_sku.try(:sku_status) != "OK"
         errored_shipment_items << po_item
       end

@@ -277,7 +277,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL OR seller_skus.sku_status like ? OR seller_skus.sku_status like ? ", "%UNKNOWN_SKU%", "%NOT_IN_PRODUCT_CATALOG%")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -304,7 +304,7 @@ module SellerSkusHelper
     sku_titles = []
 
     vendoritems.each do |vendoritem|
-      if vendoritem.seller_sku.present? && vendoritem.seller_sku.sku_status != "This SKU is currently not in your FBA Catalog. Please try confirming again!"
+      if vendoritem.seller_sku.present?
         sku_title = vendoritem.seller_sku.sku
       else
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
@@ -440,6 +440,7 @@ module SellerSkusHelper
       end
     end
     result[:error_message] = error_message
+    result[:error_skus] = error_list
     return result
   end
 
