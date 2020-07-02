@@ -499,18 +499,20 @@ class Grid extends React.Component {
   }
 
   saveForRelisting = () => {
-    const { saveReListing, relist_sku } = this.props;
+    const { saveReListing, relist_sku, getStorageLocationsItems } = this.props;
     const { selectedRow, asin, sku } = this.state;
     const { id } = selectedRow || {};
     if ((!sku) && relist_sku && relist_sku.length) {
       saveReListing(id, asin, relist_sku).then(() => {
         this.clearLocalState();
+        getStorageLocationsItems();
       }).catch(() => {
         this.clearLocalState();
       });
     } else {
       saveReListing(id, asin, sku).then(() => {
         this.clearLocalState();
+        getStorageLocationsItems();
       }).catch(() => {
         this.clearLocalState();
       });
