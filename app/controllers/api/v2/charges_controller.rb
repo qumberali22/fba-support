@@ -240,7 +240,17 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def verify_bank_account
-    bank_account = BankAccountManagementService.new(current_user).generate_bank_account_by_token(params[:bank_account_token])
-    bank_account.verify({amounts: [32, 45]})
+    begin
+      bank_account = BankAccountManagementService.new(current_user).generate_bank_account_by_token(params[:bank_account_token])
+      if bank_account
+        bank_account.verify({amounts: [32, 45]})
+        response = {success: true, account: bank_account}
+      else
+        response = {success: false, message: "Account cannot be created!"}
+      end
+    rescue => e
+      response = {success: false, message: e.message}
+    end
+    render json: response
   end
 end
