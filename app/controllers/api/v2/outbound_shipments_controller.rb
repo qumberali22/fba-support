@@ -549,7 +549,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def work_orders_json(search:, page:, per_page:, user_id: nil)
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
-    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos
+    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos_for_work_orders
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
 
     orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
@@ -593,9 +593,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     if current_user.admin? || current_user.owner_worker?
       OutboundShipment.where(removal_label_status: nil)
     elsif current_user.warehouse_worker?
-      current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      if current_user.worker_of_affiliate?
+        current_user.warehouse_manager.work_orders_for_affiliates
+      else
+        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      end
     else
-      current_user.work_orders.where(removal_label_status: nil)
+      current_user.work_orders_for_affiliates
     end
   end
 

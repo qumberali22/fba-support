@@ -98,6 +98,7 @@
 #  pack_count                               :integer          default(1)
 #  skip_from_calculation                    :boolean          default(FALSE)
 #  stranded                                 :boolean          default(FALSE)
+#  ship_fee                                 :float(24)        default(0.0)
 #
 # Indexes
 #
@@ -117,7 +118,8 @@ class SellerSku < ApplicationRecord
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'
   has_many    :vendoritems
   has_many    :pending_pos, through: :vendoritems
-  has_many    :mws_order_items, foreign_key: :sku, primary_key: :sku
+  has_many    :mws_order_items
+  # , foreign_key: :sku, primary_key: :sku
   has_many    :inventory_histories, dependent: :destroy
   has_many    :financial_events
   has_many    :fba_removal_shipments
@@ -135,6 +137,7 @@ class SellerSku < ApplicationRecord
 
   after_save :update_filterable_data
   after_update :update_sibling_skus, if: :pack_count_changed?
+  after_save :call_repricer_api, if: :cost_changed?
 
   def update_sibling_skus
     vendorasin.update_bundle_quantity_to_roots(pack_count, user_id) if vendorasin
@@ -369,6 +372,10 @@ class SellerSku < ApplicationRecord
     @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
+  def sellable_cost
+    quantity_for_restocking * cost
+  end
+
   def update_filterable_data
     update_columns(sales_velocity_for_1_days: sales_velocity_for(1),
                    sales_velocity_for_7_days: sales_velocity_for(7),
@@ -556,6 +563,25 @@ class SellerSku < ApplicationRecord
       gating_code = "The item has a new FNSKU and can longer be posted under the existing one."
     end
     gating_code
+  end
+
+  def call_repricer_api
+    return if cost <= 0
+    begin
+      url = ACTION_URL_FOR_REPRICER  + "sync-updated-cost-price/" + user.id.to_s
+      body = {
+        sellerSku: sku,
+        costPrice: cost,
+        bundleQuantity: pack_count
+      }
+
+      response = HTTParty.patch(url, body: body.to_json)
+    rescue => e
+      ExceptionNotifier.notify_exception(
+        e,
+        data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
+      )
+    end
   end
 
   private

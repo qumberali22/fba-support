@@ -17,9 +17,10 @@ class Api::V2::AddressesController < ActionController::API
   def company_addresses
     @company = Company.find_by(id: params[:id])
     if @company
+      affiliate_manager_addresses = Address.where(id: current_user.affiliate_manager&.company&.addresses&.ids)
       response = {
         status: 200,
-        addresses: Address.where(id: [@company.addresses.ids, Address.owner_addresses.ids].flatten),
+        addresses: Address.where(id: [@company.addresses.ids, Address.owner_addresses.ids, current_user.affiliate_manager_company.try(:addresses).try(:ids)].flatten).as_json(ids: affiliate_manager_addresses.ids),
       }
     else
       response = {

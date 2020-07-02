@@ -34,6 +34,8 @@ class FiltersService
         order_string += "final_fullfillable_quantity"
       elsif key == "total_cost"
         order_string += "seller_skus.cost * item_quantity #{value.upcase}";
+      elsif  key == "break_even"
+        order_string += "(seller_skus.cost * seller_skus.pack_count) + vendorasins.fbafee + vendorasins.storagefee + vendorasins.commissiionfee ";
       else
         order_string += "#{key}"
       end
@@ -144,15 +146,19 @@ class FiltersService
   end
 
   def self.make_aggregate_records_hash(inventories, user)
-    last_1_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 1.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_7_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 7.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_30_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 30.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_60_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 60.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_90_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 90.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
-    last_360_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 360.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    beginning_of_day = Time.now.beginning_of_day
+    end_date = Date.yesterday.end_of_day
+    last_1_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day, end_date: Time.now)
+    last_7_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day - 7.day, end_date: end_date)
+    last_15_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day - 15.day, end_date: end_date)
+    last_30_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day - 30.day, end_date: end_date)
+    last_60_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day - 60.day, end_date: end_date)
+    last_90_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day - 90.day, end_date: end_date)
+    last_360_day_stats = SaleStatsByOrdersService.call(user: user, start_date: beginning_of_day - 360.day, end_date: end_date)
 
     last1daysales = last_1_day_stats[:total_units_sold]
     last7daysales = last_7_day_stats[:total_units_sold]
+    last15daysales = last_15_day_stats[:total_units_sold]
     last30daysales = last_30_day_stats[:total_units_sold]
     last60daysales = last_60_day_stats[:total_units_sold]
     last90daysales = last_90_day_stats[:total_units_sold]
@@ -166,6 +172,7 @@ class FiltersService
       sales_data: {
         last1daysales:   last1daysales,
         last7daysales:   last7daysales,
+        last15daysales:   last15daysales,
         last30daysales:  last30daysales,
         last60daysales:  last60daysales,
         last90daysales:  last90daysales,
@@ -174,6 +181,7 @@ class FiltersService
       income_data: {
         last1dayincome:   last_1_day_stats[:total_sale_amount].to_f,
         last7dayincome:   last_7_day_stats[:total_sale_amount].to_f,
+        last15dayincome:  last_15_day_stats[:total_sale_amount].to_f,
         last30dayincome:  last_30_day_stats[:total_sale_amount].to_f,
         last60dayincome:  last_60_day_stats[:total_sale_amount].to_f,
         last90dayincome:  last_90_day_stats[:total_sale_amount].to_f,
@@ -182,6 +190,7 @@ class FiltersService
       inventory_cost_data: {
         last1daycost: last_1_day_stats[:total_sale_cost_price],
         last7daycost: last_7_day_stats[:total_sale_cost_price],
+        last15daycost: last_15_day_stats[:total_sale_cost_price],
         last30daycost: last_30_day_stats[:total_sale_cost_price],
         last60daycost: last_60_day_stats[:total_sale_cost_price],
         last90daycost: last_90_day_stats[:total_sale_cost_price],

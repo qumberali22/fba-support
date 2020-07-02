@@ -9,7 +9,7 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  totalHistories: 0
+  totalRecords: 0
 };
 
 const PriceHistory = (state = initialState, action) => {
@@ -21,12 +21,12 @@ const PriceHistory = (state = initialState, action) => {
       };
     }
     case 'GET_PRICE_HISTORY_SUCCESS': {
-      const { price_history_list: priceHistories, total_records: totalHistories } = action.payload;
+      const { priceHistories, totalRecords } = action.payload;
       return {
         ...state,
         fetching: false,
-        totalHistories,
-        priceHistories
+        priceHistories,
+        totalRecords
       };
     }
     case 'GET_PRICE_HISTORY_FAILED': {
@@ -49,6 +49,28 @@ const PriceHistory = (state = initialState, action) => {
       return {
         ...state,
         filters: key ? { keyword: { value: key } } : {}
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
+      const { strategies } = action.payload;
+      const strategiesNames = strategies.map((strg) => strg.name);
+      return {
+        ...state,
+        fetching: false,
+        strategies,
+        strategiesNames
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
 

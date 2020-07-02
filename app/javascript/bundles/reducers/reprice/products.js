@@ -10,7 +10,8 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  totalProducts: 0
+  totalProducts: 0,
+  allExistingProducts: null
 };
 
 const Products = (state = initialState, action) => {
@@ -22,7 +23,7 @@ const Products = (state = initialState, action) => {
       };
     }
     case 'GET_PRODUCTS_SUCCESS': {
-      const { totalProducts } = action.payload;
+      const { totalProducts, strategies, allExistingProducts } = action.payload;
       let { products } = action.payload;
       products = products.map((pro) => {
         const proDup = pro;
@@ -35,7 +36,9 @@ const Products = (state = initialState, action) => {
         ...state,
         fetching: false,
         totalProducts,
-        products
+        products,
+        strategies,
+        allExistingProducts
       };
     }
     case 'GET_PRODUCTS_FAILED': {
@@ -84,33 +87,17 @@ const Products = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
-      const { strategies } = action.payload;
-      const strategiesNames = strategies.map((strg) => strg.name);
-      return {
-        ...state,
-        fetching: false,
-        strategies,
-        strategiesNames
-      };
-    }
-    case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
     case 'SET_KEYWORD_FILTER_FOR_PRODUCTS': {
       const { filters } = action.payload;
       return {
         ...state,
         filters
+      };
+    }
+    case 'SET_SELECTED_ITEMS': {
+      return {
+        ...state,
+        ...action.payload
       };
     }
 

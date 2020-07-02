@@ -516,18 +516,25 @@ Rails.application.routes.draw do
         collection do
           get :strategies
           get :get_strategies
+          get :get_strategy
           post :create_strategy
           delete :delete_strategy
 
           get :list_products
+          get :get_product
           get :list_price_history
           get :get_repricer_status
+          get :get_daily_histories
           post :bulk_update_products
           post :subscribe_repricer
+          post :set_repricer_mode
+          post :assign_strategy
         end
 
         member do
           patch :update_strategy
+          patch :sync_updated_cost_price
+          patch :min_max_pricing
           patch :update_product
           patch :update_product_with_sellersku
           delete :delete_strategy
@@ -689,8 +696,9 @@ Rails.application.routes.draw do
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
 
-  get '/react/reprice/strategy/new-strategy' => 'react/reprice#repricing_strategy_listing'
-  get '/react/reprice/strategy/listing' => 'react/reprice#repricing_strategy_listing'
+  get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
+  get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'
+  get '/react/reprice/strategies' => 'react/reprice#repricing_strategy_listing'
   get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'

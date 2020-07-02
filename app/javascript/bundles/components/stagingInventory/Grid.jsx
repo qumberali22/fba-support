@@ -298,6 +298,12 @@ class Grid extends React.Component {
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      headerName: 'Expiry Date',
+      field: 'expired_date',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
       headerName: 'Created at',
       field: 'created_at',
       width: 170,
@@ -317,7 +323,8 @@ class Grid extends React.Component {
           work_order_detail,
           inbound_shipment_item,
           images,
-          isCheckSKULoading
+          isCheckSKULoading,
+          expired_date
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
@@ -355,6 +362,11 @@ class Grid extends React.Component {
           );
         }
 
+        let exp = null;
+        if (expired_date) {
+          exp = moment(expired_date, 'YYYY-MM-DD').format('DDMMYY');
+        }
+
         return (
           <DefaultActions
             data={data}
@@ -370,7 +382,8 @@ class Grid extends React.Component {
                 title: name || item_name || vendortitle,
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation
+                printLocation,
+                exp
               });
 
               GetFBALabel({
@@ -393,7 +406,8 @@ class Grid extends React.Component {
                 title: name || item_name || vendortitle,
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation
+                printLocation,
+                exp
               });
 
               GetFBALabel({
@@ -519,10 +533,11 @@ class Grid extends React.Component {
     title,
     locations,
     dateCreated,
-    printLocation
+    printLocation,
+    exp
   }) => {
     const items = [
-      { fnsku, qty: qtyInBox }
+      { fnsku, qty: qtyInBox, exp }
     ];
 
     mix2DLabel({
@@ -535,7 +550,7 @@ class Grid extends React.Component {
       is2D: true,
       locations,
       dateCreated,
-      printLocation
+      printLocation,
     });
   }
 
@@ -752,7 +767,7 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
-    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};

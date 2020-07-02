@@ -14,7 +14,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipments = InboundShipment.all
     else
       user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-      inbound_shipments = user.inbound_shipments
+      inbound_shipments = user.inbound_shipments_for_work_order
     end
 
     inbound_shipments = inbound_shipments.where(shipment_status: @shipment_status) if @shipment_status.present?

@@ -48,8 +48,15 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def all_users
-    ((render json: {success: false, message: "You are not allowed to do this action"}, status: 422);return) unless current_user.admin?
-    users = User.all
+    users = if current_user.admin? || current_user.owner_worker?
+              User.all
+            elsif current_user.is_affiliate_manager?
+              current_user.affiliates
+            elsif current_user.worker_of_affiliate?
+              current_user.warehouse_manager.affiliates
+            else
+              []
+            end
     render json: {success: true, users: users.as_json({for_drop_down: true})}
   end
 

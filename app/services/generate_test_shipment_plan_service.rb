@@ -1,45 +1,39 @@
 class GenerateTestShipmentPlanService
   include SellerSkusHelper
 
-  def initialize(user, seller_sku, quantity)
+  def initialize(user, seller_sku, quantity, errored_skus = [])
     @user = user
     @seller_sku = seller_sku
     @quantity = quantity
+    @errored_skus = errored_skus
   end
 
   def generate_shipment_plan
+    return if @errored_skus.include?(@seller_sku.sku)
     inbound_shipment_plan_request_items = []
     prep_details = []
 
     if @user.nil? || @user.mws_key_valid == false
       return "Keys not valid!"
     end
-
-    # if @seller_sku.needed_refresh_prep
-    #   begin
-    #     update_prepinstructions(@seller_sku.id)
-    #   rescue => e
-    #   end
-    # end
-
     @seller_sku.reload
 
-    if @seller_sku.is_invalid? || @seller_sku.prepinstruction.nil?
-      return
-    end
+    # if @seller_sku.is_invalid? || @seller_sku.prepinstruction.nil?
+    #   return
+    # end
 
-    @seller_sku.prepinstruction. split(',').each do |prep|
-      prep_detail = {
-        prep_instruction: prep,
-        prep_owner: "SELLER"
-      }
-      prep_details << prep_detail
-    end
+    # @seller_sku.prepinstruction. split(',').each do |prep|
+    #   prep_detail = {
+    #     prep_instruction: prep,
+    #     prep_owner: "SELLER"
+    #   }
+    #   prep_details << prep_detail
+    # end
 
     inbound_shipment_plan_request_item = {
       seller_sku: @seller_sku.sku,
       quantity: @quantity,
-      prep_details_list: prep_details
+      # prep_details_list: prep_details
     }
 
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item

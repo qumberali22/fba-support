@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="98" viewBox="0 0 112 98">
+  <g fill="none">
+    <rect width="4.634" height="4.634" x="106.074" y="64.714" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(165 108.391 67.03)"/>
+    <rect width="4.634" height="4.634" x="15.747" y="54.386" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(-60 18.064 56.704)"/>
+    <rect width="4.634" height="4.634" x="16.629" y="24.642" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(-160.436 18.946 26.96)"/>
+    <rect width="4.634" height="4.634" x="28.13" y="88.464" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(-25.436 30.447 90.781)"/>
+    <rect width="4.634" height="4.634" x="86.988" y="67.629" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(18.124 89.306 69.946)"/>
+    <rect width="4.634" height="4.634" x=".797" y="54.437" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(153.124 3.114 56.754)"/>
+    <rect width="4.634" height="4.634" x="22.784" y="11.797" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(153.124 25.101 14.114)"/>
+    <rect width="4.634" height="4.634" x="63.784" y=".797" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(153.124 66.101 3.115)"/>
+    <rect width="4.634" height="4.634" x="93.917" y="28.93" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(52.687 96.235 31.248)"/>
+    <rect width="4.634" height="4.634" x="39.306" y="82.425" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(-172.313 41.623 84.742)"/>
+    <rect width="4.634" height="4.634" x="73.306" y="88.946" fill="#FF8EB0" fill-opacity=".3" rx="2.317" transform="rotate(-172.313 75.623 91.263)"/>
+    <rect width="6.106" height="6.106" x="100.837" y="47.478" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(165 103.89 50.531)"/>
+    <rect width="8.599" height="8.599" x="12.745" y="70.385" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(-60 17.044 74.685)"/>
+    <rect width="7.004" height="7.004" x="93.903" y="82.916" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(18.124 97.405 86.417)"/>
+    <rect width="6.381" height="6.381" x="53.48" y="90.12" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(18.124 56.67 93.311)"/>
+    <rect width="6.234" height="6.234" x="7.059" y="36.072" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(153.124 10.176 39.19)"/>
+    <rect width="7.359" height="7.359" x="76.479" y="10.245" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(153.124 80.158 13.924)"/>
+    <rect width="6.374" height="6.374" x="42.083" y="4.096" fill="#FF8EB0" fill-opacity=".3" rx="1" transform="rotate(153.124 45.27 7.283)"/>
+    <polygon fill="#E32140" points="48.044 31.012 55.814 31.012 55.814 40.599 48.044 40.599"/>
+    <polygon fill="#E32140" points="55 31.012 61.956 31.012 61.956 40.599 55 40.599"/>
+    <polygon fill="#FF3051" points="44.208 25 44.208 29.044 48.045 32.388 55.815 32.388 55.001 25"/>
+    <polygon fill="#FF3051" points="55.001 25 55.001 32.388 61.957 32.388 65.794 29.044 65.794 25"/>
+    <path fill="#FF3051" d="M51.8348,37.4219 C44.2576,37.4219 38.1151,43.5645 38.1151,51.1417 L38.1151,71.2155 L35.3477,74.2239 L35.3477,79 L55.0002,79 L59.5989,58.5721 L55.0002,37.4219 L51.8348,37.4219 Z"/>
+    <path fill="#FF3051" d="M74.6525,74.2239 L71.8851,71.2155 L71.8851,51.1417 C71.8851,43.5644 65.7425,37.4219 58.1653,37.4219 L55,37.4219 L55,79 L74.6525,79 L74.6525,74.2239 Z"/>
+    <polygon fill="#FFDEE8" points="50.006 62.823 50.006 65.987 53.441 65.987 53.441 68.66 55.001 68.66 55.815 65.399 55.001 62.823"/>
+    <path fill="#FFDEE8" d="M53.8996,57.1212 C53.2,57.1212 52.6309,56.5521 52.6309,55.8524 C52.6309,55.1527 53.2,54.5836 53.8996,54.5836 L55.0008,54.5836 L55.815,52.2793 L55.0008,48.7463 L53.4408,48.7463 L53.4408,51.4432 C51.2112,51.6735 49.4668,53.563 49.4668,55.8523 C49.4668,58.2966 51.4553,60.2851 53.8996,60.2851 L55.0008,60.2851 L55.815,58.7693 L55.0008,57.1212 L53.8996,57.1212 Z"/>
+    <polygon fill="#FFDEE8" points="59.06 54.584 59.06 51.419 56.604 51.419 56.604 48.746 55 48.746 55 54.584"/>
+    <path fill="#FFDEE8" d="M55.1659,57.1212 L55,57.1212 L55,60.2853 L55.1659,60.2853 C55.8656,60.2853 56.4347,60.8545 56.4347,61.5542 C56.4347,62.2539 55.8656,62.823 55.1659,62.823 L55,62.823 L55,68.6601 L56.604,68.6601 L56.604,65.7463 C58.3443,65.1476 59.5989,63.4952 59.5989,61.5542 C59.5988,59.1098 57.6102,57.1212 55.1659,57.1212 Z"/>
+  </g>
+</svg>

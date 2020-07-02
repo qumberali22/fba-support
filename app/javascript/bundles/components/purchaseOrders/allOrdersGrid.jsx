@@ -707,7 +707,9 @@ class allOrdersGrid extends React.Component {
     getPendingPos();
   };
   render() {
-    const { pagination, vendors, total_records, pendingPos, users, fetching } = this.props;
+    const { pagination, vendors, total_records, pendingPos, users, fetching, currentUser } = this.props;
+    const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin || currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
+
     const { selectedVendor, userId } = this.state;
     let vendorNamesList = [];
     const statuses = pendingPosStatus.map(({ key, value }) => {
@@ -767,17 +769,19 @@ class allOrdersGrid extends React.Component {
             >
               {vendorNamesList && vendorNamesList}
             </Select>,
-            <Select
-              key="3"
-              allowClear
-              showSearch
-              optionFilterProp="label" 
-              style={{ width: "200px", marginRight: 5 }}
-              placeholder="Search by User"
-              onChange={this.selectUserFilter}
-            >
-              {usersList && usersList}
-            </Select>,
+            isAdmin
+            && (
+              <Select
+                key="3"
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                style={{ width: "200px", marginRight: 5 }}
+                placeholder="Search by User"
+                onChange={this.selectUserFilter}>
+                {usersList && usersList}
+              </Select>
+            ),
             <Input
               suffix={
                 <Tooltip title="Product Name/Seller Sku/ASIN/PO #/Order ID/Tracking #">

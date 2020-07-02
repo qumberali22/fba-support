@@ -25,18 +25,20 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  mws_order_id            :integer
+#  seller_sku_id           :integer
 #
 # Indexes
 #
-#  index_mws_order_items_on_asin                  (asin)
-#  index_mws_order_items_on_mws_order_id          (mws_order_id)
-#  index_mws_order_items_on_sku                   (sku)
-#  index_mws_order_items_on_sku_and_mws_order_id  (sku,mws_order_id) UNIQUE
+#  index_mws_order_items_on_asin                            (asin)
+#  index_mws_order_items_on_mws_order_id                    (mws_order_id)
+#  index_mws_order_items_on_seller_sku_id_and_mws_order_id  (seller_sku_id,mws_order_id) UNIQUE
+#  index_mws_order_items_on_sku                             (sku)
 #
 
 class MwsOrderItem < ApplicationRecord
     belongs_to :mws_order
-    belongs_to  :seller_sku, foreign_key: :sku, primary_key: :sku
+    belongs_to  :seller_sku
+    # , foreign_key: :sku, primary_key: :sku
 
     scope :records_within, -> (n) {joins(:mws_order).where(mws_orders: {purchase_date: n.day.ago..Date.today})}
     scope :last_day_sales, -> (n) {records_within(n).sum(:quantity)}

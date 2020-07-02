@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
+import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin, Avatar } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -37,6 +37,7 @@ class PriceHistory extends React.Component {
 
   componentDidMount() {
     this.props.getPriceHistories();
+    this.props.getStrategiesForDropdown();
   }
 
   gridReady = (params) => {
@@ -64,34 +65,50 @@ class PriceHistory extends React.Component {
       // headerCheckboxSelection: true,
       // sortable: false,
     // }, {
-    //   headerName: 'Name',
-    //   field: 'name',
-    //   filter: true,
-    //   width: 600,
-    //   cellRenderer: ({ value }) => value
-    // }, {
+      headerName: 'Title',
+      field: 'title',
+      width: 230,
+      sortable: false,
+      cellRenderer: ({ data, value }) => {
+        const { imageUrl } = data;
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/assets/no-image.png'}' />${value}`;
+      }
+    }, {
+      headerName: 'Date',
+      field: 'updatedAt',
+      filter: true,
+      width: 160,
+      cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
+    }, {
       headerName: 'Asin',
       field: 'asin',
       width: 120,
       cellRenderer: ({ value }) => value
     }, {
-      headerName: 'Reprice Type',
+      headerName: 'Repricer',
       field: 'type',
-      width: 130,
-      cellRenderer: ({ value }) => value
+      width: 100,
+      // cellRenderer: ({ value }) => value,
+      cellRendererFramework: ({ value, data }) => {
+        if (value === 'history') {
+          return <span>Live</span>;
+        } else if (value === 'suggestion') {
+          return <span>Test</span>;
+        }
+      }
     }, {
-      headerName: 'Feed Status',
+      headerName: 'Status',
       field: 'feedStatus',
-      width: 130,
+      width: 100,
       cellRendererFramework: ({ value, data }) => {
         if (data.type !== 'suggestion') {
           if (value === 'Done') {
-            return (<Tag color={'teal'}>{value}</Tag>);
+            return (<Tag color={'teal'}>Completed</Tag>);
           } else if (value === 'Error') {
-            return (<Tag color={'red'}>{value}</Tag>);
+            return (<Tag color={'red'}>Error</Tag>);
           }
 
-          return (<Tag color={'blue'}>{value}</Tag>);
+          return (<Tag color={'blue'}>Processing</Tag>);
         }
 
         return (<div>N/A</div>);
@@ -99,7 +116,7 @@ class PriceHistory extends React.Component {
     }, {
       headerName: 'Error',
       field: 'error',
-      width: 130,
+      width: 100,
       cellRendererFramework: ({ value }) => {
         if (value) {
           return (<Tooltip placement="leftBottom" title={value}>{value}</Tooltip>)
@@ -108,22 +125,25 @@ class PriceHistory extends React.Component {
         return (<div>N/A</div>);
       }
     }, {
-      headerName: 'Current Price',
-      field: 'currentPrice',
-      width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Change Price',
-      width: 120,
-      cellRendererFramework: ({ data }) => {
-        const { currentPrice, newPrice } = data;
-        return (<span>{this.formatAmount(newPrice - currentPrice)}</span>);
-      }
-    }, {
-      headerName: 'New Price',
-      field: 'newPrice',
-      width: 110,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      headerName: 'Price',
+      children: [{
+        headerName: 'Current',
+        field: 'currentPrice',
+        width: 120,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Change',
+        width: 120,
+        cellRendererFramework: ({ data }) => {
+          const { currentPrice, newPrice } = data;
+          return (<span>{this.formatAmount(newPrice - currentPrice)}</span>);
+        }
+      }, {
+        headerName: 'New',
+        field: 'newPrice',
+        width: 110,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }]
     }, {
       headerName: 'Change Type',
       field: 'changeType',
@@ -133,12 +153,6 @@ class PriceHistory extends React.Component {
           <p>{getChangeType(REPRICE_CHANGE_TREE_CODES, value)}</p>
         )
       }
-    }, {
-      headerName: 'Date',
-      field: 'updatedAt',
-      filter: true,
-      width: 190,
-      cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
     }, {
       headerName: "Actions",
       width: 120,
@@ -182,15 +196,21 @@ class PriceHistory extends React.Component {
     );
   }
 
+  getStrategyName = (strategyId) => {
+    const { strategies } = this.props.History;
+    const ourStrategy = strategies.filter((str) => str._id === strategyId);
+    return ourStrategy.length !== 0 ? ourStrategy[0].name : 'N/A';
+  }
+
   viewDrawerForPriceHistoryDetail = () => {
     const { isDrawerVisible, hashForDrawer } = this.state;
 
     return hashForDrawer ? (
       <div>
         <Drawer
-          title='Summary'
+          // title='Summary'
           width='70%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
+          bodyStyle={{height:'calc(100% - 70px)'}}
           style={{marginTop:'55px'}}
           placement='right'
           closable={true}
@@ -202,56 +222,58 @@ class PriceHistory extends React.Component {
         >
           <div>
             <Row gutter={24}>
-              {/* <Col span={8}>
-                <Avatar shape="square" size={100} icon="user" />
-              </Col> */}
-              <Col span={24}>
-                {/* <Row>
-                  <Statistic style={{ padding: '7px' }} value='Product Title' />
+              <Col span={2}>
+                <Avatar
+                  // style={{ paddingTop: '20px' }}
+                  src={hashForDrawer.imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${hashForDrawer.imageUrl}` : '/assets/no-image.png'}
+                  shape="square"
+                  size={75}
+                  icon="user"
+                />
+              </Col>
+              <Col span={1}/>
+              <Col span={21}>
+                <Row>
+                  <Statistic style={{ padding: '2px' }} valueStyle={{ fontSize: '15px' }} value={hashForDrawer.title} />
                 </Row>
-                <Divider style={{ margin: '1px 0px' }}/> */}
                 <Row gutter={24}>
                   <Col span={8}>
-                    <Statistic title="Asin" value={hashForDrawer.asin} />
+                    <Statistic valueStyle={{ fontSize: '15px', marginTop: '-12px' }} title="ASIN" value={hashForDrawer.asin} />
                   </Col>
                   <Col span={8}>
-                    <Statistic title="Seller SKU" value={hashForDrawer.sellerSku} />
+                    <Statistic valueStyle={{ fontSize: '15px', marginTop: '-12px' }} title="Seller SKU" value={hashForDrawer.sellerSku} />
                   </Col>
                   <Col span={8}>
-                    <Statistic title="Condition" value='New' />
+                    <Statistic valueStyle={{ fontSize: '15px', marginTop: '-12px' }} title="Condition" value='New' />
                   </Col>
                 </Row>
               </Col>
             </Row>
 
-            <Divider />
+            <Divider style={{ margin: '5px' }} />
 
-            <h5 style={{color: 'grey'}}>
+            <h6 style={{color: 'grey'}}>
               On <b>{hashForDrawer.timeOfOfferChange}</b> a price revision was made.
-            </h5>
+            </h6>
 
-            <h2>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h2>
+            <h3>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h3>
 
             {this.priceBreakdownString(hashForDrawer)}
 
-            <div style={{ padding: '10px' }}/>
+            <div style={{ padding: '5px' }}/>
 
             <Card
-              style={{
-                boxShadow: 'deepskyblue -4px -1px 1px',
-                borderRadius: '8px',
-                textAlign: 'center'
-              }}
+              bordered={false}
               bodyStyle={{
-                padding: '10px'
+                padding: '5px'
               }}
             >
               <h4>Repricing Insight</h4>
               <List
                 dataSource={[
                   { 
-                    title: 'Strategy ID',
-                    value: hashForDrawer.strategyId
+                    title: 'Strategy Name',
+                    value: this.getStrategyName(hashForDrawer.strategyId)
                   },
                   {
                     title: 'Change Amount',
@@ -288,13 +310,14 @@ class PriceHistory extends React.Component {
             
             {hashForDrawer.competitionInsights ?
             <Card
-              style={{
-                boxShadow: 'deepskyblue -4px -1px 1px',
-                borderRadius: '8px',
-                textAlign: 'center'
-              }}
+              // style={{
+              //   boxShadow: 'deepskyblue -4px -1px 1px',
+              //   borderRadius: '8px',
+              //   textAlign: 'center'
+              // }}
+              bordered={false}
               bodyStyle={{
-                padding: '10px'
+                padding: '5px'
               }}
             >
               <h4>Competition Insight</h4>
@@ -345,7 +368,7 @@ class PriceHistory extends React.Component {
             }
           </div>
 
-          <div  style={{ height: '110px' }}/>
+          {/* <div  style={{ height: '110px' }}/>
             <div
               style={{
                 height: '110px',
@@ -367,7 +390,7 @@ class PriceHistory extends React.Component {
               >
                 Close
               </Button>
-            </div>
+            </div> */}
         </Drawer>
       </div>
     ) : null;
@@ -396,8 +419,12 @@ class PriceHistory extends React.Component {
     this.props.getPriceHistories();
   }
 
+  refreshGrid = () => {
+    this.props.getPriceHistories();
+  }
+
   render() {
-    const { fetching, pagination, priceHistories, totalHistories } = this.props.History;
+    const { fetching, pagination, priceHistories, totalHistories, totalRecords } = this.props.History;
     return (
       <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
 
@@ -405,7 +432,7 @@ class PriceHistory extends React.Component {
           style={{ height: '54px' }}
           title='Reprice/PriceHistory'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+            <Input key='filter' style={{width: '200px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -430,19 +457,28 @@ class PriceHistory extends React.Component {
             />
           </div>
         </Spin>
-        <div>
-          <Pagination
-            style={{ float: 'right' }}
-            current={pagination.pageNumber}
-            defaultPageSize={pagination.pageSize}
-            pageSizeOptions={['25', '50', '100']}
-            showSizeChanger
-            onShowSizeChange={this.onPageSizeChange}
-            // showQuickJumper
-            total={totalHistories}
-            onChange={this.onPageChange}
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Price Histories`}
-          />
+        <div style={{ marginTop: '5px', height: '20px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalRecords}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Price Histories`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
         </div>
         {this.viewDrawerForPriceHistoryDetail()}
 

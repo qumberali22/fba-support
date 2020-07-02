@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card } from 'antd';
+import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card, Row, Col } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { confirm } = Modal;
@@ -39,6 +39,11 @@ class Listing extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  getCompetitionTypeText = (value) => {
+    if (value === 'onlyLowest') return 'Only Lowest'
+    if (value === 'onlyBuyBox') return 'Only Buy Box'
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -53,18 +58,25 @@ class Listing extends React.Component {
       headerName: 'Name',
       field: 'name',
       filter: true,
-      width: 600,
+      width: 250,
       cellRenderer: ({ value }) => value
-    // }, {
-    //   headerName: 'Assigned Products',
-    //   field: 'assignedProducts',
-    //   filter: true,
-    //   width: 600,
-    //   // cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
-    //   cellRendererFramework: ({ value }) => (<Button type='link' onClick={() => window.location.assign('/react/reprice/strategy/products')} >{value}</Button>)
+    }, {
+      headerName: 'Competition Type',
+      field: 'competitionType',
+      filter: true,
+      width: 200,
+      cellRenderer: ({ value }) => this.getCompetitionTypeText(value)
+    }, {
+      headerName: 'No of Assigned Products',
+      field: 'assignedProducts',
+      filter: true,
+      width: 200,
+      cellRenderer: ({ value }) => value
+      // cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
+      // cellRendererFramework: ({ value }) => (<Button type='link' onClick={() => window.location.assign('/react/reprice/products')} >{value}</Button>)
     }, {
       headerName: "Actions",
-      width: 400,
+      width: 200,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
@@ -88,7 +100,7 @@ class Listing extends React.Component {
                 onClick={() => this.handleCloneStrategy(data)}
               />
             </Tooltip> */}
-            <Tooltip title='View Strategy'>
+            {/* <Tooltip title='View Strategy'>
               <Button
                 key='eye'
                 style={{ marginRight: 5 }}
@@ -96,14 +108,14 @@ class Listing extends React.Component {
                 icon='eye'
                 onClick={() => this.handleViewStrategy(data)}
                 />
-            </Tooltip>
+            </Tooltip> */}
             <Tooltip placement='right' title='Edit Strategy'>
               <Button
                 key='edit'
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='edit'
-                onClick={() => this.handleEditStrategy(data)}
+                onClick={() => this.handleEditStrategy(data._id)}
               />
             </Tooltip>
             <Tooltip title='Delete Strategy'>
@@ -124,13 +136,11 @@ class Listing extends React.Component {
   handleViewStrategy = (hash) => {    
     this.props.setViewingFlag(true);
     this.props.loadHashToAddStrategyForm(hash);
-    this.props.history.push('/react/reprice/strategy/new-strategy');
+    window.open('/react/reprice/strategy/+', '_self');
   }
 
-  handleEditStrategy = (hash) => {
-    this.props.setEditStrategy(true);
-    this.props.loadHashToAddStrategyForm(hash);
-    this.props.history.push('/react/reprice/strategy/new-strategy');
+  handleEditStrategy = (id) => {
+    window.open(`/react/reprice/strategy/${id}`, '_self');
   }
   
   handleDeleteStrategy = (data) => {
@@ -305,6 +315,10 @@ class Listing extends React.Component {
     this.props.getStrategies();
   }
 
+  refreshGrid = () => {
+    this.props.getStrategies();
+  }
+
   render() {
     const { pagination, fetching, strategies, totalStartegies } = this.props.Strategies;
     return (
@@ -313,8 +327,8 @@ class Listing extends React.Component {
           style={{ height: '54px' }}
           title='Strategies'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>,
-            <Button key='update' onClick={() => this.props.history.push('/react/reprice/strategy/new-strategy')}>Add New Strategy</Button>
+            <Input key='filter' placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>,
+            <Button type='primary' key='update' onClick={() => window.open('/react/reprice/strategy/+', '_self')}>Add New Strategy</Button>
           ]}
         />
           <Spin tip='Loading...' spinning={fetching}>
@@ -337,19 +351,28 @@ class Listing extends React.Component {
               />
             </div>
           </Spin>
-        <div>
-          <Pagination
-            style={{ float: 'right' }}
-            current={pagination.pageNumber}
-            defaultPageSize={pagination.pageSize}
-            pageSizeOptions={['25', '50', '100']}
-            showSizeChanger
-            onShowSizeChange={this.onPageSizeChange}
-            // showQuickJumper
-            total={totalStartegies}
-            onChange={this.onPageChange}
-            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
-          />
+        <div style={{ marginTop: '5px', height: '20px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalStartegies}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
         </div>
         {this.viewDrawerForInvoiceView()}
       </div>
