@@ -256,7 +256,7 @@ class PendingPo < ApplicationRecord
   end
 
   def margin
-    if vendoritem.vendorasin.nil? || buy_box_price || cost.nil? || vendoritem.vendorasin.fbafee.nil?
+    if vendoritem.vendorasin.nil? || buy_box_price.nil? || cost.nil? || vendoritem.vendorasin.fbafee.nil?
       return 0
     else
       return (profit / cost / [vendoritem.packcount.to_i, 1].max * 100).to_f.round(2)
