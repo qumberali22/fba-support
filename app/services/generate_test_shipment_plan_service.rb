@@ -1,13 +1,15 @@
 class GenerateTestShipmentPlanService
   include SellerSkusHelper
 
-  def initialize(user, seller_sku, quantity)
+  def initialize(user, seller_sku, quantity, errored_skus = [])
     @user = user
     @seller_sku = seller_sku
     @quantity = quantity
+    @errored_skus = errored_skus
   end
 
   def generate_shipment_plan
+    return if @errored_skus.include?(@seller_sku.sku)
     inbound_shipment_plan_request_items = []
     prep_details = []
 
