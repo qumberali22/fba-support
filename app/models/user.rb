@@ -595,4 +595,21 @@ class User < ApplicationRecord
               end
     vendors
   end
+
+  def generatre_csv_for_repricing
+    directory_path = "public/repricers_csvs"
+    FileUtils.mkdir_p directory_path
+
+    file_path = Rails.root.join(directory_path,"#{id}.csv")
+    CSV.open(file_path, "w") do |csv|
+      csv << ["SKU", "COST_PRICE", "BUNDLE_QUANTIY"]
+      seller_skus.where('cost IS NOT NULL AND cost > ?', 0).each do |ssku|
+        csv << [ssku.sku, ssku.cost, ssku.pack_count]
+      end
+    end
+    key = "repricing_daily_csv_#{id}"
+    key += "_#{Rails.env}" if !(Rails.env.production?)
+
+    s3_object = S3_BUCKET.put_object({ key: "#{key}.csv", body: open(file_path, 'rb'), acl: 'public-read'})
+  end
 end
