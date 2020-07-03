@@ -122,7 +122,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
-    result = create_skus_from_vendor(vendoritem_ids, true)
+    result = create_skus_from_vendor(vendoritem_ids)
     error_sku_create = nil
     errored_skus = result[:error_skus] || []
 
