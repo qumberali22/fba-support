@@ -18,14 +18,15 @@ class MwsBaseService
 
   def add_to_queue(reports, user_id, historic = false)
     reports.each do |report|
-      start_time, end_time = mws_options(report, historic)
+      start_time, end_time = mws_options(report, historic, user_id)
       MwsAmazonWorker.perform_asnyc(report, user_id, start_time, end_time)
     end
   end
 
-  def mws_options(report, historic)
+  def mws_options(report, historic, user_id)
     weekly_reports = ['_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_']
     hourly_reports = ["list_financial_events", "list_inventory_supply"]
+    three_hourly_reports = ["_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_"]
 
     if historic
       start_ = 1.month.ago
@@ -34,9 +35,10 @@ class MwsBaseService
       start_ = 1.day.ago
       start_ = 1.week.ago if weekly_reports.include? report
       start_ = 1.hour.ago if hourly_reports.include? report
+      start_ = MwsOrder.where(user_id: user_id).pluck(:last_updated_date).sort.last if three_hourly_reports.include? report
       start_time = set_time(start_)
     end
-    end_ = DateTime.current
+    end_ = DateTime.now
     end_time = set_time(end_)
     [start_time, end_time]
   end
