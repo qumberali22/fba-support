@@ -6,8 +6,15 @@ class BankAccountManagementService
     @currency = "USD"
   end
 
-  def get_bank_account()
+  def get_bank_account(account_id)
+    begin
+      response = Stripe::Customer.retrieve_source(
+        @user.stripe_id,
+        account_id,
+      )
+    rescue => e
 
+    end
   end
 
   def generate_bank_account(routing_number, account_number, account_holder_type: "individual")
@@ -33,6 +40,13 @@ class BankAccountManagementService
       @user.stripe_id,
       {object: 'bank_account'},
     )
+  end
+
+  def generate_bank_account_by_token(bank_acc_token)
+    response = Stripe::Customer.create_source(
+                @user.stripe_id,
+                {source: bank_acc_token},
+              )
   end
 
 end
