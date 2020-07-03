@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   layout 'application'
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: :file_for_repricer
   skip_before_action :check_mws_keys
 
   def edit
@@ -119,6 +119,23 @@ class UsersController < ApplicationController
     else
       redirect_to react_affiliate_index_path
     end
+  end
+
+  def file_for_repricer
+    user = User.find_by(id: params[:id])
+    if user.nil?
+      render json: {
+        success: false,
+        message: "User not found"
+      }
+      return
+    end
+    s3_object = user.generatre_csv_for_repricing
+
+    render json: {
+      success: true,
+      file_url: s3_object.public_url
+    }
   end
 
   private
