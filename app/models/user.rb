@@ -611,5 +611,7 @@ class User < ApplicationRecord
     key += "_#{Rails.env}" if !(Rails.env.production?)
 
     s3_object = S3_BUCKET.put_object({ key: "#{key}.csv", body: open(file_path, 'rb'), acl: 'public-read'})
+    File.delete(file_path) if file_path.present?
+    s3_object
   end
 end
