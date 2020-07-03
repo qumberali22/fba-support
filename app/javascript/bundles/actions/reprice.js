@@ -386,13 +386,13 @@ export const getPriceHistories = () => (dispatch, getState) => {
 
 export const getRepricerStatus = () => (dispatch, getState) => {
   dispatch({ type: 'GET_REPRICER_STATUS_REQUEST' });
-  const { _id } = getState().currentUser;
+  const { id } = getState().currentUser;
 
   return axios({
     method: 'get',
     url: '/api/v2/repricer/get_repricer_status',
     params: {
-      _id
+      _id: id
     }
   }).then(({ data }) => {
     const { success, error, user } = data;
@@ -409,6 +409,34 @@ export const getRepricerStatus = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_REPRICER_STATUS_FAILED' });
   }).catch((error) => {
     return dispatch({ type: 'GET_REPRICER_STATUS_FAILED' });
+  });
+};
+
+export const isDataSynced = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_DATA_SYNCED_FLAG_REQUEST' });
+  const { id } = getState().currentUser;
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/repricer/is_data_synced',
+    params: {
+      _id: id
+    }
+  }).then(({ data }) => {
+    const { success, error, dataSynced } = data;
+    if (success) {
+      return dispatch({ type: 'GET_DATA_SYNCED_FLAG_SUCCESS', payload: { dataSynced } });
+    }
+
+    notification.error({
+      message: 'Get Data Synced Flag',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_DATA_SYNCED_FLAG_FAILED' });
+  }).catch((error) => {
+    return dispatch({ type: 'GET_DATA_SYNCED_FLAG_FAILED' });
   });
 };
 

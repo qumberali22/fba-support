@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin, Avatar } from 'antd';
+import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin, Avatar, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -36,8 +36,13 @@ class PriceHistory extends React.Component {
   }
 
   componentDidMount() {
-    this.props.getPriceHistories();
-    this.props.getStrategiesForDropdown();
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.props.getPriceHistories();
+          this.props.getStrategiesForDropdown();
+        }
+      });
   }
 
   gridReady = (params) => {
@@ -425,9 +430,15 @@ class PriceHistory extends React.Component {
 
   render() {
     const { fetching, pagination, priceHistories, totalHistories, totalRecords } = this.props.History;
+    const { dataSynced } = this.props.Setting;
     return (
       <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
-
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={!dataSynced}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
         <PageHeader
           style={{ height: '54px' }}
           title='Reprice/PriceHistory'
@@ -482,6 +493,7 @@ class PriceHistory extends React.Component {
         </div>
         {this.viewDrawerForPriceHistoryDetail()}
 
+      </Spin>
       </div>
     )
   }

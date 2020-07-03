@@ -55,22 +55,27 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    this.props.getProduct();
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    strategyID = formattedQueryString[4];
-
-    if (strategyID !== '+') {
-      this.props.getStrategy(strategyID)
-        .then(() => {
-          const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
-          this.props.form.setFieldsValue(generatedFieldsData);
-          // if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 500);
-          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 100);
-        })
-    } else {
-      this.setState({ allShown: false });
-    }
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.props.getProduct();
+          const queryString = location.pathname;
+          const formattedQueryString = queryString.split('/');
+          strategyID = formattedQueryString[4];
+      
+          if (strategyID !== '+') {
+            this.props.getStrategy(strategyID)
+              .then(() => {
+                const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
+                this.props.form.setFieldsValue(generatedFieldsData);
+                // if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 500);
+                if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 100);
+              })
+          } else {
+            this.setState({ allShown: false });
+          }
+        }
+      });
   }
 
   generateFieldsDataUsingHash = (hashFromBackend) => {
@@ -1010,10 +1015,17 @@ class Grid extends React.Component {
   render() {
     const { getFieldDecorator } = this.props.form;
     const { currentStep, profitType, strategyType } = this.state;
+    const { dataSynced } = this.props.Setting;
     const activeBoxStyle = { border: '1px solid #39CCFC', boxShadow: '3px 3px 10px #39CCFC' };
 
     return (
       <div style={{ height: '100%', overflowY: 'auto' }}>
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={!dataSynced}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
         <div style={{ height: '100%' }}>
         <Spin spinning={this.state.allShown || loading} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
@@ -1727,6 +1739,7 @@ class Grid extends React.Component {
           </div>
           </Spin>
         </div>
+      </Spin>
       </div>
     );
   }

@@ -183,7 +183,12 @@ class Settings extends React.Component {
   }
 
   componentDidMount() {
-    this.getGraphData();
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.getGraphData();
+        }
+      });
   }
  
   setCustomPeriod = (customPeriod) => {
@@ -196,9 +201,17 @@ class Settings extends React.Component {
 
   render() {
     const { chartOptions, aggregateStatList } = this.state;
+    const { dataSynced } = this.props.Setting;
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={!dataSynced}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
+      
         <Spin spinning={this.props.Dashboard.fetching} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
@@ -241,6 +254,7 @@ class Settings extends React.Component {
             </Row>
           </div>
         </Spin>
+      </Spin>
       </div>
     )
   }

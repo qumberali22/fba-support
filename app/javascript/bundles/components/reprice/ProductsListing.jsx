@@ -34,7 +34,12 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    this.props.getProducts();
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.props.getProducts();
+        }
+      });
   }
 
   costPriceSetter = (params) => {
@@ -176,20 +181,20 @@ class Products extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: 'left',
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      sortable: false,
-      cellRenderer: (params) => {
-        if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-          params.node.setSelected(true);
-        }
-      }
-    }, {
+    //   headerName: '',
+    //   field: '',
+    //   menuTabs: [],
+    //   pinned: 'left',
+    //   width: 40,
+    //   checkboxSelection: true,
+    //   headerCheckboxSelection: true,
+    //   sortable: false,
+    //   cellRenderer: (params) => {
+    //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
+    //       params.node.setSelected(true);
+    //     }
+    //   }
+    // }, {
       headerName: 'Title',
       field: 'title',
       width: 230,
@@ -543,8 +548,15 @@ class Products extends React.Component {
 
   render() {
     const { pagination, fetching, products, totalProducts, strategies, allExistingProducts } = this.props.Products;
+    const { dataSynced } = this.props.Setting;
     return (
       <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={!dataSynced}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
         {allExistingProducts === 0 ?
           <div>
             <Alert
@@ -661,6 +673,7 @@ class Products extends React.Component {
             </Col>
           </Row>
         </div>
+      </Spin>
       </div>
     )
   }
