@@ -185,12 +185,16 @@ const columnsForAggregateData = [
     title: 'Sales'
   },
   {
-    title: 'Last 1 Day',
+    title: 'Today',
     dataIndex: 'day1'
   },
   {
     title: 'Last 7 Days',
     dataIndex: 'day7'
+  },
+  {
+    title: 'Last 15 Days',
+    dataIndex: 'day15'
   },
   {
     title: 'Last 30 Days',
@@ -1223,6 +1227,7 @@ class Grid extends React.Component {
         Headers: <h5>Units</h5>,
         day1: formatValue(sales_data && sales_data.last1daysales),
         day7: formatValue(sales_data && sales_data.last7daysales),
+        day15: formatValue(sales_data && sales_data.last15daysales),
         day30: formatValue(sales_data && sales_data.last30daysales),
         day60: formatValue(sales_data && sales_data.last60daysales),
         day90: formatValue(sales_data && sales_data.last90daysales),
@@ -1235,6 +1240,7 @@ class Grid extends React.Component {
         Headers: <h5>Amount</h5>,
         day1: formatAmount(income_data && income_data.last1dayincome),
         day7: formatAmount(income_data && income_data.last7dayincome),
+        day15: formatAmount(income_data && income_data.last15dayincome),
         day30: formatAmount(income_data && income_data.last30dayincome),
         day60: formatAmount(income_data && income_data.last60dayincome),
         day90: formatAmount(income_data && income_data.last90dayincome),
@@ -1247,6 +1253,7 @@ class Grid extends React.Component {
         Headers: <h5>Cost</h5>,
         day1: formatAmount(inventory_cost_data && inventory_cost_data.last1daycost),
         day7: formatAmount(inventory_cost_data && inventory_cost_data.last7daycost),
+        day15: formatAmount(inventory_cost_data && inventory_cost_data.last15daycost),
         day30: formatAmount(inventory_cost_data && inventory_cost_data.last30daycost),
         day60: formatAmount(inventory_cost_data && inventory_cost_data.last60daycost),
         day90: formatAmount(inventory_cost_data && inventory_cost_data.last90daycost),

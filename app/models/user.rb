@@ -269,6 +269,7 @@ class User < ApplicationRecord
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:warehouse] = warehouse
+      hash[:worker_of_affiliate] = worker_of_affiliate?
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -538,5 +539,77 @@ class User < ApplicationRecord
 
   def owner_worker?
     warehouse_manager.present? && warehouse_manager.is_owner?
+  end
+
+  def is_affiliate?
+    affiliate_manager.present?
+  end
+
+  def affiliate_manager_company
+    is_affiliate? ? affiliate_manager.company : company
+  end
+
+  def pending_pos_for_work_orders
+    total_pos = PendingPo.joins(pending_po_index: {vendor: :user}, vendoritem: :seller_sku)
+    pending_pos = total_pos.where(users: {id: id})
+    pending_pos = pending_pos.or(total_pos.where(users: {id: affiliates.ids})) if is_affiliate_manager?
+
+    pending_pos
+  end
+
+  def work_orders_for_affiliates
+    affiliate_work_orders = OutboundShipment.joins(vendoritem: {vendor: :user}).where(users: {id: affiliates.ids}).ids
+    work_orders = OutboundShipment.where(id: [self.work_orders.ids])
+    work_orders = work_orders.or(OutboundShipment.where(id: affiliate_work_orders)) if is_affiliate_manager?
+
+    work_orders.where(removal_label_status: nil)
+  end
+
+  def inbound_shipments_for_work_order
+    shipments = if is_affiliate_manager?
+                  InboundShipment.where(user_id: [id, affiliates.ids].flatten)
+                else
+                  inbound_shipments
+                end
+    shipments
+  end
+
+  def worker_of_affiliate?
+    warehouse_manager.present? && warehouse_manager.is_affiliate_manager?
+  end
+
+  def global_workable?
+    is_owner? || owner_worker? || is_affiliate_manager? || worker_of_affiliate?
+  end
+
+  def vendors_for_workers
+    total_vendors = Vendor.joins(:pending_po_indices, :user)
+    vendors = if is_affiliate_manager?
+                total_vendors.where(users: {id: [affiliates.ids, id].flatten})
+              elsif worker_of_affiliate?
+                total_vendors.where(users: {id: [warehouse_manager.affiliates.ids, warehouse_manager_id].flatten})
+              elsif warehouse_worker?
+                total_vendors.where(users: {id: warehouse_manager_id})
+              else
+                self.vendors
+              end
+    vendors
+  end
+
+  def generatre_csv_for_repricing
+    directory_path = "public/repricers_csvs"
+    FileUtils.mkdir_p directory_path
+
+    file_path = Rails.root.join(directory_path,"#{id}.csv")
+    CSV.open(file_path, "w") do |csv|
+      csv << ["SKU", "COST_PRICE", "BUNDLE_QUANTIY"]
+      seller_skus.where('cost IS NOT NULL AND cost > ?', 0).each do |ssku|
+        csv << [ssku.sku, ssku.cost, ssku.pack_count]
+      end
+    end
+    key = "repricing_daily_csv_#{id}"
+    key += "_#{Rails.env}" if !(Rails.env.production?)
+
+    s3_object = S3_BUCKET.put_object({ key: "#{key}.csv", body: open(file_path, 'rb'), acl: 'public-read'})
   end
 end

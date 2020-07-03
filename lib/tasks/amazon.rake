@@ -26,6 +26,30 @@ namespace :amazon do
     end
   end
 
+  desc "Update Seller sku id in order items"
+  task update_order_item_ref: :environment do
+    puts User.where(mws_key_valid: true).count
+    User.where(mws_key_valid: true, mws_access_acces_key: nil).each_with_index do |user, index|
+      puts "User index: #{index}"
+      puts "Total Orders: #{user.mws_orders.count}"
+      user.mws_orders.each_with_index do |mws_order, o_index|
+        puts "Order index: #{o_index}"
+        mws_order.mws_order_items.where(seller_sku_id: nil).each do |mws_order_item|
+          seller_sku = user.seller_skus.find_by(sku: mws_order_item.sku)
+          if seller_sku
+            begin
+              puts "Seller sku id: #{seller_sku.id}"
+              mws_order_item.update(seller_sku_id: seller_sku.id)
+            rescue Exception => e
+              puts "In update order items: #{e.message}"
+            end
+          end
+        end
+      end
+      user.update_columns(mws_access_acces_key: "done")
+    end
+  end
+
   def format_fields(financial_data, data_hash, prefix_name)
     return if data_hash.blank?
     financial_data[prefix_name + 'CurrencyAmount'] = data_hash['CurrencyAmount']

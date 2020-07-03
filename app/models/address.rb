@@ -86,4 +86,11 @@ class Address < ApplicationRecord
   def formatted_state_code
     state_or_province.present? ? state_or_province.gsub(/[a-z]+/, "").gsub(" ", "") : ""
   end
+
+  def as_json(opts = {})
+    address_ids = opts[:ids] || []
+    super.tap do |hash|
+      hash[:affiliate_address] = address_ids.include?(id) && !(owner_address)
+    end
+  end
 end

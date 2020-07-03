@@ -69,6 +69,9 @@ Rails.application.routes.draw do
       get :generate_link
       get :generate_link_for_bqool
     end
+    member do
+      get :file_for_repricer
+    end
   end
   resources :vendors do
     member do

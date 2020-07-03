@@ -484,7 +484,8 @@ class Grid extends React.Component {
     const { vendoritem, bundle_quantity } = pending_po;
     const { seller_sku, title } = vendoritem || {};
     const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
-    const { full_name } = user || {};
+    const { full_name, company } = user || {};
+    const { name: companyName } = company || {};
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition);
     const { label } = CONDITION_TYPE[conditationKey] || {};
@@ -499,6 +500,7 @@ class Grid extends React.Component {
       packageQuantity: bundle_quantity,
       numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,
+      companyName,
       prepInstruction: prepinstruction
     });
   }
@@ -640,7 +642,7 @@ class Grid extends React.Component {
 
   render() {
     const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
-    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
