@@ -131,7 +131,11 @@ class UsersController < ApplicationController
       return
     end
     s3_object = user.generatre_csv_for_repricing
-    redirect_to s3_object.public_url
+
+    render json: {
+      success: true,
+      file_url: s3_object.public_url
+    }
   end
 
   private
