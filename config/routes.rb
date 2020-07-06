@@ -527,6 +527,7 @@ Rails.application.routes.draw do
           get :get_product
           get :list_price_history
           get :get_repricer_status
+          get :is_data_synced
           get :get_daily_histories
           post :bulk_update_products
           post :subscribe_repricer

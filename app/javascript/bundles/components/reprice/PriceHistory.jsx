@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin, Avatar } from 'antd';
+import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin, Avatar, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -31,13 +31,21 @@ const sideBar = {
 
 class PriceHistory extends React.Component {
   state = {
+    showSyncSpin: false,
     isDrawerVisible: false,
     hashForDrawer: null
   }
 
   componentDidMount() {
-    this.props.getPriceHistories();
-    this.props.getStrategiesForDropdown();
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.props.getPriceHistories();
+          this.props.getStrategiesForDropdown();
+        } else if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
+        }
+      });
   }
 
   gridReady = (params) => {
@@ -80,8 +88,13 @@ class PriceHistory extends React.Component {
       width: 160,
       cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
     }, {
-      headerName: 'Asin',
+      headerName: 'ASIN',
       field: 'asin',
+      width: 120,
+      cellRenderer: ({ value }) => value
+    }, {
+      headerName: 'SKU',
+      field: 'sellerSku',
       width: 120,
       cellRenderer: ({ value }) => value
     }, {
@@ -425,9 +438,15 @@ class PriceHistory extends React.Component {
 
   render() {
     const { fetching, pagination, priceHistories, totalHistories, totalRecords } = this.props.History;
+    const { showSyncSpin } = this.state;
     return (
       <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
-
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={showSyncSpin}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
         <PageHeader
           style={{ height: '54px' }}
           title='Reprice/PriceHistory'
@@ -435,28 +454,30 @@ class PriceHistory extends React.Component {
             <Input key='filter' style={{width: '200px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={priceHistories}
-              enableCellTextSelection={true}
-              rowHeight={30}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              defaultColDef={this.defaultColDef}
-            />
-          </div>
-        </Spin>
+        <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={this.columnDefinitions}
+                rowData={priceHistories}
+                enableCellTextSelection={true}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                defaultColDef={this.defaultColDef}
+              />
+            </div>
+          </Spin>
+        </div>
         <div style={{ marginTop: '5px', height: '20px' }}>
           <Row gutter={24}>
             <Col span={22}>
@@ -482,6 +503,7 @@ class PriceHistory extends React.Component {
         </div>
         {this.viewDrawerForPriceHistoryDetail()}
 
+      </Spin>
       </div>
     )
   }
