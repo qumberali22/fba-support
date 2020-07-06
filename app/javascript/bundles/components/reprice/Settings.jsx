@@ -7,7 +7,7 @@ class Settings extends React.Component {
   }
 
   componentDidMount() {
-    this.props.isDataSynced()
+    this.props.isDataSyncedForSettingPage()
       .then(() => {
         if (this.props.Setting.dataSynced === true) {
           this.props.getRepricerStatus();
