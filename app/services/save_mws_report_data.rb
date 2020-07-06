@@ -13,14 +13,16 @@ class SaveMwsReportData < BaseService
         fba_fulfillment_removal_order_detail(data)
       when '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_'
         fba_fulfillment_removal_shipment_detail(data)
-      when '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_'
+      when '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_', '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_'
         flat_file_all_orders_data_by_order_date(data)
       else
         raise "#{report_type} Report type is invalid or not supported"
       end
+      @current_user.report_logs.create(report_type: report_type, status: "SUCCESS", message: "Completed Successfully!")
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
       puts error_details
+      @current_user.report_logs.create(report_type: report_type, status: "ERROR", message: e.message[0..240])
       error_mail(error_details, @current_user)
     end
   end

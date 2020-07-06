@@ -36,7 +36,7 @@ class MwsBaseService
       start_ = 1.hour.ago if hourly_reports.include? report
       start_time = set_time(start_)
     end
-    end_ = DateTime.current
+    end_ = DateTime.now
     end_time = set_time(end_)
     [start_time, end_time]
   end
