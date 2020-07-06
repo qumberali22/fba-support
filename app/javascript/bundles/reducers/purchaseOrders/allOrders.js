@@ -56,7 +56,12 @@ const allOrders = (state = initialState, action) => {
         fetchingVendor: true,
       };
     }
-    case 'GET_VENDORS_FOR_PENDING_POS_FAILED':
+    case 'GET_VENDORS_FOR_PENDING_POS_FAILED': {
+      return {
+        ...state,
+        fetchingVendor: false,
+      };
+    }
     case 'GET_VENDORS_FOR_PENDING_POS_SUCCESS': {
       return {
         ...state,
@@ -70,7 +75,12 @@ const allOrders = (state = initialState, action) => {
         fetchingUser: true,
       }
     }
-    case 'GET_USERS_FOR_PENDING_POS_FAILED':
+    case 'GET_USERS_FOR_PENDING_POS_FAILED': {
+      return {
+        ...state,
+        fetchingUser: false,
+      }
+    }
     case 'GET_USERS_FOR_PENDING_POS_SUCCESS': {
       return {
         ...state,
