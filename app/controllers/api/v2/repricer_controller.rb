@@ -361,6 +361,34 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def is_data_synced
+    request_url = request.original_fullpath
+    query_params = request_url.split('/is_data_synced')[1]
+
+    url = action_url + "users/is-data-synced/" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          dataSynced: response['dataSynced']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def subscribe_repricer
     url = action_url  + "users/subscribe-to-repricer"
     begin

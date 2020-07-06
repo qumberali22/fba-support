@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card, Row, Col } from 'antd';
+import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card, Row, Col, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { confirm } = Modal;
@@ -27,11 +27,19 @@ const sideBar = {
 
 class Listing extends React.Component {
   state = {
+    showSyncSpin: false,
     isDrawerVisible: false
   }
 
   componentDidMount() {
-    this.props.getStrategies();
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.props.getStrategies();
+        } else if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
+        }
+      });
   }
   
   gridReady = (params) => {
@@ -321,8 +329,16 @@ class Listing extends React.Component {
 
   render() {
     const { pagination, fetching, strategies, totalStartegies } = this.props.Strategies;
+    const { showSyncSpin } = this.state;
+
     return (
       <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={showSyncSpin}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
         <PageHeader
           style={{ height: '54px' }}
           title='Strategies'
@@ -331,6 +347,7 @@ class Listing extends React.Component {
             <Button type='primary' key='update' onClick={() => window.open('/react/reprice/strategy/+', '_self')}>Add New Strategy</Button>
           ]}
         />
+        <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
           <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
               <AgGridReact
@@ -351,6 +368,7 @@ class Listing extends React.Component {
               />
             </div>
           </Spin>
+        </div>
         <div style={{ marginTop: '5px', height: '20px' }}>
           <Row gutter={24}>
             <Col span={22}>
@@ -375,6 +393,7 @@ class Listing extends React.Component {
           </Row>
         </div>
         {this.viewDrawerForInvoiceView()}
+      </Spin>
       </div>
     )
   }
