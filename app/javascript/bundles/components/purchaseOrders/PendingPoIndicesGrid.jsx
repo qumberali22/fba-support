@@ -791,6 +791,7 @@ class Grid extends React.Component {
       total_records,
       purchaseOrders,
       fetching,
+      fetchingVendors
     } = this.props;
     let vendorNamesList = [];
     const statuses = pendingPoStatus.map(({ key, value }) => {
@@ -825,6 +826,7 @@ class Grid extends React.Component {
               key="2"
               allowClear
               showSearch
+              loading={fetchingVendors}
               optionFilterProp="children"
               style={{ width: "220px", marginRight: 5 }}
               placeholder="Search by Vendors"
