@@ -707,7 +707,17 @@ class allOrdersGrid extends React.Component {
     getPendingPos();
   };
   render() {
-    const { pagination, vendors, total_records, pendingPos, users, fetching, currentUser } = this.props;
+    const {
+      pagination,
+      vendors,
+      total_records,
+      pendingPos,
+      users,
+      fetching,
+      currentUser,
+      fetchingVendor,
+      fetchingUser
+    } = this.props;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin || currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
     const { selectedVendor, userId } = this.state;
@@ -761,6 +771,7 @@ class allOrdersGrid extends React.Component {
               key="2"
               allowClear
               showSearch
+              loading={fetchingVendor}
               value={ selectedVendor || undefined }
               optionFilterProp="children"
               style={{ width: "200px", marginRight: 5 }}
@@ -775,6 +786,7 @@ class allOrdersGrid extends React.Component {
                 key="3"
                 allowClear
                 showSearch
+                loading={fetchingUser}
                 optionFilterProp="label"
                 style={{ width: "200px", marginRight: 5 }}
                 placeholder="Search by User"

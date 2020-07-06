@@ -3,6 +3,8 @@ const initialState = {
   vendors: [],
   users: [],
   fetching: false,
+  fetchingVendor: false,
+  fetchingUser: false,
   pendingPos: [],
   pending_PoIndex: {},
   total_records: 0,
@@ -48,23 +50,35 @@ const allOrders = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_VENDORS_FOR_PENDING_POS_REQUEST': {
+      return {
+        ...state,
+        fetchingVendor: true,
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_POS_FAILED':
     case 'GET_VENDORS_FOR_PENDING_POS_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingVendor: false,
         vendors: [...action.payload]
       };
     }
+    case 'GET_USERS_FOR_PENDING_POS_REQUEST': {
+      return {
+        ...state,
+        fetchingUser: true,
+      }
+    }
+    case 'GET_USERS_FOR_PENDING_POS_FAILED':
     case 'GET_USERS_FOR_PENDING_POS_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingUser: false,
         users: [...action.payload]
       };
     }
-    case 'GET_PENDING_POS_DETAILS_FAILED':
-    case 'GET_VENDORS_FOR_PENDING_POS_FAILED':
-    case 'GET_USERS_FOR_PENDING_POS_FAILED': {
+    case 'GET_PENDING_POS_DETAILS_FAILED': {
       return {
         ...state,
         fetching: false

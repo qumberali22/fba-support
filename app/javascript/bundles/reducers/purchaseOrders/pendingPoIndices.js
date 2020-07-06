@@ -1,6 +1,7 @@
 
 const initialState = {
   fetching: false,
+  fetchingVendors: false,
   purchaseOrders: [],
   total_records: 0,
   vendors: [],
@@ -21,9 +22,14 @@ const pendingPoIndices = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST': {
+      return {
+        ...state,
+        fetchingVendors: true
+      };
+    }
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
     case 'UPDATE_PENDING_PO_INDICES_REQUEST':
-    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST':
     case 'GET_PENDING_PO_INDICES_REQUEST': {
       return {
         ...state,
@@ -67,7 +73,7 @@ const pendingPoIndices = (state = initialState, action) => {
     case 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingVendors: false,
         vendors: [...action.payload]
       };
     }
