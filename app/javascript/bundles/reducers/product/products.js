@@ -21,7 +21,7 @@ const initialState = {
   vendor_items: []
 };
 
-const products = (state = initialState, action) => {
+export const products = (state = initialState, action) => {
   switch (action.type) {
     case 'SYNC_INVENTORY_REQUEST': {
       return {
@@ -182,7 +182,3 @@ const products = (state = initialState, action) => {
       return state;
   }
 };
-
-const productsReducer = combineReducers({ products });
-
-export default productsReducer;

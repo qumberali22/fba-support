@@ -297,6 +297,14 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
+  def item_added_to_work_order_by_is(sku, asin, quantity, location)
+    @sku = sku
+    @asin = asin
+    @quantity = quantity
+    @location = location
+    mail(to: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
+  end
+  
   def affiliates_performance_report(manager_email, file_path)
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
@@ -304,3 +312,4 @@ class UserMailer < ApplicationMailer
   end
 
 end
+

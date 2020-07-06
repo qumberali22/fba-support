@@ -11,4 +11,4 @@ const mapStateToProps = ({
   currentUser
 });
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(withRouter(Grid));
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);

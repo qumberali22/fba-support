@@ -1,13 +1,16 @@
 const initialState = {
   fetching: false,
   locationsItems: [],
+  userLocations: [],
   totalRecords: 0,
   filters: [],
   users: [],
+  vendors: [],
   relist_sku: '',
   updatedLocationItem: {},
   locations: [],
   sortOptions: {},
+  fetchingNewLocation: false,
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -16,8 +19,6 @@ const initialState = {
 
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
-    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
     case 'UPDATE_LOCATION_ITEM_REQUEST':
@@ -29,14 +30,6 @@ const masterInternalStorage = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED':
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
-      return {
-        ...state,
-        ...action.payload,
-        fetching: false
-      };
-    }
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS': {
       const { totalRecords, locations } = action.payload;
       return {
@@ -46,10 +39,30 @@ const masterInternalStorage = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'SAVE_ITEM_FOR_STORAGE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS': {
       return {
         ...state,
         users: action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_VENDORS_FOR_ADDING_ITEM_SUCCESS': {
+      return {
+        ...state,
+        vendors: action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_LOCATIONS_FOR_USER_SUCCESS': {
+      return {
+        ...state,
+        userLocations: action.payload,
         fetching: false
       };
     }
@@ -73,13 +86,6 @@ const masterInternalStorage = (state = initialState, action) => {
         updatedLocationItem: {}
       };
     }
-    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        updatedLocationItem: action.payload
-      };
-    }
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_SUCCESS': {
       return {
         ...state,
@@ -87,14 +93,14 @@ const masterInternalStorage = (state = initialState, action) => {
         updatedLocationItem: action.payload
       };
     }
-    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED':
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED':
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED':
     case 'UPDATE_LOCATION_ITEM_FAILED':
     case 'GET_ALL_USERS_LOCATIONS_FAILED':
     case 'REMOVE_STORED_ITEM_SUCCESS':
     case 'REMOVE_STORED_ITEM_FAILED':
-    case 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED': {
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED':
+    case 'SAVE_ITEM_FOR_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -120,6 +126,19 @@ const masterInternalStorage = (state = initialState, action) => {
           ...action.payload
         }
       };
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_REQUEST': {
+      return {
+        ...state,
+        fetchingNewLocation: true,
+      }
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_FAILED':
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_SUCCESS': {
+      return {
+        ...state,
+        fetchingNewLocation: false,
+      }
     }
     default:
       return state;

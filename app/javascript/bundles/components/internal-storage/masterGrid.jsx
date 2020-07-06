@@ -1,10 +1,16 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
+
+import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
+library.add(faWarehouse);
 
 const sideBar = {
   toolPanels: [{
@@ -34,17 +40,23 @@ class Grid extends React.Component {
   state = {
     quantityForPO: -1,
     isModalForReListVisible: false,
+    isNewItemModalOpen: false,
     selectedRow: {},
+    userId: null,
     asin: '',
     sku: '',
-    isAsinVefired: false
+    isAsinVefired: false,
+    sellable_quantity: null,
+    unsellable_quantity: null,
+    locationId: null,
+    isAddToWorkOrderOpen: false,
   }
 
   componentDidMount() {
     const { getStorageLocationsItems, getUsers, getAllLocations } = this.props;
     getStorageLocationsItems();
     getUsers();
-    getAllLocations();
+    getAllLocations(null, true);
   }
 
   componentDidUpdate() {
@@ -212,6 +224,17 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Vendor',
+      field: 'stored_item.vendor_obj.name',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
       headerName: 'Stored Item',
       children: [
         {
@@ -231,11 +254,11 @@ class Grid extends React.Component {
       headerName: 'Title',
       field: 'stored_item.seller_sku.item_name',
       width: 250,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRenderer: ({ value, data }) => {
+        const { stored_item } = data || {};
+        const { vendorasin, vendortitle } = stored_item || {};
+        const { name } = vendorasin || {};
+        return name || value || vendortitle;
       }
     },
     {
@@ -343,12 +366,12 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 170,
+      width: 90,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, relist_status, sellable_quantity, staging_quantity } = data || {};
+        const { location, user, stored_item, sellable_quantity, staging_quantity } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
         const { id: storedItemId } = stored_item || {};
@@ -366,32 +389,7 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
-        const showRelistButton = (status, data) => {
-          if (['Completed', 'Pending', 'Error'].includes(status)) {
-            return (
-              <Tooltip key="approve" title='You can relabel only once !'>
-                <Button
-                  style={{marginRight:5}} disabled size='small' icon='retweet'>
-                  Relabel
-                </Button>
-              </Tooltip>
-            );
-          }
-      
-          return (
-            <Button
-              style={{marginRight:5}}
-              size='small'
-              onClick={() => {
-                nodeToBeUpdated = node;
-                this.showModalForReList(data)
-              }}
-              icon='retweet'>
-              Relabel
-            </Button>
-          );
-      
-        }
+
         const showAddToPoButton = () => {
           return (
             <Tooltip title='Add to PO'>
@@ -411,10 +409,9 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
+
         return (
           <div style={{textAlign:'center'}}>
-            {showRelistButton(relist_status, data)}
-            {showAddToPoButton()}
             {showRemoveButton()}
           </div>
         );
@@ -441,52 +438,6 @@ class Grid extends React.Component {
     }
   }
 
-  lookupListing = (e) => {
-    const { lookupExistingListing } = this.props;
-    const asin = e.target.value;
-
-    if (asin && asin.length === 10) {
-      lookupExistingListing(asin).then(() => {
-        this.setState({ isAsinVefired: true });
-        this.setState({ asin });
-      });
-    } else {
-      this.setState({ isAsinVefired: false });
-      this.setState({ asin: '' });
-    }
-  }
-
-  modelContent = (seller_sku) => {
-    const { isAsinVefired } = this.state;
-    const { relist_sku, fetching } = this.props;
-
-    const showSKUField = () => {
-      if (isAsinVefired) {
-        if (relist_sku) {
-          return (<Input key='existingSKU' disabled value={relist_sku} addonBefore='Existing SKU'></Input>)
-        }
-
-        return (<Input key='newSKU' addonBefore='New SKU' onChange={(e) => this.setState({ sku: e.target.value })}></Input>)
-      }
-
-      return (<div> Please enter valid ASIN !</div>);
-    }
-
-    return (
-      <div>
-        <Spin tip='Loading...' spinning={fetching}>
-          <p>
-            Use this form if you want to relabel the <b>{seller_sku ? seller_sku : 'N/A'}</b> with a different ASIN.
-          </p>
-          <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
-          <div style={{textAlign: 'center'}}>
-            {showSKUField()}
-          </div>
-        </Spin>
-      </div>
-    );
-  }
-
   clearLocalState = () => {
     this.setState({
       isModalForPoVisible: false,
@@ -496,58 +447,6 @@ class Grid extends React.Component {
       sku: '',
       isAsinVefired: false
     });
-  }
-
-  saveForRelisting = () => {
-    const { saveReListing, relist_sku } = this.props;
-    const { selectedRow, asin, sku } = this.state;
-    const { id } = selectedRow || {};
-    if ((!sku) && relist_sku && relist_sku.length) {
-      saveReListing(id, asin, relist_sku).then(() => {
-        this.clearLocalState();
-      }).catch(() => {
-        this.clearLocalState();
-      });
-    } else {
-      saveReListing(id, asin, sku).then(() => {
-        this.clearLocalState();
-      }).catch(() => {
-        this.clearLocalState();
-      });
-    }
-  }
-
-  renderModalForRelist = () => {
-    const { isModalForReListVisible, isAsinVefired, selectedRow } = this.state;
-    const { stored_item } = selectedRow || {};
-    const { asin } = stored_item || {};
-    const { fetching } = this.props;
-    return (
-      <div>
-        <Modal
-          title='SHIPBACK -> RELABEL PRODUCT'
-          visible={isModalForReListVisible}
-          closable={false}
-          destroyOnClose={true}
-          maskClosable={false}
-          footer={[
-            <Button key='cancel' onClick={this.clearLocalState} style={{ marginRight: '5px' }}>
-              CANCEL
-            </Button>,
-            isAsinVefired ? 
-              <Button key='quantity' style={{ marginRight: '5px' }} loading={fetching} onClick={() => this.saveForRelisting()}>
-                {fetching ? 'RELABELING' : 'RELABEL'}
-              </Button>
-              : 
-              <Button key='disabled' style={{ marginRight: '5px' }} disabled>
-                RELABEL
-              </Button>
-          ]}
-          >
-            {this.modelContent(asin)}
-        </Modal>
-      </div>
-    );
   }
 
   renderModalForPO = () => {
@@ -646,7 +545,24 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { totalRecords, locationsItems, locations, fetching, pagination, users } = this.props;
+    const {
+      totalRecords,
+      locationsItems,
+      locations,
+      fetching,
+      pagination,
+      users,
+      getVendors,
+      getAllLocationsForUser,
+      vendors,
+      userLocations,
+      saveItemForStorage,
+      saveNewLocation,
+      fetchingNewLocation,
+      getStorageLocationsItems
+    } = this.props;
+    const { isNewItemModalOpen } = this.state;
+
     let locationsList = [];
     let usersList = [];
 
@@ -680,29 +596,41 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
-            <Select
-              key='1'
-              maxTagTextLength={10}
-              showSearch
-              allowClear
-              optionFilterProp='children'
-              style={{ width: '200px' }}
-              placeholder='Search by Locations'
-              onChange={this.selectLocation}>
-                {locationsList}
-            </Select>,
+            <Tooltip
+              title='Add to Internal Storage'
+              key='1'>
+              <Button
+                style={{ marginRight: '5px' }}
+                onClick={() => this.setState({ isNewItemModalOpen: true })}
+                type='primary'>
+                <FontAwesomeIcon
+                  icon='warehouse'
+                />
+              </Button>
+            </Tooltip>,
             <Select
               key='2'
               maxTagTextLength={10}
               showSearch
               allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: '5px' }}
+              placeholder='Search by Locations'
+              onChange={this.selectLocation}>
+                {locationsList}
+            </Select>,
+            <Select
+              key='3'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
               optionFilterProp='label'
-              style={{ width: '200px', marginRight: 10 }}
+              style={{ width: '200px', marginRight: 5 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
                 {usersList}
             </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -753,8 +681,44 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        {this.renderModalForRelist()}
         {this.renderModalForPO()}
+
+
+        <InternalStorageModal
+          isVisible={isNewItemModalOpen}
+          onClose={() => this.setState({ isNewItemModalOpen: false })}
+          users={users}
+          onChangeUser={(userId) => {
+            getVendors(userId);
+            getAllLocationsForUser(userId, false);
+          }}
+          loadingVendor={fetching}
+          loadingLocation={fetching}
+          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, setParentFields, ...rest }) => {
+            saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+              if (!isAdded) return;
+              
+              const { row, pallet } = rest;
+              getAllLocationsForUser(userId, false).then(({ locations }) => {
+                const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+                setParentFields({ location: id });
+              });
+              setIsLocationPanelOpen(false);
+            });
+          }}
+          locations={userLocations}
+          loadingNewLocation={fetchingNewLocation}
+          vendors={vendors}
+          loadingNewStorage={fetching}
+          onSubmitNewStorage={({ resetFields, ...rest }) => {
+            saveItemForStorage(rest).then(({ isAdded }) => {
+              if (!isAdded) return;
+              resetFields();
+              this.setState({ isNewItemModalOpen: false });
+              getStorageLocationsItems();
+            });
+          }}
+        />
       </div>
     );
   }

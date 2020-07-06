@@ -1,7 +1,7 @@
 import { createStore, applyMiddleware, combineReducers } from 'redux';
 import thunkMiddleware from 'redux-thunk';
 import { createLogger } from 'redux-logger';
-import productsReducer from '../reducers/products';
+import productsReducer from '../reducers/product';
 
 const configureStore = (railsProps) => {
   const middleware = [
