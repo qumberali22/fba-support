@@ -180,7 +180,7 @@ class PaymentForm extends React.Component {
                   </Button>
                   <div style={{ marginRight: '10px' }}>OR</div>
                   <Popover
-                    title='How would you like to create your Bank Account using with...?'
+                    title='How would you like to add your Bank Account using with...?'
                     trigger='focus'
                     placement='bottomLeft'
                     content={
@@ -195,13 +195,13 @@ class PaymentForm extends React.Component {
                           publicKey={process.env.PLAID_PUBLIC_KEY}
                           onExit={this.handleOnExit}
                           onSuccess={this.handleOnSuccess}>
-                          PLAID
+                          Plaid
                         </PlaidLink>
                         <Button
                           key='4'
                           onClick={() => this.setState({ isAddBankModalOpen: true })}
                           style={{ marginLeft: '10px' }}>
-                          Stripe
+                          Manual
                         </Button>
                       </div>
                     }>
@@ -290,7 +290,7 @@ class PaymentForm extends React.Component {
                     <Col span={6} offset={9}>
                       {!(cards && cards.length)
                         ? <Popover
-                          title='How would you like to create your Bank Account using with...?'
+                          title='How would you like to add your Bank Account using with...?'
                           trigger='focus'
                           placement='bottomLeft'
                           content={
@@ -305,13 +305,13 @@ class PaymentForm extends React.Component {
                                 publicKey={process.env.PLAID_PUBLIC_KEY}
                                 onExit={this.handleOnExit}
                                 onSuccess={this.handleOnSuccess}>
-                                PLAID
+                                Plaid
                             </PlaidLink>
                               <Button
                                 key='4'
                                 onClick={() => this.setState({ isAddBankModalOpen: true })}
                                 style={{ marginLeft: '10px' }}>
-                                Stripe
+                                Manual
                             </Button>
                             </div>
                           }>
