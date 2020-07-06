@@ -88,8 +88,13 @@ class PriceHistory extends React.Component {
       width: 160,
       cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
     }, {
-      headerName: 'Asin',
+      headerName: 'ASIN',
       field: 'asin',
+      width: 120,
+      cellRenderer: ({ value }) => value
+    }, {
+      headerName: 'SKU',
+      field: 'sellerSku',
       width: 120,
       cellRenderer: ({ value }) => value
     }, {
