@@ -18,9 +18,11 @@ class SaveMwsReportData < BaseService
       else
         raise "#{report_type} Report type is invalid or not supported"
       end
+      @current_user.report_logs.create(report_type: report_type, status: "SUCCESS", message: "Completed Successfully!")
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
       puts error_details
+      @current_user.report_logs.create(report_type: report_type, status: "ERROR", message: e.message[0..240])
       error_mail(error_details, @current_user)
     end
   end
