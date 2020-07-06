@@ -181,7 +181,7 @@ class PaymentForm extends React.Component {
                   <div style={{ marginRight: '10px' }}>OR</div>
                   <Popover
                     ref={(ref) => this.BankPopoverHeader = ref}
-                    title='How would you like to create your Bank Account using with...?'
+                    title='How would you like to add your Bank Account using with...?'
                     trigger='click'
                     placement='bottomLeft'
                     content={
@@ -196,7 +196,7 @@ class PaymentForm extends React.Component {
                           publicKey={process.env.PLAID_PUBLIC_KEY}
                           onExit={this.handleOnExit}
                           onSuccess={this.handleOnSuccess}>
-                          PLAID
+                          Plaid
                         </PlaidLink>
                         <Button
                           key='4'
@@ -205,7 +205,7 @@ class PaymentForm extends React.Component {
                             this.BankPopoverHeader.tooltip.state.visible = false;
                           }}
                           style={{ marginLeft: '10px' }}>
-                          Stripe
+                          Manual
                         </Button>
                       </div>
                     }>
@@ -294,7 +294,7 @@ class PaymentForm extends React.Component {
                     <Col span={6} offset={9}>
                       {!(cards && cards.length)
                         ? <Popover
-                          title='How would you like to create your Bank Account using with...?'
+                          title='How would you like to add your Bank Account using with...?'
                           trigger='click'
                           placement='bottomLeft'
                           ref={(ref) => this.BankPopoverBody = ref}
@@ -310,7 +310,7 @@ class PaymentForm extends React.Component {
                                 publicKey={process.env.PLAID_PUBLIC_KEY}
                                 onExit={this.handleOnExit}
                                 onSuccess={this.handleOnSuccess}>
-                                PLAID
+                                Plaid
                             </PlaidLink>
                               <Button
                                 key='4'
@@ -319,7 +319,7 @@ class PaymentForm extends React.Component {
                                   this.BankPopoverBody.tooltip.state.visible = false;
                                 }}
                                 style={{ marginLeft: '10px' }}>
-                                Stripe
+                                Manual
                             </Button>
                             </div>
                           }>
