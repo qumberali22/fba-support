@@ -74,8 +74,8 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def add_items_to_storage
-    @location = Location.find(params[:id])
-    ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
+    @location = Location.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @user && @location.user_id && @location.user_id != @user.id
     message, status = @location.insert_items(params[:location_items], params[:vendor_id])
     render json: {success: (message.include? " successfully") ? true : false, message: message}, status: status
   end
@@ -268,7 +268,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def setup_user
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:user_id]].any?(&:blank?)
-    @user = User.find(params[:user_id])
+    @user = User.find_by_id(params[:user_id])
   end
 
   def validate_new_sku

@@ -58,7 +58,7 @@ class Location < ApplicationRecord
 
   def get_storeditem_id(item, vendor_id)
     case item[:item_status]
-    when 'PackCount','General','Gated'
+    when 'PackCount', 'General', 'Gated'
       item[:item_ref].to_i
     when 'Excessive'
       item_by_ref(item, vendor_id)
