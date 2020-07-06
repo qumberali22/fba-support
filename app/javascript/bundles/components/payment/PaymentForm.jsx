@@ -180,8 +180,9 @@ class PaymentForm extends React.Component {
                   </Button>
                   <div style={{ marginRight: '10px' }}>OR</div>
                   <Popover
+                    ref={(ref) => this.BankPopoverHeader = ref}
                     title='How would you like to create your Bank Account using with...?'
-                    trigger='focus'
+                    trigger='click'
                     placement='bottomLeft'
                     content={
                       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -199,7 +200,10 @@ class PaymentForm extends React.Component {
                         </PlaidLink>
                         <Button
                           key='4'
-                          onClick={() => this.setState({ isAddBankModalOpen: true })}
+                          onClick={() => {
+                            this.setState({ isAddBankModalOpen: true })
+                            this.BankPopoverHeader.tooltip.state.visible = false;
+                          }}
                           style={{ marginLeft: '10px' }}>
                           Stripe
                         </Button>
@@ -291,8 +295,9 @@ class PaymentForm extends React.Component {
                       {!(cards && cards.length)
                         ? <Popover
                           title='How would you like to create your Bank Account using with...?'
-                          trigger='focus'
+                          trigger='click'
                           placement='bottomLeft'
+                          ref={(ref) => this.BankPopoverBody = ref}
                           content={
                             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                               <PlaidLink
@@ -309,7 +314,10 @@ class PaymentForm extends React.Component {
                             </PlaidLink>
                               <Button
                                 key='4'
-                                onClick={() => this.setState({ isAddBankModalOpen: true })}
+                                onClick={() => {
+                                  this.setState({ isAddBankModalOpen: true });
+                                  this.BankPopoverBody.tooltip.state.visible = false;
+                                }}
                                 style={{ marginLeft: '10px' }}>
                                 Stripe
                             </Button>
