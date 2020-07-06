@@ -1,5 +1,7 @@
 const initialState = {
   fetching: false,
+  fetchingUser: false,
+  fetchingLocation: false,
   locationsItems: [],
   userLocations: [],
   totalRecords: 0,
@@ -19,10 +21,20 @@ const initialState = {
 
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
-    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
-    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST': {
+      return {
+        ...state,
+        fetchingUser: true
+      };
+    }
+    case 'GET_ALL_USERS_LOCATIONS_REQUEST': {
+      return {
+        ...state,
+        fetchingLocation: true
+      };
+    }
     case 'UPDATE_LOCATION_ITEM_REQUEST':
-    case 'GET_ALL_USERS_LOCATIONS_REQUEST':
+    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'REMOVE_STORED_ITEM_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST': {
       return {
@@ -49,7 +61,7 @@ const masterInternalStorage = (state = initialState, action) => {
       return {
         ...state,
         users: action.payload,
-        fetching: false
+        fetchingUser: false
       };
     }
     case 'GET_ALL_VENDORS_FOR_ADDING_ITEM_SUCCESS': {
@@ -70,7 +82,7 @@ const masterInternalStorage = (state = initialState, action) => {
       return {
         ...state,
         locations: action.payload,
-        fetching: false
+        fetchingLocation: false
       };
     }
     case 'UPDATE_LOCATION_ITEM_SUCCESS': {
@@ -93,10 +105,20 @@ const masterInternalStorage = (state = initialState, action) => {
         updatedLocationItem: action.payload
       };
     }
-    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED':
-    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED':
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED': {
+      return {
+        ...state,
+        fetchingUser: false
+      }
+    }
+    case 'GET_ALL_USERS_LOCATIONS_FAILED': {
+      return {
+        ...state,
+        fetchingLocation: false
+      }
+    }
     case 'UPDATE_LOCATION_ITEM_FAILED':
-    case 'GET_ALL_USERS_LOCATIONS_FAILED':
+    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED':
     case 'REMOVE_STORED_ITEM_SUCCESS':
     case 'REMOVE_STORED_ITEM_FAILED':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED':
