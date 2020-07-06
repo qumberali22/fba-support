@@ -2,11 +2,17 @@ import React from 'react';
 import { Icon, PageHeader, Modal, Radio, Spin, Card, Divider } from 'antd';
 
 class Settings extends React.Component {
+  state = {
+    showSyncSpin: false
+  }
+
   componentDidMount() {
     this.props.isDataSynced()
       .then(() => {
         if (this.props.Setting.dataSynced === true) {
           this.props.getRepricerStatus();
+        } else if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
         }
       });
   }
@@ -24,14 +30,15 @@ class Settings extends React.Component {
   }
 
   render() {
-    const { repricerEnabled, isRepricerLive, fetching, dataSynced } = this.props.Setting;
+    const { repricerEnabled, isRepricerLive, fetching } = this.props.Setting;
+    const { showSyncSpin } = this.state;
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: '100%'/*'calc(100% - 43px)'*/, marginLeft: '-20px', marginRight: '-20px' }}>
       <Spin
         style={{ color: 'red', fontSize: 16 }}
         tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={!dataSynced}
+        spinning={showSyncSpin}
         indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
       >
 

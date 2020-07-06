@@ -20,8 +20,9 @@ const MONTHLY_STORAGE_FEE = {
 
 class Grid extends React.Component {
   state = {
+    showSyncSpin: false,
     currentStep: 0,
-    allShown: false,
+    allShown: true,
     strategyType: 'onlyBuyBox',
     assignAllProduct: false,
     competeDifferentlyWithAmazon: false,
@@ -55,25 +56,25 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
+    this.props.getProduct();
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    strategyID = formattedQueryString[4];
+
+    if (strategyID !== '+') {
+      this.props.getStrategy(strategyID)
+        .then(() => {
+          const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
+          this.props.form.setFieldsValue(generatedFieldsData);
+          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 1800);
+        })
+    } else {
+      this.setState({ allShown: false });
+    }
     this.props.isDataSynced()
       .then(() => {
-        if (this.props.Setting.dataSynced === true) {
-          this.props.getProduct();
-          const queryString = location.pathname;
-          const formattedQueryString = queryString.split('/');
-          strategyID = formattedQueryString[4];
-      
-          if (strategyID !== '+') {
-            this.props.getStrategy(strategyID)
-              .then(() => {
-                const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
-                this.props.form.setFieldsValue(generatedFieldsData);
-                // if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 500);
-                if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 100);
-              })
-          } else {
-            this.setState({ allShown: false });
-          }
+        if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
         }
       });
   }
@@ -1014,8 +1015,7 @@ class Grid extends React.Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-    const { currentStep, profitType, strategyType } = this.state;
-    const { dataSynced } = this.props.Setting;
+    const { currentStep, profitType, strategyType, showSyncSpin } = this.state;
     const activeBoxStyle = { border: '1px solid #39CCFC', boxShadow: '3px 3px 10px #39CCFC' };
 
     return (
@@ -1023,7 +1023,7 @@ class Grid extends React.Component {
       <Spin
         style={{ color: 'red', fontSize: 16 }}
         tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={!dataSynced}
+        spinning={showSyncSpin}
         indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
       >
         <div style={{ height: '100%' }}>

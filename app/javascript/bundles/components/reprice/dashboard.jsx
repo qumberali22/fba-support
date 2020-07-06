@@ -129,6 +129,7 @@ class Settings extends React.Component {
         enabled: false
       }
     },
+    showSyncSpin: false,
     selectedPeriod: 'weekly',
     quarterValue: 'q1',
     isOpenForYear: false,
@@ -187,6 +188,8 @@ class Settings extends React.Component {
       .then(() => {
         if (this.props.Setting.dataSynced === true) {
           this.getGraphData();
+        } else if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
         }
       });
   }
@@ -201,14 +204,14 @@ class Settings extends React.Component {
 
   render() {
     const { chartOptions, aggregateStatList } = this.state;
-    const { dataSynced } = this.props.Setting;
+    const { showSyncSpin } = this.state;
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
       <Spin
         style={{ color: 'red', fontSize: 16 }}
         tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={!dataSynced}
+        spinning={showSyncSpin}
         indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
       >
       

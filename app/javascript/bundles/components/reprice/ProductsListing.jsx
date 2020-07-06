@@ -30,6 +30,7 @@ const sideBar = {
 
 class Products extends React.Component {
   state = {
+    showSyncSpin: false,
     strategyToBeAssigned: null
   }
 
@@ -38,6 +39,8 @@ class Products extends React.Component {
       .then(() => {
         if (this.props.Setting.dataSynced === true) {
           this.props.getProducts();
+        } else if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
         }
       });
   }
@@ -548,13 +551,13 @@ class Products extends React.Component {
 
   render() {
     const { pagination, fetching, products, totalProducts, strategies, allExistingProducts } = this.props.Products;
-    const { dataSynced } = this.props.Setting;
+    const { showSyncSpin } = this.state;
     return (
       <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
       <Spin
         style={{ color: 'red', fontSize: 16 }}
         tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={!dataSynced}
+        spinning={showSyncSpin}
         indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
       >
         {allExistingProducts === 0 ?
@@ -626,30 +629,32 @@ class Products extends React.Component {
             </Row>
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              enableCellTextSelection={true}
-              rowData={products}
-              rowHeight={30}
-              getRowNodeId={({ _id }) => _id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              singleClickEdit={true}
-              onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={this.defaultColDef}
-            />
-          </div>
-        </Spin>
+        <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={this.columnDefinitions}
+                enableCellTextSelection={true}
+                rowData={products}
+                rowHeight={30}
+                getRowNodeId={({ _id }) => _id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                singleClickEdit={true}
+                onSelectionChanged={this.handleSelectionChange}
+                defaultColDef={this.defaultColDef}
+              />
+            </div>
+          </Spin>
+        </div>
         <div style={{ marginTop: '5px', height: '20px' }}>
           <Row gutter={24}>
             <Col span={22}>
