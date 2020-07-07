@@ -19,14 +19,21 @@ class GenerateFbaLabels
           product_2d_label(inbound_shipment_item, po_folder_path, fnsku, user)
         end
       end
-
+      errors = []
       pending_poi.inbound_shipments.each do |inbound_shipment|
         if Rails.env.production?
           dir = Rails.root.join('public', 'pdfs', po_name, inbound_shipment.shipment_id)
           FileUtils.mkdir_p(dir)
+          transport_plan = inbound_shipment.latest_transport_plan
+          if transport_plan && transport_plan.shipment_type == "SP"
+            errors << "ShipmentId: #{inbound_shipment.shipment_id}.The attached transport plan is Small Parcell, so you need to go on Transport Plan page to print it's label"
+            next
+          end
           print_fba_labels(inbound_shipment, dir)
         end
       end
+      pending_poi.labels_error_message = errors.join(" \n").to_s
+      pending_poi.save
 
       pending_poi.pending_pos.each do |pending_po|
         fnsku = pending_po.vendoritem&.seller_sku&.fnsku
@@ -39,7 +46,7 @@ class GenerateFbaLabels
       FileUtils.remove_dir(po_folder_path)
       pending_poi.update(labels_status: "Completed")
     rescue => e
-      pending_poi.update(labels_status: "Error", labels_error_message: e.message)
+      pending_poi.update(labels_status: "Error", labels_error_message: pending_poi.labels_error_message.to_s + " \n" + e.message[0..240] + " \n")
     end
   end
 
@@ -100,6 +107,17 @@ class GenerateFbaLabels
   def print_fba_labels(shipment, dir)
     transport_content = shipment.latest_transport_plan
     return if transport_content.nil?
+
+    total_box_count = 0
+    shipment.inbound_shipment_items.each do |inbound_shipment_item|
+      pending_po = inbound_shipment_item.pending_po
+      in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
+      box_count = (inbound_shipment_item.quantity_shipped/in_a_box).to_i
+      total_box_count += box_count
+    end
+    transport_content.update(box_count: total_box_count)
+    transport_content.reload
+
     transport_content.generate_transport_content_on_amazon()
     response = transport_content.generate_label_request()
     if response[:success]

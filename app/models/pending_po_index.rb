@@ -16,7 +16,7 @@
 #  customer_code        :string(255)
 #  po_code              :string(255)
 #  labels_status        :string(255)
-#  labels_error_message :string(255)
+#  labels_error_message :text(65535)
 #  for_bulk_shipment    :boolean          default(FALSE)
 #  warehouse_id         :integer
 #
