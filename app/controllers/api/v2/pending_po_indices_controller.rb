@@ -83,7 +83,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def check_labels_status
     @pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
-    render json: {success: true, message: "Labels are in progress!", pending_po_index: {labels_status: @pending_po_index.labels_status}}, status: 200
+    render json: {success: true, message: "Labels are in progress!", pending_po_index: {labels_status: @pending_po_index.labels_status, labels_error_message: @pending_po_index.labels_error_message }}, status: 200
   end
 
   def generate_labels_for_shipments
