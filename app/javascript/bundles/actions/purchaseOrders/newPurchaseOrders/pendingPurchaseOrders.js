@@ -413,10 +413,10 @@ export const getLabelStatus = ({ poIndexId }) => (dispatch) => {
   })
     .then(({ data }) => {
       const { pending_po_index } = data || {};
-      const { labels_status: labelsStatus } = pending_po_index || {};
+      const { labels_status: labelsStatus, labels_error_message } = pending_po_index || {};
       dispatch({
         type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
-        payload: { labelsStatus }
+        payload: { labelsStatus, labels_error_message }
       });
     
     })

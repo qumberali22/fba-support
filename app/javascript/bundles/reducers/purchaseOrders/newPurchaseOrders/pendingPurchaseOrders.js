@@ -18,7 +18,8 @@ const initialState = {
     newPendingPo: {},
     fetchingLabels: false,
     fetchingStatus: false,
-    labelsStatus: ''
+    labelsStatus: '',
+    labels_error_message: ''
   },
   createBulkShipment: {
     fetching: false,
