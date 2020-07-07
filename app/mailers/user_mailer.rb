@@ -303,4 +303,9 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
+  def notify_recieving_blocked(user)
+    @user = user
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Sales Support Recieving Blocked!")
+  end
+
 end

@@ -2,7 +2,6 @@ class Api::V2::PendingPosController < ActionController::API
   include ::SellerSkusHelper
   before_action :authenticate_user!
   impersonates :user
-  before_action :check_unpaid_invoices, only: :receive
 
   def list_pending
     per_page   = params[:per_page] || 10
@@ -126,6 +125,7 @@ class Api::V2::PendingPosController < ActionController::API
         render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422
         return
       end
+      check_unpaid_invoices(seller_sku.user)
 
       unless seller_sku.user.mws_key_valid
         render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
@@ -451,9 +451,10 @@ class Api::V2::PendingPosController < ActionController::API
     params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed)
   end
 
-  def check_unpaid_invoices
-    if current_user.declined_invoices_present?
-      render json: {status: false, msg: 'You currently have pending Shipment Invoices which are yet to be paid. Please pay them so you can continue receiving items'}, status: 404
+  def check_unpaid_invoices(user)
+    if user.declined_invoices_present?
+      UserMailer.notify_recieving_blocked(user).deliver_now
+      render json: {status: false, msg: "Purchase Order's owner has Shipment Invoices yet to be paid. That's why, Purchase Orders cannot be processed!"}, status: 404
       return
     end
   end
