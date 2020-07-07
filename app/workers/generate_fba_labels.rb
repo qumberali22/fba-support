@@ -26,13 +26,13 @@ class GenerateFbaLabels
           FileUtils.mkdir_p(dir)
           transport_plan = inbound_shipment.latest_transport_plan
           if transport_plan && transport_plan.shipment_type == "SP"
-            errors << "ShipmentId: #{inbound_shipment.shipment_id}.The attached transport plan is Small Parcell, so you need to go on Transport Plan page to print it's label"
+            errors << "Please visit Transport Plan page for ShipmentId: #{inbound_shipment.shipment_id} to print Shipping Labels!"
             next
           end
           print_fba_labels(inbound_shipment, dir)
         end
       end
-      pending_poi.labels_error_message = errors.join(" \n").to_s
+      pending_poi.labels_error_message += errors.join(" \n").to_s
       pending_poi.save
 
       pending_poi.pending_pos.each do |pending_po|
