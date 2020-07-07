@@ -452,7 +452,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def check_unpaid_invoices
-    if !(current_user.declined_invoices_present?)
+    if current_user.declined_invoices_present?
       render json: {status: false, message: 'You currently have pending Shipment Invoices which are yet to be paid. Please pay them so you can continue receiving items'}, status: 404
       return
     end
