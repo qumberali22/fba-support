@@ -2,6 +2,7 @@ class Api::V2::PendingPosController < ActionController::API
   include ::SellerSkusHelper
   before_action :authenticate_user!
   impersonates :user
+  before_action :check_unpaid_invoices, only: :receive
 
   def list_pending
     per_page   = params[:per_page] || 10
@@ -448,6 +449,13 @@ class Api::V2::PendingPosController < ActionController::API
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
     params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed)
+  end
+
+  def check_unpaid_invoices
+    if !(current_user.declined_invoices_present?)
+      render json: {status: false, message: 'You currently have pending Shipment Invoices which are yet to be paid. Please pay them so you can continue receiving items'}, status: 404
+      return
+    end
   end
 
 end
