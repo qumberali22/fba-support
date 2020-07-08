@@ -93,6 +93,7 @@ class PendingPo < ApplicationRecord
     return unless vendoritem
     vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
     vendoritem.update(cost: cost) if cost_changed?
+    vendoritem.update_ssku_cost
     vendoritem.update_seller_sku
   end
 
