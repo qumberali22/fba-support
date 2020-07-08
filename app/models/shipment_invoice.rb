@@ -45,6 +45,9 @@ class ShipmentInvoice < ApplicationRecord
 
   scope :requested, -> { where.not(payment_requested_at: nil).where(paid_date: nil) }
   scope :declined, -> { where(declined: true) }
+  scope :approved, -> { where.not(approval_date: nil) }
+  scope :not_charged, -> { where(paid_date: nil) }
+  scope :paid_between, -> (start_date = Time.now - 1.day, end_date = Time.now) { where(paid_date: start_date..end_date) }
 
   after_create :generate_preparation_charges
   after_save :set_invoice_reference, :set_declined_status
@@ -119,11 +122,13 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def total_with_surcharge
-    grand_total + surcharge(grand_total)
+    total_without_surcharge = grand_total
+    total_without_surcharge + surcharge(total_without_surcharge)
   end
 
   def prep_total
     return 0 if inbound_shipment.blank? || shipment_invoice_items.blank?
+
     shipment_invoice_items.where(include_prep_fee: true).map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
   end
 
@@ -154,7 +159,8 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def grand_total
-    (sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)).round(2)
+    total_prep = prep_total
+    (sub_total.round(2) + total_prep + shipping_handling_fee.to_f - discount.to_f + (total_prep * tax_rate.to_f * 0.01)).round(2)
   end
 
   def labeling_charges
