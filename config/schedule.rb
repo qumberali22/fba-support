@@ -93,7 +93,7 @@ when 'production'
     rake "MwsHourly.new.process()", :environment => :production
   end
 
-  every 3.hour do
+  every 1.hour do
     runner "MwsThreeHourly.new.process()", :environment => :production
   end
 
