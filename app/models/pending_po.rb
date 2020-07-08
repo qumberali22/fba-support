@@ -94,6 +94,7 @@ class PendingPo < ApplicationRecord
     vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
     vendoritem.update(cost: cost) if cost_changed?
     vendoritem.update_seller_sku(true)
+    vendoritem.update_ssku_cost
   end
 
   # def update_shipment_invoice_items
