@@ -125,8 +125,12 @@ class Api::V2::PendingPosController < ActionController::API
         render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422
         return
       end
-      check_unpaid_invoices(seller_sku.user)
-
+      user = seller_sku.user
+      if user.declined_invoices_present?
+        UserMailer.notify_recieving_blocked(user).deliver_now
+        render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
+        return
+      end
       unless seller_sku.user.mws_key_valid
         render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
         return
@@ -451,12 +455,5 @@ class Api::V2::PendingPosController < ActionController::API
     params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed)
   end
 
-  def check_unpaid_invoices(user)
-    if user.declined_invoices_present?
-      UserMailer.notify_recieving_blocked(user).deliver_now
-      render json: {status: false, msg: "Purchase Order's owner has Shipment Invoices yet to be paid. That's why, Purchase Orders cannot be processed!"}, status: 404
-      return
-    end
-  end
 
 end
