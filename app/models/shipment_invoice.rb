@@ -155,7 +155,8 @@ class ShipmentInvoice < ApplicationRecord
 
   def set_paid_date valid_charge
     update(paid_date: (valid_charge ? Time.now : nil),
-           payment_requested_at: (valid_charge ? payment_requested_at : nil))
+           payment_requested_at: (valid_charge ? payment_requested_at : nil),
+           declined: !(valid_charge))
   end
 
   def grand_total
