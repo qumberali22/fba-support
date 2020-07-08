@@ -32,8 +32,7 @@ class GenerateFbaLabels
           print_fba_labels(inbound_shipment, dir)
         end
       end
-      pending_poi.labels_error_message += errors.join(" \n").to_s
-      pending_poi.save
+      pending_poi.update(labels_error_message: errors.join(" \n").to_s)
 
       pending_poi.pending_pos.each do |pending_po|
         fnsku = pending_po.vendoritem&.seller_sku&.fnsku
