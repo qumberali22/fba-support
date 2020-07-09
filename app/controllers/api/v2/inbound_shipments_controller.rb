@@ -587,7 +587,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       break if result[:status]
 
       sku = extract_string(result[:msg], "sku=", ",")
-      reason = extract_string(result[:msg], "reason=", "]").delete(")")
+      reason = extract_string(result[:msg], "reason=", "]")&.delete(")")
 
       inbound_shipment_items.delete_if { |h| h[:seller_sku] == sku }
       pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == sku }
