@@ -1,6 +1,6 @@
 class Api::V2::SellerSkusController < ApplicationController
   before_action :authenticate_user!
-
+  
   def index
     set_inventories current_user
   end
