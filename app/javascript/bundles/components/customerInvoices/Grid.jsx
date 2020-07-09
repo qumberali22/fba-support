@@ -5,6 +5,7 @@ import moment from 'moment';
 import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import datePicker from '../ag-grid/datePicker';
+import ShipmentInovicesState from './Stats';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -36,8 +37,9 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices,getUsers, setApprovalStatusFilter, fetchCityNames} = this.props;
+    const { getCustomerInvoices,getUsers, setApprovalStatusFilter, fetchCityNames, getShipmentInvoiceStats} = this.props;
     setApprovalStatusFilter(false);
+    getShipmentInvoiceStats();
     getCustomerInvoices().then(() => {
       fetchCityNames();
       getUsers();
@@ -652,6 +654,9 @@ class Grid extends React.Component {
               </div>
             </Col>
           </Row>
+        </div>
+        <div style={{ height: '80px', marginTop: '14px' }}>
+          <ShipmentInovicesState {...this.props}/>
         </div>
         <Modal
           width='50%'
