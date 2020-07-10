@@ -182,9 +182,9 @@ class Api::V2::InvoicesController < ActionController::API
     charge_cash_coming_in_5_days = ShipmentInvoice.paid_between(5.days.ago, Time.now).sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
     render json: {
       success: true,
-      approved_but_declined: charge_approved_but_declined.to_f,
-      approved_but_not_charged: charge_approved_but_not_charged.to_f,
-      cash_coming_in_5_days: charge_cash_coming_in_5_days.to_f,
+      approved_but_declined: charge_approved_but_declined.to_f.round(2),
+      approved_but_not_charged: charge_approved_but_not_charged.to_f.round(2),
+      cash_coming_in_5_days: charge_cash_coming_in_5_days.to_f.round(2),
     }, status: 200
   end
 
