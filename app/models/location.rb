@@ -88,11 +88,12 @@ class Location < ApplicationRecord
   def parse_product_data upc
     vendorasin = nil
     begin
-      matching_products = user.set_client.get_matching_product_for_id('UPC', upc).parse
-      asins = [product_data["Products"]["Product"]].flatten
+      matching_products = user.set_client.get_matching_product_for_id(user.mws_market_place_id, 'UPC', upc).parse
+      asins = [matching_products["Products"]["Product"]].flatten
       asins.each do |asin_data|
         asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
         vendorasin = Vendorasin.where(asin: asin).first_or_create
+        vendorasin.update(upc: upc)
         break
       end
       vendorasin
