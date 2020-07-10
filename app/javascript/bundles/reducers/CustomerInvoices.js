@@ -14,7 +14,11 @@ const initialState = {
     pageSize: 25
   },
   updatedInvoice: {},
-  users: []
+  users: [],
+  invoiceStats: {
+    fetching: false,
+    stats: {}
+  }
 };
 
 const customerInvoices = (state = initialState, action) => {
@@ -151,6 +155,26 @@ const customerInvoices = (state = initialState, action) => {
         ...state,
         totalBalanceToCharge: -1,
         current_default_source_bank: null
+      };
+    }
+    case 'GET_SHIPMENT_INVOICES_STATS_REQUEST': {
+      return {
+        ...state,
+        invoiceStats: {
+          ...state.invoiceStats,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_SHIPMENT_INVOICES_STATS_FAILED':
+    case 'GET_SHIPMENT_INVOICES_STATS_SUCCESS': {
+      return {
+        ...state,
+        invoiceStats: {
+          ...state.invoiceStats,
+          ...action.payload,
+          fetching: false
+        }
       };
     }
     default:

@@ -541,6 +541,10 @@ class User < ApplicationRecord
     warehouse_manager.present? && warehouse_manager.is_owner?
   end
 
+  def declined_invoices_present?
+    shipment_invoices.declined.present?
+  end
+  
   def is_affiliate?
     affiliate_manager.present?
   end

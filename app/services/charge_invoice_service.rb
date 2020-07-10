@@ -42,6 +42,7 @@ class ChargeInvoiceService
             failed_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
           end
         rescue => e
+          invoice.update(declined: true)
           invoices_hash << { status: false, message: "Payment Failed. Reason: #{e.message}", amount: amount.round(2), invoice_name: invoice.name, month: invoice.month, year: invoice.year, user: user }
           failed_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
         end
@@ -90,6 +91,7 @@ class ChargeInvoiceService
             failed_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
           end
         rescue => e
+          invoice.update(declined: true)
           invoices_hash << { status: false, message: "Payment Failed. Reason: #{e.message}", amount: amount.round(2), invoice_name: invoice.name, month: invoice.month, year: invoice.year, user: user }
           failed_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
         end
