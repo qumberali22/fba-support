@@ -1,7 +1,8 @@
 const initialState = {
   fetching: false,
   repricerEnabled: null,
-  isRepricerLive: null
+  isRepricerLive: null,
+  dataSynced: null
 };
 
 
@@ -21,6 +22,25 @@ const Settings = (state = initialState, action) => {
       };
     }
     case 'GET_REPRICER_STATUS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GET_DATA_SYNCED_FLAG_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_DATA_SYNCED_FLAG_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_DATA_SYNCED_FLAG_FAILED': {
       return {
         ...state,
         fetching: false

@@ -14,7 +14,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipments = InboundShipment.all
     else
       user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-      inbound_shipments = user.inbound_shipments
+      inbound_shipments = user.inbound_shipments_for_work_order
     end
 
     inbound_shipments = inbound_shipments.where(shipment_status: @shipment_status) if @shipment_status.present?
@@ -300,6 +300,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
+      inbound_shipment_item.sync_internal_storage_quantity
       inbound_shipment_item.destroy
       work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil, removal_label_status: nil)
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
@@ -590,7 +591,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       break if result[:status]
 
       sku = extract_string(result[:msg], "sku=", ",")
-      reason = extract_string(result[:msg], "reason=", "]").delete(")")
+      reason = extract_string(result[:msg], "reason=", "]")&.delete(")")
 
       inbound_shipment_items.delete_if { |h| h[:seller_sku] == sku }
       pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == sku }

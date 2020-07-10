@@ -8,7 +8,7 @@
     }
 
     #mainDivForProductsModule .ant-spin-nested-loading{
-        height: calc(100% - 54px - 32px - 156px - 15px);
+        height: calc(100% - 128px);
     }
 
     #mainDivForProductsModule #divForAggregateDataTable .ant-spin-container{
@@ -18,5 +18,22 @@
     #mainDivForProductsModule #divForAggregateDataTable .ant-spin-nested-loading{
         height: 100%;
     }
+
+    #mainDivForCurrentUserInternalStorage .ant-spin-container {
+        height: 100%
+    }
+
+    #mainDivForCurrentUserInternalStorage .ant-spin-nested-loading {
+        height: calc(100% - 95px);
+    }
+
+    #mainDivForMastersInternalStorage .ant-spin-container {
+        height: 100%
+    }
+
+    #mainDivForMastersInternalStorage .ant-spin-nested-loading {
+        height: calc(100% - 95px);
+    }
+
 </style>
-<%= react_component("ProductsApp", prerender: false, id: "productsApp-parent-component") %>
+<%= react_component("ProductsApp", prerender: false, props: { currentUser: current_user}, id: "productsApp-parent-component") %>

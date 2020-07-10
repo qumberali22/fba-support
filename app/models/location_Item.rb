@@ -40,13 +40,15 @@ class LocationItem < ApplicationRecord
       sellable_quantity: sellable_quantity,
       unsellable_quantity: unsellable_quantity,
       staging_quantity: staging_quantity,
-      location: location,
-      user: user,
-      stored_item: storeditem,
+      item_status: item_status,
       relist_status: relist_status,
       relist_message: relist_message,
       relist_sku: relist_sku,
       relist_asin: relist_asin,
+      location: location,
+      stored_item: storeditem,
+      user: user,
+      exist_in_work_order: work_orders.present?
     }
   end
 
@@ -64,10 +66,6 @@ class LocationItem < ApplicationRecord
       purchase_order.update(order_quantity: quantity_to_be_added) if update_po
     end
     purchase_order
-  end
-
-  def add_to_work_order(quantity, bundle_quantity)
-    work_orders.create({working_quantity: quantity, vendoritem_id: storeditem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: bundle_quantity, receiver_id: current_user.id})
   end
 
   def update_staging_quantity(quantity)

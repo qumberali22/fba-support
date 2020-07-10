@@ -71,7 +71,8 @@ class UserOrdersUpdater < ApplicationService
 
   def update_order_item(order:, report_row:, report_hash:)
     sku = report_row['sku'].to_s
-    order_item = order.mws_order_items.where(sku: sku).first_or_create
+    seller_sku = @current_user.seller_skus.where(sku: sku).first_or_create
+    order_item = order.mws_order_items.where(seller_sku_id: seller_sku.id).first_or_create
     return unless order_item
 
     item_hash = report_hash.select { |item| item['amazon-order-id'] == order.amazon_order_id && item['sku'] == sku }

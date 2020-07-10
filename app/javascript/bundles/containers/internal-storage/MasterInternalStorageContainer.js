@@ -5,4 +5,4 @@ import * as actions from '../../actions/internal-storage/master-internal-storage
 
 const mapStateToProps = ({ masterInternalStorage }) => masterInternalStorage;
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(withRouter(Grid));
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);

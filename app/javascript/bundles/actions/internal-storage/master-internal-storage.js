@@ -38,7 +38,6 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED' });
     });
 };
-
 export const updateLocationItems = (
   locationId,
   userId,
@@ -349,6 +348,89 @@ export const getAllLocations = () => (dispatch) => {
   });
 };
 
+export const saveItemForStorage = ({
+  identity,
+  sellable,
+  unsellable,
+  user,
+  vendor,
+  location
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/locations/${location}/add_items_to_storage`,
+    data: {
+      user_id: user,
+      vendor_id: vendor,
+      location_items: [{
+        item_status: 'Excessive',
+        sellable_quantity: sellable,
+        unsellable_quantity: unsellable,
+        item_ref: identity
+      }]
+    }
+  })
+  .then(() => {
+    notification.success({
+      message: 'SAVE STORAGE',
+      description: 'Item has been added successfully into internal storage',
+      top: 65
+    });
+
+    dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+    return { isAdded: true };
+  })
+  .catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'SAVE STORAGE',
+      description: message || error.message,
+      top: 65
+    });
+    dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+    return { error };
+  });
+};
+
+export const getAllLocationsForUser = (id, locationWithItems) => (dispatch) => {
+  dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/get',
+    params: {
+      user_id: id,
+      location_with_items: locationWithItems
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_ALL_LOCATIONS_FOR_USER_SUCCESS',
+        payload: data
+      });
+
+      return { locations: data };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET ALL LOCATIONS FOR USER',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_FAILED' });
+      return { error };
+    });
+};
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST' });
 
@@ -372,6 +454,32 @@ export const getUsers = () => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED' });
+  });
+};
+
+export const getVendors = (id) => (dispatch) => {
+  dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/locations/vendors?user_id=${id}`
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'GET ALL VENDORS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_FAILED' });
+    }
+    notification.error({
+      message: 'GET ALL VENDORS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_FAILED' });
   });
 };
 
@@ -400,4 +508,43 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_LOCATIONS_FOR_MASTER', payload: { pageSize } });
+};
+
+export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
+  dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/locations',
+    params: {
+      location: {
+        pallet,
+        row,
+        user_id: userId
+      }
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SAVE NEW LOCATION',
+        description: 'New location has been added successfully',
+        top: 65
+      });
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_FAILED' });
+      return { error };
+    });
 };

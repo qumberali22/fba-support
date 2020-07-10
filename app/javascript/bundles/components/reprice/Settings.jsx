@@ -2,8 +2,19 @@ import React from 'react';
 import { Icon, PageHeader, Modal, Radio, Spin, Card, Divider } from 'antd';
 
 class Settings extends React.Component {
+  state = {
+    showSyncSpin: false
+  }
+
   componentDidMount() {
-    this.props.getRepricerStatus();
+    this.props.isDataSyncedForSettingPage()
+      .then(() => {
+        if (this.props.Setting.dataSynced === true) {
+          this.props.getRepricerStatus();
+        } else if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
+        }
+      });
   }
 
   handleRepricerStatusChange = (value) => {
@@ -19,11 +30,19 @@ class Settings extends React.Component {
   }
 
   render() {
-    const { repricerEnabled, isRepricerLive } = this.props.Setting;
+    const { repricerEnabled, isRepricerLive, fetching } = this.props.Setting;
+    const { showSyncSpin } = this.state;
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: '100%'/*'calc(100% - 43px)'*/, marginLeft: '-20px', marginRight: '-20px' }}>
-        <Spin spinning={this.props.Setting.fetching} tip="Processing..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={showSyncSpin}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
+
+        <Spin spinning={fetching} tip="Processing..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
             style={{ height: '54px' }}
             title='Settings'
@@ -97,6 +116,7 @@ class Settings extends React.Component {
           <Divider style={{ margin: '0px' }}/>
           </div>
         </Spin>
+      </Spin>
       </div>
     )
   }

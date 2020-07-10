@@ -1135,7 +1135,7 @@ class Grid extends React.Component {
         companyAddressList = companyAddresses.filter(({ owner_address }) => (!owner_address));
       }
 
-      companyAddressList = companyAddressList.map(({ id, title, address_line_1, city, state_or_province, zipcode, default_address, owner_address }) => {
+      companyAddressList = companyAddressList.map(({ id, title, address_line_1, city, state_or_province, zipcode, default_address, owner_address, affiliate_address }) => {
         if (owner_address) {
           return (
             <Option key={id} value={id}>
@@ -1146,6 +1146,17 @@ class Grid extends React.Component {
             </Option>
           );
         }
+
+        if (affiliate_address) {
+          return (
+            <Option key={id} value={id}>
+              <div>{title}(Manager)</div>
+              <div>{address_line_1}</div>
+              <div>{city}, {state_or_province} {zipcode}</div>
+            </Option>
+          );
+        }
+
         return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
       });
     }

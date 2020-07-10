@@ -58,17 +58,34 @@ export const getLocationsForUser = (userId) => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/locations',
+    url: '/api/v2/locations/get',
     params: {
       user_id: userId
     }
-  }).then(({ data }) => dispatch({ type: 'GET_USER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
-    notification.error({
-      top: 80,
-      message: 'Error in getUserLocations'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_USER_LOCATIONS_SUCCESS',
+        payload: data
+      });
+
+      return { locations: data };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET USER LOCATIONS',
+        top: 80,
+        description: message || error.message
+      });
+
+      dispatch({ type: 'GET_USER_LOCATIONS_FAILED' });
+
+      return { error };
     });
-    return dispatch({ type: 'GGET_USER_LOCATIONS_FAILED' });
-  });
 };
 
 export const clearUserLocations = () => (dispatch) => {
@@ -81,7 +98,8 @@ export const saveItemForStorage = ({
   sellableQuantity,
   unSellableQuantity,
   userID,
-  vendorItemId
+  vendorItemId,
+  removalId
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
   let locationItems = [];
@@ -98,6 +116,7 @@ export const saveItemForStorage = ({
     url: '/api/v2/locations',
     params: {
       location: {
+        fba_removal_shipment_id: removalId,
         pallet: palletNumberForStorage,
         row: rowNumberForStorage,
         user_id: userID,
@@ -235,4 +254,53 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch) => {
     });
     return dispatch({ type: 'UPLOAD_IMAGES_FAILED' });
   });
+};
+
+export const submitAddToWorkOrder = ({
+  id,
+  isLooseQty,
+  looseQty,
+  boxQty,
+  boxInQty,
+  bundleQuantity
+}) => (dispatch) => {
+  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/fba_removal_shipments/${id}/generate_work_order`,
+    data: {
+      quantity: looseQty,
+      bundle_quantity: bundleQuantity,
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      loose_box: isLooseQty
+    }
+  })
+    .then(({ data }) => {
+      const { fba_removal_shipment: removal, message } = data || {};
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_SUCCESS' });
+
+      notification.success({
+        message: 'ADD TO WORK ORDER',
+        description: message,
+        top: 65
+      });
+
+      return { removal };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD TO WORK ORDER',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_FAILED' });
+      return { error }
+    });
 };

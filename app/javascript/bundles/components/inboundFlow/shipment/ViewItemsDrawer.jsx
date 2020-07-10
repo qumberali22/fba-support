@@ -31,11 +31,6 @@ export default class AddToShipmentModal extends Component {
       width: 150,
       sortable: true
     }, {
-      headerName: 'Date Expiry',
-      field: 'expired_date',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
       headerName: 'Actions',
       pinned: 'right',
       width: 90,
@@ -101,7 +96,7 @@ export default class AddToShipmentModal extends Component {
     const { full_name } = user || {};
     return (
       <Drawer
-        width={850}
+        width={750}
         title={
           <div>
             <span>Shipment Items</span>

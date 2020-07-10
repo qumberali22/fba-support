@@ -60,6 +60,7 @@ class OutboundShipment < ApplicationRecord
     belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 
     after_update :update_storage
+    # after_destroy :re_sync_quantity
 
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
@@ -253,7 +254,9 @@ class OutboundShipment < ApplicationRecord
           changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
           shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
         end
-        workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
+        sellable_quantity = sellable_quantity - shipment_quantity
+        staging_quantity = (staging_quantity - shipment_quantity)
+        workable.update(sellable_quantity: (sellable_quantity < 0) ? 0 : sellable_quantity , staging_quantity:  (staging_quantity < 0) ? 0 : staging_quantity)
       end
       update_columns(working_status: 'Completed')
     end
@@ -286,12 +289,12 @@ class OutboundShipment < ApplicationRecord
       @order_id = workable.order_id
     end
     if loose_box
-      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: @po_name, order_id: @order_id)
+      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, expired_date: expired_date, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: @po_name, order_id: @order_id)
       per_uniq_cost = cost/working_quantity
       new_wo.update(working_quantity: is_item.quantity_shipped, cost: is_item.quantity_shipped * per_uniq_cost)
     else
       new_box_qty = is_item.quantity_shipped/case_qty
-      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: @po_name, order_id: @order_id)
+      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: @po_name, order_id: @order_id)
       per_uniq_cost = cost/(box_qty * case_qty)
       new_wo.update(cost: (box_qty * case_qty) * per_uniq_cost)
     end
@@ -335,6 +338,18 @@ class OutboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def re_sync_quantity
+    if workable_type == "LocationItem"
+      returned_quantity = received_quantity * ppo_bundle_quantity
+      workable.sellable_quantity = (workable.sellable_quantity + returned_quantity) if (stage_status == "SHIPMENT")
+      workable.staging_quantity = ((workable.staging_quantity - returned_quantity) < 0) ? 0 : (workable.staging_quantity - returned_quantity) unless (stage_status == "SHIPMENT")
+      workable.save
+    elsif workable_type == "FbaRemovalShipment"
+      workable.sellable_quantity = (workable.sellable_quantity + received_quantity)
+      workable.save
+    end
   end
 
   def self.mix_2d_removal_update(work_orders)

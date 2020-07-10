@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200610141800) do
+ActiveRecord::Schema.define(version: 20200707085705) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -607,9 +607,10 @@ ActiveRecord::Schema.define(version: 20200610141800) do
     t.datetime "created_at",                                                     null: false
     t.datetime "updated_at",                                                     null: false
     t.integer  "mws_order_id"
+    t.integer  "seller_sku_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
-    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", unique: true, using: :btree
+    t.index ["seller_sku_id", "mws_order_id"], name: "index_mws_order_items_on_seller_sku_id_and_mws_order_id", unique: true, using: :btree
     t.index ["sku"], name: "index_mws_order_items_on_sku", using: :btree
   end
 
@@ -775,7 +776,7 @@ ActiveRecord::Schema.define(version: 20200610141800) do
     t.string   "customer_code"
     t.string   "po_code"
     t.string   "labels_status"
-    t.string   "labels_error_message"
+    t.text     "labels_error_message", limit: 65535
     t.boolean  "for_bulk_shipment",    default: false
     t.integer  "warehouse_id"
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
@@ -812,6 +813,7 @@ ActiveRecord::Schema.define(version: 20200610141800) do
     t.float    "ship_fee",              limit: 24,                           default: 0.0
     t.integer  "quantity_on_invoice"
     t.integer  "reimbursed"
+    t.float    "buy_box_price",                limit: 24
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["invoice_number"], name: "index_pending_pos_on_invoice_number", using: :btree

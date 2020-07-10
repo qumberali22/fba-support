@@ -18,7 +18,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       total_records: total_records,
       pending_po_indices: pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
                           .as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
-                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}], user: current_user)
     }
   end
 
@@ -51,8 +51,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def vendors
     vendors = if current_user.admin? || current_user.owner_worker?
                 Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
-              elsif current_user.warehouse_worker?
-                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
+              elsif current_user.is_affiliate_manager? || current_user.warehouse_worker?
+                current_user.vendors_for_workers.distinct.select("vendors.id, vendors.name, vendors.user_id")
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
               end
@@ -83,7 +83,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def check_labels_status
     @pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
-    render json: {success: true, message: "Labels are in progress!", pending_po_index: {labels_status: @pending_po_index.labels_status}}, status: 200
+    render json: {success: true, message: "Labels are in progress!", pending_po_index: {labels_status: @pending_po_index.labels_status, labels_error_message: @pending_po_index.labels_error_message }}, status: 200
   end
 
   def generate_labels_for_shipments

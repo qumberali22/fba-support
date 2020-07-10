@@ -1,7 +1,10 @@
 class Api::V2::LocationsController < ActionController::API
+  include ::SellerSkusHelper
+
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location]
+  before_action :setup_user, only: [:add_items_to_storage]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location, :add_items_to_storage]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
@@ -13,24 +16,51 @@ class Api::V2::LocationsController < ActionController::API
 
   def index
     if params[:user_id].present?
-      render json: Location.where('user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
+      render json: Location.joins(:location_items).distinct.where('locations.user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
     else
-      render json: Location.all.as_json, status: 200
+      render json: Location.joins(:location_items).distinct.as_json, status: 200
+    end
+  end
+
+  def vendors
+    user = User.find_by_id(params[:user_id])
+    ((render json: {success: false, message: 'Invalid user id!'}, status: 422);return) if user.blank?
+    render json: user.vendors, status: 200
+  end
+
+  def get
+    if params[:location_with_items] == "true"
+      if current_user.admin?
+        locations = params[:user_id].present? ? Location.joins(:location_items).where('locations.user_id=? OR locations.user_id IS NULL', params[:user_id]) : Location.joins(:location_items)
+      else
+        locations = current_user.locations.joins(:location_items)
+      end
+      render json: locations.distinct, status: 200
+    else
+      if current_user.admin?
+        locations = params[:user_id].present? ? Location.where('user_id=? OR user_id IS NULL', params[:user_id]) : Location.all
+      else
+        locations = current_user.locations
+      end
+      render json: locations, status: 200
     end
   end
 
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    query = FiltersService.generate_query(params[:filters_hash], "location_items")
-    location_items = current_user.location_items.where(query).joins(storeditem: :seller_sku)
+    map_filters(params[:filters_hash])
+    location_items = current_user.location_items.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    location_items = location_items.where(location_id: @location_id) if @location_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
 
   def stored_items
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    query = FiltersService.generate_query(params[:filters_hash], "location_items")
-    location_items = LocationItem.where(query).joins(storeditem: :seller_sku)
+    map_filters(params[:filters_hash])
+    location_items = LocationItem.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    location_items = location_items.where(user_id: @user_id) if @user_id.present?
+    location_items = location_items.where(location_id: @location_id) if @location_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -38,13 +68,29 @@ class Api::V2::LocationsController < ActionController::API
   def create
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["pallet"], location_params["row"]].any?(&:blank?)
     assign_location
-    render json: {success: true, message: @location.add_items(location_params["location_items"])}, status: 200
+    message = @location.add_items(location_params["location_items"])
+    FbaRemovalShipment.find_by_id(location_params["fba_removal_shipment_id"]).update(inventory_action_completed: true) if location_params["fba_removal_shipment_id"] && FbaRemovalShipment.find_by_id(location_params["fba_removal_shipment_id"]) && (message.include? " successfully")
+    render json: {success: true, message: message}, status: 200
+  end
+
+  def add_items_to_storage
+    @location = Location.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @user && @location.user_id && @location.user_id != @user.id
+    message, status = @location.insert_items(params[:location_items], params[:vendor_id])
+    render json: {success: (message.include? " successfully") ? true : false, message: message}, status: status
   end
 
   def update
     item = location_params["location_item"]
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [item["storeditem_id"]].any?(&:blank?)
     render json: {location_item: Location.find(params[:id]).update_or_add_location(item), success: true}, status: 200
+  end
+
+  def update_storeditem_quantity
+    location_item = LocationItem.find(params[:id])
+    location_item.update(sellable_quantity: params[:sellable_quantity].to_i) if params[:sellable_quantity].present?
+    location_item.update(unsellable_quantity: params[:unsellable_quantity].to_i) if params[:unsellable_quantity].present?
+    render json: {success: true, location_item: location_item}, status: 200
   end
 
   def remove_items
@@ -74,11 +120,54 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def generate_work_order
-    stag_qty = params[:quantity].to_i * params[:bundle_quantity].to_i
+    box_qty = params[:box_qty].to_i
+    case_qty = params[:case_qty].to_i
+    quantity = params[:quantity].to_i
+    loose_box = params[:loose_box]
+
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:bundle_quantity].blank?
-    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
-    @location_item.add_to_work_order(params[:quantity].to_i, params[:bundle_quantity].to_i)
-    render json: {location_item: @location_item, success: true, message: "Item has been successfully added to Work Order."}, status: 200
+    ppo_bundle_quantity = (params[:bundle_quantity].to_i < 1) ? 1 : params[:bundle_quantity].to_i
+
+    seller_sku = @location_item.try(:storeditem).try(:seller_sku)
+    if seller_sku.nil?
+      render json: {success: false,msg: 'SellerSku is not created yet.'}, status: 422
+      return
+    end
+
+    unless seller_sku.user.mws_key_valid
+      render json: {success: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
+      return
+    end
+    if seller_sku.needed_refresh_prep
+      update_prepinstructions(seller_sku.id)
+      seller_sku.reload
+    end
+
+    if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
+      update_shipplaninformation(seller_sku.id)
+      seller_sku.reload
+    end
+
+    unless seller_sku.is_valid_fnsku
+      render json: {success: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
+      return
+    end
+    if loose_box && (quantity > 0)
+      stag_qty = quantity * ppo_bundle_quantity
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
+      work_order = @location_item.work_orders.create({working_quantity: quantity, vendoritem_id: @location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * @location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
+      UserMailer.item_added_to_work_order_by_is(seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
+      render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
+      return
+    else
+      stag_qty = (box_qty * case_qty) * ppo_bundle_quantity
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
+      work_order = @location_item.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: @location_item.storeditem_id, by_new_flow: true, cost: ((box_qty * case_qty) * @location_item.storeditem.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity}])
+      UserMailer.item_added_to_work_order_by_is(seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
+      render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
+      return
+    end
+    render json: {success: false, msg: 'Error occured when generate work order.'}, status: 422
   end
 
   def staging_quantity
@@ -102,6 +191,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   private
+
+  def map_filters(filters_hash)
+    return if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "keyword"
+        @search = filter[:value]
+      when "user_id"
+        @user_id = filter[:value]
+      when "location_id"
+        @location_id = filter[:value]
+      end
+    end
+  end
 
   def check_quantity
     @location = Location.find(params[:id])
@@ -131,7 +234,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def check_location_availability
     @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
-    ((render json: {success: false, message: 'Location is already in use bu other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
+    ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
   end
 
   def update_log_history
@@ -161,6 +264,11 @@ class Api::V2::LocationsController < ActionController::API
   def set_user
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"]].any?(&:blank?)
     @user = User.find(location_params["user_id"])
+  end
+
+  def setup_user
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:user_id]].any?(&:blank?)
+    @user = User.find_by_id(params[:user_id])
   end
 
   def validate_new_sku

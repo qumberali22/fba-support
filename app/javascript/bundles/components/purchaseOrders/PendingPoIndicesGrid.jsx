@@ -271,15 +271,24 @@ class Grid extends React.Component {
     {
       headerName: "Ship To",
       field: "company_address_id",
-      width: 200,
+      width: 250,
       cellRendererFramework: ({ value, data }) => {
         const { ship_to_addresses, id } = data;
 
         let addressList = [];
         if (ship_to_addresses && ship_to_addresses.length) {
-          addressList = ship_to_addresses.map(({ id, title }) => {
+          addressList = ship_to_addresses.map(({ id, title, affiliate_address }) => {
+            if (affiliate_address) {
+              return (
+                <Option key={id} value={id}>
+                  <div>{title} (Manager)</div>
+                </Option>
+              );
+            }
             return (
-              <Option key={id} value={id}> {title} </Option>
+              <Option key={id} value={id}>
+                <div>{title}</div>
+              </Option>
             );
           });
         }
@@ -287,12 +296,12 @@ class Grid extends React.Component {
         return (
           <Select
             key='3'
+            size='small'
             maxTagTextLength={10}
-            style={{ width: '170px' }}
+            style={{ width: '220px' }}
             placeholder='Select Ship To'
             defaultValue={value}
-            onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}
-            >
+            onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}>
             {addressList}
           </Select>
         )
@@ -782,6 +791,7 @@ class Grid extends React.Component {
       total_records,
       purchaseOrders,
       fetching,
+      fetchingVendors
     } = this.props;
     let vendorNamesList = [];
     const statuses = pendingPoStatus.map(({ key, value }) => {
@@ -816,6 +826,7 @@ class Grid extends React.Component {
               key="2"
               allowClear
               showSearch
+              loading={fetchingVendors}
               optionFilterProp="children"
               style={{ width: "220px", marginRight: 5 }}
               placeholder="Search by Vendors"

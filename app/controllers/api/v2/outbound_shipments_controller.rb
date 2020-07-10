@@ -298,6 +298,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @sku_status = filter[:value]
       when "fnsku"
         @fnsku_in_list = in_list_query(filter[:value])
+      when "workable_type"
+        @workable_type = filter[:value]
       when "smart_keyword"
         @smart_keyword = filter[:value]
       end
@@ -547,12 +549,20 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def work_orders_json(search:, page:, per_page:, user_id: nil)
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
-    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos
+    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos_for_work_orders
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
-    total_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+
+    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
+    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
+
+    work_orders = OutboundShipment.where(id: orders_with_pendings.ids + work_orders.ids).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]) if orders_with_pendings.present?
+
+    total_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    total_orders = total_orders.where(workable_type: @workable_type) if @workable_type.present?
     total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
-    work_orders = total_orders.where(workable_id: warehouse_po_ids)
-    work_orders = work_orders.or(total_orders.where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day)) if user.is_owner?
+
+    work_orders = total_orders.where(workable_id: warehouse_po_ids).or(total_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']))
+
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -563,7 +573,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     elsif @sku_status == false
       work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
     end
-    work_orders = work_orders.distinct
+
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
@@ -583,9 +593,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     if current_user.admin? || current_user.owner_worker?
       OutboundShipment.where(removal_label_status: nil)
     elsif current_user.warehouse_worker?
-      current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      if current_user.worker_of_affiliate?
+        current_user.warehouse_manager.work_orders_for_affiliates
+      else
+        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      end
     else
-      current_user.work_orders.where(removal_label_status: nil)
+      current_user.work_orders_for_affiliates
     end
   end
 
