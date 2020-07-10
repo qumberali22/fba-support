@@ -383,3 +383,152 @@ export const markAsIncomplete = ({ id }) => (dispatch) => {
       return dispatch({ type: 'MARK_AS_INCOMPLETE_FAILED' });
     });
 };
+
+export const getVendors = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_VENDORS_BY_USER_FOR_RECEIVING_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: '/api/v2/locations/vendors',
+    params: {
+      user_id: userId
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_VENDORS_BY_USER_FOR_RECEIVING_SUCCESS',
+        payload: { vendors: data }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET VENDORS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_VENDORS_BY_USER_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const getLocations = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: '/api/v2/locations/get',
+    params: {
+      user_id: userId
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_SUCCESS',
+        payload: { locations: data }
+      });
+      return { locations: data };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET LOCATIONS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
+  dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/locations',
+    params: {
+      location: {
+        pallet,
+        row,
+        user_id: userId
+      }
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SAVE NEW LOCATION',
+        description: 'New location has been added successfully',
+        top: 65
+      });
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_RECEIVING_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_RECEIVING_FAILED' });
+      return { error };
+    });
+};
+
+export const addIntoInternalStorage = ({
+  identity,
+  sellable,
+  unsellable,
+  user,
+  vendor,
+  location
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_STORAGE_ITEM_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/locations/${location}/add_items_to_storage`,
+    data: {
+      user_id: user,
+      vendor_id: vendor,
+      location_items: [{
+        item_status: 'Excessive',
+        sellable_quantity: sellable,
+        unsellable_quantity: unsellable,
+        item_ref: identity
+      }]
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SAVE STORAGE',
+        description: 'Item has been added successfully into internal storage',
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_STORAGE_ITEM_FOR_RECEIVING_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE STORAGE',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'SAVE_STORAGE_ITEM_FOR_RECEIVING_FAILED' });
+      return { error };
+    });
+};

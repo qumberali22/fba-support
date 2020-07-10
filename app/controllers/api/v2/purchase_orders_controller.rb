@@ -122,8 +122,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
-    result = create_skus_from_vendor(vendoritem_ids, true)
+    result = create_skus_from_vendor(vendoritem_ids)
     error_sku_create = nil
+    errored_skus = result[:error_skus] || []
 
     if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
       error_sku_create = "Seller SKU is not created."
@@ -147,7 +148,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       user = po_item.vendoritem.vendor.user
       sku = po_item.vendoritem.seller_sku
 
-      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
+      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity, errored_skus).generate_shipment_plan
       if final_sku.try(:sku_status) != "OK"
         errored_shipment_items << po_item
       end
@@ -165,7 +166,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
-          order_quantity: po_item.order_quantity,
+          order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
           case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee

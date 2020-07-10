@@ -427,12 +427,11 @@ class BaseWorker
         sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
         sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-
         count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
         sku_titles << sku_title
 
         if count > 0
-          sku_title = "#{sku_title}-#{count}"
+          sku_title = "#{sku_title}-#{count}" + "-#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
           unless SellerSku.find_by(sku: sku_title).nil?
             sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
           end
@@ -557,8 +556,9 @@ class BaseWorker
     end
     if success
       creating_list.each do |item|
-        unless error_list.include? item[:sku_title]
+        if !(error_list.include? item[:sku_title]) || (error_message.include? 'seller account is not approved to offer seller-fulfilled')
           new_sku = user.seller_skus.where(sku: item[:sku_title]).first_or_create
+          relist_object.update(seller_sku_id: new_sku.id) if relist_object.class.name == "FbaRemovalShipment"
           new_sku.update(vendorasin_id: item[:asin_id])
           vendoritems.where(vendorasin_id: item[:asin_id]).each do |vi|
             vi.seller_sku_id = new_sku.id
@@ -569,6 +569,66 @@ class BaseWorker
     end
     result[:error_message] = error_message
     return result
+  end
+
+  def parse_product_data product_data
+    asins_data = []
+    asins = [product_data["Products"]["Product"]].flatten
+    asins.each do |asin_data|
+      asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
+      if product_data["IdType"] == "UPC"
+        upc = product_data["Id"]
+      elsif product_data["IdType"] == "EAN"
+        ean = product_data["Id"]
+      elsif product_data["IdType"] == "ISBN"
+        isbn = product_data["Id"]
+      end
+
+      title = asin_data["AttributeSets"]["ItemAttributes"]["Title"]
+      price = asin_data["AttributeSets"]["ItemAttributes"]["ListPrice"]["Amount"] rescue 0
+      brand_str = asin_data["AttributeSets"]["ItemAttributes"]["Brand"]
+      brand = Brand.find_or_create_by(name: brand_str)
+      if asin_data["SalesRankings"].present?
+        sales_rank_arr = [asin_data["SalesRankings"]["SalesRank"]].flatten
+        sales_rank = sales_rank_arr.first["Rank"]
+        sales_rank_category = sales_rank_arr.first["ProductCategoryId"]
+      else
+        sales_rank = 0
+        sales_rank_category = ""
+      end
+      package_quantity = asin_data["AttributeSets"]["ItemAttributes"]["PackageQuantity"].presence || 1
+      product_type_name = asin_data["AttributeSets"]["ItemAttributes"]["ProductTypeName"]
+      product_type = ProductType.find_or_create_by(name: product_type_name)
+      height = asin_data["AttributeSets"]["ItemAttributes"]["ItemDimensions"]["Height"]["__content__"] rescue 0
+      width = asin_data["AttributeSets"]["ItemAttributes"]["ItemDimensions"]["Width"]["__content__"] rescue 0
+      length = asin_data["AttributeSets"]["ItemAttributes"]["ItemDimensions"]["Length"]["__content__"] rescue 0
+      weight = asin_data["AttributeSets"]["ItemAttributes"]["ItemDimensions"]["Weight"]["__content__"] rescue 0
+      package_weight = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Weight"]["__content__"] rescue 0
+      package_height = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Height"]["__content__"] rescue 0
+      package_length = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Length"]["__content__"] rescue 0
+      package_width = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Width"]["__content__"] rescue 0
+      small_image = asin_data["AttributeSets"]["ItemAttributes"]["SmallImage"]["URL"] rescue ""
+      vendorasin = Vendorasin.where(asin: asin).first_or_create
+      vendorasin.update({
+        name: title,
+        brand_id: brand.id,
+        packagequantity: package_quantity.to_i > 30000 ? 30000 : package_quantity.to_i,
+        product_type_id: product_type.id,
+        height: height,
+        width: width,
+        length: length,
+        weight: weight,
+        packageweight: package_weight,
+        packageheight: package_height,
+        packagelength: package_length,
+        packagewidth: package_width,
+        salesrank: sales_rank,
+        upc: upc,
+        ean: ean,
+        isbn: isbn,
+        small_image: small_image
+      })
+    end
   end
 
 end

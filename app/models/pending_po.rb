@@ -32,6 +32,7 @@
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
 #  reimbursed                   :integer
+#  buy_box_price                :float(24)
 #
 # Indexes
 #
@@ -92,7 +93,8 @@ class PendingPo < ApplicationRecord
     return unless vendoritem
     vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
     vendoritem.update(cost: cost) if cost_changed?
-    vendoritem.update_seller_sku
+    vendoritem.update_seller_sku(true)
+    vendoritem.update_ssku_cost
   end
 
   # def update_shipment_invoice_items
@@ -202,9 +204,9 @@ class PendingPo < ApplicationRecord
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
       hash["sales_rank"] = vendoritem.vendorasin&.salesrank
-      hash["profit"] = vendoritem.profit - ship_fee_bundle_cost #not final
-      hash["margin"] = vendoritem.margin #not_final
-      hash["buy_box_price"] = vendoritem.vendorasin&.buyboxprice
+      hash["profit"] = profit - ship_fee_bundle_cost #not final
+      hash["margin"] = margin #not_final
+      hash["buy_box_price"] = buy_box_price
       hash["fba_fee"] = vendoritem.vendorasin&.fbafee
       hash["commission_pct"] = vendoritem.vendorasin&.commissionpct
       hash["commissiion_fee"] = vendoritem.vendorasin&.commissiionfee
@@ -250,9 +252,20 @@ class PendingPo < ApplicationRecord
     end
   end
 
+  def profit
+    return (buy_box_price.to_f - cost.to_f * vendoritem.packcount.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def margin
+    if vendoritem.vendorasin.nil? || buy_box_price.nil? || cost.nil? || vendoritem.vendorasin.fbafee.nil?
+      return 0
+    else
+      return (profit / cost / [vendoritem.packcount.to_i, 1].max * 100).to_f.round(2)
+    end
+  end
 
   def bundle_profit
-    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
   end
 
   def ship_fee_bundle_cost
@@ -260,7 +273,7 @@ class PendingPo < ApplicationRecord
   end
 
   def bundle_margin
-    if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
+    if vendoritem.vendorasin.nil? || buy_box_price.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
       return 0
     else
       return (bundle_profit / vendoritem.cost / [bundle_quantity.to_i, 1].max * 100).to_f.round(2)
@@ -285,9 +298,9 @@ class PendingPo < ApplicationRecord
 
   def self.number_compare(op, value, field)
     if field == 'profit'
-      where("(vendorasins.buyboxprice-pending_pos.cost*packcount-vendorasins.fbafee) #{op} #{value}")
+      where("(pending_pos.buy_box_price-pending_pos.cost*packcount-vendorasins.fbafee) #{op} #{value}")
     elsif field == 'margin'
-      where("(vendorasins.buyboxprice-pending_pos.cost*packcount-vendorasins.fbafee)/pending_pos.cost*100 #{op} #{value}")
+      where("(pending_pos.buy_box_price-pending_pos.cost*packcount-vendorasins.fbafee)/pending_pos.cost*100 #{op} #{value}")
     else
       where("#{field} #{op} #{value}")
     end

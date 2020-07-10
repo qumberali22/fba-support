@@ -11,33 +11,28 @@ class ReListSkuWorker < BaseWorker
       fill_vendorasin([vendorasin_id])
       result = create_skus_from_vendor([vendoritem_id], @relist_object, new_sku)
       if result[:error_message].present?
+        result[:error_message] = result[:error_message][0..240]
         if result[:error_message].include? 'seller account is not approved to offer seller-fulfilled'
           @relist_object.update(relist_status: 'Completed', relist_message: result[:error_message])
           @relist_object.assign_same_shipments if assign_to_same_shipments
-          @relist_object.add_to_work_order(vendoritem) unless relist_model == 'LocationItem'
         else
           @relist_object.update(relist_status: 'Error', relist_message: result[:error_message])
           vendoritem.update(seller_sku_id: seller_sku_id)
-          @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
         end
       else
         @relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
         @relist_object.assign_same_shipments if assign_to_same_shipments
-        @relist_object.add_to_work_order(vendoritem) unless relist_model == 'LocationItem'
-        sku = SellerSku.find_by(sku: new_sku)
-        sku.set_fnsku if sku
       end
     rescue Exception => e
       vendoritem.update(seller_sku_id: seller_sku_id)
-      @relist_object.update(relist_status: 'Error', relist_message: e.message)
-      @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
+      @relist_object.update(relist_status: 'Error', relist_message: e.message[0..240])
     end
   end
 
   def fill_vendorasin(vendorasin_ids)
     refresh_bbp_by_asin(vendorasin_ids)
     refresh_fee_by_asin(vendorasin_ids)
-    refresh_asin_product_adv(vendorasin_ids)
-    refres_estimated_sales(vendorasin_ids)
+    # refresh_asin_product_adv(vendorasin_ids)
+    # refres_estimated_sales(vendorasin_ids)
   end
 end

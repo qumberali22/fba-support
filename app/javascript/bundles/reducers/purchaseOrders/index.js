@@ -15,5 +15,6 @@ export default combineReducers({
   pendingPurchaseOrders,
   purchaseOrderDetails,
   pendingPos,
-  allOrders
+  allOrders,
+  user: (state = {}) => state
 });

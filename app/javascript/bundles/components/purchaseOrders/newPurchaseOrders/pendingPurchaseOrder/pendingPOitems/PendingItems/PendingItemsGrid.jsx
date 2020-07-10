@@ -434,9 +434,53 @@ export default class AddToShipmentModal extends Component {
       });
   }
 
+  showLabelStatus = () => {
+    const { labelsStatus, labels_error_message } = this.props.poItems || {};
+
+    if (labelsStatus === 'Error') {
+      return (
+        <Tooltip key="1a" title={labels_error_message}>
+          <Tag
+            key='1'
+            color="red"
+            style={{ marginRight: '0px' }}>
+            <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+              Labels Status:
+              <b>{labelsStatus || 'N/A'}</b>
+            </div>
+          </Tag>
+        </Tooltip>
+      )
+    } else if (labels_error_message) {
+      return (
+        <Tooltip key="1b" title={labels_error_message}>
+          <Tag
+            key='1'
+            color="orange"
+            style={{ marginRight: '0px' }}>
+            <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+              Labels Status:
+              <b>{labelsStatus || 'N/A'}</b>
+            </div>
+          </Tag>
+        </Tooltip>
+      )
+    }
+
+    return (
+    <Tag
+      key='1'
+      style={{ marginRight: '0px' }}>
+      <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+        Labels Status:
+        <b>{labelsStatus || 'N/A'}</b>
+      </div>
+    </Tag>);
+  }
+
   render() {
     const { poItems, getLabelStatus } = this.props;
-    const { pendingPos, fetching, pendingPoIndex, fetchingStatus, labelsStatus } = poItems || {};
+    const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
 
     return (
@@ -445,14 +489,7 @@ export default class AddToShipmentModal extends Component {
           title="Pending PO Items"
           subTitle={po_code || po_name}
           extra={[
-            <Tag
-              key='1'
-              style={{ marginRight: '0px' }}>
-              <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
-                Labels Status:
-                <b>{labelsStatus || 'N/A'}</b>
-              </div>
-            </Tag>,
+            this.showLabelStatus(),
             <Button
               key="2"
               disabled={!inbound_shipments || !inbound_shipments.length}

@@ -3,6 +3,7 @@ import { Steps, Icon, PageHeader, Input, Select, Switch, Button, Form, Spin, Car
 import { round } from 'lodash';
 
 const { Step } = Steps;
+const { Option } = Select;
 let strategyID = null;
 let loading = false;
 const MONTHLY_STORAGE_FEE = {
@@ -20,6 +21,7 @@ const MONTHLY_STORAGE_FEE = {
 
 class Grid extends React.Component {
   state = {
+    showSyncSpin: false,
     currentStep: 0,
     allShown: false,
     strategyType: 'onlyBuyBox',
@@ -65,12 +67,16 @@ class Grid extends React.Component {
         .then(() => {
           const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
           this.props.form.setFieldsValue(generatedFieldsData);
-          // if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 500);
-          if (this.state.allShown) setTimeout(function(){ this.setState({ allShown: false }); }.bind(this), 100);
         })
     } else {
       this.setState({ allShown: false });
     }
+    this.props.isDataSynced()
+      .then(() => {
+        if (this.props.Setting.dataSynced === false) {
+          this.setState({ showSyncSpin: true });
+        }
+      });
   }
 
   generateFieldsDataUsingHash = (hashFromBackend) => {
@@ -1009,11 +1015,17 @@ class Grid extends React.Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-    const { currentStep, profitType, strategyType } = this.state;
+    const { currentStep, profitType, strategyType, showSyncSpin } = this.state;
     const activeBoxStyle = { border: '1px solid #39CCFC', boxShadow: '3px 3px 10px #39CCFC' };
 
     return (
       <div style={{ height: '100%', overflowY: 'auto' }}>
+      <Spin
+        style={{ color: 'red', fontSize: 16 }}
+        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+        spinning={showSyncSpin}
+        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+      >
         <div style={{ height: '100%' }}>
         <Spin spinning={this.state.allShown || loading} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
           <PageHeader
@@ -1142,11 +1154,11 @@ class Grid extends React.Component {
                           {getFieldDecorator('defaultRepricingStrategy', {
                             initialValue: '-',
                           })(
-                            <select className="selectpicker" style={{ display: 'flex !important' }} onChange={(e) => this.setState({ defaultCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
-                              <option value="+">Price Above</option>
-                              <option value="-">Price Below</option>
-                              <option value="=">Price Match</option>
-                            </select>
+                            <Select onChange={(value) => this.setState({ defaultCompetitorFieldFlag: (value === '=') ? false : true })}>
+                              <Option value="+" key="+">Price Above</Option>
+                              <Option value="-" key="-">Price Below</Option>
+                              <Option value="=" key="=">Price Match</Option>
+                            </Select>
                           )}
                           <div className="dollor-drop" style={this.state.defaultCompetitorFieldFlag ? {} : { display: 'none' }}>
                             <div className="price-select">
@@ -1183,11 +1195,11 @@ class Grid extends React.Component {
                           {getFieldDecorator('amazonRepricingStrategy', {
                             initialValue: '-',
                           })(
-                            <select className="selectpicker" onChange={(e) => this.setState({ amazonCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
-                              <option value="+">Price Above</option>
-                              <option value="-">Price Below</option>
-                              <option value="=">Price Match</option>
-                            </select>
+                            <Select onChange={(value) => this.setState({ amazonCompetitorFieldFlag: (value === '=') ? false : true })}>
+                              <Option value="+" key="+">Price Above</Option>
+                              <Option value="-" key="-">Price Below</Option>
+                              <Option value="=" key="=">Price Match</Option>
+                            </Select>
                           )}
                           <div className="dollor-drop" style={this.state.amazonCompetitorFieldFlag ? {} : { display: 'none' }}>
                             <div className="price-select">
@@ -1224,11 +1236,11 @@ class Grid extends React.Component {
                           {getFieldDecorator('fbaRepricingStrategy', {
                             initialValue: '-',
                           })(
-                            <select className="selectpicker" onChange={(e) => this.setState({ fbaCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
-                              <option value="+">Price Above</option>
-                              <option value="-">Price Below</option>
-                              <option value="=">Price Match</option>
-                            </select>
+                            <Select onChange={(value) => this.setState({ fbaCompetitorFieldFlag: (value === '=') ? false : true })}>
+                              <Option value="+" key="+">Price Above</Option>
+                              <Option value="-" key="-">Price Below</Option>
+                              <Option value="=" key="=">Price Match</Option>
+                            </Select>
                           )}
                           <div className="dollor-drop" style={this.state.fbaCompetitorFieldFlag ? {} : { display: 'none' }}>
                             <div className="price-select">
@@ -1265,11 +1277,11 @@ class Grid extends React.Component {
                           {getFieldDecorator('fbmRepricingStrategy', {
                             initialValue: '-',
                           })(
-                            <select className="selectpicker" onChange={(e) => this.setState({ fbmCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
-                              <option value="+">Price Above</option>
-                              <option value="-">Price Below</option>
-                              <option value="=">Price Match</option>
-                            </select>
+                            <Select onChange={(value) => this.setState({ fbmCompetitorFieldFlag: (value === '=') ? false : true })}>
+                              <Option value="+" key="+">Price Above</Option>
+                              <Option value="-" key="-">Price Below</Option>
+                              <Option value="=" key="=">Price Match</Option>
+                            </Select>
                           )}
                           <div className="dollor-drop" style={this.state.fbmCompetitorFieldFlag ? {} : { display: 'none' }}>
                             <div className="price-select">
@@ -1312,11 +1324,11 @@ class Grid extends React.Component {
                             {getFieldDecorator('noCompetitorPriceStrategy', {
                               initialValue: '-',
                             })(
-                              <select className="selectpicker" onChange={(e) => this.setState({ extremeSectionNoCompetitorFieldFlag: (e.target.value === '=') ? false : true })}>
-                                <option value="+">Price Above</option>
-                                <option value="-">Price Below</option>
-                                <option value="=">Price Match</option>
-                              </select>
+                              <Select onChange={(value) => this.setState({ extremeSectionNoCompetitorFieldFlag: (value === '=') ? false : true })}>
+                                <Option value="+" key="+">Price Above</Option>
+                                <Option value="-" key="-">Price Below</Option>
+                                <Option value="=" key="=">Price Match</Option>
+                              </Select>
                             )}
                             <div className="dollor-drop" style={this.state.extremeSectionNoCompetitorFieldFlag ? {} : { display: 'none' }}>
                               <div className="price-select">
@@ -1360,11 +1372,11 @@ class Grid extends React.Component {
                             {getFieldDecorator('offerBelowYourMinimumPriceStrategy', {
                               initialValue: '-',
                             })(
-                              <select className="selectpicker" onChange={(e) => this.setState({ extremeSectionBelowMinimumPriceFieldFlag: (e.target.value === '=') ? false : true })}>
-                                <option value="+">Price Above</option>
-                                <option value="-">Price Below</option>
-                                <option value="=">Price Match</option>
-                              </select>
+                              <Select onChange={(value) => this.setState({ extremeSectionBelowMinimumPriceFieldFlag: (value === '=') ? false : true })}>
+                                <Option value="+" key="+">Price Above</Option>
+                                <Option value="-" key="-">Price Below</Option>
+                                <Option value="=" key="=">Price Match</Option>
+                              </Select>
                             )}
                             <div className="dollor-drop" style={this.state.extremeSectionBelowMinimumPriceFieldFlag ? {} : { display: 'none' }}>
                               <div className="price-select">
@@ -1408,11 +1420,11 @@ class Grid extends React.Component {
                             {getFieldDecorator('offerAboveYourMaximumPriceStrategy', {
                               initialValue: '-',
                             })(
-                              <select className="selectpicker" onChange={(e) => this.setState({ extremeSectionAboveMaximumPriceFieldFlag: (e.target.value === '=') ? false : true })}>
-                                <option value="+">Price Above</option>
-                                <option value="-">Price Below</option>
-                                <option value="=">Price Match</option>
-                              </select>
+                              <Select onChange={(value) => this.setState({ extremeSectionAboveMaximumPriceFieldFlag: (value === '=') ? false : true })}>
+                                <Option value="+" key="+">Price Above</Option>
+                                <Option value="-" key="-">Price Below</Option>
+                                <Option value="=" key="=">Price Match</Option>
+                              </Select>
                             )}
                             <div className="dollor-drop" style={this.state.extremeSectionAboveMaximumPriceFieldFlag ? {} : { display: 'none' }}>
                               <div className="price-select">
@@ -1487,11 +1499,11 @@ class Grid extends React.Component {
                             {getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
                               initialValue: '-',
                             })(
-                              <select className="selectpicker" onChange={(e) => this.setState({ acquiredBuyBoxFieldFlag: (e.target.value === '=') ? false : true })}>
-                                <option value="+">Price Above</option>
-                                <option value="-">Price Below</option>
-                                <option value="=">Price Match</option>
-                              </select>
+                              <Select onChange={(value) => this.setState({ acquiredBuyBoxFieldFlag: (value === '=') ? false : true })}>
+                                <Option value="+" key="+">Price Above</Option>
+                                <Option value="-" key="-">Price Below</Option>
+                                <Option value="=" key="=">Price Match</Option>
+                              </Select>
                             )}
                             <div className="dollor-drop" style={this.state.acquiredBuyBoxFieldFlag ? {} : { display: 'none' }}>
                               <div className="price-select">
@@ -1727,6 +1739,7 @@ class Grid extends React.Component {
           </div>
           </Spin>
         </div>
+      </Spin>
       </div>
     );
   }

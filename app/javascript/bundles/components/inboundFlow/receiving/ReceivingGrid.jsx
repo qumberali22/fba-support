@@ -3,8 +3,11 @@ import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Se
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
-import * as actions from '../../actions/inboundFlow/inboundFlow';
+import * as actions from '../../../actions/inboundFlow/inboundFlow';
 import {
   getStagingInventory,
   setPoFilter,
@@ -17,21 +20,23 @@ import {
   setKeywordFilter as setKeywordFilterWorkorder,
   setScanFilter,
   setFilter as setWorkOrderFilter
-} from '../../actions/stagingInventory';
+} from '../../../actions/stagingInventory';
 
 import {
   setUserFilterFromReceiving,
   getShipments, setPageNumber as setPageForShipment,
   setKeywordFilter as setKeywordFilterShipment,
   setFilter as setShipmentFilter
-} from '../../actions/inboundFlow/shipment';
+} from '../../../actions/inboundFlow/shipment';
 
-import generateFnskuLabels from '../../../utils/utils';
-import { CONDITION_TYPE } from '../../constants/products';
+import generateFnskuLabels from '../../../../utils/utils';
+import { CONDITION_TYPE } from '../../../constants/products';
 import ReceiveModal from './ReceiveModal';
+import InternalStorageModal from './InternalStorageModal';
 
 const { Option } = Select;
 const { Group } = Input;
+library.add(faWarehouse);
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -76,7 +81,8 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: ''
+    selectedNode: '',
+    isInternalStorageModalOpen: false
   }
 
   columnDefinitions = [{
@@ -641,9 +647,23 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
-    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
+    const {
+      users,
+      pagination,
+      total,
+      receiving,
+      fetching,
+      companies = [],
+      current_user,
+      getVendors,
+      getLocations,
+      internalStorage,
+      saveNewLocation,
+      addIntoInternalStorage
+    } = this.props;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
+    const { isInternalStorageModalOpen } = this.state;
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
     const usersList = users.map(({ id, full_name, email }) => {
@@ -657,6 +677,15 @@ class Grid extends React.Component {
         </Option>
       );
     });
+
+    const {
+      fetchingVendors,
+      fetchingLocations,
+      vendors,
+      locations,
+      fetchingNewLocation,
+      fetchingNewStorage
+    } = internalStorage || {};
 
     return (
       <div id='inbound-flow-receiving' style={{ height: '100%' }}>
@@ -724,6 +753,16 @@ class Grid extends React.Component {
                 placeholder="Search"
                 style={{ width: '200px' }}
               />
+              <Tooltip title='Add to Internal Storage'>
+                <Button
+                  style={{ marginLeft: '5px' }}
+                  onClick={() => this.setState({ isInternalStorageModalOpen: true })}
+                  type='primary'>
+                  <FontAwesomeIcon
+                    icon='warehouse'
+                  />
+                </Button>
+              </Tooltip>
               <div style={{ marginTop: '5px'}}>
                 <div style={{ float: 'right' }}>
                   <Input
@@ -801,6 +840,41 @@ class Grid extends React.Component {
           onClose={this.handleModalClose}
           getSticker={this.handleGetSticker}
           handleChildInstance={this.handleChildInstance}
+        />
+
+        <InternalStorageModal
+          isVisible={isInternalStorageModalOpen}
+          onClose={() => this.setState({ isInternalStorageModalOpen: false})}
+          users={users}
+          onChangeUser={(userId) => {
+            getVendors({ userId });
+            getLocations({ userId });
+          }}
+          loadingVendor={fetchingVendors}
+          loadingLocation={fetchingLocations}
+          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
+            saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+              if (!isAdded) return;
+
+              const { row, pallet } = rest;
+              getLocations({ userId }).then(({ locations }) => {
+                const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+                setParentFields({ location: id });
+              });
+              setIsLocationPanelOpen(false);
+            });
+          }}
+          locations={locations}
+          loadingNewLocation={fetchingNewLocation}
+          vendors={vendors}
+          loadingNewStorage={fetchingNewStorage}
+          onSubmitNewStorage={({ resetFields, ...rest }) => {
+            addIntoInternalStorage(rest).then(({ isAdded }) => {
+              if (!isAdded) return;
+              resetFields();
+              this.setState({ isInternalStorageModalOpen: false });
+            });
+          }}
         />
       </div>
     );

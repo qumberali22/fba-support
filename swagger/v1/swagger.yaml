@@ -138,6 +138,37 @@
       "type": "object",
       "properties": {
       }
+    },
+    "store_items": {
+      "type": "object",
+      "properties": {
+        "vendor_id": {
+          "type": "integer"
+        },
+        "location_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "storeditem_id": {
+                "type": "integer"
+              },
+              "item_status": {
+                "type": "string"
+              },
+              "sellable_quantity": {
+                "type": "integer"
+              },
+              "unsellable_quantity": {
+                "type": "integer"
+              },
+              "item_ref": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "definitions": {
@@ -263,11 +294,58 @@
         }
       }
     },
+    "/api/v2/locations/{id}/add_items_to_storage": {
+      "post": {
+        "summary": "Add items to storage",
+        "tags": [
+          "Location"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "store_items",
+            "in": "body",
+            "schema": {
+              "$ref": "#/additionalProperties/store_items"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Items added successfully.",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          },
+          "422": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
     "/api/v2/outbound_shipments/list_work_order": {
       "get": {
         "summary": "List work order",
         "tags": [
-          "Work Order Api Tag"
+          "Work Order"
         ],
         "consumes": [
           "application/json",
@@ -320,7 +398,7 @@
       "post": {
         "summary": "Send bagger",
         "tags": [
-          "Work Order Api Tag"
+          "Work Order"
         ],
         "consumes": [
           "application/json",

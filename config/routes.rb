@@ -69,6 +69,9 @@ Rails.application.routes.draw do
       get :generate_link
       get :generate_link_for_bqool
     end
+    member do
+      get :file_for_repricer
+    end
   end
   resources :vendors do
     member do
@@ -308,17 +311,21 @@ Rails.application.routes.draw do
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
+      put '/location_items/:id/update_storeditem_quantity' => 'locations#update_storeditem_quantity'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
           get :stored_items
           get :users
+          get :vendors
+          get :get
         end
         member do
           delete :remove_items
           post :location_removal_request
           post :un_assing_location
+          post :add_items_to_storage
         end
       end
 
@@ -521,6 +528,7 @@ Rails.application.routes.draw do
           get :get_product
           get :list_price_history
           get :get_repricer_status
+          get :is_data_synced
           get :get_daily_histories
           post :bulk_update_products
           post :subscribe_repricer

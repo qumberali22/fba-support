@@ -41,9 +41,9 @@ when 'production'
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
   end
 
-  every '30 */4 * * *' do
-    runner "PullInventoryOrderWorker.new.perform()", :environment => :production
-  end
+  # every '30 */4 * * *' do
+  #   runner "PullInventoryOrderWorker.new.perform()", :environment => :production
+  # end
 
   every 4.hours do
     rake "re_order:build_inventory", :environment => :production
@@ -94,7 +94,7 @@ when 'production'
   end
 
   every 1.hour do
-    rake "MwsHourly.new.process()", :environment => :production
+    runner "MwsThreeHourly.new.process()", :environment => :production
   end
 
   every 1.day, at: '01:00 am' do
@@ -165,10 +165,6 @@ when 'production'
     runner "StatsForReOrderSkusWorker.perform_async", :environment => :production
   end
 
-  every 1.day, at: '12:00 pm' do
-    runner "GenerateRepricerCsvsWorker.perform_async", :environment => :production
-  end
-
 when 'staging'
 
   every 6.hours do
@@ -187,9 +183,9 @@ when 'staging'
     runner "PullInventoryOrderWorker.new.perform()", :environment => :staging
   end
 
-  every 4.hours do
-    rake "re_order:build_inventory", :environment => :staging
-  end
+  # every 4.hours do
+  #   rake "re_order:build_inventory", :environment => :staging
+  # end
 
   every 8.hours do
     runner "SyncEstimatedFeesWorker.perform_async()", :environment => :staging
@@ -202,10 +198,6 @@ when 'staging'
   every 1.day, at: '9:00 am' do
     runner "UpdateDailyInventoryWorker.new.perform()", :environment => :staging
     runner "CheckValidCredentialsWorker", environment: :staging
-  end
-
-  every 1.day, at: '01:30 am' do
-    runner "MwsDaily.new.process()", :environment => :staging
   end
 
   every 1.day, at: '02:30 am' do

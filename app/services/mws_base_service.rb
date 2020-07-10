@@ -19,7 +19,7 @@ class MwsBaseService
   def add_to_queue(reports, user_id, historic = false)
     reports.each do |report|
       start_time, end_time = mws_options(report, historic)
-      MwsAmazonWorker.perform_asnyc(report, user_id, start_time, end_time)
+      MwsAmazonWorker.perform_async(report, user_id, start_time, end_time)
     end
   end
 
@@ -36,7 +36,7 @@ class MwsBaseService
       start_ = 1.hour.ago if hourly_reports.include? report
       start_time = set_time(start_)
     end
-    end_ = DateTime.current
+    end_ = DateTime.now
     end_time = set_time(end_)
     [start_time, end_time]
   end

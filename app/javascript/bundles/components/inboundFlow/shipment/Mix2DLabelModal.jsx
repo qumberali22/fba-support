@@ -167,6 +167,7 @@ class Mix2DLabelModal extends Component {
         boxable_quantity: boxableQuantity,
         vendoritem,
         inbound_shipment_item,
+        expired_date
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
         const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
@@ -183,6 +184,11 @@ class Mix2DLabelModal extends Component {
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
 
+        let exp = null;
+        if (expired_date) {
+          exp = moment(expired_date, 'YYYY-MM-DD').format('DDMMYY');
+        }
+
         if (!quantity_to_be_boxed) {
           boxesToBeUpdated.push({
             shipment_id,
@@ -192,7 +198,7 @@ class Mix2DLabelModal extends Component {
           });
         }
 
-        items.push({ fnsku, qty });
+        items.push({ fnsku, qty, exp });
       });
 
       let stringLocation = ''
