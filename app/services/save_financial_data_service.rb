@@ -133,7 +133,7 @@ class SaveFinancialDataService < BaseService
 
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
-    if financial_event['seller_sku'].include? "&"
+    if (financial_event['seller_sku']) && (financial_event['seller_sku'].include? "&")
       special_ch_string = extract_string(financial_event['seller_sku'], "&", ";")
       financial_event['seller_sku'].slice!(special_ch_string.to_s+";")
     end
