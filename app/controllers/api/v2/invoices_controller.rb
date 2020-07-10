@@ -177,14 +177,16 @@ class Api::V2::InvoicesController < ActionController::API
       }, status: 401
       return
     end
-    charge_approved_but_declined = ShipmentInvoice.approved.not_charged.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
-    charge_approved_but_not_charged = ShipmentInvoice.approved.not_charged.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
-    charge_cash_coming_in_5_days = ShipmentInvoice.paid_between(5.days.ago, Time.now).sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
+    approved_but_declined = ShipmentInvoice.approved.declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
+    approved_but_not_charged = ShipmentInvoice.approved.not_charged.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
+    cash_received_in_5_days = ShipmentInvoice.paid_between(5.days.ago, Time.now).sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
+    cash_coming_in_5_days = ShipmentInvoice.approved.not_charged.not_declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)")
     render json: {
       success: true,
       approved_but_declined: charge_approved_but_declined.to_f.round(2),
       approved_but_not_charged: charge_approved_but_not_charged.to_f.round(2),
-      cash_coming_in_5_days: charge_cash_coming_in_5_days.to_f.round(2),
+      cash_received_in_5_days: cash_received_in_5_days.to_f.round(2),
+      cash_coming_in_5_days: cash_coming_in_5_days
     }, status: 200
   end
 

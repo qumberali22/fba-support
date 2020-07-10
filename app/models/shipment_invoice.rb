@@ -45,6 +45,7 @@ class ShipmentInvoice < ApplicationRecord
 
   scope :requested, -> { where.not(payment_requested_at: nil).where(paid_date: nil) }
   scope :declined, -> { where(declined: true) }
+  scope :not_declied, -> { where(declined: false) }
   scope :approved, -> { where.not(approval_date: nil) }
   scope :not_charged, -> { where(paid_date: nil) }
   scope :paid_between, -> (start_date = Time.now - 1.day, end_date = Time.now) { where(paid_date: start_date..end_date) }
