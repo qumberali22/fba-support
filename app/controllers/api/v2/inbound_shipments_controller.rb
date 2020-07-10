@@ -391,6 +391,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     transport_plan = shipment.latest_transport_plan
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
+    if shipment.user.declined_invoices_present?
+      UserMailer.notify_recieving_blocked(shipment.user).deliver_now
+      ((render json: {success: false, message: "Shipment cannot be marked as shipped because of declined payments for Shipment Invoices!"}, status: 422);return)
+    end
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
     if response[:success]
       user = shipment.user
