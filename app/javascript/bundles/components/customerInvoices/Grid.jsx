@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider } from 'antd';
+import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import datePicker from '../ag-grid/datePicker';
 import ShipmentInovicesState from './Stats';
@@ -212,6 +212,17 @@ class Grid extends React.Component {
           return value;
         }
         return 'N/A';
+      }
+    }, {
+      headerName: 'Declined',
+      field: 'declined',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Yes';
+        }
+
+        return 'No';
       }
     }, {
       headerName: 'Ship From Location',

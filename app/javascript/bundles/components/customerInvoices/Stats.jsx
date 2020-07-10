@@ -32,7 +32,8 @@ export default ({ customerInvoices }) => {
   const { fetching, stats } = invoiceStats || {};
   const {
     cash_coming_in_5_days,
-    ...rest
+    approved_but_declined,
+    approved_but_not_charged
   } = stats || {};
 
   const tableHead = {
@@ -44,7 +45,8 @@ export default ({ customerInvoices }) => {
   const data = [
     tableHead,
     {
-      ...rest,
+      approved_but_declined: formatAmount(approved_but_declined),
+      approved_but_not_charged: formatAmount(approved_but_not_charged),
       cash_coming_in_5_days: formatAmount(cash_coming_in_5_days)
     }
   ];
