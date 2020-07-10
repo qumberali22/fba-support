@@ -4,7 +4,7 @@ import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
 import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
-import { isEmpty, trim } from 'lodash';
+import { isEmpty, trim, find } from 'lodash';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -105,7 +105,7 @@ class Grid extends React.Component {
 
   downloadSampleTemplate = () => {
     const dummyData = [{
-      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
+      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', constrSku: '', title: '', minPrice: '', maxPrice:''
     }];
     const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', bundleQuantity: 'BUNDLE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
 
@@ -328,10 +328,13 @@ class Grid extends React.Component {
   }
 
   constructFileName = () => {
-    const { currentUser } = this.props;
-    const { fileList } = this.state;
-    const fileNameWithoutExtension = fileList[0].name.split('.');
-    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}-${moment().unix()}.json`;
+    const { form, uploadPurchaseOrder } = this.props;
+    const { vendors } = uploadPurchaseOrder;
+
+    const { vendorId } = form.getFieldsValue();
+    const vendor = find(vendors, { id: parseInt(vendorId, 10) });
+
+    const fileName = `${vendor.user.id}-${moment().format('DDMMYYYY-HH:MM:SS')}-${vendor.id}.json`;
     return fileName;
   }
 
