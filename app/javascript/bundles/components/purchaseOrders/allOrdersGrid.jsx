@@ -41,7 +41,8 @@ class allOrdersGrid extends React.Component {
 
   state = {
     selectedVendor: null,
-    userId: null
+    userId: null,
+    selectedRows: []
   }
 
   formatAmount = (amount) => {
@@ -149,6 +150,16 @@ class allOrdersGrid extends React.Component {
   }
 
   columnDefinitions = [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      sortable: false,
+      headerCheckboxSelection: true
+    },
     {
       headerName: 'Customer',
       field: 'customer',
@@ -709,9 +720,14 @@ class allOrdersGrid extends React.Component {
   };
 
   onBtnExport = () => {
-    const { pendingPos } = this.props;
-    exportData({ gridData: pendingPos });
+    const { selectedRows } = this.state;
+    exportData({ gridData: selectedRows });
   };
+
+  handleRowSelected = () => {
+    const rows = this.gridApi.getSelectedRows();
+    this.setState({ selectedRows: rows });
+  }
 
   render() {
     const {
@@ -727,7 +743,7 @@ class allOrdersGrid extends React.Component {
     } = this.props;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin || currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
-    const { selectedVendor, userId } = this.state;
+    const { selectedVendor, userId, selectedRows } = this.state;
     let vendorNamesList = [];
     const statuses = pendingPosStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
@@ -826,6 +842,7 @@ class allOrdersGrid extends React.Component {
             <Button
               key="5"
               type="primary"
+              disabled={!selectedRows || !selectedRows.length}
               onClick={this.onBtnExport}>
               Export
             </Button>
@@ -851,6 +868,7 @@ class allOrdersGrid extends React.Component {
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
+              onRowSelected={this.handleRowSelected}
               sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
