@@ -21,9 +21,13 @@ const columns = [
     dataIndex: 'approved_but_not_charged'
   },
   {
-    title: 'Cash in Next 5 Days',
+    title: 'Cash Received in Last 5 Days',
+    dataIndex: 'cash_received_in_5_days'
+  },
+  {
+    title: 'Cash Coming in 5 Days',
     dataIndex: 'cash_coming_in_5_days'
-  }
+  },
 ];
 
 
@@ -31,15 +35,17 @@ export default ({ customerInvoices }) => {
   const { invoiceStats } = customerInvoices || {};
   const { fetching, stats } = invoiceStats || {};
   const {
+    cash_received_in_5_days,
     cash_coming_in_5_days,
     approved_but_declined,
-    approved_but_not_charged
+    approved_but_not_charged,
   } = stats || {};
 
   const tableHead = {
     approved_but_declined: 'Approved but Declined',
     approved_but_not_charged: 'Approved but Uncharged',
-    cash_coming_in_5_days: 'Cash in Coming 5 Days'
+    cash_received_in_5_days: 'Cash Received in Last 5 Days',
+    cash_coming_in_5_days: 'Cash Coming in 5 Days'
   }
 
   const data = [
@@ -47,6 +53,7 @@ export default ({ customerInvoices }) => {
     {
       approved_but_declined: formatAmount(approved_but_declined),
       approved_but_not_charged: formatAmount(approved_but_not_charged),
+      cash_received_in_5_days: formatAmount(cash_received_in_5_days),
       cash_coming_in_5_days: formatAmount(cash_coming_in_5_days)
     }
   ];
