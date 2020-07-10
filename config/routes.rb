@@ -294,6 +294,7 @@ Rails.application.routes.draw do
           post :update_customer
           post :add_card
           post :create_charge
+          post :verify_bank_account
         end
       end
       resources :companies do

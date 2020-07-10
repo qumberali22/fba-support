@@ -506,3 +506,39 @@ export const deleteAcount = () => (dispatch) => {
       return dispatch({ type: 'DELETE_ACCOUNT_FAILED' });
     });
 };
+
+export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
+  dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/charges/verify_bank_account',
+    data: {
+      bank_account_token: token
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'ADD BANK ACCOUNT',
+        description: 'Bank Account has been saved successfully',
+        top: 65
+      });
+      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
+
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD BANK ACCOUNT',
+        description: error.message || message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
+      return { error };
+    });
+};
