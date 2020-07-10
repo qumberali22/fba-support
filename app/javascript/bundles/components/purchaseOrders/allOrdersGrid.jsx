@@ -4,6 +4,7 @@ import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Tag, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import pendingPosStatus from '../../constants/posStatuses';
+import { exportData } from './export';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -40,7 +41,8 @@ class allOrdersGrid extends React.Component {
 
   state = {
     selectedVendor: null,
-    userId: null
+    userId: null,
+    selectedRows: []
   }
 
   formatAmount = (amount) => {
@@ -148,6 +150,16 @@ class allOrdersGrid extends React.Component {
   }
 
   columnDefinitions = [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      sortable: false,
+      headerCheckboxSelection: true
+    },
     {
       headerName: 'Customer',
       field: 'customer',
@@ -706,6 +718,17 @@ class allOrdersGrid extends React.Component {
     setPageNumber(1);
     getPendingPos();
   };
+
+  onBtnExport = () => {
+    const { selectedRows } = this.state;
+    exportData({ gridData: selectedRows });
+  };
+
+  handleRowSelected = () => {
+    const rows = this.gridApi.getSelectedRows();
+    this.setState({ selectedRows: rows });
+  }
+
   render() {
     const {
       pagination,
@@ -720,7 +743,7 @@ class allOrdersGrid extends React.Component {
     } = this.props;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin || currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
-    const { selectedVendor, userId } = this.state;
+    const { selectedVendor, userId, selectedRows } = this.state;
     let vendorNamesList = [];
     const statuses = pendingPosStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
@@ -815,7 +838,14 @@ class allOrdersGrid extends React.Component {
                 style={{ width: 250, marginRight: 5 }}
                 onChange={this.handleDateChange}
               />
-            </Tooltip>
+            </Tooltip>,
+            <Button
+              key="5"
+              type="primary"
+              disabled={!selectedRows || !selectedRows.length}
+              onClick={this.onBtnExport}>
+              Export
+            </Button>
           ]}
         />
         <Spin tip="Loading..." spinning={fetching}>
@@ -838,6 +868,7 @@ class allOrdersGrid extends React.Component {
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
+              onRowSelected={this.handleRowSelected}
               sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
