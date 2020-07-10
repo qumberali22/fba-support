@@ -474,3 +474,31 @@ export const confirmPayment = ({ invoiceId, amount, userId, current_default_sour
     return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
   });
 };
+
+export const getShipmentInvoiceStats = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_SHIPMENT_INVOICES_STATS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/invoices/stats'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_SHIPMENT_INVOICES_STATS_SUCCESS',
+        payload: { stats: data}
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET SHIPMENT INVOICES STATS',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENT_INVOICES_STATS_FAILED', success: false });
+    });
+};

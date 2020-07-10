@@ -209,6 +209,7 @@ class Api::V2::ChargesController < ActionController::API
         success: false,
         message: e.to_s
       }
+      invoice_object.update(declined: true)
       UserMailer.send_invalid_card_notification(user).deliver_now
     end
     render json: response

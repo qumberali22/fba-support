@@ -154,11 +154,12 @@ export const submitReceiving = ({
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
+      const { msg } = data || {};
 
       if (data) {
         notification.error({
           message: 'SUBMIT RECEIVING',
-          description: data.msg,
+          description: msg || error.message,
           top: 65
         });
 

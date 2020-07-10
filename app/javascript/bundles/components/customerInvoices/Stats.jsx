@@ -1,0 +1,73 @@
+import React from 'react';
+import { Table } from 'antd';
+import { round } from 'lodash';
+
+const formatAmount = (amount) => {
+  let value = 'N/A';
+  if (amount || amount === 0) {
+    value = round(amount, 2).toFixed(2);
+    value = `$${value}`;
+  }
+  return value;
+}
+
+const columns = [
+  {
+    title: 'Approved Declined',
+    dataIndex: 'approved_but_declined'
+  },
+  {
+    title: 'Approved Uncharged',
+    dataIndex: 'approved_but_not_charged'
+  },
+  {
+    title: 'Cash Received in Last 5 Days',
+    dataIndex: 'cash_received_in_5_days'
+  },
+  {
+    title: 'Cash Coming in 5 Days',
+    dataIndex: 'cash_coming_in_5_days'
+  },
+];
+
+
+export default ({ customerInvoices }) => {
+  const { invoiceStats } = customerInvoices || {};
+  const { fetching, stats } = invoiceStats || {};
+  const {
+    cash_received_in_5_days,
+    cash_coming_in_5_days,
+    approved_but_declined,
+    approved_but_not_charged,
+  } = stats || {};
+
+  const tableHead = {
+    approved_but_declined: 'Approved but Declined',
+    approved_but_not_charged: 'Approved but Uncharged',
+    cash_received_in_5_days: 'Cash Received in Last 5 Days',
+    cash_coming_in_5_days: 'Cash Coming in 5 Days'
+  }
+
+  const data = [
+    tableHead,
+    {
+      approved_but_declined: formatAmount(approved_but_declined),
+      approved_but_not_charged: formatAmount(approved_but_not_charged),
+      cash_received_in_5_days: formatAmount(cash_received_in_5_days),
+      cash_coming_in_5_days: formatAmount(cash_coming_in_5_days)
+    }
+  ];
+
+  return (
+    <Table
+      loading={fetching}
+      bordered={true}
+      showHeader={false}
+      size='small'
+      pagination={false}
+      pagination={false}
+      columns={columns}
+      dataSource={data}
+    />
+  )
+}
