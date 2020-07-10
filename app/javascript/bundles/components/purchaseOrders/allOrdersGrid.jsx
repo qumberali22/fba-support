@@ -4,6 +4,7 @@ import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Tag, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import pendingPosStatus from '../../constants/posStatuses';
+import { exportData } from './export';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -706,6 +707,12 @@ class allOrdersGrid extends React.Component {
     setPageNumber(1);
     getPendingPos();
   };
+
+  onBtnExport = () => {
+    const { pendingPos } = this.props;
+    exportData({ gridData: pendingPos });
+  };
+
   render() {
     const {
       pagination,
@@ -815,7 +822,13 @@ class allOrdersGrid extends React.Component {
                 style={{ width: 250, marginRight: 5 }}
                 onChange={this.handleDateChange}
               />
-            </Tooltip>
+            </Tooltip>,
+            <Button
+              key="5"
+              type="primary"
+              onClick={this.onBtnExport}>
+              Export
+            </Button>
           ]}
         />
         <Spin tip="Loading..." spinning={fetching}>
