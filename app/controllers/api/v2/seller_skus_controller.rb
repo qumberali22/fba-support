@@ -191,8 +191,10 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_inventories user, for_profit_calculation=false
+    ids = []
     if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
-      @inventories = for_profit_calculation ? SellerSku.where(user_id: user.affiliates.ids).joins(:vendorasin) : SellerSku.where(user_id: user.affiliates.ids).valid.joins(:vendorasin)
+      ids = user.affiliates.ids
+      @inventories = for_profit_calculation ? SellerSku.where(user_id: ids).joins(:vendorasin) : SellerSku.where(user_id: ids).valid.joins(:vendorasin)
     else
       user = user.warehouse_worker? ? user.warehouse_manager : user
       @inventories = for_profit_calculation ? user.seller_skus.joins(:vendorasin) : user.seller_skus.valid.joins(:vendorasin)
@@ -205,7 +207,7 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                  total: total_records,
-                 items: @inventories.as_json({days_of_sale: @days_of_sale})
+                 items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids})
     }
   end
 

@@ -273,4 +273,9 @@ class Vendorasin < ApplicationRecord
     fee
   end
 
+  def sales_amount_by_asin(user_ids, start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    ids = seller_skus.where(user_id: user_ids).ids
+    FinancialEvent.where(seller_sku_id: ids).principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+  end
+
 end
