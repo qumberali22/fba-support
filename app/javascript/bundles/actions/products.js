@@ -54,12 +54,15 @@ export const getProducts = (inventoryOf) => (dispatch, getState) => {
   });
 };
 
-export const fetchVendorNames = () => (dispatch, getState) => {
+export const fetchVendorNames = (inventoryOf) => (dispatch, getState) => {
   dispatch({ type: 'GET_VENDOR_NAMES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/seller_skus/vendors',
+    params: {
+      inventory_of: inventoryOf
+    }
   }).then(({ data }) => {
     const { message } = data;
     return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS', payload: message });
