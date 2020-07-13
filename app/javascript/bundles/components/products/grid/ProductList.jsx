@@ -951,8 +951,9 @@ class Grid extends React.Component {
   }
 
   handleOnChangeInventoryToggle = (allInventory) => {
-    this.setState({ allInventory });
+    const { getProducts, getAggregateDataForProducts } = this.props;
 
+    this.setState({ allInventory });
     [
       { id: 'user', value: allInventory },
       { id: 'email', value: allInventory },
@@ -960,6 +961,9 @@ class Grid extends React.Component {
     ]
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
+
+    getProducts(allInventory ? 'Workers' : null);
+    getAggregateDataForProducts(allInventory ? 'Workers' : null);
   }
 
   render() {
