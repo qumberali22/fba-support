@@ -1,6 +1,6 @@
 import React from 'react';
 import { round } from 'lodash';
-import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs } from 'antd';
+import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch } from 'antd';
 import ProductGrid from './grid/ProductList';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
@@ -443,10 +443,24 @@ class Grid extends React.Component {
           justifyContent: 'space-between'
         }}>
         <div style={{ height: '100%' }}>
-          <Tabs type="card" style={{ height: '100%' }}>
+          <Tabs
+            type='card'
+            style={{ height: '100%' }}
+            tabBarExtraContent={[
+              <Switch
+                key='1'
+                style={{ marginRight: '10px', width: '145px' }}
+                unCheckedChildren='On Inventory'
+                checkedChildren="Effiliate's Inventory"
+                onChange={(allInventory) => this.InventoryGrid.handleOnChangeInventoryToggle(allInventory)}
+              />
+            ]}>
             <TabPane tab="Amazon" key="1">
               <div style={{ height: 'calc(100vh - 256px)'}}>
-                <ProductGrid {...this.props} />
+                <ProductGrid
+                  {...this.props}
+                  ref={(ref) => this.InventoryGrid = ref}
+                />
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">
