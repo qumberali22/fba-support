@@ -32,11 +32,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
-    PoRefreshService.new(@vendor.id).refresh_current_po
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
-    no_bbp_vendorasin_ids = pos.map{|po| po.vendoritem.vendorasin.id if [nil, 0].include?(po.vendoritem.vendorasin.buyboxprice)}.compact
-    refresh_pos(no_bbp_vendorasin_ids) unless no_bbp_vendorasin_ids.blank?
     params[:filters_hash] = JSON.parse(params[:filters_hash])
+    PoRefreshService.new(@vendor.id).refresh_current_po if params[:page].to_i == 1
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
