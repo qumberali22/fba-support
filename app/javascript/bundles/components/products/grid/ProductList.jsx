@@ -890,7 +890,7 @@ class Grid extends React.Component {
     this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
-    
+
     setStrandedFilter(false);
     const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory))
     this.columnApi.setColumnState(columnsListForInventory);
@@ -962,8 +962,8 @@ class Grid extends React.Component {
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
 
-    getProducts(allInventory ? 'Workers' : null);
-    getAggregateDataForProducts(allInventory ? 'Workers' : null);
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }
 
   render() {

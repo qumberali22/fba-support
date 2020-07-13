@@ -1,6 +1,6 @@
 class Api::V2::SellerSkusController < ApplicationController
   before_action :authenticate_user!
-  
+
   def index
     set_inventories current_user
   end
@@ -30,12 +30,20 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def aggregate_records
-    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    @inventories = user.seller_skus.valid.joins(:vendorasin)
+    user = nil
+    ids = []
+    if params[:inventory_of] == "Affiliates" && current_user.is_affiliate_manager
+      ids = current_user.affiliates.ids
+      @inventories = SellerSku.where(user_id: ids).joins(:vendorasin)
+    else
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      @inventories = user.seller_skus.joins(:vendorasin)
+    end
+
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories, user)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, user, ids)
     render json: data_hash
   end
 
@@ -183,11 +191,11 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_inventories user, for_profit_calculation=false
-    user = user.warehouse_worker? ? user.warehouse_manager : user
-    if for_profit_calculation
-      @inventories = user.seller_skus.joins(:vendorasin)
+    if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
+      @inventories = for_profit_calculation ? SellerSku.where(user_id: user.affiliates.ids).joins(:vendorasin) : SellerSku.where(user_id: user.affiliates.ids).valid.joins(:vendorasin)
     else
-      @inventories = user.seller_skus.valid.joins(:vendorasin)
+      user = user.warehouse_worker? ? user.warehouse_manager : user
+      @inventories = for_profit_calculation ? user.seller_skus.joins(:vendorasin) : user.seller_skus.valid.joins(:vendorasin)
     end
 
     filter_records
