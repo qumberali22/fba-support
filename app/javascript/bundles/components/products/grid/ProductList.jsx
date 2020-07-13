@@ -168,20 +168,20 @@ class Grid extends React.Component {
     {
       colId: 'user',
       headerName: 'User',
-      field: 'item_name',
+      field: 'user.full_name',
       width: 200
     },
     {
       colId: 'email',
       headerName: 'Email',
-      field: 'item_name',
-      width: 150
+      field: 'user.email',
+      width: 170
     },
     {
       colId: 'company',
       headerName: 'Company',
-      field: 'item_name',
-      width: 150
+      field: 'user.company.name',
+      width: 120
     },
     {
       headerName: 'ASIN',
@@ -498,9 +498,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Inventory Age',
       children: [
-        {
-          headerName: '0-90', width: 45, suppressMenu: true, headerTooltip: "0-90", field: 'age_0_90'
-        },
+        { headerName: '0-90', width: 45, suppressMenu: true, headerTooltip: "0-90", field: 'age_0_90' },
         { headerName: '91-180', width: 45, suppressMenu: true, headerTooltip: "91-180", field: 'age_91_180' },
         { headerName: '181-270', width: 45, suppressMenu: true, headerTooltip: "181-270", field: 'age_181_270' },
         { headerName: '271-365', width: 45, suppressMenu: true, headerTooltip: "271-365", field: 'age_271_360' },
