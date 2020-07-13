@@ -102,7 +102,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
     resource.company_id = company.id
 
     if resource.save
-      response = SubscriptionPlansManagementService.new(current_user).generate_subscription
       if resource.role_id
         case current_user.role.name
           when Role::PUBLIC_USER
