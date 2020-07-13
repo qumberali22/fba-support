@@ -184,6 +184,12 @@ class Grid extends React.Component {
       width: 120
     },
     {
+      colId: 'saturation',
+      headerName: 'Saturation',
+      field: 'saturation',
+      width: 120
+    },
+    {
       headerName: 'ASIN',
       field: 'asin',
       width: 120,
@@ -949,19 +955,21 @@ class Grid extends React.Component {
   }
 
   handleOnChangeInventoryToggle = (allInventory) => {
-    const { getProducts, getAggregateDataForProducts } = this.props;
+    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
 
     this.setState({ allInventory });
     [
       { id: 'user', value: allInventory },
       { id: 'email', value: allInventory },
-      { id: 'company', value: allInventory }
+      { id: 'company', value: allInventory },
+      { id: 'saturation', value: allInventory }
     ]
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
 
     getProducts(allInventory ? 'Affiliates' : null);
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
+    fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
   render() {
