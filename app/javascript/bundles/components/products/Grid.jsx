@@ -447,13 +447,16 @@ class Grid extends React.Component {
             type='card'
             style={{ height: '100%' }}
             tabBarExtraContent={[
-              <Switch
-                key='1'
-                style={{ marginRight: '10px', width: '145px' }}
-                unCheckedChildren='On Inventory'
-                checkedChildren="Effiliate's Inventory"
-                onChange={(allInventory) => this.InventoryGrid.handleOnChangeInventoryToggle(allInventory)}
-              />
+              isAdmin
+              && (
+                <Switch
+                  key='1'
+                  style={{ marginRight: '10px', width: '145px' }}
+                  unCheckedChildren='On Inventory'
+                  checkedChildren="Effiliate's Inventory"
+                  onChange={(allInventory) => this.InventoryGrid.handleOnChangeInventoryToggle(allInventory)}
+                />
+              )
             ]}>
             <TabPane tab="Amazon" key="1">
               <div style={{ height: 'calc(100vh - 256px)'}}>
