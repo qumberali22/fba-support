@@ -110,8 +110,15 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def vendors
-    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    render json: { status: 200, message: user.vendors.includes(:warehouse_vendor).as_json }
+    if params[:inventory_of] == "Affiliates" && current_user.is_affiliate_manager
+      ids = current_user.affiliates.ids
+      user_vendors = Vendor.where(user_id: ids).includes(:warehouse_vendor)
+    else
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      user_vendors = user.vendors.includes(:warehouse_vendor)
+    end
+
+    render json: { status: 200, message: user_vendors.as_json }
   end
 
   def sync
