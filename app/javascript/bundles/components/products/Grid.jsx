@@ -346,6 +346,7 @@ class Grid extends React.Component {
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
+    const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
     const data = [
       {
@@ -447,13 +448,13 @@ class Grid extends React.Component {
             type='card'
             style={{ height: '100%' }}
             tabBarExtraContent={[
-              isAdmin
+              isAffiliateManager
               && (
                 <Switch
                   key='1'
                   style={{ marginRight: '10px', width: '145px' }}
-                  unCheckedChildren='On Inventory'
-                  checkedChildren="Effiliate's Inventory"
+                  unCheckedChildren='Own Inventory'
+                  checkedChildren="Affiliate's Inventory"
                   onChange={(allInventory) => this.InventoryGrid.handleOnChangeInventoryToggle(allInventory)}
                 />
               )
