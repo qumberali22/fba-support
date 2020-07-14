@@ -56,7 +56,7 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     fetchVendorNames().then(() => {
-      getAggregateDataForProducts().then(() => {
+      getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
         getProducts(allInventory ? 'Affiliates' : null);
       });
     });
@@ -784,7 +784,7 @@ class Grid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getProducts(allInventory ? 'Affiliates' : null);
-    getAggregateDataForProducts();
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }, 500)
 
   onSortChange = (params) => {
@@ -828,7 +828,7 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
-    getAggregateDataForProducts();
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
     getProducts(allInventory ? 'Affiliates' : null);
   }
   refreshGrid = () => {
@@ -923,7 +923,7 @@ class Grid extends React.Component {
     setVendorNameFilter(vendorIds);
     setPageNumber(1);
     getProducts(allInventory ? 'Affiliates' : null);
-    getAggregateDataForProducts();
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }
 
   performSync = () => {
