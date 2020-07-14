@@ -544,7 +544,7 @@ class User < ApplicationRecord
   def declined_invoices_present?
     shipment_invoices.declined.present?
   end
-  
+
   def is_affiliate?
     affiliate_manager.present?
   end
@@ -617,5 +617,17 @@ class User < ApplicationRecord
     s3_object = S3_BUCKET.put_object({ key: "#{key}.csv", body: open(file_path, 'rb'), acl: 'public-read'})
     File.delete(file_path) if file_path.present?
     s3_object
+  end
+
+  def current_plan
+    current_subscription[:subscription]&.items&.data&.first&.plan
+  end
+
+  def with_basic_plan?
+    current_plan&.amount == 2000
+  end
+
+  def normal_user?
+    !(admin?)
   end
 end

@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
-  before_action :check_mws_keys
+  before_action :check_mws_keys, :check_basic_plan
 
   impersonates :user
 
@@ -17,8 +17,16 @@ class ApplicationController < ActionController::Base
       # DO NOTHING
     elsif !(current_user.valid_subscription)
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"}
+      return
     elsif !(current_user.mws_key_valid)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
+      return
+    end
+  end
+
+  def check_basic_plan
+    if current_user.normal_user? and current_user.with_basic_plan?
+      redirect_to react_payments_path, flash: {notice: "You are not allowed to visit this page. Please update your payment plan to use all features!"}
       return
     end
   end
