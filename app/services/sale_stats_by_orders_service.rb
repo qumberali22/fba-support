@@ -13,8 +13,6 @@ class SaleStatsByOrdersService < ApplicationService
   end
 
   def call
-    return unless user
-
     stats
   end
 
