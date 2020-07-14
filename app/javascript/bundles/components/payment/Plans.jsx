@@ -1,8 +1,12 @@
 import React from 'react';
-import { Card, Typography, Button } from 'antd';
+import { Card, Typography, Button, Icon } from 'antd';
+import { plans } from './response.json';
 
 const { Title } = Typography;
 const { Meta } = Card;
+
+const basicPlanAttributes = ['Catalog'];
+const fbaPlanAttributes = ['Catalog', 'Inbound Flow', 'Sales', 'Inventory', 'Purchase Orders', 'Invoices'];
 
 export default () => {
   return (
@@ -17,60 +21,31 @@ export default () => {
       <div
         style={{ display: 'flex' }}
         id='plans-cards'>
-        <Card
-          actions={[
-            <Button
-              type='primary'>
-              Subscribe
-            </Button>
-          ]}
-          title={
-            <div>
-              <span>Basic</span>
-              <div style={{ fontSize: 11, color: '#808080' }}>$20/month</div>
-            </div>
-          }
-          style={{ width: 300, marginLeft: '10px' }}
-          hoverable={true}>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-          <div>Card content</div>
-        </Card>
-
-        <Card
-          actions={[
-            <Button
-              type='primary'>
-              Subscribe
-            </Button>
-          ]}
-          title={
-            <div>
-              <span>Basic</span>
-              <div style={{ fontSize: 11, color: '#808080' }}>$20/month</div>
-            </div>
-          }
-          style={{ width: 300, marginLeft: '10px' }}
-          hoverable={true}>
-          <div style={{ height: '100%' }}>
-            <p>Card content</p>
-            <p>Card content</p>
-            <p>Card content</p>
-          </div>
-        </Card>
+        {
+          plans.map(({ amount, interval, product }) => (
+            <Card
+              actions={[
+                <Button
+                  type='primary'>
+                  Subscribe ${amount}
+                </Button>
+              ]}
+              title={
+                <div>
+                  <span>{product.name}</span>
+                  <div style={{ fontSize: 11, color: '#808080' }}>${amount}/{interval}</div>
+                </div>
+              }
+              style={{ width: 300, marginLeft: '10px' }}
+              hoverable={true}>
+              {
+                product.name == 'Basic Plan'
+                ? basicPlanAttributes.map((attributes) => <div><Icon type='check'/>{' '} {attributes}</div>)
+                : fbaPlanAttributes.map((attributes) => <div><Icon type='check'/>{' '} {attributes}</div>)
+              }
+            </Card>
+          ))
+        }
       </div>
     </div>
   );
