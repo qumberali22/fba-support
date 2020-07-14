@@ -32,11 +32,11 @@ class Api::V2::SellerSkusController < ApplicationController
   def aggregate_records
     user = nil
     ids = []
-    if params[:inventory_of] == "Affiliates" && current_user.is_affiliate_manager
-      ids = current_user.affiliates.ids
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
+      ids = user.affiliates.ids
       @inventories = SellerSku.where(user_id: ids).joins(:vendorasin)
     else
-      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
       @inventories = user.seller_skus.joins(:vendorasin)
     end
 
@@ -110,14 +110,13 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def vendors
-    if params[:inventory_of] == "Affiliates" && current_user.is_affiliate_manager
-      ids = current_user.affiliates.ids
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
+      ids = user.affiliates.ids
       user_vendors = Vendor.where(user_id: ids).includes(:warehouse_vendor)
     else
-      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
       user_vendors = user.vendors.includes(:warehouse_vendor)
     end
-
     render json: { status: 200, message: user_vendors.as_json }
   end
 
@@ -198,12 +197,12 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_inventories user, for_profit_calculation=false
+    user = user.warehouse_worker? ? user.warehouse_manager : user
     ids = []
     if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
       ids = user.affiliates.ids
       @inventories = for_profit_calculation ? SellerSku.where(user_id: ids).joins(:vendorasin) : SellerSku.where(user_id: ids).valid.joins(:vendorasin)
     else
-      user = user.warehouse_worker? ? user.warehouse_manager : user
       @inventories = for_profit_calculation ? user.seller_skus.joins(:vendorasin) : user.seller_skus.valid.joins(:vendorasin)
     end
 
