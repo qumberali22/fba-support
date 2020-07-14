@@ -657,7 +657,7 @@ class SellerSku < ApplicationRecord
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
       "sku_status" => sku_status,
       're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
-      "saturation" => vendorasin.sales_amount_by_asin(ids, Time.now - 30.days, Time.now).sum(:amount),
+      "saturation" => vendorasin.saturation(ids),
       "user" => user
     )
   end
