@@ -984,8 +984,15 @@ class Grid extends React.Component {
 
   render() {
     const { items, fetching, pagination, total, vendors } = this.props;
+    let { last_sync_at } = this.props;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText } = this.state;
     let vendorNamesList = [];
+
+    if (last_sync_at) {
+      last_sync_at = moment(last_sync_at).format('DD/MM/YYYY HH:MM')
+    } else {
+      last_sync_at = 'N/A';
+    }
 
     let headerTitle = '';
     if (isInventoryRendered) {
@@ -1063,6 +1070,7 @@ class Grid extends React.Component {
         />
         <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
           <span style={{ marginTop: '-7px', float: 'right' }}>
+          <strong> Last Sync At: </strong> {last_sync_at}
             <Popconfirm
               key='4'
               placement='bottomRight'

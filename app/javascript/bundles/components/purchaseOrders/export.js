@@ -138,7 +138,10 @@ export const exportData = ({ gridData }) => {
       if (dataKey == 'status' && index == 6) {
         row.push(data[dataKey] ? 'Active' : 'Inactive');
       }
-      else {
+      else if (dataKey === 'pending_po_index.po_code') {
+        const po_code = get(data, dataKey, 'N/A') || get(data, 'pending_po_index.po_name', 'N/A');
+        row.push(po_code);
+      } else {
         row.push(get(data, dataKey, 'N/A'));
       }
     });
