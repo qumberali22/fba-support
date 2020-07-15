@@ -1,8 +1,9 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Card, Button, Icon, notification, PageHeader, Input, Row, Col } from 'antd';
+import { Card, Button, Icon, notification, PageHeader, Input, Row, Col, Popover } from 'antd';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
+import BankAccountModal from './BankAccountModal';
 import Plans from './Plans';
 
 
@@ -103,29 +104,43 @@ class CardInformation extends React.Component {
             <div>
               <Card
                 extra={[
-                  <Button
-                    key='1'
-                    type='link'
-                    onClick={() => {
-                      const { origin } = window.location;
-                      window.location = `${origin}/stripe/manage_subscription`;
-                    }}
-                  >
-                    Skip for now
-                  </Button>,
-                  <PlaidLink
-                    key='3'
-                    style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                    clientName="React Plaid Setup"
-                    env={process.env.PLAID_ENV}
-                    selectAccount
-                    product={[process.env.PLAID_PRODUCTS]}
-                    publicKey={process.env.PLAID_PUBLIC_KEY}
-                    onExit={this.handleOnExit}
-                    onSuccess={this.handleOnSuccess}>
-                    <Icon type='bank'/>
-                    <span  style={{ paddingLeft: '5px' }}>Add Bank Account For Payment</span>
-                  </PlaidLink>
+                  <Popover
+                    key='2'
+                    title='How would you like to add your Bank Account using with...?'
+                    trigger='click'
+                    placement='bottomLeft'
+                    ref={(ref) => this.BankPopoverBody = ref}
+                    content={
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <PlaidLink
+                          key='1'
+                          style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
+                          clientName="Sales.Support"
+                          env={process.env.PLAID_ENV}
+                          selectAccount
+                          product={[process.env.PLAID_PRODUCTS]}
+                          publicKey={process.env.PLAID_PUBLIC_KEY}
+                          onExit={this.handleOnExit}
+                          onSuccess={this.handleOnSuccess}>
+                          Plaid
+                        </PlaidLink>
+                        <Button
+                          key='4'
+                          onClick={() => {
+                            this.setState({ isAddBankModalOpen: true });
+                            this.BankPopoverBody.tooltip.state.visible = false;
+                          }}
+                          style={{ marginLeft: '10px' }}>
+                          Manual
+                        </Button>
+                      </div>
+                    }>
+                    <Button
+                      style={{ width: '100%' }}
+                      icon='bank'>
+                      Add Bank Account
+                    </Button>
+                  </Popover>
                 ]}
                 actions={[
                   <Button
@@ -159,6 +174,11 @@ class CardInformation extends React.Component {
             </div>
           </Col>
         </Row>
+        <BankAccountModal
+          {...this.state}
+          {...cardInformationProps}
+          onClose={() => this.setState({ isAddBankModalOpen: false })}
+        />
       </div>
     );
   }
