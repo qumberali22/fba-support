@@ -1,0 +1,46 @@
+{
+  "plans": [
+    {
+      "plan_id": "price_1H4MtKCX1MGvTYjdMxlU00Ec",
+      "amount": 2000,
+      "interval": "month",
+      "product": {
+        "id": "prod_HdeBaDep9iqtB7",
+        "object": "product",
+        "active": true,
+        "attributes": [],
+        "created": 1594628401,
+        "description": "This plan includes the functionality of allowing the catalog feature only",
+        "images": [],
+        "livemode": false,
+        "metadata": {},
+        "name": "Basic Plan",
+        "statement_descriptor": null,
+        "type": "service",
+        "unit_label": null,
+        "updated": 1594634951
+      }
+    },
+    {
+      "plan_id": "plan_GPdf6QFL0t3mZh",
+      "amount": 9999,
+      "interval": "month",
+      "product": {
+        "id": "prod_GPdfDkSHjPnrtN",
+        "object": "product",
+        "active": true,
+        "attributes": [],
+        "created": 1577097800,
+        "description": null,
+        "images": [],
+        "livemode": false,
+        "metadata": {},
+        "name": "FBA monthly plan",
+        "statement_descriptor": null,
+        "type": "service",
+        "unit_label": null,
+        "updated": 1594639203
+      }
+    }
+  ]
+}

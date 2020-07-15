@@ -327,7 +327,7 @@ class PaymentForm extends React.Component {
                             style={{ width: '100%'}}
                             icon='bank'>
                             Add Bank Account
-                        </Button>
+                          </Button>
                         </Popover> : null}
                     </Col>
                   </Row>
