@@ -3,9 +3,15 @@ import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Card, Button, Icon, notification, PageHeader, Input, Row, Col } from 'antd';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
+import Plans from './Plans';
 
 
 class CardInformation extends React.Component {
+  state = {
+    isAddBankModalOpen: false,
+    selectedPlan: ''
+  };
+
   submit = (e) => {
     const { stripe, cardInformationProps } = this.props;
     const { createUserSubscription, initializeLoading, terminateLoading } = cardInformationProps;
@@ -89,6 +95,12 @@ class CardInformation extends React.Component {
               )}
             />
             <div>
+              <Plans
+                {...this.state}
+                onChangePlan={(planId) => this.setState({ selectedPlan: planId })}
+              />
+            </div>
+            <div>
               <Card
                 extra={[
                   <Button
@@ -110,17 +122,20 @@ class CardInformation extends React.Component {
                     product={[process.env.PLAID_PRODUCTS]}
                     publicKey={process.env.PLAID_PUBLIC_KEY}
                     onExit={this.handleOnExit}
-                    onSuccess={this.handleOnSuccess}
-                  >
+                    onSuccess={this.handleOnSuccess}>
                     <Icon type='bank'/>
                     <span  style={{ paddingLeft: '5px' }}>Add Bank Account For Payment</span>
                   </PlaidLink>
                 ]}
                 actions={[
-                  <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Subscribing' : 'Subscribe'}</Button>
+                  <Button
+                    type='primary'
+                    loading={loading}
+                    onClick={this.submit}>
+                    {loading ? 'Submitting' : 'Submit'}
+                  </Button>
                 ]}
-                style={{ width: '100%' }}
-              >
+                style={{ width: '100%' }}>
                 <Card.Grid style={{ 'width': '100%' }}>
                   <Input
                     style={{ marginBottom: 10 }}
