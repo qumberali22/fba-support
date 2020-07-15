@@ -296,6 +296,7 @@ Rails.application.routes.draw do
           post :create_charge
           post :verify_bank_account
           get :all_plans
+          post :subscribe_to_plan
         end
       end
       resources :companies do

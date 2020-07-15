@@ -269,7 +269,7 @@ class Api::V2::ChargesController < ActionController::API
       redirect_to card_information_react_payments, flash: {warning: "Please choose valid payment plan!"}
       return
     end
-    response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription(false, params[:plan_id])
+    response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
     if response[:success]
       redirect_to react_catalog_path
     else
