@@ -25,6 +25,8 @@ class ApplicationController < ActionController::Base
   end
 
   def check_basic_plan
+    return unless current_user
+    
     if current_user.normal_user? and current_user.with_basic_plan?
       redirect_to react_payments_path, flash: {notice: "You are not allowed to visit this page. Please update your payment plan to use all features!"}
       return
