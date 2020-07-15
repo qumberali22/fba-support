@@ -1,13 +1,18 @@
-import React from 'react';
-import { Card, Typography, Button, Icon } from 'antd';
-import { plans } from './response.json';
+import React, { useEffect } from 'react';
+import { Card, Typography, Button, Icon, Spin } from 'antd';
 
 const { Title } = Typography;
 
 const basicPlanAttributes = ['Catalog'];
 const fbaPlanAttributes = ['Catalog', 'Inbound Flow', 'Sales', 'Inventory', 'Purchase Orders', 'Invoices'];
 
-export default ({ selectedPlan, onChangePlan }) => {
+export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
+  const { plans, loading } = payment || {};
+
+  useEffect(() => {
+    getPlans();
+  }, []);
+
   return (
     <div
       style={{
@@ -16,13 +21,16 @@ export default ({ selectedPlan, onChangePlan }) => {
         alignItems: 'center',
         margin: '10px'
       }}>
-      <Title>Plans</Title>
+        <Spin spinning={loading}>
+          <Title>Plans</Title>
+        </Spin>
       <div
         style={{ display: 'flex' }}
         id='plans-cards'>
         {
           plans.map(({ amount, interval, product, plan_id }) => (
             <Card
+              key={plan_id}
               actions={[
                 <Button
                   onClick={() => onChangePlan(plan_id)}
@@ -40,8 +48,8 @@ export default ({ selectedPlan, onChangePlan }) => {
               hoverable={true}>
               {
                 product.name == 'Basic Plan'
-                ? basicPlanAttributes.map((attributes) => <div><Icon type='check'/>{' '} {attributes}</div>)
-                : fbaPlanAttributes.map((attributes) => <div><Icon type='check'/>{' '} {attributes}</div>)
+                ? basicPlanAttributes.map((attributes) => <div key={attributes}><Icon type='check'/>{' '} {attributes}</div>)
+                : fbaPlanAttributes.map((attributes) => <div key={attributes}><Icon type='check'/>{' '} {attributes}</div>)
               }
             </Card>
           ))
