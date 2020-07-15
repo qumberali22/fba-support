@@ -30,7 +30,6 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def aggregate_records
-    user = nil
     ids = []
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
