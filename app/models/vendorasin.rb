@@ -273,4 +273,15 @@ class Vendorasin < ApplicationRecord
     fee
   end
 
+  def saturation(user_ids, start_date = (Time.now - 30.days), end_date = Time.now)
+    skus = seller_skus.where(user_id: user_ids)
+    skus_ids = skus.ids
+    fulfillable_quantity = 0
+    skus.each do |sku|
+      fulfillable_quantity += sku.inventory_histories.last.try(:fulfillable_quantity).to_i
+    end
+    sales = FinancialEvent.where(seller_sku_id: skus_ids).principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).sum(:amount)
+    (fulfillable_quantity == 0) ? 0.0 : (sales/fulfillable_quantity)*100
+  end
+
 end

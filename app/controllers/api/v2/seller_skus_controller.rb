@@ -30,12 +30,19 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def aggregate_records
+    ids = []
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    @inventories = user.seller_skus.valid.joins(:vendorasin)
+    if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
+      ids = user.affiliates.ids
+      @inventories = SellerSku.where(user_id: ids).joins(:vendorasin)
+    else
+      @inventories = user.seller_skus.joins(:vendorasin)
+    end
+
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories, user)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, user, ids)
     render json: data_hash
   end
 
@@ -103,7 +110,13 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def vendors
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    render json: { status: 200, message: user.vendors.includes(:warehouse_vendor).as_json }
+    if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
+      ids = user.affiliates.ids
+      user_vendors = Vendor.where(user_id: ids).includes(:warehouse_vendor)
+    else
+      user_vendors = user.vendors.includes(:warehouse_vendor)
+    end
+    render json: { status: 200, message: user_vendors.as_json }
   end
 
   def sync
@@ -184,10 +197,12 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def set_inventories user, for_profit_calculation=false
     user = user.warehouse_worker? ? user.warehouse_manager : user
-    if for_profit_calculation
-      @inventories = user.seller_skus.joins(:vendorasin)
+    ids = []
+    if params[:inventory_of] == "Affiliates" && user.is_affiliate_manager
+      ids = user.affiliates.ids
+      @inventories = for_profit_calculation ? SellerSku.where(user_id: ids).joins(:vendorasin) : SellerSku.where(user_id: ids).valid.joins(:vendorasin)
     else
-      @inventories = user.seller_skus.valid.joins(:vendorasin)
+      @inventories = for_profit_calculation ? user.seller_skus.joins(:vendorasin) : user.seller_skus.valid.joins(:vendorasin)
     end
 
     filter_records
@@ -197,7 +212,7 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                  total: total_records,
-                 items: @inventories.as_json({days_of_sale: @days_of_sale}),
+                 items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids}),
                  last_sync_at: user.last_report_ran_at
     }
   end

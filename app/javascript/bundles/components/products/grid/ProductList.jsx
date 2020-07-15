@@ -53,9 +53,11 @@ const sideBar = {
 class Grid extends React.Component {
   componentDidMount() {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
+    const { allInventory } = this.state;
+
     fetchVendorNames().then(() => {
-      getAggregateDataForProducts().then(() => {
-        getProducts();
+      getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
+        getProducts(allInventory ? 'Affiliates' : null);
       });
     });
   }
@@ -164,7 +166,32 @@ class Grid extends React.Component {
         const { small_image } = data;
         return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
       }
-    }, {
+    },
+    {
+      colId: 'user',
+      headerName: 'User',
+      field: 'user.full_name',
+      width: 200
+    },
+    {
+      colId: 'email',
+      headerName: 'Email',
+      field: 'user.email',
+      width: 170
+    },
+    {
+      colId: 'company',
+      headerName: 'Company',
+      field: 'user.company.name',
+      width: 120
+    },
+    {
+      colId: 'saturation',
+      headerName: 'Saturation',
+      field: 'saturation',
+      width: 130
+    },
+    {
       headerName: 'ASIN',
       field: 'asin',
       width: 120,
@@ -479,9 +506,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Inventory Age',
       children: [
-        {
-          headerName: '0-90', width: 45, suppressMenu: true, headerTooltip: "0-90", field: 'age_0_90'
-        },
+        { headerName: '0-90', width: 45, suppressMenu: true, headerTooltip: "0-90", field: 'age_0_90' },
         { headerName: '91-180', width: 45, suppressMenu: true, headerTooltip: "91-180", field: 'age_91_180' },
         { headerName: '181-270', width: 45, suppressMenu: true, headerTooltip: "181-270", field: 'age_181_270' },
         { headerName: '271-365', width: 45, suppressMenu: true, headerTooltip: "271-365", field: 'age_271_360' },
@@ -730,36 +755,41 @@ class Grid extends React.Component {
     isReStockRendered: false,
     isSalesRendered: false,
     isStrandedRendered: false,
-    missingCostText: 'Show Missing Cost Only'
+    missingCostText: 'Show Missing Cost Only',
+    allInventory: false
   }
 
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { allInventory } = this.state;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getProducts();
+    getProducts(allInventory ? 'Affiliates' : null);
   }
 
   onPageChange = (pageNumber) => {
     const { setPageNumber, getProducts } = this.props;
+    const { allInventory } = this.state;
     setPageNumber(pageNumber);
-    getProducts();
+    getProducts(allInventory ? 'Affiliates' : null);
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { allInventory } = this.state;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getProducts();
-    getAggregateDataForProducts();
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }, 500)
 
   onSortChange = (params) => {
     const { setSortOptions, getProducts } = this.props;
+    const { allInventory } = this.state;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -769,7 +799,7 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getProducts();
+    getProducts(allInventory ? 'Affiliates' : null);
   }
 
   saveReorderQuantity = (value) => {
@@ -778,6 +808,7 @@ class Grid extends React.Component {
 
   onFilterChange = (params) => {
     const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
+    const { allInventory } = this.state;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -797,12 +828,13 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
-    getAggregateDataForProducts();
-    getProducts();
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
+    getProducts(allInventory ? 'Affiliates' : null);
   }
   refreshGrid = () => {
     const { getProducts } = this.props;
-    getProducts();
+    const { allInventory } = this.state;
+    getProducts(allInventory ? 'Affiliates' : null);
   }
 
   defaultColDef = {
@@ -827,9 +859,11 @@ class Grid extends React.Component {
   renderGridForStranded = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
     const { setStrandedFilter, setPageNumber } = this.props;
+    const { allInventory } = this.state;
+
     setStrandedFilter(true);
     setPageNumber(1);
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForRestocks);
     this.gridApi.setSortModel([{
       colId: 'stranded',
@@ -840,8 +874,10 @@ class Grid extends React.Component {
   renderGridForRestocks = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: true });
     const { setStrandedFilter } = this.props;
+    const { allInventory } = this.state;
+
     setStrandedFilter(false);
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_30_days', 'estimated_profit_for_60_days'], 'right');
     this.gridApi.setSortModel([{
@@ -854,8 +890,10 @@ class Grid extends React.Component {
     this.gridApi.setSortModel([{}]);
     this.setState({ isInventoryRendered: false, isSalesRendered: true, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
+    const { allInventory } = this.state;
+
     setStrandedFilter(false);
-    const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales' || columns.colId === 'bundle_cost' || columns.colId === 'pack_count')
+    const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales' || columns.colId === 'bundle_cost' || columns.colId === 'pack_count' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForSales);
   }
 
@@ -863,8 +901,10 @@ class Grid extends React.Component {
     this.gridApi.setSortModel([{}]);
     this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
+    const { allInventory } = this.state;
+
     setStrandedFilter(false);
-    const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
+    const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForInventory);
   }
 
@@ -877,12 +917,13 @@ class Grid extends React.Component {
 
   selectVendorFilter = (vendorIds) => {
     const { setVendorNameFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { allInventory } = this.state;
     vendorIds = vendorIds.map((vendorId) => Number(vendorId));
 
     setVendorNameFilter(vendorIds);
     setPageNumber(1);
-    getProducts();
-    getAggregateDataForProducts();
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }
 
   performSync = () => {
@@ -908,18 +949,37 @@ class Grid extends React.Component {
 
   toggleMissingCost = (missingCost) => {
     const { getProducts, setPageNumber, setMissingCostFilter } = this.props;
+    const { allInventory } = this.state;
 
     if (missingCost) {
       this.setState({ missingCostText: 'Show All' });
       setMissingCostFilter(true);
       setPageNumber(1);
-      getProducts();
+      getProducts(allInventory ? 'Affiliates' : null);
     } else {
       this.setState({ missingCostText: 'Show Missing Cost Only' });
       setMissingCostFilter(false);
       setPageNumber(1);
-      getProducts();
+      getProducts(allInventory ? 'Affiliates' : null);
     }
+  }
+
+  handleOnChangeInventoryToggle = (allInventory) => {
+    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
+
+    this.setState({ allInventory });
+    [
+      { id: 'user', value: allInventory },
+      { id: 'email', value: allInventory },
+      { id: 'company', value: allInventory },
+      { id: 'saturation', value: allInventory }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
+
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
+    fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
   render() {

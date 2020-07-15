@@ -24,7 +24,7 @@ export const syncInventory = () => (dispatch, getState) => {
   });
 };
 
-export const getProducts = () => (dispatch, getState) => {
+export const getProducts = (inventoryOf) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().products.pagination;
   const { filters, sortOptions } = getState().products;
   dispatch({ type: 'GET_PRODUCTS_REQUEST' });
@@ -33,6 +33,7 @@ export const getProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/seller_skus',
     params: {
+      inventory_of: inventoryOf,
       filters_hash: {
         pageNumber: (pageNumber || 1),
         limit: (pageSize || 25),
@@ -53,12 +54,15 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
-export const fetchVendorNames = () => (dispatch, getState) => {
+export const fetchVendorNames = (inventoryOf) => (dispatch, getState) => {
   dispatch({ type: 'GET_VENDOR_NAMES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/seller_skus/vendors',
+    params: {
+      inventory_of: inventoryOf
+    }
   }).then(({ data }) => {
     const { message } = data;
     return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS', payload: message });
@@ -160,7 +164,7 @@ export const getDataForOrderPlacement = (sellerSkuId) => (dispatch, getState) =>
   });
 };
 
-export const getAggregateDataForProducts = () => (dispatch, getState) => {
+export const getAggregateDataForProducts = (inventoryOf) => (dispatch, getState) => {
   const { filters } = getState().products;
   dispatch({ type: 'GET_AGGREGATE_DATA_REQUEST' });
 
@@ -168,6 +172,7 @@ export const getAggregateDataForProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/seller_skus/aggregate_records',
     params: {
+      inventory_of: inventoryOf,
       filters_hash: {
         filters: (filters || [])
       }
