@@ -288,20 +288,28 @@ class SubscriptionPlansManagementService
   end
 
 
-  def update_subscription(subscription, product_id)
-    Stripe::Subscription.update(
-      subscription.id,
+  def update_subscription(product_id)
+    begin
+      subscription = @user.current_subscription[:subscription]
+      Stripe::Subscription.update(
+        subscription.id,
+        {
+          cancel_at_period_end: false,
+          proration_behavior: 'create_prorations',
+          items: [
+            {
+              id: subscription.items.data[0].id,
+              price: product_id
+            }
+          ]
+        }
+      )
+    rescue => e
       {
-        cancel_at_period_end: false,
-        proration_behavior: 'create_prorations',
-        items: [
-          {
-            id: subscription.items.data[0].id,
-            price: product_id
-          }
-        ]
+        success: false,
+        message: e.message
       }
-    )
+    end
   end
 
   def self.plans_with_products
