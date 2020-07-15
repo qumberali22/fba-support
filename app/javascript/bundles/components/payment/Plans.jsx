@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Card, Typography, Button, Icon, Spin } from 'antd';
+import { round } from 'lodash';
 
 const { Title } = Typography;
 
@@ -35,13 +36,13 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                 <Button
                   onClick={() => onChangePlan(plan_id)}
                   type={selectedPlan == plan_id ? 'primary' : 'default'}>
-                  Subscribe ${amount}
+                  Subscribe ${round((amount / 100), 2).toFixed(2)}
                 </Button>
               ]}
               title={
                 <div>
                   <span>{product.name}</span>
-                  <div style={{ fontSize: 11, color: '#808080' }}>${amount}/{interval}</div>
+                  <div style={{ fontSize: 11, color: '#808080' }}>${round((amount / 100), 2).toFixed(2)}/{interval}</div>
                 </div>
               }
               style={{ width: 300, marginLeft: '10px' }}
