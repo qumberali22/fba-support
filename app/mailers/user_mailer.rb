@@ -304,7 +304,7 @@ class UserMailer < ApplicationMailer
     @location = location
     mail(to: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
   end
-  
+
   def affiliates_performance_report(manager_email, file_path)
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
@@ -313,8 +313,8 @@ class UserMailer < ApplicationMailer
 
   def notify_recieving_blocked(user)
     @user = user
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Sales Support Recieving Blocked!")
+    affiliate_manager_email = user.affiliate_manager&.email
+    mail(to: get_to_address(@user.email), cc: get_to_address(affiliate_manager_email), from: "info@sales.support", subject: "Sales Support Recieving Blocked!")
   end
 
 end
-
