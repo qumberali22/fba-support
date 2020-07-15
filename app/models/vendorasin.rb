@@ -281,7 +281,10 @@ class Vendorasin < ApplicationRecord
       fulfillable_quantity += sku.inventory_histories.last.try(:fulfillable_quantity).to_i
     end
     sales = FinancialEvent.where(seller_sku_id: skus_ids).principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).sum(:amount)
-    (fulfillable_quantity == 0) ? 0.0 : (sales/fulfillable_quantity)*100
+
+    saturation_units = (fulfillable_quantity == 0) ? 0.0 : (sales/fulfillable_quantity)*100
+    saturation_units_beta = (sales == 0) ? 0.0 : (fulfillable_quantity/sales)*100
+    [saturation_units, saturation_units_beta]
   end
 
 end

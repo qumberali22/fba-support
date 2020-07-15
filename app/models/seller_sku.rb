@@ -598,6 +598,8 @@ class SellerSku < ApplicationRecord
   end
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:)
+    saturation, saturation_beta = vendorasin.saturation(ids)
+
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'amazon_selling' => vendorasin.try(:amazon_selling),
@@ -657,7 +659,8 @@ class SellerSku < ApplicationRecord
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
       "sku_status" => sku_status,
       're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
-      "saturation" => vendorasin.saturation(ids),
+      "saturation" => saturation,
+      "saturation_beta" => saturation_beta,
       "user" => user
     )
   end
