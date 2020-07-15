@@ -73,12 +73,11 @@ export const addBankAccount = (public_token, account_id) => (dispatch) => {
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      const { message } = data || {};
 
       notification.error({
         message: 'Add Account',
-        description: message || error.message,
-        top: 65
+        description: data.response || error.message,
+        top: 70
       });
 
       dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });

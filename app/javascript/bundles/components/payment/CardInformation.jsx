@@ -75,6 +75,17 @@ class CardInformation extends React.Component {
     });
   }
 
+  handleOnSuccessManual = () => {
+    const { subscribeToPlan } = this.props.cardInformationProps;
+    const { selectedPlan } = this.state;
+    subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
+      if (!isSuccess) return;
+
+      const { origin } = window.location;
+      window.location = `${origin}/stripe/manage_subscription`;
+    });
+  }
+
   handleOnExit = (err, metadata) => {
     if (err) {
       notification.error({
@@ -211,6 +222,7 @@ class CardInformation extends React.Component {
           {...this.state}
           {...cardInformationProps}
           onClose={() => this.setState({ isAddBankModalOpen: false })}
+          onSuccess={this.handleOnSuccessManual}
         />
       </div>
     );
