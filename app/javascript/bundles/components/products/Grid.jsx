@@ -452,9 +452,9 @@ class Grid extends React.Component {
               && (
                 <Switch
                   key='1'
-                  style={{ marginRight: '10px', width: '145px' }}
-                  unCheckedChildren='Own Inventory'
-                  checkedChildren="Affiliate's Inventory"
+                  style={{ marginRight: '10px', width: '300px' }}
+                  unCheckedChildren='MY INVENTORY'
+                  checkedChildren="SHOW ALL OF MY AFFILIATES INVENTORY"
                   onChange={(allInventory) => this.InventoryGrid.handleOnChangeInventoryToggle(allInventory)}
                 />
               )
