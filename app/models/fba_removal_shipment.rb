@@ -104,10 +104,10 @@ class FbaRemovalShipment < ApplicationRecord
       return {} if sku.blank?
       {
         fnsku: sku.fnsku,
-        item_name: sku.vendorasin && sku.vendorasin.name || sku.item_name,
+        item_name: sku.vendorasin&.name || sku.item_name,
         item_condition: sku.item_condition,
-        packagequantity: sku.vendorasin && sku.vendorasin.packagequantity,
-        small_image: sku.vendorasin && sku.vendorasin.small_image
+        packagequantity: sku.vendorasin&.packagequantity,
+        small_image: sku.vendorasin&.small_image
       }
     else
       {
