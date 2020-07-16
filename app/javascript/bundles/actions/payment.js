@@ -594,7 +594,7 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
       dispatch({ type: 'SUBDCRIBE_TO_PLAN_SUCCESS' });
 
       notification.success({
-        message: 'SUBDCRIBE TO PLAN',
+        message: 'SUBSCRIBE TO PLAN',
         description: 'Plan has been subscribed successfully.',
         top: 65
       });
