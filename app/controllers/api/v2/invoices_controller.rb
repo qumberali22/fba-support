@@ -173,7 +173,6 @@ class Api::V2::InvoicesController < ActionController::API
       render json: {
         success: false,
         message: "You are not authorized to view invoice stats",
-        user: current_user
       }, status: 401
       return
     end
@@ -193,7 +192,8 @@ class Api::V2::InvoicesController < ActionController::API
       cash_coming_in_5_days: cash_coming_in_5_days.round(2),
       prep_charge_in_next_5_days: prep_charge_in_next_5_days.round(2),
       prep_charged_in_last_5_days: prep_charged_in_last_5_days.round(2),
-      cost_in_next_5_days: cost_in_next_5_days.round(2)
+      cost_in_next_5_days: cost_in_next_5_days.round(2),
+      cost_in_last_5_days: cost_in_last_5_days
     }, status: 200
   end
 
