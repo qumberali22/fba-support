@@ -2,11 +2,12 @@ import React from 'react';
 import { Table } from 'antd';
 import { round } from 'lodash';
 
+const nf = Intl.NumberFormat()
 const formatAmount = (amount) => {
   let value = 'N/A';
   if (amount || amount === 0) {
     value = round(amount, 2).toFixed(2);
-    value = `$${value}`;
+    value = `$${nf.format(value)}`;
   }
   return value;
 }
