@@ -7,6 +7,7 @@ import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
 
 import BankAccountModal from './BankAccountModal';
+import ChangePlanModal from './ChangePlanModal';
 
 class PaymentForm extends React.Component {
   componentDidMount() {
@@ -19,7 +20,8 @@ class PaymentForm extends React.Component {
 
   state = {
     isCardModalOpen: false,
-    isAddBankModalOpen: false
+    isAddBankModalOpen: false,
+    isChangePlanOpen: false,
   }
 
   submit = (e) => {
@@ -221,6 +223,13 @@ class PaymentForm extends React.Component {
           />
         </div>
         {this.showCouponTemplate()}
+        <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
+          <Button
+            type='link'
+            onClick={() => this.setState({ isChangePlanOpen: true })}>
+            Change your plan
+            </Button>
+        </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />
         </div>
@@ -381,6 +390,12 @@ class PaymentForm extends React.Component {
           {...this.state}
           {...paymentFormProps}
           onClose={() => this.setState({ isAddBankModalOpen: false })}
+        />
+
+        <ChangePlanModal
+          {...this.state}
+          {...paymentFormProps}
+          onClose={() => this.setState({ isChangePlanOpen: false })}
         />
       </div>
     );

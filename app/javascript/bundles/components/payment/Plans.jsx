@@ -34,7 +34,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
               key={plan_id}
               actions={[
                 <Button
-                  onClick={() => onChangePlan(plan_id)}
+                  onClick={selectedPlan == plan_id ? null : () => onChangePlan(plan_id)}
                   type={selectedPlan == plan_id ? 'primary' : 'default'}>
                   Subscribe ${round((amount / 100), 2).toFixed(2)}
                 </Button>
