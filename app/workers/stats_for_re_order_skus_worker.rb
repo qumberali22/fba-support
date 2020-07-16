@@ -10,7 +10,7 @@ class StatsForReOrderSkusWorker
     output_file_url = "#{Rails.root}/#{file_path}"
 
     CSV.open(file_path, "w") do |csv|
-      csv << ["Client Name", "Client Email", "SKU", "Product Name", "ASIN", "Last Vendor", "Buy Box Profit", "Unit Sold", "Saturation Beta", "In Stock Days", "Sale Velocity", "Suggested Re Order", "Already Ordered Quantity", "Fulfillable Quantity" ,"Bundle Quantity", "Bundle Cost", "Cost", "Buybox Price", "Sale Price", "Vendor SKU", "Margin"]
+      csv << ["Client Name", "Client Email", "SKU", "Product Name", "ASIN", "Last Vendor", "Buy Box Profit", "Unit Sold", "Saturation", "In Stock Days", "Sale Velocity", "Suggested Re Order", "Already Ordered Quantity", "Fulfillable Quantity" ,"Bundle Quantity", "Bundle Cost", "Cost", "Buybox Price", "Sale Price", "Vendor SKU", "Margin"]
       seller_skus.each do |seller_sku|
         user = seller_sku.user
         affiliates = user.affiliate_manager.affiliates
