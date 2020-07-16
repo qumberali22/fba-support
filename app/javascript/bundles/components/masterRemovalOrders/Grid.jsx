@@ -64,7 +64,6 @@ class Grid extends React.Component {
     {
       headerName: 'Title',
       width: 250,
-      pinned: 'left',
       cellRenderer: ({ data }) => {
         const { small_image, item_name } = data.label_data || {};
         return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name || 'N/A'}`;
@@ -95,6 +94,11 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }
       ]
+    }, {
+      headerName: 'Recent Vendor',
+      field: 'seller_sku.recent_vendor.name',
+      width: 130,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
     }, {
       headerName: 'Disposition',
       field: 'disposition',
