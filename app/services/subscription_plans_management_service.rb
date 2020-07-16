@@ -287,7 +287,6 @@ class SubscriptionPlansManagementService
     Stripe::Plan.list
   end
 
-
   def update_subscription(product_id)
     begin
       subscription = @user.current_subscription[:subscription]
@@ -304,6 +303,10 @@ class SubscriptionPlansManagementService
           ]
         }
       )
+      {
+        success: true,
+        message: "Subscription Updated successfully"
+      }
     rescue => e
       {
         success: false,

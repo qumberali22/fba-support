@@ -265,15 +265,29 @@ class Api::V2::ChargesController < ActionController::API
 
   def subscribe_to_plan
     plan = SubscriptionPlansManagementService.plans_with_products.select{|plan_hash| plan_hash[:plan_id] == params[:plan_id]}.first
+
     if plan.blank?
-      redirect_to card_information_react_payments, flash: {warning: "Please choose valid payment plan!"}
+      render json: {
+        success: false,
+        message: "Please choose valid payment plan!"
+      }, status: 422
       return
     end
-    response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
-    if response[:success]
-      redirect_to react_catalog_path
+    if current_user.stripe_subscription_id.present?
+      response = SubscriptionPlansManagementService.new(current_user).update_subscription(plan[:plan_id])
     else
-      redirect_to react_payments_path, flash: {warning: response[:error]}
+      response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
+    end
+    if response[:success]
+      render json: {
+        success: true,
+        message: "Plan switched successfully!"
+      }, status: 200
+    else
+      render json: {
+        success: false,
+        message:  response[:error]
+      }, status: 422
     end
   end
 end
