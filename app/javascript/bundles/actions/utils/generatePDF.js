@@ -87,8 +87,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
         packString,
-        prepRequired,
-        costPrice: formatValue(costPrice),
+        prepRequired
       };
     }
 
