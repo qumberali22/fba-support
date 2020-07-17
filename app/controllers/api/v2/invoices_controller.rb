@@ -182,8 +182,8 @@ class Api::V2::InvoicesController < ActionController::API
     cash_coming_in_5_days       = ShipmentInvoice.approved.not_charged.not_declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
     prep_charge_in_next_5_days  = ShipmentInvoice.approved.not_charged.not_declined.sum(&:prep_total).to_f
     prep_charged_in_last_5_days = ShipmentInvoice.paid_between(5.days.ago, Time.now).sum(&:prep_total).to_f
-    cost_in_next_5_days         = ShipmentInvoice.approved.not_charged.not_declined.joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price')
-    cost_in_last_5_days         = ShipmentInvoice.paid_between(5.days.ago, Time.now).joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price')
+    cost_in_next_5_days         = ShipmentInvoice.approved.not_charged.not_declined.joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price').to_f
+    cost_in_last_5_days         = ShipmentInvoice.paid_between(5.days.ago, Time.now).joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price').to_f
 
     others_in_next_5_days       = (cash_coming_in_5_days - prep_charge_in_next_5_days - cost_in_next_5_days).to_f
     others_in_last_5_days       = (cash_received_in_5_days - prep_charged_in_last_5_days - cost_in_last_5_days).to_f
