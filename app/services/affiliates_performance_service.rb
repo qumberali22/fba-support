@@ -57,8 +57,8 @@ class AffiliatesPerformanceService
   end
 
   def affiliate_performance_from_financials user, index
-    sales_data = FinancialStatsGenerator.call(user: user, start_date: @start_date, end_date: @end_date, for_invoices: true)
-    sales_data_30_days = FinancialStatsGenerator.call(user: user, start_date: 31.days.ago, end_date: Date.yesterday, for_invoices: true)
+    sales_data = SaleStatsByOrdersService.call(ids: nil, user: user, start_date: @start_date, end_date: @end_date, for_affiliate: true)
+    sales_data_30_days = SaleStatsByOrdersService.call(ids: nil, user: user, start_date: 31.days.ago, end_date: Date.yesterday, for_affiliate: true)
     sellable_cost = user.seller_skus.valid.where(stranded: false).sum{|ssku| ssku.sellable_cost}
     sell_through_rate = sales_data[:total_sale_amount].to_f / sellable_cost.to_f * 100
     sell_through_rate = 0 if (sell_through_rate.nan? || sell_through_rate.infinite?)
