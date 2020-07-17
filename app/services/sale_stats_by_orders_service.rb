@@ -67,7 +67,7 @@ class SaleStatsByOrdersService < ApplicationService
       total_sale_cost_price: orders_with_sku.total_sale_cost_price.to_f,
       orders_count: orders_with_items.count,
       sale_price_profit: sale_price_profit,
-      missing_cost_skus: missing_cost_skus,
+      missing_cost_skus: missing_cost_skus.count,
       margin: margin
     }
   end
