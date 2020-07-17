@@ -30,7 +30,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       pack_quantity: packQuantity,
       include_prep_fee: includePrepFee
     } = invoiceItem;
-    let { upc, vendor_sku: vendorSku } = invoiceItem;
+    let { upc, vendor_sku: vendorSku, vendor_name: vendorName } = invoiceItem;
 
     let prepRequired = '';
     let packString = '';
@@ -78,6 +78,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
 
     upc = upc || '--';
     vendorSku = vendorSku || '--';
+    vendorName = vendorName || '--';
 
     if (invoiceItem.include_cost === false) {
       return {
@@ -87,7 +88,8 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
         packString,
-        prepRequired
+        prepRequired,
+        vendorName
       };
     }
 
@@ -103,7 +105,8 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       packString,
       prepRequired,
       costPrice: formatValue(costPrice),
-      totalPrice: formatValue(totalPrice)
+      totalPrice: formatValue(totalPrice),
+      vendorName
     };
   });
 
@@ -181,6 +184,7 @@ const generatePDF = ({
   const columns = [
     { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
+    { title: 'Vendor', dataKey: 'vendorName' },
     { title: 'Prep Required', dataKey: 'prepRequired' },
     { title: 'Bundle Quantity', dataKey: 'quantityInCase' },
     { title: 'Shipped Bundles', dataKey: 'packQuantity' },
@@ -193,18 +197,18 @@ const generatePDF = ({
   const totalDataRows = invoiceItems.length;
 
   pdfDoc.setFillColor(255, 144, 43);
-  pdfDoc.rect(197, 230, 254, 19, 'F');
+  pdfDoc.rect(228, 230, 234, 19, 'F');
   pdfDoc.setFillColor(234 ,255 ,0);
-  pdfDoc.rect(452, 230, 137, 19, 'F');
+  pdfDoc.rect(462, 230, 133, 19, 'F');
 
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255, 255, 255);
 
-  pdfDoc.text('Prep Totals', 200, 242);
+  pdfDoc.text('Prep Totals', 233, 242);
 
   pdfDoc.setTextColor(0, 0, 0);
-  pdfDoc.text('Product Costs', 455, 242);
+  pdfDoc.text('Product Costs', 467, 242);
   
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
@@ -213,21 +217,22 @@ const generatePDF = ({
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: 100 },
-      vendorSku: { cellWidth: 70 },
-      prepRequired: { cellWidth: 80 },
+      title: { cellWidth: 90 },
+      vendorSku: { cellWidth: 65 },
+      vendorName: { cellWidth: 45 },
+      prepRequired: { cellWidth: 70 },
       quantityInCase: { cellWidth: 45 },
       packQuantity: { cellWidth: 45 },
-      packString: { cellWidth: 80 },
+      packString: { cellWidth: 70 },
 
       single: { cellWidth: 35 },
       costPrice: { cellWidth: 45 },
-      totalPrice: { cellWidth: 55 }
+      totalPrice: { cellWidth: 50 }
     },
     startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 9,
+      fontSize: 8,
       minCellHeight: 'auto',
       font: 'Times'
     },
