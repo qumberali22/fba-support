@@ -1084,8 +1084,8 @@ class Grid extends React.Component {
                     style={{ width: '150px', marginRight: 10 }}
                     placeholder='Profit Calculation'
                     onChange={this.selectSkipFromCalculation}>
-                      <Option key={'yes'}>Included</Option>
-                      <Option key={'no'}>Excluded</Option>
+                      <Option key={'no'}>Included</Option>
+                      <Option key={'yes'}>Excluded</Option>
                   </Select>
                 )
               }
