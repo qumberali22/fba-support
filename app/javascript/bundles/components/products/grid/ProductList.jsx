@@ -756,7 +756,7 @@ class Grid extends React.Component {
     isReStockRendered: false,
     isSalesRendered: false,
     isStrandedRendered: false,
-    missingCostText: 'Show Missing Cost Only',
+    missingCostText: 'Missing Cost',
     allInventory: false
   }
 
@@ -927,6 +927,16 @@ class Grid extends React.Component {
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }
 
+  selectSkipFromCalculation = (skip_from_calculation) => {
+    const { setSkipFromCalculationFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { allInventory } = this.state;
+
+    setSkipFromCalculationFilter(skip_from_calculation);
+    setPageNumber(1);
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
+  }
+
   performSync = () => {
     const { syncInventory } = this.props;
     syncInventory().then((result) => {
@@ -953,12 +963,12 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     if (missingCost) {
-      this.setState({ missingCostText: 'Show All' });
+      this.setState({ missingCostText: 'All' });
       setMissingCostFilter(true);
       setPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
     } else {
-      this.setState({ missingCostText: 'Show Missing Cost Only' });
+      this.setState({ missingCostText: 'Missing Cost' });
       setMissingCostFilter(false);
       setPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
@@ -984,10 +994,12 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { items, fetching, pagination, total, vendors } = this.props;
+    const { items, fetching, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText } = this.state;
     let vendorNamesList = [];
+
+    const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
     if (last_sync_at) {
       last_sync_at = moment(last_sync_at).format('DD/MM/YYYY HH:MM')
@@ -1041,10 +1053,10 @@ class Grid extends React.Component {
                 </Button>
               </Group>
               <Switch
-                unCheckedChildren='Show Missing Cost Only'
-                checkedChildren='Show All'
+                unCheckedChildren='Missing Cost'
+                checkedChildren='All'
                 key='missingCost'
-                style={{ marginRight: 5, width: '170px' }}
+                style={{ marginRight: 5, width: '120px' }}
                 onChange={this.toggleMissingCost}
               />
               <Select
@@ -1056,11 +1068,28 @@ class Grid extends React.Component {
                 showSearch
                 optionFilterProp='children'
                 mode='multiple'
-                style={{ width: '200px', marginRight: 10 }}
+                style={{ width: '160px', marginRight: 10 }}
                 placeholder='Search by Vendors'
                 onChange={this.selectVendorFilter}>
                 {vendorNamesList && vendorNamesList}
               </Select>
+              {
+                isAffiliateManager
+                && (
+                  <Select
+                    key='7'
+                    optionFilterProp='children'
+                    optionFilterProp='children'
+                    allowClear={true}
+                    style={{ width: '150px', marginRight: 10 }}
+                    placeholder='Profit Calculation'
+                    onChange={this.selectSkipFromCalculation}>
+                      <Option key={'no'}>Included</Option>
+                      <Option key={'yes'}>Excluded</Option>
+                  </Select>
+                )
+              }
+              
               <Input
                 onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
                 placeholder="Search by Title/ASIN/SKU/FNSKU"
