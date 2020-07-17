@@ -220,6 +220,28 @@ export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }
 
+export const setSkipFromCalculationFilter = (skip_from_calculation) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'skip_from_calculation' });
+  if (filterIndex === -1) {
+    if (skip_from_calculation) {
+      filters.push({
+        field: 'skip_from_calculation',
+        operator: 'in',
+        value: (skip_from_calculation === 'yes')
+      });
+    }
+  } else {
+    if (skip_from_calculation) {
+      filters[filterIndex].value = (skip_from_calculation === 'yes');
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
+
 export const setStrandedFilter = (stranded) => (dispatch, getState) => {
   const { filters } = getState().products;
   const filterIndex = findIndex(filters, { field: 'stranded' });
