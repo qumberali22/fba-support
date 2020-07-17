@@ -185,6 +185,9 @@ class Api::V2::InvoicesController < ActionController::API
     cost_in_next_5_days         = ShipmentInvoice.approved.not_charged.not_declined.joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price')
     cost_in_last_5_days         = ShipmentInvoice.paid_between(5.days.ago, Time.now).joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price')
 
+    others_in_next_5_days       = (cash_coming_in_5_days - prep_charge_in_next_5_days - cost_in_next_5_days).to_f
+    others_in_last_5_days       = (cash_received_in_5_days - prep_charged_in_last_5_days - cost_in_last_5_days).to_f
+
     render json: {
       success: true,
       approved_but_declined: approved_but_declined.round(2),
@@ -194,7 +197,9 @@ class Api::V2::InvoicesController < ActionController::API
       prep_charge_in_next_5_days: prep_charge_in_next_5_days.round(2),
       prep_charged_in_last_5_days: prep_charged_in_last_5_days.round(2),
       cost_in_next_5_days: cost_in_next_5_days.round(2),
-      cost_in_last_5_days: cost_in_last_5_days
+      cost_in_last_5_days: cost_in_last_5_days.round(2),
+      others_in_next_5_days: others_in_next_5_days.round(2),
+      others_in_last_5_days: others_in_last_5_days.round(2)
     }, status: 200
   end
 

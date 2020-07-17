@@ -40,6 +40,11 @@ const columns = [
         title: 'Prep Fee',
         dataIndex: 'prep_charged_in_last_5_days',
         render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Others',
+        dataIndex: 'others_in_last_5_days',
+        render: (text) => formatAmount(text)
       }
     ]
   },
@@ -59,6 +64,11 @@ const columns = [
       {
         title: 'Prep Fee',
         dataIndex: 'prep_charge_in_next_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Others',
+        dataIndex: 'others_in_next_5_days',
         render: (text) => formatAmount(text)
       }
     ]
