@@ -363,6 +363,10 @@ class OutboundShipment < ApplicationRecord
     OutboundShipment.where(id: work_orders.pluck(:id))
   end
 
+  def po_code
+    workable&.pending_po_index&.po_code
+  end
+
     # def as_json(options={})
     # {
     #     id: id,
