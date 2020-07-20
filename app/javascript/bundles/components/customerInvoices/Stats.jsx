@@ -2,11 +2,12 @@ import React from 'react';
 import { Table } from 'antd';
 import { round } from 'lodash';
 
+const nf = Intl.NumberFormat()
 const formatAmount = (amount) => {
   let value = 'N/A';
   if (amount || amount === 0) {
     value = round(amount, 2).toFixed(2);
-    value = `$${value}`;
+    value = `$${nf.format(value)}`;
   }
   return value;
 }
@@ -14,19 +15,63 @@ const formatAmount = (amount) => {
 const columns = [
   {
     title: 'Approved Declined',
-    dataIndex: 'approved_but_declined'
+    dataIndex: 'approved_but_declined',
+    render: (text) => formatAmount(text)
   },
   {
     title: 'Approved Uncharged',
-    dataIndex: 'approved_but_not_charged'
+    dataIndex: 'approved_but_not_charged',
+    render: (text) => formatAmount(text)
   },
   {
     title: 'Cash Received in Last 5 Days',
-    dataIndex: 'cash_received_in_5_days'
+    children: [
+      {
+        title: 'Total',
+        dataIndex: 'cash_received_in_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Inventory Cost',
+        dataIndex: 'cost_in_last_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Prep Fee',
+        dataIndex: 'prep_charged_in_last_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Others',
+        dataIndex: 'others_in_last_5_days',
+        render: (text) => formatAmount(text)
+      }
+    ]
   },
   {
     title: 'Cash Coming in 5 Days',
-    dataIndex: 'cash_coming_in_5_days'
+    children: [
+      {
+        title: 'Total',
+        dataIndex: 'cash_coming_in_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Inventory Cost',
+        dataIndex: 'cost_in_next_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Prep Fee',
+        dataIndex: 'prep_charge_in_next_5_days',
+        render: (text) => formatAmount(text)
+      },
+      {
+        title: 'Others',
+        dataIndex: 'others_in_next_5_days',
+        render: (text) => formatAmount(text)
+      }
+    ]
   },
 ];
 
@@ -34,35 +79,15 @@ const columns = [
 export default ({ customerInvoices }) => {
   const { invoiceStats } = customerInvoices || {};
   const { fetching, stats } = invoiceStats || {};
-  const {
-    cash_received_in_5_days,
-    cash_coming_in_5_days,
-    approved_but_declined,
-    approved_but_not_charged,
-  } = stats || {};
-
-  const tableHead = {
-    approved_but_declined: 'Approved but Declined',
-    approved_but_not_charged: 'Approved but Uncharged',
-    cash_received_in_5_days: 'Cash Received in Last 5 Days',
-    cash_coming_in_5_days: 'Cash Coming in 5 Days'
-  }
 
   const data = [
-    tableHead,
-    {
-      approved_but_declined: formatAmount(approved_but_declined),
-      approved_but_not_charged: formatAmount(approved_but_not_charged),
-      cash_received_in_5_days: formatAmount(cash_received_in_5_days),
-      cash_coming_in_5_days: formatAmount(cash_coming_in_5_days)
-    }
+    stats
   ];
 
   return (
     <Table
       loading={fetching}
       bordered={true}
-      showHeader={false}
       size='small'
       pagination={false}
       pagination={false}

@@ -132,6 +132,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       hash[:prep_instruction] = prep_instructions
       hash[:title] = title
+      hash[:small_image] = vendoritem&.vendorasin&.small_image || item_sku&.vendorasin&.small_image
       hash[:cost_price] = cost_price
       hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
       hash[:fnsku] = item_sku&.fnsku
