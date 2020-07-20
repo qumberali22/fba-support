@@ -148,13 +148,13 @@ class FiltersService
   def self.make_aggregate_records_hash(inventories, user=nil, ids=[])
     beginning_of_day = Time.now.beginning_of_day
     end_date = Date.yesterday.end_of_day
-    last_1_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day, end_date: Time.now)
-    last_7_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 7.day, end_date: end_date)
-    last_15_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 15.day, end_date: end_date)
-    last_30_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 30.day, end_date: end_date)
-    last_60_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 60.day, end_date: end_date)
-    last_90_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 90.day, end_date: end_date)
-    last_360_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 360.day, end_date: end_date)
+    last_1_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day, end_date: Time.now, for_affiliate: false)
+    last_7_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 7.day, end_date: end_date, for_affiliate: false)
+    last_15_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 15.day, end_date: end_date, for_affiliate: false)
+    last_30_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 30.day, end_date: end_date, for_affiliate: false)
+    last_60_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 60.day, end_date: end_date, for_affiliate: false)
+    last_90_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 90.day, end_date: end_date, for_affiliate: false)
+    last_360_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 360.day, end_date: end_date, for_affiliate: false)
 
     last1daysales = last_1_day_stats[:total_units_sold]
     last7daysales = last_7_day_stats[:total_units_sold]
