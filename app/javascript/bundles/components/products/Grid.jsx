@@ -218,14 +218,6 @@ const columnsForAggregateData = [
 ];
 
 class Grid extends React.Component {
-  componentDidMount() {
-    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
-    fetchVendorNames().then(() => {
-      getAggregateDataForProducts().then(() => {
-        getProducts();
-      });
-    });
-  }
   isVendorAvailable = false;
   unshiftedItem = {};
 
