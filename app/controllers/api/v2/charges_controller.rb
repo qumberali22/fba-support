@@ -265,7 +265,6 @@ class Api::V2::ChargesController < ActionController::API
 
   def subscribe_to_plan
     plan = SubscriptionPlansManagementService.plans_with_products.select{|plan_hash| plan_hash[:plan_id] == params[:plan_id]}.first
-    binding.pry
     if plan.blank?
       render json: {
         success: false,
@@ -273,11 +272,13 @@ class Api::V2::ChargesController < ActionController::API
       }, status: 422
       return
     end
+
     if current_user.stripe_subscription_id.present?
       response = SubscriptionPlansManagementService.new(current_user).update_subscription(plan[:plan_id])
     else
       response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
     end
+    
     if response[:success]
       render json: {
         success: true,
