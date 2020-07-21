@@ -17,6 +17,7 @@
 #  unsellable_quantity :integer          default(0)
 #  staging_quantity    :integer          default(0)
 #  item_status         :string(255)
+#  pending_po_id       :integer
 #
 # Indexes
 #
@@ -29,6 +30,8 @@ class LocationItem < ApplicationRecord
   belongs_to :storeditem, class_name: 'Vendoritem'
   belongs_to :user
   belongs_to :location
+  belongs_to :pending_po, optional: true
+
   validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
   has_one :staging_inventory, as: :stageable
   has_many :work_orders, as: :workable, class_name: 'OutboundShipment'

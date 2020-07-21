@@ -119,6 +119,7 @@ class Api::V2::PendingPosController < ActionController::API
     loose_box = params[:loose_box]
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
+    location = Location.find_by_id(params[:location_id])
     if pending_po
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       if seller_sku.nil?
@@ -142,6 +143,10 @@ class Api::V2::PendingPosController < ActionController::API
 
       update_shipplaninformation(seller_sku.id)
       seller_sku.reload
+      if (seller_sku.sku_status != "OK") && location && params[:location_item]
+        params[:location_item][:pending_po_id] = pending_po.id
+        location.add_items_by_ppo(params[:location_item])
+      end
 
       # unless seller_sku.is_valid_fnsku
       #   render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
