@@ -305,7 +305,7 @@ class ReceiveModal extends Component {
   }
 
 
-  footerContent = () => {
+  footerContent = ({ sku_status }) => {
     const { fetching } = this.props;
     return (
       <div style={{ height: '33px' }}>
@@ -332,19 +332,36 @@ class ReceiveModal extends Component {
             disabled={fetching}
             type="primary"
             onClick={this.handleReceivingSubmit}>
-            Receive
+            {sku_status == 'OK' ? 'Receive' : 'Receive and Put to Storage'}
           </Button>
-          <Button
-            disabled={fetching}
-            onClick={(e) => {
-              this.handleReceivingSubmit(e, true);
-            }}
-            type="primary">
-            Receive and Add to Shipment
-          </Button>
+          {
+            (sku_status == 'OK')
+            && (
+              <Button
+                disabled={fetching}
+                onClick={(e) => {
+                  this.handleReceivingSubmit(e, true);
+                }}
+                type="primary">
+                Receive and Add to Shipment
+              </Button>
+            )
+          }
         </div>
       </div>
     );
+  }
+
+  handleGetFieldValue = (key) => {
+    if (key == 'user') {
+      const { selectedId, receiving = [] } = this.props;
+
+      const { pending_po } = receiving.find(({ pending_po: { id } }) => id === selectedId) || {};
+      const { vendoritem } = pending_po;
+      const { seller_sku } = vendoritem || {};
+      const { user_id } = seller_sku || {};
+      return user_id;
+    }
   }
 
   render() {
@@ -363,13 +380,13 @@ class ReceiveModal extends Component {
     const { fetching } = updatePackcount || {};
     (this.packcountBox && !fetching) && (this.packcountBox.state.value = bundle_quantity);
 
-    const { getFieldValue, setFieldsValue } = form;
+    const { setFieldsValue } = form;
 
     return (
       <Modal
         title={this.modalTitle(full_name)}
         visible={isModalOpen}
-        footer={this.footerContent()}
+        footer={this.footerContent({ sku_status })}
         onCancel={this.handleClose}
         destroyOnClose={true}>
         <div
@@ -421,7 +438,7 @@ class ReceiveModal extends Component {
           && (
             <NewLocationForm
               {...rest}
-              getParentFields={getFieldValue}
+              getParentFields={this.handleGetFieldValue}
               setParentFields={setFieldsValue}
               setIsLocationPanelOpen={(flag) => 
                 this.setState({ isLocationPanelOpen: flag })}

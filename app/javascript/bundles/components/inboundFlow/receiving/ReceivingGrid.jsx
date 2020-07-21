@@ -441,7 +441,7 @@ class Grid extends React.Component {
       const { vendoritem } = pendingPo;
       const { seller_sku } = vendoritem || {};
       const { user_id } = seller_sku || {};
-      debugger
+
       getLocations({ userId: user_id })
 
       this.setState({
@@ -863,6 +863,8 @@ class Grid extends React.Component {
           onClose={this.handleModalClose}
           getSticker={this.handleGetSticker}
           handleChildInstance={this.handleChildInstance}
+          onSubmitNewLocation={this.onSubmitNewLocation}
+          loadingNewLocation={fetchingNewLocation}
         />
 
         <InternalStorageModal

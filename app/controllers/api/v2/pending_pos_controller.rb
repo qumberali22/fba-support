@@ -388,7 +388,7 @@ class Api::V2::PendingPosController < ActionController::API
     seller_sku = pending_po.vendoritem.seller_sku
     user = pending_po.vendoritem.seller_sku.user
     GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
-    render json: {success: true, message: "Sku Status refreshed Successfully!", pending_po: pending_po.reload}, status: 200
+    render json: pending_po_json(pending_po), status: 200
   end
 
   private
