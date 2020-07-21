@@ -543,18 +543,17 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
     url: `/api/v2/pending_pos/${id}/check_sku`
   })
     .then(({ data }) => {
-      const { pending_po: pendingPoRoot } = data || {};
-      const { pending_po: pendingPo } = pendingPoRoot || {};
+      const { pending_po: pendingPo } = data || {};
 
       const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
-      receiving[index] = pendingPoRoot;
+      receiving[index].pending_po = pendingPo;
 
       dispatch({
         type: 'CHECK_SKU_RECEIVING_SUCCESS',
         payload: { receiving }
       });
 
-      return { pendingPo: pendingPoRoot };
+      return { pendingPo: pendingPo };
     })
     .catch((error) => {
       const { response } = error || {};

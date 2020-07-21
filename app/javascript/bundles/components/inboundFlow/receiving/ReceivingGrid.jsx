@@ -433,11 +433,17 @@ class Grid extends React.Component {
   }
 
   handleModalOpen = ({ id, node }) => {
-    const { checkSku } = this.props;
+    const { checkSku, getLocations } = this.props;
 
     checkSku({ id }).then(({ pendingPo }) => {
       if (!pendingPo) return;
-      
+
+      const { vendoritem } = pendingPo;
+      const { seller_sku } = vendoritem || {};
+      const { user_id } = seller_sku || {};
+      debugger
+      getLocations({ userId: user_id })
+
       this.setState({
         isModalOpen: true,
         selectedId: id,

@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Tooltip, Icon, Input } from 'antd';
+import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Tooltip, Icon, Input, Tag } from 'antd';
 
 import NewLocationForm from './NewLocation';
 
@@ -258,7 +258,7 @@ class ReceiveModal extends Component {
     </Form.Item>
   );
 
-  receiveForm = ({ packcount }) => {
+  receiveForm = ({ packcount, sku_status }) => {
     const { form, internalStorage } = this.props;
     const { locations } = internalStorage || {};
 
@@ -288,7 +288,7 @@ class ReceiveModal extends Component {
           )}
         </Form.Item>
         {!isLooseQty && this.shipmentTypeFormItem(getFieldDecorator)}
-        {this.locationFormItem(getFieldDecorator, locationOptions)}
+        {sku_status != 'OK' && this.locationFormItem(getFieldDecorator, locationOptions)}
       </Form>
     );
   }
@@ -357,7 +357,7 @@ class ReceiveModal extends Component {
     const { vendorasin, asin, seller_sku }                          = vendoritem || {};
     const { small_image, name  }                                    = vendorasin || {};
     const imgURL                                                    = small_image || '/assets/no-image.png';
-    const { item_name, prepinstruction, user }                      = seller_sku || {};
+    const { item_name, prepinstruction, user, sku_status }          = seller_sku || {};
     const { full_name }                                             = user || {};
 
     const { fetching } = updatePackcount || {};
@@ -412,10 +412,11 @@ class ReceiveModal extends Component {
             }}>
               <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
               <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
+              {sku_status != 'OK' && <Tag color='red'>GATED</Tag>}
           </div>
         </div>
         <Divider/>
-        {this.receiveForm({ packcount: bundle_quantity })}
+        {this.receiveForm({ packcount: bundle_quantity, sku_status })}
         {isLocationPanelOpen
           && (
             <NewLocationForm
