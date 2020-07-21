@@ -265,7 +265,7 @@ class Api::V2::ChargesController < ActionController::API
 
   def subscribe_to_plan
     plan = SubscriptionPlansManagementService.plans_with_products.select{|plan_hash| plan_hash[:plan_id] == params[:plan_id]}.first
-
+    binding.pry
     if plan.blank?
       render json: {
         success: false,
@@ -286,7 +286,7 @@ class Api::V2::ChargesController < ActionController::API
     else
       render json: {
         success: false,
-        message:  response[:error]
+        message:  response[:message]
       }, status: 422
     end
   end
