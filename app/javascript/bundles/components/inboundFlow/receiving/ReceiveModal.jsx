@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Alert, Icon, Input } from 'antd';
+import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Tooltip, Icon, Input } from 'antd';
 const { Text } = Typography;
 const { Option } = Select;
 const { Group } = Input;
@@ -230,18 +230,44 @@ class ReceiveModal extends Component {
     </Form.Item>
   );
 
+  locationFormItem = (getFieldDecorator, locationOptions) => (
+    <Form.Item label="Select Location" {...formItemStyle}>
+      {
+        getFieldDecorator('location', {
+        })
+          (
+            <Group compact>
+              <Select
+                style={{ width: "calc(100% - 33px)" }}
+                placeholder="Select Location">
+                {locationOptions}
+              </Select>
+              <Tooltip title='Add Location'>
+                <Button
+                  icon='plus'
+                />
+              </Tooltip>
+            </Group>
+          )
+      }
+    </Form.Item>
+  );
+
   receiveForm = ({ packcount }) => {
-    const { form } = this.props;
+    const { form, internalStorage } = this.props;
+    const { locations } = internalStorage || {};
+
     const { getFieldDecorator } = form;
     const { isLooseQty } = this.state;
+
+    const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
     return (
       <Form
         {...formItemLayout}
         layout="horizontal"
         colon={false}
         hideRequiredMark={true}
-        onSubmit={this.handleReceivingSubmit}
-      >
+        onSubmit={this.handleReceivingSubmit}>
         {
           isLooseQty
             ? this.looseQtyFormItems(getFieldDecorator, packcount)
@@ -256,10 +282,8 @@ class ReceiveModal extends Component {
             />
           )}
         </Form.Item>
-        {
-          !isLooseQty
-            && this.shipmentTypeFormItem(getFieldDecorator)
-        }
+        {!isLooseQty && this.shipmentTypeFormItem(getFieldDecorator)}
+        {this.locationFormItem(getFieldDecorator, locationOptions)}
       </Form>
     );
   }
@@ -383,9 +407,7 @@ class ReceiveModal extends Component {
           </div>
         </div>
         <Divider/>
-        {
-          this.receiveForm({ packcount: bundle_quantity })
-        }
+        {this.receiveForm({ packcount: bundle_quantity })}
       </Modal>
     )
   }
