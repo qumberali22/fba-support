@@ -12,10 +12,11 @@ import ChangePlanModal from './ChangePlanModal';
 class PaymentForm extends React.Component {
   componentDidMount() {
     const { paymentFormProps } = this.props;
-    const { getCardsForUser, current_user } = paymentFormProps;
+    const { getCardsForUser, current_user, getPlans } = paymentFormProps;
     const { id } = current_user;
 
     getCardsForUser(id);
+    getPlans();
   }
 
   state = {
@@ -148,8 +149,13 @@ class PaymentForm extends React.Component {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
     const { current_user, payment, deleteAcount } = paymentFormProps;
-    const { loading, cards, default_card } = payment;
+    const { loading, cards, default_card, plans = [], subscription } = payment;
     const { email, name } = current_user;
+
+    const  { planId } = subscription || {};
+
+    const { product } = plans.find(({ plan_id }) => plan_id == planId) || {};
+    const { name: planName } = product || {};
 
     return (
       <div
@@ -224,11 +230,12 @@ class PaymentForm extends React.Component {
         </div>
         {this.showCouponTemplate()}
         <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
+          You have currently subscribed <strong>{planName}</strong>
           <Button
             type='link'
             onClick={() => this.setState({ isChangePlanOpen: true })}>
-            Change your plan
-            </Button>
+            Change Plan
+          </Button>
         </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />
