@@ -279,7 +279,7 @@ class Api::V2::ChargesController < ActionController::API
       response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
     end
     
-    if response[:success]
+    if response[:success] || response[:status] == 200
       render json: {
         success: true,
         message: "Plan switched successfully!"
