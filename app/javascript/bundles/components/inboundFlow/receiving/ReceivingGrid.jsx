@@ -432,14 +432,18 @@ class Grid extends React.Component {
     this.receiveModal = instance;
   }
 
-  handleModalOpen = ({ id, node, packcount }) => {
-    this.setState({
-      isModalOpen: true,
-      selectedId: id,
-      selectedNode: node
-    });
+  handleModalOpen = ({ id, node }) => {
+    const { checkSku } = this.props;
 
-    this.receiveModal.setState({ packcount });
+    checkSku({ id }).then(({ pendingPo }) => {
+      if (!pendingPo) return;
+      
+      this.setState({
+        isModalOpen: true,
+        selectedId: id,
+        selectedNode: node
+      });
+    });
   }
 
   handleModalClose = () => {
@@ -646,6 +650,20 @@ class Grid extends React.Component {
     getReceivings();
   }
 
+  onSubmitNewLocation = ({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
+    const { saveNewLocation, getLocations } = this.props;
+    saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+      if (!isAdded) return;
+
+      const { row, pallet } = rest;
+      getLocations({ userId }).then(({ locations }) => {
+        const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+        setParentFields({ location: id });
+      });
+      setIsLocationPanelOpen(false);
+    });
+  }
+
   render() {
     const {
       users,
@@ -658,7 +676,6 @@ class Grid extends React.Component {
       getVendors,
       getLocations,
       internalStorage,
-      saveNewLocation,
       addIntoInternalStorage
     } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
@@ -852,18 +869,7 @@ class Grid extends React.Component {
           }}
           loadingVendor={fetchingVendors}
           loadingLocation={fetchingLocations}
-          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
-            saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
-              if (!isAdded) return;
-
-              const { row, pallet } = rest;
-              getLocations({ userId }).then(({ locations }) => {
-                const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
-                setParentFields({ location: id });
-              });
-              setIsLocationPanelOpen(false);
-            });
-          }}
+          onSubmitNewLocation={this.onSubmitNewLocation}
           locations={locations}
           loadingNewLocation={fetchingNewLocation}
           vendors={vendors}

@@ -1,5 +1,8 @@
 import React, { Component } from 'react'
 import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Tooltip, Icon, Input } from 'antd';
+
+import NewLocationForm from './NewLocation';
+
 const { Text } = Typography;
 const { Option } = Select;
 const { Group } = Input;
@@ -28,7 +31,8 @@ class ReceiveModal extends Component {
     isLooseQty: false,
     noOfStecker: 1,
     packcount: '',
-    expiryDate: ''
+    expiryDate: '',
+    isLocationPanelOpen: false
   }
   componentDidMount() {
     const { handleChildInstance } = this.props;
@@ -244,6 +248,7 @@ class ReceiveModal extends Component {
               </Select>
               <Tooltip title='Add Location'>
                 <Button
+                  onClick={() => this.setState({ isLocationPanelOpen: true })}
                   icon='plus'
                 />
               </Tooltip>
@@ -343,7 +348,8 @@ class ReceiveModal extends Component {
   }
 
   render() {
-    const { isModalOpen, selectedId, receiving = [], updatePackcount } = this.props;
+    const { isLocationPanelOpen } = this.state
+    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props;
 
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po }                                            = selectedReceiving || {};
@@ -356,6 +362,8 @@ class ReceiveModal extends Component {
 
     const { fetching } = updatePackcount || {};
     (this.packcountBox && !fetching) && (this.packcountBox.state.value = bundle_quantity);
+
+    const { getFieldValue, setFieldsValue } = form;
 
     return (
       <Modal
@@ -408,6 +416,16 @@ class ReceiveModal extends Component {
         </div>
         <Divider/>
         {this.receiveForm({ packcount: bundle_quantity })}
+        {isLocationPanelOpen
+          && (
+            <NewLocationForm
+              {...rest}
+              getParentFields={getFieldValue}
+              setParentFields={setFieldsValue}
+              setIsLocationPanelOpen={(flag) => 
+                this.setState({ isLocationPanelOpen: flag })}
+            />
+          )}
       </Modal>
     )
   }

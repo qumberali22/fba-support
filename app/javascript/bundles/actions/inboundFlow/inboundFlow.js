@@ -533,3 +533,40 @@ export const addIntoInternalStorage = ({
       return { error };
     });
 };
+
+export const checkSku = ({ id }) => (dispatch, getState) => {
+  const { receiving } = getState().inboundFlow;
+  dispatch({ type: 'CHECK_SKU_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/pending_pos/${id}/check_sku`
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPo } = pendingPoRoot || {};
+
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index] = pendingPoRoot;
+
+      dispatch({
+        type: 'CHECK_SKU_RECEIVING_SUCCESS',
+        payload: { receiving }
+      });
+
+      return { pendingPo: pendingPoRoot };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE STORAGE',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'CHECK_SKU_RECEIVING_FAILED' });
+      return { error };
+    });
+};
