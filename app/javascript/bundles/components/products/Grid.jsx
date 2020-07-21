@@ -1,6 +1,6 @@
 import React from 'react';
 import { round } from 'lodash';
-import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs } from 'antd';
+import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch } from 'antd';
 import ProductGrid from './grid/ProductList';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
@@ -218,14 +218,6 @@ const columnsForAggregateData = [
 ];
 
 class Grid extends React.Component {
-  componentDidMount() {
-    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
-    fetchVendorNames().then(() => {
-      getAggregateDataForProducts().then(() => {
-        getProducts();
-      });
-    });
-  }
   isVendorAvailable = false;
   unshiftedItem = {};
 
@@ -346,6 +338,7 @@ class Grid extends React.Component {
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
+    const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
     const data = [
       {
@@ -443,10 +436,27 @@ class Grid extends React.Component {
           justifyContent: 'space-between'
         }}>
         <div style={{ height: '100%' }}>
-          <Tabs type="card" style={{ height: '100%' }}>
+          <Tabs
+            type='card'
+            style={{ height: '100%' }}
+            tabBarExtraContent={[
+              isAffiliateManager
+              && (
+                <Switch
+                  key='1'
+                  style={{ marginRight: '10px', width: '300px' }}
+                  unCheckedChildren='MY INVENTORY'
+                  checkedChildren="SHOW ALL OF MY AFFILIATES INVENTORY"
+                  onChange={(allInventory) => this.InventoryGrid.handleOnChangeInventoryToggle(allInventory)}
+                />
+              )
+            ]}>
             <TabPane tab="Amazon" key="1">
               <div style={{ height: 'calc(100vh - 256px)'}}>
-                <ProductGrid {...this.props} />
+                <ProductGrid
+                  {...this.props}
+                  ref={(ref) => this.InventoryGrid = ref}
+                />
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">

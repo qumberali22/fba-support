@@ -5,6 +5,15 @@ import { AgGridReact } from 'ag-grid-react';
 export default class AddToShipmentModal extends Component {
   columnDefinitions = [
     {
+      headerName: 'Title',
+      field: 'title',
+      width: 250,
+      pinned: 'left',
+      cellRenderer: ({ data, value }) => {
+        const { small_image } = data;
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value || 'N/A'}`;
+      }
+    }, {
       headerName: 'Seller SKU',
       field: 'seller_sku',
       width: 130,
@@ -96,7 +105,7 @@ export default class AddToShipmentModal extends Component {
     const { full_name } = user || {};
     return (
       <Drawer
-        width={750}
+        width={'70%'}
         title={
           <div>
             <span>Shipment Items</span>

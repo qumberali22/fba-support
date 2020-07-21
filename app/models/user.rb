@@ -630,4 +630,8 @@ class User < ApplicationRecord
   def normal_user?
     !(admin?)
   end
+
+  def last_report_ran_at
+    mws_report_requests.where(report_type: "_GET_MERCHANT_LISTINGS_ALL_DATA_", report_read_status: "read").last&.created_at
+  end
 end
