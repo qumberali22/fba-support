@@ -377,6 +377,15 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {status: true, message: 'Shipment plan created successfully.', pending_po: pending_po}, status: 200
   end
 
+  def check_sku
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+    seller_sku = pending_po.vendoritem.seller_sku
+    user = pending_po.vendoritem.seller_sku.user
+    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    render json: {success: true, message: "Sku Status refreshed Successfully!", pending_po: pending_po.reload}, status: 200
+  end
+
   private
 
   def user_vendoritems
