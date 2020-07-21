@@ -607,7 +607,7 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'SUBDCRIBE TO PLAN',
+        message: 'SUBSCRIBE TO PLAN',
         description: message || error.message,
         top: 65
       });

@@ -21,7 +21,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
         margin: '10px'
       }}>
       <Spin spinning={loading}>
-        <div style={{ textAlign: 'center' }}><strong>SUBDCRIBE TO PLAN</strong></div>
+        <div style={{ textAlign: 'center' }}><strong>PLANS</strong></div>
         <div
           style={{ display: 'flex' }}
           id='plans-cards'>
@@ -33,7 +33,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                   <Button
                     onClick={selectedPlan == plan_id ? null : () => onChangePlan(plan_id)}
                     type={selectedPlan == plan_id ? 'primary' : 'default'}>
-                    {selectedPlan == plan_id ? 'Subscribed' : 'Subscribe' + round((amount / 100), 2).toFixed(2)}
+                    {selectedPlan == plan_id ? 'Subscribed' : `Subscribe $${round((amount / 100), 2).toFixed(2)}`}
                   </Button>
                 ]}
                 title={
