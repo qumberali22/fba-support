@@ -48,6 +48,7 @@ class LocationItem < ApplicationRecord
       relist_message: relist_message,
       relist_sku: relist_sku,
       relist_asin: relist_asin,
+      pending_po_id: pending_po_id,
       location: location,
       stored_item: storeditem,
       user: user,
