@@ -32,6 +32,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
+    if @vendor.blank?
+      render json: {
+        success: false,
+        message: "Vendor Not found!"
+      }, status: 422
+      return
+    end
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     PoRefreshService.new(@vendor.id).refresh_current_po if params[:page].to_i == 1
