@@ -119,7 +119,8 @@ export const submitReceiving = ({
   looseQty,
   isLooseQty,
   id,
-  isReceivedForShipment
+  isReceivedForShipment,
+  location
 }) => (dispatch, getState) => {
   dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
 
@@ -131,7 +132,8 @@ export const submitReceiving = ({
       case_qty: boxInQty,
       exp_date: expiry,
       loose_box: isLooseQty,
-      working_qty: looseQty
+      working_qty: looseQty,
+      location_id: location
     }
   })
     .then(({ data }) => {

@@ -17,7 +17,6 @@
 #  unsellable_quantity :integer          default(0)
 #  staging_quantity    :integer          default(0)
 #  item_status         :string(255)
-#  pending_po_id       :integer
 #
 # Indexes
 #

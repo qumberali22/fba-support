@@ -87,7 +87,7 @@ class ReceiveModal extends Component {
     form.validateFields();
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { boxQty, boxInQty, expiry, looseQty } = values;
+        const { boxQty, boxInQty, expiry, looseQty, location } = values;
 
         submitReceiving({
           boxQty,
@@ -96,7 +96,8 @@ class ReceiveModal extends Component {
           looseQty: looseQty ? looseQty / (bundle_quantity || 1) : undefined,
           isLooseQty,
           id,
-          isReceivedForShipment
+          isReceivedForShipment,
+          location: location
         });
 
         const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
@@ -236,25 +237,27 @@ class ReceiveModal extends Component {
 
   locationFormItem = (getFieldDecorator, locationOptions) => (
     <Form.Item label="Select Location" {...formItemStyle}>
-      {
-        getFieldDecorator('location', {
+      <Group compact>
+        {getFieldDecorator('location', {
+          rules: [
+            { required: true, message: 'Select Location' }
+          ]
         })
           (
-            <Group compact>
-              <Select
-                style={{ width: "calc(100% - 33px)" }}
-                placeholder="Select Location">
-                {locationOptions}
-              </Select>
-              <Tooltip title='Add Location'>
-                <Button
-                  onClick={() => this.setState({ isLocationPanelOpen: true })}
-                  icon='plus'
-                />
-              </Tooltip>
-            </Group>
+            <Select
+              style={{ width: "calc(100% - 33px)" }}
+              placeholder="Select Location">
+              {locationOptions}
+            </Select>
           )
-      }
+        }
+        <Tooltip title='Add Location'>
+          <Button
+            onClick={() => this.setState({ isLocationPanelOpen: true })}
+            icon='plus'
+          />
+        </Tooltip>
+      </Group>
     </Form.Item>
   );
 
@@ -300,7 +303,8 @@ class ReceiveModal extends Component {
 
     this.setState({
       noOfStecker: 1,
-      isLooseQty: false
+      isLooseQty: false,
+      isLocationPanelOpen: false
     });
   }
 

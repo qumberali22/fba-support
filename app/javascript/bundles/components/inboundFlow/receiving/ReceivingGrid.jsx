@@ -438,6 +438,13 @@ class Grid extends React.Component {
     checkSku({ id }).then(({ pendingPo }) => {
       if (!pendingPo) return;
 
+      node.data.pending_po = pendingPo;
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true,
+        suppressFlash: true
+      });
+
       const { vendoritem } = pendingPo;
       const { seller_sku } = vendoritem || {};
       const { user_id } = seller_sku || {};
