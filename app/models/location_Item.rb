@@ -2,21 +2,22 @@
 #
 # Table name: location_items
 #
-#  id                  :integer          not null, primary key
-#  user_id             :integer
-#  location_id         :integer
-#  storeditem_id       :integer
-#  quantity            :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  relist_status       :string(255)
-#  relist_asin         :string(255)
-#  relist_sku          :string(255)
-#  relist_message      :string(255)
-#  sellable_quantity   :integer          default(0)
-#  unsellable_quantity :integer          default(0)
-#  staging_quantity    :integer          default(0)
-#  item_status         :string(255)
+#  id                   :integer          not null, primary key
+#  user_id              :integer
+#  location_id          :integer
+#  storeditem_id        :integer
+#  quantity             :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  relist_status        :string(255)
+#  relist_asin          :string(255)
+#  relist_sku           :string(255)
+#  relist_message       :string(255)
+#  sellable_quantity    :integer          default(0)
+#  unsellable_quantity  :integer          default(0)
+#  staging_quantity     :integer          default(0)
+#  item_status          :string(255)
+#  outbound_shipment_id :integer
 #
 # Indexes
 #
@@ -29,7 +30,7 @@ class LocationItem < ApplicationRecord
   belongs_to :storeditem, class_name: 'Vendoritem'
   belongs_to :user
   belongs_to :location
-  belongs_to :pending_po, optional: true
+  belongs_to :outbound_shipment, optional: true
 
   validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
   has_one :staging_inventory, as: :stageable
@@ -47,6 +48,7 @@ class LocationItem < ApplicationRecord
       relist_message: relist_message,
       relist_sku: relist_sku,
       relist_asin: relist_asin,
+      outbound_shipment_id: outbound_shipment_id,
       location: location,
       stored_item: storeditem,
       user: user,

@@ -576,6 +576,7 @@ ActiveRecord::Schema.define(version: 20200707085705) do
     t.integer  "unsellable_quantity", default: 0
     t.integer  "staging_quantity",    default: 0
     t.string   "item_status"
+    t.integer  "outbound_shipment_id"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree

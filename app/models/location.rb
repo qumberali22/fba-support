@@ -49,7 +49,7 @@ class Location < ApplicationRecord
   end
 
   def add_location_item(item)
-    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id], pending_po_id: nil).first_or_create
+    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id], outbound_shipment_id: nil).first_or_create
     location_item.update(item_status: item[:item_status])
     location_item.update(sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
     location_item.update(unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
@@ -113,7 +113,7 @@ class Location < ApplicationRecord
   end
 
   def update_or_add_location(item)
-    location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"], pending_po_id: nil).first_or_create
+    location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"], outbound_shipment_id: nil).first_or_create
     location_item.update(sellable_quantity: location_item.sellable_quantity + item["sellable_quantity"].to_i) if item["sellable_quantity"].present?
     location_item.update(unsellable_quantity: location_item.unsellable_quantity + item["unsellable_quantity"].to_i) if item["unsellable_quantity"].present?
     location_item
@@ -128,7 +128,7 @@ class Location < ApplicationRecord
   def remove_items_from_location(items)
     items.to_a.each do |item|
       return "Missing Parameters!" if item["storeditem_id"].blank?
-      item = location_items.find_by(user_id: user_id, storeditem_id: item["storeditem_id"], pending_po_id: nil)
+      item = location_items.find_by(user_id: user_id, storeditem_id: item["storeditem_id"], outbound_shipment_id: nil)
       item.destroy if item.present?
     end
     'Item Removed from location successfully!'
