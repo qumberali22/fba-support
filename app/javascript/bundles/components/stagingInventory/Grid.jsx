@@ -817,11 +817,20 @@ class Grid extends React.Component {
       {
         isVisble: !isBeltMode,
         content: (
-          <Checkbox
-            onChange={this.handleGatedFilter}
-            key='1'>
-            Only Gated
-          </Checkbox>
+          <Select
+            key='1'
+            disabled={fetching}
+            allowClear
+            placeholder="Gated/Pending"
+            onChange={this.setLooseBoxFilter}
+            style={{
+              marginLeft: '5px',
+              marginTop: '5px',
+              width: '150px'
+            }}>
+            <Option key='only_gated'>Only Gated</Option>
+            <Option key='only_pending'>Only Pending</Option>
+          </Select>
         )
       },
       {
@@ -835,6 +844,7 @@ class Grid extends React.Component {
             onChange={this.setLooseBoxFilter}
             style={{
               marginLeft: '5px',
+              marginTop: '5px',
               width: '150px'
             }}>
             <Option key='false'>Complete Box</Option>
@@ -849,7 +859,7 @@ class Grid extends React.Component {
             key='3'
             disabled={fetching}
             allowClear
-            style={{ width: '200px' }}
+            style={{ width: '200px', marginLeft: '5px', marginTop: '5px' }}
             placeholder='Select stageable type'
             onChange={this.selectStageableType}>
             <Option value='PendingPo'>Pending PO</Option>
@@ -872,7 +882,7 @@ class Grid extends React.Component {
             optionFilterProp='label'
             showSearch
             allowClear
-            style={{ width: '200px', height: '30px' }}
+            style={{ width: '200px', height: '30px', marginLeft: '5px', marginTop: '5px' }}
             placeholder='Select User'
             onChange={this.selectUser}>
             {usersOptions}
@@ -895,7 +905,7 @@ class Grid extends React.Component {
               this.setKeywordFilter(e);
             }}
             placeholder="Search/Scan 2D/Mix2D"
-            style={{ width: '200px', marginLeft: '5px' }}
+            style={{ width: '200px', marginLeft: '5px', marginTop: '5px' }}
           />
         )
       },
@@ -915,7 +925,7 @@ class Grid extends React.Component {
             }}
             placeholder="PO#/Order ID"
             ref={(ref) => this.smartSearchBox = ref}
-            style={{ width: '200px', marginLeft: '5px' }}
+            style={{ width: '200px', marginLeft: '5px', marginTop: '5px' }}
           />
         )
       }
@@ -924,7 +934,7 @@ class Grid extends React.Component {
     return (
       <div id='inbound-flow-workorder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '65px' }}
+          style={{ height: '95px' }}
           title={
             <div>
               <div>Work Order </div>
@@ -939,7 +949,19 @@ class Grid extends React.Component {
             </div>
           }
           subTitle={subTitle}
-          extra={filtersContent.map(({ content, isVisble }) => isVisble && content)}
+          extra={
+            <div
+              style={{
+                marginRight: '-13px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                width: 'calc(100% - 180px)',
+                float: 'right',
+                justifyContent: 'flex-end'
+              }}>
+              {filtersContent.map(({ content, isVisble }) => isVisble && content)}
+            </div>
+          }
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>

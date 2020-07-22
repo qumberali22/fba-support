@@ -33,6 +33,7 @@ import generateFnskuLabels from '../../../../utils/utils';
 import { CONDITION_TYPE } from '../../../constants/products';
 import ReceiveModal from './ReceiveModal';
 import InternalStorageModal from './InternalStorageModal';
+import getProductInfoLabel from '../../../actions/utils/ProductInfoLabelPdf';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -526,6 +527,13 @@ class Grid extends React.Component {
       companyName,
       prepInstruction: prepinstruction
     });
+
+    getProductInfoLabel({
+      userName: full_name,
+      qty: bundle_quantity,
+      fnsku,
+      productName: title
+    })
   }
 
   defaultColDef = {

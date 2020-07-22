@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200707085705) do
+ActiveRecord::Schema.define(version: 20200721084641) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -566,15 +566,15 @@ ActiveRecord::Schema.define(version: 20200707085705) do
     t.integer  "location_id"
     t.integer  "storeditem_id"
     t.integer  "quantity"
-    t.datetime "created_at",                      null: false
-    t.datetime "updated_at",                      null: false
+    t.datetime "created_at",                       null: false
+    t.datetime "updated_at",                       null: false
     t.string   "relist_status"
     t.string   "relist_asin"
     t.string   "relist_sku"
     t.string   "relist_message"
-    t.integer  "sellable_quantity",   default: 0
-    t.integer  "unsellable_quantity", default: 0
-    t.integer  "staging_quantity",    default: 0
+    t.integer  "sellable_quantity",    default: 0
+    t.integer  "unsellable_quantity",  default: 0
+    t.integer  "staging_quantity",     default: 0
     t.string   "item_status"
     t.integer  "outbound_shipment_id"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
