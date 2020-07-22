@@ -32,7 +32,7 @@ class Location < ApplicationRecord
 
   def insert_items(items, vendor_id)
     lh = location_histories.find_by(user_id: user_id)
-    lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
+    lh.update(end_time: nil) if lh.present? && location_items.without_work_order.sum(:quantity) < 1
     items.to_a.each do |item|
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
       return ["Item doesn't exist!", 422] if [item[:storeditem_id]].any?(&:blank?)
@@ -104,7 +104,7 @@ class Location < ApplicationRecord
 
   def add_items(items)
     lh = location_histories.find_by(user_id: user_id)
-    lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
+    lh.update(end_time: nil) if lh.present? && location_items.without_work_order.sum(:quantity) < 1
     items.to_a.each do |item|
       return "Missing Parameters!" if [item["storeditem_id"]].any?(&:blank?)
       update_or_add_location(item)
@@ -119,10 +119,9 @@ class Location < ApplicationRecord
     location_item
   end
 
-  def add_items_by_ppo(item)
-    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id], pending_po_id: item[:pending_po_id]).first_or_create
-    location_item.update(sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
-    location_item.update(unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
+  def add_items_by_work_order(work_order, units)
+    location_item = location_items.where(user_id: user_id, storeditem_id: work_order.vendoritem_id, outbound_shipment_id: work_order.id).first_or_create
+    location_item.update(sellable_quantity: location_item.sellable_quantity + units)
   end
 
   def remove_items_from_location(items)
