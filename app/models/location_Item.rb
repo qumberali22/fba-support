@@ -32,9 +32,11 @@ class LocationItem < ApplicationRecord
   belongs_to :location
   belongs_to :outbound_shipment, optional: true
 
-  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
+  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
   has_one :staging_inventory, as: :stageable
   has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
+
+  scope :without_work_order, -> {where(outbound_shipment_id: nil)}
 
   def as_json(attrs = {})
     {
@@ -83,7 +85,7 @@ class LocationItem < ApplicationRecord
 
   def assign_same_shipments
     return if relist_sku.blank? || relist_asin.blank?
-    related_location_items = LocationItem.where(seller_sku_id: storeditem.seller_sku_id, user_id: user_id, relist_sku: nil, relist_asin: nil)
+    related_location_items = LocationItem.without_work_order.where(seller_sku_id: storeditem.seller_sku_id, user_id: user_id, relist_sku: nil, relist_asin: nil)
     related_location_items.update_all(
       relist_status: 'Completed',
       relist_message: 'Completed Successfully!',
