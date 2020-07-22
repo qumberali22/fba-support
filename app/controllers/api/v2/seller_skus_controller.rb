@@ -131,11 +131,9 @@ class Api::V2::SellerSkusController < ApplicationController
   def for_profit_calculation
     if (current_user.admin? || current_user.is_affiliate_manager)
       user = User.find_by(id: params[:user_id])
-      if user.present?
-        set_inventories user, true
-      else
-        render json: { success: false, message: "User not found"}, status: 401
-      end
+      ((render json: {success: false, message: "User not found!"}, status: 404);return) if user.blank?
+      
+      set_inventories user, true
     else
       render json: { success: false, message: "You are not allowed to do this action"}, status: 401
     end
