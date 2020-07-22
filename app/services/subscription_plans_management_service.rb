@@ -283,17 +283,58 @@ class SubscriptionPlansManagementService
     end
   end
 
-  private
-
   def self.all_plans
     Stripe::Plan.list
   end
+
+  def update_subscription(product_id)
+    begin
+      subscription = @user.current_subscription[:subscription]
+      Stripe::Subscription.update(
+        subscription.id,
+        {
+          cancel_at_period_end: false,
+          proration_behavior: 'create_prorations',
+          items: [
+            {
+              id: subscription.items.data[0].id,
+              price: product_id
+            }
+          ]
+        }
+      )
+      {
+        success: true,
+        message: "Subscription Updated successfully"
+      }
+    rescue => e
+      {
+        success: false,
+        message: e.message
+      }
+    end
+  end
+
+  def self.plans_with_products
+    plans_data = []
+    all_plans.data.each do |plan|
+      plans_data << {
+        plan_id: plan.id,
+        amount: plan.amount,
+        interval: plan.interval,
+        product: Stripe::Product.retrieve(plan.product)
+      }
+    end
+    plans_data
+  end
+
+  private
 
   def self.get_plan(plan_type = "FBA monthly plan", amount)
     plans = all_plans
     plans.data.each do |plan|
       product = Stripe::Product.retrieve(plan.product)
-      if product.name == plan_type and plan.amount == amount
+      if product.name == plan_type
         return plan
         break
       end

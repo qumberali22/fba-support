@@ -24,12 +24,14 @@ class Api::V2::PlaidController < ActionController::API
         success: true,
         response: stripe_response
       }
+      status = 200
     rescue => e
       response = {
         success: false,
         response: e
       }
+      status = 422
     end
-    render json: response
+    render json: response, status: status
   end
 end

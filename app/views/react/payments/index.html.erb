@@ -25,6 +25,10 @@
     .ant-card-body {
         padding: 10px 0px 10px 60px;
     }
+
+    #plans-cards .ant-card-body {
+        height: calc(100% - 128px)
+    }
 </style>
 <%= react_component("PaymentsApp", props: {
     current_user: {

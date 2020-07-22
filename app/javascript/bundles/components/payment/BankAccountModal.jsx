@@ -15,7 +15,8 @@ const BankAccountModal = ({
   onClose,
   addBankAccountWithStripe,
   getCardsForUser,
-  current_user
+  current_user,
+  onSuccess
 }) => {
   const [loading, setLoading] = useState(false);
   const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
@@ -53,6 +54,7 @@ const BankAccountModal = ({
               setLoading(false);
               if (!isAdded) return;
 
+              onSuccess && onSuccess();
               getCardsForUser(userId);
               resetFields();
               onClose();

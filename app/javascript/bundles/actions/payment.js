@@ -61,26 +61,29 @@ export const addBankAccount = (public_token, account_id) => (dispatch) => {
       public_token,
       account_id
     }
-  }).then(({ data }) => {
-    const { success, response } = data;
-    if (success) {
-      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', payload: { success, response } });
-    }
-    notification.error({
-      message: 'Add Account',
-      description: response,
-      top: 65
-    });
-    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
-  }).catch((error) => {
-    notification.error({
-      message: 'Add Account',
-      description: error.message,
-      top: 65
-    });
+  })
+    .then(({ data }) => {
+      const { success, response } = data;
+      dispatch({
+        type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS',
+        payload: { success, response }
+      });
+      return { isSuccess: true }
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
 
-    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
-  });
+      notification.error({
+        message: 'Add Account',
+        description: data.response || error.message,
+        top: 70
+      });
+
+      dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
+
+      return { error }
+    });
 };
 
 export const initializeLoading = () => (dispatch) => {
@@ -219,7 +222,10 @@ export const getSubscription = () => (dispatch) => {
         user: {
           valid_subscription: validSubscription,
           payable_invoice: payableInvoice
-        }
+        } = {},
+        subscription: {
+          plan: { id } = {}
+        } = {}
       } = data;
 
       return dispatch({
@@ -231,7 +237,8 @@ export const getSubscription = () => (dispatch) => {
           cancelled,
           cancelAt,
           validSubscription,
-          payableInvoice
+          payableInvoice,
+          planId: id
         }
       });
     }
@@ -539,6 +546,73 @@ export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
       });
 
       dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
+      return { error };
+    });
+};
+
+export const getPlans = () => (dispatch) => {
+  dispatch({ type: 'GET_SUBSCRIPTION_PLANS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/charges/all_plans'
+  })
+    .then(({ data }) => {
+      const { plans } = data;
+      
+      dispatch({
+        type: 'GET_SUBSCRIPTION_PLANS_SUCCESS',
+        payload: { plans }
+      })
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET PLANS',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SUBSCRIPTION_PLANS_FAILED' });
+    });
+};
+
+export const subscribeToPlan = ({ planId }) => (dispatch) => {
+  dispatch({ type: 'SUBDCRIBE_TO_PLAN_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/charges/subscribe_to_plan',
+    data: {
+      plan_id: planId
+    }
+  })
+    .then(() => {
+      dispatch({ type: 'SUBDCRIBE_TO_PLAN_SUCCESS' });
+
+      notification.success({
+        message: 'SUBSCRIBE TO PLAN',
+        description: 'Plan has been subscribed successfully.',
+        top: 65
+      });
+
+      return { isSuccess: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SUBSCRIBE TO PLAN',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SUBDCRIBE_TO_PLAN_FAILED' });
       return { error };
     });
 };

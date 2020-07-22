@@ -619,6 +619,18 @@ class User < ApplicationRecord
     s3_object
   end
 
+  def current_plan
+    current_subscription[:subscription]&.items&.data&.first&.plan
+  end
+
+  def with_basic_plan?
+    current_plan&.amount == 2000
+  end
+
+  def normal_user?
+    !(admin?)
+  end
+
   def last_report_ran_at
     mws_report_requests.where(report_type: "_GET_MERCHANT_LISTINGS_ALL_DATA_", report_read_status: "read").last&.created_at
   end
