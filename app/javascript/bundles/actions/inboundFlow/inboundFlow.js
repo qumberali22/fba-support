@@ -152,31 +152,25 @@ export const submitReceiving = ({
           isReceivedForShipment
         }
       });
-    })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-      const { msg } = data || {};
 
-      if (data) {
+      return { newWorkOrder, newReceived: pendingPoRoot };
+    })
+      .catch((error) => {
+        const { response } = error || {};
+        const { data } = response || {};
+        const { msg } = data || {};
+
         notification.error({
           message: 'SUBMIT RECEIVING',
           description: msg || error.message,
           top: 65
         });
 
-        return dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
-      }
+        dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
 
-      notification.error({
-        message: 'SUBMIT RECEIVING',
-        description: error.message,
-        top: 65
+        return { error };
       });
-
-      return dispatch({ type: 'SUBMIT_RECEINING_FAILED' });
-    });
-};
+  };
 
 export const complete = ({ id }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_COMPLETE_REQUEST' });

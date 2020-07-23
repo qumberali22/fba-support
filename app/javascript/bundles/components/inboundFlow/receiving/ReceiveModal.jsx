@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Tooltip, Icon, Input, Tag } from 'antd';
 
 import NewLocationForm from './NewLocation';
+import getProductInfoLabel from '../../../actions/utils/ProductInfoLabelPdf';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -98,7 +99,34 @@ class ReceiveModal extends Component {
           id,
           isReceivedForShipment,
           location: location
-        });
+        })
+          .then(({ newWorkOrder, newReceived, error }) => {
+            if (error) return;
+
+            const { pending_po } = newReceived || {};
+            if (!pending_po || !newWorkOrder) return;
+        
+            const { vendoritem, bundle_quantity } = pending_po;
+            const { seller_sku, title } = vendoritem || {};
+            const { fnsku, user, sku_status } = seller_sku || {};
+            const { full_name } = user || {};
+
+            const { location_item } = newWorkOrder;
+            const { location, sellable_quantity } = location_item || {};
+            const { row, pallet } = location || {};
+
+            if (sku_status !== 'OK') {
+              getProductInfoLabel({
+                userName: full_name,
+                qty: sellable_quantity,
+                fnsku,
+                productName: title,
+                row,
+                pallet,
+                dateCreated: moment().format('MM/DD/YYYY')
+              });
+            }
+          });
 
         const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
         this.setState({ noOfStecker, expiryDate: expiry });

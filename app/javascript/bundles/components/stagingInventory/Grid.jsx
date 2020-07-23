@@ -711,10 +711,10 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
-  handleGatedFilter = ({ target: { checked } }) => {
+  handleGatedPendingFilter = (type) => {
     const { setGatedFilter, setPageNumber, getStagingInventory } = this.props;
 
-    setGatedFilter({ isGated: checked ? checked : null });
+    setGatedFilter({ type });
     setPageNumber(1);
     getStagingInventory();
     this.handleOnChangeGated();
@@ -822,7 +822,7 @@ class Grid extends React.Component {
             disabled={fetching}
             allowClear
             placeholder="Gated/Pending"
-            onChange={this.setLooseBoxFilter}
+            onChange={this.handleGatedPendingFilter}
             style={{
               marginLeft: '5px',
               marginTop: '5px',
