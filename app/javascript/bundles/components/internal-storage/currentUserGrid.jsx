@@ -208,13 +208,13 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { node, data } = params;
-        const { relist_status, exist_in_work_order } = data || {};
+        const { relist_status, exist_in_work_order, outbound_shipment_id } = data || {};
         return (
           <div>
             <Group compact>
               <Tooltip title='Add to Work Order'>
                 <Button
-                  disabled={relist_status == 'Pending'}
+                  disabled={relist_status == 'Pending' || outbound_shipment_id}
                   size='small'
                   icon='inbox'
                   onClick={() => {
