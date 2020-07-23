@@ -1,0 +1,22 @@
+<p>Hi <b><%= @user.full_name %></b></p>
+<p><b>Here are the items which are pending on your wearhouse, please precess them!</b></p>
+<br>
+<p>User Name: <%= @user.full_name %></p>
+<p>Email: <%= @user.email %></p>
+<p>Company: <%= @user.company&.name %></p>
+<br>
+<p><b>Products:</b></p>
+<% @items.each do |item| %>
+  <% location = item.location_item.location %>
+  <% if item.workable_type == "PendingPo" %>
+    <p>PO #: <%= item.workable.pending_po_index&.po_code || item.workable.pending_po_index&.po_name %></p>
+  <% end %>
+  <p>Vendor: <%= item.vendoritem.vendor&.name %></p>
+  <p>Location: row: <%= location.row %>, pallet: <%= location.pallet %> </p>
+  <p>Sku: <%= item.vendoritem.seller_sku.sku %></p>
+  <p>Asin: <%= item.vendoritem.asin %></p>
+  <p>Quantity: <%= item.received_quantity %></p>
+  <br><br>
+<% end %>
+<p>Regards</p>
+<p>Sales Support!</p>
