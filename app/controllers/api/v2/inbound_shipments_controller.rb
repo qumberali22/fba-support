@@ -152,6 +152,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           work_order_detail.in_shipment_quantity += work_order.workable_quantity
           work_order_detail.save
         end
+        work_order.location_item.destroy if work_order.location_item
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
       else
         render json: {status: false, message: result[:msg] }, status: 422
@@ -233,6 +234,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
         original_work_order = OutboundShipment.find_by_id(work_order.work_order_detail.original_work_order_ref)
         if original_work_order.present?
+          original_work_order.location_item.update(sellable_quantity: original_work_order.workable_quantity) if original_work_order.location_item
           if original_work_order.loose_box
             original_work_order.update(working_quantity: work_order.workable_quantity)
           else

@@ -54,7 +54,9 @@ class LocationItem < ApplicationRecord
       location: location,
       stored_item: storeditem,
       user: user,
-      exist_in_work_order: work_orders.present?
+      exist_in_work_order: work_orders.present?,
+      created_at: created_at,
+      updated_at: updated_at
     }
   end
 

@@ -317,4 +317,10 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), cc: get_to_address(affiliate_manager_email), from: "info@sales.support", subject: "Sales Support Recieving Blocked!")
   end
 
+  def notify_pending_items(items, user)
+    @user = user
+    @items = items
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Pending Items")
+  end
+
 end

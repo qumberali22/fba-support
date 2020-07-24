@@ -20,4 +20,16 @@ namespace :reports do
   task affiliates_performance_report_to_manager: :environment do
     AffiliatesPerformanceService.new.generate_reports
   end
+
+  desc "Check For Pending Products"
+  task check_pending_products: :environment do
+    work_orders = OutboundShipment.joins({vendoritem: :seller_sku}, :location_item)
+    work_orders = work_orders.where(seller_skus: {sku_status: "OK"}).where(shipment_id: nil)
+    warehouse_managers = User.where(id: work_orders.pluck(:receiver_id)).warehouse_managers
+    warehouse_managers.each do |warehouse_manager|
+      workers = warehouse_manager.workers
+      work_orders_by_manager = work_orders.where(receiver_id: (workers.ids+[warehouse_manager.id]))
+      UserMailer.notify_pending_items(work_orders, warehouse_manager).deliver_now
+    end
+  end
 end
