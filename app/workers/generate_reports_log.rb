@@ -21,7 +21,7 @@ class GenerateReportsLog
             csv << [Date.today.to_s, user.email, user.full_name, log.last_ran_at, log.created_at, count, log.report_type, log.status, log.total_records, log.start_time, log.end_time]
           end
         end
-        reports = ["_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_", "_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_", "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_", "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_"]
+        reports = ["_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_", "_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_", "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_", "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_"]
         logs = user.report_logs.where(report_type: reports).where("created_at >= ? AND created_at < ?", (Date.today - 1.day).to_time, Date.today.to_time)
         if logs
           count = logs.count
