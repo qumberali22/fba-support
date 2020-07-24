@@ -5,12 +5,13 @@ class SaleStatsByOrdersService < ApplicationService
     SUM(mws_order_items.quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
 
-  def initialize(ids:, user:, start_date:, end_date:, for_affiliate:)
+  def initialize(ids:, user:, start_date:, end_date:, for_affiliate:, exclude_without_cost: false)
     @user       = user
     @start_date = start_date
     @end_date   = end_date
     @ids = ids
     @for_affiliate = for_affiliate
+    @exclude_without_cost = exclude_without_cost
   end
 
   def call
@@ -25,8 +26,8 @@ class SaleStatsByOrdersService < ApplicationService
     else
       mws_orders = @user.mws_orders.where(FiltersService.purchase_date_query_string(start_date, end_date)).valid.where(sales_channel: "Amazon.com")
     end
-    orders_with_items = mws_orders.joins(:mws_order_items)
-    orders_with_sku = mws_orders.joins(mws_order_items: :seller_sku).select(ORDERS_WITH_SKU_STATS_SQL).first
+    orders_with_items = mws_orders.joins(mws_order_items: :seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
+    orders_with_sku = orders_with_items.select(ORDERS_WITH_SKU_STATS_SQL).first
 
     if @for_affiliate
       prep_fee = 0.0
