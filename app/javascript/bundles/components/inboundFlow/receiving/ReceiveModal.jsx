@@ -110,7 +110,7 @@ class ReceiveModal extends Component {
             const { full_name } = user || {};
 
             const { location_item } = newWorkOrder;
-            const { location, sellable_quantity } = location_item || {};
+            const { location, sellable_quantity, updated_at } = location_item || {};
             const { row, pallet } = location || {};
 
             if (sku_status !== 'OK') {
@@ -121,7 +121,7 @@ class ReceiveModal extends Component {
                 productName: title,
                 row,
                 pallet,
-                dateCreated: moment().format('MM/DD/YYYY'),
+                dateCreated: moment(updated_at).format('MM/DD/YYYY'),
                 skuStatus: `Reason: ${sku_status}`
               });
             }
