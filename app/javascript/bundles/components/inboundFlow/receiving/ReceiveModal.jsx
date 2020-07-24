@@ -25,8 +25,6 @@ const formItemStyle = {
   }
 };
 
-let oldPackcount = 1;
-
 class ReceiveModal extends Component {
   state = {
     isLooseQty: false,
@@ -123,7 +121,8 @@ class ReceiveModal extends Component {
                 productName: title,
                 row,
                 pallet,
-                dateCreated: moment().format('MM/DD/YYYY')
+                dateCreated: moment().format('MM/DD/YYYY'),
+                skuStatus: `Reason: ${sku_status}`
               });
             }
           });
@@ -461,7 +460,7 @@ class ReceiveModal extends Component {
             }}>
               <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
               <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
-              {sku_status != 'OK' && <Tag color='red'>GATED</Tag>}
+              {sku_status != 'OK' && <p>Gated: {sku_status}</p>}
           </div>
         </div>
         <Divider/>

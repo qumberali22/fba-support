@@ -273,6 +273,15 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Status',
+      field: 'outbound_shipment_id',
+      width: 170,
+      cellRendererFramework: ({ value }) => {
+        if (value) return <Tag color='Red'>Gated</Tag>;
+        return <div>N/A</div>;
+      }
+    },
+    {
       headerName: 'Quantity',
       children: [
         {

@@ -725,6 +725,7 @@ class Grid extends React.Component {
             <div>
               <div>Receiving</div>
               <Checkbox
+                disabled={fetching}
                 onChange={this.handleSetFilterCompleted}
                 style={{ marginTop: '10px' }}>
                 Only Completed
@@ -737,6 +738,7 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
+                    disabled={fetching}
                     key='1'
                     maxTagTextLength={10}
                     showSearch
@@ -753,6 +755,7 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
+                    disabled={fetching}
                     key='2'
                     maxTagTextLength={10}
                     showSearch
@@ -770,6 +773,7 @@ class Grid extends React.Component {
                 )
               }
               <Input
+                disabled={fetching}
                 suffix={
                   <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code">
                     <Icon type="question-circle" />
@@ -785,6 +789,7 @@ class Grid extends React.Component {
               />
               <Tooltip title='Add to Internal Storage'>
                 <Button
+                  disabled={fetching}
                   style={{ marginLeft: '5px' }}
                   onClick={() => this.setState({ isInternalStorageModalOpen: true })}
                   type='primary'>
@@ -796,6 +801,7 @@ class Grid extends React.Component {
               <div style={{ marginTop: '5px'}}>
                 <div style={{ float: 'right' }}>
                   <Input
+                    disabled={fetching}
                     suffix={
                       <Tooltip title="PO#/Order ID">
                         <Icon type="question-circle" />

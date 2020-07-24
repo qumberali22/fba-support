@@ -141,6 +141,23 @@ class Grid extends React.Component {
         }
       ]
     }, {
+      headerName: 'Storage',
+      children: [
+        {
+          headerName: 'Row',
+          field: 'location_item.location.row',
+          width: 90,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Pallet',
+          field: 'location_item.location.pallet',
+          width: 90,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }
+      ]
+    }, {
       headerName: 'Shipment',
       children: [
         {
@@ -667,7 +684,7 @@ class Grid extends React.Component {
     setScanFilter({});
     setPageNumber(1);
     getStagingInventory();
-  }, 500)
+  }, 1000)
 
   handleSetScanFilter = ({ encodedString }) => {
     const { getStagingInventory, setScanFilter, setKeywordFilter, setPageNumber } = this.props;
@@ -763,7 +780,7 @@ class Grid extends React.Component {
     });
     setPageNumber(1);
     getStagingInventory();
-  }, 500)
+  }, 1000)
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
@@ -895,6 +912,7 @@ class Grid extends React.Component {
           <Input
             key='5'
             ref={(ref) => this.searchBox = ref}
+            disabled={fetching}
             suffix={
               <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
                 <Icon type="question-circle" />
@@ -913,6 +931,7 @@ class Grid extends React.Component {
         isVisble: true,
         content: (
           <Input
+            disabled={fetching}
             suffix={
               <Tooltip title="PO#/Order ID">
                 <Icon type="question-circle" />
@@ -939,6 +958,7 @@ class Grid extends React.Component {
             <div>
               <div>Work Order </div>
               <Switch
+                disabled={fetching}
                 style={{ width: '160px' }}
                 checkedChildren='Complete Work Order'
                 unCheckedChildren='Work Order Mode'
