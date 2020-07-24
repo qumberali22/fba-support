@@ -56,7 +56,7 @@ class OutboundShipment < ApplicationRecord
     has_many   :outbound_shipmemt_packages
     has_many   :packages, through: :outbound_shipmemt_packages
     has_many :images
-    has_one  :location_item
+    has_one  :location_item, dependent: :destroy
     accepts_nested_attributes_for :images, allow_destroy: true
     belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 

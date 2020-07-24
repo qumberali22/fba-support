@@ -152,6 +152,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           work_order_detail.in_shipment_quantity += work_order.workable_quantity
           work_order_detail.save
         end
+        work_order.location_item.destroy if work_order.location_item
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
       else
         render json: {status: false, message: result[:msg] }, status: 422
