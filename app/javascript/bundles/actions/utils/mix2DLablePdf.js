@@ -106,11 +106,15 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
 
 const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
   y += 8;
-  const strArr = pdfDoc.splitTextToSize(title, width - 2);
+  if (title.length > 140) {
+    title = title.slice(0, 140).trim() + '...';
+  }
+  const titleLines = pdfDoc.splitTextToSize(title, width - 2);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(strArr, x + 1, y);
+  pdfDoc.text(titleLines, x + 1, y);
+  y += (pdfDoc.getTextDimensions(title).h + 0.4) * titleLines.length;  
 
-  y += 11;
+  y += 2;
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
 
