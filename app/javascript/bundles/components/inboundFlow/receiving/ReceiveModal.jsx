@@ -54,17 +54,16 @@ class ReceiveModal extends Component {
         return this.handleClose();
       }
 
-      const workOrder = newWorkOrder.pop() || {};
-      const { id: selectedWorkOrderId } = workOrder || {};
+      const { id: selectedWorkOrderId } = newWorkOrder || {};
 
       if (isLooseQty) {
-        setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: false });
+        setSelectedValuesForAddToShipment({ selectedWorkOrder: newWorkOrder, isCasePack: false });
         // setCasePackFilter({ isCasePack: false });
       }
 
       const isCasePack = form.getFieldValue('shipmentType');
       if (isCasePack) {
-        setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: isCasePack === '1' });
+        setSelectedValuesForAddToShipment({ selectedWorkOrder: newWorkOrder, isCasePack: isCasePack === '1' });
         // setCasePackFilter({ isCasePack: isCasePack === '1'})
       }
 
