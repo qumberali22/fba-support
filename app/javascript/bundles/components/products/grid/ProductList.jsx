@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDownFilter from '../../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../../constants/products';
@@ -735,7 +735,7 @@ class Grid extends React.Component {
                 }}>
                 <Icon type="shopping" />
                 Send to PO
-          </Button>
+              </Button>
             </div>
           );
         }
@@ -975,6 +975,10 @@ class Grid extends React.Component {
     }
   }
 
+  handleExportAsXslx = () => {
+    console.log(this.columnApi.getAllDisplayedColumns())
+  }
+
   handleOnChangeInventoryToggle = (allInventory) => {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
 
@@ -1095,6 +1099,14 @@ class Grid extends React.Component {
                 placeholder="Search by Title/ASIN/SKU/FNSKU"
                 style={{ width: 240 }}
               />
+              <Tooltip title='Export as xlsx'>
+                <Button
+                  style={{ marginLeft: '5px' }}
+                  type='primary'
+                  onClick={this.handleExportAsXslx}
+                  icon='export'
+                />
+              </Tooltip>
             </div>
           }
         />
