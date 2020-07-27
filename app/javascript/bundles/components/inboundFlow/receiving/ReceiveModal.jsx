@@ -460,7 +460,7 @@ class ReceiveModal extends Component {
             }}>
               <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
               <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
-              {sku_status != 'OK' && <p>Gated: {sku_status}</p>}
+              {sku_status != 'OK' && <p style={{ width: '306px' }}>Gated: {sku_status}</p>}
           </div>
         </div>
         <Divider/>
