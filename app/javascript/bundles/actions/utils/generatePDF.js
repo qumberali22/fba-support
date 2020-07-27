@@ -56,10 +56,10 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
           }
 
           prepTotal += value;
-          packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+          packString += `${upperFirst(key)}: $${formatValue(value)}\n`;
           prepRequiredTotal += value;
 
-          prepRequired += `${upperFirst(key)}: ${formatValue(each)}\n`;
+          prepRequired += `${upperFirst(key)}: $${formatValue(each)}\n`;
         }
       });
 
@@ -67,13 +67,13 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         const each = 0.46;
         const packFee = ((packQuantity || 0) * each);
         prepRequiredTotal += packFee;
-        packString += `Pack: ${formatValue(packFee)}\n`;
+        packString += `Pack: $${formatValue(packFee)}\n`;
         prepTotal += packFee;
 
-        prepRequired += `Pack: ${formatValue(each)}`;
+        prepRequired += `Pack: $${formatValue(each)}`;
       }
 
-      packString += `Total: ${formatValue(prepRequiredTotal)}`
+      packString += `Total: $${formatValue(prepRequiredTotal)}`
     }
 
     upc = upc || '--';
@@ -104,8 +104,8 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       quantityInCase: (quantityInCase || 1),
       packString,
       prepRequired,
-      costPrice: formatValue(costPrice),
-      totalPrice: formatValue(totalPrice),
+      costPrice: `$${formatValue(costPrice)}`,
+      totalPrice: `$${formatValue(totalPrice)}`,
       vendorName
     };
   });
@@ -118,8 +118,8 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       mappedData.push({
         title: charge_type,
         quantity: units,
-        costPrice: formatValue(unit_price),
-        totalPrice: formatValue(total)
+        costPrice: `$${formatValue(unit_price)}`,
+        totalPrice: `$${formatValue(total)}`
       });
 
       prepTotal += total;
@@ -285,15 +285,15 @@ const generatePDF = ({
     balanceDue = totalAmount + creditCardSurcharge;
   }
 
-  subTotal = formatValue(subTotal);
-  const discount = formatValue(invoice.discount);
-  subTotalLessDiscount = formatValue(subTotalLessDiscount);
+  subTotal = `$${formatValue(subTotal)}`;
+  const discount = `$${formatValue(invoice.discount)}`;
+  subTotalLessDiscount = `$${formatValue(subTotalLessDiscount)}`;
   const taxRate = `${formatValue(invoice.tax_rate)}%`;
-  totalTax = formatValue(totalTax);
-  const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
-  prepTotal = formatValue(prepTotal);
-  creditCardSurcharge = formatValue(creditCardSurcharge);
-  totalAmount = formatValue(totalAmount);
+  totalTax = `$${formatValue(totalTax)}`;
+  const shippingHandlingFee = `$${formatValue(invoice.shipping_handling_fee)}`;
+  prepTotal = `$${formatValue(prepTotal)}`;
+  creditCardSurcharge = `$${formatValue(creditCardSurcharge)}`;
+  totalAmount = `$${formatValue(totalAmount)}`;
 
   const aggregateValueList = [
     subTotal,
@@ -350,7 +350,7 @@ const generatePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
+  pdfDoc.text(`$${formatValue(balanceDue)}`, 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
