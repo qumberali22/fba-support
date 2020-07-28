@@ -273,13 +273,10 @@ class Grid extends React.Component {
       }
     },
     {
-      headerName: 'Status',
+      headerName: 'Gated Status',
       field: 'stored_item.seller_sku.sku_status',
       width: 170,
-      cellRendererFramework: ({ value }) => {
-        if (value !== 'OK') return <Tag color='Red'>Gated</Tag>;
-        return <div>N/A</div>;
-      }
+      cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'Quantity',
