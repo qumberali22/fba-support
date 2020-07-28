@@ -117,7 +117,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     if (units > 0) {
       mappedData.push({
         title: charge_type,
-        quantity: units,
+        single: units,
         costPrice: `$${formatValue(unit_price)}`,
         totalPrice: `$${formatValue(total)}`
       });
