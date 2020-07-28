@@ -333,12 +333,10 @@ export const getExportProducts = ({ inventoryOf, withoutPagination }) => (dispat
     }
   })
     .then(({ data }) => {
-      dispatch({
-        type: 'GET_EXPORT_PRODUCTS_SUCCESS',
-        payload: data
-      });
+      const { items } = data || {};
+      dispatch({ type: 'GET_EXPORT_PRODUCTS_SUCCESS' });
 
-      return { products: data };
+      return { products: items };
     })
     .catch((error) => {
       const { response } = error || {};
