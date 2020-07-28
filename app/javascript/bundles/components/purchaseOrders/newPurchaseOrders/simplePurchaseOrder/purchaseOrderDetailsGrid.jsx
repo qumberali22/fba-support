@@ -1432,14 +1432,12 @@ class Grid extends React.Component {
   }
 
   handleExportAsXslx = () => {
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    const vendorId = Number(formattedQueryString[3]);
-
-    const { getExportPurchaseOrderDetails } = this.props;
+    const { getExportPurchaseOrderDetails, match } = this.props;
+    const { params } = match || {};
+    const { id } = params || {};
     const { suggestion_day } = this.state;
 
-    getExportPurchaseOrderDetails(vendorId, suggestion_day, true)
+    getExportPurchaseOrderDetails(id, suggestion_day, true)
       .then(({ purchaseOrders }) => {
         if (!purchaseOrders || !purchaseOrders.length) return;
 
