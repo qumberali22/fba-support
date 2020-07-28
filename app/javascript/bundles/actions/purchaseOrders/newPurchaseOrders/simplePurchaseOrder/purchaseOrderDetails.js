@@ -615,3 +615,40 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_PURCHASE_ORDER_DETAILS', payload: { sortOptions } });
 };
+
+export const getExportPurchaseOrderDetails = (vendorId, suggestionDay, without_pagination) => (dispatch, getState) => {
+  const { filters } = getState().purchaseOrderDetails;
+  dispatch({ type: 'GET_EXPORT_PURCHASE_ORDER_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/purchase_orders/${vendorId}/by_vendor`,
+    params: {
+      without_pagination,
+      days_of_sale: suggestionDay,
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { purchase_orders } = data || {};
+      dispatch({ type: 'GET_EXPORT_PURCHASE_ORDER_DETAILS_SUCCESS' });
+
+      return { purchaseOrders: purchase_orders };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET PENDING ORDER DETAILS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_EXPORT_PURCHASE_ORDER_DETAILS_FAILED' });
+      return { error };
+    });
+};

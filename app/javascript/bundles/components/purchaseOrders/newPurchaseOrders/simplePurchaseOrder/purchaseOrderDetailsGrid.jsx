@@ -2,9 +2,11 @@ import React from "react";
 import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
+
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import { exportAsXlsx } from '../../../../actions/utils/export';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -387,6 +389,7 @@ class Grid extends React.Component {
       headerName: 'ASIN',
       field: 'asin',
       width: 120,
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRenderer: ({ value }) => {
         if (value) {
           return `<a target="_blank" href='https://sellercentral.amazon.com/productsearch?q=${value}'>${value}</a>`;
@@ -1428,6 +1431,32 @@ class Grid extends React.Component {
     });
   }
 
+  handleExportAsXslx = () => {
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    const vendorId = Number(formattedQueryString[3]);
+
+    const { getExportPurchaseOrderDetails } = this.props;
+    const { suggestion_day } = this.state;
+
+    getExportPurchaseOrderDetails(vendorId, suggestion_day, true)
+      .then(({ purchaseOrders }) => {
+        if (!purchaseOrders || !purchaseOrders.length) return;
+
+        const columns = this.columnApi
+          .getAllDisplayedColumns()
+          .map(({ colDef }) => colDef)
+          .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: purchaseOrders,
+          columns,
+          sheetName: 'Purchase Orders',
+          fileName: `Purchase_Orders_${Date.now()}`
+        });
+      });
+  }
+
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
@@ -1454,8 +1483,22 @@ class Grid extends React.Component {
                 <Option value={90}>90 Days</Option>
               </Select>
             </Tooltip>,
-            <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!(selectedItems.length)}>Delete</Button>,
-            <Button key='2' type='primary' disabled={!(selectedItems.length)} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
+            <Button
+              key='1'
+              type='danger'
+              icon='delete'
+              onClick={this.showDeleteConfirm}
+              disabled={!(selectedItems.length)}>
+              Delete
+            </Button>,
+            <Button
+              key='2'
+              type='primary'
+              disabled={!(selectedItems.length)}
+              onClick={this.handleRefresh}
+              icon='reload'>
+              Refresh
+            </Button>,
             <Button 
               key='4' 
               type='primary' 
@@ -1465,7 +1508,21 @@ class Grid extends React.Component {
               icon='login'>
               Confirm
             </Button>,
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
+            <Input
+              key='5'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search by ASIN/UPC/Vendor title"
+              style={{ width: 240 }}
+            />,
+            <Tooltip
+              key='6'
+              title='Export as xlsx'>
+              <Button
+                onClick={this.handleExportAsXslx}
+                icon='export'
+                type='primary'
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

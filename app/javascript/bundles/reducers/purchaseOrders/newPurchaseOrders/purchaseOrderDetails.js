@@ -96,6 +96,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetchingForDrawer: false
       };
     }
+    case 'GET_EXPORT_PURCHASE_ORDER_DETAILS_REQUEST':
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_REQUEST':
     case 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
@@ -199,6 +200,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
         pendingPoIndex: {}
       };
     }
+    case 'GET_EXPORT_PURCHASE_ORDER_DETAILS_FAILED':
+    case 'GET_EXPORT_PURCHASE_ORDER_DETAILS_SUCCESS':
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_FAILED':
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_SUCCESS':
     case 'UPDATE_PURCHASE_ORDER_ITEM_FAILED':
