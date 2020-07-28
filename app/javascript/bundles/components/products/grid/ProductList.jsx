@@ -5,7 +5,7 @@ import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, P
 import { AgGridReact } from 'ag-grid-react';
 import customDropDownFilter from '../../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../../constants/products';
-import { exportAsXlsx } from '../export';
+import { exportAsXlsx } from '../../../actions/utils/export';
 
 const { Option } = Select;
 const { Text } = Typography;
