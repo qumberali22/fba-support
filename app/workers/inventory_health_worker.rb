@@ -9,7 +9,11 @@ class InventoryHealthWorker
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
     User.where(mws_key_valid: true).find_each do |user|
-      user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_').each do |report|
+      begin
+        reports = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_')
+        report = reports.last
+        next if report.nil?
+
         client = MWS.reports(marketplace: user.mws_market_place_id,
           merchant_id: user.seller_id,
           aws_access_key_id: mws_developer_id,
@@ -20,6 +24,7 @@ class InventoryHealthWorker
         response.each  do |line|
           seller_sku = user.seller_skus.find_by(sku: line["sku"])
           next if seller_sku.nil?
+
           seller_sku.update(
                             age_0_90: line["inv-age-0-to-90-days"],
                             age_91_180: line["inv-age-91-to-180-days"],
@@ -28,7 +33,9 @@ class InventoryHealthWorker
                             age_365_plus: line["inv-age-365-plus-days"]
           )
         end
-        report.update(report_read_status: "read")
+        reports.update_all(report_read_status: "read")
+      rescue => e
+        puts e.message
       end
     end
   end
