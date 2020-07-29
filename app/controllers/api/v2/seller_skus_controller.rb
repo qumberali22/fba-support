@@ -62,6 +62,7 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where(cost: [0, nil]) if filter[:field] == "missing_cost" and filter[:value].present?
       @inventories = @inventories.where(stranded: filter[:value]) if filter[:field] == "stranded" and filter[:value].present?
       @inventories = @inventories.where(skip_from_calculation: filter[:value]) if filter[:field] == "skip_from_calculation" and !(filter[:value].nil?)
+      @inventories = @inventories.where("quanity_to_be_expired_in_month > 0") if filter[:field] == "expire_in_month" and filter[:value]
       @inventories = @inventories.joins(vendoritems: :vendor).where(vendoritems: {vendors: {id: filter[:value]}}) if filter[:field] == "vendor_id" and filter[:value].present?
       @days_of_sale = filter[:value] if filter[:field] == "days_of_sale"
     end
@@ -154,6 +155,23 @@ class Api::V2::SellerSkusController < ApplicationController
     else
       render json: { status: 401, error: 'You are not authorized to perform this action' }
     end
+  end
+
+  def fulfillments
+    seller_sku = User.find(8).seller_skus.find_by(id: params[:id])
+    ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
+    products = []
+    work_orders = seller_sku.work_orders
+    ((render json: {fulfillments: []}, status: 200);return) if work_orders.blank?
+    first_received_date = work_orders.pluck(:created_at).sort.first
+    mws_order_items = seller_sku.user.mws_orders.joins(:mws_order_items).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com")
+
+    work_orders.each do |work_order|
+      pending_po = work_order.workable
+      po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
+      products << {date: work_order.created_at, po_name: po_name, received: pending_po.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: mws_order_items.sum("mws_order_items.quantity"), expiry_date: work_order.expired_date}
+    end
+    render json: {fulfillments: fulfillments }, status: 200
   end
 
 

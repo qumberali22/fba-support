@@ -200,6 +200,7 @@ Rails.application.routes.draw do
         member do
           get :get_vendor_items
           post :add_recent_vendor
+          get :fulfillments
         end
       end
       resources :fba_removal_shipments do

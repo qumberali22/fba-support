@@ -2,21 +2,22 @@
 #
 # Table name: location_items
 #
-#  id                  :integer          not null, primary key
-#  user_id             :integer
-#  location_id         :integer
-#  storeditem_id       :integer
-#  quantity            :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  relist_status       :string(255)
-#  relist_asin         :string(255)
-#  relist_sku          :string(255)
-#  relist_message      :string(255)
-#  sellable_quantity   :integer          default(0)
-#  unsellable_quantity :integer          default(0)
-#  staging_quantity    :integer          default(0)
-#  item_status         :string(255)
+#  id                   :integer          not null, primary key
+#  user_id              :integer
+#  location_id          :integer
+#  storeditem_id        :integer
+#  quantity             :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  relist_status        :string(255)
+#  relist_asin          :string(255)
+#  relist_sku           :string(255)
+#  relist_message       :string(255)
+#  sellable_quantity    :integer          default(0)
+#  unsellable_quantity  :integer          default(0)
+#  staging_quantity     :integer          default(0)
+#  item_status          :string(255)
+#  outbound_shipment_id :integer
 #
 # Indexes
 #

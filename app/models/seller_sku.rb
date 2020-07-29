@@ -99,6 +99,7 @@
 #  skip_from_calculation                    :boolean          default(FALSE)
 #  stranded                                 :boolean          default(FALSE)
 #  ship_fee                                 :float(24)        default(0.0)
+#  quanity_to_be_expired_in_month           :integer
 #
 # Indexes
 #
@@ -583,6 +584,10 @@ class SellerSku < ApplicationRecord
         data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
       )
     end
+  end
+
+  def work_orders
+    OutboundShipment.joins(vendoritem: {seller_sku: :user}).where(workable_type: "PendingPo").where(users: {id: user_id}).where(seller_skus: {id: id})
   end
 
   private
