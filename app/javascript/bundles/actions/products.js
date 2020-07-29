@@ -316,3 +316,19 @@ export const setMissingCostFilter = (missingCost) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }
+
+export const setExpireInMonthFilter = ({ isExpireInMonth }) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'expire_in_month' });
+  if (filterIndex !== -1) {
+    if (!isExpireInMonth) {
+      filters.splice(filterIndex, 1);
+    } else {
+      filters[filterIndex].value = isExpireInMonth;
+    }
+  } else if (isExpireInMonth) {
+    filters.push({ field: 'expire_in_month', value: isExpireInMonth });
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDownFilter from '../../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../../constants/products';
@@ -993,6 +993,18 @@ class Grid extends React.Component {
     fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
+  setFilterExpireInMonth = ({ target: { checked }}) => {
+    const { getProducts, getAggregateDataForProducts, setExpireInMonthFilter, setPageNumber, fetchVendorNames } = this.props;
+    const { allInventory } = this.state;
+
+    setExpireInMonthFilter({ isExpireInMonth: checked });
+    setPageNumber(1);
+
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
+    fetchVendorNames(allInventory ? 'Affiliates' : null);
+  }
+
   render() {
     const { items, fetching, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
@@ -1052,6 +1064,11 @@ class Grid extends React.Component {
                   Inventory
                 </Button>
               </Group>
+              <Checkbox
+                onClick={this.setFilterExpireInMonth}
+                style={{ marginRight: '5px' }}>
+                Expire in Month
+              </Checkbox>
               <Switch
                 unCheckedChildren='Missing Cost'
                 checkedChildren='All'
