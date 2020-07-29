@@ -54,17 +54,16 @@ class ReceiveModal extends Component {
         return this.handleClose();
       }
 
-      const workOrder = newWorkOrder.pop() || {};
-      const { id: selectedWorkOrderId } = workOrder || {};
+      const { id: selectedWorkOrderId } = newWorkOrder || {};
 
       if (isLooseQty) {
-        setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: false });
+        setSelectedValuesForAddToShipment({ selectedWorkOrder: newWorkOrder, isCasePack: false });
         // setCasePackFilter({ isCasePack: false });
       }
 
       const isCasePack = form.getFieldValue('shipmentType');
       if (isCasePack) {
-        setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: isCasePack === '1' });
+        setSelectedValuesForAddToShipment({ selectedWorkOrder: newWorkOrder, isCasePack: isCasePack === '1' });
         // setCasePackFilter({ isCasePack: isCasePack === '1'})
       }
 
@@ -460,7 +459,7 @@ class ReceiveModal extends Component {
             }}>
               <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
               <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
-              {sku_status != 'OK' && <p>Gated: {sku_status}</p>}
+              {sku_status != 'OK' && <p style={{ width: '306px' }}>Gated: {sku_status}</p>}
           </div>
         </div>
         <Divider/>

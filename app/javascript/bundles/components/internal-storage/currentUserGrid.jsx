@@ -118,6 +118,12 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Gated Status',
+      field: 'stored_item.seller_sku.sku_status',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: 'Quantity',
       children: [
         {
@@ -229,7 +235,7 @@ class Grid extends React.Component {
 
               <Button
                 disabled={
-                  ['Completed', 'Pending', 'Error'].includes(relist_status) || exist_in_work_order
+                  ['Completed', 'Pending', 'Error'].includes(relist_status) || exist_in_work_order || outbound_shipment_id
                 }
                 size='small'
                 onClick={() => {
