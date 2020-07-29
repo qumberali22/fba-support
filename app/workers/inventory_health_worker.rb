@@ -35,7 +35,7 @@ class InventoryHealthWorker
         end
         reports.update_all(report_read_status: "read")
       rescue => e
-        puts e.message
+        report.update(report_read_status: "read") if e.message.include?("InputDataError")
       end
     end
   end
