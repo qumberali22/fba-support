@@ -8,6 +8,7 @@ import axios from 'axios';
 import Highcharts from 'highcharts/highstock'
 import HighchartsReact from 'highcharts-react-official'
 import { AgGridReact } from 'ag-grid-react';
+import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
 const { MonthPicker, RangePicker, WeekPicker } = DatePicker;
@@ -872,6 +873,32 @@ class Grid extends React.Component {
     })
   }
 
+  handleExportAsXslx = () => {
+    const { getExportSales } = this.props;
+    const { startDate, endDate } = this.state;
+
+    getExportSales({
+      startDate,
+      endDate,
+      withoutPagination: true
+    })
+      .then(({ products }) => {
+        if (!products || !products.length) return;
+
+        const columns = this.columnApi
+          .getAllDisplayedColumns()
+          .map(({ colDef }) => colDef)
+          .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: products,
+          columns,
+          sheetName: 'Sales',
+          fileName: `sales_${Date.now()}`,
+        });
+      });
+  }
+
   render() {
     const {  fetchingForGrid, fetchingForGraphData, aggregate_data, vendors, products, pagination, total_records } = this.props;
     let salesList = [];
@@ -973,7 +1000,13 @@ class Grid extends React.Component {
                   <Option key='5' value='month'>Monthly</Option>
                   <Option key='6' value='year'>Yearly</Option>
                 </Select>
-              </Tooltip>
+              </Tooltip>,
+              <Button
+                key='export-sale-data'
+                onClick={this.handleExportAsXslx}
+                type='primary'>
+                Export
+              </Button>
           ]}
         />
         <div style={{height:'calc(100% - 54px)'}}>

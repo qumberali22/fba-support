@@ -57,12 +57,14 @@ const sales = (state = initialState, action) => {
         fetchingForGraphData: false
       };
     }
+    case 'GET_EXPORT_SALES_REQUEST':
     case 'GET_SALES_REQUEST': {
       return {
         ...state,
         fetchingForGrid: true
       };
     }
+    case 'GET_EXPORT_SALES_SUCCESS':
     case 'GET_SALES_SUCCESS': {
       const {total_records, products} = action.payload;
       return {
@@ -72,6 +74,7 @@ const sales = (state = initialState, action) => {
         products
       };
     }
+    case 'GET_EXPORT_SALES_FAILED':
     case 'GET_SALES_FAILED': {
       return {
         ...state,
