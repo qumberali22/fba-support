@@ -894,7 +894,7 @@ class Grid extends React.Component {
           gridData: products,
           columns,
           sheetName: 'Sales',
-          fileName: `sales_${Date.now()}`,
+          fileName: `Sales_${Date.now()}`,
         });
       });
   }

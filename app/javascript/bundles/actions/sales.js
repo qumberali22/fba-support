@@ -155,7 +155,10 @@ export const getExportSales = ({ startDate, endDate, withoutPagination }) => (di
     }
   })
     .then(({ data }) => {
-      return dispatch({ type: 'GET_EXPORT_SALES_SUCCESS', payload: data });
+      const { products } = data || {};
+      dispatch({ type: 'GET_EXPORT_SALES_SUCCESS' });
+
+      return { products };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -168,6 +171,7 @@ export const getExportSales = ({ startDate, endDate, withoutPagination }) => (di
         top: 65
       });
 
-      return dispatch({ type: 'GET_EXPORT_SALES_FAILED' });
+      dispatch({ type: 'GET_EXPORT_SALES_FAILED' });
+      return { error };
     });
 };
