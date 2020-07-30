@@ -332,3 +332,28 @@ export const setExpireInMonthFilter = ({ isExpireInMonth }) => (dispatch, getSta
 
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }
+
+export const getProductDetail = ({ id }) => (dispatch) => {
+  dispatch({ type: 'GET_PRODUCTS_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/seller_skus/${id}/fulfillments`,
+  })
+    .then(({ data }) => {
+      const { fulfillments } = data || {};
+      dispatch({
+        type: 'GET_PRODUCTS_DETAILS_SUCCESS',
+        payload: { productDetails: fulfillments }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'Get Product Details',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_PRODUCTS_DETAILS_FAILED' });
+    });
+};
