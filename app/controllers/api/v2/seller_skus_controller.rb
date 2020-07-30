@@ -158,7 +158,7 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def fulfillments
-    seller_sku = User.find(8).seller_skus.find_by(id: params[:id])
+    seller_sku = current_user.seller_skus.find_by(id: params[:id])
     ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
     products = []
     work_orders = seller_sku.work_orders
