@@ -165,6 +165,10 @@ when 'production'
     runner "StatsForReOrderSkusWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '02:00 pm' do
+    rake "reports:check_pending_products", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do

@@ -119,7 +119,8 @@ export const submitReceiving = ({
   looseQty,
   isLooseQty,
   id,
-  isReceivedForShipment
+  isReceivedForShipment,
+  location
 }) => (dispatch, getState) => {
   dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
 
@@ -131,7 +132,8 @@ export const submitReceiving = ({
       case_qty: boxInQty,
       exp_date: expiry,
       loose_box: isLooseQty,
-      working_qty: looseQty
+      working_qty: looseQty,
+      location_id: location
     }
   })
     .then(({ data }) => {
@@ -150,31 +152,25 @@ export const submitReceiving = ({
           isReceivedForShipment
         }
       });
-    })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-      const { msg } = data || {};
 
-      if (data) {
+      return { newWorkOrder, newReceived: pendingPoRoot };
+    })
+      .catch((error) => {
+        const { response } = error || {};
+        const { data } = response || {};
+        const { msg } = data || {};
+
         notification.error({
           message: 'SUBMIT RECEIVING',
           description: msg || error.message,
           top: 65
         });
 
-        return dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
-      }
+        dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
 
-      notification.error({
-        message: 'SUBMIT RECEIVING',
-        description: error.message,
-        top: 65
+        return { error };
       });
-
-      return dispatch({ type: 'SUBMIT_RECEINING_FAILED' });
-    });
-};
+  };
 
 export const complete = ({ id }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_COMPLETE_REQUEST' });
@@ -530,6 +526,42 @@ export const addIntoInternalStorage = ({
         top: 65
       });
       dispatch({ type: 'SAVE_STORAGE_ITEM_FOR_RECEIVING_FAILED' });
+      return { error };
+    });
+};
+
+export const checkSku = ({ id }) => (dispatch, getState) => {
+  const { receiving } = getState().inboundFlow;
+  dispatch({ type: 'CHECK_SKU_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/pending_pos/${id}/check_sku`
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPo } = data || {};
+
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index].pending_po = pendingPo;
+
+      dispatch({
+        type: 'CHECK_SKU_RECEIVING_SUCCESS',
+        payload: { receiving }
+      });
+
+      return { pendingPo: pendingPo };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE STORAGE',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'CHECK_SKU_RECEIVING_FAILED' });
       return { error };
     });
 };

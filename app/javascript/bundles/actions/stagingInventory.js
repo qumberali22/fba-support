@@ -693,20 +693,20 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
     });
 };
 
-export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
+export const setGatedFilter = ({ type }) => (dispatch, getState) => {
   const { filters } = getState().stagingInventory;
-  const filterIndex = findIndex(filters, { field: 'gated' });
+  const filterIndex = findIndex(filters, { field: 'pending_gated' });
   if (filterIndex === -1) {
-    if (isGated) {
+    if (type) {
       filters.push({
-        field: 'gated',
+        field: 'pending_gated',
         operator: '=',
-        value: isGated
+        value: type
       });
     }
-  } else if (isGated) {
-    filters[filterIndex].value = isGated;
-  } else if (!isGated) {
+  } else if (type) {
+    filters[filterIndex].value = type;
+  } else if (!type) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });

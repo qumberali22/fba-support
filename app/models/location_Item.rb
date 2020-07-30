@@ -2,21 +2,22 @@
 #
 # Table name: location_items
 #
-#  id                  :integer          not null, primary key
-#  user_id             :integer
-#  location_id         :integer
-#  storeditem_id       :integer
-#  quantity            :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  relist_status       :string(255)
-#  relist_asin         :string(255)
-#  relist_sku          :string(255)
-#  relist_message      :string(255)
-#  sellable_quantity   :integer          default(0)
-#  unsellable_quantity :integer          default(0)
-#  staging_quantity    :integer          default(0)
-#  item_status         :string(255)
+#  id                   :integer          not null, primary key
+#  user_id              :integer
+#  location_id          :integer
+#  storeditem_id        :integer
+#  quantity             :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  relist_status        :string(255)
+#  relist_asin          :string(255)
+#  relist_sku           :string(255)
+#  relist_message       :string(255)
+#  sellable_quantity    :integer          default(0)
+#  unsellable_quantity  :integer          default(0)
+#  staging_quantity     :integer          default(0)
+#  item_status          :string(255)
+#  outbound_shipment_id :integer
 #
 # Indexes
 #
@@ -29,9 +30,13 @@ class LocationItem < ApplicationRecord
   belongs_to :storeditem, class_name: 'Vendoritem'
   belongs_to :user
   belongs_to :location
-  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
+  belongs_to :outbound_shipment, optional: true
+
+  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
   has_one :staging_inventory, as: :stageable
   has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
+
+  scope :without_work_order, -> {where(outbound_shipment_id: nil)}
 
   def as_json(attrs = {})
     {
@@ -45,10 +50,13 @@ class LocationItem < ApplicationRecord
       relist_message: relist_message,
       relist_sku: relist_sku,
       relist_asin: relist_asin,
+      outbound_shipment_id: outbound_shipment_id,
       location: location,
       stored_item: storeditem,
       user: user,
-      exist_in_work_order: work_orders.present?
+      exist_in_work_order: work_orders.present?,
+      created_at: created_at,
+      updated_at: updated_at
     }
   end
 
@@ -79,7 +87,7 @@ class LocationItem < ApplicationRecord
 
   def assign_same_shipments
     return if relist_sku.blank? || relist_asin.blank?
-    related_location_items = LocationItem.where(seller_sku_id: storeditem.seller_sku_id, user_id: user_id, relist_sku: nil, relist_asin: nil)
+    related_location_items = LocationItem.without_work_order.where(seller_sku_id: storeditem.seller_sku_id, user_id: user_id, relist_sku: nil, relist_asin: nil)
     related_location_items.update_all(
       relist_status: 'Completed',
       relist_message: 'Completed Successfully!',

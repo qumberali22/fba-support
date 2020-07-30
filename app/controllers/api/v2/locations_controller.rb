@@ -208,7 +208,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def check_quantity
     @location = Location.find(params[:id])
-    quantity = (@location.location_items.pluck('SUM(COALESCE(sellable_quantity, 0) + COALESCE(unsellable_quantity, 0))')).first
+    quantity = (@location.location_items.without_work_order.pluck('SUM(COALESCE(sellable_quantity, 0) + COALESCE(unsellable_quantity, 0))')).first
     ((render json: {success: false, message: 'Location can not be un-assigned. It contains items.'}, status: 422);return) if quantity > 0
   end
 
@@ -238,7 +238,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def update_log_history
-    if @location.location_items.sum(:quantity) < 1
+    if @location.location_items.without_work_order.sum(:quantity) < 1
       lh = @location.location_histories.find_by(user_id: @user.id)
       lh.update(end_time: Time.now) if lh.present?
     end
@@ -273,7 +273,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def validate_new_sku
     ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
-    ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.where(relist_sku: params[:new_sku]).present?
+    ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
   end
 
   def validate_asin
