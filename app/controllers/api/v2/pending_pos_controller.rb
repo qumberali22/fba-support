@@ -161,7 +161,7 @@ class Api::V2::PendingPosController < ActionController::API
           rescue Exception => e
             work_order = pending_po.work_orders.create({working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           end
-          location.add_items_by_ppo(work_order, units) if (seller_sku.sku_status != "OK") && location
+          location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
           render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
           return
         end

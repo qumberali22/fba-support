@@ -238,11 +238,14 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
         original_work_order = OutboundShipment.find_by_id(work_order.work_order_detail.original_work_order_ref)
         if original_work_order.present?
-          original_work_order.location_item.update(sellable_quantity: original_work_order.workable_quantity) if original_work_order.location_item
           if original_work_order.loose_box
             original_work_order.update(working_quantity: work_order.workable_quantity)
+            units = (original_work_order.working_quantity * original_work_order.ppo_bundle_quantity.to_i)
+            original_work_order.location_item.update(sellable_quantity: units) if original_work_order.location_item
           else
             original_work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+            units = ((original_work_order.box_qty * original_work_order.case_qty) * original_work_order.ppo_bundle_quantity.to_i)
+            original_work_order.location_item.update(sellable_quantity: units) if original_work_order.location_item
           end
         end
         render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
