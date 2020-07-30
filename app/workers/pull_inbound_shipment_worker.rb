@@ -4,41 +4,42 @@ class PullInboundShipmentWorker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
-    mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
-    mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
     User.where(mws_key_valid: true).find_each do |user|
-      begin
-        puts "#{user.full_name}"
-        client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-          merchant_id: user.seller_id,
-          aws_access_key_id: mws_developer_id,
-          auth_token: user.mws_access_token,
-          aws_secret_access_key: mws_developer_secret)
+      parse_user_shipments(user)
+    end
+  end
 
-        start_date =  1.day.ago.iso8601
-        end_date =  Time.current.iso8601
+  def parse_user_shipments user
+    begin
+      puts "#{user.full_name}"
+      client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
+        merchant_id: user.seller_id,
+        aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+        auth_token: user.mws_access_token,
+        aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
 
-        response = client.list_inbound_shipments({
-          :shipment_status_list => ['CLOSED','DELETED','RECEIVING','WORKING','SHIPPED','IN_TRANSIT','CHECKED_IN','DELIVERED','ERROR','CANCELLED'],
-          :last_updated_after => start_date,
-          :last_updated_before => end_date
-        }).parse
+      start_date =  1.day.ago.iso8601
+      end_date =  Time.current.iso8601
+
+      response = client.list_inbound_shipments({
+        :shipment_status_list => ['CLOSED','DELETED','RECEIVING','WORKING','SHIPPED','IN_TRANSIT','CHECKED_IN','DELIVERED','ERROR','CANCELLED'],
+        :last_updated_after => start_date,
+        :last_updated_before => end_date
+      }).parse
+      unless response["ShipmentData"].nil?
+        parse_shipment(response["ShipmentData"], user.id)
+      end
+      token = response["NextToken"]
+      while token
+        response = client.list_inbound_shipments_by_next_token(token).parse
         unless response["ShipmentData"].nil?
           parse_shipment(response["ShipmentData"], user.id)
         end
+
         token = response["NextToken"]
-        while token
-          response = client.list_inbound_shipments_by_next_token(token).parse
-          unless response["ShipmentData"].nil?
-            parse_shipment(response["ShipmentData"], user.id)
-          end
-
-          token = response["NextToken"]
-        end
-      rescue Exception => exception
-        puts exception
       end
-
+    rescue Exception => exception
+      puts exception
     end
   end
 
@@ -78,14 +79,12 @@ class PullInboundShipmentWorker
   end
 
   def add_inbound_shipment_item(inbound_shipment, user)
-    mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
-    mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
-      aws_access_key_id: mws_developer_id,
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
-      aws_secret_access_key: mws_developer_secret)
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
     start_date =  1.day.ago.iso8601
     end_date =  Time.current.iso8601
 
