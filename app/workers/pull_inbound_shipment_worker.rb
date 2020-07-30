@@ -22,13 +22,12 @@ class PullInboundShipmentWorker
       end_date =  Time.current.iso8601
 
       response = client.list_inbound_shipments({
-        :shipment_status_list => ['CLOSED','DELETED','RECEIVING','WORKING','SHIPPED','IN_TRANSIT','CHECKED_IN','DELIVERED','ERROR','CANCELLED'],
-        :last_updated_after => start_date,
-        :last_updated_before => end_date
+        shipment_status_list: InboundShipment::SYNCABLE_STATUS,
+        last_updated_after: start_date,
+        last_updated_before: end_date
       }).parse
-      unless response["ShipmentData"].nil?
-        parse_shipment(response["ShipmentData"], user.id)
-      end
+      parse_shipment(response["ShipmentData"], user.id) unless response["ShipmentData"].nil?
+
       token = response["NextToken"]
       while token
         response = client.list_inbound_shipments_by_next_token(token).parse
@@ -53,9 +52,8 @@ class PullInboundShipmentWorker
     end
     members.each do |member|
       shipment_id = member["ShipmentId"]
-      if shipment_id.blank?
-        next
-      end
+      next if shipment_id.blank?
+
       inbound_shipment = user.inbound_shipments.where(:shipment_id => shipment_id).first_or_create
       inbound_shipment.label_prep_type = member["LabelPrepType"]
       inbound_shipment.destination_fulfillment_center_id = member["DestinationFulfillmentCenterId"]
@@ -89,17 +87,13 @@ class PullInboundShipmentWorker
     end_date =  Time.current.iso8601
 
     response = client.list_inbound_shipment_items({
-      :shipment_id => inbound_shipment.shipment_id
+      shipment_id: inbound_shipment.shipment_id
     }).parse
-    unless response["ItemData"].nil?
-      add_item(response["ItemData"],inbound_shipment)
-    end
+    add_item(response["ItemData"],inbound_shipment) unless response["ItemData"].nil?
     token = response["NextToken"]
     while token
       response = client.list_inbound_shipment_items_by_next_token(token).parse
-      unless response["ItemData"].nil?
-        add_item(response["ItemData"],inbound_shipment)
-      end
+      add_item(response["ItemData"],inbound_shipment) unless response["ItemData"].nil?
       token = response["NextToken"]
     end
   end
