@@ -118,6 +118,12 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Gated Status',
+      field: 'stored_item.seller_sku.sku_status',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: 'Quantity',
       children: [
         {
@@ -208,13 +214,13 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { node, data } = params;
-        const { relist_status, exist_in_work_order } = data || {};
+        const { relist_status, exist_in_work_order, outbound_shipment_id } = data || {};
         return (
           <div>
             <Group compact>
               <Tooltip title='Add to Work Order'>
                 <Button
-                  disabled={relist_status == 'Pending'}
+                  disabled={relist_status == 'Pending' || outbound_shipment_id}
                   size='small'
                   icon='inbox'
                   onClick={() => {
@@ -229,7 +235,7 @@ class Grid extends React.Component {
 
               <Button
                 disabled={
-                  ['Completed', 'Pending', 'Error'].includes(relist_status) || exist_in_work_order
+                  ['Completed', 'Pending', 'Error'].includes(relist_status) || exist_in_work_order || outbound_shipment_id
                 }
                 size='small'
                 onClick={() => {

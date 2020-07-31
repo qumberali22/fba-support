@@ -131,6 +131,8 @@ class Api::V2::SellerSkusController < ApplicationController
   def for_profit_calculation
     if (current_user.admin? || current_user.is_affiliate_manager)
       user = User.find_by(id: params[:user_id])
+      ((render json: {success: false, message: "User not found!"}, status: 404);return) if user.blank?
+      
       set_inventories user, true
     else
       render json: { success: false, message: "You are not allowed to do this action"}, status: 401
@@ -211,7 +213,8 @@ class Api::V2::SellerSkusController < ApplicationController
     sort_records
 
     total_records = @inventories.count
-    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10) unless params[:without_pagination]
+
     render json: {
                  total: total_records,
                  items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids}),
