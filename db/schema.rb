@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200721084641) do
+ActiveRecord::Schema.define(version: 20200731130614) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -230,6 +230,7 @@ ActiveRecord::Schema.define(version: 20200721084641) do
     t.string   "inventory_action"
     t.boolean  "inventory_action_completed",               default: false
     t.boolean  "assign_to_same_shipments",                 default: false
+    t.string   "removal_order_type"
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
