@@ -229,7 +229,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def check_authorise_user
-    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) if !(current_user.admin?) || (current_user.warehouse_manager&.admin?)
+    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) unless current_user.owner_worker?
   end
 
   def check_location_availability
