@@ -161,15 +161,17 @@ class Api::V2::SellerSkusController < ApplicationController
     seller_sku = current_user.seller_skus.find_by(id: params[:id])
     ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
     products = []
-    work_orders = seller_sku.work_orders
+    work_orders = seller_sku.work_orders.order("created_at asc")
     ((render json: {fulfillments: []}, status: 200);return) if work_orders.blank?
-    first_received_date = work_orders.pluck(:created_at).sort.first
+    first_received_date = work_orders.pluck(:created_at).first
     mws_order_items = seller_sku.user.mws_orders.joins(:mws_order_items).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com")
-
+    units_sold = mws_order_items.sum("mws_order_items.quantity")
     work_orders.each do |work_order|
       pending_po = work_order.workable
+      units_sold -= work_order.in_shipment_quantity.to_i
+      units_by_worker_order = (units_sold > 0) ? work_order.in_shipment_quantity : 0
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
-      products << {date: work_order.created_at, po_name: po_name, received: pending_po.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: mws_order_items.sum("mws_order_items.quantity"), expiry_date: work_order.expired_date}
+      products << {date: work_order.created_at, po_name: po_name, received: work_order.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: units_by_worker_order, expiry_date: work_order.expired_date}
     end
     render json: {fulfillments: fulfillments }, status: 200
   end
