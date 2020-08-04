@@ -269,6 +269,7 @@ class Grid extends React.Component {
       width: 350,
       sortable: false,
       pinned: 'left',
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRenderer: ({ data, value }) => {
         const { small_image } = data;
         return `<img style='margin-right:10px' width='30px' height='30px' src='${(small_image && small_image.length) ? small_image : '/assets/no-image.png'}' />${value}`;
