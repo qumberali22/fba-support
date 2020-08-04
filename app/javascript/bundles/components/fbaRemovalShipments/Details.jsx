@@ -348,7 +348,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           inventory_action === 'SHIP_BACK'
           && (
             <Button
-              disabled={isReceivedQuantityEntered || inventory_action_completed || !sellable_quantity}
+              disabled={isReceivedQuantityEntered || isSubmit}
               type='primary'
               style={{ marginRight: '5px' }}
               onClick={() => this.setState({ isAddToWorkOrderModalOpen: true })}>
@@ -360,7 +360,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           (!inventory_action || inventory_action === 'PUT_TO_STORAGE')
           && (
             <Button
-              disabled={isReceivedQuantityEntered || inventory_action_completed || !sellable_quantity}
+              disabled={isReceivedQuantityEntered || isSubmit}
               onClick={() => getLocationsForUser(user_id)
                 .then(() => this.setState({ isModalForStorageOpen: true }))}
               type='primary'
