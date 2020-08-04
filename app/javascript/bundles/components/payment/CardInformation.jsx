@@ -35,7 +35,7 @@ class CardInformation extends React.Component {
         }
 
         const token = response.token.id;
-        // SAVING USER CARD INFORMAING
+        // SAVING USER CARD INFORMATION
         createUserSubscription({ token }).then(({ success }) => {
           if (!success) return
 
@@ -121,7 +121,6 @@ class CardInformation extends React.Component {
                     <li>You won't be charged until after your first free month.</li>
                     <li>We will remind you before your trial ends</li>
                     <li>You can cancel at anytime!</li>
-                    <li>If you prefer to avoid a CC fee, please feel free to initiate your ACH details within the settings page.</li>
                   </ul>
                 </React.Fragment>
               )}

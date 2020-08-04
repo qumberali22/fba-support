@@ -322,7 +322,11 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { getLocationsForUser } = this.props;
 
     const { inventory_action, inventory_action_completed, user_id, sellable_quantity, unsellable_quantity } = selectedSKU;
-    const isSubmit = !sellable_quantity || (!unsellable_quantity && unsellable_quantity !== 0) || inventory_action_completed;
+    const isSubmit =
+    (!sellable_quantity && sellable_quantity != 0) ||
+    (!unsellable_quantity && unsellable_quantity != 0) ||
+    (sellable_quantity == 0 && unsellable_quantity == 0) ||
+    inventory_action_completed;
 
     return (
       <div
