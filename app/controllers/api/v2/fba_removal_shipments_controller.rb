@@ -152,7 +152,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def check_authorise_user
-    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) unless current_user.admin?
+    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) if !(current_user.admin?) || (current_user.warehouse_manager&.admin?)
   end
 
   def relist
