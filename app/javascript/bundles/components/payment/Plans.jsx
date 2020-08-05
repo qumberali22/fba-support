@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { Card, Button, Icon, Spin } from 'antd';
 import { round } from 'lodash';
 
-const basicPlanAttributes = ['Catalog'];
-const fbaPlanAttributes = ['Catalog', 'Inbound Flow', 'Sales', 'Inventory', 'Purchase Orders', 'Invoices'];
+const basicPlanAttributes = ['Catalog Analyzer'];
+const fbaPlanAttributes = ['Catalog Analyzer', 'Inbound Flow', 'Sales', 'Inventory', 'Purchase Orders', 'Invoices'];
 
 export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
   const { plans, loading } = payment || {};
