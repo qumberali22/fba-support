@@ -76,7 +76,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                   </div>
                 }
                 style={{
-                  width: 450,
+                  width: '85%',
                   marginLeft: '10px',
                   border: selectedPlan == plan_id && '2px solid #1890ff'
                 }}
