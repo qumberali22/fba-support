@@ -119,6 +119,7 @@ class SellerSku < ApplicationRecord
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'
   has_many    :vendoritems
   has_many    :pending_pos, through: :vendoritems
+  has_many    :work_orders, class_name: 'OutboundShipment', through: :vendoritems
   has_many    :mws_order_items
   # , foreign_key: :sku, primary_key: :sku
   has_many    :inventory_histories, dependent: :destroy
@@ -584,10 +585,6 @@ class SellerSku < ApplicationRecord
         data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
       )
     end
-  end
-
-  def work_orders
-    OutboundShipment.joins(vendoritem: {seller_sku: :user}).where(workable_type: "PendingPo").where(users: {id: user_id}).where(seller_skus: {id: id})
   end
 
   private

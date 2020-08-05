@@ -161,7 +161,7 @@ class Api::V2::SellerSkusController < ApplicationController
     seller_sku = current_user.seller_skus.find_by(id: params[:id])
     ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
     products = []
-    work_orders = seller_sku.work_orders.order("created_at asc")
+    work_orders = seller_sku.work_orders.where(workable_type: "PendingPo").order("created_at asc")
     ((render json: {fulfillments: []}, status: 200);return) if work_orders.blank?
     first_received_date = work_orders.pluck(:created_at).first
     mws_order_items = seller_sku.user.mws_orders.joins(:mws_order_items).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com")
