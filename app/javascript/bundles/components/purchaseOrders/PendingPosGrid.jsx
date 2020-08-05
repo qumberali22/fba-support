@@ -6,6 +6,7 @@ import { Spin, Tooltip, notification, Tag, Switch, Descriptions, Popconfirm, Pag
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
+import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
 
@@ -308,6 +309,7 @@ class Grid extends React.Component {
         field: 'quantity_on_invoice',
         width: 120,
         editable: true,
+        exportRenderer: ({ value }) => value || 0,
         cellRendererFramework: (params) => {
           let { value } = params;
           return (
@@ -410,6 +412,7 @@ class Grid extends React.Component {
         field: 'reimbursed',
         width: 120,
         editable: true,
+        exportRenderer: ({ value }) => value || 'N/A',
         cellRendererFramework: (params) => {
           let { value } = params;
           return (
@@ -431,6 +434,7 @@ class Grid extends React.Component {
         field: 'cost',
         width: 100,
         editable: true,
+        exportRenderer: ({ value }) => this.formatAmount(value),
         cellRendererFramework: (params) => {
           let { value } = params;
      
@@ -448,6 +452,7 @@ class Grid extends React.Component {
         width: 100,
         editable: true,
         filter: false,
+        exportRenderer: ({ value }) => this.formatAmount(value),
         cellRendererFramework: (params) => {
           let { value } = params;
   
@@ -481,6 +486,7 @@ class Grid extends React.Component {
       width: 130,
       editable: true,
       filter: false,
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
         let { value } = params;
 
@@ -644,7 +650,18 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
   onBtnExport = () => {
-    this.gridApi.exportDataAsCsv();
+    const { pendingPos } = this.props;
+    const columns = this.columnApi
+      .getAllDisplayedColumns()
+      .map(({ colDef }) => colDef)
+      .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+    exportAsXlsx({
+      gridData: pendingPos,
+      columns,
+      sheetName: 'Pending POs',
+      fileName: `Pending_POs_${Date.now()}`,
+    });
   };
 
   onKeywordFilterChange = _.debounce(function (event) {

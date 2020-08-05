@@ -6,6 +6,7 @@ import { Spin, Tooltip, notification, Tag, Popconfirm, Switch, Upload, Paginatio
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
+import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
 
@@ -252,6 +253,10 @@ class Grid extends React.Component {
       field: "po_code",
       width: 160,
       filter: false,
+      exportRenderer: ({ value, data }) => {
+        const { po_name } = data;
+        return  value || po_name || "N/A";
+      },
       cellRendererFramework: ({ value, data }) => {
         const { id, po_name } = data;
 
@@ -272,6 +277,11 @@ class Grid extends React.Component {
       headerName: "Ship To",
       field: "company_address_id",
       width: 250,
+      exportRenderer: ({ data }) => {
+        const { ship_to } = data || {};
+        const { title } = ship_to || {};
+        return title;
+      },
       cellRendererFramework: ({ value, data }) => {
         const { ship_to_addresses, id } = data;
 
@@ -336,7 +346,8 @@ class Grid extends React.Component {
       cellEditor: 'agSelectCellEditor',
       cellEditorParams: {
         values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
-       },
+      },
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
         const { value } = params;
         if (value && value !== 'N/A') {
@@ -372,9 +383,7 @@ class Grid extends React.Component {
       headerName: "Missing",
       field: "missing_quantity",
       width: 90,
-      cellRenderer: (params) => {
-        let { value, node } = params;
-        const { data } = node;
+      cellRenderer: ({ value, data }) => {
         if (value || value >= 0) {
           const { first_received_48_hours_ago } = data;
           if(first_received_48_hours_ago === false){
@@ -550,6 +559,7 @@ class Grid extends React.Component {
             },
       editable: true,
       filter: false,
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
         let { value } = params;
 
@@ -575,15 +585,15 @@ class Grid extends React.Component {
       cellStyle: ({ value }) =>
         !value || value.length === 0
           ? {
-              "background-color": "red",
-              color: "white",
-              "text-align": "center",
-            }
+            "background-color": "red",
+            color: "white",
+            "text-align": "center",
+          }
           : {
-              "background-color": "#54FF48",
-              "text-align": "center",
-              color: "black",
-            },
+            "background-color": "#54FF48",
+            "text-align": "center",
+            color: "black",
+          },
       cellRendererFramework: (params) => {
         let { value } = params;
         return <div>{value.length ? value + "" : "N/A"}</div>;
@@ -597,15 +607,16 @@ class Grid extends React.Component {
       cellStyle: ({ value }) =>
         !value || value.length === 0
           ? {
-              "background-color": "red",
-              color: "white",
-              "text-align": "center",
-            }
+            "background-color": "red",
+            color: "white",
+            "text-align": "center",
+          }
           : {
-              "background-color": "#54FF48",
-              "text-align": "center",
-              color: "black",
-            },
+            "background-color": "#54FF48",
+            "text-align": "center",
+            color: "black",
+          },
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
         let { value } = params;
 
@@ -784,6 +795,27 @@ class Grid extends React.Component {
     getPendingPoIndices();
   };
 
+  handleExportAsXslx = () => {
+    const { getExportPendingPoIndices } = this.props;
+
+    getExportPendingPoIndices({ withoutPagination: true })
+      .then(({ pendingPoIndices }) => {
+        if (!pendingPoIndices || !pendingPoIndices.length) return;
+
+        const columns = this.columnApi
+          .getAllDisplayedColumns()
+          .map(({ colDef }) => colDef)
+          .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: pendingPoIndices,
+          columns,
+          sheetName: 'Sales',
+          fileName: `sales_${Date.now()}`,
+        });
+      });
+  }
+
   render() {
     const {
       pagination,
@@ -848,6 +880,12 @@ class Grid extends React.Component {
               placeholder="Search ..."
               style={{ width: 250 }}
             />,
+            <Button
+                key='export-sale-data'
+                onClick={this.handleExportAsXslx}
+                type='primary'>
+                Export
+              </Button>
           ]}
         />
         <Spin tip="Loading..." spinning={fetching}>
