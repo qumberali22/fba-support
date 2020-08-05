@@ -532,6 +532,7 @@ class Grid extends React.Component {
         width: 100,
         editable: true,
         filter: false,
+        exportRenderer: ({ value }) => this.formatAmount(value),
         cellRendererFramework: (params) => {
           let { value } = params;
           return (
