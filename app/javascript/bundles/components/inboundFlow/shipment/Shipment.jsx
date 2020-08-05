@@ -398,13 +398,20 @@ class Grid extends React.Component {
                     ref={(ref) => this.smartSearchBox = ref}
                     style={{ width: '200px' }}
                   />
-                  <Button
-                    loading={sync.fetching}
-                    disabled={isAdmin && !value}
-                    onClick={this.handleSync}
-                    style={{ marginLeft: '5px' }}>
-                    {sync.fetching ? 'Syncing' : 'Sync'}
-                  </Button>
+                  <Tooltip
+                    title={
+                      (isAdmin && !value)
+                        ? 'Select User'
+                        : 'Sync Shipments'
+                    }>
+                    <Button
+                      type='primary'
+                      disabled={isAdmin && !value}
+                      onClick={this.handleSync}
+                      style={{ marginLeft: '5px' }}
+                      icon={sync.fetching ? 'loading' : 'sync'}
+                    />
+                  </Tooltip>
                 </div>
               </div>
             </div>
