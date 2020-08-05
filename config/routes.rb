@@ -453,6 +453,7 @@ Rails.application.routes.draw do
           post :create_from_ppo_plan
           post :add_item_into_shipment_by_ppo
           post :generate_location
+          post :sync_shipments
         end
         member do
           get :reset_transport_plan

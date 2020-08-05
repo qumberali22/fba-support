@@ -656,6 +656,15 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def sync_shipments
+    @user = User.find_by(id: params[:id]) || current_user
+    PullInboundShipmentWorker.new.parse_user_shipments @user
+    render json: {
+      success: true,
+      message: "Synced shipments for #{@user.full_name}"
+    }, status: 200
+  end
+
   private
 
   def extract_string(string, start_f, end_t)
