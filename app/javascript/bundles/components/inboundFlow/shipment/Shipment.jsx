@@ -286,8 +286,22 @@ class Grid extends React.Component {
     getShipments();
   }, 500)
 
+  handleSync = () => {
+    const { filters, current_user, syncShipments } = this.props;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
+
+    if (isAdmin) {
+      const { value } = filters.find(({ field }) => field == 'user_id') || {};
+      syncShipments({ userId: value });
+    }
+    else {
+      const { id } = current_user || {};
+      syncShipments({ userId: id });
+    }
+  }
+
   render() {
-    const { users = [], pagination, total, shipments, fetching, filters = [], current_user } = this.props;
+    const { users = [], pagination, total, shipments, fetching, filters = [], current_user, sync } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
     const filterIndex = findIndex(filters, { field: 'user_id' });
@@ -384,6 +398,13 @@ class Grid extends React.Component {
                     ref={(ref) => this.smartSearchBox = ref}
                     style={{ width: '200px' }}
                   />
+                  <Button
+                    loading={sync.fetching}
+                    disabled={isAdmin && !value}
+                    onClick={this.handleSync}
+                    style={{ marginLeft: '5px' }}>
+                    {sync.fetching ? 'Syncing' : 'Sync'}
+                  </Button>
                 </div>
               </div>
             </div>

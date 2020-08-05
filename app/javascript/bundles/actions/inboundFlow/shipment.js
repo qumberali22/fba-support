@@ -703,3 +703,38 @@ export const setFilter = ({ field, value, operator }) => (dispatch, getState) =>
 
   dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
 };
+
+export const syncShipments = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'SYNC_FOR_SHIPMENT_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/inbound_shipments/sync_shipments',
+    data: {
+      id: userId
+    }
+  })
+    .then(({ data }) => {
+      const { message } = data || {};
+      dispatch({ type: 'SYNC_FOR_SHIPMENT_SUCCESS' });
+
+      notification.success({
+        message: 'SYNC SHIPMENTS',
+        description: message,
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error;
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SYNC SHIPMENTS',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'SYNC_FOR_SHIPMENT_FAILED' });
+    });
+};

@@ -24,6 +24,9 @@ const initialState = {
     fetching: false,
     locations: [],
     filters: []
+  },
+  sync: {
+    fetching: false
   }
 };
 
@@ -382,6 +385,25 @@ const inboundFlow = (state = initialState, action) => {
         shipmentLocataions: {
           ...state.shipmentLocataions,
           ...action.payload
+        }
+      }
+    }
+    case 'SYNC_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        sync: {
+          ...state.sync,
+          fetching: true
+        }
+      }
+    }
+    case 'SYNC_FOR_SHIPMENT_FAILED':
+    case 'SYNC_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        sync: {
+          ...state.sync,
+          fetching: false
         }
       }
     }
