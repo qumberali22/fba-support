@@ -577,6 +577,7 @@ class Grid extends React.Component {
         return ({'text-align': 'center'})
       },
       valueSetter: (params) => this.updateAdditionalCost({ params, columnName: 'list_price' }),
+      exportRenderer: ({ value, data }) => this.formatAmount(value || data.buyboxprice),
       cellRendererFramework: ({ value, data }) => {
         value = data.buyboxprice || value;
 
