@@ -314,6 +314,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Unit Cost",
           valueSetter: this.costPriceSetter,
+          exportRenderer: ({ value }) => formatAmount(value),
           cellRendererFramework: (params) => {
             let { value } = params;
             if (value) {
