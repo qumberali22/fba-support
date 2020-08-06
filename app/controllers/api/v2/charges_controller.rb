@@ -150,6 +150,16 @@ class Api::V2::ChargesController < ActionController::API
         return
       end
 
+      if invoice_object.try(:archived)
+        response = {
+          success: false,
+          message: "Cannot charge archived invoices!",
+          invoice: invoice_object
+        }
+        render json: response, status: 422
+        return
+      end
+
       if (!invoice_object.approved?)
         response = {
           success: false,
@@ -278,7 +288,7 @@ class Api::V2::ChargesController < ActionController::API
     else
       response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
     end
-    
+
     if response[:success] || response[:status] == 200
       render json: {
         success: true,
