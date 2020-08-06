@@ -52,15 +52,10 @@ export const removeFromAffiliateManager = (userId) => (dispatch) => {
   dispatch({ type: 'REMOVE_FROM_AFFILIATE_MANAGER_REQUEST' });
 
   return axios({
-    method: 'get',
-    url: '/api/v2/affiliates',
+    method: 'post',
+    url: '/api/v2/affiliates/remove_affiliates',
     params: {
-      page: (pageNumber || 1),
-      per_page: (pageSize || 25),
-      filters_hash: {
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+      id: userId
     }
   }).then(({ data }) => {
     const { success, message } = data;

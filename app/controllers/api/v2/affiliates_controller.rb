@@ -84,6 +84,7 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliate = User.find_by(id: params[:id])
     affiliate.update(affiliate_manager_id: nil)
     render json: {
+      success: true,
       affiliate: affiliate
     }
   end
