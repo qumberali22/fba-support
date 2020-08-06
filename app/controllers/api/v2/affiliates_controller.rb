@@ -81,11 +81,10 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def remove_affiliates
-    affiliates = User.where(id: params[:affiliate_ids])
-    affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
-    affiliates.update_all(affiliate_manager_id: nil)
+    affiliate = User.find_by(id: params[:id])
+    affiliate.update(affiliate_manager_id: nil)
     render json: {
-      affiliate_manager: affiliate_manager
+      affiliate: affiliate
     }
   end
 
