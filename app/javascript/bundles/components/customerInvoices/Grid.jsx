@@ -414,14 +414,17 @@ class Grid extends React.Component {
 
         return (
           <div>
-            <Tooltip title={archived ? 'Unarchive' : 'Archive'}>
-              <Button
-                style={{width:35,marginRight:5}}
-                size='small'
-                icon={archived ? 'unlock' : 'lock' }
-                onClick={() => this.handleAchive({ id, archived, node })}
-              />
-            </Tooltip>
+            {(!approval_date && !paid_date && !payment_requested_at)
+              && (
+                <Tooltip title={archived ? 'Unarchive' : 'Archive'}>
+                  <Button
+                    style={{ width: 35, marginRight: 5 }}
+                    size='small'
+                    icon={archived ? 'unlock' : 'lock'}
+                    onClick={() => this.handleAchive({ id, archived, node })}
+                  />
+                </Tooltip>
+              )}
 
             <Tooltip title='Download invoice'>
               <Button
