@@ -41,8 +41,8 @@ namespace :reports do
             end
             units_sold = 0
           end
-          seller_skus.update(quanity_to_be_expired_in_month: quantity_to_be_expired_in_month)
         end
+        seller_sku.update(quanity_to_be_expired_in_month: quantity_to_be_expired_in_month)
       end
     end
   end
