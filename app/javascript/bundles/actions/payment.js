@@ -94,8 +94,10 @@ export const terminateLoading = () => (dispatch) => {
   dispatch({ type: 'TERMINATE_LOADING_FOR_TOKEN_GENERATION' });
 };
 
-export const removeCardFromCustomer = (cardId) => (dispatch) => {
+export const removeCardFromCustomer = (cardId, object) => (dispatch) => {
   dispatch({ type: 'DELETE_CARD_REQUEST' });
+
+  const text = ((object === 'card' )? 'Credit Card' : 'Account');
 
   return axios({
     method: 'delete',
@@ -104,14 +106,14 @@ export const removeCardFromCustomer = (cardId) => (dispatch) => {
     const { success, error } = data;
     if (success) {
       notification.success({
-        message: 'REMOVE CREDIT CARD',
-        description: 'Credit card removed successfully!',
+        message: `Remove ${text}`,
+        description: `${text} removed successfully!`,
         top: 65
       });
       return dispatch({ type: 'DELETE_CARD_SUCCESS' });
     }
     notification.warning({
-      message: 'REMOVE CREDIT CARD',
+      message: `Remove ${text}`,
       description: error,
       top: 65
     });
@@ -119,7 +121,7 @@ export const removeCardFromCustomer = (cardId) => (dispatch) => {
     return dispatch({ type: 'DELETE_CARD_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'REMOVE CREDIT CARD',
+      message: `Remove ${text}`,
       description: error.message,
       top: 65
     });
@@ -177,7 +179,7 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
       const { default_source } = customer;
 
       notification.success({
-        message: 'UPDATE CUSTOMER DEFAULT Payment Source',
+        message: 'Update Customer Default Payment Source',
         description: 'Default Payment Source successfully updated !',
         top: 65
       });
@@ -186,7 +188,7 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
     }
 
     notification.error({
-      message: 'UPDATE CUSTOMER DEFAULT CARD',
+      message: 'Update Customer Default Payment Source',
       description: error,
       top: 65
     });
@@ -194,7 +196,7 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
     return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'UPDATE CUSTOMER DEFAULT CARD',
+      message: 'Update Customer Default Payment Source',
       description: error.message,
       top: 65
     });
