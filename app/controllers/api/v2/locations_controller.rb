@@ -30,14 +30,14 @@ class Api::V2::LocationsController < ActionController::API
 
   def get
     if params[:location_with_items] == "true"
-      if current_user.admin?
+      if (current_user.is_owner? || current_user.owner_worker?)
         locations = params[:user_id].present? ? Location.joins(:location_items).where('locations.user_id=? OR locations.user_id IS NULL', params[:user_id]) : Location.joins(:location_items)
       else
         locations = current_user.locations.joins(:location_items)
       end
       render json: locations.distinct, status: 200
     else
-      if current_user.admin?
+      if (current_user.is_owner? || current_user.owner_worker?)
         locations = params[:user_id].present? ? Location.where('user_id=? OR user_id IS NULL', params[:user_id]) : Location.all
       else
         locations = current_user.locations

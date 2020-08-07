@@ -34,6 +34,7 @@ class MwsBaseService
       start_time = set_time(start_)
     else
       start_ = 1.day.ago
+      start_ = 3.day.ago if ['_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_', '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_'].include? report
       start_ = 1.week.ago if weekly_reports.include? report
       start_ = 1.month.ago if monthly_reports.include? report
       start_ = 1.hour.ago if hourly_reports.include? report
