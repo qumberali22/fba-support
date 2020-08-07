@@ -74,10 +74,10 @@ class PaymentForm extends React.Component {
     }
   }
 
-  deleteCard = (card_id) => {
+  deleteCard = (card_id, object) => {
     const { paymentFormProps } = this.props;
     const { removeCardFromCustomer, getCardsForUser, current_user } = paymentFormProps;
-    removeCardFromCustomer(card_id).then(() => {
+    removeCardFromCustomer(card_id, object).then(() => {
       const { id } = current_user;
       getCardsForUser(id);
     });
@@ -267,7 +267,7 @@ class PaymentForm extends React.Component {
                             </Button>
                               <Popconfirm
                                 title={`Are you sure you want to remove this ${object === 'card' ? 'Credit Card' : 'Bank Account'}?`}
-                                onConfirm={() => this.deleteCard(id)}
+                                onConfirm={() => this.deleteCard(id, object)}
                                 okText='Yes'
                                 placement='bottomLeft'
                                 cancelText='No'>
