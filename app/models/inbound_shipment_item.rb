@@ -132,6 +132,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       hash[:prep_instruction] = prep_instructions
       hash[:title] = title
+      hash[:small_image] = vendoritem&.vendorasin&.small_image || item_sku&.vendorasin&.small_image
       hash[:cost_price] = cost_price
       hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
       hash[:fnsku] = item_sku&.fnsku
@@ -141,7 +142,6 @@ class InboundShipmentItem < ApplicationRecord
       hash[:upc] = vendoritem&.upc
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * bundle_quantity
-      hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
       hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
       hash[:asin] = vendoritem&.vendorasin&.asin
       hash[:pack_count] = bundle_quantity
@@ -180,7 +180,7 @@ class InboundShipmentItem < ApplicationRecord
     end
   end
 
- 
+
 
   def prep_instructions
     item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction

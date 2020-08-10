@@ -133,6 +133,10 @@ class SaveFinancialDataService < BaseService
 
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
+    if (financial_event['seller_sku']) && (financial_event['seller_sku'].include? "&")
+      special_ch_string = extract_string(financial_event['seller_sku'], "&", ";")
+      financial_event['seller_sku'].slice!(special_ch_string.to_s+";")
+    end
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
     puts "Transaction Type : #{financial_event['transaction_type']}"
@@ -450,6 +454,10 @@ class SaveFinancialDataService < BaseService
 
   def check_next_token(response_data)
     @next_token = response_data['NextToken']
+  end
+
+  def extract_string(string, start_f, end_t)
+    string[/#{start_f}(.*?)#{end_t}/m, 1]
   end
 
 end

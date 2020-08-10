@@ -19,12 +19,15 @@ const adminUsers = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_CSV_FILE_REQUEST':
     case 'ADD_AFFILIATE_USER':
+    case 'REMOVE_FROM_AFFILIATE_MANAGER_REQUEST':
     case 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
+    case 'REMOVE_FROM_AFFILIATE_MANAGER_FAILED':
+    case 'REMOVE_FROM_AFFILIATE_MANAGER_SUCCESS':
     case 'GET_CSV_FILE_FAILED':
     case 'GET_CSV_FILE_SUCCESS':
     case 'ADD_AFFILIATE_FAILED':

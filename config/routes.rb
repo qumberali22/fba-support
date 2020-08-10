@@ -268,6 +268,7 @@ Rails.application.routes.draw do
           delete :remove_prep_fee
           get :user_invoices
           get :cities
+          get :stats
         end
         member do
           post :manage_prep_fee
@@ -293,6 +294,9 @@ Rails.application.routes.draw do
           post :update_customer
           post :add_card
           post :create_charge
+          post :verify_bank_account
+          get :all_plans
+          post :subscribe_to_plan
         end
       end
       resources :companies do
@@ -416,7 +420,6 @@ Rails.application.routes.draw do
       resources :pending_pos do
         collection do
           get :list_pending
-          get :check_sku
           get :list_options
           get :list_all_po
           get :users
@@ -433,6 +436,7 @@ Rails.application.routes.draw do
           post :create_ship_plan
           put :update_bundle_quantity
           put :update_case_quantity
+          get :check_sku
         end
       end
 

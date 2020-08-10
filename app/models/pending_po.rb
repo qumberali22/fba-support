@@ -58,7 +58,6 @@ class PendingPo < ApplicationRecord
 
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
-  has_many  :inbound_shipment_items
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
@@ -93,7 +92,8 @@ class PendingPo < ApplicationRecord
     return unless vendoritem
     vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
     vendoritem.update(cost: cost) if cost_changed?
-    vendoritem.update_seller_sku
+    vendoritem.update_seller_sku(true)
+    vendoritem.update_ssku_cost
   end
 
   # def update_shipment_invoice_items

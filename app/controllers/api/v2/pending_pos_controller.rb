@@ -119,13 +119,19 @@ class Api::V2::PendingPosController < ActionController::API
     loose_box = params[:loose_box]
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
+    location = Location.find_by_id(params[:location_id])
     if pending_po
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       if seller_sku.nil?
         render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422
         return
       end
-
+      user = seller_sku.user
+      if user.declined_invoices_present?
+        UserMailer.notify_recieving_blocked(user).deliver_now
+        render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
+        return
+      end
       unless seller_sku.user.mws_key_valid
         render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
         return
@@ -137,7 +143,6 @@ class Api::V2::PendingPosController < ActionController::API
 
       update_shipplaninformation(seller_sku.id)
       seller_sku.reload
-
       # unless seller_sku.is_valid_fnsku
       #   render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
       #   return
@@ -147,28 +152,32 @@ class Api::V2::PendingPosController < ActionController::API
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       order_id = pending_po.order_id
       if loose_box && (working_qty > 0)
-        pending_po.received_quantity = pending_po.received_quantity + (working_qty * pending_po.bundle_quantity.to_i)
+        units = (working_qty * pending_po.bundle_quantity.to_i)
+        pending_po.received_quantity = pending_po.received_quantity + units
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%Y-%m-%d").to_s if exp_date
-            work_order = pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+            work_order = pending_po.work_orders.create({working_quantity: working_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           rescue Exception => e
-            work_order = pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+            work_order = pending_po.work_orders.create({working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           end
+          location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
           render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
           return
         end
       else
-        pending_po.received_quantity = pending_po.received_quantity + ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
+        units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
+        pending_po.received_quantity = pending_po.received_quantity + units
 
         if pending_po.save
           if box_qty > 0 && case_qty > 0
             begin
               expired_date =  Date.strptime(exp_date, "%Y-%m-%d").to_s if exp_date
-              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+              work_order = pending_po.work_orders.create({box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
             rescue Exception => e
-              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+              work_order = pending_po.work_orders.create({box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
             end
+            location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
           elsif box_qty * case_qty < 0
             last_out_bound = pending_po.work_orders.last
             unless last_out_bound.nil?
@@ -372,6 +381,15 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {status: true, message: 'Shipment plan created successfully.', pending_po: pending_po}, status: 200
   end
 
+  def check_sku
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+    seller_sku = pending_po.vendoritem.seller_sku
+    user = pending_po.vendoritem.seller_sku.user
+    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    render json: pending_po_json(pending_po), status: 200
+  end
+
   private
 
   def user_vendoritems
@@ -458,5 +476,6 @@ class Api::V2::PendingPosController < ActionController::API
     params[:pending_po] = JSON.parse(params[:pending_po])
     params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed)
   end
+
 
 end

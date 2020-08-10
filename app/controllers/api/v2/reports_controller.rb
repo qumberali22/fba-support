@@ -3,6 +3,7 @@
 class Api::V2::ReportsController < ApplicationController
   before_action :authenticate_user!
 
+
   TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
@@ -53,7 +54,7 @@ class Api::V2::ReportsController < ApplicationController
                             recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
     ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
     inventories_count = @inventories.count
-    @inventories = @inventories.page(params[:page] || 1).per(params[:per] || 10).load
+    @inventories = @inventories.page(params[:page] || 1).per(params[:per] || 10).load  unless params[:without_pagination]
 
     financials_events_stats = FinancialEvent.with_orders.where(seller_sku_id: @inventories.pluck(:id))
                                             .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))

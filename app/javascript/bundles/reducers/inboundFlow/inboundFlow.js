@@ -57,6 +57,7 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'CHECK_SKU_RECEIVING_REQUEST':
     case 'MARK_AS_INCOMPLETE_REQUEST':
     case 'GET_RECEIVING_REQUEST': {
       return {
@@ -64,6 +65,7 @@ const inboundFlow = (state = initialState, action) => {
         fetching: true
       };
     }
+    case 'CHECK_SKU_RECEIVING_SUCCESS':
     case 'MARK_AS_INCOMPLETE_SUCCESS':
     case 'GET_RECEIVING_SUCCESS': {
       return {
@@ -72,6 +74,7 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'CHECK_SKU_RECEIVING_FAILED':
     case 'MARK_AS_INCOMPLETE_FAILED':
     case 'GET_RECEIVING_FAILED': {
       return {

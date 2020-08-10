@@ -322,6 +322,7 @@ class Grid extends React.Component {
             <div>
               <div>Shipments</div>
               <Checkbox
+                disabled={fetching}
                 onChange={this.handleStatusFilter}
                 style={{ marginTop: '10px' }}>
                 Only Working
@@ -334,6 +335,7 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
+                    disabled={fetching}
                     value={value}
                     maxTagTextLength={10}
                     showSearch
@@ -351,6 +353,7 @@ class Grid extends React.Component {
                 )
               }
               <Input
+                disabled={fetching}
                 ref={(ref) => this.searchBox = ref}
                 onChange={(e) => {
                   e.persist();
@@ -360,6 +363,7 @@ class Grid extends React.Component {
                 style={{ width: '150px', marginRight: '5px' }}
               />
               <Tooltip
+                disabled={fetching}
                 title='Show Locations'
                 placement='topRight'>
                 <Button
@@ -371,6 +375,7 @@ class Grid extends React.Component {
               <div style={{ marginTop: '5px'}}>
                 <div style={{ float: 'right' }}>
                   <Input
+                    disabled={fetching}
                     suffix={
                       <Tooltip title="PO#/Order ID">
                         <Icon type="question-circle" />

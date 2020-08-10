@@ -48,6 +48,42 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageSize } });
 };
 
+export const removeFromAffiliateManager = (userId) => (dispatch) => {
+  dispatch({ type: 'REMOVE_FROM_AFFILIATE_MANAGER_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/affiliates/remove_affiliates',
+    params: {
+      id: userId
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (!success) {
+      notification.error({
+        message: 'Remove From Affiliate Manager',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_FROM_AFFILIATE_MANAGER_FAILED' });
+    }
+
+    return dispatch({ type: 'REMOVE_FROM_AFFILIATE_MANAGER_SUCCESS' });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Remove From Affiliate Manager',
+      description: error.message || message,
+      top: 65
+    });
+
+    return dispatch({ type: 'REMOVE_FROM_AFFILIATE_MANAGER' });
+  });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().adminUsers;
 

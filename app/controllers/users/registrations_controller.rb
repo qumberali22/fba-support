@@ -1,5 +1,5 @@
 class Users::RegistrationsController < Devise::RegistrationsController
-  skip_before_action :check_mws_keys
+  skip_before_action :check_mws_keys, :check_basic_plan
   # layout "users", only: [:new, :create]
   layout :resolve_layout
   # before_action :configure_sign_up_params, only: [:create]
@@ -102,7 +102,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
     resource.company_id = company.id
 
     if resource.save
-      response = SubscriptionPlansManagementService.new(current_user).generate_subscription
       if resource.role_id
         case current_user.role.name
           when Role::PUBLIC_USER

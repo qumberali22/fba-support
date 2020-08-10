@@ -186,6 +186,8 @@ class Po < ApplicationRecord
   end
 
   def seller_sku_json(days_of_sale = 90)
-    vendoritem&.seller_sku&.as_json({days_of_sale: days_of_sale})
+    start_date = Time.now - days_of_sale.days
+    end_date =  Time.now
+    vendoritem&.seller_sku&.as_json({days_of_sale: days_of_sale, start_date: start_date, end_date: end_date})
   end
 end

@@ -24,7 +24,7 @@ export const syncInventory = () => (dispatch, getState) => {
   });
 };
 
-export const getProducts = () => (dispatch, getState) => {
+export const getProducts = (inventoryOf) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().products.pagination;
   const { filters, sortOptions } = getState().products;
   dispatch({ type: 'GET_PRODUCTS_REQUEST' });
@@ -33,6 +33,7 @@ export const getProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/seller_skus',
     params: {
+      inventory_of: inventoryOf,
       filters_hash: {
         pageNumber: (pageNumber || 1),
         limit: (pageSize || 25),
@@ -53,12 +54,15 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
-export const fetchVendorNames = () => (dispatch, getState) => {
+export const fetchVendorNames = (inventoryOf) => (dispatch, getState) => {
   dispatch({ type: 'GET_VENDOR_NAMES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/seller_skus/vendors',
+    params: {
+      inventory_of: inventoryOf
+    }
   }).then(({ data }) => {
     const { message } = data;
     return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS', payload: message });
@@ -160,7 +164,7 @@ export const getDataForOrderPlacement = (sellerSkuId) => (dispatch, getState) =>
   });
 };
 
-export const getAggregateDataForProducts = () => (dispatch, getState) => {
+export const getAggregateDataForProducts = (inventoryOf) => (dispatch, getState) => {
   const { filters } = getState().products;
   dispatch({ type: 'GET_AGGREGATE_DATA_REQUEST' });
 
@@ -168,6 +172,7 @@ export const getAggregateDataForProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/seller_skus/aggregate_records',
     params: {
+      inventory_of: inventoryOf,
       filters_hash: {
         filters: (filters || [])
       }
@@ -208,6 +213,28 @@ export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
     if (vendorIds && vendorIds.length) {
       filters[filterIndex].value = vendorIds;
     } else if (!vendorIds.length) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
+
+export const setSkipFromCalculationFilter = (skip_from_calculation) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'skip_from_calculation' });
+  if (filterIndex === -1) {
+    if (skip_from_calculation) {
+      filters.push({
+        field: 'skip_from_calculation',
+        operator: 'in',
+        value: (skip_from_calculation === 'yes')
+      });
+    }
+  } else {
+    if (skip_from_calculation) {
+      filters[filterIndex].value = (skip_from_calculation === 'yes');
+    } else {
       filters.splice(filterIndex, 1);
     }
   }
@@ -289,3 +316,41 @@ export const setMissingCostFilter = (missingCost) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }
+
+export const getExportProducts = ({ inventoryOf, withoutPagination }) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  dispatch({ type: 'GET_EXPORT_PRODUCTS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus',
+    params: {
+      without_pagination: withoutPagination,
+      inventory_of: inventoryOf,
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { items } = data || {};
+      dispatch({ type: 'GET_EXPORT_PRODUCTS_SUCCESS' });
+
+      return { products: items };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Get Products',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_EXPORT_PRODUCTS_FAILED' });
+
+      return { error };
+    });
+};

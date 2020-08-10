@@ -704,7 +704,6 @@ class Grid extends React.Component {
   }
 
   showApproveConfirm = () => {
-    const { previewPDF, balanceDue } = this.state;
     const { approveInvoice, invoice } = this.props;
     confirm({
       okText: 'Yes',
@@ -712,10 +711,8 @@ class Grid extends React.Component {
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
         approveInvoice(
-          previewPDF,
+          invoice.id,
           moment().format('LL'),
-          balanceDue,
-          invoice.current_default_source_bank
         );
       },
       onCancel() {

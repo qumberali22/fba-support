@@ -3,6 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   loading: false,
   cards: [],
+  plans: [],
   default_card: '',
   subscription: {
     loading: false,
@@ -17,11 +18,16 @@ const initialState = {
     filters: [],
     sortOptions: {}
   },
-  coupon_code: null
+  coupon_code: null,
+  bankAccount: {
+    loading: false
+  }
 };
 
 const payment = (state = initialState, action) => {
   switch (action.type) {
+    case 'SUBDCRIBE_TO_PLAN_REQUEST':
+    case 'GET_SUBSCRIPTION_PLANS_REQUEST':
     case 'ADD_COUPON_REQUEST':
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
@@ -29,12 +35,17 @@ const payment = (state = initialState, action) => {
         loading: true
       };
     }
+    case 'SUBDCRIBE_TO_PLAN_FAILED':
+    case 'SUBDCRIBE_TO_PLAN_SUCCESS':
+    case 'GET_SUBSCRIPTION_PLANS_FAILED':
+    case 'GET_SUBSCRIPTION_PLANS_SUCCESS':
     case 'ADD_COUPON_SUCCESS':
     case 'ADD_COUPON_FAILED':
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
-        loading: false
+        loading: false,
+        ...action.payload
       };
     }
     case 'DELETE_CARD_REQUEST': {
@@ -274,6 +285,25 @@ const payment = (state = initialState, action) => {
       return {
         ...state,
         loading: false
+      };
+    }
+    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST': {
+      return {
+        ...state,
+        bankAccount: {
+          ...state.bankAccount,
+          loading: true
+        }
+      };
+    }
+    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED':
+    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS': {
+      return {
+        ...state,
+        bankAccount: {
+          ...state.bankAccount,
+          loading: false
+        }
       };
     }
     default:

@@ -1,7 +1,7 @@
 class UsersController < ApplicationController
   layout 'application'
   before_action :authenticate_user!, except: :file_for_repricer
-  skip_before_action :check_mws_keys
+  skip_before_action :check_mws_keys, :check_basic_plan
 
   def edit
     @user = User.find(params[:id])

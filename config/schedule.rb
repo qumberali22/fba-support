@@ -93,7 +93,7 @@ when 'production'
     rake "MwsHourly.new.process()", :environment => :production
   end
 
-  every 3.hour do
+  every 1.hour do
     runner "MwsThreeHourly.new.process()", :environment => :production
   end
 
@@ -163,6 +163,10 @@ when 'production'
 
   every 1.day, at: '12:00 pm' do
     runner "StatsForReOrderSkusWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '02:00 pm' do
+    rake "reports:check_pending_products", :environment => :production
   end
 
 when 'staging'

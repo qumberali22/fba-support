@@ -8,6 +8,7 @@ const { Option } = Select;
 const { Text } = Typography;
 const { Header, Content, Footer, Sider } = Layout;
 const { SubMenu } = Menu;
+const { confirm } = Modal;
 
 const sideBar = {
   toolPanels: [{
@@ -78,6 +79,22 @@ class Grid extends React.Component {
         const { file_url } = payload;
         window.prompt("Copy to clipboard: Ctrl+C, Enter", file_url);
       }
+    });
+  }
+
+  showRemoveFromAffiliate = (userId) => {
+    const { removeFromAffiliateManager, getUsers } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'No',
+      title: 'Are you sure you want to remove this user from an Affiliate Manager ?',
+      onOk() {
+        removeFromAffiliateManager(userId).then(() => {
+          getUsers();
+        });
+      },
+      onCancel() {
+      },
     });
   }
 
@@ -198,15 +215,15 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 120,
+      width: 150,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { is_affiliate_manager, id } = data;
+        const { is_affiliate_manager, id, affiliate_manager_id } = data;
 
-        const renderImpersonate = () => {
-          return (
+        return (
+          <div>
             <Tooltip title="Impersonate">
               <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
                 <Button
@@ -216,27 +233,33 @@ class Grid extends React.Component {
                 </Button>
               </a>
             </Tooltip>
-          )
-        }
-
-        if (is_affiliate_manager) {
-          return (
-            <div>
-                {renderImpersonate()}
-                <Tooltip title='Generate Affliate Link'>
-                  <Button
-                    style={{width:40, marginRight:5}}
-                    size='small'
-                    onClick={() => this.downloadCSVFile(id)}
-                    >
-                    <Icon type='copy' />
-                  </Button>
-                </Tooltip>
-            </div>
-          );
-        }
-
-        return renderImpersonate();
+            {is_affiliate_manager
+            ? (
+              <Tooltip title='Generate Affliate Link'>
+                <Button
+                  style={{width:40, marginRight:5}}
+                  size='small'
+                  onClick={() => this.downloadCSVFile(id)}
+                  >
+                  <Icon type='copy' />
+                </Button>
+              </Tooltip>
+            )
+            : null}
+            {affiliate_manager_id
+            ? (
+              <Tooltip title='Remove From Affiliate'>
+                <Button
+                  style={{width:40, marginRight:5}}
+                  size='small'
+                  onClick={() => this.showRemoveFromAffiliate(id)}>
+                  <Icon type='close-square'/>
+                </Button>
+              </Tooltip>
+            )
+            : null}
+          </div>
+        );
       }
     }
   ];

@@ -30,7 +30,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       pack_quantity: packQuantity,
       include_prep_fee: includePrepFee
     } = invoiceItem;
-    let { upc, vendor_sku: vendorSku } = invoiceItem;
+    let { upc, vendor_sku: vendorSku, vendor_name: vendorName } = invoiceItem;
 
     let prepRequired = '';
     let packString = '';
@@ -56,10 +56,10 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
           }
 
           prepTotal += value;
-          packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+          packString += `${upperFirst(key)}: $${formatValue(value)}\n`;
           prepRequiredTotal += value;
 
-          prepRequired += `${upperFirst(key)}: ${formatValue(each)}\n`;
+          prepRequired += `${upperFirst(key)}: $${formatValue(each)}\n`;
         }
       });
 
@@ -67,17 +67,18 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         const each = 0.46;
         const packFee = ((packQuantity || 0) * each);
         prepRequiredTotal += packFee;
-        packString += `Pack: ${formatValue(packFee)}\n`;
+        packString += `Pack: $${formatValue(packFee)}\n`;
         prepTotal += packFee;
 
-        prepRequired += `Pack: ${formatValue(each)}`;
+        prepRequired += `Pack: $${formatValue(each)}`;
       }
 
-      packString += `Total: ${formatValue(prepRequiredTotal)}`
+      packString += `Total: $${formatValue(prepRequiredTotal)}`
     }
 
     upc = upc || '--';
     vendorSku = vendorSku || '--';
+    vendorName = vendorName || '--';
 
     if (invoiceItem.include_cost === false) {
       return {
@@ -88,7 +89,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         quantityInCase: (quantityInCase || 1),
         packString,
         prepRequired,
-        costPrice: formatValue(costPrice),
+        vendorName
       };
     }
 
@@ -103,8 +104,9 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       quantityInCase: (quantityInCase || 1),
       packString,
       prepRequired,
-      costPrice: formatValue(costPrice),
-      totalPrice: formatValue(totalPrice)
+      costPrice: `$${formatValue(costPrice)}`,
+      totalPrice: `$${formatValue(totalPrice)}`,
+      vendorName
     };
   });
 
@@ -115,9 +117,9 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     if (units > 0) {
       mappedData.push({
         title: charge_type,
-        quantity: units,
-        costPrice: formatValue(unit_price),
-        totalPrice: formatValue(total)
+        single: units,
+        costPrice: `$${formatValue(unit_price)}`,
+        totalPrice: `$${formatValue(total)}`
       });
 
       prepTotal += total;
@@ -182,6 +184,7 @@ const generatePDF = ({
   const columns = [
     { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
+    { title: 'Vendor', dataKey: 'vendorName' },
     { title: 'Prep Required', dataKey: 'prepRequired' },
     { title: 'Bundle Quantity', dataKey: 'quantityInCase' },
     { title: 'Shipped Bundles', dataKey: 'packQuantity' },
@@ -194,18 +197,18 @@ const generatePDF = ({
   const totalDataRows = invoiceItems.length;
 
   pdfDoc.setFillColor(255, 144, 43);
-  pdfDoc.rect(197, 230, 254, 19, 'F');
+  pdfDoc.rect(228, 230, 234, 19, 'F');
   pdfDoc.setFillColor(234 ,255 ,0);
-  pdfDoc.rect(452, 230, 137, 19, 'F');
+  pdfDoc.rect(462, 230, 133, 19, 'F');
 
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255, 255, 255);
 
-  pdfDoc.text('Prep Totals', 200, 242);
+  pdfDoc.text('Prep Totals', 233, 242);
 
   pdfDoc.setTextColor(0, 0, 0);
-  pdfDoc.text('Product Costs', 455, 242);
+  pdfDoc.text('Product Costs', 467, 242);
   
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
@@ -214,21 +217,22 @@ const generatePDF = ({
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: 100 },
-      vendorSku: { cellWidth: 70 },
-      prepRequired: { cellWidth: 80 },
+      title: { cellWidth: 90 },
+      vendorSku: { cellWidth: 65 },
+      vendorName: { cellWidth: 45 },
+      prepRequired: { cellWidth: 70 },
       quantityInCase: { cellWidth: 45 },
       packQuantity: { cellWidth: 45 },
-      packString: { cellWidth: 80 },
+      packString: { cellWidth: 70 },
 
       single: { cellWidth: 35 },
       costPrice: { cellWidth: 45 },
-      totalPrice: { cellWidth: 55 }
+      totalPrice: { cellWidth: 50 }
     },
     startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 9,
+      fontSize: 8,
       minCellHeight: 'auto',
       font: 'Times'
     },
@@ -281,15 +285,15 @@ const generatePDF = ({
     balanceDue = totalAmount + creditCardSurcharge;
   }
 
-  subTotal = formatValue(subTotal);
-  const discount = formatValue(invoice.discount);
-  subTotalLessDiscount = formatValue(subTotalLessDiscount);
+  subTotal = `$${formatValue(subTotal)}`;
+  const discount = `$${formatValue(invoice.discount)}`;
+  subTotalLessDiscount = `$${formatValue(subTotalLessDiscount)}`;
   const taxRate = `${formatValue(invoice.tax_rate)}%`;
-  totalTax = formatValue(totalTax);
-  const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
-  prepTotal = formatValue(prepTotal);
-  creditCardSurcharge = formatValue(creditCardSurcharge);
-  totalAmount = formatValue(totalAmount);
+  totalTax = `$${formatValue(totalTax)}`;
+  const shippingHandlingFee = `$${formatValue(invoice.shipping_handling_fee)}`;
+  prepTotal = `$${formatValue(prepTotal)}`;
+  creditCardSurcharge = `$${formatValue(creditCardSurcharge)}`;
+  totalAmount = `$${formatValue(totalAmount)}`;
 
   const aggregateValueList = [
     subTotal,
@@ -346,7 +350,7 @@ const generatePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
+  pdfDoc.text(`$${formatValue(balanceDue)}`, 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 

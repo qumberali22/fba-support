@@ -150,6 +150,16 @@ class Api::V2::ChargesController < ActionController::API
         return
       end
 
+      if invoice_object.try(:archived)
+        response = {
+          success: false,
+          message: "Cannot charge archived invoices!",
+          invoice: invoice_object
+        }
+        render json: response, status: 422
+        return
+      end
+
       if (!invoice_object.approved?)
         response = {
           success: false,
@@ -209,6 +219,7 @@ class Api::V2::ChargesController < ActionController::API
         success: false,
         message: e.to_s
       }
+      invoice_object.update(declined: true)
       UserMailer.send_invalid_card_notification(user).deliver_now
     end
     render json: response
@@ -237,5 +248,57 @@ class Api::V2::ChargesController < ActionController::API
       }
     end
 
+  end
+
+  def verify_bank_account
+    begin
+      bank_account = BankAccountManagementService.new(current_user).generate_bank_account_by_token(params[:bank_account_token])
+      if bank_account
+        bank_account.verify({amounts: [32, 45]})
+        response = {success: true, account: bank_account}
+      else
+        response = {success: false, message: "Account cannot be created!"}
+      end
+    rescue => e
+      response = {success: false, message: e.message}
+    end
+    render json: response
+  end
+
+  def all_plans
+    plans = SubscriptionPlansManagementService.plans_with_products
+    render json: {
+      success: true,
+      plans: plans
+    }, status: 200
+  end
+
+  def subscribe_to_plan
+    plan = SubscriptionPlansManagementService.plans_with_products.select{|plan_hash| plan_hash[:plan_id] == params[:plan_id]}.first
+    if plan.blank?
+      render json: {
+        success: false,
+        message: "Please choose valid payment plan!"
+      }, status: 422
+      return
+    end
+
+    if current_user.stripe_subscription_id.present?
+      response = SubscriptionPlansManagementService.new(current_user).update_subscription(plan[:plan_id])
+    else
+      response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
+    end
+
+    if response[:success] || response[:status] == 200
+      render json: {
+        success: true,
+        message: "Plan switched successfully!"
+      }, status: 200
+    else
+      render json: {
+        success: false,
+        message:  response[:message]
+      }, status: 422
+    end
   end
 end

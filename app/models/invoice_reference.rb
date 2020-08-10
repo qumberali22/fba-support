@@ -29,7 +29,7 @@ class InvoiceReference < ApplicationRecord
 
   def as_json(attrs = {})
     super.tap do |hash|
-      hash["invoice"] = invoiceable.as_json({include_shipment_items: true})
+      hash["invoice"] = invoiceable
     end
   end
 end

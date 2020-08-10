@@ -62,6 +62,7 @@
 #  warehouse_id                     :integer
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -541,6 +542,10 @@ class User < ApplicationRecord
     warehouse_manager.present? && warehouse_manager.is_owner?
   end
 
+  def declined_invoices_present?
+    shipment_invoices.declined.present?
+  end
+
   def is_affiliate?
     affiliate_manager.present?
   end
@@ -613,5 +618,21 @@ class User < ApplicationRecord
     s3_object = S3_BUCKET.put_object({ key: "#{key}.csv", body: open(file_path, 'rb'), acl: 'public-read'})
     File.delete(file_path) if file_path.present?
     s3_object
+  end
+
+  def current_plan
+    current_subscription[:subscription]&.items&.data&.first&.plan
+  end
+
+  def with_basic_plan?
+    current_plan&.amount == 2000
+  end
+
+  def normal_user?
+    !(admin?)
+  end
+
+  def last_report_ran_at
+    mws_report_requests.where(report_type: "_GET_MERCHANT_LISTINGS_ALL_DATA_", report_read_status: "read").last&.created_at
   end
 end

@@ -11,6 +11,7 @@ class PoRefreshService
       base_worker.refresh_bbp_by_asin(vendor_asin_ids)
       base_worker.refresh_fee_by_asin(vendor_asin_ids)
       base_worker.refresh_asin_product_adv(vendor_asin_ids)
+      base_worker.refres_estimated_sales(vendor_asin_ids)
     rescue Exception => error
       message = if error.to_s.downcase.include?("valid marketplace")
                   "Please click on settings and authorize your marketplace to begin."

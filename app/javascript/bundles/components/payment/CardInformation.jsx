@@ -1,34 +1,52 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Card, Button, Icon, notification, PageHeader, Input, Row, Col } from 'antd';
+import { Card, Button, Icon, notification, PageHeader, Input, Row, Col, Popover } from 'antd';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
+import BankAccountModal from './BankAccountModal';
+import Plans from './Plans';
 
 
 class CardInformation extends React.Component {
+  state = {
+    isAddBankModalOpen: false,
+    selectedPlan: ''
+  };
+
   submit = (e) => {
+    const { selectedPlan } = this.state;
     const { stripe, cardInformationProps } = this.props;
-    const { createUserSubscription, initializeLoading, terminateLoading } = cardInformationProps;
+    const { createUserSubscription, initializeLoading, terminateLoading, subscribeToPlan } = cardInformationProps;
 
     initializeLoading();
+
+    // VALIDATING CARD WITH STRIPE
     stripe.createToken()
       .then((response) => {
         terminateLoading();
-        if (response && response.token) {
-          const token = response.token.id;
-          createUserSubscription({ token }).then(({ success }) => {
-            if (success) {
-              const { origin } = window.location;
-              window.location = `${origin}/stripe/manage_subscription`;
-            }
-          });
-        } else {
-          notification.error({
+
+        // NOTIFY... IF CARD IS INVALID
+        if (!response || !response.token) {
+          return notification.error({
             message: 'Subscription',
             top: 65,
             description: 'Invalid Card. Please try different card !',
           });
         }
+
+        const token = response.token.id;
+        // SAVING USER CARD INFORMATION
+        createUserSubscription({ token }).then(({ success }) => {
+          if (!success) return
+
+          // CREATING SUBSCRIPTION OF SELECTED PLAN
+          subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
+            if (!isSuccess) return;
+
+            const { origin } = window.location;
+            window.location = `${origin}/stripe/manage_subscription`;
+          });
+        });
       })
       .catch((err) => {
         terminateLoading();
@@ -41,12 +59,31 @@ class CardInformation extends React.Component {
   }
 
   handleOnSuccess = (public_token, metadata) => {
-    const { addBankAccount } = this.props.cardInformationProps;
-    addBankAccount(public_token, metadata.account_id)
-      .then(() => {
+    const { addBankAccount, subscribeToPlan } = this.props.cardInformationProps;
+    const { selectedPlan } = this.state;
+
+    addBankAccount(public_token, metadata.account_id).then(({ isSuccess }) => {
+      if (!isSuccess) return;
+
+      // CREATING SUBSCRIPTION OF SELECTED PLAN
+      subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
+        if (!isSuccess) return;
+
         const { origin } = window.location;
         window.location = `${origin}/stripe/manage_subscription`;
       });
+    });
+  }
+
+  handleOnSuccessManual = () => {
+    const { subscribeToPlan } = this.props.cardInformationProps;
+    const { selectedPlan } = this.state;
+    subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
+      if (!isSuccess) return;
+
+      const { origin } = window.location;
+      window.location = `${origin}/stripe/manage_subscription`;
+    });
   }
 
   handleOnExit = (err, metadata) => {
@@ -60,6 +97,7 @@ class CardInformation extends React.Component {
   }
 
   render() {
+    const { selectedPlan } = this.state;
     const { cardInformationProps } = this.props;
     const { current_user, payment } = cardInformationProps;
     const { loading } = payment;
@@ -76,51 +114,86 @@ class CardInformation extends React.Component {
                   <h2>Welcome to the FBA Community!</h2>
                   <h4>Your 30 days trial has started!</h4>
                   <ul style={{ marginLeft: '-20px' }}>
-                    <li>Please Add a valid card for your monthly subscription for <strong>$99.99</strong>. Or Skip to add payment information later.</li>
+                    <li>Please Add a valid card or bank account details for your monthly subscription for one of following Plans.</li>
                   </ul>
                   <h5>Things to Know:</h5>
                   <ul style={{ marginLeft: '-20px' }}>
                     <li>You won't be charged until after your first free month.</li>
                     <li>We will remind you before your trial ends</li>
                     <li>You can cancel at anytime!</li>
-                    <li>If you prefer to avoid a CC fee, please feel free to initiate your ACH details within the settings page.</li>
                   </ul>
                 </React.Fragment>
               )}
             />
             <div>
+              <Plans
+                {...this.state}
+                {...cardInformationProps}
+                onChangePlan={(planId) => this.setState({ selectedPlan: planId })}
+              />
+            </div>
+            <div>
               <Card
                 extra={[
-                  <Button
-                    key='1'
-                    type='link'
-                    onClick={() => {
-                      const { origin } = window.location;
-                      window.location = `${origin}/stripe/manage_subscription`;
-                    }}
-                  >
-                    Skip for now
-                  </Button>,
-                  <PlaidLink
-                    key='3'
-                    style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                    clientName="React Plaid Setup"
-                    env={process.env.PLAID_ENV}
-                    selectAccount
-                    product={[process.env.PLAID_PRODUCTS]}
-                    publicKey={process.env.PLAID_PUBLIC_KEY}
-                    onExit={this.handleOnExit}
-                    onSuccess={this.handleOnSuccess}
-                  >
-                    <Icon type='bank'/>
-                    <span  style={{ paddingLeft: '5px' }}>Add Bank Account For Payment</span>
-                  </PlaidLink>
+                  selectedPlan
+                    ? (
+                      <Popover
+                        key='2'
+                        title='How would you like to add your Bank Account using with...?'
+                        trigger='click'
+                        placement='bottomLeft'
+                        ref={(ref) => this.BankPopoverBody = ref}
+                        content={
+                          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                            <PlaidLink
+                              key='1'
+                              style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
+                              clientName="Sales.Support"
+                              env={process.env.PLAID_ENV}
+                              selectAccount
+                              product={[process.env.PLAID_PRODUCTS]}
+                              publicKey={process.env.PLAID_PUBLIC_KEY}
+                              onExit={this.handleOnExit}
+                              onSuccess={this.handleOnSuccess}>
+                              Plaid
+                            </PlaidLink>
+                            <Button
+                              key='4'
+                              onClick={() => {
+                                this.setState({ isAddBankModalOpen: true });
+                                this.BankPopoverBody.tooltip.state.visible = false;
+                              }}
+                              style={{ marginLeft: '10px' }}>
+                              Manual
+                            </Button>
+                          </div>
+                        }>
+                        <Button
+                          style={{ width: '100%' }}
+                          icon='bank'>
+                          Add Bank Account
+                        </Button>
+                      </Popover>
+                    ) : (
+                      <Button
+                        key='1'
+                        disabled={true}
+                        style={{ width: '100%' }}
+                        icon='bank'>
+                        Add Bank Account
+                      </Button>
+                    )
                 ]}
                 actions={[
-                  <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Subscribing' : 'Subscribe'}</Button>
+                  <Button
+                    type='primary'
+                    disabled={!selectedPlan}
+                    loading={loading}
+                    onClick={this.submit}>
+                    {loading ? 'Submitting' : 'Submit'}
+                  </Button>
                 ]}
-                style={{ width: '100%' }}
-              >
+                style={{ width: '100%' }}>
                 <Card.Grid style={{ 'width': '100%' }}>
                   <Input
                     style={{ marginBottom: 10 }}
@@ -144,6 +217,12 @@ class CardInformation extends React.Component {
             </div>
           </Col>
         </Row>
+        <BankAccountModal
+          {...this.state}
+          {...cardInformationProps}
+          onClose={() => this.setState({ isAddBankModalOpen: false })}
+          onSuccess={this.handleOnSuccessManual}
+        />
       </div>
     );
   }

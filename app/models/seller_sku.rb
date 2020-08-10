@@ -194,7 +194,8 @@ class SellerSku < ApplicationRecord
     super.tap do |hash|
       add_json_attributes!(hash, days_for_data: days_for_data, start_date: start_date,
                           end_date: end_date,
-                          items_sold_between_value: @quantity_sold_between&.fetch("#{start_date}_#{end_date}", nil))
+                          items_sold_between_value: @quantity_sold_between&.fetch("#{start_date}_#{end_date}", nil),
+                          ids: attrs[:ids] || [])
     end
   end
 
@@ -596,7 +597,9 @@ class SellerSku < ApplicationRecord
     @quantity_sold_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_quantity_sum }
   end
 
-  def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil)
+  def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:)
+    saturation, saturation_beta = vendorasin.saturation(ids)
+
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'amazon_selling' => vendorasin.try(:amazon_selling),
@@ -656,6 +659,9 @@ class SellerSku < ApplicationRecord
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
       "sku_status" => sku_status,
       're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
+      "saturation" => saturation,
+      "saturation_beta" => saturation_beta,
+      "user" => user
     )
   end
 

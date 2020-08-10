@@ -2,9 +2,10 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider } from 'antd';
+import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import datePicker from '../ag-grid/datePicker';
+import ShipmentInovicesState from './Stats';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -36,8 +37,9 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices,getUsers, setApprovalStatusFilter, fetchCityNames} = this.props;
+    const { getCustomerInvoices,getUsers, setApprovalStatusFilter, fetchCityNames, getShipmentInvoiceStats} = this.props;
     setApprovalStatusFilter(false);
+    getShipmentInvoiceStats();
     getCustomerInvoices().then(() => {
       fetchCityNames();
       getUsers();
@@ -212,6 +214,17 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Declined',
+      field: 'declined',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Yes';
+        }
+
+        return 'No';
+      }
+    }, {
       headerName: 'Ship From Location',
       children: [{
         headerName: 'Name',
@@ -316,12 +329,11 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
-      width: 150,
+      width: 220,
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data, node } = params;
-        const { approval_date, paid_date, inbound_shipment, payment_requested_at } = data;
+      cellRendererFramework: ({ data, node }) => {
+        const { approval_date, paid_date, inbound_shipment, payment_requested_at, archived, inbound_shipment_id } = data;
         const { user } = inbound_shipment;
         const { id } = data;
 
@@ -402,25 +414,52 @@ class Grid extends React.Component {
 
         return (
           <div>
+            {(!approval_date && !paid_date && !payment_requested_at)
+              && (
+                <Tooltip title={archived ? 'Unarchive' : 'Archive'}>
+                  <Button
+                    style={{ width: 35, marginRight: 5 }}
+                    size='small'
+                    icon={archived ? 'unlock' : 'lock'}
+                    onClick={() => this.handleAchive({ id, archived, node })}
+                  />
+                </Tooltip>
+              )}
+
             <Tooltip title='Download invoice'>
               <Button
                 style={{width:35,marginRight:5}}
                 size='small'
+                icon='download'
+                onClick={() => this.handleDownloadInvoice(id)}
+              />
+            </Tooltip>
+            {!archived && showEditableButton()}
+            {!archived && showApproveOrUnApproveButton()}
+            {!archived && showChargeAmountButton()}
+            <Tooltip title='Transport Plan'>
+              <Button
+                style={{ width: 35, marginLeft: 5 }}
                 onClick={() => {
-                  this.handleDownloadInvoice(id);
+                  const { origin } = window.location;
+                  window.open(`${origin}/inbound_shipments/${inbound_shipment_id}`)
                 }}
-                >
-                <Icon type='download' />
+                size='small'>
+                <Icon type='link' />
               </Button>
             </Tooltip>
-            {showEditableButton()}
-            {showApproveOrUnApproveButton()}
-            {showChargeAmountButton()}
           </div>
         );
       }
     }
   ];
+
+  handleAchive = ({id, archived, node }) => {
+    const { updateInvoice, getCustomerInvoices } = this.props;
+    updateInvoice(id, 'archived', !archived).then(() => {
+      getCustomerInvoices();
+    })
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getCustomerInvoices } = this.props;
@@ -652,6 +691,9 @@ class Grid extends React.Component {
               </div>
             </Col>
           </Row>
+        </div>
+        <div style={{ height: '80px', marginTop: '14px' }}>
+          <ShipmentInovicesState {...this.props}/>
         </div>
         <Modal
           width='50%'

@@ -18,21 +18,25 @@ class MwsBaseService
 
   def add_to_queue(reports, user_id, historic = false)
     reports.each do |report|
-      start_time, end_time = mws_options(report, historic)
+      start_time, end_time = mws_options(report, historic, user_id)
       MwsAmazonWorker.perform_async(report, user_id, start_time, end_time)
     end
   end
 
-  def mws_options(report, historic)
-    weekly_reports = ['_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_']
+  def mws_options(report, historic, user_id)
+    user = User.find(user_id)
+    weekly_reports = ['_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_']
+    monthly_reports = ['_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_']
     hourly_reports = ["list_financial_events", "list_inventory_supply"]
 
-    if historic
+    if historic || (user.report_logs.where(report_type: report).blank? && !(hourly_reports.include? report))
       start_ = 1.month.ago
       start_time = set_time(start_)
     else
       start_ = 1.day.ago
+      start_ = 3.day.ago if ['_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_', '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_'].include? report
       start_ = 1.week.ago if weekly_reports.include? report
+      start_ = 1.month.ago if monthly_reports.include? report
       start_ = 1.hour.ago if hourly_reports.include? report
       start_time = set_time(start_)
     end
