@@ -117,7 +117,6 @@ class FbaRemovalShipmentDetails extends React.Component {
         minWidth: 0,
         minHeight: 0,
         width: 1000,
-        height: 750,
         quality: 0.8,
         mimeType: '',
         convertSize: 5000000,
@@ -126,7 +125,8 @@ class FbaRemovalShipmentDetails extends React.Component {
           reader.readAsArrayBuffer(result);
           reader.onload = () => resolve(reader.result);
           reader.onerror = (error) => reject(error);
-        }
+        },
+        error: (err) => reject(err)
       };
 
       new Compressor(file, options);
