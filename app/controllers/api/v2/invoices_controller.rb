@@ -130,6 +130,16 @@ class Api::V2::InvoicesController < ActionController::API
 
   def approve
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    if @shipment_invoice.archived?
+      render json: {
+        success: false,
+        shipment_invoice: @shipment_invoice.as_json(
+          methods: [:current_default_source_bank, :account_last_four]
+        ),
+        shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json,
+        message: "Cannot approve archived Invoices"
+      }, status: 422
+    end
     @shipment_invoice.update(approval_date: params[:approval_date], chargeable_total: params[:chargeable_total])
     if @shipment_invoice.approval_date.present?
       directory_name = "public/invoices"
@@ -249,6 +259,7 @@ class Api::V2::InvoicesController < ActionController::API
       :paid_date,
       :shipment_name,
       :approval_date,
+      :archived,
       shipment_invoice_items_attributes: [:id,
                                         :title,
                                         :vendor_sku,

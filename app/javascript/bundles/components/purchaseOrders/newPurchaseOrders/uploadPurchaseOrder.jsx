@@ -6,6 +6,7 @@ import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHea
 import papa from 'papaparse';
 import { isEmpty, trim, find } from 'lodash';
 import moment from 'moment';
+import voca from 'voca';
 
 const { Option } = Select;
 
@@ -27,7 +28,7 @@ class Grid extends React.Component {
 
   uploadPoFileWithOnlyValidItems = () => {
     const { uploadedFileData, identityType } = this.state;
-    const { uploadFileOnS3, saveFileName, updateServerlessDB } = this.props;
+    const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors , getSimplePurchaseOrders} = this.props;
     const fileName = this.constructFileName();
     this.setState({
       showModalForInvalidUploadedItems: false
@@ -35,6 +36,8 @@ class Grid extends React.Component {
     if (uploadedFileData && uploadedFileData.length){
       uploadFileOnS3(uploadedFileData, fileName).then(() => {
         saveFileName(fileName).then(() => {
+          getSimplePurchaseOrdersVendors();
+          getSimplePurchaseOrders();
           this.clearFieldsAndFileData();
         }).catch(() => {
           this.clearFieldsAndFileData();
@@ -160,6 +163,7 @@ class Grid extends React.Component {
   }
 
   populateFormFieldsWithFileData = (uploadedFile) => {
+    const { form } = this.props;
     const { originFileObj } = uploadedFile[0];
 
     const reader = new FileReader();
@@ -173,6 +177,10 @@ class Grid extends React.Component {
           this.setState({
             fileColumns,
             fileData: fileJson
+          });
+
+          fileColumns.forEach((column) => {
+            form.setFieldsValue({ [voca.camelCase(column)]: column });
           });
         } else {
           notification.warning({
@@ -314,6 +322,11 @@ class Grid extends React.Component {
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
+    else if (actualKey === 'upc' && value && (!(/^[0-9]{12}$/.test(value)))){
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = identityType;
+      invalidItem.reason = 'UPC must always be a 12-digit bar code';
+    }
     else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof(value) === 'string'){
       parsedValue = value.replace(/[$]/g, "");
       parsedValue = trim(parsedValue);
@@ -340,7 +353,7 @@ class Grid extends React.Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    const { form } = this.props;
+    const { form, getSimplePurchaseOrders } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const mappedList = this.convertFormValuesIntoArray(values);
@@ -366,11 +379,13 @@ class Grid extends React.Component {
             showModalForInvalidUploadedItems: true
           });
         } else {
-          const { uploadFileOnS3, saveFileName, updateServerlessDB } = this.props;
+          const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors } = this.props;
           const fileName = this.constructFileName();
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
             saveFileName(fileName).then(() => {
               this.clearFieldsAndFileData();
+              getSimplePurchaseOrders();
+              getSimplePurchaseOrdersVendors();
             }).catch(() => {
               this.clearFieldsAndFileData();
             });
@@ -390,6 +405,22 @@ class Grid extends React.Component {
     const formValuesHash = form.getFieldsValue();
     const { fileColumns } = this.state;
     const formValue = formValuesHash['identityColumn'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectUpcColumn = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['upc'];
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
@@ -606,8 +637,10 @@ class Grid extends React.Component {
     const { form, uploadPurchaseOrder } = this.props;
     const { fetchingForUploading, vendors, fetching } = uploadPurchaseOrder;
     const { fileList, fileColumns } = this.state;
-    const { getFieldDecorator } = form;
+    const { getFieldDecorator, getFieldValue } = form;
     let vendorNamesList = [];
+
+    const identityType = getFieldValue('identityType');
 
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
@@ -632,12 +665,13 @@ class Grid extends React.Component {
             </Button>
           </Upload>
         </div>
-        <div style={{ textAlign: 'center', marginTop: '20px' }}>
-          <Form layout='inline'>
-            <Row>
-              <Col span={4}>
+        <div style={{ textAlign: 'center', marginTop: '15px' }}>
+          <Form>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+
+              <div style={{ flexGrow: 1 }}>
                 <h5>Identity Type <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('identityType')(
                     <Select placeholder='Select Identity type'>
                       <Option value='asin' key='1'>ASIN</Option>
@@ -645,11 +679,11 @@ class Grid extends React.Component {
                     </Select>
                   )}
                 </Form.Item>
-              </Col>
+              </div>
 
-              <Col span={4}>
-                <h5>Identity Column <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%'}}>
+              <div style={{ flexGrow: 1 }}>
+              <h5>Identity Column <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('identityColumn')(
                     <Select
                       allowClear
@@ -660,11 +694,31 @@ class Grid extends React.Component {
                     </Select>
                   )}
                 </Form.Item>
-              </Col>
+              </div>
 
-              <Col span={4}>
+              {
+                identityType == 'asin'
+                && (
+                  <div style={{ flexGrow: 1 }}>
+                    <h5>UPC</h5>
+                    <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
+                      {getFieldDecorator('upc')(
+                        <Select
+                          allowClear
+                          showSearch
+                          optionFilterProp='children'
+                          onChange={this.selectUpcColumn}>
+                          {columnOptions}
+                        </Select>
+                      )}
+                    </Form.Item>
+                  </div>
+                )
+              }
+
+              <div style={{ flexGrow: 1 }}>
                 <h5>SellerSKU</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('sellerSku')(
                     <Select
                       allowClear
@@ -675,11 +729,11 @@ class Grid extends React.Component {
                     </Select>
                   )}
                 </Form.Item>
-              </Col>
+              </div>
 
-              <Col span={4}>
+              <div style={{ flexGrow: 1 }}>
                 <h5>Buy Qty (in Singles)</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('buyQuantity')(
                     <Select
                       allowClear
@@ -690,11 +744,11 @@ class Grid extends React.Component {
                     </Select>
                   )}
                 </Form.Item>
-              </Col>
+              </div>
 
-              <Col span={4}>
+              <div style={{ flexGrow: 1 }}>
                 <h5>Case Quantity</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('caseQuantity')(
                     <Select
                       allowClear
@@ -705,11 +759,11 @@ class Grid extends React.Component {
                     </Select>
                   )}
                 </Form.Item>
-              </Col>
+              </div>
 
-              <Col span={4}>
+              <div style={{ flexGrow: 1 }}>
                 <h5>Bundle Quantity <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('bundleQuantity')(
                     <Select
                       allowClear
@@ -720,12 +774,13 @@ class Grid extends React.Component {
                     </Select>
                   )}
                 </Form.Item>
-              </Col>
-            </Row>
-            <Row style={{ marginTop: '21px' }}>
+              </div>
+
+            </div>
+            <Row>
               <Col span={3}>
                 <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('unitCost')(
                     <Select
                       allowClear
@@ -739,7 +794,7 @@ class Grid extends React.Component {
               </Col>
               <Col span={3}>
                 <h5>Ship Fee</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('shipFee')(
                     <Select
                       allowClear
@@ -753,7 +808,7 @@ class Grid extends React.Component {
               </Col>
               <Col span={4}>
                 <h5>Vendor <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('vendorId')(
                     <Select
                       loading={fetching}
@@ -768,7 +823,7 @@ class Grid extends React.Component {
 
               <Col span={4}>
                 <h5>Vendor SKU</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('vendorSku')(
                     <Select
                     allowClear
@@ -783,7 +838,7 @@ class Grid extends React.Component {
 
               <Col span={4}>
                 <h5>Product Title</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('productTitle')(
                     <Select
                       allowClear
@@ -798,7 +853,7 @@ class Grid extends React.Component {
 
               <Col span={3}>
                 <h5>Min Price</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('minPrice')(
                     <Select
                       allowClear
@@ -813,7 +868,7 @@ class Grid extends React.Component {
 
               <Col span={3}>
                 <h5>Max Price</h5>
-                <Form.Item style={{width: '90%'}}>
+                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
                   {getFieldDecorator('maxPrice')(
                     <Select
                       allowClear

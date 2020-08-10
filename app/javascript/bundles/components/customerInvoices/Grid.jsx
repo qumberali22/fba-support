@@ -329,12 +329,11 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
-      width: 150,
+      width: 220,
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data, node } = params;
-        const { approval_date, paid_date, inbound_shipment, payment_requested_at } = data;
+      cellRendererFramework: ({ data, node }) => {
+        const { approval_date, paid_date, inbound_shipment, payment_requested_at, archived, inbound_shipment_id } = data;
         const { user } = inbound_shipment;
         const { id } = data;
 
@@ -415,25 +414,52 @@ class Grid extends React.Component {
 
         return (
           <div>
+            {(!approval_date && !paid_date && !payment_requested_at)
+              && (
+                <Tooltip title={archived ? 'Unarchive' : 'Archive'}>
+                  <Button
+                    style={{ width: 35, marginRight: 5 }}
+                    size='small'
+                    icon={archived ? 'unlock' : 'lock'}
+                    onClick={() => this.handleAchive({ id, archived, node })}
+                  />
+                </Tooltip>
+              )}
+
             <Tooltip title='Download invoice'>
               <Button
                 style={{width:35,marginRight:5}}
                 size='small'
+                icon='download'
+                onClick={() => this.handleDownloadInvoice(id)}
+              />
+            </Tooltip>
+            {!archived && showEditableButton()}
+            {!archived && showApproveOrUnApproveButton()}
+            {!archived && showChargeAmountButton()}
+            <Tooltip title='Transport Plan'>
+              <Button
+                style={{ width: 35, marginLeft: 5 }}
                 onClick={() => {
-                  this.handleDownloadInvoice(id);
+                  const { origin } = window.location;
+                  window.open(`${origin}/inbound_shipments/${inbound_shipment_id}`)
                 }}
-                >
-                <Icon type='download' />
+                size='small'>
+                <Icon type='link' />
               </Button>
             </Tooltip>
-            {showEditableButton()}
-            {showApproveOrUnApproveButton()}
-            {showChargeAmountButton()}
           </div>
         );
       }
     }
   ];
+
+  handleAchive = ({id, archived, node }) => {
+    const { updateInvoice, getCustomerInvoices } = this.props;
+    updateInvoice(id, 'archived', !archived).then(() => {
+      getCustomerInvoices();
+    })
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getCustomerInvoices } = this.props;
