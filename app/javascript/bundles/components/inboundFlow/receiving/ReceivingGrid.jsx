@@ -193,6 +193,12 @@ class Grid extends React.Component {
     sortable: true
   }, {
     headerName: 'UPC',
+    field: 'pending_po.vendoritem.vendorasin.upc',
+    width: 160,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Vendor UPC',
     field: 'pending_po.vendoritem.upc',
     width: 160,
     sortable: true,
@@ -775,7 +781,7 @@ class Grid extends React.Component {
               <Input
                 disabled={fetching}
                 suffix={
-                  <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code">
+                  <Tooltip title="UPC/Vendor UPC/ASIN/SKU/Product Name/Customer Code">
                     <Icon type="question-circle" />
                   </Tooltip>
                 }

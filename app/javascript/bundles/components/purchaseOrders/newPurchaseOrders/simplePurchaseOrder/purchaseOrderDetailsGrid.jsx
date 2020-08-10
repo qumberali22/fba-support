@@ -417,6 +417,16 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Vendor UPC',
+      field: 'vendor_upc',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
       headerName: 'Auto Generated',
       field: 'automatic_generated',
       width: 130,
@@ -1525,7 +1535,7 @@ class Grid extends React.Component {
               placeholder="Search ..."
               style={{ width: 200 }}
               suffix={
-                <Tooltip key='5a' title="Search by ASIN/UPC/Vendor title">
+                <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

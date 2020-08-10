@@ -269,6 +269,16 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Vendor UPC',
+      field: 'vendoritem.upc',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
       headerName: 'Quantity',
       children: [{
         headerName: 'Bundle',
@@ -697,7 +707,16 @@ class Grid extends React.Component {
           style={{ height: '65px' }}
           title='Pending POs'
           extra={[
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by ASIN, SKU and Product Name' style={{ width: 260 }} />,
+            <Input
+              key='3'
+              onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+              placeholder='Search ...'
+              suffix={
+                <Tooltip key='3a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              style={{ width: 260 }} />,
             <Button type="primary" onClick={this.onBtnExport}>Export</Button>
           ]}
         />
