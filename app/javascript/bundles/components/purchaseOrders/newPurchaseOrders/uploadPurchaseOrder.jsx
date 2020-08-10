@@ -381,6 +381,7 @@ class Grid extends React.Component {
         } else {
           const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors } = this.props;
           const fileName = this.constructFileName();
+
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
             saveFileName(fileName).then(() => {
               this.clearFieldsAndFileData();
@@ -420,7 +421,7 @@ class Grid extends React.Component {
     const { form } = this.props;
     const formValuesHash = form.getFieldsValue();
     const { fileColumns } = this.state;
-    const formValue = formValuesHash['upc'];
+    const formValue = formValuesHash['vendorUpc'];
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
@@ -696,25 +697,20 @@ class Grid extends React.Component {
                 </Form.Item>
               </div>
 
-              {
-                identityType == 'asin'
-                && (
-                  <div style={{ flexGrow: 1 }}>
-                    <h5>UPC</h5>
-                    <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
-                      {getFieldDecorator('upc')(
-                        <Select
-                          allowClear
-                          showSearch
-                          optionFilterProp='children'
-                          onChange={this.selectUpcColumn}>
-                          {columnOptions}
-                        </Select>
-                      )}
-                    </Form.Item>
-                  </div>
-                )
-              }
+              <div style={{ flexGrow: 1 }}>
+                <h5>Vendor UPC</h5>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
+                  {getFieldDecorator('vendorUpc')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectUpcColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </div>
 
               <div style={{ flexGrow: 1 }}>
                 <h5>SellerSKU</h5>
