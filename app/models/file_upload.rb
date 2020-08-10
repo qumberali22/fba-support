@@ -152,7 +152,6 @@ class FileUpload < ApplicationRecord
               asin:          vendor_asin.asin,
               catalog_cost:  entry.cost.to_f,
               vendortitle:   vendor_asin.name,
-              upc:           vendor_asin.upc,
               case_quantity: entry.pack_count || 1,
               vendorsku:     entry.vendor_sku,
               vendor_id:     vendor.id,

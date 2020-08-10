@@ -249,4 +249,9 @@ class Vendoritem < ApplicationRecord
   def complete_fba_fee
     vendorasin.fbafee.to_f + current_storage_fee.to_f
   end
+
+  def upc
+    current_upc = super
+    current_upc.presence || vendorasin&.upc
+  end
 end
