@@ -37,7 +37,7 @@ namespace :reports do
           else
             if work_order.expired_date
               days_left = (work_order.expired_date - Date.today).to_i
-              quantity_to_be_expired_in_month += (work_order.in_shipment_quantity - units_sold) if days_left > 0 && days_left <= 30
+              quantity_to_be_expired_in_month += (work_order.in_shipment_quantity - units_sold) if days_left > 0 && days_left <= 90
             end
             units_sold = 0
           end
