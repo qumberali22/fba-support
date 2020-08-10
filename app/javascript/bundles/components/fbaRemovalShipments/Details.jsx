@@ -20,13 +20,15 @@ import {
   InputNumber
 } from "antd";
 import moment from 'moment';
+import axios from 'axios';
+import Compressor from 'compressorjs';
 import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
 import AddToWorkOrderModal from './AddToWorkOrderModal';
 
 const { Option } = Select;
-const { Group } = Input;
+const acceptableFileType = ['image/png', 'image/jpg', 'image/gif', 'image/jpeg']
 
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
@@ -45,14 +47,15 @@ class FbaRemovalShipmentDetails extends React.Component {
 
       if (removal_shipments && removal_shipments.length) {
         const selectedSKU = removal_shipments[0];
-        const { received_quantity } = selectedSKU;
+        const { received_quantity, rs_images } = selectedSKU;
 
         this.setState({
           selectedSKU,
           dontAnimate: true,
           tracking_id,
           numberOfLabels: selectedSKU.sellable_quantity,
-          isReceivedQuantityEntered: (!received_quantity) ? true : false
+          isReceivedQuantityEntered: (!received_quantity) ? true : false,
+          urls: rs_images
         });
       } else {
         const searchUrl = `/react/fba_removal_shipments/search`;
@@ -62,6 +65,8 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   state = {
+    urls: [],
+    fileList: [],
     selectedSKU: {},
     tracking_id: '',
     uploading: false,
@@ -78,6 +83,93 @@ class FbaRemovalShipmentDetails extends React.Component {
     isNewLocationNodeVisible: false,
     isAddToWorkOrderModalOpen: false
   }
+
+  handleUploadImages = ({ file, onError, onProgress, onSuccess }) => {
+    const { name, type } = file;
+
+    Promise.all([
+      this.getPresignedURL({ name, type }),
+      this.handleFileObjectToBuffer({ file })
+    ])
+      .then(([{ presignedUrl }, buffer]) => {
+        const { url } = presignedUrl || {};
+
+        this.uploadToS3({
+          url,
+          buffer,
+          type,
+          onProgress,
+          onError,
+          onSuccess,
+          name
+        });
+      })
+      .catch((error) => onError(error));
+  }
+
+  handleFileObjectToBuffer = ({ file }) => {
+    return new Promise((resolve, reject) => {
+      const options = {
+        strict: true,
+        checkOrientation: true,
+        maxWidth: undefined,
+        maxHeight: undefined,
+        minWidth: 0,
+        minHeight: 0,
+        width: 1000,
+        height: 750,
+        quality: 0.8,
+        mimeType: '',
+        convertSize: 5000000,
+        success: (result) => {
+          const reader = new FileReader();
+          reader.readAsArrayBuffer(result);
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = (error) => reject(error);
+        }
+      };
+
+      new Compressor(file, options);
+    });
+  }
+
+  uploadToS3 = ({ url, buffer, type, onProgress, onSuccess, onError, name }) => {
+    return axios({
+      method: 'PUT',
+      url,
+      data: buffer,
+      headers: { 'Content-Type': type },
+      onUploadProgress: ({ loaded, total }) => onProgress({ percent: (loaded / total) * 100 })
+    })
+      .then(() => onSuccess({
+        url: url.split(/[?#]/)[0],
+        name
+      }))
+      .catch((error) => onError(error));
+  };
+
+  getPresignedURL = ({ name, type }) => {
+    return axios({
+      method: 'POST',
+      url: '/api/v2/fba_removal_shipments/presigned_urls',
+      data: {
+        file_list: JSON.stringify([
+          {
+            file_name: name,
+            content_type: type
+          }
+        ])
+      }
+    })
+      .then(({ data }) => {
+        const { urls } = data || {};
+
+        if (!urls || !urls.length) {
+          throw new Error('Presigned URL not found');
+        }
+        return { presignedUrl: urls[0] };
+      });
+  };
 
   updateReceivedData = (e, column) => {
     const { value } = e.target;
@@ -102,8 +194,9 @@ class FbaRemovalShipmentDetails extends React.Component {
 
     if (selectedSKU.seller_sku_id !== shipment.seller_sku_id) {
       const selectedSKU = shipment;
-      const { received_quantity } = shipment;
+      const { received_quantity, rs_images } = shipment;
       this.setState({
+        urls: rs_images,
         selectedSKU,
         dontAnimate: true,
         numberOfLabels: selectedSKU.sellable_quantity,
@@ -127,73 +220,47 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   saveShipmentForRemoval = () => {
-    const { selectedSKU, tracking_id } = this.state;
+    const { selectedSKU, tracking_id, fileList } = this.state;
     const { shipped_quantity, received_quantity, sellable_quantity, unsellable_quantity, user_note, id, rs_images } = selectedSKU;
 
     const totalQuantity = (sellable_quantity + unsellable_quantity);
 
     if (totalQuantity > shipped_quantity) {
-      notification.warning({
+      return notification.warning({
         message: 'Save Details',
         description: 'Sum of sellable and unsellable received quantity must be less or equal to Shipped Quantity.',
         top: 65
       });
-
-      return;
     }
 
-    const { uploadImagesToS3, saveShipmentForRemoval, getSkusForTrackingID } = this.props;
+    const { saveShipmentForRemoval, getSkusForTrackingID } = this.props;
 
-    const imagesToBeUploaded = (rs_images && rs_images.length) && rs_images.filter((image) => image.hasOwnProperty('isUploadedOnS3') && (!(image.isUploadedOnS3)));
-    const formatedImagesList = this.convertListStructure(imagesToBeUploaded);
 
-    if (formatedImagesList && formatedImagesList.length) {
-      uploadImagesToS3(formatedImagesList).then(({ uploadedImages }) => {
-        saveShipmentForRemoval({
-          id,
-          received_quantity: totalQuantity,
-          sellable_quantity,
-          unsellable_quantity,
-          user_note,
-          uploadedImages
-        }).then(() => {
-          getSkusForTrackingID(tracking_id).then(({ payload }) => {
-            const { removal_shipments } = payload;
+    const urls = fileList.map(({ response }) => {
+      if (response) return { ...response };
+    });
 
-            if (removal_shipments && removal_shipments.length) {
-              const shipment = removal_shipments.find(({ seller_sku_id }) => seller_sku_id === selectedSKU.seller_sku_id);
-              this.setState({
-                selectedSKU: shipment,
-                numberOfLabels: selectedSKU.sellable_quantity,
-                isReceivedQuantityEntered: (!shipment.received_quantity) ? true : false
-              });
-            }
+    saveShipmentForRemoval({
+      id,
+      received_quantity: totalQuantity,
+      sellable_quantity,
+      unsellable_quantity,
+      user_note,
+      uploadedImages: urls
+    }).then(() => {
+      getSkusForTrackingID(tracking_id).then(({ payload }) => {
+        const { removal_shipments } = payload;
+
+        if (removal_shipments && removal_shipments.length) {
+          const shipment = removal_shipments.find(({ seller_sku_id }) => seller_sku_id === selectedSKU.seller_sku_id);
+          this.setState({
+            selectedSKU: shipment,
+            numberOfLabels: selectedSKU.sellable_quantity,
+            isReceivedQuantityEntered: (!shipment.received_quantity) ? true : false
           });
-        });
+        }
       });
-    } else {
-      saveShipmentForRemoval({
-        id,
-        received_quantity: totalQuantity,
-        sellable_quantity,
-        unsellable_quantity,
-        user_note,
-        uploadedImages: rs_images
-      }).then(() => {
-        getSkusForTrackingID(tracking_id).then(({ payload }) => {
-          const { removal_shipments } = payload;
-
-          if (removal_shipments && removal_shipments.length) {
-            const shipment = removal_shipments.find(({ seller_sku_id }) => seller_sku_id === selectedSKU.seller_sku_id);
-            this.setState({
-              selectedSKU: shipment,
-              numberOfLabels: selectedSKU.sellable_quantity,
-              isReceivedQuantityEntered: (!shipment.received_quantity) ? true : false
-            });
-          }
-        });
-      });
-    }
+    });
   }
 
   clearStateValue = () => {
@@ -230,36 +297,18 @@ class FbaRemovalShipmentDetails extends React.Component {
     this.clearStateValue();
   }
 
-  getBase64 = file => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = error => reject(error);
+  handleChange = ({ fileList = [] }) => {
+    const { urls } = this.state;
+    const newUrls = [];
+
+    fileList.forEach(({ response }) => {
+      if (response && !urls.some(({ id, name }) => !id && name == response.name)) newUrls.push({ ...response });
     });
-  }
 
-  getImageAsBase64 = (file) => {
-    this.getBase64(file).then((base64Image) => {
-      const { selectedSKU } = this.state;
-      const { rs_images, tracking_number, seller_sku_id } = selectedSKU;
-      let imageCount = 1;
-
-      if (rs_images && rs_images.length) {
-        const fileNameWithOutExtension = rs_images[rs_images.length - 1].name.split('.');
-        const imageCountValue = fileNameWithOutExtension[0].split('_');
-        imageCount = Number(imageCountValue[2]) + 1;
-      }
-      rs_images.push({ url: base64Image, name: `${tracking_number}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false });
-      selectedSKU.rs_images = rs_images;
-      this.setState({ selectedSKU, uploading: false, dontAnimate: false, isReceivedQuantityEntered: true });
+    this.setState({
+      urls: [ ...urls, ...newUrls ],
+      fileList
     });
-  };
-
-  handleChange = (uploadedFile) => {
-    const { fileList, file } = uploadedFile;
-    this.setState({ fileList, uploading: true });
-    this.getImageAsBase64(file);
   };
 
   handleEnter = (e) => {
@@ -596,7 +645,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   render() {
-    const { fileList, selectedSKU, uploading, dontAnimate, isModalForStorageOpen } = this.state;
+    const { fileList, selectedSKU, uploading, dontAnimate, isModalForStorageOpen, urls } = this.state;
     const {
       seller_sku,
       inventory_action,
@@ -674,9 +723,9 @@ class FbaRemovalShipmentDetails extends React.Component {
             <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
               <div style={{ textAlign: 'center', marginTop: 10 }}>
                 <Carousel ref={node => (this.carousel = node)}>
-                  {(rs_images && rs_images.length) ? rs_images.map(({ url, name }) => {
+                  {(urls && urls.length) ? urls.map(({ url, id }) => {
                     return (
-                      <div key={name}>
+                      <div key={id}>
                         <img style={{ maxHeight: '160px', display: 'inline-block' }} src={url}></img>
                       </div>
                     )
@@ -685,15 +734,16 @@ class FbaRemovalShipmentDetails extends React.Component {
               </div>
             </Spin>
             {(!dontAnimate) && <div style={{ display: 'none' }}>
-              {(rs_images && rs_images.length) && this.carousel.goTo(rs_images.length - 1, false)}
+              {(fileList && fileList.length) && this.carousel.goTo(fileList.length - 1, false)}
             </div>}
             <div style={{ textAlign: 'center', marginTop: 5 }}>
               <Upload
-                showUploadList={false}
-                accept={'.jpg,.jpeg,.png'}
-                action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
+                showUploadList
+                accept='image/*'
+                multiple
+                beforeUpload={(file) => (acceptableFileType.includes(file.type))}
+                customRequest={this.handleUploadImages}
                 fileList={fileList}
-                beforeUpload={() => { return false }}
                 onChange={this.handleChange}>
                 <Button>
                   <Icon type='upload' /> Upload
