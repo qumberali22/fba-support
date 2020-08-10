@@ -173,7 +173,7 @@ class Api::V2::SellerSkusController < ApplicationController
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       products << {date: work_order.created_at, po_name: po_name, received: work_order.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: units_by_worker_order, expiry_date: work_order.expired_date}
     end
-    render json: {fulfillments: fulfillments }, status: 200
+    render json: {fulfillments: products }, status: 200
   end
 
 
