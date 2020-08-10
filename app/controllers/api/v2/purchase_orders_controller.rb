@@ -33,12 +33,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
     ((render json: {success: false, message: "Vendor Not found!"}, status: 404);return) if @vendor.blank?
-    
+
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     PoRefreshService.new(@vendor.id).refresh_current_po if params[:page].to_i == 1 && !(params[:without_pagination])
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
+    pos = pos.where(automatic_generated: false) if params[:hide_auto_generated]
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
