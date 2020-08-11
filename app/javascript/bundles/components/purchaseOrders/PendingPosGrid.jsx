@@ -260,7 +260,7 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'UPC',
-      field: 'upc',
+      field: 'vendoritem.vendorasin.upc',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value) {
