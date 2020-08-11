@@ -598,7 +598,7 @@ class SellerSku < ApplicationRecord
   end
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:)
-    saturation, saturation_beta = vendorasin.saturation(ids)
+    saturation, saturation_beta = vendorasin&.saturation(ids)
 
     hash.merge!(
       'asin' => vendorasin.try(:asin),
