@@ -420,18 +420,32 @@ export const downloadSubscriptionInvoice = (invoice) => (dispatch) => {
   dispatch({ type: 'DOWNLOAD_SUBSCRIPTION_INVOICE' });
 };
 
-export const downloadShipmentInvoice = (invoice) => (dispatch) => {
-  const {
-    preparation_charges: chargeList = [],
-    shipment_invoice_items: invoiceItems
-  } = invoice;
+export const downloadShipmentInvoice = (invoiceId) => (dispatch, getState) => {
+  dispatch({ type: 'DOWNLOAD_SHIPMENT_REQUEST' });
 
-  downloadCustomerInvoice({
-    invoice,
-    invoiceItems,
-    chargeList
+  return axios({
+    method: 'get',
+    url: `/api/v2/invoices/${invoiceId}`
+  }).then(({ data }) => {
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    downloadCustomerInvoice({
+      invoice: shipment_invoice,
+      invoiceItems: shipment_invoice_items,
+      chargeList: shipment_invoice.preparation_charges || []
+    });
+
+    return dispatch({ type: 'DOWNLOAD_SHIPMENT_SUCCESS' });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Get Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
   });
-  dispatch({ type: 'DOWNLOAD_SHIPMENT_INVOICE' });
 };
 
 export const downloadRemovalInvoices = (invoice) => (dispatch) => {
