@@ -206,6 +206,7 @@ const payment = (state = initialState, action) => {
         }
       };
     }
+    case 'DOWNLOAD_SHIPMENT_FAILED':
     case 'GET_PAYMENT_INVOICE_FAILED': {
       return {
         ...state,
