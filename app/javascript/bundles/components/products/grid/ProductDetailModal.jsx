@@ -1,10 +1,15 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin } from 'antd';
+import { Modal, PageHeader, Spin, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 
 export default class AddToShipmentModal extends Component {
   columnDefinitions = [
+    {
+      headerName: 'Date',
+      width: 120,
+      cellRenderer: ({ data }) => data.date ? moment(data.date).format('LL') : 'N/A'
+    },
     {
       headerName: 'PO Name',
       field: 'po_name',
@@ -12,27 +17,27 @@ export default class AddToShipmentModal extends Component {
       sortable: true,
     },
     {
-      headerName: 'Received',
-      field: 'received',
-      width: 90
-    },
-    {
       headerName: 'Ordererd',
       field: 'ordererd',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
+      width: 100,
+      sortable: true
+    },
+    {
+      headerName: 'Received',
+      field: 'received',
+      width: 110
     },
     {
       headerName: 'Shipped',
       field: 'shipped',
-      width: 140,
+      width: 100,
       sortable: true
     },
     {
       headerName: 'Reimbursed',
       field: 'reimbursed',
-      width: 90
+      width: 120,
+      cellRenderer: ({ value }) => value || 0
     },
     {
       headerName: 'Sold',
@@ -42,14 +47,25 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Expiry Date',
       feild: 'expiry_date',
-      width: 100,
+      width: 120,
       cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
     },
     {
-      headerName: 'Date',
-      feild: 'Date',
-      width: 100,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
+      headerName: 'To be Expired in',
+      feild: 'expiry_date',
+      width: 160,
+      cellRenderer: ({ value }) => value ? moment(value).fromNow() : 'N/A'
+    },
+    {
+      headerName: 'Status',
+      width: 120,
+      cellRendererFramework: ({ data }) => {
+        const { sold, shipped } = data || {};
+        if (sold == 0) return <Tag color='purple'>Pending</Tag>;
+        if (sold && sold < shipped) return <Tag color='orange'>Patially Sold</Tag>;
+        if (shipped == sold) return <Tag color='green'>Sold</Tag>;
+        return <div>N/A</div>;
+      }
     }
   ];
 
@@ -79,7 +95,7 @@ export default class AddToShipmentModal extends Component {
         <div>
           <PageHeader
             style={{ height: '54px' }}
-            title='Product Details'
+            title='Workorder History'
           />
           <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: 'calc(70vh - 54px)', padding: '10px' }}>
