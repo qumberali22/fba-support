@@ -1,14 +1,19 @@
 import React, { useEffect, useState, useImperativeHandle, forwardRef } from 'react';
-import { Button, Input } from 'antd';
+import { Button, Input, Alert } from 'antd';
 
 const { Group } = Input;
 
 let video;
 let canvas;
-export default ({ height, width }) => {
+export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
   const [image, setImage] = useState('');
+  const [streamError, setStreamError] = useState('')
 
-  useEffect(() => {
+  useImperativeHandle(ref, () => ({
+    getImage: () => image
+  }))
+  
+  const startStream = () => {
     navigator.mediaDevices
       .getUserMedia({
         video: {
@@ -17,9 +22,24 @@ export default ({ height, width }) => {
         },
         audio: false
       })
-        .then((stream) => {
-          video && (video.srcObject = stream)
-        })
+      .then((stream) => {
+        video && (video.srcObject = stream)
+      })
+      .catch((err) => {
+        setStreamError(err.message)
+      })
+  }
+
+  const stopStream = () => {
+    video && video.srcObject
+      .getTracks()
+      .forEach((track) => track.stop())
+  }
+
+  useEffect(() => {
+    startStream();
+
+    return () => stopStream()
   }, [])
 
   const handeCaptureImage = () => {
@@ -27,6 +47,9 @@ export default ({ height, width }) => {
     context.drawImage(video, 0, 0, width, height)
     const image = canvas.toDataURL('image/jpeg', 0.5)
     setImage(image);
+
+    stopStream();
+    onCaptured && onCaptured(image);
   }
 
   return (
@@ -38,6 +61,21 @@ export default ({ height, width }) => {
         height={height}
         style={{ display: image ? 'none' : 'block' }}
       />
+      {streamError
+        && (
+          <div
+            style={{
+              position: 'absolute',
+              width: 'calc(100% - 48px)',
+              top: '100px',
+            }}>
+            <Alert
+              message={streamError}
+              description='Please allow Sales.Support to access your Camera.'
+              type='error'
+            />
+          </div>
+        )}
       <canvas
         ref={(c) => canvas = c}
         width={width}
@@ -53,6 +91,7 @@ export default ({ height, width }) => {
         <div>
           <Group compact>
             <Button
+              disabled={streamError}
               onClick={handeCaptureImage}
               icon='camera'
               type='primary'>
@@ -60,7 +99,11 @@ export default ({ height, width }) => {
             </Button>
             <Button
               disabled={!image}
-              onClick={() => setImage('')}
+              onClick={() => {
+                setImage('');
+                startStream();
+                onRemoved && onRemoved();
+              }}
               icon='delete'
               type='danger'>
               Remove
@@ -70,4 +113,4 @@ export default ({ height, width }) => {
       </div>
     </div>
   )
-}
+})

@@ -17,7 +17,8 @@ import {
   Modal,
   DatePicker,
   notification,
-  InputNumber
+  InputNumber,
+  Switch
 } from "antd";
 import moment from 'moment';
 import axios from 'axios';
@@ -82,7 +83,9 @@ class FbaRemovalShipmentDetails extends React.Component {
     newRowNumberForStorage: '',
     newPalletNumberForStorage: '',
     isNewLocationNodeVisible: false,
-    isAddToWorkOrderModalOpen: false
+    isAddToWorkOrderModalOpen: false,
+    isMediaModalOpen: false,
+    isImageFromStorage: true
   }
 
   handleUploadImages = ({ file, onError, onProgress, onSuccess }) => {
@@ -646,7 +649,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   render() {
-    const { fileList, selectedSKU, uploading, dontAnimate, isModalForStorageOpen, urls } = this.state;
+    const { fileList, selectedSKU, uploading, dontAnimate, isModalForStorageOpen, urls, isImageFromStorage } = this.state;
     const {
       seller_sku,
       inventory_action,
@@ -737,19 +740,35 @@ class FbaRemovalShipmentDetails extends React.Component {
             {(!dontAnimate) && <div style={{ display: 'none' }}>
               {(fileList && fileList.length) && this.carousel.goTo(fileList.length - 1, false)}
             </div>}
-            <div style={{ textAlign: 'center', marginTop: 5 }}>
-              <Upload
-                showUploadList
-                accept='image/*'
-                multiple
-                beforeUpload={(file) => (acceptableFileType.includes(file.type))}
-                customRequest={this.handleUploadImages}
-                fileList={fileList}
-                onChange={this.handleChange}>
-                <Button>
-                  <Icon type='upload' /> Upload
-                </Button>
-              </Upload>
+            <div style={{ marginTop: 5, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <Switch
+                checked={isImageFromStorage}
+                style={{ marginRight: '20px', width: '100px' }}
+                checkedChildren='Storage'
+                unCheckedChildren='Camera'
+                onChange={(isImageFromStorage) => this.setState({ isImageFromStorage })}
+              />
+              {!isImageFromStorage
+                ? (
+                  <Button
+                    onClick={() => this.setState({ isMediaModalOpen: true })}
+                    icon='camera'>
+                    Camera
+                  </Button>
+                ) : (
+                  <Upload
+                    showUploadList
+                    accept='image/*'
+                    multiple
+                    beforeUpload={(file) => (acceptableFileType.includes(file.type))}
+                    customRequest={this.handleUploadImages}
+                    fileList={fileList}
+                    onChange={this.handleChange}>
+                    <Button>
+                      <Icon type='upload' /> Upload from Storage
+                    </Button>
+                  </Upload>
+                )}
             </div>
             <div style={{ textAlign: 'center', marginTop: 10 }}>
             </div>
@@ -856,7 +875,11 @@ class FbaRemovalShipmentDetails extends React.Component {
               onAddedIntoWorkOrder={() => this.componentDidMount()}
             />
 
-            <MediaModal/>
+            <MediaModal
+              {...this.props}
+              {...this.state}
+              onClose={() => this.setState({ isMediaModalOpen: false })}
+            />
           </div>
         </Spin>
       </div>
