@@ -9,7 +9,7 @@
 #  disposition                :string(20)
 #  shipped_quantity           :integer          default(0)
 #  carrier                    :string(70)
-#  tracking_number            :string(100)
+#  tracking_number            :text(65535)
 #  seller_sku_id              :integer
 #  user_id                    :integer
 #  created_at                 :datetime         not null
@@ -34,7 +34,6 @@
 #
 #  index_fba_removal_shipments_on_seller_sku_id  (seller_sku_id)
 #  index_fba_removal_shipments_on_user_id        (user_id)
-#  unique_index                                  (seller_sku_id,order_id,tracking_number) UNIQUE
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
