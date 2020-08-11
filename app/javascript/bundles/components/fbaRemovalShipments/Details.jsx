@@ -26,6 +26,7 @@ import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
 import AddToWorkOrderModal from './AddToWorkOrderModal';
+import MediaModal from './ImageCapture/MediaModal';
 
 const { Option } = Select;
 const acceptableFileType = ['image/png', 'image/jpg', 'image/gif', 'image/jpeg']
@@ -854,6 +855,8 @@ class FbaRemovalShipmentDetails extends React.Component {
               onClose={() => this.setState({ isAddToWorkOrderModalOpen: false })}
               onAddedIntoWorkOrder={() => this.componentDidMount()}
             />
+
+            <MediaModal/>
           </div>
         </Spin>
       </div>
