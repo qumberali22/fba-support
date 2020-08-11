@@ -159,6 +159,7 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def fulfillments
     seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    ((render json: {fulfillments: [] }, status: 200);return) unless seller_sku.work_orders.where.not(expired_date: nil).present?
     ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
     products = []
     work_orders = seller_sku.work_orders.where(workable_type: "PendingPo").order("created_at asc")
