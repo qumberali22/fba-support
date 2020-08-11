@@ -106,7 +106,6 @@ class Vendoritem < ApplicationRecord
       vendortitle: vendortitle,
       vendor: vendor&.name,
       vendor_id: vendor_id,
-      upc: try(:vendorasin).try(:upc),
       cost: cost,
       buyboxprice: try(:vendorasin).try(:buyboxprice),
       fbafee: try(:vendorasin).try(:fbafee),
