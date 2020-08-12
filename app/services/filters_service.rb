@@ -87,9 +87,9 @@ class FiltersService
                         "vendorasins.packagequantity"
                       elsif key == "totaloffers"
                         "vendorasins.totaloffers"
-                      elsif key == "fbaoffers"
+                      elsif key.include?("fbaoffers")
                         "vendorasins.fbaoffers"
-                      elsif key == "fbmoffers"
+                      elsif key.include?("fbmoffers")
                         "vendorasins.fbmoffers"
                       elsif key.include?("salesrank")
                         "vendorasins.salesrank"
