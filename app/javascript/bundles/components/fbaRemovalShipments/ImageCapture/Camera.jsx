@@ -45,11 +45,11 @@ export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
   const handeCaptureImage = () => {
     const context = canvas.getContext('2d')
     context.drawImage(video, 0, 0, width, height)
-    const image = canvas.toDataURL('image/jpeg', 0.5)
-    setImage(image);
-
-    stopStream();
-    onCaptured && onCaptured(image);
+    canvas.toBlob((blob) => {
+      setImage(blob);
+      stopStream();
+      onCaptured && onCaptured(blob);
+    })
   }
 
   return (

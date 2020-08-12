@@ -85,7 +85,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     isNewLocationNodeVisible: false,
     isAddToWorkOrderModalOpen: false,
     isMediaModalOpen: false,
-    isImageFromStorage: true
+    isImageFromStorage: localStorage.getItem('isImageFromStorage') || false
   }
 
   handleUploadImages = ({ file, onError, onProgress, onSuccess }) => {
@@ -729,7 +729,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                 <Carousel ref={node => (this.carousel = node)}>
                   {(urls && urls.length) ? urls.map(({ url, id }) => {
                     return (
-                      <div key={id}>
+                      <div key={url}>
                         <img style={{ maxHeight: '160px', display: 'inline-block' }} src={url}></img>
                       </div>
                     )
@@ -746,7 +746,10 @@ class FbaRemovalShipmentDetails extends React.Component {
                 style={{ marginRight: '20px', width: '100px' }}
                 checkedChildren='Storage'
                 unCheckedChildren='Camera'
-                onChange={(isImageFromStorage) => this.setState({ isImageFromStorage })}
+                onChange={(isImageFromStorage) => {
+                  this.setState({ isImageFromStorage });
+                  localStorage.setItem('isImageFromStorage', isImageFromStorage);
+                }}
               />
               {!isImageFromStorage
                 ? (
@@ -878,6 +881,19 @@ class FbaRemovalShipmentDetails extends React.Component {
             <MediaModal
               {...this.props}
               {...this.state}
+              onUploaded={(url) => {
+                this.setState({
+                  urls: [...urls, url],
+                  fileList: [
+                    ...fileList,
+                    {
+                      uid: Date.now(),
+                      response: url,
+                      name: url.name
+                    }
+                  ]
+                })
+              }}
               onClose={() => this.setState({ isMediaModalOpen: false })}
             />
           </div>
