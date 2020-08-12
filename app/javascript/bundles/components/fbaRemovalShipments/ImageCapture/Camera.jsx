@@ -81,7 +81,7 @@ export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
             }}>
             <Alert
               message={streamError.message}
-              description={stopStream.description}
+              description={streamError.description}
               type='error'
             />
           </div>
@@ -101,7 +101,7 @@ export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
         <div>
           <Group compact>
             <Button
-              disabled={streamError}
+              disabled={streamError || image}
               onClick={handeCaptureImage}
               icon='camera'
               type='primary'>
