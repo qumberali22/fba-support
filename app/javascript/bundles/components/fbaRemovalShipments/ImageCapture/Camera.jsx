@@ -17,7 +17,7 @@ export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
     if (!navigator.mediaDevices) {
       return setStreamError({
         message: 'Connection is not Secure',
-        description: 'Please use secure connnection is otder to access media services'
+        description: 'Please use secure connnection in order to access media services'
       });
     }
   
@@ -33,7 +33,10 @@ export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
         video && (video.srcObject = stream)
       })
       .catch((err) => {
-        setStreamError({ message: err.message });
+        setStreamError({
+          message: err.message,
+          description: 'Please allow Sales.Support to access your Camera.'
+        });
       })
   }
 
@@ -78,7 +81,7 @@ export default forwardRef(({ height, width, onCaptured, onRemoved }, ref) => {
             }}>
             <Alert
               message={streamError.message}
-              description={ stopStream.description || 'Please allow Sales.Support to access your Camera.'}
+              description={stopStream.description}
               type='error'
             />
           </div>

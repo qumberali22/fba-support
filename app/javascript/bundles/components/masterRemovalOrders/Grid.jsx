@@ -179,6 +179,23 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
       ]
+    }, {
+      headerName: 'Actions',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        const { tracking_number } = data || {};
+
+        return (
+          <Tooltip title='Go To FBA Removal Page'>
+            <Button
+              size='small'
+              icon='link'
+              onClick={() => window.open(`/react/fba_removal_shipments/${tracking_number}`, 'blank')}
+            />
+          </Tooltip>
+        )
+      }
     }
   ];
 
