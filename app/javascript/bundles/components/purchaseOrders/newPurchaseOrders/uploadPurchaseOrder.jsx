@@ -108,9 +108,9 @@ class Grid extends React.Component {
 
   downloadSampleTemplate = () => {
     const dummyData = [{
-      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', constrSku: '', title: '', minPrice: '', maxPrice:''
+      asin:'', upc:'', vendorUpc: '', sellerSku:'', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', constrSku: '', title: '', minPrice: '', maxPrice:''
     }];
-    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', bundleQuantity: 'BUNDLE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
+    const headers = { asin: 'ASIN', upc: 'UPC', vendorUpc: 'Vendor UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', bundleQuantity: 'BUNDLE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
 
     downloadCsv(dummyData, headers, 'sample_po_template.csv');
   }
