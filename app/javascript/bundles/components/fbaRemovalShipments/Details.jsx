@@ -768,7 +768,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     fileList={fileList}
                     onChange={this.handleChange}>
                     <Button>
-                      <Icon type='upload' /> Upload from Storage
+                      <Icon type='upload' /> Upload
                     </Button>
                   </Upload>
                 )}
