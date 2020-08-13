@@ -128,8 +128,8 @@ class FileUpload < ApplicationRecord
   end
 
   def generate_vendor_items
-    columns = [:vendorasin_id, :asin, :catalog_cost, :vendortitle, :upc,
-                :vendorsku, :vendor_id, :item_description, :inbound_fee]
+    columns = [:vendorasin_id, :asin, :catalog_cost, :vendortitle,
+               :vendorsku, :vendor_id, :item_description, :inbound_fee]
     processed_entries = entries.processed.load
     if processed_entries.count == 0
       update(status: "errored", error_message: "No Valid Entries found")
