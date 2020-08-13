@@ -46,6 +46,7 @@ export const getMasterStorageInvoices = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
     const { response } = error || {};
     const { data } = response || {};
     if (!(isEmpty(data)) && (data.message)) {
