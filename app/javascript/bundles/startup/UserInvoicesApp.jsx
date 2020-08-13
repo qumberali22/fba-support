@@ -4,10 +4,8 @@ import axios from 'axios';
 
 import configureStore from '../store/userInvoicesStore';
 import UserInvoicesContainer from '../containers/userInvoicesContainer';
-import { pendingRequestInterceptors, pendingRsponseInterceptors } from '../../utils/interceptors';
+import '../../utils/interseptors';
 
-axios.interceptors.request.use(...pendingRequestInterceptors);
-axios.interceptors.response.use(...pendingRsponseInterceptors);
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.

@@ -8,7 +8,7 @@ import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoInd
 import PendingPosContainer from '../containers/purchaseOrders/PendingPosContainer';
 import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
 import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
-import { pendingRequestInterceptors, pendingRsponseInterceptors } from '../../utils/interceptors';
+import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -16,8 +16,6 @@ import "ag-grid-community/dist/styles/ag-theme-balham.css";
 import { LicenseManager } from "ag-grid-enterprise";
 LicenseManager.setLicenseKey(null);
 
-axios.interceptors.request.use(...pendingRequestInterceptors);
-axios.interceptors.response.use(...pendingRsponseInterceptors);
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
