@@ -98,6 +98,16 @@ class Grid extends React.Component {
           width: 90,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
+          headerName: 'UPC',
+          field: 'vendoritem.vendorasin.upc',
+          width: 110,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Vendor UPC',
+          field: 'vendoritem.upc',
+          width: 110,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'Vendor SKU',
           field: 'vendoritem.vendorsku',
           width: 120,
@@ -914,7 +924,7 @@ class Grid extends React.Component {
             ref={(ref) => this.searchBox = ref}
             disabled={fetching}
             suffix={
-              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
+              <Tooltip key='5a' title="UPC/Vendor UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
                 <Icon type="question-circle" />
               </Tooltip>
             }

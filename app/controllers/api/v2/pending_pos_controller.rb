@@ -404,12 +404,12 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_pending_pos
     if current_user.admin? || current_user.owner_worker?
-      PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor])
+      PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
     elsif current_user.warehouse_worker?
       if current_user.worker_of_affiliate?
         current_user.warehouse_manager.pending_pos_for_work_orders
       else
-        current_user.warehouse_manager.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor])
+        current_user.warehouse_manager.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
       end
     else
       current_user.pending_pos_for_work_orders
@@ -422,7 +422,7 @@ class Api::V2::PendingPosController < ActionController::API
     total_pos = total_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search)',
+                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search) ',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)

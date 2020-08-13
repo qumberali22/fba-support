@@ -102,11 +102,11 @@ class Vendoritem < ApplicationRecord
   def as_json(options={})
     {
       id: id,
+      upc: upc,
       asin: asin.presence || try(:vendorasin).try(:asin),
       vendortitle: vendortitle,
       vendor: vendor&.name,
       vendor_id: vendor_id,
-      upc: try(:vendorasin).try(:upc),
       cost: cost,
       buyboxprice: try(:vendorasin).try(:buyboxprice),
       fbafee: try(:vendorasin).try(:fbafee),
@@ -248,5 +248,10 @@ class Vendoritem < ApplicationRecord
 
   def complete_fba_fee
     vendorasin.fbafee.to_f + current_storage_fee.to_f
+  end
+
+  def upc
+    current_upc = super
+    current_upc.presence || vendorasin&.upc
   end
 end
