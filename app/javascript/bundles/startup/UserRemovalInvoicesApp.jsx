@@ -1,7 +1,6 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Switch,  Route } from 'react-router-dom'
-import axios from 'axios';
 
 import configureStore from '../store/userRemovalInvoicesStore';
 import UserRemovalInvoicesContainer from '../containers/removalInvoices/userRemovalInvoicesContainer';
@@ -12,7 +11,6 @@ import "ag-grid-community/dist/styles/ag-theme-balham.css";
 
 import { LicenseManager } from "ag-grid-enterprise";
 LicenseManager.setLicenseKey(null);
-
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
