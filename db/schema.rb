@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200811094857) do
+ActiveRecord::Schema.define(version: 20200812091541) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -148,6 +148,21 @@ ActiveRecord::Schema.define(version: 20200811094857) do
     t.index ["pending_po_index_id"], name: "index_customer_invoices_on_pending_po_index_id", using: :btree
     t.index ["user_id"], name: "index_customer_invoices_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_customer_invoices_on_vendor_id", using: :btree
+  end
+
+  create_table "drop_ship_mappings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "site_name"
+    t.string   "site_identifier"
+    t.string   "amazon_identifier"
+    t.datetime "last_updated_at"
+    t.float    "old_price",         limit: 24
+    t.integer  "old_quantity"
+    t.float    "current_price",     limit: 24
+    t.integer  "current_quantity"
+    t.integer  "user_id"
+    t.datetime "created_at",                   null: false
+    t.datetime "updated_at",                   null: false
+    t.index ["user_id"], name: "index_drop_ship_mappings_on_user_id", using: :btree
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|

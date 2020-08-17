@@ -124,6 +124,7 @@ class User < ApplicationRecord
   belongs_to :warehouse_manager, class_name: "User", optional: true
 
   has_many  :report_logs
+  has_many  :drop_ship_mappings
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
