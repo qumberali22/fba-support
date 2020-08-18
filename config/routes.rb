@@ -713,6 +713,8 @@ Rails.application.routes.draw do
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
 
+  get '/react/drop-ships' => 'react/drop_ships#upload_drop_ship'
+
   namespace :react do
     resources :seller_skus do
       collection do
