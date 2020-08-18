@@ -1,4 +1,4 @@
-class Api::V2::DropShipsControler < ActionController::API
+class Api::V2::DropShipsController < ActionController::API
   before_action :authenticate_user!
 
   def create
