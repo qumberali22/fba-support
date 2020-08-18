@@ -223,7 +223,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def update_seller_sku(update_vendor = false)
-    if seller_sku.present?
+    if seller_sku
       formatted_margin = margin.infinite? ? 0.0 : margin
       seller_sku.update(profit: profit,
                         margin: formatted_margin,

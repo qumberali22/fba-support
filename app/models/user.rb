@@ -132,6 +132,7 @@ class User < ApplicationRecord
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
+  has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
   scope :active_users, -> {where(active: true)}
@@ -572,9 +573,9 @@ class User < ApplicationRecord
 
   def inbound_shipments_for_work_order
     shipments = if is_affiliate_manager?
-                  InboundShipment.where(user_id: [id, affiliates.ids].flatten)
+                  InboundShipment.where(user_id: [id, affiliates.ids].flatten).or(InboundShipment.where(generated_by_id: [id, affiliates.ids]))
                 else
-                  inbound_shipments
+                  InboundShipment.where(generated_by_id: [id, inbound_shipments.ids])
                 end
     shipments
   end

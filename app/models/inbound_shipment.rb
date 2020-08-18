@@ -38,7 +38,7 @@
 #  tranport_content_tmp              :text(65535)
 #  sid_label_count                   :integer          default(0)
 #  pending_po_index_id               :integer
-#  generated_by                      :integer
+#  generated_by_id                   :integer
 #
 # Indexes
 #
@@ -65,6 +65,7 @@ class InboundShipment < ApplicationRecord
   has_one   :shipment_invoice
   has_many  :shipment_locations
   accepts_nested_attributes_for :ship_cus_invoice
+  belongs_to :generated_by, class_name: 'User'
 
   mount_uploader :attachment, AttachmentUploader
 
@@ -114,7 +115,8 @@ class InboundShipment < ApplicationRecord
         address_line1: address_line1,
         address_line2: address_line2,
         city: city,
-        locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil
+        locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil,
+        generated_by: generated_by
       }
   end
 
