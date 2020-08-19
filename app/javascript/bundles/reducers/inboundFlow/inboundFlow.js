@@ -1,5 +1,6 @@
 const initialState = {
   fetching: false,
+  fetchingCompanies: false,
   receiving: [],
   total: 0,
   filters: [],
@@ -156,20 +157,20 @@ const inboundFlow = (state = initialState, action) => {
     case 'GET_COMPANIES_FOR_RECEIVING_REQUEST': {
       return {
         ...state,
-        fetching: true
+        fetchingCompanies: true
       };
     }
     case 'GET_COMPANIES_FOR_RECEIVING_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingCompanies: false,
         ...action.payload
       };
     }
     case 'GET_COMPANIES_FOR_RECEIVING_FAILED': {
       return {
         ...state,
-        fetching: false
+        fetchingCompanies: false
       };
     }
     case 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST': {
