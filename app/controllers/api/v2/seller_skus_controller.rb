@@ -62,6 +62,7 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where(cost: [0, nil]) if filter[:field] == "missing_cost" and filter[:value].present?
       @inventories = @inventories.where(stranded: filter[:value]) if filter[:field] == "stranded" and filter[:value].present?
       @inventories = @inventories.where(skip_from_calculation: filter[:value]) if filter[:field] == "skip_from_calculation" and !(filter[:value].nil?)
+      @inventories = @inventories.where("quanity_to_be_expired_in_month > 0") if filter[:field] == "expire_in_month" and filter[:value]
       @inventories = @inventories.joins(vendoritems: :vendor).where(vendoritems: {vendors: {id: filter[:value]}}) if filter[:field] == "vendor_id" and filter[:value].present?
       @days_of_sale = filter[:value] if filter[:field] == "days_of_sale"
     end
@@ -132,7 +133,6 @@ class Api::V2::SellerSkusController < ApplicationController
     if (current_user.admin? || current_user.is_affiliate_manager)
       user = User.find_by(id: params[:user_id])
       ((render json: {success: false, message: "User not found!"}, status: 404);return) if user.blank?
-      
       set_inventories user, true
     else
       render json: { success: false, message: "You are not allowed to do this action"}, status: 401
@@ -156,6 +156,16 @@ class Api::V2::SellerSkusController < ApplicationController
     else
       render json: { status: 401, error: 'You are not authorized to perform this action' }
     end
+  end
+
+  def fulfillments
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    seller_sku = user.seller_skus.find_by(id: params[:id])
+    ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
+    work_orders = seller_sku.work_orders.where.not(expired_date: nil, workable_type: "PendingPo")
+    ((render json: {fulfillments: [] }, status: 200);return) unless work_orders.present?
+    products = seller_sku.process_work_orders(work_orders)
+    render json: {fulfillments: products }, status: 200
   end
 
 

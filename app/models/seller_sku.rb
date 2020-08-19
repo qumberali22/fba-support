@@ -119,6 +119,7 @@ class SellerSku < ApplicationRecord
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'
   has_many    :vendoritems
   has_many    :pending_pos, through: :vendoritems
+  has_many    :work_orders, class_name: 'OutboundShipment', through: :vendoritems
   has_many    :mws_order_items
   # , foreign_key: :sku, primary_key: :sku
   has_many    :inventory_histories, dependent: :destroy
@@ -584,6 +585,22 @@ class SellerSku < ApplicationRecord
         data: { user_id: user.id, seller_sku: sku, error: "Error in Repricer #{e}"}
       )
     end
+  end
+
+  def process_work_orders(w_orders)
+    w_orders = w_orders.order("created_at asc")
+    products = []
+    first_received_date = w_orders.pluck(:created_at).first
+    mws_order_items = user.mws_orders.joins(mws_order_items: :seller_sku).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com").where(mws_order_items: {seller_sku_id: id})
+    units_sold = mws_order_items.sum("mws_order_items.quantity")
+    w_orders.each do |work_order|
+      pending_po = work_order.workable
+      units_sold -= work_order.in_shipment_quantity.to_i
+      units_by_worker_order = (units_sold > 0) ? work_order.in_shipment_quantity : 0
+      po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
+      products << {date: work_order.created_at, po_name: po_name, received: work_order.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: units_by_worker_order, expiry_date: work_order.expired_date}
+    end
+    products
   end
 
   private

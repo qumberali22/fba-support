@@ -161,6 +161,10 @@ when 'production'
     runner "StatsForReOrderSkusWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '01:00 pm' do
+    rake "reports:update_quantity_to_be_expire_in_month", :environment => :production
+  end
+  
   every 1.day, at: '02:00 pm' do
     rake "reports:check_pending_products", :environment => :production
   end

@@ -317,6 +317,47 @@ export const setMissingCostFilter = (missingCost) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }
 
+export const setExpireInMonthFilter = ({ isExpireInMonth }) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'expire_in_month' });
+  if (filterIndex !== -1) {
+    if (!isExpireInMonth) {
+      filters.splice(filterIndex, 1);
+    } else {
+      filters[filterIndex].value = isExpireInMonth;
+    }
+  } else if (isExpireInMonth) {
+    filters.push({ field: 'expire_in_month', value: isExpireInMonth });
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
+
+export const getProductDetail = ({ id }) => (dispatch) => {
+  dispatch({ type: 'GET_PRODUCTS_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/seller_skus/${id}/fulfillments`,
+  })
+    .then(({ data }) => {
+      const { fulfillments } = data || {};
+      dispatch({
+        type: 'GET_PRODUCTS_DETAILS_SUCCESS',
+        payload: { productDetails: fulfillments }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'Get Product Details',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_PRODUCTS_DETAILS_FAILED' });
+    });
+};
+
 export const getExportProducts = ({ inventoryOf, withoutPagination }) => (dispatch, getState) => {
   const { filters } = getState().products;
   dispatch({ type: 'GET_EXPORT_PRODUCTS_REQUEST' });
