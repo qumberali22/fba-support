@@ -125,6 +125,11 @@
                      <%= link_to 'All Orders [Beta]', react_all_orders_path %>
                   </li>
                <% end %>
+               <% if current_user.global_workable? %>
+                  <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
+                     <%= link_to 'Combined Orders', react_combined_orders_path %>
+                  </li>
+               <% end %>
             </ul>
          </li>
          <% if !(current_user.warehouse_worker?) %>

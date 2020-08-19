@@ -15,5 +15,8 @@ class React::PurchaseOrdersController < ApplicationController
 
     def bulk_shipment
     end
+
+    def combined_orders
+    end
   end
   
