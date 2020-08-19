@@ -36,7 +36,7 @@ class Grid extends React.Component {
         break;
       }
       case Shipment: {
-        downloadShipmentInvoice(invoice)
+        downloadShipmentInvoice(invoice.id)
         break;
       }
       case Removal: {

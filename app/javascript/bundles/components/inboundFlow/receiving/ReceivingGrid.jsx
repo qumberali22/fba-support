@@ -193,6 +193,12 @@ class Grid extends React.Component {
     sortable: true
   }, {
     headerName: 'UPC',
+    field: 'pending_po.vendoritem.vendorasin.upc',
+    width: 160,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Vendor UPC',
     field: 'pending_po.vendoritem.upc',
     width: 160,
     sortable: true,
@@ -432,14 +438,31 @@ class Grid extends React.Component {
     this.receiveModal = instance;
   }
 
-  handleModalOpen = ({ id, node, packcount }) => {
-    this.setState({
-      isModalOpen: true,
-      selectedId: id,
-      selectedNode: node
-    });
+  handleModalOpen = ({ id, node }) => {
+    const { checkSku, getLocations } = this.props;
 
-    this.receiveModal.setState({ packcount });
+    checkSku({ id }).then(({ pendingPo }) => {
+      if (!pendingPo) return;
+
+      node.data.pending_po = pendingPo;
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true,
+        suppressFlash: true
+      });
+
+      const { vendoritem } = pendingPo;
+      const { seller_sku } = vendoritem || {};
+      const { user_id } = seller_sku || {};
+
+      getLocations({ userId: user_id })
+
+      this.setState({
+        isModalOpen: true,
+        selectedId: id,
+        selectedNode: node
+      });
+    });
   }
 
   handleModalClose = () => {
@@ -646,6 +669,20 @@ class Grid extends React.Component {
     getReceivings();
   }
 
+  onSubmitNewLocation = ({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
+    const { saveNewLocation, getLocations } = this.props;
+    saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+      if (!isAdded) return;
+
+      const { row, pallet } = rest;
+      getLocations({ userId }).then(({ locations }) => {
+        const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+        setParentFields({ location: id });
+      });
+      setIsLocationPanelOpen(false);
+    });
+  }
+
   render() {
     const {
       users,
@@ -658,7 +695,6 @@ class Grid extends React.Component {
       getVendors,
       getLocations,
       internalStorage,
-      saveNewLocation,
       addIntoInternalStorage
     } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
@@ -695,6 +731,7 @@ class Grid extends React.Component {
             <div>
               <div>Receiving</div>
               <Checkbox
+                disabled={fetching}
                 onChange={this.handleSetFilterCompleted}
                 style={{ marginTop: '10px' }}>
                 Only Completed
@@ -707,6 +744,7 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
+                    disabled={fetching}
                     key='1'
                     maxTagTextLength={10}
                     showSearch
@@ -723,6 +761,7 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
+                    disabled={fetching}
                     key='2'
                     maxTagTextLength={10}
                     showSearch
@@ -740,8 +779,9 @@ class Grid extends React.Component {
                 )
               }
               <Input
+                disabled={fetching}
                 suffix={
-                  <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code">
+                  <Tooltip title="UPC/Vendor UPC/ASIN/SKU/Product Name/Customer Code">
                     <Icon type="question-circle" />
                   </Tooltip>
                 }
@@ -755,6 +795,7 @@ class Grid extends React.Component {
               />
               <Tooltip title='Add to Internal Storage'>
                 <Button
+                  disabled={fetching}
                   style={{ marginLeft: '5px' }}
                   onClick={() => this.setState({ isInternalStorageModalOpen: true })}
                   type='primary'>
@@ -766,6 +807,7 @@ class Grid extends React.Component {
               <div style={{ marginTop: '5px'}}>
                 <div style={{ float: 'right' }}>
                   <Input
+                    disabled={fetching}
                     suffix={
                       <Tooltip title="PO#/Order ID">
                         <Icon type="question-circle" />
@@ -840,6 +882,8 @@ class Grid extends React.Component {
           onClose={this.handleModalClose}
           getSticker={this.handleGetSticker}
           handleChildInstance={this.handleChildInstance}
+          onSubmitNewLocation={this.onSubmitNewLocation}
+          loadingNewLocation={fetchingNewLocation}
         />
 
         <InternalStorageModal
@@ -852,18 +896,7 @@ class Grid extends React.Component {
           }}
           loadingVendor={fetchingVendors}
           loadingLocation={fetchingLocations}
-          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
-            saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
-              if (!isAdded) return;
-
-              const { row, pallet } = rest;
-              getLocations({ userId }).then(({ locations }) => {
-                const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
-                setParentFields({ location: id });
-              });
-              setIsLocationPanelOpen(false);
-            });
-          }}
+          onSubmitNewLocation={this.onSubmitNewLocation}
           locations={locations}
           loadingNewLocation={fetchingNewLocation}
           vendors={vendors}

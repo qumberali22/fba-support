@@ -357,3 +357,41 @@ export const getProductDetail = ({ id }) => (dispatch) => {
       return dispatch({ type: 'GET_PRODUCTS_DETAILS_FAILED' });
     });
 };
+
+export const getExportProducts = ({ inventoryOf, withoutPagination }) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  dispatch({ type: 'GET_EXPORT_PRODUCTS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus',
+    params: {
+      without_pagination: withoutPagination,
+      inventory_of: inventoryOf,
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { items } = data || {};
+      dispatch({ type: 'GET_EXPORT_PRODUCTS_SUCCESS' });
+
+      return { products: items };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Get Products',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_EXPORT_PRODUCTS_FAILED' });
+
+      return { error };
+    });
+};

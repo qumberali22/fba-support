@@ -35,7 +35,7 @@ class CardInformation extends React.Component {
         }
 
         const token = response.token.id;
-        // SAVING USER CARD INFORMAING
+        // SAVING USER CARD INFORMATION
         createUserSubscription({ token }).then(({ success }) => {
           if (!success) return
 
@@ -114,14 +114,13 @@ class CardInformation extends React.Component {
                   <h2>Welcome to the FBA Community!</h2>
                   <h4>Your 30 days trial has started!</h4>
                   <ul style={{ marginLeft: '-20px' }}>
-                    <li>Please Add a valid card for your monthly subscription for <strong>$99.99</strong>. Or Skip to add payment information later.</li>
+                    <li>Please Add a valid card or bank account details for your monthly subscription for one of following Plans.</li>
                   </ul>
                   <h5>Things to Know:</h5>
                   <ul style={{ marginLeft: '-20px' }}>
                     <li>You won't be charged until after your first free month.</li>
                     <li>We will remind you before your trial ends</li>
                     <li>You can cancel at anytime!</li>
-                    <li>If you prefer to avoid a CC fee, please feel free to initiate your ACH details within the settings page.</li>
                   </ul>
                 </React.Fragment>
               )}

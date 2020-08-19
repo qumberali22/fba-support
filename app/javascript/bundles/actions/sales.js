@@ -139,3 +139,39 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
 }
+
+export const getExportSales = ({ startDate, endDate, withoutPagination }) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  dispatch({ type: 'GET_EXPORT_SALES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/reports/products',
+    params: {
+      without_pagination: withoutPagination,
+      startDate,
+      endDate,
+      filters: (filters || [])
+    }
+  })
+    .then(({ data }) => {
+      const { products } = data || {};
+      dispatch({ type: 'GET_EXPORT_SALES_SUCCESS' });
+
+      return { products };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Get sales',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_EXPORT_SALES_FAILED' });
+      return { error };
+    });
+};

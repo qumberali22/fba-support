@@ -6,6 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import customDropDownFilter from '../../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../../constants/products';
 import ProductDetailModal from './ProductDetailModal';
+import { exportAsXlsx } from '../../../actions/utils/export';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -166,7 +167,8 @@ class Grid extends React.Component {
       cellRenderer: ({ data, value }) => {
         const { small_image } = data;
         return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
-      }
+      },
+      exportRenderer: ({ value }) => value || 'N/A'
     },
     {
       colId: 'user',
@@ -191,14 +193,15 @@ class Grid extends React.Component {
       headerName: 'Saturation',
       field: 'saturation_beta',
       width: 110,
-      cellRenderer: (params) => formatPercent(params.value),
+      cellRenderer: ({ value }) => formatPercent(value),
     },
     {
       headerName: 'ASIN',
       field: 'asin',
       width: 120,
       filter: false,
-      cellRenderer: ({ value }) => `<a target="_blank" href='https://www.amazon.com/gp/product/${value}'>${value}</a>`
+      cellRenderer: ({ value }) => `<a target="_blank" href='https://www.amazon.com/gp/product/${value}'>${value}</a>`,
+      exportRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Seller SKU',
       field: 'sku',
@@ -312,6 +315,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Unit Cost",
           valueSetter: this.costPriceSetter,
+          exportRenderer: ({ value }) => formatAmount(value),
           cellRendererFramework: (params) => {
             let { value } = params;
             if (value) {
@@ -334,9 +338,7 @@ class Grid extends React.Component {
           editable: true,
           headerTooltip: "Bundle Quantity",
           valueSetter: this.packCountSetter,
-          cellRendererFramework: (params) => {
-            let { value } = params;
-
+          cellRendererFramework: ({ value }) => {
             return (
               <div>
                 {value}
@@ -352,7 +354,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Bundle Cost",
           sortable: false,
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         },
         {
           headerName: 'List',
@@ -360,28 +362,28 @@ class Grid extends React.Component {
           width: 85,
           suppressMenu: true,
           headerTooltip: "List",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'BuyBox',
           field: 'buy_box_price',
           width: 85,
           suppressMenu: true,
           headerTooltip: "BuyBox",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Lowest FBA',
           field: 'lowest_fba_offer',
           width: 85,
           suppressMenu: true,
           headerTooltip: "Lowest FBA",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Lowest FBM',
           field: 'lowest_fbm_offer',
           width: 85,
           suppressMenu: true,
           headerTooltip: "Lowest FBM",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Minimum',
           field: 'min_price',
@@ -474,42 +476,42 @@ class Grid extends React.Component {
           width: 65,
           suppressMenu: true,
           headerTooltip: "FBA",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Order Handling',
           field: 'expected_order_handling_fee',
           width: 65,
           suppressMenu: true,
           headerTooltip: "Order Handling",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Pick Pack',
           field: 'expected_pick_pack_fee',
           width: 65,
           suppressMenu: true,
           headerTooltip: "Pick Pack",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Referral',
           field: 'expected_referral_fee',
           width: 65,
           suppressMenu: true,
           headerTooltip: "Referral",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Weight Handling',
           field: 'expected_weight_handling_fee',
           width: 65,
           suppressMenu: true,
           headerTooltip: "Weight Handling",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: 'Total',
           field: 'total_fba_fee',
           width: 65,
           suppressMenu: true,
           headerTooltip: "Total",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }
       ]
     }, {
@@ -528,8 +530,8 @@ class Grid extends React.Component {
       suppressMenu: true,
       headerTooltip: "Amazon Selling",
       filter: false,
-      cellRenderer: (params) => {
-        return ((params.value === true) ? 'Yes' : 'No');
+      cellRenderer: ({ value }) => {
+        return ((value === true) ? 'Yes' : 'No');
       }
     }, {
       headerName: 'Date',
@@ -658,7 +660,7 @@ class Grid extends React.Component {
       suppressMenu: true,
       headerTooltip: "Break Even",
       filter: false,
-      cellRenderer: (params) => formatAmount(params.value),
+      cellRenderer: ({ value }) => formatAmount(value),
     }, {
       headerName: 'Sales price profit',
       field: 'sale_price_profit',
@@ -667,7 +669,7 @@ class Grid extends React.Component {
       headerTooltip: "Sales price profit",
       filter: false,
       pinned: false,
-      cellRenderer: (params) => formatAmount(params.value),
+      cellRenderer: ({ value }) => formatAmount(value),
     }, {
       headerName: 'Buy box profit',
       field: 'buy_box_profit',
@@ -676,7 +678,7 @@ class Grid extends React.Component {
       headerTooltip: "Buy box profit",
       filter: false,
       pinned: false,
-      cellRenderer: (params) => formatAmount(params.value)
+      cellRenderer: ({ value }) => formatAmount(value)
     }, {
       headerName: 'Margin',
       field: 'margin',
@@ -685,7 +687,7 @@ class Grid extends React.Component {
       headerTooltip: "Margin",
       pinned: false,
       filter: false,
-      cellRenderer: (params) => formatPercent(params.value),
+      cellRenderer: ({ value }) => formatPercent(value),
     }, {
       headerName: 'Net',
       field: 'net',
@@ -694,7 +696,7 @@ class Grid extends React.Component {
       suppressMenu: true,
       headerTooltip: "Net",
       filter: false,
-      cellRenderer: (params) => formatAmount(params.value),
+      cellRenderer: ({ value }) => formatAmount(value),
     }, {
       headerName: 'Estimated Profit For Next',
       pinned: 'right',
@@ -705,21 +707,21 @@ class Grid extends React.Component {
           width: 90,
           suppressMenu: true,
           headerTooltip: "7 Days",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: '30 Days',
           field: 'estimated_profit_for_30_days',
           width: 90,
           suppressMenu: true,
           headerTooltip: "30 Days",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }, {
           headerName: '60 Days',
           field: 'estimated_profit_for_60_days',
           width: 90,
           suppressMenu: true,
           headerTooltip: "60 Days",
-          cellRenderer: (params) => formatAmount(params.value),
+          cellRenderer: ({ value }) => formatAmount(value),
         }
       ]
     }, {
@@ -1013,6 +1015,31 @@ class Grid extends React.Component {
     }
   }
 
+  handleExportAsXslx = () => {
+    const { getExportProducts } = this.props;
+    const { allInventory } = this.state;
+
+    getExportProducts({
+      inventoryOf: allInventory ? 'Affiliates' : null,
+      withoutPagination: true
+    })
+      .then(({ products }) => {
+        if (!products || !products.length) return;
+
+        const columns = this.columnApi
+          .getAllDisplayedColumns()
+          .map(({ colDef }) => colDef)
+          .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: products,
+          columns,
+          sheetName: 'Products',
+          fileName: `Products_${Date.now()}`,
+        });
+      });
+  }
+
   handleOnChangeInventoryToggle = (allInventory) => {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
 
@@ -1150,6 +1177,14 @@ class Grid extends React.Component {
                 placeholder="Search by Title/ASIN/SKU/FNSKU"
                 style={{ width: 240 }}
               />
+              <Tooltip title='Export as xlsx'>
+                <Button
+                  style={{ marginLeft: '5px' }}
+                  type='primary'
+                  onClick={this.handleExportAsXslx}
+                  icon='export'
+                />
+              </Tooltip>
             </div>
           }
         />

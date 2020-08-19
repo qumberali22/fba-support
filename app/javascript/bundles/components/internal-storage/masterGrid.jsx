@@ -273,19 +273,26 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Gated Status',
+      field: 'stored_item.seller_sku.sku_status',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: 'Quantity',
       children: [
         {
           headerName: 'Sellable',
           field: 'sellable_quantity',
           width: 100,
-          editable: true,
+          editable: ({ data }) => !data.outbound_shipment_id,
           valueSetter: this.updateSellableQuantity,
-          cellRendererFramework: ({value}) => {
+          cellRendererFramework: ({ value, data }) => {
+            const { outbound_shipment_id } = data || {};
             return (
               <div>
                 {(value >= 0) ? value : 'N/A'}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+                {!outbound_shipment_id && <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />}
               </div>
             );
           }
@@ -294,13 +301,14 @@ class Grid extends React.Component {
           headerName: 'Unsellable',
           field: 'unsellable_quantity',
           width: 100,
-          editable: true,
+          editable: ({ data }) => !data.outbound_shipment_id,
           valueSetter: this.updateUnSellableQuantity,
-          cellRendererFramework: ({value}) => {
+          cellRendererFramework: ({ value, data}) => {
+            const { outbound_shipment_id } = data || {};
             return (
               <div>
                 {(value >= 0) ? value : 'N/A'}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+                {!outbound_shipment_id && <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />}
               </div>
             );
           }
@@ -371,7 +379,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, sellable_quantity, staging_quantity } = data || {};
+        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
         const { id: storedItemId } = stored_item || {};
@@ -380,6 +388,7 @@ class Grid extends React.Component {
             
             <Tooltip title='Remove Item'>
               <Button
+                disabled={outbound_shipment_id}
                 size='small'
                 onClick={() => {
                   this.showDeleteConfirm(userId, locationId, storedItemId);

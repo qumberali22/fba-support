@@ -302,6 +302,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @workable_type = filter[:value]
       when "smart_keyword"
         @smart_keyword = filter[:value]
+      when "pending_gated"
+        @pending_gated = filter[:value]
       end
     end
   end
@@ -557,7 +559,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     work_orders = OutboundShipment.where(id: orders_with_pendings.ids + work_orders.ids).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]) if orders_with_pendings.present?
 
-    total_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    total_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search)', search: "%#{search}%")
     total_orders = total_orders.where(workable_type: @workable_type) if @workable_type.present?
     total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
 
@@ -566,14 +568,10 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
+    work_orders = work_orders.where(seller_skus: {sku_status: "OK"}).where(shipment_id: nil) if @pending_gated == "only_pending"
     work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
-    if @sku_status
-      work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true}))
-    elsif @sku_status == false
-      work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
-    end
-
+    work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true})) if @pending_gated == "only_gated"
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 

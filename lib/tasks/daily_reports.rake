@@ -46,4 +46,23 @@ namespace :reports do
     end
   end
 
+  desc "Check For Pending Products"
+  task check_pending_products: :environment do
+    work_orders = OutboundShipment.joins({vendoritem: :seller_sku}, :location_item)
+    work_orders.where.not(seller_skus: {sku_status: "OK"}).where(shipment_id: nil).each do |work_order|
+      GenerateTestShipmentPlanService.new(work_order.vendoritem.seller_sku.user, work_order.vendoritem.seller_sku, 1).generate_shipment_plan
+      sleep(1)
+    end
+
+    work_orders = work_orders.where(seller_skus: {sku_status: "OK"}).where(shipment_id: nil)
+    manager_ids = User.where(id: work_orders.pluck(:receiver_id), warehouse_manager_id: nil).ids
+    workers = User.where(id: work_orders.pluck(:receiver_id)).where.not(warehouse_manager_id: nil)
+    worker_manager_ids = workers.warehouse_managers.ids
+    warehouse_managers = User.find(manager_ids + worker_manager_ids)
+    warehouse_managers.each do |warehouse_manager|
+      workers = warehouse_manager.workers
+      work_orders_by_manager = work_orders.where(receiver_id: (workers.ids+[warehouse_manager.id]))
+      UserMailer.notify_pending_items(work_orders, warehouse_manager).deliver_now
+    end
+  end
 end

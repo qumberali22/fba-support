@@ -45,6 +45,7 @@ export const products = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'GET_EXPORT_PRODUCTS_REQUEST':
     case 'GET_PRODUCTS_REQUEST': {
       return {
         ...state,
@@ -110,6 +111,7 @@ export const products = (state = initialState, action) => {
         items: [...updatedItems]
       };
     }
+    case 'GET_EXPORT_PRODUCTS_SUCCESS':
     case 'GET_PRODUCTS_SUCCESS': {
       return {
         ...state,
@@ -148,6 +150,7 @@ export const products = (state = initialState, action) => {
         fetchingDataForPO: false
       };
     }
+    case 'GET_EXPORT_PRODUCTS_FAILED':
     case 'GET_PRODUCTS_FAILED': {
       return {
         ...state,

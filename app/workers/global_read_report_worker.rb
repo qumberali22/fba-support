@@ -109,13 +109,13 @@ class GlobalReadReportWorker
 
       SellerSku.import seller_skus, on_duplicate_key_update: columns_to_be_updated
 
-      SellerSku.where(sku: active_skus).map(&:update_filterable_data)
+      # SellerSku.where(sku: active_skus).map(&:update_filterable_data)
 
       report.update(report_read_status: "read")
 
       user.seller_skus.where.not(sku: active_skus).update_all(status: "Archived")
 
-      # Vendoritem.where(vendor_id: vendor_ids).where(seller_sku_id: nil).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").where("seller_skus.status != 'Archived' AND seller_skus.user_id = #{user.id}").update_all("vendoritems.seller_sku_id = seller_skus.id") 
+      # Vendoritem.where(vendor_id: vendor_ids).where(seller_sku_id: nil).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").where("seller_skus.status != 'Archived' AND seller_skus.user_id = #{user.id}").update_all("vendoritems.seller_sku_id = seller_skus.id")
     end
   end
 end

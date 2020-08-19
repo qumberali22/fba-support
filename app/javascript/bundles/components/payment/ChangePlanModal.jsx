@@ -20,7 +20,7 @@ export default ({ subscribeToPlan, onClose, isChangePlanOpen, getSubscription , 
       visible={isChangePlanOpen}
       footer={null}
       onCancel={onClose}
-      width='700px'>
+      width='65%'>
       <Plans
         {...rest}
         onChangePlan={handleOnChangePlan}

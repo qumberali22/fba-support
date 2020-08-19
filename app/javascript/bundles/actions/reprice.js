@@ -428,8 +428,10 @@ export const isDataSynced = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_DATA_SYNCED_FLAG_SUCCESS', payload: { dataSynced } });
     }
 
+    window.open('/react/reprice/settings', '_self');
+
     notification.error({
-      message: 'Get Data Synced Flag',
+      message: 'Repricer',
       description: error,
       top: 65
     });
@@ -457,7 +459,7 @@ export const isDataSyncedForSettingPage = () => (dispatch, getState) => {
     }
 
     notification.error({
-      message: 'Get Data Synced Flag',
+      message: 'Repricer',
       description: error,
       top: 65
     });

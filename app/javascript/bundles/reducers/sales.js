@@ -57,6 +57,7 @@ const sales = (state = initialState, action) => {
         fetchingForGraphData: false
       };
     }
+    case 'GET_EXPORT_SALES_REQUEST':
     case 'GET_SALES_REQUEST': {
       return {
         ...state,
@@ -72,6 +73,8 @@ const sales = (state = initialState, action) => {
         products
       };
     }
+    case 'GET_EXPORT_SALES_SUCCESS':
+    case 'GET_EXPORT_SALES_FAILED':
     case 'GET_SALES_FAILED': {
       return {
         ...state,
