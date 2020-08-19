@@ -132,6 +132,8 @@ class Api::V2::SellerSkusController < ApplicationController
   def for_profit_calculation
     if (current_user.admin? || current_user.is_affiliate_manager)
       user = User.find_by(id: params[:user_id])
+      ((render json: {success: false, message: "User not found!"}, status: 404);return) if user.blank?
+
       set_inventories user, true
     else
       render json: { success: false, message: "You are not allowed to do this action"}, status: 401
@@ -161,20 +163,9 @@ class Api::V2::SellerSkusController < ApplicationController
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     seller_sku = user.seller_skus.find_by(id: params[:id])
     ((render json: { success: true, error: 'Not Found!' }, status: 404);return) if seller_sku.blank?
-    ((render json: {fulfillments: [] }, status: 200);return) unless seller_sku.work_orders.where.not(expired_date: nil).present?
-    products = []
-    work_orders = seller_sku.work_orders.where(workable_type: "PendingPo").order("created_at asc")
-    ((render json: {fulfillments: []}, status: 200);return) if work_orders.blank?
-    first_received_date = work_orders.pluck(:created_at).first
-    mws_order_items = seller_sku.user.mws_orders.joins(mws_order_items: :seller_sku).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com").where(mws_order_items: {seller_sku_id: seller_sku.id})
-    units_sold = mws_order_items.sum("mws_order_items.quantity")
-    work_orders.each do |work_order|
-      pending_po = work_order.workable
-      units_sold -= work_order.in_shipment_quantity.to_i
-      units_by_worker_order = (units_sold > 0) ? work_order.in_shipment_quantity : 0
-      po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
-      products << {date: work_order.created_at, po_name: po_name, received: work_order.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: units_by_worker_order, expiry_date: work_order.expired_date}
-    end
+    work_orders = seller_sku.work_orders.where.not(expired_date: nil, workable_type: "PendingPo")
+    ((render json: {fulfillments: [] }, status: 200);return) unless work_orders.present?
+    products = seller_sku.process_work_orders(work_orders)
     render json: {fulfillments: products }, status: 200
   end
 
