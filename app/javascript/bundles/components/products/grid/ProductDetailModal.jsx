@@ -48,13 +48,12 @@ export default class AddToShipmentModal extends Component {
       headerName: 'Expiry Date',
       feild: 'expiry_date',
       width: 120,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
+      cellRenderer: ({ data }) => data.expiry_date ? moment(data.expiry_date).format('LL') : 'N/A'
     },
     {
       headerName: 'To be Expired in',
-      feild: 'expiry_date',
       width: 160,
-      cellRenderer: ({ value }) => value ? moment(value).fromNow() : 'N/A'
+      cellRenderer: ({ data }) => data.expiry_date ? moment(data.expiry_date).fromNow() : 'N/A'
     },
     {
       headerName: 'Status',
