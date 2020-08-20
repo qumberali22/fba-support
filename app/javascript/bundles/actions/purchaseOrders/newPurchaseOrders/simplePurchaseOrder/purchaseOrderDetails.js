@@ -70,7 +70,7 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/check_purchase_order',
-    params: {
+    data: {
       purchase_order_ids: purchaseOrderItemIds
     }
   }).then(({ data }) => {
@@ -246,7 +246,7 @@ export const createPurchaseOrder = (
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
-    params: {
+    data: {
       purchase_orders: JSON.stringify(purchaseOrderItemIds),
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
