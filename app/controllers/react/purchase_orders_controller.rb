@@ -1,6 +1,7 @@
 class React::PurchaseOrdersController < ApplicationController
     before_action :authenticate_user!
-  
+    before_action :authenticate_owner, only: [:combined_orders]
+
     def pending_po_indices
     end
 

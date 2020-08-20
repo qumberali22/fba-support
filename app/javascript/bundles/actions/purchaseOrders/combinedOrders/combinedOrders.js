@@ -19,6 +19,7 @@ export const getCombinedOrders = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_COMBINED_ORDERS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET COMBINED ORDERS',
       description: error.message,

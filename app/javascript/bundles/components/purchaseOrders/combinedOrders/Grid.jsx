@@ -407,6 +407,7 @@ class Grid extends React.Component {
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination
+                  disabled={fetching}
                   style={{ float: 'right' }}
                   current={pagination.pageNumber}
                   defaultPageSize={pagination.pageSize}
