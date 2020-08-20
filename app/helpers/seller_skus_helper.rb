@@ -376,7 +376,7 @@ module SellerSkusHelper
       success = false
       loop do
           begin
-              break if tried > 5 || success
+              break if tried > 7 || success
               feed_result = client.get_feed_submission_result(feed_submission_id)
               if feed_result.valid?
                   success = true
