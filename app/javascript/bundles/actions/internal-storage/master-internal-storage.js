@@ -20,6 +20,7 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
     }
   }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }))
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       const { response } = error || {};
       const { data } = response || {};
       if (!(isEmpty(data))) {

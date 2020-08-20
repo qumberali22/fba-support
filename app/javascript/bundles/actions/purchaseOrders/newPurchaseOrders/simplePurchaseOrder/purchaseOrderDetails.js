@@ -21,6 +21,7 @@ export const getPurchaseOrderDetails = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET PENDING ORDER DETAILS',
       description: error.message,
@@ -651,6 +652,7 @@ export const getExportPurchaseOrderDetails = (vendorId, without_pagination) => (
       return { purchaseOrders: purchase_orders };
     })
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};

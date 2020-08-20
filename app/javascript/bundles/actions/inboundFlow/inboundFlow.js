@@ -69,6 +69,7 @@ export const getReceivings = () => (dispatch, getState) => {
       });
     })
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       notification.error({
         message: 'GET RECEIVING',
         description: error.message,

@@ -20,6 +20,7 @@ export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
     }
   }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS', payload: data }))
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       notification.error({
         top: 80,
         message: 'Error in getCurrentUserLocationsItems',

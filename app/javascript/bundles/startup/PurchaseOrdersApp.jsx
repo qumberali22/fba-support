@@ -7,6 +7,7 @@ import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoInd
 import PendingPosContainer from '../containers/purchaseOrders/PendingPosContainer';
 import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
 import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
+import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";

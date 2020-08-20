@@ -44,6 +44,7 @@ export const getProducts = (inventoryOf) => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification['error']({
       message: 'Get Products',
       description: error.message,
@@ -180,6 +181,7 @@ export const getAggregateDataForProducts = (inventoryOf) => (dispatch, getState)
   }).then(({ data }) => {
     return dispatch({ type: 'GET_AGGREGATE_DATA_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification['error']({
       message: 'Get aggregate data for products',
       description: error.message,
@@ -380,6 +382,7 @@ export const getExportProducts = ({ inventoryOf, withoutPagination }) => (dispat
       return { products: items };
     })
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};

@@ -4,6 +4,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/allOrdersStore';
 import AllOrdersContainer from '../containers/allOrders/allOrdersContainer';
+import '../../utils/interseptors';
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.

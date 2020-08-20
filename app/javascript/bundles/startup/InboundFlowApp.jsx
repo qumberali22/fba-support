@@ -3,6 +3,7 @@ import { Provider } from 'react-redux';
 
 import configureStore from '../store/inboundFlowStore';
 import InboundFlow from '../containers/inboundFlow/inboundFlowContainer';
+import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";

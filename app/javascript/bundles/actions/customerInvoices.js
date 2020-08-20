@@ -123,6 +123,7 @@ export const getCustomerInvoices = () => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_CUSTOMER_INVOICES_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET CUSTOMER INVOICES',
       description: error.message,

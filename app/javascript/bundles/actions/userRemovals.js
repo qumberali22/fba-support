@@ -21,6 +21,7 @@ export const getUserRemovals = () => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_USER_REMOVALS_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'Get Removal Orders',
       description: error.message,

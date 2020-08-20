@@ -21,6 +21,7 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
         }
       }
     }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_DETAILS_SUCCESS', payload: data })).catch((error) => {
+        if (axios.isCancel(error)) return;
         notification.error({
           message: 'GET PENDING PO DETAILS',
           description: error.message,
@@ -96,6 +97,7 @@ export const getTotalQuantities = (ids, poId) => (dispatch) => {
     const { stats } = data;
     return dispatch({ type: 'GET_TOTAL_QUANTITIES_SUCCESS', payload: { stats } });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET TOTAL QUANTITIES REQUEST',
       description: error.message,

@@ -1,5 +1,6 @@
 const initialState = {
   fetching: false,
+  fetchingUsers: [],
   workOrders: [],
   total: 0,
   filters: [],
@@ -85,20 +86,20 @@ const stagingInventory = (state = initialState, action) => {
     case 'GET_FILTER_USERS_FOR_WORK_ORDER_REQUEST': {
       return {
         ...state,
-        fetching: true
+        fetchingUsers: true
       };
     }
     case 'GET_FILTER_USERS_FOR_WORK_ORDER_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingUsers: false,
         ...action.payload
       };
     }
     case 'GET_FILTER_USERS_FOR_WORK_ORDER_FAILED': {
       return {
         ...state,
-        fetching: false
+        fetchingUsers: false
       };
     }
     case 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST': {

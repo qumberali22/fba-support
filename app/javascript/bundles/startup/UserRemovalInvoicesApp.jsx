@@ -4,6 +4,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/userRemovalInvoicesStore';
 import UserRemovalInvoicesContainer from '../containers/removalInvoices/userRemovalInvoicesContainer';
+import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";

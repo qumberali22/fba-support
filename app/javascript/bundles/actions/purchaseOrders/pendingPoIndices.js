@@ -31,6 +31,7 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_INDICES_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET PENDING PO INDICES',
       description: error.message,
@@ -261,6 +262,7 @@ export const getExportPendingPoIndices = ({ withoutPagination }) => (dispatch, g
       return { pendingPoIndices: pending_po_indices };
     })
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};
