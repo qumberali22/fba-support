@@ -119,6 +119,7 @@ class Api::V2::PendingPosController < ActionController::API
     loose_box = params[:loose_box]
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
+    location = Location.find_by_id(params[:location_id])
     if pending_po
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       if seller_sku.nil?
@@ -142,7 +143,6 @@ class Api::V2::PendingPosController < ActionController::API
 
       update_shipplaninformation(seller_sku.id)
       seller_sku.reload
-
       # unless seller_sku.is_valid_fnsku
       #   render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
       #   return
@@ -152,28 +152,32 @@ class Api::V2::PendingPosController < ActionController::API
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       order_id = pending_po.order_id
       if loose_box && (working_qty > 0)
-        pending_po.received_quantity = pending_po.received_quantity + (working_qty * pending_po.bundle_quantity.to_i)
+        units = (working_qty * pending_po.bundle_quantity.to_i)
+        pending_po.received_quantity = pending_po.received_quantity + units
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%Y-%m-%d").to_s if exp_date
-            work_order = pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+            work_order = pending_po.work_orders.create({working_quantity: working_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           rescue Exception => e
-            work_order = pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+            work_order = pending_po.work_orders.create({working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           end
+          location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
           render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
           return
         end
       else
-        pending_po.received_quantity = pending_po.received_quantity + ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
+        units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
+        pending_po.received_quantity = pending_po.received_quantity + units
 
         if pending_po.save
           if box_qty > 0 && case_qty > 0
             begin
               expired_date =  Date.strptime(exp_date, "%Y-%m-%d").to_s if exp_date
-              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+              work_order = pending_po.work_orders.create({box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date.to_date, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
             rescue Exception => e
-              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id}])
+              work_order = pending_po.work_orders.create({box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
             end
+            location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
           elsif box_qty * case_qty < 0
             last_out_bound = pending_po.work_orders.last
             unless last_out_bound.nil?
@@ -377,6 +381,15 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {status: true, message: 'Shipment plan created successfully.', pending_po: pending_po}, status: 200
   end
 
+  def check_sku
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+    seller_sku = pending_po.vendoritem.seller_sku
+    user = pending_po.vendoritem.seller_sku.user
+    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    render json: pending_po_json(pending_po), status: 200
+  end
+
   private
 
   def user_vendoritems
@@ -391,12 +404,12 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_pending_pos
     if current_user.admin? || current_user.owner_worker?
-      PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor])
+      PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
     elsif current_user.warehouse_worker?
       if current_user.worker_of_affiliate?
         current_user.warehouse_manager.pending_pos_for_work_orders
       else
-        current_user.warehouse_manager.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor])
+        current_user.warehouse_manager.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
       end
     else
       current_user.pending_pos_for_work_orders
@@ -409,7 +422,7 @@ class Api::V2::PendingPosController < ActionController::API
     total_pos = total_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search)',
+                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search) ',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)

@@ -62,6 +62,7 @@
 #  warehouse_id                     :integer
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -554,7 +555,7 @@ class User < ApplicationRecord
   end
 
   def pending_pos_for_work_orders
-    total_pos = PendingPo.joins(pending_po_index: {vendor: :user}, vendoritem: :seller_sku)
+    total_pos = PendingPo.joins(pending_po_index: {vendor: :user}, vendoritem: [:seller_sku, :vendorasin])
     pending_pos = total_pos.where(users: {id: id})
     pending_pos = pending_pos.or(total_pos.where(users: {id: affiliates.ids})) if is_affiliate_manager?
 

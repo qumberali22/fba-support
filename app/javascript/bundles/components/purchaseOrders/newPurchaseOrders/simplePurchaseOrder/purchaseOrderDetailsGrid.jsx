@@ -1,10 +1,12 @@
 import React from "react";
-import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
+import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
+
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import { exportAsXlsx } from '../../../../actions/utils/export';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -51,9 +53,10 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getPurchaseOrderDetails, getCompanyAddresses } = this.props;
-    const { suggestion_day } = this.state;
-    getPurchaseOrderDetails(vendorId, suggestion_day).then(({payload}) => {
+    const { getPurchaseOrderDetails, getCompanyAddresses, setVendorId } = this.props;
+    setVendorId(vendorId);
+
+    getPurchaseOrderDetails().then(({payload}) => {
       const { vendor_addresses, company } = payload;
       if (vendor_addresses && vendor_addresses.length){
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
@@ -92,7 +95,6 @@ class Grid extends React.Component {
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false,
-    suggestion_day: 30,
     appWarehouses: true,
     sendEmail: true
   }
@@ -387,6 +389,7 @@ class Grid extends React.Component {
       headerName: 'ASIN',
       field: 'asin',
       width: 120,
+      exportRenderer: ({ value }) => value || 'N/A',
       cellRenderer: ({ value }) => {
         if (value) {
           return `<a target="_blank" href='https://sellercentral.amazon.com/productsearch?q=${value}'>${value}</a>`;
@@ -406,6 +409,16 @@ class Grid extends React.Component {
     }, {
       headerName: 'UPC',
       field: 'upc',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Vendor UPC',
+      field: 'vendor_upc',
       width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -529,6 +542,7 @@ class Grid extends React.Component {
         width: 100,
         editable: true,
         filter: false,
+        exportRenderer: ({ value }) => this.formatAmount(value),
         cellRendererFramework: (params) => {
           let { value } = params;
           return (
@@ -574,6 +588,7 @@ class Grid extends React.Component {
         return ({'text-align': 'center'})
       },
       valueSetter: (params) => this.updateAdditionalCost({ params, columnName: 'list_price' }),
+      exportRenderer: ({ value, data }) => this.formatAmount(value || data.buyboxprice),
       cellRendererFramework: ({ value, data }) => {
         value = data.buyboxprice || value;
 
@@ -654,36 +669,26 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { vendorId, getPurchaseOrderDetails } = this.props;
-    getPurchaseOrderDetails(vendorId);
-  }
-
-  selectSuggestionDay = (suggestionDay) => {
-    const { getPurchaseOrderDetails, setPageNumber } = this.props;
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    const vendorId = Number(formattedQueryString[3]);
-    this.setState({ suggestion_day: suggestionDay });
-    setPageNumber(1);
-    getPurchaseOrderDetails(vendorId, suggestionDay);
+    const { getPurchaseOrderDetails } = this.props;
+    getPurchaseOrderDetails();
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getPurchaseOrderDetails, vendorId } = this.props;
+    const { setPageNumber, setPageSize, getPurchaseOrderDetails } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getPurchaseOrderDetails(vendorId);
+    getPurchaseOrderDetails();
   }
 
   onPageChange = (pageNumber) => {
-    const { getPurchaseOrderDetails,setPageNumber, vendorId } = this.props;
+    const { getPurchaseOrderDetails,setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getPurchaseOrderDetails(vendorId);
+    getPurchaseOrderDetails();
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getPurchaseOrderDetails, vendorId } = this.props;
+    const { setSortOptions, getPurchaseOrderDetails } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -693,16 +698,16 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getPurchaseOrderDetails(vendorId);
+    getPurchaseOrderDetails();
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getPurchaseOrderDetails, vendorId } = this.props;
+    const { setKeywordFilter, setPageNumber, getPurchaseOrderDetails } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getPurchaseOrderDetails(vendorId);
+    getPurchaseOrderDetails();
   }, 500)
 
   handleSelectionChange = () => {
@@ -808,8 +813,8 @@ class Grid extends React.Component {
         orderInformation,
         orderLineItems: mappedList
       });
-      const { getPurchaseOrderDetails, vendorId } = this.props;
-      getPurchaseOrderDetails(vendorId).then(() => {
+      const { getPurchaseOrderDetails,  } = this.props;
+      getPurchaseOrderDetails().then(() => {
         this.clearLocalState();
         clearValidatedOrderItems();
         clearPendingPoIndex();
@@ -822,7 +827,7 @@ class Grid extends React.Component {
   
         sendToDownloadPOPDF();
       }).catch((error) => {
-        getPurchaseOrderDetails(vendorId).then(() => {
+        getPurchaseOrderDetails().then(() => {
           this.clearLocalState();
           clearValidatedOrderItems();
           clearPendingPoIndex();
@@ -933,13 +938,13 @@ class Grid extends React.Component {
 
         if (this.state.sendEmail) this.sendPurchaseOrderEmailPDF();
       } else {
-        getPurchaseOrderDetails(vendorId).then(() => {
+        getPurchaseOrderDetails().then(() => {
           this.clearLocalState();
           clearValidatedOrderItems();
         });
       }
     }).catch(() => {
-      getPurchaseOrderDetails(vendorId).then(() => {
+      getPurchaseOrderDetails().then(() => {
         this.clearLocalState();
         clearValidatedOrderItems();
       });
@@ -1114,7 +1119,7 @@ class Grid extends React.Component {
 
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
 
     const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
@@ -1174,7 +1179,7 @@ class Grid extends React.Component {
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
             if (validatedOrders && validatedOrders.length){
-              getPurchaseOrderDetails(vendorId).then(() => {
+              getPurchaseOrderDetails().then(() => {
                 this.clearLocalState();
                 clearValidatedOrderItems();
                 clearSelectedItems();
@@ -1266,8 +1271,8 @@ class Grid extends React.Component {
                     <Button
                       type='primary'
                       onClick={() => {
-                        const { getPurchaseOrderDetails, vendorId, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
-                        getPurchaseOrderDetails(vendorId).then(() => {
+                        const { getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
+                        getPurchaseOrderDetails().then(() => {
                           this.clearLocalState();
                           clearValidatedOrderItems();
                           clearPendingPoIndex();
@@ -1357,9 +1362,9 @@ class Grid extends React.Component {
     const { selectedItems, clearSelectedItems } = this.props;
     const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
     if (purchaseOrderItemIds && purchaseOrderItemIds.length){
-      const { refreshPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+      const { refreshPurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
-        getPurchaseOrderDetails(vendorId).then(() => {
+        getPurchaseOrderDetails().then(() => {
           this.clearLocalState();
           clearSelectedItems();
         });
@@ -1379,9 +1384,9 @@ class Grid extends React.Component {
     const { selectedItems, clearSelectedItems } = this.props;
     const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
     if (purchaseOrderItemIds && purchaseOrderItemIds.length){
-      const { deletePurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+      const { deletePurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       deletePurchaseOrderItems(purchaseOrderItemIds).then(() => {
-        getPurchaseOrderDetails(vendorId).then(() => {
+        getPurchaseOrderDetails().then(() => {
           this.clearLocalState();
           clearSelectedItems();
         });
@@ -1428,34 +1433,93 @@ class Grid extends React.Component {
     });
   }
 
+  handleExportAsXslx = () => {
+    const { getExportPurchaseOrderDetails, match } = this.props;
+    const { params } = match || {};
+    const { id } = params || {};
+
+    getExportPurchaseOrderDetails(id, true)
+      .then(({ purchaseOrders }) => {
+        if (!purchaseOrders || !purchaseOrders.length) return;
+
+        const columns = this.columnApi
+          .getAllDisplayedColumns()
+          .map(({ colDef }) => colDef)
+          .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: purchaseOrders,
+          columns,
+          sheetName: 'Purchase Orders',
+          fileName: `Purchase_Orders_${Date.now()}`
+        });
+      });
+  }
+
+  handleHideAutoGenerate = (hideAutoGenerated) => {
+    const { setHideAutoGenerated, setPageNumber, getPurchaseOrderDetails } = this.props;
+
+    setHideAutoGenerated(hideAutoGenerated);
+    setPageNumber(1);
+    getPurchaseOrderDetails();
+  }
+
+  handleReOrderSuggestionDays = (reOrderSuggestionDays) => {
+    const { setReOrderSuggestionDays, setPageNumber, getPurchaseOrderDetails } = this.props;
+
+    setReOrderSuggestionDays(reOrderSuggestionDays);
+    setPageNumber(1);
+    getPurchaseOrderDetails();
+  }
+
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
-    const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
-    const { suggestion_day } = this.state;
+    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title={vendorName}
           extra={[
+            <Switch
+              style={{
+                width: '150px', marginRight: 5
+              }}
+              checkedChildren={'Show All'}
+              unCheckedChildren={'Hide Auto Generated'}
+              onChange={this.handleHideAutoGenerate}
+            />,
             <Tooltip  title="Reorder Suggestion Days:">
               <Select
                 key='6'
-                defaultValue={suggestion_day}
-                allowClear
+                defaultValue={reOrderSuggestionDays}
                 style={{
-                  width: '200px', marginRight: 10
+                  width: '150px', marginRight: 10
                 }}
                 placeholder='Select Reorder Suggestion Days'
-                onChange={this.selectSuggestionDay}>
+                onChange={this.handleReOrderSuggestionDays}>
                 <Option value={15}>15 Days</Option>
                 <Option value={30}>30 Days</Option>
                 <Option value={60}>60 Days</Option>
                 <Option value={90}>90 Days</Option>
               </Select>
             </Tooltip>,
-            <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!(selectedItems.length)}>Delete</Button>,
-            <Button key='2' type='primary' disabled={!(selectedItems.length)} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
+            <Button
+              key='1'
+              type='danger'
+              icon='delete'
+              onClick={this.showDeleteConfirm}
+              disabled={!(selectedItems.length)}>
+              Delete
+            </Button>,
+            <Button
+              key='2'
+              type='primary'
+              disabled={!(selectedItems.length)}
+              onClick={this.handleRefresh}
+              icon='reload'>
+              Refresh
+            </Button>,
             <Button 
               key='4' 
               type='primary' 
@@ -1465,7 +1529,26 @@ class Grid extends React.Component {
               icon='login'>
               Confirm
             </Button>,
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
+            <Input
+              key='5'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search ..."
+              style={{ width: 200 }}
+              suffix={
+                <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+            />,
+            <Tooltip
+              key='6'
+              title='Export as xlsx'>
+              <Button
+                onClick={this.handleExportAsXslx}
+                icon='export'
+                type='primary'
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

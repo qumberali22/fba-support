@@ -1,0 +1,41 @@
+<p>Hi <b><%= @user.full_name %></b></p>
+<p><b>Following products which were previously gated are now ungated. You can now add following to shipments.</b></p>
+
+<h4>Products:</h4>
+<table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>User Name</th>
+      <th>Email</th>
+      <th>Company</th>
+      <th>PO #</th>
+      <th>Vendor</th>
+      <th>Location</th>
+      <th>Sku</th>
+      <th>Asin</th>
+      <th>Quantity</th>
+    </tr>
+    <% @items.each_with_index do |item|%>
+      <tr>
+        <td><b><%= @user.full_name %></b></td>
+        <td><b><%= @user.email %></b></td>
+        <td><b><%= @user.company&.name %></b></td>
+        <% location = item.location_item.location %>
+        <% if item.workable_type == "PendingPo" %>
+          <td><b><%= item.workable.pending_po_index&.po_code || item.workable.pending_po_index&.po_name %></b></td>
+        <% else %>
+          <td><b>N/A</b></td>
+        <% end %>
+        <td><b><%= item.vendoritem.vendor&.name %></b></td>
+        <td><b>row: <%= location.row %>, pallet: <%= location.pallet %></b></td>
+        <td><b><%= item.vendoritem.seller_sku.sku %></b></td>
+        <td><b><%= item.vendoritem.asin %></b></td>
+        <td><b><%= item.received_quantity %></b></td>
+        <td><b></b></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
+
+<p>Regards</p>
+<p>Sales Support!</p>

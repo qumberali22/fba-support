@@ -28,7 +28,7 @@ class WorkOrderDetail < ApplicationRecord
       original_work_order = OutboundShipment.find_by_id(original_work_order_ref)
       if original_work_order.present?
         original_work_order.inbound_shipplan_items.delete_all
-        original_work_order.delete
+        original_work_order.destroy
       end
     end
   end

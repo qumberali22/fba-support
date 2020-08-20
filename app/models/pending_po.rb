@@ -58,7 +58,6 @@ class PendingPo < ApplicationRecord
 
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
-  has_many  :inbound_shipment_items
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable

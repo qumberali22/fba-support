@@ -421,7 +421,6 @@ Rails.application.routes.draw do
       resources :pending_pos do
         collection do
           get :list_pending
-          get :check_sku
           get :list_options
           get :list_all_po
           get :users
@@ -438,6 +437,7 @@ Rails.application.routes.draw do
           post :create_ship_plan
           put :update_bundle_quantity
           put :update_case_quantity
+          get :check_sku
         end
       end
 
@@ -454,6 +454,7 @@ Rails.application.routes.draw do
           post :create_from_ppo_plan
           post :add_item_into_shipment_by_ppo
           post :generate_location
+          post :sync_shipments
         end
         member do
           get :reset_transport_plan

@@ -152,6 +152,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           work_order_detail.in_shipment_quantity += work_order.workable_quantity
           work_order_detail.save
         end
+        work_order.location_item.destroy if work_order.location_item
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
       else
         render json: {status: false, message: result[:msg] }, status: 422
@@ -205,8 +206,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     if work_order.loose_box
       work_order.update(working_quantity: work_order.workable_quantity)
+      units = (work_order.working_quantity * work_order.ppo_bundle_quantity.to_i)
+      work_order.location_item.update(sellable_quantity: units) if work_order.location_item
     else
       work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+      units = ((work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity.to_i)
+      work_order.location_item.update(sellable_quantity: units) if work_order.location_item
     end
 
   end
@@ -235,8 +240,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
         if original_work_order.present?
           if original_work_order.loose_box
             original_work_order.update(working_quantity: work_order.workable_quantity)
+            units = (original_work_order.working_quantity * original_work_order.ppo_bundle_quantity.to_i)
+            original_work_order.location_item.update(sellable_quantity: units) if original_work_order.location_item
           else
             original_work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+            units = ((original_work_order.box_qty * original_work_order.case_qty) * original_work_order.ppo_bundle_quantity.to_i)
+            original_work_order.location_item.update(sellable_quantity: units) if original_work_order.location_item
           end
         end
         render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
@@ -654,6 +663,15 @@ class Api::V2::InboundShipmentsController < ActionController::API
     else
       render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, status: 422
     end
+  end
+
+  def sync_shipments
+    @user = User.find_by(id: params[:id]) || current_user
+    PullInboundShipmentWorker.new.parse_user_shipments @user
+    render json: {
+      success: true,
+      message: "Synced shipments for #{@user.full_name}"
+    }, status: 200
   end
 
   private

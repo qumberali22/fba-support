@@ -239,3 +239,38 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
 };
+
+export const getExportPendingPoIndices = ({ withoutPagination }) => (dispatch, getState) => {
+  const { filters } = getState().pendingPoIndices;
+  dispatch({ type: 'GET_EXPORT_PENDING_PO_INDICES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices',
+    params: {
+      without_pagination: withoutPagination,
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po_indices } = data || {};
+      dispatch({ type: 'GET_EXPORT_PENDING_PO_INDICES_SUCCESS' });
+      
+      return { pendingPoIndices: pending_po_indices };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET PENDING PO INDICES',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_EXPORT_PENDING_PO_INDICES_FAILED' });
+    });
+};

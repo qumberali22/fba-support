@@ -57,11 +57,7 @@ when 'production'
     runner "SyncEstimatedFeesWorker.perform_async()", :environment => :production
   end
 
-  every 15.minutes do
-    rake "amazon:sync_shipments"
-  end
-
-  every 1.day, at: '8:00 am' do
+  every 1.hour do
     runner "PullInboundShipmentWorker.perform_async()", :environment => :production
   end
 
@@ -168,6 +164,11 @@ when 'production'
   every 1.day, at: '01:00 pm' do
     rake "reports:update_quantity_to_be_expire_in_month", :environment => :production
   end
+  
+  every 1.day, at: '02:00 pm' do
+    rake "reports:check_pending_products", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
