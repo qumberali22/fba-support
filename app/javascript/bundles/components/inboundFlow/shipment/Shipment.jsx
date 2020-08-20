@@ -17,9 +17,8 @@ const { Option } = Select;
 class Grid extends React.Component {
   componentDidMount() {
     const { getShipments, getUsers } = this.props;
-    getShipments().then(() => {
-      getUsers();
-    });
+    getShipments();
+    getUsers();
   }
 
   state = {
@@ -349,7 +348,6 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
-                    disabled={fetching}
                     value={value}
                     maxTagTextLength={10}
                     showSearch
@@ -367,7 +365,6 @@ class Grid extends React.Component {
                 )
               }
               <Input
-                disabled={fetching}
                 ref={(ref) => this.searchBox = ref}
                 onChange={(e) => {
                   e.persist();
@@ -377,7 +374,6 @@ class Grid extends React.Component {
                 style={{ width: '150px', marginRight: '5px' }}
               />
               <Tooltip
-                disabled={fetching}
                 title='Show Locations'
                 placement='topRight'>
                 <Button
@@ -457,6 +453,7 @@ class Grid extends React.Component {
           <div>
             <Pagination
               style={{ float: 'right', marginRight: '20px' }}
+              disabled={fetching}
               current={pagination.pageNumber}
               defaultPageSize={pagination.pageSize}
               pageSizeOptions={['25', '50', '100']}

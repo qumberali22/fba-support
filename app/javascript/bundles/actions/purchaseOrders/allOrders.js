@@ -20,6 +20,7 @@ export const getPendingPos = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_POS_DETAILS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET PENDING POS DETAILS',
       description: error.message,

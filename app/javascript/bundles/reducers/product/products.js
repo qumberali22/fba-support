@@ -18,7 +18,11 @@ const initialState = {
   cogs: 0,
   fetchingDataForPO: false,
   aggregateData: {},
-  vendor_items: []
+  vendor_items: [],
+  details: {
+    productDetails: [],
+    fetching: false
+  }
 };
 
 export const products = (state = initialState, action) => {
@@ -178,6 +182,26 @@ export const products = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      };
+    }
+    case 'GET_PRODUCTS_DETAILS_REQUEST': {
+      return {
+        ...state,
+        details: {
+          ...state.details,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_PRODUCTS_DETAILS_FAILED':
+    case 'GET_PRODUCTS_DETAILS_SUCCESS': {
+      return {
+        ...state,
+        details: {
+          ...state.details,
+          fetching: false,
+          ...action.payload
+        }
       };
     }
 

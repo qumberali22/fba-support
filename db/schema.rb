@@ -1080,6 +1080,7 @@ ActiveRecord::Schema.define(version: 20200811094857) do
     t.integer  "pack_count",                                                                      default: 1
     t.boolean  "skip_from_calculation",                                                           default: false
     t.boolean  "stranded",                                                                        default: false
+    t.integer  "quanity_to_be_expired_in_month"
     t.float    "ship_fee",                                 limit: 24,                             default: 0.0
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree

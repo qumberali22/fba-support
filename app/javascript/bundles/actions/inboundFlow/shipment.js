@@ -71,6 +71,7 @@ export const getShipments = () => (dispatch, getState) => {
       });
     })
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       notification.error({
         message: 'GET SHIPMENT',
         description: error.message,

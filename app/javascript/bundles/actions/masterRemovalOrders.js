@@ -151,6 +151,7 @@ export const getMasterRemovalOrders = () => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_MASTER_REMOVAL_ORDERS_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET MASTER REMOVAL ORDERS',
       description: error.message,
