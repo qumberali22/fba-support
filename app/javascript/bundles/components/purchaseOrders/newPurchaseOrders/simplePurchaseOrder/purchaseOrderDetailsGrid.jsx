@@ -1179,7 +1179,7 @@ class Grid extends React.Component {
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
             if (validatedOrders && validatedOrders.length){
-              getPurchaseOrderDetails().then(() => {
+              getPurchaseOrderDetails(false).then(() => {
                 this.clearLocalState();
                 clearValidatedOrderItems();
                 clearSelectedItems();
