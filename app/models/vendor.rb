@@ -64,35 +64,35 @@ class Vendor < ApplicationRecord
   accepts_nested_attributes_for :vendoritems, allow_destroy: true
 
   def po_order_qty
-    pos.vendor_pos.sum(:order_quantity)
+    pos.joins(vendoritem: :vendorasin).vendor_pos.sum(:order_quantity)
   end
 
   def po_order_costs
-    pos.vendor_pos.sum(&:order_cost)
+    pos.joins(vendoritem: :vendorasin).vendor_pos.sum(&:order_cost)
   end
 
   def po_order_profit
-    pos.vendor_pos.sum(&:order_profit)
+    pos.joins(vendoritem: :vendorasin).vendor_pos.sum(&:order_profit)
   end
 
   def po_order_skus
-    pos.vendor_pos.count(:id)
+    pos.joins(vendoritem: :vendorasin).vendor_pos.count(:id)
   end
 
   def auto_po_order_qty
-    pos.auto_generated.sum(:order_quantity)
+    pos.joins(vendoritem: :vendorasin).auto_generated.sum(:order_quantity)
   end
 
   def auto_po_order_costs
-    pos.auto_generated.sum(&:order_cost)
+    pos.joins(vendoritem: :vendorasin).auto_generated.sum(&:order_cost)
   end
 
   def auto_po_order_profit
-    pos.auto_generated.sum(&:order_profit)
+    pos.joins(vendoritem: :vendorasin).auto_generated.sum(&:order_profit)
   end
 
   def auto_po_order_skus
-    pos.auto_generated.count(:id)
+    pos.joins(vendoritem: :vendorasin).auto_generated.count(:id)
   end
 
   def deleteable?
