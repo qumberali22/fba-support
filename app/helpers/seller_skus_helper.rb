@@ -370,7 +370,7 @@ module SellerSkusHelper
       puts "feed_submission_id"
       puts feed_submission_id
       tried = 1
-      retries = 5
+      retries = 7
       error_list = []
       error_message = ""
       success = false
