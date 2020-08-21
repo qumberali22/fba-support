@@ -458,7 +458,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Expire in 3 Month",
           width: 50,
-          cellRenderer: ({ value }) => value || 0 
+          cellRenderer: ({ value }) => value || 0
         }, {
           headerName: 'Unsellable',
           field: 'unsellable_quantity',
@@ -727,7 +727,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Actions',
       field: 'actions',
-      width: 150,
+      width: 170,
       sortable: false,
       pinned: 'right',
       sortable: false,
@@ -736,7 +736,7 @@ class Grid extends React.Component {
         const { id, reorder_quantity, vendor_id } = data;
         const { isInventoryRendered } = this.state;
         const BtnSendToPo = (
-          <div>
+          <Tooltip title='Send to PO'>
             <Button
               size='small'
               style={{ marginRight: '5px' }}
@@ -745,9 +745,9 @@ class Grid extends React.Component {
                 getDataForOrderPlacement(Number(id));
               }}>
               <Icon type="shopping" />
-                Send to PO
-              </Button>
-          </div>
+              Send to PO
+            </Button>
+          </Tooltip>
         );
 
         const workorderHistory = (
@@ -1058,7 +1058,7 @@ class Grid extends React.Component {
     fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
-  setFilterExpireInMonth = ({ target: { checked }}) => {
+  setFilterExpireInMonth = ({ target: { checked } }) => {
     const { getProducts, getAggregateDataForProducts, setExpireInMonthFilter, setPageNumber, fetchVendorNames } = this.props;
     const { allInventory } = this.state;
 
@@ -1101,96 +1101,100 @@ class Grid extends React.Component {
     return (
       <>
         <PageHeader
-          style={{ height: '54px', marginTop: '-15px' }}
+          style={{ height: '95px', marginTop: '-15px' }}
           title={headerTitle}
           extra={
-            <div style={{ display: 'flex', justifyContent: 'right', alignItems: 'center' }}>
-              <Group compact style={{ width: '360px' }}>
-                <Button
-                  onClick={this.renderGridForStranded}
-                  disabled={fetching}
-                  type={isStrandedRendered ? "primary" : "default"}>
-                  Stranded
-                </Button>
-                <Button
-                  onClick={this.renderGridForRestocks}
-                  type={isReStockRendered ? "primary" : "default"}>
-                  Restock
-                </Button>
-                <Button
-                  onClick={this.renderGridForSales}
-                  type={isSalesRendered ? "primary" : "default"}>
-                  Sales
-                </Button>
-                <Button
-                  onClick={this.renderGridForInventory}
-                  style={{ marginRight: 1 }}
-                  type={isInventoryRendered ? "primary" : "default"}>
-                  Inventory
-                </Button>
-              </Group>
-              <Checkbox
-                onClick={this.setFilterExpireInMonth}
-                style={{ marginRight: '5px' }}>
-                Expire in 3 Month
-              </Checkbox>
-              <Switch
-                unCheckedChildren='Missing Cost'
-                checkedChildren='All'
-                key='missingCost'
-                style={{ marginRight: 5, width: '120px' }}
-                onChange={this.toggleMissingCost}
-              />
-              <Select
-                key='5'
-                showSearch
-                optionFilterProp='children'
-                maxTagCount={1}
-                maxTagTextLength={6}
-                showSearch
-                optionFilterProp='children'
-                mode='multiple'
-                style={{ width: '160px', marginRight: 10 }}
-                placeholder='Search by Vendors'
-                onChange={this.selectVendorFilter}>
-                {vendorNamesList && vendorNamesList}
-              </Select>
-              {
-                isAffiliateManager
-                && (
-                  <Select
-                    key='7'
-                    optionFilterProp='children'
-                    optionFilterProp='children'
-                    allowClear={true}
-                    style={{ width: '150px', marginRight: 10 }}
-                    placeholder='Profit Calculation'
-                    onChange={this.selectSkipFromCalculation}>
+            <div style={{ width: 'calc(100vw - 350px)'}}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                <Checkbox
+                  onClick={this.setFilterExpireInMonth}
+                  style={{ marginRight: '5px' }}>
+                  Expire in 3 Month
+                </Checkbox>
+                <Switch
+                  unCheckedChildren='Missing Cost'
+                  checkedChildren='All'
+                  key='missingCost'
+                  style={{ marginRight: 5, width: '120px' }}
+                  onChange={this.toggleMissingCost}
+                />
+                <Select
+                  key='5'
+                  showSearch
+                  optionFilterProp='children'
+                  maxTagCount={1}
+                  maxTagTextLength={6}
+                  showSearch
+                  optionFilterProp='children'
+                  mode='multiple'
+                  style={{ width: '160px', marginRight: 10 }}
+                  placeholder='Search by Vendors'
+                  onChange={this.selectVendorFilter}>
+                  {vendorNamesList && vendorNamesList}
+                </Select>
+                {
+                  isAffiliateManager
+                  && (
+                    <Select
+                      key='7'
+                      optionFilterProp='children'
+                      optionFilterProp='children'
+                      allowClear={true}
+                      style={{ width: '150px', marginRight: 10 }}
+                      placeholder='Profit Calculation'
+                      onChange={this.selectSkipFromCalculation}>
                       <Option key={'no'}>Included</Option>
                       <Option key={'yes'}>Excluded</Option>
-                  </Select>
-                )
-              }
-              
-              <Input
-                onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
-                placeholder="Search by Title/ASIN/SKU/FNSKU"
-                style={{ width: 240 }}
-              />
-              <Tooltip title='Export as xlsx'>
-                <Button
-                  style={{ marginLeft: '5px' }}
-                  type='primary'
-                  onClick={this.handleExportAsXslx}
-                  icon='export'
+                    </Select>
+                  )
+                }
+
+                <Input
+                  onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+                  placeholder="Search by Title/ASIN/SKU/FNSKU"
+                  style={{ width: 240 }}
                 />
-              </Tooltip>
+                <Tooltip title='Export as xlsx'>
+                  <Button
+                    style={{ marginLeft: '5px' }}
+                    type='primary'
+                    onClick={this.handleExportAsXslx}
+                    icon='export'
+                  />
+                </Tooltip>
+              </div>
+              <div style={{ marginTop: '5px', display: 'flex' }}>
+                <Group compact style={{ width: '327px' }}>
+                  <Button
+                    onClick={this.renderGridForStranded}
+                    disabled={fetching}
+                    type={isStrandedRendered ? "primary" : "default"}>
+                    Stranded
+                  </Button>
+                  <Button
+                    onClick={this.renderGridForRestocks}
+                    type={isReStockRendered ? "primary" : "default"}>
+                    Restock
+                  </Button>
+                  <Button
+                    onClick={this.renderGridForSales}
+                    type={isSalesRendered ? "primary" : "default"}>
+                    Sales
+                  </Button>
+                  <Button
+                    onClick={this.renderGridForInventory}
+                    style={{ marginRight: 1 }}
+                    type={isInventoryRendered ? "primary" : "default"}>
+                    Inventory
+                  </Button>
+                </Group>
+              </div>
             </div>
           }
         />
         <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
           <span style={{ marginTop: '-7px', float: 'right' }}>
-          <strong> Last Sync At: </strong> {last_sync_at}
+            <strong> Last Sync At: </strong> {last_sync_at}
             <Popconfirm
               key='4'
               placement='bottomRight'
