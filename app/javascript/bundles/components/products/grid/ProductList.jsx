@@ -732,7 +732,7 @@ class Grid extends React.Component {
       pinned: 'right',
       sortable: false,
       cellRendererFramework: ({ data, node }) => {
-        const { getDataForOrderPlacement } = this.props;
+        const { getDataForOrderPlacement, onSendToPo } = this.props;
         const { id, reorder_quantity, vendor_id } = data;
         const { isInventoryRendered } = this.state;
         const BtnSendToPo = (
@@ -743,6 +743,7 @@ class Grid extends React.Component {
               onClick={() => {
                 this.setState({ isModalVisible: true, reorder_quantity, selectedVendorId: vendor_id });
                 getDataForOrderPlacement(Number(id));
+                onSendToPo();
               }}>
               <Icon type="shopping" />
               Send to PO
