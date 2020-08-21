@@ -377,7 +377,7 @@ class InboundShipmentsController < ApplicationController
 
   def mark_as_shipped
     inbound_shipment = InboundShipment.find_by(id: params[:id])
-    if inbound_shipment.user.declined_invoices_present?
+    if inbound_shipment.user.declined_invoices_present? and !(inbound_shipment.user.is_owner_repricer?)
       UserMailer.notify_recieving_blocked(inbound_shipment.user).deliver_now
       redirect_to inbound_shipment_path(inbound_shipment), notice: "Shipment cannot be marked as shipped because of declined payments for Shipment Invoices!"
       return
