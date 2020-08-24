@@ -92,18 +92,18 @@ class Grid extends React.Component {
     {
       headerName: 'Add Gated to PO',
       field: 'add_gated_to_po',
-      menuTabs: [],
       width: 130,
       cellRendererFramework: (params) => {
         const { node, data, value } = params;
         const { status, key: itemId } = data;
+        const { createIgnoredItemIdsList, showDownloadPDFButton } = this.props;
         return (
           <div style={{ textAlign: 'center' }}>
             <Checkbox
               checked={value || false}
-              disabled={this.props.showDownloadPDFButton ? true : (status === 'OK') || (!status)} 
+              disabled={showDownloadPDFButton ? true : (status === 'OK') || (!status)} 
               onChange={({ target }) => {
-                this.props.createIgnoredItemIdsList(itemId, node, target.checked);
+                createIgnoredItemIdsList(itemId, node, target.checked);
               }} />
           </div>
         )
@@ -112,11 +112,10 @@ class Grid extends React.Component {
     {
       headerName: 'Hold for Pictures',
       field: 'hold_for_pictures',
-      menuTabs: [],
       width: 130,
       cellRendererFramework: ({ data }) => {
         const { status, key: itemId } = data;
-        const { allowGatedProductList, showDownloadPDFButton } = this.props;
+        const { allowGatedProductList, showDownloadPDFButton, updateHoldForPictureIdList } = this.props;
         let disabled = false;
         let tooltip = '';
         if (showDownloadPDFButton || status === 'OK' || !status) {
@@ -141,7 +140,7 @@ class Grid extends React.Component {
         return (
           <div style={{ textAlign: 'center' }}>
             <Checkbox
-              onChange={() => this.props.updateHoldForPictureIdList(itemId)}
+              onChange={() => updateHoldForPictureIdList(itemId)}
             />
           </div>
         );
@@ -169,6 +168,7 @@ class Grid extends React.Component {
     singleClickEdit: true,
     resizable: true,
     sortable: false,
+    menuTabs: [],
   };
 
   gridReady = (params) => {
@@ -191,11 +191,11 @@ class Grid extends React.Component {
     return (
       <div
         id="mainDivForPOSummaryGrid"
-        style={{ height: "100%", marginLeft: "-20px", marginRight: "-20px" }}
+        style={{ height: "100%" }}
       >
         <div
           className="ag-theme-balham"
-          style={{ height: "100%", padding: "10px" }}
+          style={{ height: '100%', paddingBottom: '10px', paddingTop: '10px' }}
         >
         <AgGridReact
           reactNext={true}
@@ -221,6 +221,7 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+
 
 
 
