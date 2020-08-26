@@ -706,6 +706,7 @@ Rails.application.routes.draw do
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
+  get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
   get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'
