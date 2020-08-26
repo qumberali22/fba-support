@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { round } from 'lodash';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import getPoInvoice from '../../../utils/invoices/poInvoice';
+import { formatDefaultCurrency } from '../../../utils/format';
 
 const { Option } = Select;
 
@@ -28,15 +28,6 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
-
-const formatAmount = (amount) => {
-  let value = 'N/A';
-  if (amount || amount === 0) {
-    value = round(amount, 2).toFixed(2);
-    value = `$${value}`;
-  }
-  return value;
-}
 
 const Grid = ({
   getPoInvoices,
@@ -100,7 +91,8 @@ const Grid = ({
         {
           headerName: 'Cost',
           field: 'order_cost',
-          width: 100
+          width: 100,
+          cellRenderer: ({ value }) => value ? formatDefaultCurrency({ value }): 'N/A'
         }
       ]
     },
@@ -120,7 +112,8 @@ const Grid = ({
         {
           headerName: 'Cost',
           field: 'shipped_to_amz_cost_in_units',
-          width: 100
+          width: 100,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
         }
       ]
     },
