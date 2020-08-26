@@ -188,8 +188,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     filtered_records = filtered_records.where('pending_pos.invoice_number LIKE ?', "%#{params[:search_term]}%") if params[:search_term]
     final_data = Kaminari.paginate_array(filtered_records.map(&:attributes)).page(params[:page]).per(params[:per])
     final_data.each do |data_set|
-      data_set["shipped_to_amz"] = PendingPo.find(data_set["id"]).shipped_to_amz
       data_set["shipped_to_amz_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_in_units
+      data_set["shipped_to_amz_cost_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_cost_in_units
     end
     render json: {
       records: final_data,
