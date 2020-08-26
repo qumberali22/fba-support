@@ -3,15 +3,24 @@ namespace :drop_ship do
   desc "Add sqs messages in sqs queue!"
   task fill_sqs_queue: :environment do
     @sqs_client = sqs_client()
-    User.where(mws_key_valid: true).each do |user|
-      next unless user.seller_id
-      drop_ship_mappings = user.drop_ship_mappings.where.not(last_updated_at: nil).present? ? user.drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).limit(1000) : user.drop_ship_mappings.limit(1000)
-      mapping_data = []
-      drop_ship_mappings.each do |drop_ship_mapping|
-        mapping_data << {site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
+    resp = @sqs_client.get_queue_attributes({
+      queue_url: ENV["DROP_SHIP_INPUT_QUEUE"],
+      attribute_names: ["All"]
+    })
+    puts resp.attributes["ApproximateNumberOfMessages"].to_i
+    if resp.attributes["ApproximateNumberOfMessages"].to_i <= 10
+      User.where(mws_key_valid: true).each do |user|
+        next unless user.seller_id
+        drop_ship_mappings = user.drop_ship_mappings.where.not(last_updated_at: nil).present? ? user.drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).limit(1000) : user.drop_ship_mappings.limit(1000)
+        mapping_data = []
+        drop_ship_mappings.each do |drop_ship_mapping|
+          mapping_data << {site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
+        end
+        if mapping_data.present?
+          message = {user_id: user.id, seller_id: user.seller_id, data: mapping_data}
+          send_message_to_sqs(ENV["DROP_SHIP_INPUT_QUEUE"], message)
+        end
       end
-      message = {user_id: user.id, seller_id: user.seller_id, data: mapping_data}
-      send_message_to_sqs(ENV["DROP_SHIP_INPUT_QUEUE"], message)
     end
 
   end
