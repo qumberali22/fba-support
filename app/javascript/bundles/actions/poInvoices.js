@@ -42,10 +42,13 @@ export const getPoInvoices = () => (dispatch, getState) => {
     }
   })
     .then(({ data }) => {
-      const { data: invoices, total } = data;
+      const { records, total_records } = data;
       return dispatch({
         type: 'GET_PO_INVOICES_SUCCESS',
-        payload: { invoices, total }
+        payload: {
+          invoices: records,
+          total: total_records
+        }
       });
     })
     .catch((error) => {
@@ -70,7 +73,7 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices/users'
+    url: '/api/v2/users/all_users'
   })
     .then(({ data }) => {
       return dispatch({

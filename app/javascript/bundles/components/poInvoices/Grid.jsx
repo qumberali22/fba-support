@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { round } from 'lodash';
-import moment from 'moment';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+
+import getPoInvoice from '../../../utils/invoices/poInvoice';
 
 const { Option } = Select;
 
@@ -70,17 +71,14 @@ const Grid = ({
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Po Name',
+    },
+    {
+      headerName: 'User',
+      field: 'name',
       width: 150,
-      cellRenderer: ({ data }) => {
-        const { po_names } = data || {};
-        if (po_names && po_names.length) {
-          return po_names.join(', ');
-        }
-        return 'N/A';
-      }
-    }, {
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: 'Total Pos',
       width: 150,
       cellRenderer: ({ data }) => {
@@ -90,109 +88,72 @@ const Grid = ({
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Ship From Location',
-      children: [{
-        headerName: 'Name',
-        field: 'inbound_shipment.name',
-        width: 100
-      }, {
-        headerName: ' Address Line 1',
-        field: 'inbound_shipment.address_line1',
-        width: 100
-      }, {
-        headerName: 'City',
-        field: 'inbound_shipment.city',
-        width: 100
-      }, {
-        headerName: 'State',
-        field: 'inbound_shipment.state_or_province_code',
-        width: 80
-      }, {
-        headerName: 'Zip Code',
-        field: 'inbound_shipment.postal_code',
-        width: 100
-      }
+    },
+    {
+      headerName: 'Ordered',
+      children: [
+        {
+          headerName: 'Quantity',
+          field: 'ordered_quantity',
+          width: 100
+        },
+        {
+          headerName: 'Cost',
+          field: 'order_cost',
+          width: 100
+        }
       ]
-    }, {
-      headerName: 'Shipment ID',
-      field: 'shipment_id',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
+    },
+    {
+      headerName: 'Received Quantity',
+      field: 'received_quantity',
+      width: 150
+    },
+    {
+      headerName: 'Shipped',
+      children: [
+        {
+          headerName: 'Quantity',
+          field: 'shipped_to_amz_in_units',
+          width: 100
+        },
+        {
+          headerName: 'Cost',
+          field: 'shipped_to_amz_cost_in_units',
+          width: 100
         }
-        return 'N/A';
+      ]
+    },
+    {
+      headerName: 'Actions',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        const { invoice_number, name, order_cost, ordered_quantity, received_quantity, shipped_to_amz_cost_in_units, shipped_to_amz_in_units } = data;
+        return (
+          <div>
+            <Tooltip title='Download Po Invoice'>
+              <Button
+                icon='download'
+                size='small'
+                onClick={() => {
+                  getPoInvoice({
+                    invoiceNo: invoice_number,
+                    userName: name,
+                    totalOrders: ordered_quantity,
+                    //totalPos,
+                    totalReceived: received_quantity,
+                    totalShippedAmount: shipped_to_amz_cost_in_units,
+                    totalShippedUnits: shipped_to_amz_in_units,
+                    //totalReceivedAmmount,
+                    totalOrderedAmount: order_cost,
+                  })
+                }}
+              />
+            </Tooltip>
+          </div>
+        )
       }
-    }, {
-      headerName: 'Shipment Name',
-      field: 'shipment_name',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'SKUs',
-      field: 'inbound_shipment.sku_count',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Units',
-      field: 'inbound_shipment.ship_qty',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Total Product Cost',
-      field: 'ship_cost',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        return formatAmount(value);
-      }
-    }, {
-      headerName: 'Total Prep Cost',
-      field: 'prep_total',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        return formatAmount(value);
-      }
-    }, {
-      headerName: 'Total Invoice',
-      field: 'total',
-      width: 120,
-      cellRenderer: ({ value }) => {
-        return formatAmount(value);
-      }
-    }, {
-      headerName: 'Created At',
-      field: 'created_at',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
-      headerName: 'Paid Date',
-      field: 'paid_date',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
-      headerName: 'Approval Date',
-      field: 'approval_date',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }
   ];
 
@@ -243,7 +204,7 @@ const Grid = ({
       operator: 'contains',
     });
     setPageNumber(1);
-    getCustomerInvoices();
+    getPoInvoices();
   }, 500)
 
   const selectUserFilter = (userId) => {
@@ -274,7 +235,7 @@ const Grid = ({
     <div id='mainDivPoInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
       <PageHeader
         style={{ height: '54px' }}
-        title='PO Invoices'
+        title='Reconciliation'
         extra={[
           <Select
             key='1'
