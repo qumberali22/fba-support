@@ -557,7 +557,7 @@ Rails.application.routes.draw do
           get :users
         end
       end
-      resources :drop_ships,  only: [:create]
+      resources :drop_ships,  only: [:index, :create]
     end
   end
 
