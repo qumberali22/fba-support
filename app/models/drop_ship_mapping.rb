@@ -17,6 +17,7 @@
 #  website_fetched_at   :datetime
 #  updated_on_amazon_at :datetime
 #  process_status       :string(255)
+#  error_message        :text(65535)
 #
 # Indexes
 #

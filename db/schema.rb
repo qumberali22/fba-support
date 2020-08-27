@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200827110543) do
+ActiveRecord::Schema.define(version: 20200827133232) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -165,6 +165,7 @@ ActiveRecord::Schema.define(version: 20200827110543) do
     t.datetime "website_fetched_at"
     t.datetime "updated_on_amazon_at"
     t.string   "process_status"
+    t.text     "error_message",        limit: 65535
     t.index ["user_id"], name: "index_drop_ship_mappings_on_user_id", using: :btree
   end
 
