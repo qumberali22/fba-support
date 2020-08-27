@@ -166,7 +166,7 @@ class UserMailer < ApplicationMailer
     @stats_by_managers = stats_by_managers
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
-    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "asad.ur.rehman@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
   def shipment_invoice_approved(user, shipment_invoice, invoice_name)
@@ -177,7 +177,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    Rails.env == 'staging' ? ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'] : emails
+    Rails.env == 'staging' ? ['usama.nasir@qbatch.com', 'nayab.tahir@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -265,18 +265,18 @@ class UserMailer < ApplicationMailer
   def invoice_attached_notification(user, pending_po_index)
     @user = user
     @pending_po_index = pending_po_index
-    mail(to: get_to_address(user.email), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
+    mail(to: get_to_address(user.email), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
   def financials_daily_log(file_path)
     mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
-    mail(to: ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
+    mail(to: ['usama.nasir@qbatch.com', 'nayab.tahir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
   def high_packcount_skus_notification(skus_csv)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     attachments["high-packcount-skus-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
-    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), bcc: get_to_address("asad.ur.rehman@qbatch.com"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), bcc: get_to_address("usama.nasir@qbatch.com"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
   end
 
   def missing_cost_skus_notification(skus_csv)
@@ -288,13 +288,13 @@ class UserMailer < ApplicationMailer
   def send_reorder_stats(file_path)
     attachments["re-order-stats-for-#{Date.current.to_s}.csv"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
   end
 
   def affiliate_invoices_generated(month)
     @month = month
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address("steven@sales.support"), bcc: "asad.ur.rehman@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
+    mail(to: get_to_address("steven@sales.support"), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
   def item_added_to_work_order_by_is(sku, asin, quantity, location)
@@ -308,7 +308,7 @@ class UserMailer < ApplicationMailer
   def affiliates_performance_report(manager_email, file_path)
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["asad.ur.rehman@qbatch.com", "qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
+    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["usama.nasir@qbatch.com", "qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
   def notify_recieving_blocked(user)

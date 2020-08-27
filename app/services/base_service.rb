@@ -138,7 +138,7 @@ class BaseService
 		ActionMailer::Base.mail(
 			from: "info@sales.support",
       to: "qumber.ali@qbatch.com",
-      cc: ["asad.ur.rehman@qbatch.com", "usama.nasir@qbatch.com"],
+      cc: ["usama.nasir@qbatch.com"],
 			subject: "Error in Backgound Jobs of #{user.email} at #{Time.now}",
 			body: message
 		).deliver_now
