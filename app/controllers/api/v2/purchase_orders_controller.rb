@@ -193,6 +193,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     final_data.each do |data_set|
       data_set["shipped_to_amz_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_in_units
       data_set["shipped_to_amz_cost_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_cost_in_units
+      data_set["amz_received_cost_in_units"] = PendingPo.find(data_set["id"]).amz_received_cost_in_units
     end
     render json: {
       records: final_data,
