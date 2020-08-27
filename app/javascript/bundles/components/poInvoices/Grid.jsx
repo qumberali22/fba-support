@@ -71,14 +71,9 @@ const Grid = ({
     },
     {
       headerName: 'Total Pos',
+      field: 'po_count',
       width: 150,
-      cellRenderer: ({ data }) => {
-        const { po_names } = data || {};
-        if (po_names && po_names.length) {
-          return po_names.join(', ');
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'Ordered',
@@ -133,7 +128,7 @@ const Grid = ({
       width: 90,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const { invoice_number, name, order_cost, ordered_quantity, received_quantity, shipped_to_amz_cost_in_units, shipped_to_amz_in_units, amz_received_cost_in_units } = data;
+        const { invoice_number, name, order_cost, ordered_quantity, received_quantity, shipped_to_amz_cost_in_units, shipped_to_amz_in_units, amz_received_cost_in_units, po_count } = data;
         return (
           <div>
             <Tooltip title='Download Po Invoice'>
@@ -145,7 +140,7 @@ const Grid = ({
                     invoiceNo: invoice_number,
                     userName: name,
                     totalOrders: ordered_quantity,
-                    //totalPos,
+                    totalPos: po_count,
                     totalReceived: received_quantity,
                     totalShippedAmount: shipped_to_amz_cost_in_units,
                     totalShippedUnits: shipped_to_amz_in_units,
@@ -255,7 +250,7 @@ const Grid = ({
           <Input
             key='2'
             onChange={(e) => { e.persist(); setKeywordFilter(e); }}
-            placeholder="Search by Invoice/ShipmentID/Shipment Name"
+            placeholder="Search by Invoice #"
             style={{ width: 330 }}
           />
         ]}

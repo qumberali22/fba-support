@@ -35,12 +35,12 @@ const generateSubscriptionInvoicePDF = ({
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(userName, 75, 75);
+  pdfDoc.text(userName, 40, 75);
 
-  pdfDoc.text('Invoice No:', 75, 90);
+  pdfDoc.text('Invoice No:', 40, 95);
 
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(invoiceNo, 145, 90);
+  pdfDoc.text(invoiceNo, 110, 95);
 
   const columns = [
     { title: 'Description', dataKey: 'description' },
@@ -49,11 +49,11 @@ const generateSubscriptionInvoicePDF = ({
   ];
 
   const arr = [
-    // {
-    //   description: 'Total Pos',
-    //   quantity: totalPos,
-    //   cost: '--'
-    // },
+    {
+      description: 'Total Pos',
+      quantity: totalPos,
+      cost: '--'
+    },
     {
       description: 'Total Ordered Units',
       quantity: totalOrders,
