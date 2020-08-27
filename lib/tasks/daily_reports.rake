@@ -24,7 +24,7 @@ namespace :reports do
   desc "Update quantity to be expire in month"
   task update_quantity_to_be_expire_in_month: :environment do
     User.where(mws_key_valid: true).each do |user|
-      seller_skus.joins(:work_orders).where.not(outbound_shipments: {expired_date: nil}).distinct.each do |seller_sku|
+      user.seller_skus.joins(:work_orders).where.not(outbound_shipments: {expired_date: nil}).distinct.each do |seller_sku|
         work_orders = seller_sku.work_orders.where(workable_type: "PendingPo").order("created_at asc")
         first_received_date = work_orders.pluck(:created_at).first
         mws_order_items = seller_sku.user.mws_orders.joins(mws_order_items: :seller_sku).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com").where(mws_order_items: {seller_sku_id: seller_sku.id})

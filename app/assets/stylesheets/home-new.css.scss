@@ -839,7 +839,7 @@ footer {
   .blue-back {
     height: 480px;
     .custom-container {
-      height: calc(100% - 20px);
+      height: calc(100% - -30px);
     }
     .amazon-screens {
       position: relative;
@@ -1120,4 +1120,10 @@ footer {
 
 .purple-btn:disabled, .purple-btn[disabled] {
   background-color: grey !important;
+}
+
+.free-call-link {
+  margin-top: 10px;
+  text-decoration: underline;
+  font-size: 24px;
 }

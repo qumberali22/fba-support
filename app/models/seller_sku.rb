@@ -595,8 +595,12 @@ class SellerSku < ApplicationRecord
     units_sold = mws_order_items.sum("mws_order_items.quantity")
     w_orders.each do |work_order|
       pending_po = work_order.workable
-      units_sold -= work_order.in_shipment_quantity.to_i
-      units_by_worker_order = (units_sold > 0) ? work_order.in_shipment_quantity : 0
+      if units_sold < 0
+        units_by_worker_order = 0
+      else
+        units_by_worker_order = (units_sold > work_order.in_shipment_quantity.to_i) ? work_order.in_shipment_quantity : units_sold
+        units_sold -= work_order.in_shipment_quantity.to_i
+      end
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       products << {date: work_order.created_at, po_name: po_name, received: work_order.received_quantity, ordererd: pending_po.order_quantity, shipped: work_order.in_shipment_quantity, reimbursed: pending_po.reimbursed, sold: units_by_worker_order, expiry_date: work_order.expired_date}
     end

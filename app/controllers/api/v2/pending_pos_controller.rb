@@ -127,7 +127,7 @@ class Api::V2::PendingPosController < ActionController::API
         return
       end
       user = seller_sku.user
-      if user.declined_invoices_present?
+      if user.declined_invoices_present? and !(user.is_owner_repricer?)
         UserMailer.notify_recieving_blocked(user).deliver_now
         render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
         return

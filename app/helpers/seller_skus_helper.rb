@@ -367,13 +367,13 @@ module SellerSkusHelper
       puts "feed_submission_id"
       puts feed_submission_id
       tried = 1
-      retries = 5
+      retries = 7
       error_list = []
       error_message = ""
       success = false
       loop do
           begin
-              break if tried > 5 || success
+              break if tried > 7 || success
               feed_result = client.get_feed_submission_result(feed_submission_id)
               if feed_result.valid?
                   success = true
