@@ -9,7 +9,7 @@ export const getCombinedOrders = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/pending_pos',
+    url: '/api/v2/purchase_orders/stats_by_order_id',
     params: {
       page: (pageNumber || 1),
       per: (pageSize || 25),
