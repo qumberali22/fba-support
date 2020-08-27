@@ -19,7 +19,7 @@ const generateSubscriptionInvoicePDF = ({
   totalReceived,
   totalShippedAmount,
   totalShippedUnits,
-  totalReceivedAmmount = 0,
+  totalReceivedAmmount,
   totalOrderedAmount,
 }) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
@@ -49,11 +49,11 @@ const generateSubscriptionInvoicePDF = ({
   ];
 
   const arr = [
-    {
-      description: 'Total Pos',
-      quantity: totalPos,
-      cost: '--'
-    },
+    // {
+    //   description: 'Total Pos',
+    //   quantity: totalPos,
+    //   cost: '--'
+    // },
     {
       description: 'Total Ordered Units',
       quantity: totalOrders,
