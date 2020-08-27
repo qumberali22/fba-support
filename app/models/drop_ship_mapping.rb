@@ -16,6 +16,7 @@
 #  updated_at           :datetime         not null
 #  website_fetched_at   :datetime
 #  updated_on_amazon_at :datetime
+#  process_status       :string(255)
 #
 # Indexes
 #
