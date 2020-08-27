@@ -839,7 +839,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       unless shipment_id.blank?
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.update(pending_po_index_id: pending_po_index_id) if pending_po_index_id
-        @shipment.update(generated_by_id: current_user.id)
+        generated_by_id = current_user.warehouse_worker? ? current_user.warehouse_manager_id : current_user.id
+        @shipment.update(generated_by_id: generated_by_id)
         @shipment.copy_from_plan(ship_plan)
         if (by_ppo == false)
           location = end_user.shipment_locations.latest_available_location
