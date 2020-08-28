@@ -197,7 +197,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     render json: {
       records: final_data,
-      total_records: filtered_records.length
+      total_records: filtered_records.size
     }
   end
 
