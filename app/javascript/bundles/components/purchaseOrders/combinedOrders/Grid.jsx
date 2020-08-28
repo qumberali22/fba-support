@@ -30,8 +30,9 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCombinedOrders } = this.props;
+    const { getCombinedOrders, getUsers } = this.props;
     getCombinedOrders();
+    getUsers();
   }
 
   formatAmount = (amount) => {
@@ -56,8 +57,28 @@ class Grid extends React.Component {
     },
     {
       headerName: 'OrderID',
-      field: 'customer',
+      field: 'order_id',
       width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'PO Code',
+      field: 'po_code',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Customer',
+      field: 'name',
+      width: 180,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -68,26 +89,8 @@ class Grid extends React.Component {
       headerName: 'Quantity',
       children: [
         {
-          headerName: 'Bundle',
-          field: 'bundle_quantity',
-          sortable: true,
-          width: 100,
-          editable: true,
-          cellRendererFramework: (params) => {
-            let { value } = params;
-
-            return (
-              <div>
-                {(value && (value > 0)) ? value : 'N/A'}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-              </div>
-            );
-          },
-          valueSetter: this.pendingPosUpdate
-        },
-        {
           headerName: 'Ordered',
-          field: 'order_quantity',
+          field: 'ordered_quantity',
           sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
@@ -110,42 +113,14 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Shipped Packs',
-          field: 'shipped_to_amz',
-          width: 100,
+          field: 'shipped_to_amz_in_units',
+          width: 130,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
               return value;
             }
             return 'N/A';
           }
-        },{
-          headerName: 'Paid',
-          field: 'paid_qty',
-          sortable: true,
-          width: 100,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0){
-              return value;
-            }
-            return 'N/A';
-          }
-        }, {
-          headerName: 'Confirmed',
-          field: 'confirmed_qty',
-          sortable: true,
-          width: 110,
-          editable: true,
-          cellRendererFramework: (params) => {
-            let { value } = params;
-
-            return (
-              <div>
-                {value ? value : 0}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-              </div>
-            );
-          },
-          valueSetter: this.pendingPosUpdate
         }
       ]
     }, {
@@ -153,10 +128,9 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Unit',
-          field: 'cost',
+          field: 'shipped_to_amz_cost_in_units',
           sortable: true,
           width: 100,
-          editable: true,
           comparator: function (number1, number2) { 
             if (number1 === null && number2 === null) {
                 return 0;
@@ -177,11 +151,9 @@ class Grid extends React.Component {
             return (
               <div>
                 {value}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
               </div>
             );
-          },
-          valueSetter: this.pendingPosUpdate
+          }
         },
         {
           headerName: 'Order',
@@ -206,9 +178,9 @@ class Grid extends React.Component {
         },
         {
           headerName: 'Confirmed',
-          field: 'confirmed_cost',
+          field: 'amz_received_cost_in_units',
           sortable: true,
-          width: 100,
+          width: 120,
           comparator: function (number1, number2) { 
             if (number1 === null && number2 === null) {
                 return 0;
@@ -337,7 +309,6 @@ class Grid extends React.Component {
   }
 
   defaultColDef = {
-    singleClickEdit: true,
     resizable: true,
     sortable: false
   }
@@ -356,16 +327,61 @@ class Grid extends React.Component {
     getCombinedOrders();
   }, 500)
 
+  getUsersList = (users) => {
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({ id, full_name }) => {
+        if (full_name && full_name !== " "){
+          let user_name;
+          user_name = full_name.trim();
+          return <Option key={id} value={id}>
+            {user_name}
+          </Option>
+        } 
+      });
+    }
+    return usersList;
+  };
+
+
+  selectUserFilter = (userId) => {
+    const { setUserNameFilter, setPageNumber, getCombinedOrders } = this.props;
+    if(userId){
+      setUserNameFilter(Number(userId));
+      setPageNumber(1);
+      getCombinedOrders();
+    }
+    else {
+      setUserNameFilter(Number(userId));
+      setPageNumber(1);
+      getCombinedOrders();
+    }
+
+  }
+
   render() {
-    const { pagination, total_records, combinedOrders, fetching } = this.props;
+    const { pagination, total_records, combinedOrders, users, fetching, fetchingUsers } = this.props;
+    const usersList = this.getUsersList(users);
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Combined Orders'
           extra={[
-            <Input
+            <Select
               key="1"
+              loading={fetchingUsers}
+              showSearch
+              allowClear
+              optionFilterProp="children"
+              style={{ width: "190px", marginRight: 5 }}
+              placeholder="Select User"
+              onChange={this.selectUserFilter}
+            >
+              {usersList}
+            </Select>,
+            <Input
+              key="2"
               onChange={(e) => {
                 e.persist();
                 this.onKeywordFilterChange(e);

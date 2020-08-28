@@ -29,6 +29,42 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_COMBINED_ORDERS_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/users/all_users'
+  }).then(({ data }) => dispatch({ type: 'GET_USERS_COMBINED_ORDERS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET USERS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USERS_COMBINED_ORDERS_FAILED' });
+  });
+};
+
+export const setUserNameFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().combinedOrders;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: '=',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_FOR_COMBINED_ORDERS', payload: { filters } });
+};
+
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().combinedOrders;
   const filterIndex = findIndex(filters, { field: 'keyword' });

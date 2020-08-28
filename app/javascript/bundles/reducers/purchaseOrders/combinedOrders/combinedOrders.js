@@ -1,6 +1,8 @@
 const initialState = {
   combinedOrders: [],
+  users: [],
   fetching: false,
+  fetchingUsers: false,
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -12,6 +14,26 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USERS_COMBINED_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingUsers: true
+      };
+    }
+    case 'GET_USERS_COMBINED_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetchingUsers: false
+      };
+    }
+    case 'GET_USERS_COMBINED_ORDERS_SUCCESS': {
+      const { users } = action.payload;
+      return {
+        ...state,
+        fetchingUsers: false,
+        users: users || []
+      };
+    }
     case 'GET_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,
@@ -19,11 +41,11 @@ const combinedOrders = (state = initialState, action) => {
       };
     }
     case 'GET_COMBINED_ORDERS_SUCCESS': {
-      const { pending_pos, pending_po_index, total_records } = action.payload;
+      const { records, total_records } = action.payload;
       return {
         ...state,
         fetching: false,
-        combinedOrders: pending_pos,
+        combinedOrders: records,
         total_records
       };
     }
