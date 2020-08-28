@@ -183,9 +183,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id
-    filters_array = []
-    filters_array = {}
-    filters_array["filters"] = []
+    filters_array = JSON.parse(params[:filters_hash]) || []
 
     filtered_records = PendingPo.where.not(order_id: nil).joins(:pending_po_index, vendoritem: [vendor: :user]).order(created_at: :desc).group(['pending_pos.order_id, users.id']).select(("pending_pos.id, pending_po_indices.po_code as po_code, pending_pos.order_id, users.id as user_id, SUM(order_quantity) as ordered_quantity, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, CONCAT(users.first_name, ' ', users.last_name) as name"))
     filters_array["filters"].each do |filter|
