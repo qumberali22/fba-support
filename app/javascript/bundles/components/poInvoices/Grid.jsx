@@ -124,11 +124,39 @@ const Grid = ({
       ]
     },
     {
+      headerName: 'Warehouse',
+      children: [
+        {
+          headerName: 'Quantity',
+          field: 'warehouse_received_quantity_in_units',
+          width: 100
+        },
+        {
+          headerName: 'Cost',
+          field: 'warehouse_received_cost_in_units',
+          width: 100,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const { invoice_number, name, order_cost, ordered_quantity, received_quantity, shipped_to_amz_cost_in_units, shipped_to_amz_in_units, amz_received_cost_in_units, po_count } = data;
+        const {
+          invoice_number,
+          name,
+          order_cost,
+          ordered_quantity,
+          received_quantity,
+          shipped_to_amz_cost_in_units,
+          shipped_to_amz_in_units,
+          amz_received_cost_in_units,
+          po_count,
+          warehouse_received_quantity_in_units,
+          warehouse_received_cost_in_units
+        } = data;
         return (
           <div>
             <Tooltip title='Download Po Invoice'>
@@ -144,8 +172,10 @@ const Grid = ({
                     totalReceived: received_quantity,
                     totalShippedAmount: shipped_to_amz_cost_in_units,
                     totalShippedUnits: shipped_to_amz_in_units,
-                    totalReceivedAmmount: amz_received_cost_in_units,
+                    totalReceivedAmount: amz_received_cost_in_units,
                     totalOrderedAmount: order_cost,
+                    totalWarehouseUnit: warehouse_received_quantity_in_units,
+                    totalWarehouseAmount: warehouse_received_cost_in_units
                   })
                 }}
               />
