@@ -183,7 +183,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_invoice_number
-    filters_array = JSON.parse(params[:filters_hash]) || []
+    filters_array = JSON.parse(params[:filters_hash]) || [] rescue {'filters' => []}
     filtered_records = PendingPo.where.not(invoice_number: nil).joins(:pending_po_index, vendoritem: [vendor: :user]).order(created_at: :desc).group(['pending_pos.invoice_number, users.id']).select(("pending_pos.id, COUNT(pending_pos.id) as po_count, pending_po_indices.po_code as po_code, pending_pos.invoice_number, users.id as user_id, SUM(order_quantity) as ordered_quantity, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, CONCAT(users.first_name, ' ', users.last_name) as name"))
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
@@ -194,8 +194,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       data_set["shipped_to_amz_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_in_units
       data_set["shipped_to_amz_cost_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_cost_in_units
       data_set["amz_received_cost_in_units"] = PendingPo.find(data_set["id"]).amz_received_cost_in_units
-      data_set["warehouse_received_quantity_in_units"] = PendingPo.find(data_set["id"]).warehouse_received_quantity_in_units
-      data_set["warehouse_received_cost_in_units"] = PendingPo.find(data_set["id"]).warehouse_received_cost_in_units
+      data_set["warehouse_received_quantity_in_units"] = filtered_records.where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).sum(&:warehouse_received_quantity_in_units)
+      data_set["warehouse_received_cost_in_units"] = filtered_records.where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).sum(&:warehouse_received_cost_in_units)
     end
     render json: {
       records: final_data,
