@@ -79,12 +79,14 @@
               <% end %>
            </li>
 
-           <li class="<%= 'active' if controller?('react/drop_ships') && action?('upload_drop_ship') %>">
-              <%= link_to react_drop_ships_path do  %>
-                 <em class="fa fa-cubes"></em>
-                 <span>Drop Ship</span>
-              <% end %>
-           </li>
+           <% if current_user.is_owner_repricer? %>
+               <li class="<%= 'active' if controller?('react/drop_ships') && action?('upload_drop_ship') %>">
+                  <%= link_to react_drop_ships_path do  %>
+                     <em class="fa fa-cubes"></em>
+                     <span>Drop Ship</span>
+                  <% end %>
+               </li>
+           <% end %>
 
         <!--  <li class="<%#= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
