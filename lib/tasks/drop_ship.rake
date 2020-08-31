@@ -19,7 +19,7 @@ namespace :drop_ship do
           mapping_data = []
           drop_ship_mappings.update_all(process_status: "Added")
           drop_ship_mappings.each do |drop_ship_mapping|
-            mapping_data << {site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
+            mapping_data << {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
           end
           if mapping_data.present?
             message = {user_id: user.id, seller_id: user.seller_id, data: mapping_data}
