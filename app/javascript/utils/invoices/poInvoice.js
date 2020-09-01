@@ -19,8 +19,8 @@ const generateSubscriptionInvoicePDF = ({
   totalReceived,
   totalShippedAmount,
   totalShippedUnits,
-  totalReceivedAmmount,
-  totalOrderedAmount,
+  totalReceivedAmount,
+  totalOrderedAmount
 }) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -62,7 +62,7 @@ const generateSubscriptionInvoicePDF = ({
     {
       description: 'Total Received Units',
       quantity: totalReceived,
-      cost: formatAmount(totalReceivedAmmount)
+      cost: formatAmount(totalReceivedAmount)
     },
     {
       description: 'Total Shipped Units',

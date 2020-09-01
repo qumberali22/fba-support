@@ -96,12 +96,12 @@ const Grid = ({
       children: [
         {
           headerName: 'Quantity',
-          field: 'received_quantity',
+          field: 'warehouse_received_quantity_in_units',
           width: 100
         },
         {
           headerName: 'Cost',
-          field: 'amz_received_cost_in_units',
+          field: 'warehouse_received_cost_in_units',
           width: 100,
           cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
         }
@@ -124,11 +124,37 @@ const Grid = ({
       ]
     },
     {
+      headerName: 'Warehouse',
+      children: [
+        {
+          headerName: 'Quantity',
+          field: 'warehouse_received_quantity_in_units',
+          width: 100
+        },
+        {
+          headerName: 'Cost',
+          field: 'warehouse_received_cost_in_units',
+          width: 100,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const { invoice_number, name, order_cost, ordered_quantity, received_quantity, shipped_to_amz_cost_in_units, shipped_to_amz_in_units, amz_received_cost_in_units, po_count } = data;
+        const {
+          invoice_number,
+          name,
+          order_cost,
+          ordered_quantity,
+          shipped_to_amz_cost_in_units,
+          shipped_to_amz_in_units,
+          po_count,
+          warehouse_received_quantity_in_units,
+          warehouse_received_cost_in_units
+        } = data;
         return (
           <div>
             <Tooltip title='Download Po Invoice'>
@@ -141,11 +167,11 @@ const Grid = ({
                     userName: name,
                     totalOrders: ordered_quantity,
                     totalPos: po_count,
-                    totalReceived: received_quantity,
+                    totalReceived: warehouse_received_quantity_in_units,
                     totalShippedAmount: shipped_to_amz_cost_in_units,
                     totalShippedUnits: shipped_to_amz_in_units,
-                    totalReceivedAmmount: amz_received_cost_in_units,
-                    totalOrderedAmount: order_cost,
+                    totalReceivedAmount: warehouse_received_cost_in_units,
+                    totalOrderedAmount: order_cost
                   })
                 }}
               />
