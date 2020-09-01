@@ -7,7 +7,7 @@ import moment from 'moment';
 
 const { Option } = Select;
 
-class UploadDropShip extends React.Component {
+class UploadForm extends React.Component {
   renderContentForUploadDropShip = () => {
     return (
       <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
@@ -260,8 +260,9 @@ class UploadDropShip extends React.Component {
   };
 
   renderUploadFormControls = () => {
-    const { form, dropShip } = this.props;
-    const { fetchingForUploading } = dropShip;
+    console.log(this.props)
+    const { form, dropShipUpload } = this.props;
+    const { fetchingForUploading } = dropShipUpload;
     const { fileList, fileColumns } = this.state;
     const { getFieldDecorator } = form;
 
@@ -401,8 +402,8 @@ class UploadDropShip extends React.Component {
   }
 }
 
-const uploadForm = Form.create({ name: 'upload_form' })(UploadDropShip);
-export default uploadForm;
+const wrappedUploadForm = Form.create({ name: 'upload_form' })(UploadForm);
+export default wrappedUploadForm;
 
 
 

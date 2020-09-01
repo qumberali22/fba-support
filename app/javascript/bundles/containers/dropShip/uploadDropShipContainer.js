@@ -1,10 +1,10 @@
 import { connect } from 'react-redux';
-import UploadDropShip from '../../components/dropShips/uploadDropShip.jsx';
+import Upload from '../../components/dropShips/Upload.jsx';
 import * as actions from '../../actions/dropShip/uploadDropShip';
 
 const mapStateToProps = ({
-  dropShip,
+  dropShipUpload,
   currentUser
-}) => ({ dropShip, currentUser });
+}) => ({ dropShipUpload, currentUser });
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(UploadDropShip);
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(Upload);

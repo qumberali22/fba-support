@@ -4,6 +4,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/dropShipStore';
 import UploadDropShipContainer from '../containers/dropShip/uploadDropShipContainer';
+import DropShipsGridContainer from '../containers/dropShip/dropShipsGridContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -18,7 +19,8 @@ const DropShipApp = (props) => (
   <Provider store={configureStore(props)}>
     <BrowserRouter>
       <Switch>
-        <ContainerRoute exact path="/react/drop-ships" component={UploadDropShipContainer} />
+        <ContainerRoute exact path="/react/drop-ships/upload" component={UploadDropShipContainer} />
+        <ContainerRoute exact path="/react/drop-ships" component={DropShipsGridContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

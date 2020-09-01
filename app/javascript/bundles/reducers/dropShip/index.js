@@ -1,7 +1,9 @@
 import { combineReducers } from 'redux';
-import { dropShip, currentUser } from './dropShip';
+import { dropShipUpload, currentUser } from './dropShipUpload';
+import dropShipGrid from './dropShipsGrid';
 
 export default combineReducers({
-  dropShip,
+  dropShipUpload,
+  dropShipGrid,
   currentUser
 });

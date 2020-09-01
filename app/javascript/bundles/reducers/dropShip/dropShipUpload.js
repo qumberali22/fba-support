@@ -1,12 +1,9 @@
 
 const initialState = {
-  fetching: false,
-  fetchingForUploading: false,
-  sortOptions: {},
-  vendors: []
+  fetchingForUploading: false
 };
 
-export const dropShip = (state = initialState, action) => {
+export const dropShipUpload = (state = initialState, action) => {
   switch (action.type) {
     case 'SAVE_FILENAME_FOR_UPLOAD_DROP_SHIP_FILE_REQUEST': {
       return {
