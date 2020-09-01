@@ -13,6 +13,9 @@ class React::PurchaseOrdersController < ApplicationController
     def purchase_order_detail
     end
 
+    def po_invoices
+    end
+
     def bulk_shipment
     end
   end
