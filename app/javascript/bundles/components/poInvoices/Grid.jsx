@@ -124,22 +124,6 @@ const Grid = ({
       ]
     },
     {
-      headerName: 'Warehouse',
-      children: [
-        {
-          headerName: 'Quantity',
-          field: 'warehouse_received_quantity_in_units',
-          width: 100
-        },
-        {
-          headerName: 'Cost',
-          field: 'warehouse_received_cost_in_units',
-          width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-        }
-      ]
-    },
-    {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
