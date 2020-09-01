@@ -2,8 +2,11 @@ class Api::V2::DropShipsController < ActionController::API
   before_action :authenticate_user!
 
   def index
+    per_page   = params[:per_page] || 10
+    page_no   = params[:page_no] || 1
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    render json: {status: true, message: "Added successfully!", drop_ship_mappings: user.drop_ship_mappings.as_json}, status: 200
+    total_records = user.drop_ship_mappings.count
+    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: user.drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json}, status: 200
   end
 
   def create
