@@ -192,9 +192,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     final_data = Kaminari.paginate_array(filtered_records.map(&:attributes)).page(params[:page]).per(params[:per])
     final_data.each do |data_set|
-      data_set["shipped_to_amz_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_in_units
-      data_set["shipped_to_amz_cost_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_cost_in_units
-      data_set["amz_received_cost_in_units"] = PendingPo.find(data_set["id"]).amz_received_cost_in_units
+      data_set["charged"] = PendingPo.where(users: {id: data_set["user_id"]}, order_id: data_set["order_id"]).joins(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]]).where.not(shipment_invoices: {paid_date: nil}).sum('shipment_invoice_items.pack_quantity * shipment_invoice_items.quantity_in_case')
     end
     render json: {
       records: final_data,
