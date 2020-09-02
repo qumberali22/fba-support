@@ -146,34 +146,19 @@ const columnDefinitions = [
       }
       return 'N/A';
     }
-  }, {
-    headerName: 'Quantity',
+  },{
+    headerName: 'Ordered',
     children: [
       {
-        headerName: 'Ordered',
-        field: 'ordered_quantity',
+        headerName: 'Cost',
+        field: 'order_cost',
         width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
+        cellRenderer: ({ value }) => formatAmount(value)
       },
       {
-        headerName: 'Invoiced',
-        field: 'received_quantity',
+        headerName: 'Quantity',
+        field: 'order_quantity',
         width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
-      }, {
-        headerName: 'Charged',
-        field: 'shipped_to_amz_in_units',
-        width: 130,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){
             return value;
@@ -182,75 +167,66 @@ const columnDefinitions = [
         }
       }
     ]
-  }, {
-    headerName: 'Cost',
+  },{
+    headerName: 'Invoiced',
     children: [
       {
-        headerName: 'Ordered',
-        field: 'shipped_to_amz_cost_in_units',
+        headerName: 'Cost',
+        field: 'invoiced_cost',
         width: 100,
-        comparator: function (number1, number2) { 
-          if (number1 === null && number2 === null) {
-              return 0;
-          }
-          if (number1 === null) {
-            return -1;
-          }
-          if (number2 === null) {
-              return 1;
-          }
-          return number1 - number2;
-        },
-        cellRendererFramework: (params) => {
-          let { value } = params;
-
-          value = formatAmount(value);
-
-          return (
-            <div>
-              {value}
-            </div>
-          );
-        }
+        cellRenderer: ({ value }) => formatAmount(value)
       },
       {
-        headerName: 'Invoiced',
-        field: 'order_cost',
+        headerName: 'Quantity',
+        field: 'invoiced_quantity',
         width: 100,
-        comparator: function (number1, number2) { 
-          if (number1 === null && number2 === null) {
-              return 0;
-          }
-          if (number1 === null) {
-            return -1;
-          }
-          if (number2 === null) {
-              return 1;
-          }
-          return number1 - number2;
-        },
         cellRenderer: ({ value }) => {
-          return formatAmount(value);
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
+      }
+    ]
+  },{
+    headerName: 'Charged',
+    children: [
+      {
+        headerName: 'Cost',
+        field: 'charged_cost',
+        width: 100,
+        cellRenderer: ({ value }) => formatAmount(value)
       },
       {
-        headerName: 'Charged',
-        field: 'amz_received_cost_in_units',
-        width: 120,
-        comparator: function (number1, number2) { 
-          if (number1 === null && number2 === null) {
-              return 0;
-          }
-          if (number1 === null) {
-            return -1;
-          }
-          if (number2 === null) {
-              return 1;
-          }
-          return number1 - number2;
-        },
+        headerName: 'Quantity',
+        field: 'charged_quantity',
+        width: 100,
         cellRenderer: ({ value }) => {
-          return formatAmount(value);
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        }
+      }
+    ]
+  },{
+    headerName: 'Received',
+    children: [
+      {
+        headerName: 'Cost',
+        field: 'received_cost',
+        width: 100,
+        cellRenderer: ({ value }) => formatAmount(value)
+      },
+      {
+        headerName: 'Quantity',
+        field: 'received_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
       }
     ]
