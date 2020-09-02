@@ -7,6 +7,7 @@ import pendingPurchaseOrders from './newPurchaseOrders/pendingPurchaseOrders';
 import purchaseOrderDetails from './newPurchaseOrders/purchaseOrderDetails';
 import pendingPos from './newPurchaseOrders/pendingPos';
 import combinedOrders from './combinedOrders/combinedOrders';
+import poInvoices from './newPurchaseOrders/poInvoices';
 
 export default combineReducers({
   pendingPoIndices,
@@ -18,5 +19,6 @@ export default combineReducers({
   pendingPos,
   allOrders,
   combinedOrders,
+  poInvoices,
   user: (state = {}) => state
 });

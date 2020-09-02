@@ -38,7 +38,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_po = PendingPo.find(params[:id])
     old_quantity = pending_po.bundle_quantity
     pending_po.update(pending_po_params)
-    pending_po.bundle_quantity_changed_notification(old_quantity) if old_quantity != pending_po.bundle_quantity
+    pending_po.bundle_quantity_changed_notification(old_quantity, current_user) if old_quantity != pending_po.bundle_quantity
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
