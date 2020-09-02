@@ -185,14 +185,16 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def stats_by_order_id
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
 
-    filtered_records = PendingPo.where.not(order_id: nil).joins(:pending_po_index, vendoritem: [vendor: :user]).order(created_at: :desc).group(['pending_pos.order_id, users.id']).select(("pending_pos.id, pending_po_indices.po_code as po_code, pending_pos.order_id, users.id as user_id, SUM(order_quantity) as ordered_quantity, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, CONCAT(users.first_name, ' ', users.last_name) as name, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced"))
+    filtered_records = PendingPo.where.not(order_id: nil).joins(:pending_po_index, vendoritem: [vendor: :user]).order(created_at: :desc).group(['pending_pos.order_id, users.id']).select(("pending_pos.id, pending_po_indices.po_code as po_code, pending_pos.order_id, users.id as user_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, CONCAT(users.first_name, ' ', users.last_name) as name, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost"))
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
       filtered_records = filtered_records.where('pending_pos.order_id LIKE ?', "%#{filter["value"]}%") if filter["field"] == "keyword"
     end
     final_data = Kaminari.paginate_array(filtered_records.map(&:attributes)).page(params[:page]).per(params[:per])
     final_data.each do |data_set|
-      data_set["charged"] = PendingPo.where(users: {id: data_set["user_id"]}, order_id: data_set["order_id"]).joins(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]]).where.not(shipment_invoices: {paid_date: nil}).sum('shipment_invoice_items.pack_quantity * shipment_invoice_items.quantity_in_case')
+      pos = PendingPo.where(users: {id: data_set["user_id"]}, order_id: data_set["order_id"]).joins(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]]).where.not(shipment_invoices: {paid_date: nil})
+      data_set["charged_quantity"] = pos.sum('shipment_invoice_items.pack_quantity * shipment_invoice_items.quantity_in_case')
+      data_set["charged_cost"] = pos.sum('(shipment_invoice_items.pack_quantity * shipment_invoice_items.quantity_in_case) * shipment_invoice_items.cost')
     end
     render json: {
       records: final_data,
