@@ -91,7 +91,3 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageSize } });
 };
-
-export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_FOR_COMBINED_ORDERS', payload: { sortOptions } });
-};

@@ -5,7 +5,6 @@ const initialState = {
   fetchingUsers: false,
   total_records: 0,
   filters: [],
-  sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -55,8 +54,7 @@ const combinedOrders = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_FILTERS_FOR_COMBINED_ORDERS':
-    case 'SET_SORT_OPTIONS_FOR_COMBINED_ORDERS': {
+    case 'SET_FILTERS_FOR_COMBINED_ORDERS': {
       return {
         ...state,
         ...action.payload

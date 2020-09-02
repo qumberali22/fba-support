@@ -58,20 +58,6 @@ const onPageChange = (pageNumber, props) => {
   getCombinedOrders();
 }
 
-const onSortChange = (params, props) => {
-  const { setSortOptions, getCombinedOrders } = props;
-  const sort = params.api.getSortModel();
-  let sortOptions = {};
-  if (sort.length > 0) {
-    sort.forEach(({ colId, sort }) => {
-      sortOptions[colId] = sort
-    });
-  }
-
-  setSortOptions(sortOptions);
-  getCombinedOrders();
-}
-
 const defaultColDef = {
   resizable: true,
   sortable: false
@@ -159,12 +145,7 @@ const columnDefinitions = [
         headerName: 'Quantity',
         field: 'order_quantity',
         width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
+        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
       }
     ]
   },{
@@ -180,12 +161,7 @@ const columnDefinitions = [
         headerName: 'Quantity',
         field: 'invoiced_quantity',
         width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
+        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
       }
     ]
   },{
@@ -201,12 +177,7 @@ const columnDefinitions = [
         headerName: 'Quantity',
         field: 'charged_quantity',
         width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
+        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
       }
     ]
   },{
@@ -222,12 +193,7 @@ const columnDefinitions = [
         headerName: 'Quantity',
         field: 'received_quantity',
         width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
+        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
       }
     ]
   }
@@ -316,7 +282,6 @@ const Grid = (props) => {
                 suppressScrollOnNewData={true}
                 sideBar={sideBar}
                 defaultColDef={defaultColDef}
-                onSortChanged={(params) => onSortChange(params, props)}
               />
             </div>
           </Spin>
