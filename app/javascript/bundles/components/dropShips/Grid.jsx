@@ -56,20 +56,6 @@ const onPageChange = (pageNumber, props) => {
   getDropShips();
 }
 
-const onSortChange = (params, props) => {
-  const { setSortOptions, getDropShips } = props;
-  const sort = params.api.getSortModel();
-  let sortOptions = {};
-  if (sort.length > 0) {
-    sort.forEach(({ colId, sort }) => {
-      sortOptions[colId] = sort
-    });
-  }
-
-  setSortOptions(sortOptions);
-  getDropShips();
-}
-
 const defaultColDef = {
   resizable: true,
   sortable: false
@@ -220,7 +206,6 @@ const Grid = (props) => {
                 suppressPaginationPanel={true}
                 sideBar={sideBar}
                 defaultColDef={defaultColDef}
-                onSortChanged={(params) => onSortChange(params, props)}
               />
             </div>
           </Spin>

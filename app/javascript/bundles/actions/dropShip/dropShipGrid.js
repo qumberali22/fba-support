@@ -17,15 +17,16 @@ export const getDropShips = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_DROP_SHIPS_SUCCESS', payload: data })).catch((error) => {
-    if (axios.isCancel(error)) return;
-    notification.error({
-      message: 'GET DROP SHIPS',
-      description: error.message,
-      top: 65
+  }).then(({ data }) => dispatch({ type: 'GET_DROP_SHIPS_SUCCESS', payload: data }))
+    .catch((error) => {
+      if (axios.isCancel(error)) return;
+      notification.error({
+        message: 'GET DROP SHIPS',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_DROP_SHIPS_FAILED' });
     });
-    return dispatch({ type: 'GET_DROP_SHIPS_FAILED' });
-  });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
@@ -34,8 +35,4 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_DROP_SHIPS', payload: { pageSize } });
-};
-
-export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_FOR_DROP_SHIPS', payload: { sortOptions } });
 };

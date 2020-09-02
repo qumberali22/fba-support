@@ -260,7 +260,6 @@ class UploadForm extends React.Component {
   };
 
   renderUploadFormControls = () => {
-    console.log(this.props)
     const { form, dropShipUpload } = this.props;
     const { fetchingForUploading } = dropShipUpload;
     const { fileList, fileColumns } = this.state;

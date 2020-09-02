@@ -2,7 +2,6 @@
 const initialState = {
   fetching: false,
   filters: [],
-  sortOptions: {},
   dropShips: [],
   total_records: 0,
   pagination: {
@@ -20,12 +19,6 @@ const dropShipsGrid = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
-      };
-    }
-    case 'SET_SORT_OPTIONS_FOR_DROP_SHIPS': {
-      return {
-        ...state,
-        ...action.payload
       };
     }
     case 'GET_DROP_SHIPS_REQUEST': {
