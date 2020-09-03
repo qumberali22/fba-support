@@ -133,7 +133,7 @@
             </ul>
          </li>
 
-         <% if (current_user.global_workable?) %>
+         <% if (current_user.is_owner?) %>
            <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
               <%= link_to react_combined_orders_path do  %>
                  <em class="fa fa-user-secret"></em>
