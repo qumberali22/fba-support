@@ -144,6 +144,7 @@ class User < ApplicationRecord
 
   after_save :validate_mws_credentials
   after_destroy :cancel_subscription
+  before_update :manage_mws_credentials
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -633,5 +634,17 @@ class User < ApplicationRecord
 
   def last_report_ran_at
     mws_report_requests.where(report_type: "_GET_MERCHANT_LISTINGS_ALL_DATA_", report_read_status: "read").last&.created_at
+  end
+
+  def manage_mws_credentials
+    if seller_id_changed? || mws_access_token_changed?
+      if !(CheckValidCredentialsWorker.new.keys_valid?(seller_id, mws_access_token))
+        self.seller_id = "#{seller_id_was}-error" unless seller_id&.include?("error")
+        self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token&.include?("error")
+      end
+      true
+    else
+      return true
+    end
   end
 end
