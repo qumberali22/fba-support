@@ -639,8 +639,8 @@ class User < ApplicationRecord
   def manage_mws_credentials
     if seller_id_changed? || mws_access_token_changed?
       if !(CheckValidCredentialsWorker.new.keys_valid?(seller_id, mws_access_token))
-        self.seller_id = "#{seller_id_was}-error" unless seller_id&.include?("error")
-        self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token&.include?("error")
+        self.seller_id = "#{seller_id_was}-error" unless seller_id_was&.include?("error")
+        self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token_was&.include?("error")
       end
       true
     else
