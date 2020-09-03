@@ -99,9 +99,9 @@ class GenerateTestShipmentPlanService
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
           @seller_sku.update(sku_status: "ITEM_STRANDED")
         elsif @reason.present?
-          @seller_sku.update(sku_status: @reason)
+          @seller_sku.update(sku_status: @reason.first(100))
         else
-          @seller_sku.update(sku_status: error_message)
+          @seller_sku.update(sku_status: error_message.first(100))
         end
       end
     end
