@@ -137,7 +137,7 @@ class SaveFinancialDataService < BaseService
       special_ch_string = extract_string(financial_event['seller_sku'], "&", ";")
       financial_event['seller_sku'].slice!(special_ch_string.to_s+";")
     end
-    seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
+    seller_sku = @user.seller_skus.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
     puts "Transaction Type : #{financial_event['transaction_type']}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
