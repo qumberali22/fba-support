@@ -329,7 +329,7 @@ class Api::V2::PendingPosController < ActionController::API
         error_sku.save
         error_sku.reload
       else
-        sku.update(sku_status: error_message)
+        sku.update(sku_status: error_message.first(100))
         sku.reload
       end
       ((render json: {status: false, message: error.message, pending_po: pending_po}, status: 422);return)
