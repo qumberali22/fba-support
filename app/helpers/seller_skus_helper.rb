@@ -758,7 +758,7 @@ module SellerSkusHelper
 
     begin
       result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
-    rescue Peddler::Errors::InvalidRequestException => error
+    rescue => error
       puts error.message
       error_message = error.message
       message_words = error_message.split(" ")
@@ -792,8 +792,6 @@ module SellerSkusHelper
         error_sku.save
       end
       return {message: error_message, status: false}
-    rescue Exception => error
-      return {message: error.message, status: false}
     end
     unless result["InboundShipmentPlans"]["member"].nil?
       members = []
