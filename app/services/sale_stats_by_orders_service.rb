@@ -35,7 +35,7 @@ class SaleStatsByOrdersService < ApplicationService
       orders_with_items.group(:seller_sku_id).select("mws_order_items.seller_sku_id, SUM(mws_order_items.quantity) as amz_quantity").each do |f_data|
         work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.id = ?", f_data[:seller_sku_id]).sum(:case_qty)
         sku = SellerSku.find_by(id: f_data[:seller_sku_id])
-        total_fee_sum += (sku&.gross_fba_fee).to_f
+        total_fee_sum += ((sku&.gross_fba_fee).to_f * f_data[:amz_quantity])
         prep_fee += sku&.prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
       end
 
