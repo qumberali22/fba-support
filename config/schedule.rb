@@ -165,6 +165,10 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
+  every 10.minutes do
+    rake "drop_ship:fill_sqs_queue", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
@@ -206,6 +210,10 @@ when 'staging'
 
   every 1.month, at: '12:00 am' do
     rake "generate_invoices:storage_invoices", :environment => :staging
+  end
+
+  every 10.minutes do
+    rake "drop_ship:fill_sqs_queue", :environment => :staging
   end
 
 when 'development'
