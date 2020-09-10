@@ -193,8 +193,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     final_data = Kaminari.paginate_array(filtered_records.map(&:attributes)).page(params[:page]).per(params[:per])
     final_data.each do |data_set|
       pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(users: {id: data_set["user_id"]}, order_id: data_set["order_id"]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
-      data_set["charged_quantity"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity')
-      data_set["charged_cost"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.cost')
+      data_set["charged_quantity"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.quantity_in_case')
+      data_set["charged_cost"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.cost * shipment_invoice_items.quantity_in_case')
       data_set["invoiced_quantity"] = data_set["invoiced_quantity"].to_f
       data_set["invoiced_cost"] = data_set["invoiced_cost"].to_f
       data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
