@@ -11,16 +11,16 @@ namespace :drop_ship do
     if resp.attributes["ApproximateNumberOfMessages"].to_i <= 10
       ids = []
       while (true)
-        break if User.where(mws_key_valid: true).where.not(id: ids).blank?
+        break if User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).blank?
         User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each do |user|
           drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", nil])
           drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).limit(1000) : drop_ship_mappings.limit(1000)
-          ids << user.id if drop_ship_mappings.count == 0
+          ((ids << user.id);next) if drop_ship_mappings.count == 0
           mapping_data = []
-          drop_ship_mappings.update_all(process_status: "Added")
           drop_ship_mappings.each do |drop_ship_mapping|
             mapping_data << {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
           end
+          drop_ship_mappings.update_all(process_status: "Added")
           if mapping_data.present?
             message = {user_id: user.id, seller_id: user.seller_id, data: mapping_data}
             send_message_to_sqs(ENV["DROP_SHIP_INPUT_QUEUE"], message)
