@@ -10,7 +10,7 @@ class GenerateFileOutputService
 
     headers = ["ASIN", "AMAZON UPC", "Cost", "Bundle Quantity", "Bundle Cost", "Case Quantity",
                "ESTIMATED amzn bundle cost", "ESTIMATED amazon bundle quantity", "ITEM NUMBER",
-               "Supplier product description", "Amazon Product description", "Estimated Sales Monthly",
+               "Supplier product description", "Amazon Product description", "Estimated Sales Monthly", "Sales Rank",
                "BuyBox Price", "Net Profit $USD", "ROI",
                "# Total Offers", "If Amazon is Selling", "FBA Fee",
                "Reference Offer", "Amazon Offers", "Storage Fee", "Complete FBA Fee",
@@ -19,7 +19,7 @@ class GenerateFileOutputService
                "# FBM Offers", "Lowest FBA Offer",
                "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Weigth", "Length", "Width", "Height",
                "Package Weight",
-               "Package Length", "Package Width", "Package Height", "SIZE TIER", "Brand", "Sales Rank"]
+               "Package Length", "Package Width", "Package Height", "SIZE TIER", "Brand"]
     blue_header_indexes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 13, 14]
     yellow_header_indexes = [4, 10, 11, 12, 16]
     id_type = @file_upload.entries.first.id_type
@@ -47,11 +47,11 @@ class GenerateFileOutputService
     default_row_style          = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
     red_cell_style             = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
-    fba_seller_index = [25]
-    amazon_selling_index = 16
-    percentage_cells = [14]
+    fba_seller_index = [26]
+    amazon_selling_index = 17
+    percentage_cells = [15]
 
-    red_background_cells = [0, 1, 3, 8, 9, 12, 17]
+    red_background_cells = [0, 1, 3, 8, 9, 12, 18]
     red_text_cells = [12, fba_seller_index].flatten
     yellow_text_cells = [12]
     always_green_cells = [12]
@@ -79,11 +79,11 @@ class GenerateFileOutputService
       end
       vendor_items.order("vendorasins.salespermonth DESC").each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=(M#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-R#{row_index_for_formula}-Y#{row_index_for_formula}-U#{row_index_for_formula}-Z#{row_index_for_formula})"
+        formula_string = "=(N#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-S#{row_index_for_formula}-Z#{row_index_for_formula}-V#{row_index_for_formula}-AA#{row_index_for_formula})"
         roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
         bundle_cost_formula = "=C#{row_index_for_formula}*D#{row_index_for_formula}"
         amazon_pack_cost_formula = "=C#{row_index_for_formula}*H#{row_index_for_formula}"
-        commission_fee_formula = "=(X#{row_index_for_formula}*M#{row_index_for_formula})"
+        commission_fee_formula = "=(Y#{row_index_for_formula}*N#{row_index_for_formula})"
         item_profit = item.excel_profit
 
         next unless item.vendorasin
@@ -94,7 +94,7 @@ class GenerateFileOutputService
                              item.vendorasin.packagequantity.to_i, item.vendorsku,
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
-                             item.vendorasin.salespermonth,
+                             item.vendorasin.salespermonth, item.vendorasin.salesrank,
                              item.vendorasin.buyboxprice.to_f, formula_string, roi_formula,
                              item.vendorasin.totaloffers, item.vendorasin.amazon_selling ? "AMZ" : "-",
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
@@ -109,7 +109,6 @@ class GenerateFileOutputService
                              item.vendorasin.packagelength, item.vendorasin.packagewidth,
                              item.vendorasin.packageheight, item.vendorasin.current_size_tier,
                              item.vendorasin.try(:brand).try(:name),
-                             item.vendorasin.salesrank,
                              ], sz: 10
         if item_profit.zero?
           row.style = default_row_style
