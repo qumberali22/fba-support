@@ -22,6 +22,7 @@
 # Indexes
 #
 #  index_drop_ship_mappings_on_user_id  (user_id)
+#  user_drop_ship_map                   (user_id,site_name,site_identifier,amazon_identifier) UNIQUE
 #
 
 class DropShipMapping < ApplicationRecord

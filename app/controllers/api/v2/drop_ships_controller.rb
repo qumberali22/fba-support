@@ -13,9 +13,17 @@ class Api::V2::DropShipsController < ActionController::API
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     csv_rows = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    columns = [:user_id, :site_name, :site_identifier, :amazon_identifier]
+    values = []
     csv_rows.each do |row|
-      user.drop_ship_mappings.where(site_name: row["site_name"], site_identifier: row["site_identifier"], amazon_identifier: row["amazon_identifier"]).first_or_create
+      values << [
+        user.id,
+        row["site_name"],
+        row["site_identifier"],
+        row["amazon_identifier"]
+      ]
     end
+    DropShipMapping.import(columns, values, on_duplicate_key_ignore: true)
     render json: {status: true, message: "Added successfully!"}, status: 200
   end
 

@@ -18,6 +18,7 @@ namespace :drop_ship do
           ((ids << user.id);next) if drop_ship_mappings.count == 0
           mapping_data = []
           drop_ship_mappings.each do |drop_ship_mapping|
+            next unless user.seller_skus.find_by(sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
             mapping_data << {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
           end
           drop_ship_mappings.update_all(process_status: "Added")
