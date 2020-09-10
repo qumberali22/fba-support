@@ -113,26 +113,6 @@ const columnDefinitions = [
       }
       return 'N/A';
     }
-  }, {
-    headerName: 'PO Code',
-    field: 'po_code',
-    width: 130,
-    cellRenderer: ({ value }) => {
-      if (value) {
-        return value;
-      }
-      return 'N/A';
-    }
-  }, {
-    headerName: 'Customer',
-    field: 'name',
-    width: 180,
-    cellRenderer: ({ value }) => {
-      if (value) {
-        return value;
-      }
-      return 'N/A';
-    }
   },
   {
     headerName: 'Vendor',
