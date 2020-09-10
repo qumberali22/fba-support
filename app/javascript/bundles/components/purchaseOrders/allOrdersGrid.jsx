@@ -334,7 +334,7 @@ class allOrdersGrid extends React.Component {
             return 'N/A';
           }
         }, {
-          headerName: 'Shipped Packs',
+          headerName: 'In Shipment Qty',
           field: 'shipped_to_amz',
           width: 100,
           cellRenderer: ({ value }) => {
