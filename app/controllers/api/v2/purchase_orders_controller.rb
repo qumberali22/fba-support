@@ -200,6 +200,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
       data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units)
       data_set["warehouse_pending_quantity_in_units"] = pos.sum(&:warehouse_pending_quantity_in_units)
+      data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units)
       data_set["shipped_to_amz_in_units"] = pos.sum(&:shipped_to_amz_in_units)
       data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
       data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)

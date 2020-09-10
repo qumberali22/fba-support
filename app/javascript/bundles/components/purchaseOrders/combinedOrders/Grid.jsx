@@ -3,6 +3,7 @@ import { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Tag, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { formatDefaultCurrency } from '../../../../utils/format';
 
 const { Option } = Select;
 
@@ -132,39 +133,120 @@ const columnDefinitions = [
       }
       return 'N/A';
     }
-  },{
-    headerName: 'Ordered',
+  },
+  {
+    headerName: 'Vendor',
+    children: [
+      {
+        headerName: 'On Order',
+        children: [
+          {
+            headerName: 'Cost',
+            field: 'order_cost',
+            width: 100,
+            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          },
+          {
+            headerName: 'Quantity',
+            field: 'order_quantity',
+            width: 100,
+            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+          }
+        ].reverse()
+      },
+      {
+        headerName: 'On Invoice',
+        children: [
+          {
+            headerName: 'Cost',
+            field: 'invoiced_cost',
+            width: 100,
+            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          },
+          {
+            headerName: 'Quantity',
+            field: 'invoiced_quantity',
+            width: 100,
+            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+          }
+        ].reverse()
+      }
+    ]
+  },
+  {
+    headerName: 'Warehouse',
+    children: [
+      {
+        headerName: 'Pending',
+        children: [
+          {
+            headerName: 'Cost',
+            field: 'warehouse_pending_cost_in_units',
+            width: 100,
+            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          },
+          {
+            headerName: 'Quantity',
+            field: 'warehouse_pending_quantity_in_units',
+            width: 100,
+            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+          }
+        ].reverse()
+      },
+      {
+        headerName: 'Received',
+        children: [
+          {
+            headerName: 'Cost',
+            field: 'warehouse_received_cost_in_units',
+            width: 100,
+            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          },
+          {
+            headerName: 'Quantity',
+            field: 'warehouse_received_quantity_in_units',
+            width: 100,
+            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+          }
+        ].reverse()
+      },
+      {
+        headerName: 'Shipped',
+        children: [
+          {
+            headerName: 'Cost',
+            field: 'shipped_to_amz_cost_in_units',
+            width: 100,
+            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          },
+          {
+            headerName: 'Quantity',
+            field: 'shipped_to_amz_in_units',
+            width: 100,
+            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+          }
+        ].reverse()
+      }
+    ]
+  },
+  {
+    headerName: 'Amazon Received',
     children: [
       {
         headerName: 'Cost',
-        field: 'order_cost',
+        field: 'amz_received_cost_in_units',
         width: 100,
-        cellRenderer: ({ value }) => formatAmount(value)
+        cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
       },
       {
         headerName: 'Quantity',
-        field: 'order_quantity',
+        field: 'amz_received_quantity_in_units',
         width: 100,
         cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
       }
-    ]
-  },{
-    headerName: 'Invoiced',
-    children: [
-      {
-        headerName: 'Cost',
-        field: 'invoiced_cost',
-        width: 100,
-        cellRenderer: ({ value }) => formatAmount(value)
-      },
-      {
-        headerName: 'Quantity',
-        field: 'invoiced_quantity',
-        width: 100,
-        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-      }
-    ]
-  },{
+    ].reverse()
+  },
+  {
     headerName: 'Charged',
     children: [
       {
@@ -180,23 +262,7 @@ const columnDefinitions = [
         cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
       }
     ]
-  },{
-    headerName: 'Received',
-    children: [
-      {
-        headerName: 'Cost',
-        field: 'received_cost',
-        width: 100,
-        cellRenderer: ({ value }) => formatAmount(value)
-      },
-      {
-        headerName: 'Quantity',
-        field: 'received_quantity',
-        width: 100,
-        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-      }
-    ]
-  }
+  },
 ];
 
 const getUsersList = (users) => {
