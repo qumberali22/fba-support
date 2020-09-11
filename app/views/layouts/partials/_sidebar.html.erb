@@ -100,7 +100,7 @@
             </ul>
          </li> -->
 
-         <li class="<%= 'active' if controller?('react/purchase_orders') %>">
+         <li class="<%= 'active' if controller?('react/purchase_orders') && !action?('combined_orders') %>">
             <a href='#react-pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
                <span>Purchase Orders</span>
@@ -132,6 +132,16 @@
                <% end %>
             </ul>
          </li>
+
+         <% if (current_user.is_owner?) %>
+           <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
+              <%= link_to react_combined_orders_path do  %>
+                 <em class="fa fa-user-secret"></em>
+                 <span>Distro</span>
+              <% end %>
+           </li>
+         <% end %>
+
          <% if !(current_user.warehouse_worker?) %>
            <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
               <%= link_to react_sales_path do  %>
@@ -140,6 +150,7 @@
               <% end %>
            </li>
          <% end %>
+         
 
          <% if !(current_user.warehouse_worker?) %>
             <li class="<%= 'active' if controller?('react/reprice') %>">
