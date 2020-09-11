@@ -1,5 +1,6 @@
 class Api::V2::DropShipsController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     per_page   = params[:per_page] || 10
