@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Pagination, PageHeader, Row, Col, Button } from 'antd';
+import { Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const sideBar = {
@@ -115,12 +115,20 @@ const columnDefinitions = [
   }, {
     headerName: 'Process Status',
     field: 'process_status',
-    width: 150,
-    cellRenderer: ({ value }) => {
-      if (value){
-        return value;
-      }
-      return 'N/A';
+    width: 130,
+    cellRendererFramework: ({ value }) => {
+      return (
+        <div>
+          {
+            value ? 
+              <Tag color={
+                value === 'Added' ? '#2B3BFF' : 
+                (value === 'Done' ? '#00A32C' : '#EE3E3E')}>
+                {value === 'Added' ? 'Processing' : value}
+              </Tag> : 'N/A'
+          }
+        </div>
+      );
     }
   }, {
     headerName: 'Current',
@@ -147,11 +155,15 @@ const columnDefinitions = [
     headerName: 'Error Message',
     field: 'error_message',
     width: 180,
-    cellRenderer: ({ value }) => {
+    cellRendererFramework: ({ value }) => {
       if (value){
-        return value;
+        return (
+          <Tooltip placement="topLeft" title={value}>
+            {value}
+          </Tooltip>
+        );
       }
-      return 'N/A';
+      return <div>N/A</div>;
     }
   }, {
     headerName: 'Last Updated At',
@@ -161,15 +173,15 @@ const columnDefinitions = [
   }, {
     headerName: 'Updated on Amazon At',
     field: 'updated_on_amazon_at',
-    width: 180,
+    width: 210,
     pinned: 'right',
-    cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
   }, {
     headerName: 'Website Fetched At',
     field: 'website_fetched_at',
-    width: 155,
+    width: 190,
     pinned: 'right',
-    cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
   }
 ];
 

@@ -5,6 +5,7 @@ import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, 
 import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
 
+import WEBSITE_NAMES from '../../constants/dropShips';
 const { Option } = Select;
 
 class UploadForm extends React.Component {
@@ -127,8 +128,7 @@ class UploadForm extends React.Component {
           formattedObject[objectWithKeyFound.actualKey] = parsedColumnValue;
         }
       };
-
-      if ((!isEmpty(formattedObject)) && formattedObject.amazon_identifier && formattedObject.site_name && formattedObject.site_identifier){
+      if ((!isEmpty(formattedObject)) && formattedObject.amazon_identifier && formattedObject.site_identifier){
         uploadedFileData.push({
           ...formattedObject
         });
@@ -158,6 +158,16 @@ class UploadForm extends React.Component {
     return `${userId}-dropship-${moment().format('DDMMYYYY-HH:MM:SS')}.json`;
   }
 
+  insertSiteNameInUploadedData = (uploadedFileData, mappedList) => {
+    const siteName = mappedList.find(({ actualKey }) => actualKey === 'site_name');
+    return uploadedFileData.map((data) => {
+      return {
+        ...data,
+        site_name: siteName.fileColumn
+      };
+    });
+  }
+
   handleSubmit = (e) => {
     e.preventDefault();
     const { form } = this.props;
@@ -166,6 +176,7 @@ class UploadForm extends React.Component {
         const mappedList = this.convertFormValuesIntoArray(values);
         const { fileData } = this.state;
         const { error, uploadedFileData } = this.createUploadedFileJSON(fileData, mappedList);
+        const uploadedData = this.insertSiteNameInUploadedData(uploadedFileData, mappedList);
         if (error) {
           notification.error({
             message: 'Upload File',
@@ -177,7 +188,7 @@ class UploadForm extends React.Component {
 
         const { uploadFileOnS3, saveFileName } = this.props;
         const fileName = this.constructFileName();
-        uploadFileOnS3(uploadedFileData, fileName).then(() => {
+        uploadFileOnS3(uploadedData, fileName).then(() => {
           saveFileName(fileName).then(() => {
             this.clearFieldsAndFileData();
           }).catch(() => {
@@ -249,9 +260,9 @@ class UploadForm extends React.Component {
 
   downloadSampleFile = () => {
     const sampleList = [
-      { amazonIdentifier: 'ZX-H3UR-I3W8', siteName: 'SHOPIFY', siteIdentifier: 'ZX-H3UR-I3W8-22' },
-      { amazonIdentifier: 'zan-drymate-clning-pad-12x20-03-26-19', siteName: 'EBAY', siteIdentifier: 'zan-drymate-clning-pad-12x20-03-26-19-22' },
-      { amazonIdentifier: 'YT77347', siteName: 'WP', siteIdentifier: 'YT77347-22' }
+      { amazonIdentifier: 'ZX-H3UR-I3W8', siteIdentifier: 'ZX-H3UR-I3W8-22' },
+      { amazonIdentifier: 'zan-drymate-clning-pad-12x20-03-26-19', siteIdentifier: 'zan-drymate-clning-pad-12x20-03-26-19-22' },
+      { amazonIdentifier: 'YT77347', siteIdentifier: 'YT77347-22' }
     ];
 
     const headers = { amazonIdentifier: 'SellerSku', siteName: 'Site Name', siteIdentifier: 'Site Identifier' };
@@ -267,6 +278,9 @@ class UploadForm extends React.Component {
 
     const columnOptions = fileColumns && fileColumns.length && fileColumns.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
+    });
+    const columnOptionsForWebsites = WEBSITE_NAMES.map(({name, value}, index) => {
+      return <Option value={value} key={index}>{name}</Option>;
     });
     return (
       <div>
@@ -293,7 +307,7 @@ class UploadForm extends React.Component {
           <Form layout='inline'>
             <Row>
               <Col span={8}>
-                <h5>Seller SKU <span style={{color:'red'}}>*</span></h5>
+                <h5>Amazon Seller SKU <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('amazon_identifier', {
                     rules: [
@@ -318,6 +332,7 @@ class UploadForm extends React.Component {
                 <h5>Website <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('site_name', {
+                    initialValue: 'vitaminWorld',
                     rules: [
                       {
                         required: true,
@@ -326,11 +341,12 @@ class UploadForm extends React.Component {
                     ]
                   })(
                     <Select
+                      disabled
                       allowClear
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectWebsiteColumn}>
-                      {columnOptions}
+                      {columnOptionsForWebsites}
                     </Select>
                   )}
                 </Form.Item>
