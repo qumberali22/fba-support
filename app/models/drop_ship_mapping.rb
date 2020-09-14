@@ -1,0 +1,35 @@
+# == Schema Information
+#
+# Table name: drop_ship_mappings
+#
+#  id                   :integer          not null, primary key
+#  site_name            :string(255)
+#  site_identifier      :string(255)
+#  amazon_identifier    :string(255)
+#  last_updated_at      :datetime
+#  old_price            :float(24)
+#  old_quantity         :integer
+#  current_price        :float(24)
+#  current_quantity     :integer
+#  user_id              :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  website_fetched_at   :datetime
+#  updated_on_amazon_at :datetime
+#  process_status       :string(255)
+#  error_message        :text(65535)
+#
+# Indexes
+#
+#  index_drop_ship_mappings_on_user_id  (user_id)
+#  user_drop_ship_map                   (user_id,site_name,site_identifier,amazon_identifier) UNIQUE
+#
+
+class DropShipMapping < ApplicationRecord
+  belongs_to :user
+
+  def as_json()
+    super.except("created_at", "updated_at").tap do |hash|
+    end
+  end
+end

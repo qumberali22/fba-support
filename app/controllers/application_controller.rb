@@ -123,6 +123,11 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def authenticate_daily_distro
+    unless current_user && current_user.is_owner_repricer?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
 
   def authenticate_affiliate_manager_or_owner
     unless current_user && (current_user.is_affiliate_manager? || current_user.is_owner?)
