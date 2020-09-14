@@ -28,11 +28,7 @@ const generateSubscriptionInvoicePDF = ({
   amz_received_quantity_in_units,
   charged_cost,
   charged_quantity,
-  totalPos = '0',
-  totalReceived = '0',
-  totalShippedAmount = '0',
-  totalShippedUnits = '0',
-  totalReceivedAmount = '0',
+  totalPos = '0'
 }) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -75,7 +71,7 @@ const generateSubscriptionInvoicePDF = ({
       cost: formatAmount(order_cost)
     },
     {
-      type: '',
+      type: 'Vendor',
       description: 'On Invoice',
       quantity: invoiced_quantity,
       cost: formatAmount(invoiced_cost)
@@ -87,13 +83,13 @@ const generateSubscriptionInvoicePDF = ({
       cost: formatAmount(warehouse_pending_cost_in_units)
     },
     {
-      type: 'Warehouse',
+      type: '',
       description: 'Received',
       quantity: warehouse_received_quantity_in_units,
       cost: formatAmount(warehouse_received_cost_in_units)
     },
     {
-      type: 'Warehouse',
+      type: '',
       description: 'Shipped',
       quantity: shipped_to_amz_in_units,
       cost: formatAmount(shipped_to_amz_cost_in_units)
