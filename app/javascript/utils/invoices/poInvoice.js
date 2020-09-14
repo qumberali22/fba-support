@@ -83,13 +83,13 @@ const generateSubscriptionInvoicePDF = ({
       cost: formatAmount(warehouse_pending_cost_in_units)
     },
     {
-      type: '',
+      type: 'Warehouse',
       description: 'Received',
       quantity: warehouse_received_quantity_in_units,
       cost: formatAmount(warehouse_received_cost_in_units)
     },
     {
-      type: '',
+      type: 'Warehouse',
       description: 'Shipped',
       quantity: shipped_to_amz_in_units,
       cost: formatAmount(shipped_to_amz_cost_in_units)
