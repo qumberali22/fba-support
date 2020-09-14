@@ -214,7 +214,7 @@ class Grid extends React.Component {
           ]}
         />
         <Spin tip="Loading..." spinning={fetching} style={{ height: "100%" }}>
-         <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
