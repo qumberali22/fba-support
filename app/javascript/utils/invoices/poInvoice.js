@@ -28,7 +28,7 @@ const generateSubscriptionInvoicePDF = ({
   amz_received_quantity_in_units,
   charged_cost,
   charged_quantity,
-  totalPos = '0'
+  po_count
 }) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -61,7 +61,7 @@ const generateSubscriptionInvoicePDF = ({
     {
       type: '',
       description: 'Total Pos',
-      quantity: totalPos,
+      quantity: po_count,
       cost: '--'
     },
     {
