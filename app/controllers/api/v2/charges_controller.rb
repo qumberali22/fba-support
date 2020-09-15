@@ -80,6 +80,7 @@ class Api::V2::ChargesController < ActionController::API
       end
 
       card = customer.sources.create(source: params[:token])
+      Stripe::Customer.update(customer.id, { default_source: card.id })
       render json: {
         card: card,
         success: true
