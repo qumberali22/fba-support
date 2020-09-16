@@ -245,7 +245,13 @@ class SubscriptionPlansManagementService
       invoice.update_information(params)
     elsif event.include?("customer.subscription.updated")
     elsif event.include?("upcoming")
-      #Insert adding code for charging 200 USD extra
+      sales_stats = user.sales_data(Time.now - 1.month, Time.now)
+      if sales_stats[:sales_unit] > 100000
+        stripe_invoice = Stripe::Invoice.retrieve(params["data"]["object"]["id"])
+        
+        stripe_invoice.update(
+
+        )
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]
