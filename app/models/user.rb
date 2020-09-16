@@ -572,12 +572,8 @@ class User < ApplicationRecord
   end
 
   def inbound_shipments_for_work_order
-    shipments = if is_affiliate_manager?
-                  InboundShipment.where('generated_by_id = :id OR user_id = :id', id: id)
-                else
-                  InboundShipment.where(generated_by_id: [id, affiliate_manager.try(:id)].reject(&:blank?))
-                end
-    shipments
+    owner_id = warehouse_worker? ? warehouse_manager_id : id
+    shipments = InboundShipment.where('generated_by_id = :id OR user_id = :id', id: owner_id)
   end
 
   def worker_of_affiliate?
