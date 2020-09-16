@@ -76,69 +76,150 @@ const Grid = ({
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
-      headerName: 'Ordered',
+      headerName: 'Vendor',
       children: [
         {
-          headerName: 'Quantity',
-          field: 'ordered_quantity',
-          width: 100
+          headerName: 'On Order',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'order_cost',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'ordered_quantity',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
         },
         {
-          headerName: 'Cost',
-          field: 'order_cost',
-          width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          headerName: 'On Invoice',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'invoiced_cost',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'invoiced_quantity',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
         }
       ]
     },
     {
-      headerName: 'Received',
+      headerName: 'Warehouse',
       children: [
         {
-          headerName: 'Quantity',
-          field: 'warehouse_received_quantity_in_units',
-          width: 100
+          headerName: 'Pending',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'warehouse_pending_cost_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'warehouse_pending_quantity_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
         },
         {
-          headerName: 'Cost',
-          field: 'warehouse_received_cost_in_units',
-          width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          headerName: 'Received',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'warehouse_received_cost_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'warehouse_received_quantity_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
+        },
+        {
+          headerName: 'Shipped',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'shipped_to_amz_cost_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'shipped_to_amz_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
         }
       ]
     },
     {
-      headerName: 'Shipped',
+      headerName: 'Amazon Received',
       children: [
         {
-          headerName: 'Quantity',
-          field: 'shipped_to_amz_in_units',
-          width: 100
-        },
-        {
           headerName: 'Cost',
-          field: 'shipped_to_amz_cost_in_units',
+          field: 'amz_received_cost_in_units',
           width: 100,
           cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'amz_received_quantity_in_units',
+          width: 100,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
         }
-      ]
+      ].reverse()
+    },
+    {
+      headerName: 'Charged',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'charged_cost',
+          width: 100,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'charged_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        }
+      ].reverse()
     },
     {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const {
-          invoice_number,
-          name,
-          order_cost,
-          ordered_quantity,
-          shipped_to_amz_cost_in_units,
-          shipped_to_amz_in_units,
-          po_count,
-          warehouse_received_quantity_in_units,
-          warehouse_received_cost_in_units
-        } = data;
+        // const {
+        //   invoice_number,
+        //   name,
+        //   order_cost,
+        //   ordered_quantity,
+        //   shipped_to_amz_cost_in_units,
+        //   shipped_to_amz_in_units,
+        //   po_count,
+        //   warehouse_received_quantity_in_units,
+        //   warehouse_received_cost_in_units
+        // } = data;
         return (
           <div>
             <Tooltip title='Download Po Invoice'>
@@ -146,17 +227,7 @@ const Grid = ({
                 icon='download'
                 size='small'
                 onClick={() => {
-                  getPoInvoice({
-                    invoiceNo: invoice_number,
-                    userName: name,
-                    totalOrders: ordered_quantity,
-                    totalPos: po_count,
-                    totalReceived: warehouse_received_quantity_in_units,
-                    totalShippedAmount: shipped_to_amz_cost_in_units,
-                    totalShippedUnits: shipped_to_amz_in_units,
-                    totalReceivedAmount: warehouse_received_cost_in_units,
-                    totalOrderedAmount: order_cost
-                  })
+                  getPoInvoice({ data })
                 }}
               />
             </Tooltip>

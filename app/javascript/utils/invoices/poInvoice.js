@@ -12,15 +12,23 @@ const formatAmount = (amount) => {
 }
 
 const generateSubscriptionInvoicePDF = ({
-  invoiceNo,
-  userName,
-  totalOrders,
-  totalPos = 0,
-  totalReceived,
-  totalShippedAmount,
-  totalShippedUnits,
-  totalReceivedAmount,
-  totalOrderedAmount
+  invoice_number,
+  name,
+  order_cost,
+  ordered_quantity,
+  invoiced_cost,
+  invoiced_quantity,
+  warehouse_pending_quantity_in_units,
+  warehouse_pending_cost_in_units,
+  warehouse_received_cost_in_units,
+  warehouse_received_quantity_in_units,
+  shipped_to_amz_cost_in_units,
+  shipped_to_amz_in_units,
+  amz_received_cost_in_units,
+  amz_received_quantity_in_units,
+  charged_cost,
+  charged_quantity,
+  po_count
 }) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -35,14 +43,15 @@ const generateSubscriptionInvoicePDF = ({
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(userName, 40, 75);
+  pdfDoc.text(name, 40, 75);
 
   pdfDoc.text('Invoice No:', 40, 95);
 
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(invoiceNo, 110, 95);
+  pdfDoc.text(invoice_number, 110, 95);
 
   const columns = [
+    { title: '', dataKey: 'type' },
     { title: 'Description', dataKey: 'description' },
     { title: 'Units', dataKey: 'quantity' },
     { title: 'Cost', dataKey: 'cost' }
@@ -50,24 +59,52 @@ const generateSubscriptionInvoicePDF = ({
 
   const arr = [
     {
+      type: '',
       description: 'Total Pos',
-      quantity: totalPos,
+      quantity: po_count,
       cost: '--'
     },
     {
-      description: 'Total Ordered Units',
-      quantity: totalOrders,
-      cost: formatAmount(totalOrderedAmount)
+      type: 'Vendor',
+      description: 'On Order',
+      quantity: ordered_quantity,
+      cost: formatAmount(order_cost)
     },
     {
-      description: 'Total Received Units',
-      quantity: totalReceived,
-      cost: formatAmount(totalReceivedAmount)
+      type: 'Vendor',
+      description: 'On Invoice',
+      quantity: invoiced_quantity,
+      cost: formatAmount(invoiced_cost)
     },
     {
-      description: 'Total Shipped Units',
-      quantity: totalShippedUnits,
-      cost: formatAmount(totalShippedAmount)
+      type: 'Warehouse',
+      description: 'Pending',
+      quantity: warehouse_pending_quantity_in_units,
+      cost: formatAmount(warehouse_pending_cost_in_units)
+    },
+    {
+      type: 'Warehouse',
+      description: 'Received',
+      quantity: warehouse_received_quantity_in_units,
+      cost: formatAmount(warehouse_received_cost_in_units)
+    },
+    {
+      type: 'Warehouse',
+      description: 'Shipped',
+      quantity: shipped_to_amz_in_units,
+      cost: formatAmount(shipped_to_amz_cost_in_units)
+    },
+    {
+      type: '',
+      description: 'Amazon Received',
+      quantity: amz_received_quantity_in_units,
+      cost: formatAmount(amz_received_cost_in_units)
+    },
+    {
+      type: '',
+      description: 'Charged',
+      quantity: charged_quantity,
+      cost: formatAmount(charged_cost)
     }
   ];
 
@@ -81,6 +118,7 @@ const generateSubscriptionInvoicePDF = ({
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
+      type: { cellWidth: 100 },
       discription: { cellWidth: 250 },
       quantity: { cellWidth: 60, halign: 'left' },
       cost: { cellWidth: 60, halign: 'left' }
@@ -113,7 +151,7 @@ const generateSubscriptionInvoicePDF = ({
   return pdfDoc;
 };
 
-export default (data) => {
+export default ({ data }) => {
   const pdfDoc = generateSubscriptionInvoicePDF(data);
   return pdfDoc.save('PO_INVOICE.pdf');
 };

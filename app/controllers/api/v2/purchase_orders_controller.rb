@@ -201,18 +201,26 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def stats_by_invoice_number
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {'filters' => []}
-    filtered_records = PendingPo.where.not(invoice_number: nil).joins(:pending_po_index, vendoritem: [vendor: :user]).order(created_at: :desc).group(['pending_pos.invoice_number, users.id']).select(("pending_pos.id, COUNT(pending_pos.id) as po_count, pending_po_indices.po_code as po_code, pending_pos.invoice_number, users.id as user_id, SUM(order_quantity) as ordered_quantity, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, CONCAT(users.first_name, ' ', users.last_name) as name"))
+    filtered_records = PendingPo.where.not(invoice_number: nil).joins(:pending_po_index, vendoritem: [vendor: :user]).order(created_at: :desc).group(['pending_pos.invoice_number, users.id']).select(("pending_pos.id, COUNT(pending_pos.id) as po_count, pending_po_indices.po_code as po_code, pending_pos.invoice_number, users.id as user_id, SUM(order_quantity) as ordered_quantity, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, CONCAT(users.first_name, ' ', users.last_name) as name, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost"))
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
       filtered_records = filtered_records.where('pending_pos.invoice_number LIKE ?', "%#{filter["value"]}%") if filter["field"] == "keyword"
     end
     final_data = Kaminari.paginate_array(filtered_records.map(&:attributes)).page(params[:page]).per(params[:per])
     final_data.each do |data_set|
-      data_set["shipped_to_amz_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_in_units
-      data_set["shipped_to_amz_cost_in_units"] = PendingPo.find(data_set["id"]).shipped_to_amz_cost_in_units
-      data_set["amz_received_cost_in_units"] = PendingPo.find(data_set["id"]).amz_received_cost_in_units
-      data_set["warehouse_received_quantity_in_units"] = PendingPo.joins(vendoritem: [vendor: :user]).where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).sum(&:warehouse_received_quantity_in_units)
-      data_set["warehouse_received_cost_in_units"] = PendingPo.joins(vendoritem: [vendor: :user]).where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).sum(&:warehouse_received_cost_in_units)
+      pos = PendingPo.includes(vendoritem: [vendor: :user]).where(users: {id: data_set["user_id"]}, invoice_number: data_set["invoice_number"]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+      data_set["charged_quantity"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.quantity_in_case')
+      data_set["charged_cost"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.cost * shipment_invoice_items.quantity_in_case')
+      data_set["invoiced_quantity"] = data_set["invoiced_quantity"].to_f
+      data_set["invoiced_cost"] = data_set["invoiced_cost"].to_f
+      data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
+      data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units)
+      data_set["warehouse_pending_quantity_in_units"] = pos.sum(&:warehouse_pending_quantity_in_units)
+      data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units)
+      data_set["shipped_to_amz_in_units"] = pos.sum(&:shipped_to_amz_in_units)
+      data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
+      data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
+      data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
     end
     render json: {
       records: final_data,
