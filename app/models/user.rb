@@ -573,7 +573,7 @@ class User < ApplicationRecord
 
   def inbound_shipments_for_work_order
     owner_id = warehouse_worker? ? warehouse_manager_id : id
-    shipments = InboundShipment.where('generated_by_id = :id OR user_id = :id', id: owner_id)
+    shipments = InboundShipment.where('generated_by_id = :id OR inbound_shipments.user_id = :id', id: owner_id)
   end
 
   def worker_of_affiliate?
