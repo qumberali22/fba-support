@@ -118,17 +118,19 @@ class UploadForm extends React.Component {
         const rowKeys = allKeys[i];
 
         if (error) break;
+        const siteNameObject = mappedList.find(({ actualKey }) => actualKey === 'site_name');
         const objectWithKeyFound = mappedList.find((obj) => {
           if (obj.fileColumn === rowKeys){
             return obj;
           }
         });
-        if (objectWithKeyFound && objectWithKeyFound.actualKey) {
+        if (objectWithKeyFound && objectWithKeyFound.actualKey && siteNameObject && siteNameObject.actualKey && siteNameObject.fileColumn) {
           const parsedColumnValue = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys]);
           formattedObject[objectWithKeyFound.actualKey] = parsedColumnValue;
+          formattedObject[siteNameObject.actualKey] = siteNameObject.fileColumn;
         }
       };
-      if ((!isEmpty(formattedObject)) && formattedObject.amazon_identifier && formattedObject.site_identifier){
+      if ((!isEmpty(formattedObject)) && formattedObject.amazon_identifier && formattedObject.site_name && formattedObject.site_identifier){
         uploadedFileData.push({
           ...formattedObject
         });
@@ -158,16 +160,6 @@ class UploadForm extends React.Component {
     return `${userId}-dropship-${moment().format('DDMMYYYY-HH:MM:SS')}.json`;
   }
 
-  insertSiteNameInUploadedData = (uploadedFileData, mappedList) => {
-    const siteName = mappedList.find(({ actualKey }) => actualKey === 'site_name');
-    return uploadedFileData.map((data) => {
-      return {
-        ...data,
-        site_name: siteName.fileColumn
-      };
-    });
-  }
-
   handleSubmit = (e) => {
     e.preventDefault();
     const { form } = this.props;
@@ -176,7 +168,7 @@ class UploadForm extends React.Component {
         const mappedList = this.convertFormValuesIntoArray(values);
         const { fileData } = this.state;
         const { error, uploadedFileData } = this.createUploadedFileJSON(fileData, mappedList);
-        const uploadedData = this.insertSiteNameInUploadedData(uploadedFileData, mappedList);
+
         if (error) {
           notification.error({
             message: 'Upload File',
@@ -188,7 +180,7 @@ class UploadForm extends React.Component {
 
         const { uploadFileOnS3, saveFileName } = this.props;
         const fileName = this.constructFileName();
-        uploadFileOnS3(uploadedData, fileName).then(() => {
+        uploadFileOnS3(uploadedFileData, fileName).then(() => {
           saveFileName(fileName).then(() => {
             this.clearFieldsAndFileData();
           }).catch(() => {
@@ -265,7 +257,7 @@ class UploadForm extends React.Component {
       { amazonIdentifier: 'YT77347', siteIdentifier: 'YT77347-22' }
     ];
 
-    const headers = { amazonIdentifier: 'SellerSku', siteName: 'Site Name', siteIdentifier: 'Site Identifier' };
+    const headers = { amazonIdentifier: 'Amazon Identifier', siteIdentifier: 'Site Identifier' };
 
     downloadCsv(sampleList, headers, 'sample_file.csv');
   };
@@ -332,7 +324,6 @@ class UploadForm extends React.Component {
                 <h5>Website <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('site_name', {
-                    initialValue: 'vitaminWorld',
                     rules: [
                       {
                         required: true,
@@ -341,7 +332,6 @@ class UploadForm extends React.Component {
                     ]
                   })(
                     <Select
-                      disabled
                       allowClear
                       showSearch
                       optionFilterProp='children'
