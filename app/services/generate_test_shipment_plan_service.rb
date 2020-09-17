@@ -115,7 +115,7 @@ class GenerateTestShipmentPlanService
     end
   end
 
-  def assign_shipments_by_user(user)
+  def self.assign_shipments_by_user(user)
     shipments = user.inbound_shipments.where(generated_by_id: nil)
     shipments.each do |shipment|
       begin
