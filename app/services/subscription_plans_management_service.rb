@@ -246,12 +246,14 @@ class SubscriptionPlansManagementService
     elsif event.include?("customer.subscription.updated")
     elsif event.include?("upcoming")
       sales_stats = user.sales_data(Time.now - 1.month, Time.now)
-      if sales_stats[:sales_unit] > 100000
+      if sales_stats[:sales_unit] > 100000 || Rails.env.development?
         stripe_invoice = Stripe::Invoice.retrieve(params["data"]["object"]["id"])
-        
-        stripe_invoice.update(
-
-        )
+        prices = Stripe::Price.list.data
+        additional_price = prices.select{|price| price.unit_amount == 20000}.last
+        Stripe::InvoiceItem.create({
+          price: 'price_CBb6IXqvTLXp3f',
+          customer: 'cus_4fdAW5ftNQow1a',
+        })
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]
