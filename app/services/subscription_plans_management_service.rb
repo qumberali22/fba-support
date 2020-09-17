@@ -245,15 +245,26 @@ class SubscriptionPlansManagementService
       invoice.update_information(params)
     elsif event.include?("customer.subscription.updated")
     elsif event.include?("upcoming")
-      sales_stats = user.sales_data(Time.now - 1.month, Time.now)
-      if sales_stats[:sales_unit] > 100000 || Rails.env.development?
-        stripe_invoice = Stripe::Invoice.retrieve(params["data"]["object"]["id"])
-        prices = Stripe::Price.list.data
-        additional_price = prices.select{|price| price.unit_amount == 20000}.last
-        Stripe::InvoiceItem.create({
-          price: 'price_CBb6IXqvTLXp3f',
-          customer: 'cus_4fdAW5ftNQow1a',
-        })
+      begin
+        sales_stats = user.sales_data(Time.now - 1.month, Time.now)
+        if sales_stats[:sales_unit] > 100000 || Rails.env.development?
+          stripe_invoice = Stripe::Invoice.upcoming(user.stripe_id)
+          prices = Stripe::Price.list.data
+          additional_price = prices.select{|price| price.unit_amount == 20000}.last
+          current_subs = SubscriptionPlansManagementService.new(user).get_subscription[:subscription]
+          if stripe_invoice.blank? || additional_price.blank?
+            UserMailer.notify_devs_about_missing_data(user, stripe_invoice, additional_price).deliver_now
+          else
+            invoice_item = Stripe::InvoiceItem.create({
+              price: additional_price.id,
+              customer: user.stripe_id,
+              subscription: current_subs.id
+            })
+          end
+        end
+      rescue => e
+        UserMailer.notify_devs_about_missing_data(user, e, nil).deliver_now
+      end
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]
