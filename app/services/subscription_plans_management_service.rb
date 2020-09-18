@@ -263,6 +263,7 @@ class SubscriptionPlansManagementService
             })
           end
         end
+        ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "Added Additional Cost", body: "Additional Cost added for #{user.email}! Please verify").deliver_now
       rescue => e
         UserMailer.notify_devs_about_missing_data(user, e, nil).deliver_now
       end
