@@ -248,13 +248,14 @@ class SubscriptionPlansManagementService
       begin
         sales_stats = user.sales_data(Time.now - 1.month, Time.now)
         if sales_stats[:sales_unit] > 100000 || Rails.env.development?
-          stripe_invoice = Stripe::Invoice.upcoming(user.stripe_id)
+          stripe_invoice = Stripe::Invoice.upcoming(customer: user.stripe_id)
           prices = Stripe::Price.list.data
-          additional_price = prices.select{|price| price.unit_amount == 20000}.last
+          additional_price = prices.detect{|price| price.unit_amount == 20000}
           current_subs = SubscriptionPlansManagementService.new(user).get_subscription[:subscription]
+          additional_cost_added = stripe_invoice.lines.data.detect{|line_item| line_item.amount == 20000}.present?
           if stripe_invoice.blank? || additional_price.blank?
             UserMailer.notify_devs_about_missing_data(user, stripe_invoice, additional_price).deliver_now
-          else
+          elsif !(additional_cost_added)
             invoice_item = Stripe::InvoiceItem.create({
               price: additional_price.id,
               customer: user.stripe_id,
