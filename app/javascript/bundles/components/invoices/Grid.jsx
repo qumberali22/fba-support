@@ -236,6 +236,16 @@ class Grid extends React.Component {
       },
     },
     {
+      headerName: "ASIN",
+      field: "asin",
+      width: 100,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
+    },
+    {
       headerName: "Vendor",
       field: "vendor_name",
       width: 100,
@@ -456,6 +466,24 @@ class Grid extends React.Component {
         filter: false,
         cellRenderer: ({ value, data }) => {
           return (value || data.workable.pending_po_index.po_name || 'N/A');
+        }
+      },
+      {
+        headerName: 'ASIN',
+        field: 'vendoritem.asin',
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          return (value || 'N/A');
+        }
+      },
+      {
+        headerName: 'Pack Count',
+        field: 'ppo_bundle_quantity',
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          return (value >= 0 ? value : 'N/A');
         }
       },
       {
