@@ -247,7 +247,7 @@ class SubscriptionPlansManagementService
     elsif event.include?("upcoming")
       begin
         sales_stats = user.sales_data(Time.now - 1.month, Time.now)
-        if sales_stats[:sales_unit] > 100000 || Rails.env.development?
+        if sales_stats[:sales_cost] > 100000 || !(Rails.env.production?)
           stripe_invoice = Stripe::Invoice.upcoming(customer: user.stripe_id)
           prices = Stripe::Price.list.data
           additional_price = prices.detect{|price| price.unit_amount == 20000}
