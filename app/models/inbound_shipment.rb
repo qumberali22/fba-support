@@ -116,7 +116,8 @@ class InboundShipment < ApplicationRecord
         address_line2: address_line2,
         city: city,
         locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil,
-        generated_by: generated_by
+        generated_by: generated_by,
+        disabled_for_user: disabled_for?(option[:current_user])
       }
   end
 
@@ -309,5 +310,11 @@ class InboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def disabled_for?(current_user)
+    return true if generated_by.blank? || current_user.blank?
+
+    !(generated_by_id == current_user.id || generated_by_id == current_user&.warehouse_manager&.id)
   end
 end
