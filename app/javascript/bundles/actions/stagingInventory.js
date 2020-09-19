@@ -32,6 +32,7 @@ export const getStagingInventory = () => (dispatch, getState) => {
       });
     })
     .catch((error) => {
+      if (axios.isCancel(error)) return;
       const { response } = error || {};
       const { data } = response || {};
       if (!(isEmpty(data)) && (data.message)) {

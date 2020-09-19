@@ -1,0 +1,15 @@
+<style>
+    #DropShipApp-parent-component-parent-component{
+        height: 100%;
+    }
+
+    .ant-col.ant-form-item-control-wrapper {
+        width: 100%
+    }
+
+</style>
+<%= react_component("DropShipApp", props: {
+        currentUser: {
+            id: current_user.id
+        }
+    }, prerender: false, id: "DropShipApp-parent-component") %>

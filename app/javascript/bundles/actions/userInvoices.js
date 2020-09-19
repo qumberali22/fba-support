@@ -95,6 +95,7 @@ export const getUserInvoices = () => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_USER_INVOICES_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET USER INVOICES',
       description: error.message,

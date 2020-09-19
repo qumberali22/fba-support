@@ -1,0 +1,20 @@
+<style>
+    #DropShipApp-parent-component{
+        height: 100%;
+    }
+
+    #mainDivForDropShipsGrid .ant-spin-nested-loading {
+        height: 100%;
+    }
+
+    #mainDivForDropShipsGrid .ant-spin-container {
+        height: 100%;
+    }
+
+</style>
+<%= react_component("DropShipApp", props: {
+        currentUser: {
+            id: current_user.id
+        }
+    }, prerender: false, id: "DropShipApp-parent-component") 
+%>

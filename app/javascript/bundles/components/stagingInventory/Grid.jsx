@@ -22,7 +22,7 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getStagingInventory, getUsersForFilter } = this.props;
     getStagingInventory()
-      .then(() => getUsersForFilter());
+    getUsersForFilter();
   }
 
   state = {
@@ -793,7 +793,7 @@ class Grid extends React.Component {
   }, 1000)
 
   render() {
-    const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
+    const { pagination, total, workOrders, fetching, users = [], filters, current_user, fetchingUsers } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
     const { isBeltMode } = this.state;
@@ -846,7 +846,6 @@ class Grid extends React.Component {
         content: (
           <Select
             key='1'
-            disabled={fetching}
             allowClear
             placeholder="Gated/Pending"
             onChange={this.handleGatedPendingFilter}
@@ -865,7 +864,6 @@ class Grid extends React.Component {
         content: (
           <Select
             key='2'
-            disabled={fetching}
             allowClear
             placeholder="Select Box Type"
             onChange={this.setLooseBoxFilter}
@@ -884,7 +882,6 @@ class Grid extends React.Component {
         content: (
           <Select
             key='3'
-            disabled={fetching}
             allowClear
             style={{ width: '200px', marginLeft: '5px', marginTop: '5px' }}
             placeholder='Select stageable type'
@@ -904,7 +901,7 @@ class Grid extends React.Component {
         content: (
           <Select
             value={value}
-            disabled={fetching}
+            loading={fetchingUsers}
             key='4'
             optionFilterProp='label'
             showSearch
@@ -922,7 +919,6 @@ class Grid extends React.Component {
           <Input
             key='5'
             ref={(ref) => this.searchBox = ref}
-            disabled={fetching}
             suffix={
               <Tooltip key='5a' title="UPC/Vendor UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
                 <Icon type="question-circle" />
@@ -941,7 +937,6 @@ class Grid extends React.Component {
         isVisble: true,
         content: (
           <Input
-            disabled={fetching}
             suffix={
               <Tooltip title="PO#/Order ID">
                 <Icon type="question-circle" />
@@ -968,7 +963,6 @@ class Grid extends React.Component {
             <div>
               <div>Work Order </div>
               <Switch
-                disabled={fetching}
                 style={{ width: '160px' }}
                 checkedChildren='Complete Work Order'
                 unCheckedChildren='Work Order Mode'
@@ -1041,7 +1035,6 @@ class Grid extends React.Component {
           </div>
           <div>
             <Button
-              disabled={fetching}
               onClick={this.refreshGrid}
               key='2'
               type='primary'

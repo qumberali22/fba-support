@@ -86,6 +86,16 @@ class Vendoritem < ApplicationRecord
     end
   end
 
+  def custom_margin(bundle_quantity = 1)
+    return 0 if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
+    
+    (custom_profit(bundle_quantity) / cost / bundle_quantity * 100).to_f.round(2)
+  end
+
+  def custom_profit(bundle_quantity = 1)
+    (vendorasin.try(:buyboxprice).to_f - cost.to_f * bundle_quantity.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin.try(:commissiionfee).to_f - current_storage_fee).to_f.round(2)
+  end
+
   def packcost
     ([packcount.to_i, 1].max || 1) *cost
   end

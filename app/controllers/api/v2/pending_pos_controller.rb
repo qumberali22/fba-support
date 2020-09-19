@@ -38,7 +38,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_po = PendingPo.find(params[:id])
     old_quantity = pending_po.bundle_quantity
     pending_po.update(pending_po_params)
-    pending_po.bundle_quantity_changed_notification(old_quantity) if old_quantity != pending_po.bundle_quantity
+    pending_po.bundle_quantity_changed_notification(old_quantity, current_user) if old_quantity != pending_po.bundle_quantity
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
@@ -127,7 +127,7 @@ class Api::V2::PendingPosController < ActionController::API
         return
       end
       user = seller_sku.user
-      if user.declined_invoices_present?
+      if user.declined_invoices_present? and !(user.is_owner_repricer?)
         UserMailer.notify_recieving_blocked(user).deliver_now
         render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
         return
@@ -329,7 +329,7 @@ class Api::V2::PendingPosController < ActionController::API
         error_sku.save
         error_sku.reload
       else
-        sku.update(sku_status: error_message)
+        sku.update(sku_status: error_message.first(200))
         sku.reload
       end
       ((render json: {status: false, message: error.message, pending_po: pending_po}, status: 422);return)

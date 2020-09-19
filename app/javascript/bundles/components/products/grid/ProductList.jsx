@@ -1,10 +1,11 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button, Tooltip } from 'antd';
+import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button, Checkbox, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDownFilter from '../../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../../constants/products';
+import ProductDetailModal from './ProductDetailModal';
 import { exportAsXlsx } from '../../../actions/utils/export';
 
 const { Option } = Select;
@@ -452,6 +453,13 @@ class Grid extends React.Component {
           width: 50,
           cellStyle: { 'background-color': 'yellow' }
         }, {
+          headerName: 'Expire in 3 Month',
+          field: 'quanity_to_be_expired_in_month',
+          suppressMenu: true,
+          headerTooltip: "Expire in 3 Month",
+          width: 50,
+          cellRenderer: ({ value }) => value || 0
+        }, {
           headerName: 'Unsellable',
           field: 'unsellable_quantity',
           suppressMenu: true,
@@ -719,30 +727,45 @@ class Grid extends React.Component {
     }, {
       headerName: 'Actions',
       field: 'actions',
-      width: 150,
+      width: 170,
       sortable: false,
       pinned: 'right',
       sortable: false,
-      cellRendererFramework: ({ data }) => {
-        const { getDataForOrderPlacement } = this.props;
+      cellRendererFramework: ({ data, node }) => {
+        const { getDataForOrderPlacement, onSendToPo } = this.props;
         const { id, reorder_quantity, vendor_id } = data;
-        if (reorder_quantity > 0) {
-          return (
-            <div>
-              <Button
-                size='small'
-                onClick={() => {
-                  this.setState({ isModalVisible: true, reorder_quantity, selectedVendorId: vendor_id });
-                  getDataForOrderPlacement(Number(id));
-                }}>
-                <Icon type="shopping" />
-                Send to PO
-              </Button>
-            </div>
-          );
-        }
+        const { isInventoryRendered } = this.state;
+        const BtnSendToPo = (
+          <Tooltip title='Send to PO'>
+            <Button
+              size='small'
+              style={{ marginRight: '5px' }}
+              onClick={() => {
+                this.setState({ isModalVisible: true, reorder_quantity, selectedVendorId: vendor_id });
+                getDataForOrderPlacement(Number(id));
+                onSendToPo();
+              }}>
+              <Icon type="shopping" />
+              Send to PO
+            </Button>
+          </Tooltip>
+        );
+
+        const workorderHistory = (
+          <Tooltip title='Workorder History'>
+            <Button
+              size='small'
+              icon='unordered-list'
+              onClick={() => this.handleOpenProductDetailModal({ node })}>
+            </Button>
+          </Tooltip>
+        )
+
         return (
-          <div></div>
+          <div>
+            {reorder_quantity > 0 && BtnSendToPo}
+            {isInventoryRendered && workorderHistory}
+          </div>
         );
       }
     }];
@@ -759,7 +782,23 @@ class Grid extends React.Component {
     isSalesRendered: false,
     isStrandedRendered: false,
     missingCostText: 'Missing Cost',
-    allInventory: false
+    allInventory: false,
+    selectedNode: {},
+    isProductDetailModalOpen: false
+  }
+
+  handleOpenProductDetailModal = ({ node }) => {
+    const { getProductDetail } = this.props;
+
+    this.setState({
+      isProductDetailModalOpen: true,
+      selectedNode: node
+    });
+
+    const { data } = node || {};
+    const { id } = data || {};
+
+    getProductDetail({ id });
   }
 
 
@@ -866,7 +905,7 @@ class Grid extends React.Component {
 
     setStrandedFilter(true);
     setPageNumber(1);
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForRestocks);
     this.gridApi.setSortModel([{
       colId: 'stranded',
@@ -907,7 +946,7 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     setStrandedFilter(false);
-    const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
+    const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory) || columns.colId === 'actions' || columns.colId === 'quanity_to_be_expired_in_month')
     this.columnApi.setColumnState(columnsListForInventory);
   }
 
@@ -1020,6 +1059,18 @@ class Grid extends React.Component {
     fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
+  setFilterExpireInMonth = ({ target: { checked } }) => {
+    const { getProducts, getAggregateDataForProducts, setExpireInMonthFilter, setPageNumber, fetchVendorNames } = this.props;
+    const { allInventory } = this.state;
+
+    setExpireInMonthFilter({ isExpireInMonth: checked });
+    setPageNumber(1);
+
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
+    fetchVendorNames(allInventory ? 'Affiliates' : null);
+  }
+
   render() {
     const { items, fetching, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
@@ -1051,91 +1102,100 @@ class Grid extends React.Component {
     return (
       <>
         <PageHeader
-          style={{ height: '54px', marginTop: '-15px' }}
+          style={{ height: '95px', marginTop: '-15px' }}
           title={headerTitle}
           extra={
-            <div style={{ display: 'flex', justifyContent: 'right', alignItems: 'center' }}>
-              <Group compact style={{ width: '360px' }}>
-                <Button
-                  onClick={this.renderGridForStranded}
-                  disabled={fetching}
-                  type={isStrandedRendered ? "primary" : "default"}>
-                  Stranded
-                </Button>
-                <Button
-                  onClick={this.renderGridForRestocks}
-                  type={isReStockRendered ? "primary" : "default"}>
-                  Restock
-                </Button>
-                <Button
-                  onClick={this.renderGridForSales}
-                  type={isSalesRendered ? "primary" : "default"}>
-                  Sales
-                </Button>
-                <Button
-                  onClick={this.renderGridForInventory}
-                  style={{ marginRight: 1 }}
-                  type={isInventoryRendered ? "primary" : "default"}>
-                  Inventory
-                </Button>
-              </Group>
-              <Switch
-                unCheckedChildren='Missing Cost'
-                checkedChildren='All'
-                key='missingCost'
-                style={{ marginRight: 5, width: '120px' }}
-                onChange={this.toggleMissingCost}
-              />
-              <Select
-                key='5'
-                showSearch
-                optionFilterProp='children'
-                maxTagCount={1}
-                maxTagTextLength={6}
-                showSearch
-                optionFilterProp='children'
-                mode='multiple'
-                style={{ width: '160px', marginRight: 10 }}
-                placeholder='Search by Vendors'
-                onChange={this.selectVendorFilter}>
-                {vendorNamesList && vendorNamesList}
-              </Select>
-              {
-                isAffiliateManager
-                && (
-                  <Select
-                    key='7'
-                    optionFilterProp='children'
-                    optionFilterProp='children'
-                    allowClear={true}
-                    style={{ width: '150px', marginRight: 10 }}
-                    placeholder='Profit Calculation'
-                    onChange={this.selectSkipFromCalculation}>
+            <div style={{ width: 'calc(100vw - 350px)'}}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                <Checkbox
+                  onClick={this.setFilterExpireInMonth}
+                  style={{ marginRight: '5px' }}>
+                  Expire in 3 Month
+                </Checkbox>
+                <Switch
+                  unCheckedChildren='Missing Cost'
+                  checkedChildren='All'
+                  key='missingCost'
+                  style={{ marginRight: 5, width: '120px' }}
+                  onChange={this.toggleMissingCost}
+                />
+                <Select
+                  key='5'
+                  showSearch
+                  optionFilterProp='children'
+                  maxTagCount={1}
+                  maxTagTextLength={6}
+                  showSearch
+                  optionFilterProp='children'
+                  mode='multiple'
+                  style={{ width: '160px', marginRight: 10 }}
+                  placeholder='Search by Vendors'
+                  onChange={this.selectVendorFilter}>
+                  {vendorNamesList && vendorNamesList}
+                </Select>
+                {
+                  isAffiliateManager
+                  && (
+                    <Select
+                      key='7'
+                      optionFilterProp='children'
+                      optionFilterProp='children'
+                      allowClear={true}
+                      style={{ width: '150px', marginRight: 10 }}
+                      placeholder='Profit Calculation'
+                      onChange={this.selectSkipFromCalculation}>
                       <Option key={'no'}>Included</Option>
                       <Option key={'yes'}>Excluded</Option>
-                  </Select>
-                )
-              }
-              
-              <Input
-                onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
-                placeholder="Search by Title/ASIN/SKU/FNSKU"
-                style={{ width: 240 }}
-              />
-              <Tooltip title='Export as xlsx'>
-                <Button
-                  style={{ marginLeft: '5px' }}
-                  type='primary'
-                  onClick={this.handleExportAsXslx}
-                  icon='export'
+                    </Select>
+                  )
+                }
+
+                <Input
+                  onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+                  placeholder="Search by Title/ASIN/SKU/FNSKU"
+                  style={{ width: 240 }}
                 />
-              </Tooltip>
+                <Tooltip title='Export as xlsx'>
+                  <Button
+                    style={{ marginLeft: '5px' }}
+                    type='primary'
+                    onClick={this.handleExportAsXslx}
+                    icon='export'
+                  />
+                </Tooltip>
+              </div>
+              <div style={{ marginTop: '5px', display: 'flex' }}>
+                <Group compact style={{ width: '327px' }}>
+                  <Button
+                    onClick={this.renderGridForStranded}
+                    disabled={fetching}
+                    type={isStrandedRendered ? "primary" : "default"}>
+                    Stranded
+                  </Button>
+                  <Button
+                    onClick={this.renderGridForRestocks}
+                    type={isReStockRendered ? "primary" : "default"}>
+                    Restock
+                  </Button>
+                  <Button
+                    onClick={this.renderGridForSales}
+                    type={isSalesRendered ? "primary" : "default"}>
+                    Sales
+                  </Button>
+                  <Button
+                    onClick={this.renderGridForInventory}
+                    style={{ marginRight: 1 }}
+                    type={isInventoryRendered ? "primary" : "default"}>
+                    Inventory
+                  </Button>
+                </Group>
+              </div>
             </div>
           }
         />
         <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
           <span style={{ marginTop: '-7px', float: 'right' }}>
-          <strong> Last Sync At: </strong> {last_sync_at}
+            <strong> Last Sync At: </strong> {last_sync_at}
             <Popconfirm
               key='4'
               placement='bottomRight'
@@ -1195,6 +1255,11 @@ class Grid extends React.Component {
               </div>
             </Col>
           </Row>
+          <ProductDetailModal
+            {...this.state}
+            {...this.props}
+            onClose={() => this.setState({ isProductDetailModalOpen: false })}
+          />
         </div>
       </>
     );

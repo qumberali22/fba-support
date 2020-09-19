@@ -367,13 +367,13 @@ module SellerSkusHelper
       puts "feed_submission_id"
       puts feed_submission_id
       tried = 1
-      retries = 5
+      retries = 7
       error_list = []
       error_message = ""
       success = false
       loop do
           begin
-              break if tried > 5 || success
+              break if tried > 7 || success
               feed_result = client.get_feed_submission_result(feed_submission_id)
               if feed_result.valid?
                   success = true
@@ -758,7 +758,7 @@ module SellerSkusHelper
 
     begin
       result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
-    rescue Peddler::Errors::InvalidRequestException => error
+    rescue => error
       puts error.message
       error_message = error.message
       message_words = error_message.split(" ")
@@ -792,8 +792,6 @@ module SellerSkusHelper
         error_sku.save
       end
       return {message: error_message, status: false}
-    rescue Exception => error
-      return {message: error.message, status: false}
     end
     unless result["InboundShipmentPlans"]["member"].nil?
       members = []

@@ -99,7 +99,7 @@ config.webpacker.check_yarn_integrity = false
     email: {
       email_prefix: "[#{Rails.env}] ",
       sender_address: "info@sales.support",
-      exception_recipients: %w{hassan.akram3282@gmail.com steven@sales.support usama.nasir@qbatch.com nayab.tahir@qbatch.com qumber.ali@qbatch.com asad.ur.rehman@qbatch.com}
+      exception_recipients: %w{hassan.akram3282@gmail.com steven@sales.support usama.nasir@qbatch.com nayab.tahir@qbatch.com qumber.ali@qbatch.com muhammad.muaz@qbatch.com}
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end

@@ -1482,6 +1482,7 @@ class Grid extends React.Component {
           title={vendorName}
           extra={[
             <Switch
+              key='1'
               style={{
                 width: '150px', marginRight: 5
               }}
@@ -1489,9 +1490,8 @@ class Grid extends React.Component {
               unCheckedChildren={'Hide Auto Generated'}
               onChange={this.handleHideAutoGenerate}
             />,
-            <Tooltip  title="Reorder Suggestion Days:">
+            <Tooltip key='2' title="Reorder Suggestion Days:">
               <Select
-                key='6'
                 defaultValue={reOrderSuggestionDays}
                 style={{
                   width: '150px', marginRight: 10
@@ -1505,7 +1505,7 @@ class Grid extends React.Component {
               </Select>
             </Tooltip>,
             <Button
-              key='1'
+              key='3'
               type='danger'
               icon='delete'
               onClick={this.showDeleteConfirm}
@@ -1513,7 +1513,7 @@ class Grid extends React.Component {
               Delete
             </Button>,
             <Button
-              key='2'
+              key='4'
               type='primary'
               disabled={!(selectedItems.length)}
               onClick={this.handleRefresh}
@@ -1521,7 +1521,7 @@ class Grid extends React.Component {
               Refresh
             </Button>,
             <Button 
-              key='4' 
+              key='5' 
               type='primary' 
               disabled={!(selectedItems.length)} 
               style={{ marginRight: 10 }} 
@@ -1530,7 +1530,7 @@ class Grid extends React.Component {
               Confirm
             </Button>,
             <Input
-              key='5'
+              key='6'
               onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
               placeholder="Search ..."
               style={{ width: 200 }}
@@ -1541,7 +1541,7 @@ class Grid extends React.Component {
               }
             />,
             <Tooltip
-              key='6'
+              key='7'
               title='Export as xlsx'>
               <Button
                 onClick={this.handleExportAsXslx}

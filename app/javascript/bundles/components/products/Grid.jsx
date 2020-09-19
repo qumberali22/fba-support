@@ -456,6 +456,7 @@ class Grid extends React.Component {
                 <ProductGrid
                   {...this.props}
                   ref={(ref) => this.InventoryGrid = ref}
+                  onSendToPo={() => this.setState({ isModalVisible: true })}
                 />
               </div>
             </TabPane>

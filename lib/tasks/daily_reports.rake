@@ -21,6 +21,31 @@ namespace :reports do
     AffiliatesPerformanceService.new.generate_reports
   end
 
+  desc "Update quantity to be expire in month"
+  task update_quantity_to_be_expire_in_month: :environment do
+    User.where(mws_key_valid: true).each do |user|
+      user.seller_skus.joins(:work_orders).where.not(outbound_shipments: {expired_date: nil}).distinct.each do |seller_sku|
+        work_orders = seller_sku.work_orders.where(workable_type: "PendingPo").order("created_at asc")
+        first_received_date = work_orders.pluck(:created_at).first
+        mws_order_items = seller_sku.user.mws_orders.joins(mws_order_items: :seller_sku).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).valid.where(sales_channel: "Amazon.com").where(mws_order_items: {seller_sku_id: seller_sku.id})
+        units_sold = mws_order_items.sum("mws_order_items.quantity")
+        quantity_to_be_expired_in_month = 0
+        work_orders.where("in_shipment_quantity > 0").each do |work_order|
+          if work_order.in_shipment_quantity.to_i <= units_sold
+            units_sold -= work_order.in_shipment_quantity
+          else
+            if work_order.expired_date
+              days_left = (work_order.expired_date - Date.today).to_i
+              quantity_to_be_expired_in_month += (work_order.in_shipment_quantity.to_i - units_sold) if days_left > 0 && days_left <= 90
+            end
+            units_sold = 0
+          end
+        end
+        seller_sku.update(quanity_to_be_expired_in_month: quantity_to_be_expired_in_month)
+      end
+    end
+  end
+
   desc "Check For Pending Products"
   task check_pending_products: :environment do
     work_orders = OutboundShipment.joins({vendoritem: :seller_sku}, :location_item)

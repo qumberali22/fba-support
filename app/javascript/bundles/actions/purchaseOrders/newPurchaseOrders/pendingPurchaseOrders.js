@@ -18,6 +18,8 @@ export const getPendingPurchaseOrders = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
+
     notification.error({
       message: 'GET PENDING PURCHASE ORDERS',
       description: error.message,

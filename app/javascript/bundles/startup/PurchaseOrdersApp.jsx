@@ -7,6 +7,10 @@ import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoInd
 import PendingPosContainer from '../containers/purchaseOrders/PendingPosContainer';
 import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
 import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
+import combinedOrdersContainer from '../containers/purchaseOrders/combinedOrders/combinedOrdersContainer';
+
+import PoInvoicesContainer from '../containers/PoInvoicesContainer';
+import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -26,6 +30,8 @@ const PurchaseOrdersApp = (props) => (
         <ContainerRoute exact path="/react/po/list" component={NewPurchaseOrderContainer} />
         <ContainerRoute exact path="/react/pos/:id" component={PurchaseOrderDetailsContainer} />
         <ContainerRoute exact path="/react/bulk_shipment/:id" component={PurchaseOrderDetailsContainer} />
+        <ContainerRoute exact path="/react/combined-orders" component={combinedOrdersContainer} />
+        <ContainerRoute exact path="/react/purchase_orders/po_invoices" component={PoInvoicesContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

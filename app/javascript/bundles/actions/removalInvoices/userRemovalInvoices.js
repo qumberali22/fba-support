@@ -38,6 +38,7 @@ export const getUserRemovalInvoices = () => (dispatch, getState) => {
   }).then(({ data }) => {
     dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_SUCCESS', payload: data });
   }).catch((error) => {
+    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET REMOVAL INVOICES',
       description: error.message,
