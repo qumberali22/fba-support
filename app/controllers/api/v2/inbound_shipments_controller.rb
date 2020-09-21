@@ -330,6 +330,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
 
     ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+    ((render json: {success: true, message: "Labels cannot be printed for this shipment as it does not belong to your current warehouse!"}, status: 422);return) if shipment.disabled_for?(current_user)
+
     start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
@@ -380,6 +382,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: 'Shipment is already attached to location by other wearhouse!'}, status: 422);return) if (user_ids.present? && [current_user.id] != user_ids)
     ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
     ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
+    ((render json: {success: false, message: 'Cannot add to location as this shipment does not belong to your warehouse!'}, status: 422);return) if shipment.disabled_for?(current_user)
 
     if location.present?
       location.update(inbound_shipment_id: shipment.id)
