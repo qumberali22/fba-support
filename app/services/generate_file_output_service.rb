@@ -160,7 +160,8 @@ class GenerateFileOutputService
   def self.pick_data(pending_pos)
     ppos = []
     pending_pos.each do |ppo|
-      ppos << {id: ppo.id, distro_cost: ppo.distro_cost, seller_sku: {id: ppo.vendoritem.seller_sku&.id, sku: ppo.vendoritem.seller_sku&.sku}, asin: ppo.vendoritem.vendorasin&.asin }
+      title = ppo.vendoritem.seller_sku&.item_name || ppo.vendoritem.vendorasin.name || ppo.vendoritem.vendortitle
+      ppos << {id: ppo.id, distro_cost: ppo.distro_cost, seller_sku: {id: ppo.vendoritem.seller_sku&.id, sku: ppo.vendoritem.seller_sku&.sku, item_name: ppo.vendoritem.seller_sku.present? ? title : ppo.vendoritem.seller_sku&.item_name }, asin: ppo.vendoritem.vendorasin&.asin }
     end
     ppos
   end
