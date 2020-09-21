@@ -509,6 +509,7 @@ Rails.application.routes.draw do
           delete :multi_delete
           post :skip_gated
           get :stats_by_order_id
+          get :stats_by_order_id_ppoi_based
           get :stats_by_invoice_number
         end
         member do
