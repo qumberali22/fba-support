@@ -238,6 +238,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     }
   end
 
+  def attach_pos_with_order_id
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:order_id], params[:po_names]].any?(&:blank?)
+    pending_po_indices = PendingPoIndex.where(po_code: params[:po_names]).or(PendingPoIndex.where(po_name: params[:po_names]))
+    pending_po_indices.update_all(order_id: params[:order_id])
+
+    render json: {success: true, message: "Attached successfully!"}, status: 200
+  end
+
   private
 
   def vendor_item_params
