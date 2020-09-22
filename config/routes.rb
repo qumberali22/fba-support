@@ -300,6 +300,12 @@ Rails.application.routes.draw do
           post :subscribe_to_plan
         end
       end
+      resources :distro_charges do
+        collection do
+          post :add_card
+          post :create_charge
+        end
+      end
       resources :companies do
         collection do
           get :my_company
