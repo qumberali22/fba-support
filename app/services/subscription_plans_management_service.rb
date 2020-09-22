@@ -244,6 +244,29 @@ class SubscriptionPlansManagementService
       )
       invoice.update_information(params)
     elsif event.include?("customer.subscription.updated")
+    elsif event.include?("upcoming")
+      begin
+        sales_stats = user.sales_data(Time.now - 1.month, Time.now)
+        if sales_stats[:sales_cost] > 100000 || !(Rails.env.production?)
+          stripe_invoice = Stripe::Invoice.upcoming(customer: user.stripe_id)
+          prices = Stripe::Price.list.data
+          additional_price = prices.detect{|price| price.unit_amount == 20000}
+          current_subs = SubscriptionPlansManagementService.new(user).get_subscription[:subscription]
+          additional_cost_added = stripe_invoice.lines.data.detect{|line_item| line_item.amount == 20000}.present?
+          if stripe_invoice.blank? || additional_price.blank? || current_subs.blank?
+            UserMailer.notify_devs_about_missing_data(user, stripe_invoice, additional_price).deliver_now
+          elsif !(additional_cost_added)
+            invoice_item = Stripe::InvoiceItem.create({
+              price: additional_price.id,
+              customer: user.stripe_id,
+              subscription: current_subs.id
+            })
+          end
+        end
+        ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "Added Additional Cost", body: "Additional Cost added for #{user.email}! Please verify").deliver_now
+      rescue => e
+        UserMailer.notify_devs_about_missing_data(user, e, nil).deliver_now
+      end
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]
