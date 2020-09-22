@@ -152,6 +152,7 @@ class GenerateFileOutputService
     final_data.each do |data_set|
       pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: data_set["id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
+      data_set["user"] = PendingPoIndex.find_by_id(data_set["id"])&.vendor&.user
       data_set["pending_pos"] = pick_data(PendingPoIndex.find_by_id(data_set["id"])&.pending_pos)
     end
     final_data
