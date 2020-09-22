@@ -314,7 +314,6 @@ class InboundShipment < ApplicationRecord
 
   def disabled_for?(current_user)
     return true if generated_by.blank? || current_user.blank?
-    return false if !(Rails.env.production?)
 
     !(generated_by_id == current_user.id || generated_by_id == current_user&.warehouse_manager&.id)
   end
