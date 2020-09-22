@@ -1,9 +1,13 @@
-import React, { useEffect } from 'react';
-import { round } from 'lodash';
-import moment from 'moment';
-import { Spin, Tag, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { round, isEmpty } from 'lodash';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip, Icon, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
+
+import { exportAsXlsx } from '../../../actions/utils/export';
+
+import AttachPoModal from './AttachPoModal.jsx';
+import PendingPoDrawer from './PendingPoDrawer.jsx';
 
 const { Option } = Select;
 
@@ -93,157 +97,188 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
   getCombinedOrders();
 }, 500)
 
-const columnDefinitions = [
-  {
-    headerName: '',
-    field: '',
-    menuTabs: [],
-    pinned: true,
-    width: 40,
-    checkboxSelection: true,
-    headerCheckboxSelection: true
-  },
-  {
-    headerName: 'OrderID',
-    field: 'order_id',
-    width: 130,
-    cellRenderer: ({ value }) => {
-      if (value) {
-        return value;
-      }
-      return 'N/A';
+const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData) => {
+  return {
+    detailGridOptions: {
+      columnDefs: [
+        {
+          headerName: 'PO Name',
+          field: 'po_name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        },
+        {
+          headerName: 'Vendor Order Cost',
+          field: 'order_cost',
+          width: 150,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Vendor Order Quantity',
+          field: 'order_quantity',
+          width: 180,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Vendor Invoice Cost',
+          field: 'invoiced_cost',
+          width: 160,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Vendor Invoice Quantity',
+          field: 'invoiced_quantity',
+          width: 190,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Warehouse Pending Cost',
+          field: 'warehouse_pending_cost_in_units',
+          width: 190,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Warehouse Pending Quantity',
+          field: 'warehouse_pending_quantity_in_units',
+          width: 220,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Warehouse Received Cost',
+          field: 'warehouse_received_cost_in_units',
+          width: 200,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Warehouse Received Quantity',
+          field: 'warehouse_received_quantity_in_units',
+          width: 220,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Warehouse Shipped Cost',
+          field: 'shipped_to_amz_cost_in_units',
+          width: 190,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Warehouse Shipped Quantity',
+          field: 'shipped_to_amz_in_units',
+          width: 220,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Amazon Received Cost',
+          field: 'amz_received_cost_in_units',
+          width: 190,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Amazon Received Quantity',
+          field: 'amz_received_quantity_in_units',
+          width: 200,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Charged Cost',
+          field: 'charged_cost',
+          width: 140,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: 'Charged Quantity',
+          field: 'charged_quantity',
+          width: 150,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        }, 
+        {
+          headerName: 'Actions',
+          field: 'actions',
+          pinned: 'right',
+          width: 85,
+          cellRendererFramework: ({ data }) => {
+            return (
+              <div style={{ textAlign: 'center' }}>
+                {
+                  !isEmpty(data) &&
+                  <div>
+                    <Tooltip title='View Pending POs'>
+                      <Button
+                        size='small'
+                        onClick={() => {
+                          const { po_name, pending_pos } = data;
+                          if (pending_pos && pending_pos.length) {
+                            setDrawerGridData(pending_pos);
+                            setDrawerTitle(po_name || 'N/A');
+                            setIsPendingPoDrawerOpen(true);
+                          } else {
+                            notification.error({
+                              message: 'VIEW PENDING POs',
+                              description: `${po_name || 'Following Order'} contains no pendingPos`,
+                              duration: 5,
+                              top: 65
+                            });
+                          }
+                        }}>
+                          <Icon theme="filled" style={{ color: '#287DFF' }} type='file-text' />
+                      </Button>
+                    </Tooltip>
+                  </div> 
+                }
+              </div>
+            );
+          },
+        }
+      ]
+    },
+    getDetailRowData: (params) => {
+      const { data } = params;
+      const { order_id: orderId } = data;
+      const { getStatsByOrderId } = props;
+      getStatsByOrderId(orderId, false).then(({ payload }) => {
+        const { records, success, message } = payload;
+        if (!success && message) {
+          notification.error({
+            description: message,
+            duration: 5,
+            top: 65
+          });
+          params.successCallback([]);
+        } else {
+          params.successCallback(records);
+        }
+      }).catch(() => {
+        params.successCallback([]);
+      });
     }
-  },
-  {
-    headerName: 'Vendor',
-    children: [
-      {
-        headerName: 'On Order',
-        children: [
-          {
-            headerName: 'Cost',
-            field: 'order_cost',
-            width: 100,
-            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-          },
-          {
-            headerName: 'Quantity',
-            field: 'order_quantity',
-            width: 100,
-            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-          }
-        ].reverse()
-      },
-      {
-        headerName: 'On Invoice',
-        children: [
-          {
-            headerName: 'Cost',
-            field: 'invoiced_cost',
-            width: 100,
-            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-          },
-          {
-            headerName: 'Quantity',
-            field: 'invoiced_quantity',
-            width: 100,
-            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-          }
-        ].reverse()
-      }
-    ]
-  },
-  {
-    headerName: 'Warehouse',
-    children: [
-      {
-        headerName: 'Pending',
-        children: [
-          {
-            headerName: 'Cost',
-            field: 'warehouse_pending_cost_in_units',
-            width: 100,
-            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-          },
-          {
-            headerName: 'Quantity',
-            field: 'warehouse_pending_quantity_in_units',
-            width: 100,
-            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-          }
-        ].reverse()
-      },
-      {
-        headerName: 'Received',
-        children: [
-          {
-            headerName: 'Cost',
-            field: 'warehouse_received_cost_in_units',
-            width: 100,
-            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-          },
-          {
-            headerName: 'Quantity',
-            field: 'warehouse_received_quantity_in_units',
-            width: 100,
-            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-          }
-        ].reverse()
-      },
-      {
-        headerName: 'Shipped',
-        children: [
-          {
-            headerName: 'Cost',
-            field: 'shipped_to_amz_cost_in_units',
-            width: 100,
-            cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-          },
-          {
-            headerName: 'Quantity',
-            field: 'shipped_to_amz_in_units',
-            width: 100,
-            cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-          }
-        ].reverse()
-      }
-    ]
-  },
-  {
-    headerName: 'Amazon Received',
-    children: [
-      {
-        headerName: 'Cost',
-        field: 'amz_received_cost_in_units',
-        width: 100,
-        cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
-      },
-      {
-        headerName: 'Quantity',
-        field: 'amz_received_quantity_in_units',
-        width: 100,
-        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-      }
-    ].reverse()
-  },
-  {
-    headerName: 'Charged',
-    children: [
-      {
-        headerName: 'Cost',
-        field: 'charged_cost',
-        width: 100,
-        cellRenderer: ({ value }) => formatAmount(value)
-      },
-      {
-        headerName: 'Quantity',
-        field: 'charged_quantity',
-        width: 100,
-        cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-      }
-    ]
-  },
-];
+  };
+};
+
+const handleExportAsXslx = (props, data) => {
+  const { getStatsByOrderId } = props;
+  const { order_id } = data;
+  getStatsByOrderId(order_id, true).then(({ payload }) => {
+    const { records, success, message } = payload;
+    if (!success && message) {
+      notification.error({
+        message: 'EXPORT DATA AS XLSX',
+        description: message,
+        duration: 5,
+        top: 65
+      });
+    } else {
+      const { detailGridOptions } = detailCellRendererParams();
+      const { columnDefs } = detailGridOptions;
+      const columns = columnDefs.filter(({ headerName }) => headerName && headerName !== 'Actions');
+      exportAsXlsx({
+        gridData: records,
+        columns,
+        sheetName: 'Combined Orders',
+        fileName: `POs_${Date.now()}`
+      });
+    }
+  });
+};
 
 const getUsersList = (users) => {
   let usersList = [];
@@ -261,6 +296,189 @@ const getUsersList = (users) => {
   return usersList;
 };
 
+const closeDrawer = (setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData) => {
+  setIsPendingPoDrawerOpen(false);
+  setDrawerTitle('');
+  setDrawerGridData([]);
+};
+
+const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poList) => {
+  const { attachMultiplePo } = props;
+  attachMultiplePo(poList, orderId).then(() => {
+    setIsAttachPoModalOpen(false);
+  }).catch(() => {
+    setIsAttachPoModalOpen(false);
+  });
+};
+
+const getColumnDefinitions = (props) => {
+  return [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      headerCheckboxSelection: true
+    },
+    {
+      headerName: 'OrderID',
+      field: 'order_id',
+      width: 130,
+      cellRenderer: 'agGroupCellRenderer'
+    },
+    {
+      headerName: 'Vendor',
+      children: [
+        {
+          headerName: 'On Order',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'order_cost',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'order_quantity',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
+        },
+        {
+          headerName: 'On Invoice',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'invoiced_cost',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'invoiced_quantity',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
+        }
+      ]
+    },
+    {
+      headerName: 'Warehouse',
+      children: [
+        {
+          headerName: 'Pending',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'warehouse_pending_cost_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'warehouse_pending_quantity_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
+        },
+        {
+          headerName: 'Received',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'warehouse_received_cost_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'warehouse_received_quantity_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
+        },
+        {
+          headerName: 'Shipped',
+          children: [
+            {
+              headerName: 'Cost',
+              field: 'shipped_to_amz_cost_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Quantity',
+              field: 'shipped_to_amz_in_units',
+              width: 100,
+              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+            }
+          ].reverse()
+        }
+      ]
+    },
+    {
+      headerName: 'Amazon Received',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'amz_received_cost_in_units',
+          width: 100,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'amz_received_quantity_in_units',
+          width: 100,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        }
+      ].reverse()
+    },
+    {
+      headerName: 'Charged',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'charged_cost',
+          width: 100,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: 'Quantity',
+          field: 'charged_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        }
+      ]
+    }, 
+    {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 85,
+      cellRendererFramework: ({ data }) => {
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Tooltip title='Export as xlsx'>
+              <Button
+                style={{ marginRight: 5 }}
+                size='small'
+                onClick={() => handleExportAsXslx(props, data)}>
+                  <Icon theme="filled" style={{ color: '#08C408' }} type='file-excel' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
+    }
+  ];
+}
+
 const Grid = (props) => {
   const { 
     pagination, 
@@ -268,11 +486,21 @@ const Grid = (props) => {
     combinedOrders, 
     users, 
     fetching, 
-    fetchingUsers, 
+    fetchingUsers,
+    fetchingPendingPoIndices,
+    fetchingForAttachingPo,
     getCombinedOrders, 
-    getUsers 
+    getUsers,
+    updateDistroCost 
   } = props;
   
+  const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
+  const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
+  const [drawerTitle, setDrawerTitle] = useState('');
+  const [drawerGridData, setDrawerGridData] = useState([]);
+
+  const columnDefinitions = getColumnDefinitions(props);
+
   useEffect(() => {
     getUsers();
     getCombinedOrders();
@@ -284,8 +512,18 @@ const Grid = (props) => {
         style={{ height: '54px' }}
         title='Combined Orders'
         extra={[
+          <Button 
+            onClick={() => {
+              setIsAttachPoModalOpen(true);
+            }} 
+            style={{ marginRight: 5 }} 
+            icon='tool' 
+            type='primary'
+            key='1'>
+              Attach POs
+          </Button>,
           <Select
-            key="1"
+            key="2"
             loading={fetchingUsers}
             showSearch
             allowClear
@@ -297,13 +535,13 @@ const Grid = (props) => {
             {usersList}
           </Select>,
           <Input
-            key="2"
+            key="3"
             onChange={(e) => {
               e.persist();
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search by OrderID"
-            style={{ width: 250 }}
+            style={{ width: 200 }}
           />
         ]}
       />
@@ -313,6 +551,12 @@ const Grid = (props) => {
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
+                masterDetail
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData)}
+                icons={{
+                  groupExpanded: '<i class="fa fa-minus-circle"/>',
+                  groupContracted: '<i class="fa fa-plus-circle"/>'
+                }}
                 onGridReady={gridReady}
                 rowSelection='multiple'
                 deltaRowDataMode={false}
@@ -356,6 +600,22 @@ const Grid = (props) => {
             </Col>
           </Row>
         </div>
+      </div>
+      <div>
+        <AttachPoModal
+          fetchingForSaving={fetchingForAttachingPo}
+          saveAttachedPosWithOrderId={(orderId, posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, orderId, posList)} 
+          isAttachPoModalOpen={isAttachPoModalOpen}
+          closeModal={setIsAttachPoModalOpen}
+        />
+        <PendingPoDrawer
+          drawerTitle={drawerTitle}
+          updateDistroCost={updateDistroCost}
+          pendingPoIndices={drawerGridData}
+          fetchingPendingPoIndices={fetchingPendingPoIndices}
+          isPendingPoDrawerOpen={isPendingPoDrawerOpen}
+          closeDrawer={() => closeDrawer(setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData)}
+        />
       </div>
     </div>
   );
