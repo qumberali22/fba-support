@@ -331,4 +331,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Pending Items")
   end
 
+  def notify_devs_about_missing_data(user, stripe_invoice, additional_price)
+    @user = user
+    @stripe_invoice = stripe_invoice
+    @additional_price = additional_price
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Missing Data which needs to be looked into regarding additional charge")
+  end
+
 end

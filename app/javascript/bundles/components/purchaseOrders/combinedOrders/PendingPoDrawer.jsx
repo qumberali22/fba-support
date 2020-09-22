@@ -115,6 +115,7 @@ const PendingPoDrawer = (props) => {
         bodyStyle={{ height: 'calc(100% - 55px)' }}
         title={`Pending POs for ${drawerTitle}`}
         width='50%'
+        maskClosable={false}
         onClose={closeDrawer}
         visible={isPendingPoDrawerOpen}>
           <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
