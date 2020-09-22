@@ -253,7 +253,7 @@ class SubscriptionPlansManagementService
           additional_price = prices.detect{|price| price.unit_amount == 20000}
           current_subs = SubscriptionPlansManagementService.new(user).get_subscription[:subscription]
           additional_cost_added = stripe_invoice.lines.data.detect{|line_item| line_item.amount == 20000}.present?
-          if stripe_invoice.blank? || additional_price.blank?
+          if stripe_invoice.blank? || additional_price.blank? || current_subs.blank?
             UserMailer.notify_devs_about_missing_data(user, stripe_invoice, additional_price).deliver_now
           elsif !(additional_cost_added)
             invoice_item = Stripe::InvoiceItem.create({
