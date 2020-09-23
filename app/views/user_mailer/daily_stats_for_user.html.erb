@@ -1,0 +1,13 @@
+<p>Good Morning <%= @user.full_name %>, </p>
+<p>Your products have started to be received in our warehouse!  We received the following this morning</p>
+
+<% @work_orders.each do |work_order| %>
+  <p><%= work_order.received_quantity %> - <%= work_order&.vendoritem&.title %></p>
+<% end %>
+<p>There appear to be no damages to the products, so we are ready for additional instructions once you are ready to start selling!</p>
+
+<p>Thank You,</p>
+<br>
+<p>Steven Rozen</p>
+<p>Sales Support</p>
+<p><%= link_to "www.sales.support",  "https://www.sales.support/" %></p>
