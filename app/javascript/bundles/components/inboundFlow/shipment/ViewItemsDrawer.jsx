@@ -45,15 +45,11 @@ export default class AddToShipmentModal extends Component {
       width: 90,
       cellRendererFramework: ({ data }) => {
         const { id } = data || {};
-        const { selectedRow } = this.props
-        const { disabled_for_user } = selectedRow || {};
-
         return (
           <div>
             <Popconfirm
-              disabled={disabled_for_user}
               placement="left"
-              title={disabled_for_user ? 'You can only modify shipments created at your warehouse.' : 'Do you want to remove this item from Shipment?'}
+              title="Do you want to remove this item from Shipment?"
               okText='Remove'
               onConfirm={() => this.handleRemoveItem({ id })}
               okButtonProps={{
@@ -63,9 +59,8 @@ export default class AddToShipmentModal extends Component {
                   color: '#fff'
                 }
               }}>
-              <Tooltip title={disabled_for_user ? 'You can only modify shipments created at your warehouse.' : 'Remove'}>
+              <Tooltip title='Remove'>
                 <Button
-                  disabled={disabled_for_user}
                   type='danger'
                   style={{
                     width: 35,

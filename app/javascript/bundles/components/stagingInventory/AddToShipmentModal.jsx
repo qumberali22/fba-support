@@ -68,20 +68,16 @@ export default class AddToShipmentModal extends Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ data }) => {
-        const { id, are_cases_required, disabled_for_user } = data || {};
-
-        let tooltipText = 'Add To Shipment';
-        if (disabled_for_user) {
-          tooltipText = 'You can only modify shipments created at your warehouse.';
-        } else if (are_cases_required) {
-          tooltipText = 'Loose item is not allowed to add in case pack shipment.';
-        }
-
+        const { id, are_cases_required } = data || {};
         return (
           <div>
-            <Tooltip title={tooltipText}>
+            <Tooltip title={
+              are_cases_required
+              ? 'Loose item is not allowed to add in case pack shipment.'
+              : 'Add to Shipment'
+            }>
               <Button
-                disabled={disabled_for_user || are_cases_required}
+                disabled={are_cases_required}
                 onClick={() => this.handleAddToExistingShipment({ id })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
