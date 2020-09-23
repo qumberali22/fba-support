@@ -67,7 +67,7 @@ class allOrdersGrid extends React.Component {
     const { updatePendingPos } = this.props;
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
-    const { id } = params.data;
+    const { id, pending_po_index } = params.data;
     if(newValue == 'N/A'){
       newValue= '';
     }
@@ -76,13 +76,13 @@ class allOrdersGrid extends React.Component {
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
     if (newValue || newValue == '') {
-      if(field == "order_id" || field == "status"){
+      if(field == "pending_po_index.order_id" || field == "status"){
         newValue = newValue;
         oldValue = oldValue;
           params.data[field]= newValue;
           isValueChanged = true;
           updatePendingPos({
-            id,
+            id: field == "pending_po_index.order_id" ? pending_po_index.id : id,
             updateObj: pending_pos_index
           }).then((payloads)=>{
             if (payloads) {
@@ -375,7 +375,7 @@ class allOrdersGrid extends React.Component {
       ]
     }, {
       headerName: 'Order Id',
-      field: 'order_id',
+      field: 'pending_po_index.order_id',
       width: 100,
       editable: true,
       cellRendererFramework: (params) => {
