@@ -9,7 +9,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
     page_num   = params[:page_num] || 1
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
-
     if current_user.admin? || current_user.owner_worker?
       inbound_shipments = InboundShipment.all
     else
@@ -20,7 +19,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipments = inbound_shipments.where(shipment_status: @shipment_status) if @shipment_status.present?
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
     inbound_shipments = inbound_shipments.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
-    inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
+    inbound_shipments = inbound_shipments.where('inbound_shipments.user_id = ?', @user_id) if @user_id.present?
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -78,7 +77,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
         status: shipment.shipment_status,
         created_at: shipment.created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: shipment.tranport_content_tmp.presence || shipment.latest_transport_plan,
-        locations: shipment.shipment_locations.where(user_id: end_user.id)
+        locations: shipment.shipment_locations.where(user_id: end_user.id),
+        disabled_for_user: shipment.disabled_for?(current_user)
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
@@ -111,6 +111,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     if inbound_shipment.nil?
       render json: {status: false, message: 'Shipment is not valid'}, status: 422
+      return
+    end
+
+    if inbound_shipment.disabled_for?(current_user)
+      render json: {status: false, message: 'You are not allowed to add to this shipment'}, status: 422
       return
     end
 
@@ -325,6 +330,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
 
     ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+    ((render json: {success: true, message: "Labels cannot be printed for this shipment as it does not belong to your current warehouse!"}, status: 422);return) if shipment.disabled_for?(current_user)
+
     start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
@@ -375,6 +382,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: 'Shipment is already attached to location by other wearhouse!'}, status: 422);return) if (user_ids.present? && [current_user.id] != user_ids)
     ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
     ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
+    ((render json: {success: false, message: 'Cannot add to location as this shipment does not belong to your warehouse!'}, status: 422);return) if shipment.disabled_for?(current_user)
 
     if location.present?
       location.update(inbound_shipment_id: shipment.id)
@@ -839,6 +847,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       unless shipment_id.blank?
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.update(pending_po_index_id: pending_po_index_id) if pending_po_index_id
+        generated_by_id = current_user.warehouse_worker? ? current_user.warehouse_manager_id : current_user.id
+        @shipment.update(generated_by_id: generated_by_id)
         @shipment.copy_from_plan(ship_plan)
         if (by_ppo == false)
           location = end_user.shipment_locations.latest_available_location
