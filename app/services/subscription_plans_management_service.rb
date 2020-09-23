@@ -261,9 +261,11 @@ class SubscriptionPlansManagementService
               customer: user.stripe_id,
               subscription: current_subs.id
             })
+            generate_mail_for_pricing("Added Additional Cost", "Additional Cost added for #{user.email}! Please verify")
+          else
+            generate_mail_for_pricing("Additional Cost Already Added", "Additional Cost was already added for #{user.email}")
           end
         end
-        ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "Added Additional Cost", body: "Additional Cost added for #{user.email}! Please verify").deliver_now
       rescue => e
         UserMailer.notify_devs_about_missing_data(user, e, nil).deliver_now
       end
@@ -376,6 +378,10 @@ class SubscriptionPlansManagementService
         product: {name: plan_type},
       })
     end
+  end
+
+  def self.generate_mail_for_pricing(subject, body)
+    ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "#{subject} - #{Rails.env}", body: body).deliver_now
   end
 
 
