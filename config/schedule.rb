@@ -164,13 +164,17 @@ when 'production'
   every 1.day, at: '01:00 pm' do
     rake "reports:update_quantity_to_be_expire_in_month", :environment => :production
   end
-  
+
   every 1.day, at: '02:00 pm' do
     rake "reports:check_pending_products", :environment => :production
   end
 
   every 15.minutes do
     rake "drop_ship:fill_sqs_queue", :environment => :production
+  end
+
+  every 1.day, at: '09:00 am' do
+    runner "WorkOrderStatsService.new.send_emails", :environment => :production
   end
 
 when 'staging'
