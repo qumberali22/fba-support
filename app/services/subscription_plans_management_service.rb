@@ -261,9 +261,10 @@ class SubscriptionPlansManagementService
               customer: user.stripe_id,
               subscription: current_subs.id
             })
+            generate_mail_for_pricing("Added Additional Cost", "Additional Cost added for #{user.email}! Please verify")
             ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "Added Additional Cost", body: "Additional Cost added for #{user.email}! Please verify").deliver_now
           else
-            ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "Additional Cost Already Added", body: "Additional Cost was already added for #{user.email}").deliver_now
+            generate_mail_for_pricing("Additional Cost Already Added", "Additional Cost was already added for #{user.email}")
           end
         end
       rescue => e
@@ -378,6 +379,10 @@ class SubscriptionPlansManagementService
         product: {name: plan_type},
       })
     end
+  end
+
+  def self.generate_mail_for_pricing(subject, body)
+    ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "#{subject} - #{Rails.env}", body: body).deliver_now
   end
 
 
