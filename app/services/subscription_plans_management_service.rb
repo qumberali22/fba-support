@@ -262,7 +262,6 @@ class SubscriptionPlansManagementService
               subscription: current_subs.id
             })
             generate_mail_for_pricing("Added Additional Cost", "Additional Cost added for #{user.email}! Please verify")
-            ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "Added Additional Cost", body: "Additional Cost added for #{user.email}! Please verify").deliver_now
           else
             generate_mail_for_pricing("Additional Cost Already Added", "Additional Cost was already added for #{user.email}")
           end
