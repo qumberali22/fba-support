@@ -97,6 +97,7 @@
 #  skip_from_calculation                    :boolean          default(FALSE)
 #  stranded                                 :boolean          default(FALSE)
 #  ship_fee                                 :float(24)        default(0.0)
+#  quanity_to_be_expired_in_month           :integer
 #
 # Indexes
 #

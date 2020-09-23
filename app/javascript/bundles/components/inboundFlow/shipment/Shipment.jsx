@@ -81,7 +81,7 @@ class Grid extends React.Component {
     pinned: 'right',
     width: 170,
     cellRendererFramework: ({ data }) => {
-      const { id, shipment_id: shipmentId, are_cases_required, disabled_for_user } = data;
+      const { id, shipment_id: shipmentId, are_cases_required } = data;
 
       const showAttachLocation = () => {
         return (
@@ -89,7 +89,6 @@ class Grid extends React.Component {
             title='Attach Location'
             placement='topRight'>
             <Button
-              disabled={disabled_for_user}
               style={{ width: 35, marginRight: 5 }}
               size='small'
               onClick={() => this.handleAttachLocation({ data })}>
@@ -112,7 +111,6 @@ class Grid extends React.Component {
 
           <Tooltip title='Transport Plan'>
             <Button
-              disabled={disabled_for_user}
               style={{ width: 35, marginRight: 5 }}
               onClick={() => {
                 const { origin } = window.location;
@@ -126,7 +124,7 @@ class Grid extends React.Component {
           <Tooltip title='Mix 2D Label'>
             <Button
               style={{ width: 35, marginRight: 5 }}
-              disabled={are_cases_required || disabled_for_user}
+              disabled={are_cases_required}
               size='small'
               onClick={() => this.handleMix2DLabel({ shipmentId, data })}>
               <Icon type='barcode' />
