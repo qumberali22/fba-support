@@ -184,7 +184,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def stats_by_order_id
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
-    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where.not(pending_po_indices: {order_id: nil}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where.not(pending_po_indices: {order_id: [nil, ""]}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
 
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
