@@ -150,12 +150,13 @@ class GenerateFileOutputService
 
   def self.parse_po_information_ppoi_base(final_data)
     final_data.each do |data_set|
-      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {id: data_set["id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {id: data_set["pending_po_index_id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
-      data_set["charged"] = PendingPoIndex.find_by_id(data_set["id"])&.charged
-      data_set["charged_at"] = PendingPoIndex.find_by_id(data_set["id"])&.charged_at
-      data_set["user"] = PendingPoIndex.find_by_id(data_set["id"])&.vendor&.user
-      data_set["pending_pos"] = pick_data(PendingPoIndex.find_by_id(data_set["id"])&.pending_pos)
+      ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
+      data_set["charged"] = ppoi&.charged
+      data_set["charged_at"] = ppoi&.charged_at
+      data_set["user"] = ppoi&.vendor&.user
+      data_set["pending_pos"] = pick_data(ppoi&.pending_pos)
     end
     final_data
   end
