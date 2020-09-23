@@ -5,8 +5,8 @@ const handleOk = (props, orderId, pos) => {
   const {
     saveAttachedPosWithOrderId
   } = props;
-
-  saveAttachedPosWithOrderId(orderId, pos.split(','));
+  const poList = pos.replace(/\s/g, '')
+  saveAttachedPosWithOrderId(orderId, poList.split(','));
 };
 
 const AttachPoModal = (props) => {

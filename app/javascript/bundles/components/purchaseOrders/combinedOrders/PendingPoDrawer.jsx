@@ -77,7 +77,7 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'Distro Cost',
       field: 'distro_cost',
-      width: 140,
+      width: 110,
       editable: true,
       filter: false,
       cellRendererFramework: (params) => {
@@ -87,7 +87,7 @@ const getColumnDefinitions = (props) => {
         }
         return (
           <div>
-            <Icon type="edit" style={{ fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
             {(value && value >= 0) ? `$${value}` : 'N/A'}
           </div>
         );

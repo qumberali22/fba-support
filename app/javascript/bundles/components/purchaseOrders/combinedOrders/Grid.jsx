@@ -105,7 +105,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
     detailGridOptions: {
       columnDefs: [
         {
-          headerName: 'PO Name',
+          headerName: 'PO #',
           field: 'po_name',
           width: 150,
           cellRenderer: ({ value }) => value || 'N/A'
