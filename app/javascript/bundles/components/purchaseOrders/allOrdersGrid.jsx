@@ -64,7 +64,7 @@ class allOrdersGrid extends React.Component {
   }
 
   pendingPosUpdate = (params) => {
-    const { updatePendingPos } = this.props;
+    const { updatePendingPos, updateOrderId } = this.props;
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id, pending_po_index } = params.data;
@@ -76,13 +76,13 @@ class allOrdersGrid extends React.Component {
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
     if (newValue || newValue == '') {
-      if(field == "pending_po_index.order_id" || field == "status"){
+      if(field == "status"){
         newValue = newValue;
         oldValue = oldValue;
           params.data[field]= newValue;
           isValueChanged = true;
           updatePendingPos({
-            id: field == "pending_po_index.order_id" ? pending_po_index.id : id,
+            id,
             updateObj: pending_pos_index
           }).then((payloads)=>{
             if (payloads) {
@@ -93,8 +93,21 @@ class allOrdersGrid extends React.Component {
               });
             }
           });
-      }
-      else{
+      } else if (field == "pending_po_index.order_id" ) {
+        newValue = newValue;
+        oldValue = oldValue;
+          params.data[field]= newValue;
+          isValueChanged = true;
+          updateOrderId(pending_po_index.id, newValue).then((payloads)=>{
+            if (payloads) {
+              const { payload } = payloads;
+              node.data.pending_po_index = payload.pending_po;
+              this.gridApi.redrawRows({
+                rowNodes: [node]
+              });
+            }
+          });
+      } else{
         if(field == "cost"){
           newValue = parseFloat(newValue, 10);
           oldValue = parseFloat(oldValue, 10);
@@ -840,7 +853,7 @@ class allOrdersGrid extends React.Component {
               />
             </Tooltip>,
             <Button
-              key="5"
+              key="6"
               type="primary"
               disabled={!selectedRows || !selectedRows.length}
               onClick={this.onBtnExport}>

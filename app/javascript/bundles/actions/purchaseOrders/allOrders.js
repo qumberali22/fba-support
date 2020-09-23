@@ -185,23 +185,49 @@ export const deletePendingPO = (id) => (dispatch) => {
     });
 };
 
-export const updatePendingPos = ({ id, updateObj }) => (dispatch) => {
-    dispatch({ type: 'UPDATE_PENDING_POS_REQUEST' });
-    return axios({
-      method: 'put',
-      url: `/api/v2/pending_pos/${id}`,
-      params: {
-        id,
-        pending_po: JSON.stringify({ ...updateObj })
+export const updateOrderId = (id, orderId) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PENDING_POS_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_po_indices/${id}`,
+    params: {
+      pending_po_index: {
+        order_id: orderId
       }
-    }).then(({ data }) => {
-      const { success, pending_po } = data;
+    }
+  }).then(({ data }) => {
+    const { success, pending_po_index } = data;
+    if (success) {
+      return dispatch({ type: 'UPDATE_PENDING_POS_SUCCESS', payload: { pending_po: pending_po_index } });
+    }
+    return dispatch({ type: 'UPDATE_PENDING_POS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE PENDING POS FAILED',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_PENDING_POS_FAILED' });
+  });
+};
 
-      if (success) {
-        return dispatch({ type: 'UPDATE_PENDING_POS_SUCCESS', payload: { pending_po } });
-      }
-      return dispatch({ type: 'UPDATE_PENDING_POS_FAILED' });
-    }).catch((error) => {
+export const updatePendingPos = ({ id, updateObj }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PENDING_POS_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}`,
+    params: {
+      id,
+      pending_po: JSON.stringify({ ...updateObj })
+    }
+  }).then(({ data }) => {
+    const { success, pending_po } = data;
+
+    if (success) {
+      return dispatch({ type: 'UPDATE_PENDING_POS_SUCCESS', payload: { pending_po } });
+    }
+    return dispatch({ type: 'UPDATE_PENDING_POS_FAILED' });
+  }).catch((error) => {
       notification.error({
         message: 'UPDATE PENDING POS FAILED',
         description: error.message,
@@ -209,7 +235,7 @@ export const updatePendingPos = ({ id, updateObj }) => (dispatch) => {
       });
       return dispatch({ type: 'UPDATE_PENDING_POS_FAILED' });
     });
-  };
+};
   export const setPosStatusFilter = (status) => (dispatch, getState) => {
     const { filters } = getState().allOrders;
     const filterIndex = findIndex(filters, { field: 'status' });
