@@ -19,8 +19,8 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def create_charge
     begin
-      unless
-        # UserMailer.send_invalid_distro_card_notification(@user).deliver_now
+      unless @user.distro_stripe_id.present?
+        UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
       charge = Stripe::Charge.create({customer: @user.distro_stripe_id,
