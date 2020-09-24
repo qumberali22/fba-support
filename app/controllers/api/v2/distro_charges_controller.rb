@@ -1,48 +1,44 @@
 class Api::V2::DistroChargesController < ActionController::API
   before_action :authenticate_user!
+  before_action :set_pending_po_index
   impersonates :user
 
   def add_card
     begin
-      unless current_user.distro_stripe_id.present?
-        customer = Stripe::Customer.create({email: current_user.email, source: params[:token]}, distro_stripe_account_creds)
-        current_user.update_attributes(distro_stripe_id: customer.id)
+      unless @user.distro_stripe_id.present?
+        customer = Stripe::Customer.create({email: @user.email, source: params[:token]}, distro_stripe_account_creds)
+        @user.update_attributes(distro_stripe_id: customer.id)
       end
-      render json: {success: true, message: "Customer and card generated Successfully!", user: current_user.reload}, status: 200
+      render json: {success: true, message: "Customer and card generated Successfully!", user: @user.reload}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
   end
 
   def create_charge
-    pending_po_index = PendingPoIndex.find_by(id: params[:pending_po_index_id])
-    user = pending_po_index.vendor.user
     begin
-      if user.distro_stripe_id.present?
-        customer = Stripe::Customer.retrieve(user.distro_stripe_id, distro_stripe_account_creds)
-      else
-        UserMailer.send_invalid_distro_card_notification(user).deliver_now
+      unless
+        UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
-
-      charge = Stripe::Charge.create({customer: user.distro_stripe_id,
-        amount: params[:amount].to_f,
+      charge = Stripe::Charge.create({customer: @user.distro_stripe_id,
+        amount: (params[:amount].to_f * 100).to_i,
         currency: "usd",
-        description: "Pending Po Index Payment: #{pending_po_index.po_code || pending_po_index.po_name}",
+        description: "Pending Po Index Payment: #{@pending_po_index.po_code || @pending_po_index.po_name}",
         metadata: {
           type: "Pending Po Index",
-          id: pending_po_index.id,
-          total: params[:amount],
-          name: pending_po_index.name
+          id: @pending_po_index.id,
+          total: params[:amount].to_f,
+          name: @pending_po_index.po_code || @pending_po_index.po_name
         }
       }, distro_stripe_account_creds)
-      pending_po_index.update(charged: true, paid_at: Time.now, distro_stripe_charge_id: charge.id)
+      @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id)
 
-      render json: {success: true, charge: charge, pending_po_index: pending_po_index.reload}, status: 200
+      render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload}, status: 200
     rescue => e
-      pending_po_index.update(charged: false)
-      UserMailer.send_invalid_distro_card_notification(user).deliver_now
-      render json: {success: false, message: e.message }, status: 422
+      @pending_po_index.update(charged: false)
+      UserMailer.send_invalid_distro_card_notification(@user).deliver_now
+      render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload}, status: 422
     end
   end
 
@@ -50,5 +46,11 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def distro_stripe_account_creds
     {api_key: ENV["DISTRO_STRIPE_SECRET_KEY"]}
+  end
+
+  def set_pending_po_index
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:pending_po_index_id].blank?
+    @pending_po_index = PendingPoIndex.find_by(id: params[:pending_po_index_id])
+    @user = @pending_po_index.vendor.user
   end
 end
