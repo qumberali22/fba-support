@@ -333,7 +333,7 @@ class UserMailer < ApplicationMailer
     mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Missing Data which needs to be looked into regarding additional charge")
   end
 
-  def daily_stats_for_user(user, start_date, end_date)
+  def daily_stats_for_user(user, start_date = Date.today, end_date = Date.today)
     @user = user
     @work_orders = @user.work_orders_recieved_between(start_date, end_date)
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
