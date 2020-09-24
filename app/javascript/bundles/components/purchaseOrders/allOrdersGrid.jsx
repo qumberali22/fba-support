@@ -865,7 +865,7 @@ class allOrdersGrid extends React.Component {
               reactNext={true}
               onGridReady={this.gridReady}
               rowSelection="multiple"
-              deltaRowDataMode={false}
+              deltaRowDataMode={true}
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={pendingPos}
