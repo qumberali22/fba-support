@@ -4,16 +4,11 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def add_card
     begin
-      if current_user.distro_stripe_id.present?
-        customer = Stripe::Customer.retrieve(current_user.distro_stripe_id, distro_stripe_account_creds)
-      else
-        customer = Stripe::Customer.create({email: current_user.email}, distro_stripe_account_creds)
+      unless current_user.distro_stripe_id.present?
+        customer = Stripe::Customer.create({email: current_user.email, source: params[:token]}, distro_stripe_account_creds)
         current_user.update_attributes(distro_stripe_id: customer.id)
       end
-
-      card = customer.sources.create(source: params[:token])
-      Stripe::Customer.update(customer.id, { default_source: card.id }, distro_stripe_account_creds)
-      render json: {card: card, success: true}, status: 200
+      render json: {success: true, message: "Customer and card generated Successfully!"}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
