@@ -64,7 +64,7 @@ class allOrdersGrid extends React.Component {
   }
 
   pendingPosUpdate = (params) => {
-    const { updatePendingPos, updateOrderId } = this.props;
+    const { updatePendingPos, updateOrderId, getPendingPos } = this.props;
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id, pending_po_index } = params.data;
@@ -96,16 +96,11 @@ class allOrdersGrid extends React.Component {
       } else if (field == "pending_po_index.order_id" ) {
         newValue = newValue;
         oldValue = oldValue;
-          params.data[field]= newValue;
           isValueChanged = true;
-          updateOrderId(pending_po_index.id, newValue).then((payloads)=>{
-            if (payloads) {
-              const { payload } = payloads;
-              node.data.pending_po_index = payload.pending_po;
-              this.gridApi.redrawRows({
-                rowNodes: [node]
-              });
-            }
+          updateOrderId(pending_po_index.id, newValue).then(()=> {
+            getPendingPos();
+          }).catch(() => {
+            getPendingPos();
           });
       } else{
         if(field == "cost"){
