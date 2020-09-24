@@ -1,15 +1,17 @@
 class Api::V2::DistroChargesController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_pending_po_index
+  before_action :set_pending_po_index, only: [:create_charge]
   impersonates :user
 
   def add_card
+    user = User.find_by(id: params[:user_id])
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     begin
-      unless @user.distro_stripe_id.present?
-        customer = Stripe::Customer.create({email: @user.email, source: params[:token]}, distro_stripe_account_creds)
-        @user.update_attributes(distro_stripe_id: customer.id)
+      unless user.distro_stripe_id.present?
+        customer = Stripe::Customer.create({email: user.email, source: params[:token]}, distro_stripe_account_creds)
+        user.update_attributes(distro_stripe_id: customer.id)
       end
-      render json: {success: true, message: "Customer and card generated Successfully!", user: @user.reload}, status: 200
+      render json: {success: true, message: "Customer and card generated Successfully!", user: user.reload}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
