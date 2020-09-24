@@ -384,7 +384,7 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Order Id',
       field: 'pending_po_index.order_id',
-      width: 100,
+      width: 150,
       editable: true,
       cellRendererFramework: (params) => {
         let { value } = params;
