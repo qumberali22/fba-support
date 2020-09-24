@@ -109,7 +109,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def update
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "Pending Po Index status #{pending_po_indices_params[:pending_status]} not valid."}, status: 422);return) unless PendingPoIndex::pending_statuses.keys.include?(pending_po_indices_params[:pending_status])
+    ((render json: {success: false, message: "Pending Po Index status #{pending_po_indices_params[:pending_status]} not valid."}, status: 422);return) if (pending_po_indices_params[:pending_status] && !(PendingPoIndex::pending_statuses.keys.include?(pending_po_indices_params[:pending_status])))
 
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
