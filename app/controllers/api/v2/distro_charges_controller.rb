@@ -8,7 +8,7 @@ class Api::V2::DistroChargesController < ActionController::API
         customer = Stripe::Customer.create({email: current_user.email, source: params[:token]}, distro_stripe_account_creds)
         current_user.update_attributes(distro_stripe_id: customer.id)
       end
-      render json: {success: true, message: "Customer and card generated Successfully!"}, status: 200
+      render json: {success: true, message: "Customer and card generated Successfully!", user: current_user.reload}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
@@ -30,7 +30,7 @@ class Api::V2::DistroChargesController < ActionController::API
         currency: "usd",
         description: "Pending Po Index Payment: #{pending_po_index.po_code || pending_po_index.po_name}",
         metadata: {
-          type: invoice_model,
+          type: "Pending Po Index",
           id: pending_po_index.id,
           total: params[:amount],
           name: pending_po_index.name
@@ -38,7 +38,7 @@ class Api::V2::DistroChargesController < ActionController::API
       }, distro_stripe_account_creds)
       pending_po_index.update(charged: true, paid_at: Time.now, distro_stripe_charge_id: charge.id)
 
-      render json: {success: true, charge: charge}, status: 200
+      render json: {success: true, charge: charge, pending_po_index: pending_po_index.reload}, status: 200
     rescue => e
       pending_po_index.update(charged: false)
       UserMailer.send_invalid_distro_card_notification(user).deliver_now
