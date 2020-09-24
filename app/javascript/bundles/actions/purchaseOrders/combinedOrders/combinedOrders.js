@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import ReactOnRails from 'react-on-rails';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const getCombinedOrders = () => (dispatch, getState) => {
@@ -26,6 +27,104 @@ export const getCombinedOrders = () => (dispatch, getState) => {
       top: 65
     });
     return dispatch({ type: 'GET_COMBINED_ORDERS_FAILED' });
+  });
+};
+
+export const addNewCard = ({ token }) => (dispatch) => {
+  dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/distro_charges/add_card',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      token
+    }
+  }).then(({ data }) => {
+    const { success, error } = data;
+    if (success) {
+      notification.success({
+        message: 'Add New Card',
+        description: 'Card Added successfully !',
+        top: 65
+      });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', success });
+    }
+    notification.error({
+      message: 'Add New Card',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_NEW_CARD_FAILED', success });
+  }).catch((error) => {
+    notification.error({
+      message: 'Add New Card',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_NEW_CARD_FAILED' });
+  });
+};
+
+export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch, getState) => {
+  dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/distro_charges/create_charge',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      amount,
+      pending_po_index_id: pendingPoIndexId
+    }
+  }).then(({ data }) => {
+    const { success, message, charge } = data;
+
+    if (success) {
+      let notiMessage = 'Payment successful !';
+      if (charge.status === 'pending') {
+        notiMessage = 'Payment requested successfully !!';
+      }
+
+      notification.success({
+        message: 'Charge Invoice',
+        description: notiMessage,
+        top: 65
+      });
+
+      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', success });
+    }
+
+    notification.warning({
+      message: 'Charge Invoice',
+      description: message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', success });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'Charge Invoice',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', success: false });
+    }
+
+    notification.error({
+      message: 'Charge Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
   });
 };
 

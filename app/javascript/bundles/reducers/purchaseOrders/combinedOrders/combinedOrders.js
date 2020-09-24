@@ -5,6 +5,8 @@ const initialState = {
   fetchingUsers: false,
   fetchingPendingPoIndices: false,
   fetchingForAttachingPo: false,
+  fetchingForNewCard: false,
+  fetchingForCharging: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -15,6 +17,32 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST': {
+      return {
+        ...state,
+        fetchingForCharging: true
+      };
+    }
+    case 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS':
+    case 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED': {
+      return {
+        ...state,
+        fetchingForCharging: false
+      };
+    }
+    case 'ADD_NEW_CARD_REQUEST': {
+      return {
+        ...state,
+        fetchingForNewCard: true
+      };
+    }
+    case 'ADD_NEW_CARD_FAILED':
+    case 'ADD_NEW_CARD_SUCCESS': {
+      return {
+        ...state,
+        fetchingForNewCard: false
+      };
+    }
     case 'ATTACH_MULTIPLE_POS_REQUEST': {
       return {
         ...state,

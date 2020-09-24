@@ -1,13 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Drawer, Button } from 'antd';
+
+import NewCardModal from './NewCardModal.jsx';
+
+const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment) => {
+  if (distroStripeId) {
+    confirmPayment({
+      amount: 4.3,
+      pendingPoIndexId
+    });
+  } else {
+    setisAddNewCard(true);
+  }
+};
 
 const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
     isPdfDrawerVisible,
     invoicePdf,
-    drawerTitle
+    addNewCard,
+    confirmPayment,
+    drawerExtras,
+    fetchingForNewCard,
+    fetchingForCharging,
+    stripe
   } = props;
+  const {
+    po_name,
+    charged: isInvoiceAlreadyCharged,
+    distro_stripe_id: distroStripeId,
+    pending_po_index_id: pendingPoIndexId
+  } = drawerExtras || {};
+
+  const [isAddNewCard, setisAddNewCard] = useState(false);
   return (
     <div>
       <Drawer
@@ -16,7 +42,7 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={`Invoice PDF for ${drawerTitle}`}
+        title={`Invoice PDF for ${po_name || 'N/A'}`}
         width='50%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
@@ -40,13 +66,27 @@ const InvoicePdfPreview = (props) => {
               background: '#fff',
               textAlign: 'right',
             }}>
-            <Button icon='dollar' type="primary">
-              Charge
+            <Button
+              onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment)} 
+              disabled={isInvoiceAlreadyCharged} 
+              icon='dollar' 
+              type="primary">
+                {isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge'}
             </Button>
           </div>
+          <NewCardModal
+            stripe={stripe}
+            drawerExtras={drawerExtras}
+            fetchingForCharging={fetchingForCharging}
+            fetchingForNewCard={fetchingForNewCard}
+            confirmPayment={confirmPayment}
+            addNewCard={addNewCard}
+            closeModal={setisAddNewCard} 
+            isAddNewCard={isAddNewCard}
+          />
         </Drawer>
     </div>
   );
 };
 
-export default InvoicePdfPreview;
+export default InvoicePdfPreview

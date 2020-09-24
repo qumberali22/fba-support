@@ -100,7 +100,7 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
   getCombinedOrders();
 }, 500)
 
-const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF) => {
+const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
   return {
     detailGridOptions: {
       columnDefs: [
@@ -213,7 +213,9 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
                           const { po_name, pending_pos } = data;
                           if (pending_pos && pending_pos.length) {
                             setDrawerGridData(pending_pos);
-                            setDrawerTitle(po_name || 'N/A');
+                            setDrawerExtras({
+                              drawerTitle: po_name || 'N/A'
+                            });
                             setIsPendingPoDrawerOpen(true);
                           } else {
                             notification.error({
@@ -228,7 +230,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
                       </Button>
                     </Tooltip>
                     <Tooltip title='View PDF'>
-                      <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} size='small'>
+                      <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
                     </Tooltip>
@@ -265,14 +267,16 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
   };
 };
 
-const handleViewPdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle) => {
-  const { po_name } = data;
+const handleViewPdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
   const pdfHash = {
     ...data,
     order_id: orderIdValue
   }
   const pdfPreview = getPreviewForPDF({ data: pdfHash });
-  setDrawerTitle(po_name || 'N/A');;
+  
+  setDrawerExtras({
+    ...data
+  });
   setInvoicePDF(pdfPreview);
   setIsPdfDrawerVisible(true);
 }
@@ -319,16 +323,16 @@ const getUsersList = (users) => {
   return usersList;
 };
 
-const closePendingPoDrawer = (setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData) => {
+const closePendingPoDrawer = (setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData) => {
   setIsPendingPoDrawerOpen(false);
-  setDrawerTitle('');
+  setDrawerExtras('');
   setDrawerGridData([]);
 };
 
-const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerTitle) => {
+const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras) => {
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
-  setDrawerTitle('');
+  setDrawerExtras({});
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poList) => {
@@ -520,16 +524,21 @@ const Grid = (props) => {
     fetchingUsers,
     fetchingPendingPoIndices,
     fetchingForAttachingPo,
+    fetchingForNewCard,
+    fetchingForCharging,
     getCombinedOrders, 
     getUsers,
-    updateDistroCost 
+    updateDistroCost,
+    addNewCard,
+    confirmPayment
   } = props;
   
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
+  const [isInvoiceAlreadyCharged, setIsInvoicedCharged] = useState('');
   const [invoicePdf, setInvoicePDF] = useState('');
-  const [drawerTitle, setDrawerTitle] = useState('');
+  const [drawerExtras, setDrawerExtras] = useState({});
   const [drawerGridData, setDrawerGridData] = useState([]);
 
   const columnDefinitions = getColumnDefinitions(props);
@@ -585,7 +594,7 @@ const Grid = (props) => {
               <AgGridReact
                 reactNext={true}
                 masterDetail
-                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF)}
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)}
                 icons={{
                   groupExpanded: '<i class="fa fa-minus-circle"/>',
                   groupContracted: '<i class="fa fa-plus-circle"/>'
@@ -651,17 +660,21 @@ const Grid = (props) => {
           closeModal={setIsAttachPoModalOpen}
         />
         <PendingPoDrawer
-          drawerTitle={drawerTitle}
+          drawerExtras={drawerExtras}
           updateDistroCost={updateDistroCost}
           pendingPoIndices={drawerGridData}
           fetchingPendingPoIndices={fetchingPendingPoIndices}
           isPendingPoDrawerOpen={isPendingPoDrawerOpen}
-          closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData)}
+          closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData)}
         />
         <InvoicePdfDrawer
-          drawerTitle={drawerTitle}
+          fetchingForCharging={fetchingForCharging}
+          fetchingForNewCard={fetchingForNewCard}
+          addNewCard={addNewCard}
+          confirmPayment={confirmPayment}
+          drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
-          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} 
+          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} 
           isPdfDrawerVisible={isPdfDrawerVisible}
         />
       </div>
