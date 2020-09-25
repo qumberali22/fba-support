@@ -103,7 +103,6 @@ class PullInboundShipmentWorker
 
   def add_item(item_data, shipment)
     members = item_data.ensure_array
-    byebug
     members.each do |member|
       shipment_id = member["ShipmentId"]
       next unless shipment_id == shipment.shipment_id
