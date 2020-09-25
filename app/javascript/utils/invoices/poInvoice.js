@@ -153,6 +153,7 @@ const generateSubscriptionInvoicePDF = ({
 
 const generateDistroInvoicePDF = ({
   order_id,
+  user,
   po_name,
   order_cost,
   ordered_quantity,
@@ -182,12 +183,22 @@ const generateDistroInvoicePDF = ({
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(po_name, 40, 75);
+  pdfDoc.text('PO #:', 40, 75);
 
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(po_name, 110, 75);
+
+  pdfDoc.setFontStyle('bold');
   pdfDoc.text('Order Id:', 40, 95);
 
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(order_id, 110, 95);
+
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text('User: ', 40, 115);
+
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(user && user.full_name && user.full_name.trim() ? user.full_name : 'N/A', 110, 115);
 
   const columns = [
     { title: '', dataKey: 'type' },

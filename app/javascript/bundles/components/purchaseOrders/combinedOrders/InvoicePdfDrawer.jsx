@@ -5,8 +5,7 @@ const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
     isPdfDrawerVisible,
-    invoicePdf,
-    drawerTitle
+    invoicePdf
   } = props;
   return (
     <div>
@@ -16,7 +15,7 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={`Invoice PDF for ${drawerTitle}`}
+        title='Sales Order'
         width='50%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>

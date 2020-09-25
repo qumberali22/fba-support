@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty } from 'lodash';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip, Icon, notification } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip, Icon, notification, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -109,6 +109,24 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
           field: 'po_name',
           width: 150,
           cellRenderer: ({ value }) => value || 'N/A'
+        },
+        {
+          headerName: 'User',
+          field: 'user.full_name',
+          width: 150,
+          cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
+        },
+        {
+          headerName: 'Invoice Status',
+          field: 'charged',
+          width: 125,
+          cellRendererFramework: ({ value }) => {
+            return (
+              <div>
+                <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'PAID' : 'UNPAID'}</Tag>
+              </div>
+            );
+          }
         },
         {
           headerName: 'Vendor Order Cost',
@@ -227,7 +245,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
                           <Icon theme="filled" style={{ color: '#287DFF' }} type='file-text' />
                       </Button>
                     </Tooltip>
-                    <Tooltip title='View PDF'>
+                    <Tooltip title='Sales Confirmation'>
                       <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} size='small'>
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
