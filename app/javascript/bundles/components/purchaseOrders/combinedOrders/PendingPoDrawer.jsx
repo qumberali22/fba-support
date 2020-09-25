@@ -103,8 +103,9 @@ const PendingPoDrawer = (props) => {
     isPendingPoDrawerOpen,
     closeDrawer,
     fetchingPendingPoIndices,
-    drawerTitle
+    drawerExtras
   } = props;
+  const { drawerTitle } = drawerExtras;
   const columnDefinitions = getColumnDefinitions(props);
   return (
     <div>
