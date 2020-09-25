@@ -21,18 +21,18 @@ class PullInboundShipmentWorker
       start_date =  1.day.ago.iso8601
       end_date =  Time.current.iso8601
       if inbound_shipment.present? and inbound_shipment.user_id == user.id
-        response = client.list_inbound_shipments({
+        options = {
           shipment_id_list: [inbound_shipment.shipment_id]
-        }).parse
+        }
       else
-        response = client.list_inbound_shipments({
+        options = {
           shipment_status_list: InboundShipment::SYNCABLE_STATUS,
           last_updated_after: start_date,
           last_updated_before: end_date
-        }).parse
+        }
       end
+      response = client.list_inbound_shipments(options).parse
       parse_shipment(response["ShipmentData"], user.id) unless response["ShipmentData"].nil?
-
       token = response["NextToken"]
       while token
         response = client.list_inbound_shipments_by_next_token(token).parse
@@ -49,10 +49,9 @@ class PullInboundShipmentWorker
 
   def parse_shipment(shipment_data, user_id)
     user = User.find(user_id)
-    members = shipment_data.ensure_array
+    members = shipment_data["member"].ensure_array
 
-    members.each do |member_hash|
-      member = member_hash["member"]
+    members.each do |member|
       shipment_id = member["ShipmentId"]
       next if shipment_id.blank?
 
@@ -86,8 +85,6 @@ class PullInboundShipmentWorker
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
-    start_date =  1.day.ago.iso8601
-    end_date =  Time.current.iso8601
 
     response = client.list_inbound_shipment_items({
       shipment_id: inbound_shipment.shipment_id
@@ -102,7 +99,7 @@ class PullInboundShipmentWorker
   end
 
   def add_item(item_data, shipment)
-    members = item_data.ensure_array
+    members = item_data["member"].ensure_array
     members.each do |member|
       shipment_id = member["ShipmentId"]
       next unless shipment_id == shipment.shipment_id
