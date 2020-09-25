@@ -120,6 +120,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
           headerName: 'Invoice Status',
           field: 'charged',
           width: 125,
+          exportRenderer: ({ value }) => value ? 'PAID' : 'UNPAID',
           cellRendererFramework: ({ value }) => {
             return (
               <div>
@@ -242,7 +243,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
                             });
                           }
                         }}>
-                          <Icon theme="filled" style={{ color: '#287DFF' }} type='file-text' />
+                          <Icon theme="filled" style={{ color: 'black' }} type='exclamation-circle' />
                       </Button>
                     </Tooltip>
                     <Tooltip title='Sales Confirmation'>
@@ -361,15 +362,6 @@ const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poLi
 
 const getColumnDefinitions = (props) => {
   return [
-    {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true
-    },
     {
       headerName: 'OrderID',
       field: 'order_id',
@@ -553,7 +545,7 @@ const Grid = (props) => {
   const columnDefinitions = getColumnDefinitions(props);
 
   useEffect(() => {
-    getUsers();
+    // getUsers();
     getCombinedOrders();
   }, []);
   const usersList = getUsersList(users);
@@ -573,18 +565,18 @@ const Grid = (props) => {
             key='1'>
               Attach POs
           </Button>,
-          <Select
-            key="2"
-            loading={fetchingUsers}
-            showSearch
-            allowClear
-            optionFilterProp="children"
-            style={{ width: "190px", marginRight: 5 }}
-            placeholder="Select User"
-            onChange={(userId) => selectUserFilter(userId, props)}
-          >
-            {usersList}
-          </Select>,
+          // <Select
+          //   key="2"
+          //   loading={fetchingUsers}
+          //   showSearch
+          //   allowClear
+          //   optionFilterProp="children"
+          //   style={{ width: "190px", marginRight: 5 }}
+          //   placeholder="Select User"
+          //   onChange={(userId) => selectUserFilter(userId, props)}
+          // >
+          //   {usersList}
+          // </Select>,
           <Input
             key="3"
             onChange={(e) => {
