@@ -67,7 +67,7 @@ const generateSubscriptionInvoicePDF = ({
     {
       type: 'Vendor',
       description: 'On Order',
-      quantity: ordered_quantity,
+      quantity: order_quantity,
       cost: formatAmount(order_cost)
     },
     {
