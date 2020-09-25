@@ -64,10 +64,10 @@ class allOrdersGrid extends React.Component {
   }
 
   pendingPosUpdate = (params) => {
-    const { updatePendingPos } = this.props;
+    const { updatePendingPos, updateOrderId, getPendingPos } = this.props;
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
-    const { id } = params.data;
+    const { id, pending_po_index } = params.data;
     if(newValue == 'N/A'){
       newValue= '';
     }
@@ -76,7 +76,7 @@ class allOrdersGrid extends React.Component {
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
     if (newValue || newValue == '') {
-      if(field == "order_id" || field == "status"){
+      if(field == "status"){
         newValue = newValue;
         oldValue = oldValue;
           params.data[field]= newValue;
@@ -93,8 +93,16 @@ class allOrdersGrid extends React.Component {
               });
             }
           });
-      }
-      else{
+      } else if (field == "pending_po_index.order_id" ) {
+        newValue = newValue;
+        oldValue = oldValue;
+          isValueChanged = true;
+          updateOrderId(pending_po_index.id, newValue).then(()=> {
+            getPendingPos();
+          }).catch(() => {
+            getPendingPos();
+          });
+      } else{
         if(field == "cost"){
           newValue = parseFloat(newValue, 10);
           oldValue = parseFloat(oldValue, 10);
@@ -375,8 +383,8 @@ class allOrdersGrid extends React.Component {
       ]
     }, {
       headerName: 'Order Id',
-      field: 'order_id',
-      width: 100,
+      field: 'pending_po_index.order_id',
+      width: 150,
       editable: true,
       cellRendererFramework: (params) => {
         let { value } = params;
@@ -840,7 +848,7 @@ class allOrdersGrid extends React.Component {
               />
             </Tooltip>,
             <Button
-              key="5"
+              key="6"
               type="primary"
               disabled={!selectedRows || !selectedRows.length}
               onClick={this.onBtnExport}>
@@ -857,7 +865,7 @@ class allOrdersGrid extends React.Component {
               reactNext={true}
               onGridReady={this.gridReady}
               rowSelection="multiple"
-              deltaRowDataMode={false}
+              deltaRowDataMode={true}
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={pendingPos}

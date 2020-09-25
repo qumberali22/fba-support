@@ -300,6 +300,12 @@ Rails.application.routes.draw do
           post :subscribe_to_plan
         end
       end
+      resources :distro_charges do
+        collection do
+          post :add_card
+          post :create_charge
+        end
+      end
       resources :companies do
         collection do
           get :my_company
@@ -509,7 +515,9 @@ Rails.application.routes.draw do
           delete :multi_delete
           post :skip_gated
           get :stats_by_order_id
+          get :stats_by_order_id_ppoi_based
           get :stats_by_invoice_number
+          put :attach_pos_with_order_id
         end
         member do
           get :by_vendor

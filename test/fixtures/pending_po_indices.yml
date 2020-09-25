@@ -2,23 +2,27 @@
 #
 # Table name: pending_po_indices
 #
-#  id                   :integer          not null, primary key
-#  po_index             :integer
-#  po_name              :string(255)
-#  vendor_id            :integer
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  pending_status       :integer          default("")
-#  company_address_id   :integer
-#  vendor_address_id    :integer
-#  tracking_number      :string(255)
-#  invoice_file         :string(255)
-#  customer_code        :string(255)
-#  po_code              :string(255)
-#  labels_status        :string(255)
-#  labels_error_message :text(65535)
-#  for_bulk_shipment    :boolean          default(FALSE)
-#  warehouse_id         :integer
+#  id                      :integer          not null, primary key
+#  po_index                :integer
+#  po_name                 :string(255)
+#  vendor_id               :integer
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  pending_status          :integer          default("")
+#  company_address_id      :integer
+#  vendor_address_id       :integer
+#  tracking_number         :string(255)
+#  invoice_file            :string(255)
+#  customer_code           :string(255)
+#  po_code                 :string(255)
+#  labels_status           :string(255)
+#  labels_error_message    :text(65535)
+#  for_bulk_shipment       :boolean          default(FALSE)
+#  warehouse_id            :integer
+#  order_id                :string(255)
+#  charged                 :boolean
+#  charged_at              :datetime
+#  distro_stripe_charge_id :string(255)
 #
 # Indexes
 #

@@ -142,21 +142,47 @@ class GenerateFileOutputService
 
   def self.parse_po_information(final_data)
     final_data.each do |data_set|
-      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(order_id: data_set["order_id"]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
-      data_set["charged_quantity"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.quantity_in_case')
-      data_set["charged_cost"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.cost * shipment_invoice_items.quantity_in_case')
-      data_set["invoiced_quantity"] = data_set["invoiced_quantity"].to_f
-      data_set["invoiced_cost"] = data_set["invoiced_cost"].to_f
-      data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
-      data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units)
-      data_set["warehouse_pending_quantity_in_units"] = pos.sum(&:warehouse_pending_quantity_in_units)
-      data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units)
-      data_set["shipped_to_amz_in_units"] = pos.sum(&:shipped_to_amz_in_units)
-      data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
-      data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
-      data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
+      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: data_set["order_id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+      detail_data(pos, data_set)
     end
     final_data
+  end
+
+  def self.parse_po_information_ppoi_base(final_data)
+    final_data.each do |data_set|
+      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {id: data_set["pending_po_index_id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+      detail_data(pos, data_set)
+      ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
+      data_set["charged"] = ppoi&.charged
+      data_set["charged_at"] = ppoi&.charged_at
+      data_set["user"] = ppoi&.vendor&.user
+      data_set["pending_pos"] = pick_data(ppoi&.pending_pos)
+    end
+    final_data
+  end
+
+  def self.pick_data(pending_pos)
+    ppos = []
+    pending_pos.each do |ppo|
+      title = ppo.vendoritem.seller_sku&.item_name || ppo.vendoritem.vendorasin.name || ppo.vendoritem.vendortitle
+      ppos << {id: ppo.id, distro_cost: ppo.distro_cost, seller_sku: {id: ppo.vendoritem.seller_sku&.id, sku: ppo.vendoritem.seller_sku&.sku, item_name: ppo.vendoritem.seller_sku.present? ? title : ppo.vendoritem.seller_sku&.item_name }, asin: ppo.vendoritem.vendorasin&.asin }
+    end
+    ppos
+  end
+
+  def self.detail_data(pos, data_set)
+    data_set["charged_quantity"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.quantity_in_case')
+    data_set["charged_cost"] = pos.where.not(shipment_invoices: {paid_date: nil}).sum('outbound_shipments.in_shipment_quantity * shipment_invoice_items.cost * shipment_invoice_items.quantity_in_case')
+    data_set["invoiced_quantity"] = data_set["invoiced_quantity"].to_f
+    data_set["invoiced_cost"] = data_set["invoiced_cost"].to_f
+    data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
+    data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units)
+    data_set["warehouse_pending_quantity_in_units"] = pos.sum(&:warehouse_pending_quantity_in_units)
+    data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units)
+    data_set["shipped_to_amz_in_units"] = pos.sum(&:shipped_to_amz_in_units)
+    data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
+    data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
+    data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
   end
 
 end

@@ -150,7 +150,7 @@ class Api::V2::PendingPosController < ActionController::API
       ppo_bundle_quantity = (pending_po.bundle_quantity.to_i < 1) ? 1 : pending_po.bundle_quantity.to_i
       work_order = nil
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
-      order_id = pending_po.order_id
+      order_id = pending_po.pending_po_index.order_id
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units
@@ -426,7 +426,7 @@ class Api::V2::PendingPosController < ActionController::API
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
-    total_pos = total_pos.where('lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search) OR lower(pending_po_indices.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
+    total_pos = total_pos.where('lower(pending_po_indices.order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search) OR lower(pending_po_indices.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
     pending_pos = total_pos.where(pending_po_indices: { for_bulk_shipment: false })
     pending_pos = total_pos.where(pending_po_indices: {company_address_id: address_ids})
     if current_user.is_owner? || current_user.owner_worker?
@@ -474,7 +474,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed)
+    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed, :distro_cost)
   end
 
 
