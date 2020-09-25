@@ -151,7 +151,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       user = po_item.vendoritem.vendor.user
       sku = po_item.vendoritem.seller_sku
 
-      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity, errored_skus).generate_shipment_plan
+      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_bundles, errored_skus).generate_shipment_plan
       if final_sku.try(:sku_status) != "OK"
         errored_shipment_items << po_item
       end
