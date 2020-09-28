@@ -18,13 +18,7 @@ const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
     isPdfDrawerVisible,
-    invoicePdf,
-    addNewCard,
-    confirmPayment,
-    drawerExtras,
-    fetchingForNewCard,
-    fetchingForCharging,
-    stripe
+    invoicePdf
   } = props;
   const {
     po_name,
@@ -42,7 +36,7 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={`Invoice PDF for ${po_name || 'N/A'}`}
+        title='Sales Order'
         width='50%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
@@ -67,9 +61,9 @@ const InvoicePdfPreview = (props) => {
               textAlign: 'right',
             }}>
             <Button
-              onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment)} 
-              disabled={isInvoiceAlreadyCharged} 
-              icon='dollar' 
+              onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment)}
+              disabled={isInvoiceAlreadyCharged}
+              icon='dollar'
               type="primary">
                 {isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge'}
             </Button>
@@ -81,7 +75,7 @@ const InvoicePdfPreview = (props) => {
             fetchingForNewCard={fetchingForNewCard}
             confirmPayment={confirmPayment}
             addNewCard={addNewCard}
-            closeModal={setisAddNewCard} 
+            closeModal={setisAddNewCard}
             isAddNewCard={isAddNewCard}
           />
         </Drawer>

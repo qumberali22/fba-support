@@ -191,4 +191,8 @@ class Po < ApplicationRecord
     end_date =  Time.now
     vendoritem&.seller_sku&.as_json({days_of_sale: days_of_sale, start_date: start_date, end_date: end_date})
   end
+
+  def order_bundles
+    [(order_quantity.to_i / bundle_quantity.to_i), 1].max
+  end
 end

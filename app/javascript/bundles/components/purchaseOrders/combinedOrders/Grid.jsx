@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty } from 'lodash';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip, Icon, notification } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip, Icon, notification, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -111,6 +111,25 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           cellRenderer: ({ value }) => value || 'N/A'
         },
         {
+          headerName: 'User',
+          field: 'user.full_name',
+          width: 150,
+          cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
+        },
+        {
+          headerName: 'Invoice Status',
+          field: 'charged',
+          width: 125,
+          exportRenderer: ({ value }) => value ? 'PAID' : 'UNPAID',
+          cellRendererFramework: ({ value }) => {
+            return (
+              <div>
+                <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'PAID' : 'UNPAID'}</Tag>
+              </div>
+            );
+          }
+        },
+        {
           headerName: 'Vendor Order Cost',
           field: 'order_cost',
           width: 150,
@@ -193,7 +212,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           field: 'charged_quantity',
           width: 150,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        }, 
+        },
         {
           headerName: 'Actions',
           field: 'actions',
@@ -226,15 +245,15 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
                             });
                           }
                         }}>
-                          <Icon theme="filled" style={{ color: '#287DFF' }} type='file-text' />
+                          <Icon theme="filled" style={{ color: 'black' }} type='exclamation-circle' />
                       </Button>
                     </Tooltip>
-                    <Tooltip title='View PDF'>
-                      <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
+                    <Tooltip title='Sales Confirmation'>
+                      <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} size='small'>
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
                     </Tooltip>
-                  </div> 
+                  </div>
                 }
               </div>
             );
@@ -273,7 +292,7 @@ const handleViewPdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtr
     order_id: orderIdValue
   }
   const pdfPreview = getPreviewForPDF({ data: pdfHash });
-  
+
   setDrawerExtras({
     ...data
   });
@@ -317,7 +336,7 @@ const getUsersList = (users) => {
         return <Option key={id} value={id}>
           {user_name}
         </Option>
-      } 
+      }
     });
   }
   return usersList;
@@ -347,15 +366,6 @@ const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poLi
 
 const getColumnDefinitions = (props) => {
   return [
-    {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true
-    },
     {
       headerName: 'OrderID',
       field: 'order_id',
@@ -490,7 +500,7 @@ const getColumnDefinitions = (props) => {
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
         }
       ]
-    }, 
+    },
     {
       headerName: 'Actions',
       pinned: 'right',
@@ -515,24 +525,24 @@ const getColumnDefinitions = (props) => {
 }
 
 const Grid = (props) => {
-  const { 
-    pagination, 
-    total_records, 
-    combinedOrders, 
-    users, 
-    fetching, 
+  const {
+    pagination,
+    total_records,
+    combinedOrders,
+    users,
+    fetching,
     fetchingUsers,
     fetchingPendingPoIndices,
     fetchingForAttachingPo,
     fetchingForNewCard,
     fetchingForCharging,
-    getCombinedOrders, 
+    getCombinedOrders,
     getUsers,
     updateDistroCost,
     addNewCard,
     confirmPayment
   } = props;
-  
+
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
@@ -544,7 +554,7 @@ const Grid = (props) => {
   const columnDefinitions = getColumnDefinitions(props);
 
   useEffect(() => {
-    getUsers();
+    // getUsers();
     getCombinedOrders();
   }, []);
   const usersList = getUsersList(users);
@@ -554,28 +564,28 @@ const Grid = (props) => {
         style={{ height: '54px' }}
         title='Combined Orders'
         extra={[
-          <Button 
+          <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);
-            }} 
-            style={{ marginRight: 5 }} 
-            icon='tool' 
+            }}
+            style={{ marginRight: 5 }}
+            icon='tool'
             type='primary'
             key='1'>
               Attach POs
           </Button>,
-          <Select
-            key="2"
-            loading={fetchingUsers}
-            showSearch
-            allowClear
-            optionFilterProp="children"
-            style={{ width: "190px", marginRight: 5 }}
-            placeholder="Select User"
-            onChange={(userId) => selectUserFilter(userId, props)}
-          >
-            {usersList}
-          </Select>,
+          // <Select
+          //   key="2"
+          //   loading={fetchingUsers}
+          //   showSearch
+          //   allowClear
+          //   optionFilterProp="children"
+          //   style={{ width: "190px", marginRight: 5 }}
+          //   placeholder="Select User"
+          //   onChange={(userId) => selectUserFilter(userId, props)}
+          // >
+          //   {usersList}
+          // </Select>,
           <Input
             key="3"
             onChange={(e) => {
@@ -655,7 +665,7 @@ const Grid = (props) => {
       <div>
         <AttachPoModal
           fetchingForSaving={fetchingForAttachingPo}
-          saveAttachedPosWithOrderId={(orderId, posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, orderId, posList)} 
+          saveAttachedPosWithOrderId={(orderId, posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, orderId, posList)}
           isAttachPoModalOpen={isAttachPoModalOpen}
           closeModal={setIsAttachPoModalOpen}
         />
@@ -674,7 +684,7 @@ const Grid = (props) => {
           confirmPayment={confirmPayment}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
-          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} 
+          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)}
           isPdfDrawerVisible={isPdfDrawerVisible}
         />
       </div>

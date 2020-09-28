@@ -59,25 +59,25 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'Product Title',
       field: 'seller_sku.item_name',
-      width: 270,
+      width: 400,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     },
     {
       headerName: 'Seller SKU',
       field: 'seller_sku.sku',
-      width: 150,
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'ASIN',
       field: 'asin',
-      width: 120,
+      width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'Distro Cost',
       field: 'distro_cost',
-      width: 110,
+      width: 160,
       editable: true,
       filter: false,
       cellRendererFramework: (params) => {
@@ -115,7 +115,7 @@ const PendingPoDrawer = (props) => {
         }}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
         title={`Pending POs for ${drawerTitle}`}
-        width='50%'
+        width='70%'
         maskClosable={false}
         onClose={closeDrawer}
         visible={isPendingPoDrawerOpen}>
