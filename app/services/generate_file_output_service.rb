@@ -142,7 +142,8 @@ class GenerateFileOutputService
 
   def self.parse_po_information(final_data)
     final_data.each do |data_set|
-      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: data_set["order_id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+      ppo_ids = PendingPoIndex.where(order_id: data_set["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
+      pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
     end
     final_data
@@ -150,9 +151,9 @@ class GenerateFileOutputService
 
   def self.parse_po_information_ppoi_base(final_data)
     final_data.each do |data_set|
-      pos = PendingPo.includes(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {id: data_set["pending_po_index_id"]}).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
-      detail_data(pos, data_set)
       ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
+      pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+      detail_data(pos, data_set)
       data_set["charged"] = ppoi&.charged
       data_set["charged_at"] = ppoi&.charged_at
       data_set["user"] = ppoi&.vendor&.user
