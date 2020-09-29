@@ -3,11 +3,19 @@ import { Drawer, Button } from 'antd';
 
 import NewCardModal from './NewCardModal.jsx';
 
-const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment) => {
+const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer) => {
   if (distroStripeId) {
     confirmPayment({
-      amount: 4.3,
+      amount: 5.5,
       pendingPoIndexId
+    }).then(({ payload }) => {
+      const { success, pendingPoIndex } = payload;
+      const { charged } = pendingPoIndex;
+      if (success) {
+        savePaymentData(distroStripeId, charged);
+      } else {
+        closeDrawer(false);
+      }
     });
   } else {
     setisAddNewCard(true);
@@ -18,15 +26,20 @@ const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
     isPdfDrawerVisible,
-    invoicePdf
+    invoicePdf,
+    addNewCard,
+    confirmPayment,
+    drawerExtras,
+    fetchingForNewCard,
+    fetchingForCharging,
+    savePaymentData
   } = props;
   const {
-    po_name,
     charged: isInvoiceAlreadyCharged,
-    distro_stripe_id: distroStripeId,
+    user,
     pending_po_index_id: pendingPoIndexId
   } = drawerExtras || {};
-
+  const { distro_stripe_id: distroStripeId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
   return (
     <div>
@@ -61,21 +74,26 @@ const InvoicePdfPreview = (props) => {
               textAlign: 'right',
             }}>
             <Button
-              onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment)}
-              disabled={isInvoiceAlreadyCharged}
-              icon='dollar'
+              onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer)} 
+              disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
+              icon='dollar' 
+              loading={fetchingForCharging}
               type="primary">
-                {isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge'}
+                {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge') }
             </Button>
           </div>
           <NewCardModal
-            stripe={stripe}
             drawerExtras={drawerExtras}
             fetchingForCharging={fetchingForCharging}
             fetchingForNewCard={fetchingForNewCard}
             confirmPayment={confirmPayment}
             addNewCard={addNewCard}
-            closeModal={setisAddNewCard}
+            closeModal={(close, distroStripeId, charged) => {
+              if (distroStripeId) {
+                savePaymentData(distroStripeId, charged);
+              }
+              setisAddNewCard(false)
+            }} 
             isAddNewCard={isAddNewCard}
           />
         </Drawer>

@@ -203,7 +203,6 @@ const generateDistroInvoicePDF = ({
 
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(user && user.full_name && user.full_name.trim() ? user.full_name : 'N/A', 145, 115);
-
   const columns = [
     { title: '', dataKey: 'type' },
     { title: 'Description', dataKey: 'description' },

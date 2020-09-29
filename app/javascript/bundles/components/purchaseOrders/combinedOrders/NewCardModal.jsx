@@ -1,12 +1,8 @@
 import React from 'react';
-import { Modal, Card, Button } from 'antd';
-import { Elements, StripeProvider, CardElement, injectStripe } from 'react-stripe-elements';
+import { Modal } from 'antd';
+import { Elements, StripeProvider } from 'react-stripe-elements';
 
 import CardPayment from './CardPayment.jsx';
-
-const handleOk = (stripe, addNewCard) => {
-  console.log({stripe});
-};
 
 const NewCardModal = (props) => {
   const { 
@@ -16,8 +12,7 @@ const NewCardModal = (props) => {
     confirmPayment,
     addNewCard,
     fetchingForNewCard,
-    fetchingForCharging,
-    stripe
+    fetchingForCharging
   } = props;
   return (
     <div>
@@ -27,7 +22,6 @@ const NewCardModal = (props) => {
         maskClosable={false}
         footer={[]}
         visible={isAddNewCard}
-        onOk={() => handleOk(stripe, addNewCard)}
         onCancel={() => closeModal(false)}
       >
         <div>

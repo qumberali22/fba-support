@@ -30,7 +30,7 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
-export const addNewCard = ({ token }) => (dispatch) => {
+export const addNewCard = ({ userId, token }) => (dispatch) => {
   dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
 
   return axios({
@@ -40,35 +40,39 @@ export const addNewCard = ({ token }) => (dispatch) => {
       'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
     params: {
-      token
+      token,
+      user_id: userId
     }
   }).then(({ data }) => {
-    const { success, error } = data;
+    const { success, error, user } = data;
     if (success) {
       notification.success({
         message: 'Add New Card',
         description: 'Card Added successfully !',
-        top: 65
+        top: 65,
+        duration: 4
       });
-      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', success });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, user } });
     }
     notification.error({
       message: 'Add New Card',
       description: error,
-      top: 65
+      top: 65,
+      duration: 4
     });
     return dispatch({ type: 'ADD_NEW_CARD_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'Add New Card',
       description: error.message,
-      top: 65
+      top: 65,
+      duration: 4
     });
     return dispatch({ type: 'ADD_NEW_CARD_FAILED' });
   });
 };
 
-export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch, getState) => {
+export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'post',
@@ -81,8 +85,12 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch, getSt
       pending_po_index_id: pendingPoIndexId
     }
   }).then(({ data }) => {
-    const { success, message, charge } = data;
-
+    const {
+      success,
+      message,
+      charge,
+      pending_po_index: pendingPoIndex
+    } = data;
     if (success) {
       let notiMessage = 'Payment successful !';
       if (charge.status === 'pending') {
@@ -92,38 +100,38 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch, getSt
       notification.success({
         message: 'Charge Invoice',
         description: notiMessage,
-        top: 65
+        top: 65,
+        duration: 4
       });
-
-      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', success });
+      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { success, pendingPoIndex } });
     }
 
     notification.warning({
       message: 'Charge Invoice',
       description: message,
-      top: 65
+      top: 65,
+      duration: 4
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', success });
+    return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', payload: { success, pendingPoIndex } });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
-
     if (!(isEmpty(data)) && (data.message)) {
       notification.error({
         message: 'Charge Invoice',
         description: data.message,
-        top: 65
+        top: 65,
+        duration: 4
       });
       return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', success: false });
     }
-
     notification.error({
       message: 'Charge Invoice',
       description: error.message,
-      top: 65
+      top: 65,
+      duration: 4
     });
-
     return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
   });
 };
@@ -263,7 +271,6 @@ export const setUserNameFilter = (userId) => (dispatch, getState) => {
   }
   dispatch({ type: 'SET_FILTERS_FOR_COMBINED_ORDERS', payload: { filters } });
 };
-
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().combinedOrders;

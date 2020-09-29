@@ -37,6 +37,7 @@ const sideBar = {
 
 let gridApi;
 let columnApi;
+let subGridApi;
 let orderIdValue;
 
 const formatAmount = (amount) => {
@@ -92,6 +93,10 @@ const gridReady = (params) => {
   columnApi = params.columnApi;
 }
 
+const subGridReady = (params) => {
+  subGridApi = params.api;
+}
+
 const onKeywordFilterChange = _.debounce(function (event, props) {
   const { setKeywordFilter, setPageNumber, getCombinedOrders } = props;
   const keyword = event.target.value;
@@ -100,9 +105,10 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
   getCombinedOrders();
 }, 500)
 
-const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
+const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   return {
     detailGridOptions: {
+      onGridReady: subGridReady,
       columnDefs: [
         {
           headerName: 'PO #',
@@ -120,7 +126,6 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           headerName: 'Invoice Status',
           field: 'charged',
           width: 125,
-          exportRenderer: ({ value }) => value ? 'PAID' : 'UNPAID',
           cellRendererFramework: ({ value }) => {
             return (
               <div>
@@ -218,7 +223,8 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           field: 'actions',
           pinned: 'right',
           width: 85,
-          cellRendererFramework: ({ data }) => {
+          cellRendererFramework: (params) => {
+            const { data, node } = params;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -249,7 +255,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
                       </Button>
                     </Tooltip>
                     <Tooltip title='Sales Confirmation'>
-                      <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} size='small'>
+                      <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
                     </Tooltip>
@@ -286,16 +292,17 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
   };
 };
 
-const handleViewPdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
+const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   const pdfHash = {
     ...data,
     order_id: orderIdValue
   }
   const pdfPreview = getPreviewForPDF({ data: pdfHash });
-
+  
   setDrawerExtras({
     ...data
   });
+  setNodeReference(node)
   setInvoicePDF(pdfPreview);
   setIsPdfDrawerVisible(true);
 }
@@ -348,10 +355,11 @@ const closePendingPoDrawer = (setIsPendingPoDrawerOpen, setDrawerExtras, setDraw
   setDrawerGridData([]);
 };
 
-const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras) => {
+const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
   setDrawerExtras({});
+  setNodeReference({});
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poList) => {
@@ -524,6 +532,24 @@ const getColumnDefinitions = (props) => {
   ];
 }
 
+const savePaymentData = (charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference) => {
+  const updatedData = { 
+    ...drawerExtras
+  };
+  const { user } = updatedData;
+  user.distro_stripe_id = distroStripeId;
+  setDrawerExtras({
+    ...updatedData,
+    charged
+  });
+
+  nodeReference.data.charged = charged;
+  nodeReference.data.user.distro_stripe_id = distroStripeId;
+  subGridApi.redrawRows({
+    rowNodes: [nodeReference]
+  });
+};
+
 const Grid = (props) => {
   const {
     pagination,
@@ -536,7 +562,7 @@ const Grid = (props) => {
     fetchingForAttachingPo,
     fetchingForNewCard,
     fetchingForCharging,
-    getCombinedOrders,
+    getCombinedOrders, 
     getUsers,
     updateDistroCost,
     addNewCard,
@@ -549,10 +575,10 @@ const Grid = (props) => {
   const [isInvoiceAlreadyCharged, setIsInvoicedCharged] = useState('');
   const [invoicePdf, setInvoicePDF] = useState('');
   const [drawerExtras, setDrawerExtras] = useState({});
+  const [nodeReference, setNodeReference] = useState({});
   const [drawerGridData, setDrawerGridData] = useState([]);
 
   const columnDefinitions = getColumnDefinitions(props);
-
   useEffect(() => {
     // getUsers();
     getCombinedOrders();
@@ -604,7 +630,7 @@ const Grid = (props) => {
               <AgGridReact
                 reactNext={true}
                 masterDetail
-                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)}
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)}
                 icons={{
                   groupExpanded: '<i class="fa fa-minus-circle"/>',
                   groupContracted: '<i class="fa fa-plus-circle"/>'
@@ -626,7 +652,7 @@ const Grid = (props) => {
                 rowData={combinedOrders}
                 rowHeight={30}
                 enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
+                getRowNodeId={({ order_id }) => order_id}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
@@ -678,13 +704,14 @@ const Grid = (props) => {
           closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData)}
         />
         <InvoicePdfDrawer
+          savePaymentData={(distroStripeId, charged) => savePaymentData(charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
           addNewCard={addNewCard}
           confirmPayment={confirmPayment}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
-          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)}
+          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 
           isPdfDrawerVisible={isPdfDrawerVisible}
         />
       </div>

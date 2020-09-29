@@ -3,41 +3,51 @@ import { Card, Button, notification } from 'antd';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 
 const saveCard = (stripe, addNewCard, confirmPayment, setLoading, drawerExtras, closeModal) => {
-    const { pending_po_index_id } = drawerExtras;
-    setLoading(true);
-    stripe.createToken()
-      .then((response) => {
-        setLoading(false);
-        if (!response || !response.token) {
-          return notification.error({
-            message: 'TOKEN GENERATION',
-            top: 65,
-            description: 'Invalid Card. Please try different card !',
-          });
-        }
-        const token = response.token.id;
-        addNewCard({ token }).then(({ payload }) => {
-          // const { success } = payload || {};
-          // console.log({ payload });
-          // confirmPayment({
-          //   amount: 2.4,
-          //   pendingPoIndexId: pending_po_index_id
-          // }).then(() => {
-          //   closeModal(false);
-          // }).catch(() => {
-          //   closeModal(false);
-          // });
+  const { pending_po_index_id, user } = drawerExtras;
+  setLoading(true);
+  stripe.createToken().then((response) => {
+    setLoading(false);
+    if (!response || !response.token) {
+      return notification.error({
+        message: 'TOKEN GENERATION',
+        top: 65,
+        description: 'Invalid Card. Please try different card !',
+        duration: 5
+      });
+    }
+    const token = response.token.id;
+    addNewCard({
+      userId: user.id,
+      token
+    }).then(({ payload }) => {
+      const { success, user } = payload;
+      const { distro_stripe_id: distroStripeId } = user;
+      if (success) {
+        confirmPayment({
+          amount: 5.5,
+          pendingPoIndexId: pending_po_index_id
+        }).then(({ payload }) => {
+          const { success, pendingPoIndex } = payload;
+          const { charged } = pendingPoIndex;
+          if (success) {
+            closeModal(false, distroStripeId, charged);
+          } else {
+            closeModal(false);
+          }
+        }).catch(() => {
+          closeModal(false);
         });
-      })
-      .catch((err) => {
-        setLoading(false);
-        notification.error({
-          message: 'TOKEN GENERATION',
-          description: err.message,
-          top: 65
-        });
-      })
-  };
+      }
+    });
+  }).catch((err) => {
+    setLoading(false);
+    notification.error({
+      message: 'TOKEN GENERATION',
+      description: err.message,
+      top: 65
+    });
+  })
+};
 
 const CardPayment = (props) => {
   const {
@@ -58,14 +68,14 @@ const CardPayment = (props) => {
             actions={[
               <Button
                 type='primary'
-                loading={loading || fetchingForNewCard}
+                loading={loading || fetchingForNewCard || fetchingForCharging}
                 onClick={() => saveCard(stripe, addNewCard, confirmPayment, setLoading, drawerExtras, closeModal)}>
                   {(fetchingForNewCard || loading) ? 'Adding Card' : fetchingForCharging ? 'Charging' : 'Add Card and Charge'}
               </Button>
             ]}>
             <Card.Grid style={{ 'width': '100%' }}>
               <div style={{ textAlign: 'center' }}>
-                You will be charged <b></b> amount after adding card.
+                You will be charged <b>$5.5</b> amount after adding card.
               </div>
             </Card.Grid>
             <Card.Grid style={{ 'width': '100%' }}>
