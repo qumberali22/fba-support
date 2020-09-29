@@ -157,7 +157,7 @@ class GenerateFileOutputService
       data_set["charged"] = ppoi&.charged
       data_set["charged_at"] = ppoi&.charged_at
       data_set["user"] = ppoi&.vendor&.user
-      data_set["pending_pos"] = pick_data(ppoi&.pending_pos)
+      data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
     end
     final_data
   end
