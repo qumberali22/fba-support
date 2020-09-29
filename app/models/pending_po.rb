@@ -384,16 +384,20 @@ class PendingPo < ApplicationRecord
     in_shipment_cost_in_units + workable_cost_in_units
   end
 
+  def work_orders_with_shipments
+    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment)
+  end
+
   def shipped_to_amz
-    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
   end
 
   def shipped_to_amz_in_units
-    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
   end
 
   def amz_received_quantity
@@ -425,6 +429,53 @@ class PendingPo < ApplicationRecord
       amz_received_cost: ppos.sum(&:amz_received_cost_in_units).to_f,
       reimbursed_quantity: ppos.sum(:reimbursed),
       reimbursed_cost: ppos.sum("reimbursed * cost").to_f
+    }
+  end
+
+  def price
+    vendoritem&.seller_sku&.price.to_f
+  end
+
+  def export_for_xlsx
+    {
+      "SKU Status" => vendoritem.seller_sku.sku_status,
+      "INVOICE NUMBER" => invoice_number,
+      "CREDIT CHARGE" => "?",
+      "Date" => created_at,
+      "PO#" => pending_po_index.po_code,
+      "Vendor" => vendoritem.vendor.name,
+      "Item ID" => id,
+      "Item name" => vendoritem.title,
+      "Seller SKU" => vendoritem.seller_sku.sku,
+      "ASIN" => vendoritem.vendorasin.asin,
+      "VendorSKU" => vendoritem.vendorsku,
+      "Unit Price" => price,
+      "Bundle" => vendoritem.packcount,
+      "Missing" => missing,
+      "Total order QTY" => order_quantity,
+      "Total On Invoice QTY" => quantity_on_invoice,
+      "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
+      "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
+      "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * price,
+      "Total Units shipped to amazon" => shipped_to_amz_in_units,
+      "Bundles shipped to Amazon" => shipped_to_amz,
+      "Warehouse Missing Units" => warehouse_received_quantity - shipped_to_amz_in_units,
+      "Warehouse Mising Total Price" => (warehouse_received_quantity - shipped_to_amz_in_units) * price,
+      "Corrective action" => "?",
+      "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),
+      "Total Units Received to Amazon" => amz_received_quantity_in_units,
+      "Bundles Received to Amazon" => amz_received_quantity,
+      "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity,
+      "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity) * price,
+      "Corective action" => "?",
+      "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
+      "NOTES" => vendoritem.vendorasin.notes,
+      "Vendor Credit" => "?",
+      "Amazon Credit" => "?",
+      "invoice total" => quantity_on_invoice.to_f * price,
+      "received total" => warehouse_received_quantity_in_units * price,
+      "shipped total" => shipped_to_amz_in_units * price,
+      "amazon total" => amz_received_quantity_in_units * price,
     }
   end
 
