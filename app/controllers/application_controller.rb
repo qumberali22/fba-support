@@ -26,9 +26,9 @@ class ApplicationController < ActionController::Base
 
   def check_basic_plan
     return unless current_user
-    
+
     if current_user.normal_user? and current_user.with_basic_plan?
-      redirect_to react_payments_path, flash: {notice: "You are not allowed to visit this page. Please update your payment plan to use all features!"}
+      redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
       return
     end
   end
@@ -123,6 +123,11 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def authenticate_daily_distro
+    unless current_user && current_user.is_owner_repricer?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
 
   def authenticate_affiliate_manager_or_owner
     unless current_user && (current_user.is_affiliate_manager? || current_user.is_owner?)

@@ -99,13 +99,44 @@ class GenerateTestShipmentPlanService
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
           @seller_sku.update(sku_status: "ITEM_STRANDED")
         elsif @reason.present?
-          @seller_sku.update(sku_status: @reason)
+          @seller_sku.update(sku_status: @reason.first(200))
         else
-          @seller_sku.update(sku_status: error_message)
+          @seller_sku.update(sku_status: error_message.first(200))
         end
       end
     end
     @seller_sku
+  end
+
+  def self.assign_generated_by_to_inbound_shipments(user = nil)
+    users = user.present? ? User.where(id: user.id) : User.where(mws_key_valid: true)
+    users.each do |user|
+      assign_shipments_by_user(user)
+    end
+  end
+
+  def self.assign_shipments_by_user(user)
+    shipments = user.inbound_shipments.where(generated_by_id: nil)
+    shipments.each do |shipment|
+      begin
+        reciever_ids = shipment.inbound_shipment_items.map{|item| item.outbound_shipments.map(&:receiver_id)}.flatten.reject(&:blank?).uniq
+        next if reciever_ids.blank?
+
+        affiliate_manager_ids = User.where(id: reciever_ids).map(&:warehouse_manager_id).reject(&:blank?).uniq
+        puts reciever_ids, affiliate_manager_ids
+        if !([reciever_ids, affiliate_manager_ids].flatten.include?(5))
+          puts "Not Steve", [reciever_ids, affiliate_manager_ids].flatten
+        else
+          puts "Steve's warehouse"
+        end
+        puts "------------------------------------------------------"
+        sleep(0.1)
+        reciever = affiliate_manager_ids.blank? ? User.find_by(id: reciever_ids.last) : User.find_by(id: affiliate_manager_ids.last)
+        shipment.update(generated_by_id: reciever.id)
+      rescue => e
+        puts e
+      end
+    end
   end
 
   def extract_string(string, start_f, end_t)

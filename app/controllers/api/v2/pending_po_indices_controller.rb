@@ -109,8 +109,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def update
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Pending Po Index status #{pending_po_indices_params[:pending_status]} not valid."}, status: 422);return) if (pending_po_indices_params[:pending_status] && !(PendingPoIndex::pending_statuses.keys.include?(pending_po_indices_params[:pending_status])))
+
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
+      @pending_po_index.pending_pos.update_all(order_id: pending_po_indices_params[:order_id]) if pending_po_indices_params[:order_id].present?
       response = {
         success: true,
         pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],

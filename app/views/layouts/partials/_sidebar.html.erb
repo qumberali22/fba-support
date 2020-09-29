@@ -79,6 +79,20 @@
               <% end %>
            </li>
 
+         <li class="<%= 'active' if controller?('react/drop_ships') %>">
+            <a href='#drop_ships' data-toggle="collapse">
+               <em class="fa fa-wpforms"></em>
+               <span>Drop Ship</span>
+            </a>
+            <ul id="drop_ships" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/drop_ships') && action?('upload_drop_ship')%>">
+                  <%= link_to 'Upload', react_drop_ships_upload_path %>
+               </li>
+               <li class="<%= 'active' if controller?('react/drop_ships') && action?('drop_ships_grid')%>">
+                  <%= link_to 'Products', react_drop_ships_path %>
+               </li>
+            </ul>
+         </li>
         <!--  <li class="<%#= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
@@ -100,7 +114,7 @@
             </ul>
          </li> -->
 
-         <li class="<%= 'active' if controller?('react/purchase_orders') %>">
+         <li class="<%= 'active' if controller?('react/purchase_orders') && !action?('combined_orders') %>">
             <a href='#react-pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
                <span>Purchase Orders</span>
@@ -132,6 +146,16 @@
                <% end %>
             </ul>
          </li>
+
+         <% if (current_user.is_owner?) %>
+           <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
+              <%= link_to react_combined_orders_path do  %>
+                 <em class="fa fa-user-secret"></em>
+                 <span>Distro</span>
+              <% end %>
+           </li>
+         <% end %>
+
          <% if !(current_user.warehouse_worker?) %>
            <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
               <%= link_to react_sales_path do  %>
@@ -140,6 +164,7 @@
               <% end %>
            </li>
          <% end %>
+         
 
          <% if !(current_user.warehouse_worker?) %>
             <li class="<%= 'active' if controller?('react/reprice') %>">

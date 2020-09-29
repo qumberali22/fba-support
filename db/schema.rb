@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200811094857) do
+ActiveRecord::Schema.define(version: 20200922085500) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -148,6 +148,26 @@ ActiveRecord::Schema.define(version: 20200811094857) do
     t.index ["pending_po_index_id"], name: "index_customer_invoices_on_pending_po_index_id", using: :btree
     t.index ["user_id"], name: "index_customer_invoices_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_customer_invoices_on_vendor_id", using: :btree
+  end
+
+  create_table "drop_ship_mappings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "site_name"
+    t.string   "site_identifier"
+    t.string   "amazon_identifier"
+    t.datetime "last_updated_at"
+    t.float    "old_price",         limit: 24
+    t.integer  "old_quantity"
+    t.float    "current_price",     limit: 24
+    t.integer  "current_quantity"
+    t.integer  "user_id"
+    t.datetime "created_at",                   null: false
+    t.datetime "updated_at",                   null: false
+    t.datetime "website_fetched_at"
+    t.datetime "updated_on_amazon_at"
+    t.string   "process_status"
+    t.text     "error_message",        limit: 65535
+    t.index ["user_id", "site_name", "site_identifier", "amazon_identifier"], name: "user_drop_ship_map", unique: true, using: :btree
+    t.index ["user_id"], name: "index_drop_ship_mappings_on_user_id", using: :btree
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -800,6 +820,10 @@ ActiveRecord::Schema.define(version: 20200811094857) do
     t.integer  "warehouse_id"
     t.text     "labels_error_message", limit: 65535
     t.boolean  "for_bulk_shipment",                  default: false
+    t.string   "order_id"
+    t.boolean  "charged"
+    t.datetime "charged_at"
+    t.string   "distro_stripe_charge_id"
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
@@ -835,6 +859,7 @@ ActiveRecord::Schema.define(version: 20200811094857) do
     t.integer  "quantity_on_invoice"
     t.integer  "reimbursed"
     t.float    "buy_box_price",                limit: 24
+    t.float    "distro_cost",                  limit: 24
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
@@ -1398,6 +1423,7 @@ ActiveRecord::Schema.define(version: 20200811094857) do
     t.integer  "warehouse_id"
     t.float    "additional_cost",                  limit: 24, default: 0.0
     t.boolean  "allow_editing_of_costs",                      default: true
+    t.string   "distro_stripe_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

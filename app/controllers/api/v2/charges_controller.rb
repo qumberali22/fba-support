@@ -7,7 +7,7 @@ class Api::V2::ChargesController < ActionController::API
     if current_user.stripe_id.present?
       customer = Stripe::Customer.retrieve(current_user.stripe_id)
       render json: {
-        cards: customer.sources.all,
+        cards: customer.sources,
         success: true
       }
     else
@@ -26,7 +26,7 @@ class Api::V2::ChargesController < ActionController::API
       user.update(coupon_code: updated_coupone)
       render json: {
         customer: customer,
-        cards: customer.sources.all,
+        cards: customer.sources,
         coupon_code: updated_coupone,
         success: true
       }
@@ -80,6 +80,7 @@ class Api::V2::ChargesController < ActionController::API
       end
 
       card = customer.sources.create(source: params[:token])
+      Stripe::Customer.update(customer.id, { default_source: card.id })
       render json: {
         card: card,
         success: true

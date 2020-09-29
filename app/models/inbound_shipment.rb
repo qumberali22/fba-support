@@ -38,6 +38,7 @@
 #  tranport_content_tmp              :text(65535)
 #  sid_label_count                   :integer          default(0)
 #  pending_po_index_id               :integer
+#  generated_by_id                   :integer
 #
 # Indexes
 #
@@ -64,6 +65,7 @@ class InboundShipment < ApplicationRecord
   has_one   :shipment_invoice
   has_many  :shipment_locations
   accepts_nested_attributes_for :ship_cus_invoice
+  belongs_to :generated_by, class_name: 'User'
 
   mount_uploader :attachment, AttachmentUploader
 
@@ -113,7 +115,9 @@ class InboundShipment < ApplicationRecord
         address_line1: address_line1,
         address_line2: address_line2,
         city: city,
-        locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil
+        locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil,
+        generated_by: generated_by,
+        disabled_for_user: disabled_for?(option[:current_user])
       }
   end
 
@@ -306,5 +310,11 @@ class InboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def disabled_for?(current_user)
+    return true if generated_by.blank? || current_user.blank?
+
+    !(generated_by_id == current_user.id || generated_by_id == current_user&.warehouse_manager&.id)
   end
 end

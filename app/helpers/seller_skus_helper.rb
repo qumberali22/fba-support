@@ -352,7 +352,7 @@ module SellerSkusHelper
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
       begin
-        submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_').parse
+        submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_', marketplace_id_list: [user.mws_market_place_id]).parse
       rescue Peddler::Errors::AccessDenied => error
         result[:status] = 503;
         result[:error_message] = "Access to Feeds.SubmitFeed is denied."
@@ -758,7 +758,7 @@ module SellerSkusHelper
 
     begin
       result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
-    rescue Peddler::Errors::InvalidRequestException => error
+    rescue => error
       puts error.message
       error_message = error.message
       message_words = error_message.split(" ")
@@ -792,8 +792,6 @@ module SellerSkusHelper
         error_sku.save
       end
       return {message: error_message, status: false}
-    rescue Exception => error
-      return {message: error.message, status: false}
     end
     unless result["InboundShipmentPlans"]["member"].nil?
       members = []

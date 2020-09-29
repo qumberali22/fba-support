@@ -300,6 +300,12 @@ Rails.application.routes.draw do
           post :subscribe_to_plan
         end
       end
+      resources :distro_charges do
+        collection do
+          post :add_card
+          post :create_charge
+        end
+      end
       resources :companies do
         collection do
           get :my_company
@@ -508,7 +514,10 @@ Rails.application.routes.draw do
           post :refresh
           delete :multi_delete
           post :skip_gated
+          get :stats_by_order_id
+          get :stats_by_order_id_ppoi_based
           get :stats_by_invoice_number
+          put :attach_pos_with_order_id
         end
         member do
           get :by_vendor
@@ -559,6 +568,7 @@ Rails.application.routes.draw do
           get :users
         end
       end
+      resources :drop_ships,  only: [:index, :create]
     end
   end
 
@@ -706,6 +716,7 @@ Rails.application.routes.draw do
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
+  get '/react/combined-orders' => 'react/purchase_orders#combined_orders'
   get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
@@ -714,6 +725,9 @@ Rails.application.routes.draw do
   get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
+
+  get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
+  get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
 
   namespace :react do
     resources :seller_skus do

@@ -1,0 +1,4 @@
+Please look into following information
+<p>User: <%= @user.email %> -- <%= @user.stripe_id %></p>
+<p>Invoice: <%= @stripe_invoice&.to_json || "Not Present" %></p>
+<p>Price: <%= @additional_price&.to_json || "Not Present" %></p>

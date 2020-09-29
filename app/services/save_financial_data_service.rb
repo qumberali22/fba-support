@@ -137,7 +137,7 @@ class SaveFinancialDataService < BaseService
       special_ch_string = extract_string(financial_event['seller_sku'], "&", ";")
       financial_event['seller_sku'].slice!(special_ch_string.to_s+";")
     end
-    seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
+    seller_sku = @user.seller_skus.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
     puts "Transaction Type : #{financial_event['transaction_type']}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
@@ -146,7 +146,7 @@ class SaveFinancialDataService < BaseService
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
-    record = FinancialEvent.where(posted_date: @datetime.to_time,
+    record = @user.financial_events.where(posted_date: @datetime.to_time,
                                   amount_type: financial_event["amount_type"],
                                   amazon_order_id: financial_event['amazon_order_id'],
                                   transaction_type: financial_event['transaction_type'],
@@ -154,9 +154,8 @@ class SaveFinancialDataService < BaseService
     mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
 
     mws_order.update(reconcile_status: "pending") if mws_order
-    financial_event["user_id"] = @user.id
     financial_event["reconcile_status"] = "pending"
-    record.update(financial_event.except("seller_sku"))
+    record.update!(financial_event.except("seller_sku"))
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)

@@ -63,6 +63,7 @@
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
 #  users_data                       :text(65535)
+#  distro_stripe_id                 :string(255)
 #
 # Indexes
 #
@@ -124,6 +125,7 @@ class User < ApplicationRecord
   belongs_to :warehouse_manager, class_name: "User", optional: true
 
   has_many  :report_logs
+  has_many  :drop_ship_mappings
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
@@ -132,6 +134,7 @@ class User < ApplicationRecord
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
+  has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
   scope :active_users, -> {where(active: true)}
@@ -144,6 +147,7 @@ class User < ApplicationRecord
 
   after_save :validate_mws_credentials
   after_destroy :cancel_subscription
+  before_update :manage_mws_credentials
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -570,12 +574,15 @@ class User < ApplicationRecord
   end
 
   def inbound_shipments_for_work_order
-    shipments = if is_affiliate_manager?
-                  InboundShipment.where(user_id: [id, affiliates.ids].flatten)
+    owner_ids = if warehouse_worker?
+                  warehouse_manager_id
+                elsif is_affiliate_manager?
+                  [id, affiliates.ids]
                 else
-                  inbound_shipments
+                  id
                 end
-    shipments
+    final_owner_ids = Array(owner_ids).reject(&:blank?).flatten
+    shipments = InboundShipment.where(generated_by_id: final_owner_ids).or(InboundShipment.where(user_id: final_owner_ids))
   end
 
   def worker_of_affiliate?
@@ -633,5 +640,17 @@ class User < ApplicationRecord
 
   def last_report_ran_at
     mws_report_requests.where(report_type: "_GET_MERCHANT_LISTINGS_ALL_DATA_", report_read_status: "read").last&.created_at
+  end
+
+  def manage_mws_credentials
+    if seller_id_changed? || mws_access_token_changed?
+      if !(CheckValidCredentialsWorker.new.keys_valid?(seller_id, mws_access_token))
+        self.seller_id = "#{seller_id_was}-error" unless seller_id_was&.include?("error")
+        self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token_was&.include?("error")
+      end
+      true
+    else
+      return true
+    end
   end
 end

@@ -188,7 +188,7 @@ class Vendorasin < ApplicationRecord
   end
 
   def current_storage_fee
-    return "N/A" unless all_dimensions_present?
+    return 0 unless all_dimensions_present?
     current_month_index = Date.today.strftime("%m").to_i
     if current_month_index.between?(1, 9)
       fee = current_size_tier.downcase.include?("standard") ? (0.69 * cubic_feet) : (0.48 * cubic_feet)

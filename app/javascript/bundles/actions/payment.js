@@ -26,7 +26,7 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
     if (success) {
       notification.success({
         message: 'Create Card',
-        description: 'Card created successfully!',
+        description: 'Card created successfully and set as default payment method!',
         top: 65
       });
       return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS', success });
@@ -575,7 +575,7 @@ export const getPlans = () => (dispatch) => {
   })
     .then(({ data }) => {
       const { plans } = data;
-      
+
       dispatch({
         type: 'GET_SUBSCRIPTION_PLANS_SUCCESS',
         payload: { plans }
