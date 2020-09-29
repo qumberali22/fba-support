@@ -46,7 +46,6 @@ class PullInboundShipmentWorker
   end
 
   def parse_shipment(shipment_data, user)
-    user = User.find(user_id)
     members = shipment_data["member"].ensure_array
     members.each do |member|
       shipment_id = member["ShipmentId"]
