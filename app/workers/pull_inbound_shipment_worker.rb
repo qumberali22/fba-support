@@ -2,7 +2,7 @@ class PullInboundShipmentWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options :retry => false, :backtrace => true, :queue => :critical
+  sidekiq_options retry: false, backtrace: true, queue: :critical
   def perform()
     User.where(mws_key_valid: true).find_each do |user|
       parse_user_shipments(user)
@@ -20,6 +20,7 @@ class PullInboundShipmentWorker
 
       start_date =  1.day.ago.iso8601
       end_date =  Time.current.iso8601
+
       if inbound_shipment.present? and inbound_shipment.user_id == user.id
         options = {
           shipment_id_list: [inbound_shipment.shipment_id]
@@ -32,14 +33,11 @@ class PullInboundShipmentWorker
         }
       end
       response = client.list_inbound_shipments(options).parse
-      parse_shipment(response["ShipmentData"], user.id) unless response["ShipmentData"].nil?
+      parse_shipment(response["ShipmentData"], user) unless response["ShipmentData"].nil?
       token = response["NextToken"]
       while token
         response = client.list_inbound_shipments_by_next_token(token).parse
-        unless response["ShipmentData"].nil?
-          parse_shipment(response["ShipmentData"], user.id)
-        end
-
+        parse_shipment(response["ShipmentData"], user) unless response["ShipmentData"].nil?
         token = response["NextToken"]
       end
     rescue Exception => exception
@@ -47,10 +45,9 @@ class PullInboundShipmentWorker
     end
   end
 
-  def parse_shipment(shipment_data, user_id)
+  def parse_shipment(shipment_data, user)
     user = User.find(user_id)
     members = shipment_data["member"].ensure_array
-
     members.each do |member|
       shipment_id = member["ShipmentId"]
       next if shipment_id.blank?
@@ -70,7 +67,6 @@ class PullInboundShipmentWorker
         address_line2: member["ShipFromAddress"]["AddressLine2"] || "",
         state_or_province_code: member["ShipFromAddress"]["StateOrProvinceCode"],
       )
-
       if inbound_shipment.save
         puts shipment_id
         add_inbound_shipment_item(inbound_shipment, user)
@@ -79,7 +75,6 @@ class PullInboundShipmentWorker
   end
 
   def add_inbound_shipment_item(inbound_shipment, user)
-
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -93,7 +88,7 @@ class PullInboundShipmentWorker
     token = response["NextToken"]
     while token
       response = client.list_inbound_shipment_items_by_next_token(token).parse
-      add_item(response["ItemData"],inbound_shipment) unless response["ItemData"].nil?
+      add_item(response["ItemData"], inbound_shipment) unless response["ItemData"].nil?
       token = response["NextToken"]
     end
   end
