@@ -9,8 +9,8 @@ class GenerateAffiliateInvoicesWorker
     year = I18n.l(date, format: "%Y")
     User.affiliate_managers.includes(:affiliates).each do |manager|
       manager.affiliates.each do |affiliate|
-        pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
-        shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum(:shipping_handling_fee)
+        pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
+        shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum(:shipping_handling_fee)
         sales_data = affiliate.sales_data(date.beginning_of_month, date.end_of_month)
         affiliate_invoice = affiliate.affiliate_invoices.find_or_create_by(month: month, year: year)
         s3_pdf = AffiliateInvoiceService.new.create_pdf(month, year, affiliate, sales_data, affiliate_invoice, pallet_charges + shipping_handling_charges)
