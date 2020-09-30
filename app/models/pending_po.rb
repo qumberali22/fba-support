@@ -34,6 +34,11 @@
 #  reimbursed                   :integer
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
+#  credit_charge                :float(24)        default(0.0)
+#  corrective_action            :text(65535)
+#  vendor_credit                :float(24)        default(0.0)
+#  amazon_credit                :float(24)        default(0.0)
+#  notes                        :text(65535)
 #
 # Indexes
 #
@@ -440,7 +445,7 @@ class PendingPo < ApplicationRecord
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
       "INVOICE NUMBER" => invoice_number,
-      "CREDIT CHARGE" => "?",
+      "CREDIT CHARGE" => credit_charge,
       "Date" => created_at,
       "PO#" => pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name,
@@ -465,11 +470,11 @@ class PendingPo < ApplicationRecord
       "Bundles Received to Amazon" => amz_received_quantity_in_units,
       "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity_in_units,
       "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * price,
-      "Corective action" => "?",
+      "Corective action" => corrective_action,
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
-      "NOTES" => "",
-      "Vendor Credit" => "?",
-      "Amazon Credit" => "?",
+      "NOTES" => notes,
+      "Vendor Credit" => vendor_credit,
+      "Amazon Credit" => amazon_credit,
       "invoice total" => quantity_on_invoice.to_f * price,
       "received total" => warehouse_received_quantity_in_units * price,
       "shipped total" => shipped_to_amz_in_units * price,
