@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200925155721) do
+ActiveRecord::Schema.define(version: 20200930123427) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -1425,6 +1425,7 @@ ActiveRecord::Schema.define(version: 20200925155721) do
     t.float    "additional_cost",                  limit: 24, default: 0.0
     t.boolean  "allow_editing_of_costs",                      default: true
     t.string   "distro_stripe_id"
+    t.float    "credit_amount",           limit: 24
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

@@ -60,6 +60,12 @@ class Api::V2::UsersController < ActionController::API
     render json: {success: true, users: users.as_json({for_drop_down: true})}
   end
 
+  def add_credit
+    ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:credit_amount].nil?
+    User.find(params[:id]).update_attributes(credit_amount: params[:credit_amount])
+    render json: {status: true, message: 'Updated Successfully!'}, status: 200
+  end
+
   private
 
   def vendor_params
