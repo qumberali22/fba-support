@@ -240,10 +240,10 @@ class Grid extends React.Component {
       field: "asin",
       width: 100,
       filter: false,
-      cellRenderer: ({ value }) => {
-        value = value || 'N/A';
-        return value;
-      },
+      cellRendererFramework: ({ value }) =>
+        value
+        ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+        : <div>N/A</div>
     },
     {
       headerName: "Vendor",
@@ -473,10 +473,11 @@ class Grid extends React.Component {
         field: 'vendoritem.asin',
         width: 120,
         filter: false,
-        cellRenderer: ({ value }) => {
-          return (value || 'N/A');
-        }
-      },
+        cellRendererFramework: ({ value }) =>
+          value
+            ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+            : <div>N/A</div>
+    },
       {
         headerName: 'Pack Count',
         field: 'ppo_bundle_quantity',
