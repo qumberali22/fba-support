@@ -595,7 +595,7 @@ const Grid = (props) => {
               setIsAttachPoModalOpen(true);
             }}
             style={{ marginRight: 5 }}
-            icon='tool'
+            icon='exclamation-circle'
             type='primary'
             key='1'>
               Attach POs
@@ -619,7 +619,7 @@ const Grid = (props) => {
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search by OrderID"
-            style={{ width: 200 }}
+            style={{ width: 250 }}
           />
         ]}
       />
