@@ -433,7 +433,7 @@ class PendingPo < ApplicationRecord
   end
 
   def price
-    vendoritem&.seller_sku&.price.to_f
+    vendoritem&.seller_sku&.price.to_f / [bundle_quantity, 1].max
   end
 
   def export_for_xlsx
@@ -450,8 +450,7 @@ class PendingPo < ApplicationRecord
       "ASIN" => vendoritem.vendorasin.asin,
       "VendorSKU" => vendoritem.vendorsku,
       "Unit Price" => price,
-      "Bundle" => vendoritem.packcount,
-      "Missing" => missing,
+      "Bundle" => bundle_quantity,
       "Total order QTY" => order_quantity,
       "Total On Invoice QTY" => quantity_on_invoice,
       "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
@@ -459,17 +458,16 @@ class PendingPo < ApplicationRecord
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * price,
       "Total Units shipped to amazon" => shipped_to_amz_in_units,
       "Bundles shipped to Amazon" => shipped_to_amz,
-      "Warehouse Missing Units" => warehouse_received_quantity - shipped_to_amz_in_units,
-      "Warehouse Mising Total Price" => (warehouse_received_quantity - shipped_to_amz_in_units) * price,
-      "Corrective action" => "?",
+      "Warehouse Missing Units" => warehouse_received_quantity_in_units - shipped_to_amz_in_units,
+      "Warehouse Mising Total Price" => (warehouse_received_quantity_in_units - shipped_to_amz_in_units) * price,
       "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),
       "Total Units Received to Amazon" => amz_received_quantity_in_units,
-      "Bundles Received to Amazon" => amz_received_quantity,
-      "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity,
-      "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity) * price,
+      "Bundles Received to Amazon" => amz_received_quantity_in_units,
+      "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity_in_units,
+      "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * price,
       "Corective action" => "?",
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
-      "NOTES" => vendoritem.vendorasin.notes,
+      "NOTES" => "",
       "Vendor Credit" => "?",
       "Amazon Credit" => "?",
       "invoice total" => quantity_on_invoice.to_f * price,
