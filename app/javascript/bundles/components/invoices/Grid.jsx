@@ -240,10 +240,10 @@ class Grid extends React.Component {
       field: "asin",
       width: 100,
       filter: false,
-      cellRenderer: ({ value }) => {
-        value = value || 'N/A';
-        return value;
-      },
+      cellRendererFramework: ({ value }) =>
+        value
+        ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+        : <div>N/A</div>
     },
     {
       headerName: "Vendor",
