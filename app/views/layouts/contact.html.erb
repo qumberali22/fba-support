@@ -21,6 +21,14 @@
       <%= javascript_pack_tag 'vendor' %>
       <%= stylesheet_pack_tag 'vendor' %>
     <% end %>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'AW-935748330');
+    </script>
 
 
     <% if controller?("react/payments") %>

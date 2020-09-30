@@ -352,7 +352,7 @@ module SellerSkusHelper
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
       begin
-        submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_').parse
+        submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_', marketplace_id_list: [user.mws_market_place_id]).parse
       rescue Peddler::Errors::AccessDenied => error
         result[:status] = 503;
         result[:error_message] = "Access to Feeds.SubmitFeed is denied."
