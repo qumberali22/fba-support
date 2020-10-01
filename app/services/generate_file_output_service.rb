@@ -154,10 +154,10 @@ class GenerateFileOutputService
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
 
-    blue_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "99CDFF"})
-    yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
+    blue_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
     white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    green_row_style    = work_book.styles.add_style({alignment: {vertical: :top}, bg_color: "BFF8CE", sz: 18})
+    green_row_style    = work_book.styles.add_style({alignment: {vertical: :top}, sz: 18})
 
     blue_header_indexes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 13, 14]
     yellow_header_indexes = [4, 10, 11, 12, 16]
