@@ -283,6 +283,10 @@ Rails.application.routes.draw do
           delete :remove_account
           get :all_users
         end
+
+        member do
+          put :add_credit
+        end
       end
       resources :charges do
         member do

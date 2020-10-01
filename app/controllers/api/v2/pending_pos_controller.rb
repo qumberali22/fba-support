@@ -122,10 +122,9 @@ class Api::V2::PendingPosController < ActionController::API
     location = Location.find_by_id(params[:location_id])
     if pending_po
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-      if seller_sku.nil?
-        render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422
-        return
-      end
+      ((render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
+      ((render json: {status: false, message: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
+
       user = seller_sku.user
       if user.declined_invoices_present? and !(user.is_owner_repricer?)
         UserMailer.notify_recieving_blocked(user).deliver_now
