@@ -126,7 +126,7 @@ p {
 
 .blue-back {
   border-radius: 0px;
-  height: 700px;
+  height: 120vh;
   position: relative;
   &:after {
     background: linear-gradient(100.98deg, #39CAF9 45.46%, #8BE3FF 77.46%);
@@ -142,7 +142,7 @@ p {
   .amazon-screens {
     position: absolute;
     right: 0;
-    top: 57px;
+    top: 32%;
     .screen1 {
       float: left;
       position: relative;
@@ -815,12 +815,12 @@ footer {
       zoom: .8;
     }
   }
-  .blue-back {
-    height: 560px;
-    .custom-container {
-      height: calc(100% - 20px);
-    }
-  }
+  // .blue-back {
+  //   height: 560px;
+  //   .custom-container {
+  //     height: calc(100% - 20px);
+  //   }
+  // }
   .esential-tools {
     .esential-amazon {
       position: absolute;
@@ -828,6 +828,9 @@ footer {
       top: -120px;
     }
   }
+  .blue-back .amazon-screens {
+    top: 36%;
+}
 }
 
 @media only screen and (max-width: 1192px) {
@@ -837,14 +840,9 @@ footer {
     }
   }
   .blue-back {
-    height: 480px;
-    .custom-container {
-      height: calc(100% - -30px);
-    }
     .amazon-screens {
       position: relative;
       right: 0;
-      top: 57px;
       float: right;
     }
   }
@@ -867,6 +865,14 @@ footer {
   .business-section {
     display: flex;
   }
+  .business-amazon .right-content .info {
+    font-size: 14px;
+        width: 70%;
+}
+.business-amazon .right-content .title {
+    font-size: 24px;
+
+}
 }
 
 @media only screen and (max-width: 992px) {
@@ -896,12 +902,12 @@ footer {
     }
   }
   .blue-back {
-    height: 420px;
     .amazon-screens {
       position: relative;
       right: 0;
       top: 57px;
       float: right;
+      display: none
     }
   }
   .esential-tools {
@@ -926,6 +932,7 @@ footer {
       }
       .info {
         font-size: 16px;
+        margin: 0 auto;
       }
       .btn-wrapper {
         button {
@@ -1126,4 +1133,33 @@ footer {
   margin-top: 10px;
   text-decoration: underline;
   font-size: 24px;
+}
+.homepage-video{
+  margin-top: 10px
+
+}
+.Homepage-innerVideo{
+  width: 700px;
+height: 500px;
+}
+@media (max-width:767px){
+  .Homepage-innerVideo {
+    width: 545px;
+}
+}
+@media (max-width:575px){
+  .Homepage-innerVideo {
+    width: 445px;
+}
+}
+@media (max-width:475px){
+  .Homepage-innerVideo {
+    width: 320px;
+    height: 200px
+}
+}
+@media (max-width:375px){
+  .Homepage-innerVideo {
+    width: 290px;
+}
 }
