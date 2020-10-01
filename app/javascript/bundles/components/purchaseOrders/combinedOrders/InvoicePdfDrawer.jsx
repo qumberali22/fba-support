@@ -26,7 +26,31 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirm
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
-      description: `Order cost ${balanceDue} is not a valid cost !`,
+      description: `${balanceDue} is not a valid amount !`,
+      duration: 6,
+      top: 65
+    });
+  }
+};
+
+const handleChargeForCredit = (userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
+  const amount = Number(balanceDue);
+  if (!isNaN(amount)) {
+    confirmCreditPayment({
+      amount: round(amount, 2),
+      userId
+    }).then(({ payload }) => {
+      const { status } = payload;
+      if (status) {
+        savePaymentDataForCreditMemo(round(amount, 2));
+      } else {
+        closeDrawer(false);
+      }
+    });
+  } else {
+    notification.warning({
+      message: 'CHARGE CREDIT INVOICE',
+      description: `${balanceDue} is not a valid amount !`,
       duration: 6,
       top: 65
     });
@@ -40,19 +64,21 @@ const InvoicePdfPreview = (props) => {
     invoicePdf,
     addNewCard,
     confirmPayment,
+    confirmCreditPayment,
     drawerExtras,
     fetchingForNewCard,
     fetchingForCharging,
-    savePaymentData
+    savePaymentData,
+    savePaymentDataForCreditMemo
   } = props;
   const {
     balanceDue,
     charged: isInvoiceAlreadyCharged,
     user,
     pending_po_index_id: pendingPoIndexId,
-    isPdfSimple
+    pdfType
   } = drawerExtras || {};
-  const { distro_stripe_id: distroStripeId } = user || {};
+  const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
   return (
     <div>
@@ -62,7 +88,7 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={isPdfSimple ? 'Simple Invoice' : 'Sales Order'}
+        title={pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Order')}
         width='50%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
@@ -87,7 +113,7 @@ const InvoicePdfPreview = (props) => {
               textAlign: 'right',
             }}>
             {
-              !isPdfSimple &&
+              (pdfType === 'salesOrder') ?
               <Button
                 onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue)} 
                 disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
@@ -95,7 +121,17 @@ const InvoicePdfPreview = (props) => {
                 loading={fetchingForCharging}
                 type="primary">
                   {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge') }
-              </Button>
+              </Button> : 
+
+              (pdfType === 'credit' && 
+              <Button
+                onClick={() => handleChargeForCredit(userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
+                disabled={fetchingForCharging || (Number(creditAmount) > 0)} 
+                icon='dollar' 
+                loading={fetchingForCharging}
+                type="primary">
+                  {fetchingForCharging ? 'Adding Credit' : (Number(creditAmount) > 0 ? 'Credit Added' : 'Add Credit') }
+              </Button>)
             }
           </div>
           <NewCardModal

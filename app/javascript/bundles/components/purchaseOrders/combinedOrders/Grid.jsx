@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
-import { getPreviewForPDF } from '../../../../utils/invoices/poInvoice';
+import { getPreviewForPDF, getPreviewForCreditMemoPDF } from '../../../../utils/invoices/poInvoice';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
@@ -153,6 +153,12 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           field: 'user.full_name',
           width: 150,
           cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
+        },
+        {
+          headerName: 'Credit Amount',
+          field: 'user.credit_amount',
+          width: 130,
+          cellRenderer: ({ value }) => formatAmount(value)
         },
         {
           headerName: "PO Status",
@@ -336,19 +342,19 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
                     </Tooltip>
-                    <Tooltip title='Simple Invoice'>
+                    <Tooltip title='Invoice'>
                       <Button style={{ marginLeft: 5 }} onClick={() => handleViewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
-                        <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
+                        <Icon theme='filled' style={{ color: '#959598' }} type='file' />
                       </Button>
                     </Tooltip>
-                    {/* {
+                    {
                       pending_status === 'Completed' &&
                       <Tooltip title='Credit Memo'>
-                        <Button style={{ marginLeft: 5 }} onClick={() => handleVdasdaiewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
+                        <Button style={{ marginLeft: 5 }} onClick={() => handleViewCreditMemoPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                           <Icon type="dollar-circle" theme="filled" style={{ color: '#40A9FF' }} />
                         </Button>
                       </Tooltip>
-                    } */}
+                    }
                   </div>
                 }
               </div>
@@ -382,19 +388,39 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
   };
 };
 
+const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const pdfType = 'credit'
+  const pendingPoData = {
+    ...data,
+    order_id: orderIdValue
+  }
+  const { previewPDF, balanceDue } = getPreviewForCreditMemoPDF({ 
+    pendingPoData
+  });
+  setDrawerExtras({
+    ...data,
+    balanceDue,
+    pdfType
+  });
+  setNodeReference(node)
+  setInvoicePDF(previewPDF);
+  setIsPdfDrawerVisible(true);
+};
+
 const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
-  const isPdfSimple = false;
+  const pdfType = 'salesOrder'
   const pendingPoData = {
     ...data,
     order_id: orderIdValue
   }
   const { previewPDF, balanceDue } = getPreviewForPDF({ 
     pendingPoData,
-    isPdfSimple
+    isPdfSimple: false
   });
   setDrawerExtras({
     ...data,
-    balanceDue
+    balanceDue,
+    pdfType
   });
   setNodeReference(node)
   setInvoicePDF(previewPDF);
@@ -402,18 +428,18 @@ const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDraw
 }
 
 const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
-  const isPdfSimple = true;
+  const pdfType = 'simple'
   const pendingPoData = {
     ...data,
     order_id: orderIdValue
   }
   const { previewPDF, balanceDue } = getPreviewForPDF({
     pendingPoData,
-    isPdfSimple
+    isPdfSimple: true
   });
   setDrawerExtras({
     ...data,
-    isPdfSimple,
+    pdfType,
     balanceDue
   });
   setInvoicePDF(previewPDF);
@@ -645,6 +671,22 @@ const getColumnDefinitions = (props) => {
   ];
 }
 
+const savePaymentDataForCreditMemo = (creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
+  const updatedData = { 
+    ...drawerExtras
+  };
+  const { user } = updatedData;
+  user.credit_amount = creditAmount;
+  setDrawerExtras({
+    ...updatedData
+  });
+
+  nodeReference.data.user.credit_amount = creditAmount;
+  subGridApi.redrawRows({
+    rowNodes: [nodeReference]
+  });
+};
+
 const savePaymentData = (charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
@@ -679,6 +721,7 @@ const Grid = (props) => {
     getUsers,
     updateDistroCost,
     addNewCard,
+    confirmCreditPayment,
     confirmPayment
   } = props;
 
@@ -817,10 +860,12 @@ const Grid = (props) => {
           closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData)}
         />
         <InvoicePdfDrawer
+          savePaymentDataForCreditMemo={(creditAmount) => savePaymentDataForCreditMemo(creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged) => savePaymentData(charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
           addNewCard={addNewCard}
+          confirmCreditPayment={confirmCreditPayment}
           confirmPayment={confirmPayment}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}

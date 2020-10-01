@@ -165,6 +165,62 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
   });
 };
 
+export const confirmCreditPayment = ({ amount, userId }) => (dispatch) => {
+  dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/users/${userId}/add_credit`,
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      credit_amount: amount
+    }
+  }).then(({ data }) => {
+    const {
+      status,
+      message
+    } = data;
+    if (status) {
+      notification.success({
+        message: 'Charge Credit Invoice',
+        description: message,
+        top: 65,
+        duration: 4
+      });
+      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status } });
+    }
+
+    notification.warning({
+      message: 'Charge Credit Invoice',
+      description: message,
+      top: 65,
+      duration: 4
+    });
+
+    return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_FAILED', payload: { status } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'Charge Credit Invoice',
+        description: data.message,
+        top: 65,
+        duration: 4
+      });
+      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_FAILED', payload: { status: false } });
+    }
+    notification.error({
+      message: 'Charge Credit Invoice',
+      description: error.message,
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_FAILED', payload: { status: false } });
+  });
+};
+
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_USERS_COMBINED_ORDERS_REQUEST' });
   return axios({
