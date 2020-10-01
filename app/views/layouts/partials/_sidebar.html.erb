@@ -50,7 +50,7 @@
            <li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
               <%= link_to react_vendors_path do  %>
                  <em class="fa fa-user"></em>
-                 <span>Vendors[new]</span>
+                 <span>Vendors CRM</span>
               <% end %>
            </li>
          <% end %>
@@ -67,7 +67,7 @@
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
                <em class="fa fa-list-alt"></em>
-               <span>Analyzer</span>
+               <span>Cataloge Analyzer</span>
             <% end %>
          </li>
 
@@ -75,24 +75,10 @@
            <li class="<%= 'active' if controller?('react/products') && action?('index') %>">
               <%= link_to react_products_path do  %>
                  <em class="fa fa-cubes"></em>
-                 <span>Inventory</span>
+                 <span>Inventory Lab</span>
               <% end %>
            </li>
 
-         <li class="<%= 'active' if controller?('react/drop_ships') %>">
-            <a href='#drop_ships' data-toggle="collapse">
-               <em class="fa fa-wpforms"></em>
-               <span>Drop Ship</span>
-            </a>
-            <ul id="drop_ships" class="nav sidebar-subnav collapse">
-               <li class="<%= 'active' if controller?('react/drop_ships') && action?('upload_drop_ship')%>">
-                  <%= link_to 'Upload', react_drop_ships_upload_path %>
-               </li>
-               <li class="<%= 'active' if controller?('react/drop_ships') && action?('drop_ships_grid')%>">
-                  <%= link_to 'Products', react_drop_ships_path %>
-               </li>
-            </ul>
-         </li>
         <!--  <li class="<%#= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
@@ -160,7 +146,7 @@
            <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
               <%= link_to react_sales_path do  %>
                  <em class="fa fa-line-chart"></em>
-                 <span>Sales</span>
+                 <span>Sales Report</span>
               <% end %>
            </li>
          <% end %>
@@ -170,7 +156,7 @@
             <li class="<%= 'active' if controller?('react/reprice') %>">
                <a href='#react-rp' data-toggle="collapse">
                   <em class="fa fa-tags"></em>
-                  <span>Repricer</span>
+                  <span>AI Repricer</span>
                </a>
                <ul id="react-rp" class="nav sidebar-subnav collapse">
                   <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
@@ -195,7 +181,7 @@
          <li class="<%= 'active' if controller?('inbound_flow') %>">
             <a href="#inbound_flow" title="Layouts" data-toggle="collapse">
                <em class="fa fa-universal-access"></em>
-               <span>Inbound Flow</span>
+               <span>FBA Inbound</span>
             </a>
             <ul id="inbound_flow" class="nav sidebar-subnav collapse">
                <li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
@@ -204,6 +190,12 @@
                <li class="<%= 'active' if controller?('belt_removal') && action?('scan') %>">
                   <%= link_to 'Scan 2D/Mix 2D', react_belt_removal_scan_path %>
                </li>
+               <% if !(current_user.warehouse_worker?) %>
+               <li class="<%= 'active' if controller?('treact_ransport_plans') && action?('index') %>">
+                  <%= link_to 'All Shipments', react_transport_plans_path %>
+               </li>
+               <% end %>
+
             </ul>
          </li>
 
@@ -246,24 +238,21 @@
               </ul>
            </li>
          <% end %>
-         <% if !(current_user.warehouse_worker?) %>
-           <li class="<%= 'active' if controller?('transport_plans') && action?('index') %>">
-              <a href="#transport_plans" title="Layouts" data-toggle="collapse">
-                 <em class="fa fa-truck"></em>
-                 <span>FBA shipments</span>
-              </a>
-              <ul id="transport_plans" class="nav sidebar-subnav collapse">
-                 <li class="<%= 'active' if controller?('transport_plans') && action?('index') %>">
-                    <%= link_to 'All Shipments', transport_plans_path %>
-                 </li>
-                 <!--
-                 <li class="<%#= 'active' if controller?('transport_plans') && action?('working') %>">
-                    <%#= link_to 'Working', working_transport_plans_path %>
-                 </li>
-                  -->
-              </ul>
-           </li>
-         <% end %>
+
+         <li class="<%= 'active' if controller?('react/drop_ships') %>">
+            <a href='#drop_ships' data-toggle="collapse">
+               <em class="fa fa-wpforms"></em>
+               <span>Drop Ship</span>
+            </a>
+            <ul id="drop_ships" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/drop_ships') && action?('upload_drop_ship')%>">
+                  <%= link_to 'Upload', react_drop_ships_upload_path %>
+               </li>
+               <li class="<%= 'active' if controller?('react/drop_ships') && action?('drop_ships_grid')%>">
+                  <%= link_to 'Products', react_drop_ships_path %>
+               </li>
+            </ul>
+         </li>
 
          <li class="<%= 'active' if controller?('companies') || controller?('registrations') %>">
              <a href="#setting" title="Setting" data-toggle="collapse">
