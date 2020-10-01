@@ -23,6 +23,15 @@ class Api::V2::DistroChargesController < ActionController::API
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
+
+      credit = @user.credit_amount.to_f
+      if credit > 0.0
+        if credit >= params[:amount].to_f
+          @user.update(credit_amount: (credit - params[:amount].to_f))
+        elsif credit < params[:amount].to_f
+          @user.update(credit_amount: 0)
+        end
+      end
       charge = Stripe::Charge.create({customer: @user.distro_stripe_id,
         amount: (params[:amount].to_f * 100).to_i,
         currency: "usd",
