@@ -1,4 +1,5 @@
 class GenerateFileOutputService
+  require 'axlsx'
 
   def initialize(file_upload)
     @file_upload = file_upload
@@ -137,6 +138,68 @@ class GenerateFileOutputService
     File.write(output_file_url, xlsx_package.to_stream.read)
     s3_object = S3_BUCKET.put_object({ key: @file_upload.generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     @file_upload.update(output_file_name: output_file_name, output_file_url: s3_object.public_url)
+    s3_object.public_url
+  end
+
+  def self.generate_pos_xlsx(pending_po_indexes = [])
+    directory_path = "output_files"
+    FileUtils.mkdir_p directory_path
+    pending_po_indexes = [pending_po_indexes].flatten
+
+    output_file_name = "Recon.xlsx"
+    output_file_url = "#{directory_path}/#{output_file_name}"
+
+    headers = PendingPo::HEADERS_FOR_RECON
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+
+    blue_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "99CDFF"})
+    yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
+    white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    green_row_style    = work_book.styles.add_style({alignment: {vertical: :top}, bg_color: "BFF8CE", sz: 18})
+
+    blue_header_indexes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 13, 14]
+    yellow_header_indexes = [4, 10, 11, 12, 16]
+
+    work_book.add_worksheet(name: "Purchase Orders Recon") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      header_row = sheet.add_row headers, height: 100, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        if blue_header_indexes.include? header_cell_index
+          header_cell.style = blue_header_style
+        elsif yellow_header_indexes.include? header_cell_index
+          header_cell.style = yellow_header_style
+        else
+          header_cell.style = white_header_style
+        end
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+      pending_po_indexes.each_with_index do |pending_po_index, index|
+        pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
+        next if pending_pos.blank?
+        pending_po_array = pending_pos.map(&:export_for_xlsx).reject(&:blank?)
+        if pending_po_indexes.count > 1 && pending_po_array.present?
+          row = sheet.add_row [pending_po_index.po_name, [""] * (headers.count - 1)].flatten
+          sheet.merge_cells row.cells[(0..((headers.count - 1)))]
+          row.style = green_row_style
+        end
+        pending_po_array.each do |po_item|
+          sheet.add_row po_item.values
+        end
+      end
+
+    end
+
+    File.write(output_file_url, xlsx_package.to_stream.read)
+    s3_object = S3_BUCKET.put_object({ key: "recon-#{Rails.env}.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
 
