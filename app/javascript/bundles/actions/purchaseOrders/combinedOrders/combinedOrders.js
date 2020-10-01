@@ -30,6 +30,35 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
+export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST' });
+  const pending_po_index = {
+    ...updateObj
+  };
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_po_indices/${id}`,
+    params: {
+      id,
+      pending_po_index
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_SUCCESS', payload: data });
+    }
+    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE PENDING PO FAILED',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
+  });
+};
+
 export const addNewCard = ({ userId, token }) => (dispatch) => {
   dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
 

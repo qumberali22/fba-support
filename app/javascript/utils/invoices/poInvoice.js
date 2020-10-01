@@ -1,6 +1,6 @@
 import JsPDF from 'jspdf';
 import 'jspdf-autotable';
-import { round } from 'lodash'
+import { round, extend } from 'lodash'
 
 const formatAmount = (amount) => {
   let value = 'N/A';
@@ -151,25 +151,91 @@ const generateSubscriptionInvoicePDF = ({
   return pdfDoc;
 };
 
-const generateDistroInvoicePDF = ({
-  order_id,
-  user,
-  po_name,
-  order_cost,
-  ordered_quantity,
-  invoiced_cost,
-  invoiced_quantity,
-  warehouse_pending_quantity_in_units,
-  warehouse_pending_cost_in_units,
-  warehouse_received_cost_in_units,
-  warehouse_received_quantity_in_units,
-  shipped_to_amz_cost_in_units,
-  shipped_to_amz_in_units,
-  amz_received_cost_in_units,
-  amz_received_quantity_in_units,
-  charged_cost,
-  charged_quantity
+const getMappedInvoiceItems = ({
+  pendingPos,
+  isPdfSimple
 }) => {
+  const mappedData = pendingPos.map((invoiceItem) => {
+    const {
+      vendoritem,
+      order_quantity: orderQuantity,
+      order_cost: orderCost,
+      shipped_to_amz_cost_in_units: warehouseShippedCost,
+      shipped_to_amz_in_units: warehouseShippedQuantity
+    } = invoiceItem;
+    const {
+      upc,
+      vendorasin,
+      seller_sku: sellerSku
+    } = vendoritem;
+    let {
+      vendorsku: vendorSku,
+      vendor: vendorName
+    } = vendoritem;
+    let title;
+
+    if (sellerSku && sellerSku.item_name) {
+      title = sellerSku.item_name;
+    } else if (vendorasin && vendorasin.name) {
+      title = vendorasin.name;
+    } else if (vendoritem && vendoritem.vendortitle) {
+      title = vendoritem.vendortitle;
+    } else {
+      title = 'N/A';
+    }
+
+    vendorSku = vendorSku || '--';
+    vendorName = vendorName || '--';
+    const tableRow = {
+      title,
+      vendorSku: `${vendorSku}\n${upc || '--'}`,
+      vendorName
+    };
+    if (isPdfSimple) {
+      extend(tableRow, {
+        warehouseShippedQuantity: (warehouseShippedQuantity || 0),
+        warehouseShippedCost: `${formatAmount(warehouseShippedCost)}`
+      });
+    } else {
+      extend(tableRow, {
+        orderQuantity: (orderQuantity || 0),
+        orderCost: `${formatAmount(orderCost)}`
+      });
+    }
+    return tableRow;
+  });
+
+  let total = 0.0;
+  pendingPos.map((invoiceItem) => {
+    const {
+      order_cost: orderCost,
+      shipped_to_amz_cost_in_units: warehouseShippedCost
+    } = invoiceItem;
+    if (isPdfSimple) {
+      if (!isNaN(Number(warehouseShippedCost))) {
+        total += round(Number(warehouseShippedCost), 2);
+      } else {
+        total += 0.0;
+      }
+    } else if (!isNaN(Number(orderCost))) {
+      total += round(Number(orderCost), 2);
+    } else {
+      total += 0.0;
+    }
+  });
+
+  const cardSubCharge = total * 3.5 * 0.01;
+
+  return [mappedData, total, cardSubCharge];
+};
+
+const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
+  const {
+    order_id: orderId,
+    user,
+    po_name: poName,
+    pending_pos: pendingPos
+  } = pendingPoData;
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 
@@ -187,93 +253,70 @@ const generateDistroInvoicePDF = ({
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('PO #:', 75, 75);
+  pdfDoc.text('Daily Distro', 75, 75);
 
-  pdfDoc.setFontStyle('normal');
-  pdfDoc.text(po_name, 145, 75);
-
+  pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Order Id:', 75, 95);
+  pdfDoc.text(['PO #:', 'OrderID:'], 400, 90);
 
+  pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(order_id, 145, 95);
+  pdfDoc.text(['223 Veterans blvd', 'Carlstadt NJ 07072', '2012557995'], 75, 90);
+  pdfDoc.text([poName, orderId], 450, 90);
 
+  pdfDoc.line(25, 175, 585, 175);
+
+  pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('User: ', 75, 115);
+  pdfDoc.text('BILL TO', 25, 170);
 
+  pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(user && user.full_name && user.full_name.trim() ? user.full_name : 'N/A', 145, 115);
+  pdfDoc.text(user && user.full_name && user.full_name.trim() ? `${user.full_name} - ${user.company.name || 'N/A'}` : 'N/A', 25, 185);
+
+  let [mappedData, subTotal, cardSubCharge] = getMappedInvoiceItems({
+    pendingPos,
+    isPdfSimple
+  });
+
   const columns = [
-    { title: '', dataKey: 'type' },
-    { title: 'Description', dataKey: 'description' },
-    { title: 'Units', dataKey: 'quantity' },
-    { title: 'Cost', dataKey: 'cost' }
+    { title: 'Description', dataKey: 'title', colSpan: 2 },
+    { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
+    { title: 'Vendor', dataKey: 'vendorName' },
+    { title: 'Quantity', dataKey: isPdfSimple ? 'warehouseShippedQuantity' : 'orderQuantity' },
+    { title: 'Cost', dataKey: isPdfSimple ? 'warehouseShippedCost' : 'orderCost' }
   ];
 
-  const arr = [
-    {
-      type: 'Vendor',
-      description: 'On Order',
-      quantity: ordered_quantity,
-      cost: formatAmount(order_cost)
-    },
-    {
-      type: 'Vendor',
-      description: 'On Invoice',
-      quantity: invoiced_quantity,
-      cost: formatAmount(invoiced_cost)
-    },
-    {
-      type: 'Warehouse',
-      description: 'Pending',
-      quantity: warehouse_pending_quantity_in_units,
-      cost: formatAmount(warehouse_pending_cost_in_units)
-    },
-    {
-      type: 'Warehouse',
-      description: 'Received',
-      quantity: warehouse_received_quantity_in_units,
-      cost: formatAmount(warehouse_received_cost_in_units)
-    },
-    {
-      type: 'Warehouse',
-      description: 'Shipped',
-      quantity: shipped_to_amz_in_units,
-      cost: formatAmount(shipped_to_amz_cost_in_units)
-    },
-    {
-      type: '',
-      description: 'Amazon Received',
-      quantity: amz_received_quantity_in_units,
-      cost: formatAmount(amz_received_cost_in_units)
-    },
-    {
-      type: '',
-      description: 'Charged',
-      quantity: charged_quantity,
-      cost: formatAmount(charged_cost)
-    }
-  ];
+  const totalDataRows = pendingPos.length;
 
-  const totalDataRows = arr.length;
+  pdfDoc.setFillColor(255, 144, 43);
+  pdfDoc.rect(425, 230, 162, 19, 'F');
+
+  pdfDoc.setFontSize(11);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(255, 255, 255);
+
+  pdfDoc.text(`${isPdfSimple ? 'Warehouse' : 'Order'}`, 430, 242);
 
   let tableHeight;
-  pdfDoc.autoTable(columns, arr, {
+  pdfDoc.autoTable(columns, mappedData, {
     headStyles: {
-      fillColor: [220, 220, 220],
-      textColor: [0, 0, 0]
+      fillColor: [69, 194, 233]
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      type: { cellWidth: 100 },
-      discription: { cellWidth: 250 },
-      quantity: { cellWidth: 60, halign: 'left' },
-      cost: { cellWidth: 60, halign: 'left' }
+      title: { cellWidth: 197 },
+      vendorSku: { cellWidth: 100 },
+      vendorName: { cellWidth: 100 },
+      orderQuantity: { cellWidth: 80 },
+      orderCost: { cellWidth: 80 },
+      warehouseShippedQuantity: { cellWidth: 80 },
+      warehouseShippedCost: { cellWidth: 80 }
     },
-    startY: 200,
+    startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 12,
+      fontSize: 10,
       minCellHeight: 'auto',
       font: 'Times'
     },
@@ -288,6 +331,14 @@ const generateDistroInvoicePDF = ({
         data.cell.styles.halign = 'center';
         data.cell.text = ['--'];
       }
+      const { cell, column, section } = data;
+      if (section == 'head'
+        && ( column.dataKey == 'orderCost'
+          || column.dataKey == 'orderQuantity'
+          || column.dataKey == 'warehouseShippedQuantity'
+          || column.dataKey == 'warehouseShippedCost')) {
+        cell.styles.fillColor = [255, 144, 43];
+      }
     },
     didDrawCell(hookData) {
       const { row } = hookData;
@@ -295,13 +346,42 @@ const generateDistroInvoicePDF = ({
     }
   });
 
-  return pdfDoc;
+  tableHeight += 40;
+  pdfDoc.setFontSize(12);
+
+  let balanceDue = subTotal || 0.0;
+  balanceDue += cardSubCharge || 0.0;
+
+  subTotal = `${formatAmount(subTotal)}`;
+
+  pdfDoc.line(360, tableHeight + 45, maxY, tableHeight + 45);
+
+  pdfDoc.setTextColor(0, 0, 0);
+
+  pdfDoc.setFontSize(15);
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text('SUB TOTAL', 365, tableHeight + 20);
+  pdfDoc.text(subTotal, 510, tableHeight + 20);
+
+  pdfDoc.text('CREDIT CARD SURCHARGE (3.5%)', 210, tableHeight + 37);
+  pdfDoc.text(formatAmount(cardSubCharge), 510, tableHeight + 37);
+
+  pdfDoc.setFontSize(15);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text('BALANCE DUE', 365, tableHeight + 66);
+  pdfDoc.text(formatAmount(balanceDue), 510, tableHeight + 66);
+
+  pdfDoc.line(360, (tableHeight + 80), maxY, (tableHeight + 80));
+  return {
+    pdfDoc,
+    balanceDue
+  };
 };
 
-export const getPreviewForPDF = ({ data }) => {
-  const pdfDoc = generateDistroInvoicePDF(data);
+export const getPreviewForPDF = ({ pendingPoData, isPdfSimple }) => {
+  const { pdfDoc, balanceDue } = generateDistroInvoicePDF(pendingPoData, isPdfSimple);
   const previewPDF = pdfDoc.output('datauristring');
-  return previewPDF;
+  return { previewPDF, balanceDue };
 };
 
 export default ({ data }) => {

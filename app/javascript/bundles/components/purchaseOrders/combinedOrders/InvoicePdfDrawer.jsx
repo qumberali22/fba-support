@@ -1,24 +1,35 @@
 import React, { useState } from 'react';
-import { Drawer, Button } from 'antd';
+import { Drawer, Button, notification } from 'antd';
+import { round } from 'lodash';
 
 import NewCardModal from './NewCardModal.jsx';
 
-const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer) => {
-  if (distroStripeId) {
-    confirmPayment({
-      amount: 5.5,
-      pendingPoIndexId
-    }).then(({ payload }) => {
-      const { success, pendingPoIndex } = payload;
-      const { charged } = pendingPoIndex;
-      if (success) {
-        savePaymentData(distroStripeId, charged);
-      } else {
-        closeDrawer(false);
-      }
-    });
+const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue) => {
+  const amount = Number(balanceDue);
+  if (!isNaN(amount)) {
+    if (distroStripeId) {
+      confirmPayment({
+        amount: round(amount, 2),
+        pendingPoIndexId
+      }).then(({ payload }) => {
+        const { success, pendingPoIndex } = payload;
+        const { charged } = pendingPoIndex;
+        if (success) {
+          savePaymentData(distroStripeId, charged);
+        } else {
+          closeDrawer(false);
+        }
+      });
+    } else {
+      setisAddNewCard(true);
+    }
   } else {
-    setisAddNewCard(true);
+    notification.warning({
+      message: 'CHARGE INVOICE',
+      description: `Order cost ${balanceDue} is not a valid cost !`,
+      duration: 6,
+      top: 65
+    });
   }
 };
 
@@ -35,9 +46,11 @@ const InvoicePdfPreview = (props) => {
     savePaymentData
   } = props;
   const {
+    balanceDue,
     charged: isInvoiceAlreadyCharged,
     user,
-    pending_po_index_id: pendingPoIndexId
+    pending_po_index_id: pendingPoIndexId,
+    isPdfSimple
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
@@ -49,7 +62,7 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title='Sales Order'
+        title={isPdfSimple ? 'Simple Invoice' : 'Sales Order'}
         width='50%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
@@ -73,14 +86,17 @@ const InvoicePdfPreview = (props) => {
               background: '#fff',
               textAlign: 'right',
             }}>
-            <Button
-              onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer)} 
-              disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
-              icon='dollar' 
-              loading={fetchingForCharging}
-              type="primary">
-                {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge') }
-            </Button>
+            {
+              !isPdfSimple &&
+              <Button
+                onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue)} 
+                disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
+                icon='dollar' 
+                loading={fetchingForCharging}
+                type="primary">
+                  {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge') }
+              </Button>
+            }
           </div>
           <NewCardModal
             drawerExtras={drawerExtras}
