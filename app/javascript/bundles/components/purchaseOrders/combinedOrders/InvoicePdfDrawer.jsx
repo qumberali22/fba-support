@@ -1,13 +1,37 @@
 import React, { useState } from 'react';
-import { Drawer, Button, notification } from 'antd';
+import { Drawer, Button, notification, Modal, Alert, Icon } from 'antd';
 import { round } from 'lodash';
+
+const { confirm } = Modal;
 
 import NewCardModal from './NewCardModal.jsx';
 
-const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue) => {
-  const amount = Number(balanceDue);
-  if (!isNaN(amount)) {
-    if (distroStripeId) {
+const formatAmount = (amount) => {
+  let value = '$0.00';
+  if (amount || amount === 0) {
+    value = round(amount, 2).toFixed(2);
+    value = `$${value}`;
+  }
+  return value;
+}
+
+const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confirmPayment, distroStripeId, closeDrawer, creditAmount) => {
+  confirm({
+    width: '40%',
+    icon: <Icon style={{ color: '#40A9FF' }} theme='filled' type="exclamation-circle" />,
+    content: <div style={{ textAlign: 'center' }}>
+        <Alert
+          message={`Credit Amount: ${formatAmount(creditAmount)}`}
+          description='Your credit amount will be given first priority while charging'
+          type='info'
+        />
+        <div style={{ marginTop: '20px' }}>
+          You will be charged <b>{formatAmount(amount)}</b>
+        </div>
+    </div>,
+    cancelText: 'Close',
+    okText: 'Confirm',
+    onOk() {
       confirmPayment({
         amount: round(amount, 2),
         pendingPoIndexId
@@ -20,6 +44,15 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirm
           closeDrawer(false);
         }
       });
+    },
+  });
+};
+
+const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount) => {
+  const amount = Number(balanceDue);
+  if (!isNaN(amount)) {
+    if (distroStripeId) {
+      confirmInvoicePayment(amount, pendingPoIndexId, savePaymentData, confirmPayment, distroStripeId, closeDrawer, creditAmount);
     } else {
       setisAddNewCard(true);
     }
@@ -115,7 +148,7 @@ const InvoicePdfPreview = (props) => {
             {
               (pdfType === 'salesOrder') ?
               <Button
-                onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue)} 
+                onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
                 disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
                 icon='dollar' 
                 loading={fetchingForCharging}

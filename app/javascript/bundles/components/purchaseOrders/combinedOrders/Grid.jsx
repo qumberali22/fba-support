@@ -751,9 +751,9 @@ const Grid = (props) => {
               setIsAttachPoModalOpen(true);
             }}
             style={{ marginRight: 5 }}
-            icon='exclamation-circle'
             type='primary'
             key='1'>
+              <Icon type='exclamation-circle' theme='filled' />
               Attach POs
           </Button>,
           // <Select
