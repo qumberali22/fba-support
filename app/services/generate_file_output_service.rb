@@ -164,7 +164,7 @@ class GenerateFileOutputService
 
     work_book.add_worksheet(name: "Purchase Orders Recon") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
-      header_row = sheet.add_row headers, height: 100, b: true, sz: 10, a: true
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
         if blue_header_indexes.include? header_cell_index
@@ -185,17 +185,14 @@ class GenerateFileOutputService
       pending_po_indexes.each_with_index do |pending_po_index, index|
         pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
         next if pending_pos.blank?
+
         pending_po_array = pending_pos.map(&:export_for_xlsx).reject(&:blank?)
-        if pending_po_indexes.count > 1 && pending_po_array.present?
-          row = sheet.add_row [pending_po_index.po_name, [""] * (headers.count - 1)].flatten
-          sheet.merge_cells row.cells[(0..((headers.count - 1)))]
-          row.style = green_row_style
-        end
+        next unless pending_po_array.present?
+
         pending_po_array.each do |po_item|
           sheet.add_row po_item.values
         end
       end
-
     end
 
     File.write(output_file_url, xlsx_package.to_stream.read)
