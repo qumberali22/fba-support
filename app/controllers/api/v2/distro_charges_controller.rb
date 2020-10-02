@@ -29,7 +29,7 @@ class Api::V2::DistroChargesController < ActionController::API
         if credit >= params[:amount].to_f
           @user.update(credit_amount: (credit - params[:amount].to_f))
         elsif credit < params[:amount].to_f
-          @user.update(credit_amount: 0)
+          @user.update(credit_amount: 0.0)
         end
       end
       charge = Stripe::Charge.create({customer: @user.distro_stripe_id,

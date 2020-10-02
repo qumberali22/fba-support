@@ -101,6 +101,7 @@ class Vendorasin < ApplicationRecord
   has_many :entries
   has_many :seller_skus
   has_many :asin_sellers, foreign_key: :asin_str, primary_key: :asin
+  has_many :asin_with_costs
 
   scope :needed_updated, -> {where(fetched:  0)}
   def self.updatetotalfee

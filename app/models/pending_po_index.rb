@@ -34,6 +34,7 @@
 class PendingPoIndex < ApplicationRecord
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
+  has_many    :vendorasins, through: :pending_pos
   has_many    :inbound_shipments
   has_many    :customer_invoices, dependent: :delete_all
   after_create :set_po_index

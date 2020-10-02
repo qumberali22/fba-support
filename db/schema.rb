@@ -69,6 +69,15 @@ ActiveRecord::Schema.define(version: 20200930123427) do
     t.index ["seller_id"], name: "index_asin_sellers_on_seller_id", using: :btree
   end
 
+  create_table "asin_with_costs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "order_id"
+    t.integer  "vendorasin_id"
+    t.float    "cost",          limit: 24
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
+    t.index ["vendorasin_id"], name: "index_asin_with_costs_on_vendorasin_id", using: :btree
+  end
+
   create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "dimenstion_unit"
     t.float    "length",               limit: 24

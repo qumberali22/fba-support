@@ -263,6 +263,11 @@ Rails.application.routes.draw do
           post :update_columns
         end
       end
+      resources :vendor_asins do
+        member do
+          put :update_distro_cost
+        end
+      end
       resources :invoices do
         collection do
           get :users
@@ -522,6 +527,7 @@ Rails.application.routes.draw do
           get :stats_by_order_id_ppoi_based
           get :stats_by_invoice_number
           put :attach_pos_with_order_id
+          get :cost_by_order_id
         end
         member do
           get :by_vendor
