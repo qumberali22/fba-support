@@ -142,7 +142,7 @@ class GenerateFileOutputService
   end
 
   def self.generate_pos_xlsx(pending_po_indexes = [])
-    directory_path = "output_files"
+    directory_path = "po_export_files"
     FileUtils.mkdir_p directory_path
     pending_po_indexes = [pending_po_indexes].flatten
 

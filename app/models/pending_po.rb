@@ -83,9 +83,9 @@ class PendingPo < ApplicationRecord
                        "Total Units Received to Amazon",
                        "Bundles Received to Amazon", "Missing at Amazon ",
                        "Amazon Total Price", "Corective action",
-                       "Shipment Status ", "NOTES", "Vendor Credit",
+                       "Shipment Status ", "NOTES", "Storage Units", "Vendor Credit",
                        "Amazon Credit", "invoice total", "received total",
-                       "shipped total", "amazon total"]
+                       "shipped total", "amazon total", "Storage total"]
   # belongs_to  :seller_sku
   # Item.where('game_name LIKE :search OR genre LIKE :search OR console LIKE :search', search: "%#{search}%")
   scope :search_on, -> (title) { joins(vendoritem: :seller_sku).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{title}%", "%#{title}%", "%#{title}%",  "%#{title}%") }
@@ -457,8 +457,13 @@ class PendingPo < ApplicationRecord
     vendoritem&.seller_sku&.price.to_f / [bundle_quantity, 1].max
   end
 
+  def quantity_in_storage
+    location_item&.total_quantity.to_i
+  end
+
   def export_for_xlsx
     return if vendoritem.blank? || vendoritem.vendorasin.blank?
+
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
       "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => credit_charge,
@@ -484,12 +489,14 @@ class PendingPo < ApplicationRecord
       "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * price,
       "Corective action " => "",
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
-      "NOTES" => notes, "Vendor Credit" => vendor_credit,
+      "NOTES" => notes, "Storage Units" => quantity_in_storage,
+      "Vendor Credit" => vendor_credit,
       "Amazon Credit" => amazon_credit,
       "invoice total" => quantity_on_invoice.to_f * price,
       "received total" => warehouse_received_quantity_in_units * price,
       "shipped total" => shipped_to_amz_in_units * price,
       "amazon total" => amz_received_quantity_in_units * price,
+      "Storage total" => quantity_in_storage * price,
     }
   end
 

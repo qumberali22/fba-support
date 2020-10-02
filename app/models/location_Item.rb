@@ -96,4 +96,8 @@ class LocationItem < ApplicationRecord
     )
   end
 
+  def total_quantity
+    sellable_quantity + unsellable_quantity
+  end
+
 end
