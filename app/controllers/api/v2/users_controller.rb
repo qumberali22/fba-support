@@ -62,8 +62,11 @@ class Api::V2::UsersController < ActionController::API
 
   def add_credit
     ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:credit_amount].nil?
-    User.find(params[:id]).update_attributes(credit_amount: params[:credit_amount])
-    render json: {status: true, message: 'Updated Successfully!'}, status: 200
+    user = User.find(params[:id])
+    user.update_attributes(credit_amount: user.credit_amount.to_f + params[:credit_amount].to_f)
+    ppoi = PendingPoIndex.find(params[:id])
+    ppoi.update(is_credit_added: true)
+    render json: {status: true, message: 'Updated Successfully!', pending_po_index: ppoi.as_json()}, status: 200
   end
 
   private
