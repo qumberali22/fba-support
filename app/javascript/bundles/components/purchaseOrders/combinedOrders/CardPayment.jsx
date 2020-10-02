@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
-import { Card, Button, notification } from 'antd';
+import { Card, Button, notification, Alert } from 'antd';
 import { round } from 'lodash';
 import { CardElement, injectStripe } from 'react-stripe-elements';
+
+const formatAmount = (amount) => {
+  let value = '$0.00';
+  if (amount || amount === 0) {
+    value = round(amount, 2).toFixed(2);
+    value = `$${value}`;
+  }
+  return value;
+}
 
 const saveCard = (stripe, addNewCard, confirmPayment, setLoading, drawerExtras, closeModal) => {
   const { pending_po_index_id, balanceDue, user } = drawerExtras;
@@ -60,7 +69,11 @@ const CardPayment = (props) => {
     stripe,
     closeModal
   } = props;
-  const { balanceDue: amountToBeCharged } = drawerExtras || {};
+  const {
+    balanceDue: amountToBeCharged,
+    user
+  } = drawerExtras || {};
+  const { credit_amount: creditAmount } = user;
   const [loading, setLoading] = useState(false);
   return (
     <div>
@@ -77,6 +90,13 @@ const CardPayment = (props) => {
             ]}>
             <Card.Grid style={{ 'width': '100%' }}>
               <div style={{ textAlign: 'center' }}>
+                <Alert
+                  style={{ marginBottom: '20px' }}
+                  message={`Credit Amount: ${formatAmount(creditAmount)}`}
+                  description='Your credit amount will be given first priority while charging'
+                  type='info'
+                  showIcon
+                />
                 You will be charged <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
               </div>
             </Card.Grid>
