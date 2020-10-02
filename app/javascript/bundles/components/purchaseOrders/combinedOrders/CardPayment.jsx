@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Card, Button, notification } from 'antd';
+import { round } from 'lodash';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 
 const saveCard = (stripe, addNewCard, confirmPayment, setLoading, drawerExtras, closeModal) => {
-  const { pending_po_index_id, user } = drawerExtras;
+  const { pending_po_index_id, balanceDue, user } = drawerExtras;
   setLoading(true);
   stripe.createToken().then((response) => {
     setLoading(false);
@@ -24,7 +25,7 @@ const saveCard = (stripe, addNewCard, confirmPayment, setLoading, drawerExtras, 
       const { distro_stripe_id: distroStripeId } = user;
       if (success) {
         confirmPayment({
-          amount: 5.5,
+          amount: round(Number(balanceDue), 2),
           pendingPoIndexId: pending_po_index_id
         }).then(({ payload }) => {
           const { success, pendingPoIndex } = payload;
@@ -59,6 +60,7 @@ const CardPayment = (props) => {
     stripe,
     closeModal
   } = props;
+  const { balanceDue: amountToBeCharged } = drawerExtras || {};
   const [loading, setLoading] = useState(false);
   return (
     <div>
@@ -75,7 +77,7 @@ const CardPayment = (props) => {
             ]}>
             <Card.Grid style={{ 'width': '100%' }}>
               <div style={{ textAlign: 'center' }}>
-                You will be charged <b>$5.5</b> amount after adding card.
+                You will be charged <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
               </div>
             </Card.Grid>
             <Card.Grid style={{ 'width': '100%' }}>

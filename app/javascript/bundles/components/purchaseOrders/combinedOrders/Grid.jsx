@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
-import { getPreviewForPDF } from '../../../../utils/invoices/poInvoice';
+import { getPreviewForPDF, getPreviewForCreditMemoPDF } from '../../../../utils/invoices/poInvoice';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
@@ -97,6 +97,38 @@ const subGridReady = (params) => {
   subGridApi = params.api;
 }
 
+const poStatusUpdate = (params, props) => {
+  const { updatePendingPoIndices } = props;
+  let { newValue, oldValue, colDef, node } = params;
+  let { field } = colDef;
+  const { pending_po_index_id } = params.data;
+  if(newValue == 'N/A'){
+    newValue= '';
+  }
+  const pending_po_index = {};
+  pending_po_index[field] = newValue;
+  let isValueChanged = false;
+  if (newValue || newValue == '') {
+    newValue = newValue;
+    oldValue = oldValue;
+    params.data[field] = newValue;
+    isValueChanged = true;
+    updatePendingPoIndices({
+      id: pending_po_index_id,
+      updateObj: pending_po_index,
+    }).then(({ payload }) => {
+      if (payload) {
+        node.data.pending_status = payload.pending_po_index.pending_status;
+        subGridApi.redrawRows({
+          rowNodes: [node]
+        });
+      }
+    });
+  }
+
+  return isValueChanged;
+};
+
 const onKeywordFilterChange = _.debounce(function (event, props) {
   const { setKeywordFilter, setPageNumber, getCombinedOrders } = props;
   const keyword = event.target.value;
@@ -121,6 +153,56 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           field: 'user.full_name',
           width: 150,
           cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
+        },
+        {
+          headerName: 'Credit Amount',
+          field: 'user.credit_amount',
+          width: 130,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: "PO Status",
+          field: "pending_status",
+          width: 120,
+          editable: true,
+          cellEditor: 'agSelectCellEditor',
+          cellEditorParams: {
+            values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
+          },
+          cellRendererFramework: (params) => {
+            const { value } = params;
+            if (value && value !== 'N/A') {
+              return (
+                <div>
+                  <Tag
+                    color={
+                      value === "Completed"
+                        ? "#23C220"
+                        : value === "Rep Payout"
+                        ? "#EA9604"
+                        : value === "Invoice"
+                        ? "#3033F7"
+                        : value === "Inbound"
+                        ? "#E53838"
+                        : value === "Payment"
+                        ? "#9A34EA"
+                        : value === "Confirmed"
+                        ? "#EF62DE"
+                        : "#40A2FF"
+                    }
+                  >
+                    {value}
+                  </Tag>
+                  <Icon type="edit" />
+                </div>
+              );
+            }
+            return <div>
+              N/A
+              <Icon style={{ float: 'right', fontSize: '14px', marginTop: '5px' }} type="edit" />
+            </div>;
+          },
+          valueSetter: (params) => poStatusUpdate(params, props),
         },
         {
           headerName: 'Invoice Status',
@@ -222,9 +304,10 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           headerName: 'Actions',
           field: 'actions',
           pinned: 'right',
-          width: 85,
+          width: 170,
           cellRendererFramework: (params) => {
             const { data, node } = params;
+            const { pending_status } = data;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -259,6 +342,19 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
                     </Tooltip>
+                    <Tooltip title='Invoice'>
+                      <Button style={{ marginLeft: 5 }} onClick={() => handleViewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
+                        <Icon theme='filled' style={{ color: '#959598' }} type='file' />
+                      </Button>
+                    </Tooltip>
+                    {
+                      pending_status === 'Completed' &&
+                      <Tooltip title='Credit Memo'>
+                        <Button style={{ marginLeft: 5 }} onClick={() => handleViewCreditMemoPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
+                          <Icon type="dollar-circle" theme="filled" style={{ color: '#40A9FF' }} />
+                        </Button>
+                      </Tooltip>
+                    }
                   </div>
                 }
               </div>
@@ -292,18 +388,61 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
   };
 };
 
-const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
-  const pdfHash = {
+const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const pdfType = 'credit'
+  const pendingPoData = {
     ...data,
     order_id: orderIdValue
   }
-  const pdfPreview = getPreviewForPDF({ data: pdfHash });
-  
+  const { previewPDF, balanceDue } = getPreviewForCreditMemoPDF({ 
+    pendingPoData
+  });
   setDrawerExtras({
-    ...data
+    ...data,
+    balanceDue,
+    pdfType
   });
   setNodeReference(node)
-  setInvoicePDF(pdfPreview);
+  setInvoicePDF(previewPDF);
+  setIsPdfDrawerVisible(true);
+};
+
+const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const pdfType = 'salesOrder'
+  const pendingPoData = {
+    ...data,
+    order_id: orderIdValue
+  }
+  const { previewPDF, balanceDue } = getPreviewForPDF({ 
+    pendingPoData,
+    isPdfSimple: false
+  });
+  setDrawerExtras({
+    ...data,
+    balanceDue,
+    pdfType
+  });
+  setNodeReference(node)
+  setInvoicePDF(previewPDF);
+  setIsPdfDrawerVisible(true);
+}
+
+const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
+  const pdfType = 'simple'
+  const pendingPoData = {
+    ...data,
+    order_id: orderIdValue
+  }
+  const { previewPDF, balanceDue } = getPreviewForPDF({
+    pendingPoData,
+    isPdfSimple: true
+  });
+  setDrawerExtras({
+    ...data,
+    pdfType,
+    balanceDue
+  });
+  setInvoicePDF(previewPDF);
   setIsPdfDrawerVisible(true);
 }
 
@@ -532,6 +671,22 @@ const getColumnDefinitions = (props) => {
   ];
 }
 
+const savePaymentDataForCreditMemo = (creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
+  const updatedData = { 
+    ...drawerExtras
+  };
+  const { user } = updatedData;
+  user.credit_amount = creditAmount;
+  setDrawerExtras({
+    ...updatedData
+  });
+
+  nodeReference.data.user.credit_amount = creditAmount;
+  subGridApi.redrawRows({
+    rowNodes: [nodeReference]
+  });
+};
+
 const savePaymentData = (charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
@@ -566,6 +721,7 @@ const Grid = (props) => {
     getUsers,
     updateDistroCost,
     addNewCard,
+    confirmCreditPayment,
     confirmPayment
   } = props;
 
@@ -595,7 +751,7 @@ const Grid = (props) => {
               setIsAttachPoModalOpen(true);
             }}
             style={{ marginRight: 5 }}
-            icon='tool'
+            icon='exclamation-circle'
             type='primary'
             key='1'>
               Attach POs
@@ -619,7 +775,7 @@ const Grid = (props) => {
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search by OrderID"
-            style={{ width: 200 }}
+            style={{ width: 250 }}
           />
         ]}
       />
@@ -704,10 +860,12 @@ const Grid = (props) => {
           closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData)}
         />
         <InvoicePdfDrawer
+          savePaymentDataForCreditMemo={(creditAmount) => savePaymentDataForCreditMemo(creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged) => savePaymentData(charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
           addNewCard={addNewCard}
+          confirmCreditPayment={confirmCreditPayment}
           confirmPayment={confirmPayment}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}

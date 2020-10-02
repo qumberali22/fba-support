@@ -17,12 +17,15 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST':
     case 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST': {
       return {
         ...state,
         fetchingForCharging: true
       };
     }
+    case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS':
+    case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_FAILED':
     case 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS':
     case 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED': {
       return {

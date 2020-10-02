@@ -149,7 +149,8 @@ export const REPRICE_CHANGE_TREE_CODES = {
   productOutOfStockSetMaximum: 64,
   setToMinimum: 65,
   setToMaximum: 66,
-  setToMaximumForSleepMode: 67
+  setToMaximumForSleepMode: 67,
+  manualPriceChange: 68
 };
 
 const REPRICE_MAPPING = {
@@ -172,7 +173,8 @@ const REPRICE_MAPPING = {
   productOutOfStockSetMaximum: 'Set price to maximum because Out of stock',
   setToMinimum: 'Set price to minimum as price is below minimum',
   setToMaximum: 'Set price to maximum as price is above maximum',
-  setToMaximumForSleepMode: 'set price to maximum during sleep mode of repricer'
+  setToMaximumForSleepMode: 'set price to maximum during sleep mode of repricer',
+  manualPriceChange: 'Manual price change on minimum and maximum price change'
 };
 
 export const getChangeType = (obj, endValue) => {

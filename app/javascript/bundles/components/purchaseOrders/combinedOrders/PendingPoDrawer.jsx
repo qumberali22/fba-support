@@ -58,19 +58,31 @@ const getColumnDefinitions = (props) => {
   return [
     {
       headerName: 'Product Title',
-      field: 'seller_sku.item_name',
+      field: 'vendoritem.seller_sku.item_name',
       width: 400,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
+      cellRenderer: ({ value, data }) => {
+        const { vendoritem } = data;
+        const { vendorasin } = vendoritem;
+        if (value) {
+          return value;
+        } else if (vendorasin && vendorasin.name) {
+          return vendorasin.name;
+        } else if (vendoritem && vendoritem.vendortitle) {
+          return vendoritem.vendortitle;
+        } else {
+          return 'N/A';
+        }
+      }
     },
     {
       headerName: 'Seller SKU',
-      field: 'seller_sku.sku',
+      field: 'vendoritem.seller_sku.sku',
       width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'ASIN',
-      field: 'asin',
+      field: 'vendoritem.vendorasin.asin',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     },
@@ -114,7 +126,11 @@ const PendingPoDrawer = (props) => {
           marginTop: '55px',
         }}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={`Pending POs for ${drawerTitle}`}
+        title={
+          <div>
+            Pending POs for <b>{drawerTitle}</b>
+          </div>
+        }
         width='70%'
         maskClosable={false}
         onClose={closeDrawer}
