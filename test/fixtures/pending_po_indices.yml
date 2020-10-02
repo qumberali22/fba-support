@@ -23,6 +23,7 @@
 #  charged                 :boolean
 #  charged_at              :datetime
 #  distro_stripe_charge_id :string(255)
+#  is_credit_added         :boolean
 #
 # Indexes
 #

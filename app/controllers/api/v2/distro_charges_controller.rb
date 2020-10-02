@@ -25,21 +25,24 @@ class Api::V2::DistroChargesController < ActionController::API
       end
 
       credit = @user.credit_amount.to_f
+      amount = params[:amount].to_f
       if credit > 0.0
-        if credit >= params[:amount].to_f
-          @user.update(credit_amount: (credit - params[:amount].to_f))
-        elsif credit < params[:amount].to_f
+        if credit >= amount
+          @user.update(credit_amount: (credit - amount))
+          amount = credit - amount
+        elsif credit < amount
           @user.update(credit_amount: 0.0)
+          amount = amount - credit
         end
       end
       charge = Stripe::Charge.create({customer: @user.distro_stripe_id,
-        amount: (params[:amount].to_f * 100).to_i,
+        amount: (amount * 100).to_i,
         currency: "usd",
         description: "Pending Po Index Payment: #{@pending_po_index.po_code || @pending_po_index.po_name}",
         metadata: {
           type: "Pending Po Index",
           id: @pending_po_index.id,
-          total: params[:amount].to_f,
+          total: amount,
           name: @pending_po_index.po_code || @pending_po_index.po_name
         }
       }, distro_stripe_account_creds)
