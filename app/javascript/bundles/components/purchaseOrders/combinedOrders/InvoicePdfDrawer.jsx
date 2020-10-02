@@ -37,9 +37,11 @@ const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confir
         pendingPoIndexId
       }).then(({ payload }) => {
         const { success, pendingPoIndex } = payload;
-        const { charged } = pendingPoIndex;
+        const { charged, vendor } = pendingPoIndex;
+        const { user } = vendor;
+        const { credit_amount: creditAmount } = user;
         if (success) {
-          savePaymentData(distroStripeId, charged);
+          savePaymentData(distroStripeId, charged, creditAmount);
         } else {
           closeDrawer(false);
         }
@@ -66,16 +68,19 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirm
   }
 };
 
-const handleChargeForCredit = (userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
+const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     confirmCreditPayment({
       amount: round(amount, 2),
-      userId
+      userId,
+      pendingPoIndexId
     }).then(({ payload }) => {
       const { status } = payload;
       if (status) {
-        savePaymentDataForCreditMemo(round(amount, 2));
+        const { pendingPoIndex } = payload;
+        const { is_credit_added: isCreditAdded } = pendingPoIndex;
+        savePaymentDataForCreditMemo(round(amount, 2), isCreditAdded);
       } else {
         closeDrawer(false);
       }
@@ -109,7 +114,8 @@ const InvoicePdfPreview = (props) => {
     charged: isInvoiceAlreadyCharged,
     user,
     pending_po_index_id: pendingPoIndexId,
-    pdfType
+    pdfType,
+    is_credit_added: isCreditAdded
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
@@ -158,12 +164,12 @@ const InvoicePdfPreview = (props) => {
 
               (pdfType === 'credit' && 
               <Button
-                onClick={() => handleChargeForCredit(userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
-                disabled={fetchingForCharging || (Number(creditAmount) > 0)} 
+                onClick={() => handleChargeForCredit(pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
+                disabled={fetchingForCharging || isCreditAdded} 
                 icon='dollar' 
                 loading={fetchingForCharging}
                 type="primary">
-                  {fetchingForCharging ? 'Adding Credit' : (Number(creditAmount) > 0 ? 'Credit Added' : 'Add Credit') }
+                  {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit') }
               </Button>)
             }
           </div>

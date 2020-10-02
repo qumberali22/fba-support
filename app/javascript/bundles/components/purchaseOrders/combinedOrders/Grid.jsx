@@ -217,6 +217,18 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           }
         },
         {
+          headerName: 'Is Credit Added',
+          field: 'is_credit_added',
+          width: 155,
+          cellRendererFramework: ({ value }) => {
+            return (
+              <div>
+                <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'ADDED' : 'NOT ADDED'}</Tag>
+              </div>
+            );
+          }
+        },
+        {
           headerName: 'Vendor Order Cost',
           field: 'order_cost',
           width: 150,
@@ -671,28 +683,30 @@ const getColumnDefinitions = (props) => {
   ];
 }
 
-const savePaymentDataForCreditMemo = (creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
+const savePaymentDataForCreditMemo = (creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
   };
   const { user } = updatedData;
   user.credit_amount = creditAmount;
   setDrawerExtras({
-    ...updatedData
+    ...updatedData,
+    is_credit_added: isCreditAdded
   });
-
   nodeReference.data.user.credit_amount = creditAmount;
+  nodeReference.data.is_credit_added = isCreditAdded;
   subGridApi.redrawRows({
     rowNodes: [nodeReference]
   });
 };
 
-const savePaymentData = (charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference) => {
+const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
   };
   const { user } = updatedData;
   user.distro_stripe_id = distroStripeId;
+  user.credit_amount = creditAmount;
   setDrawerExtras({
     ...updatedData,
     charged
@@ -700,6 +714,7 @@ const savePaymentData = (charged, distroStripeId, drawerExtras, setDrawerExtras,
 
   nodeReference.data.charged = charged;
   nodeReference.data.user.distro_stripe_id = distroStripeId;
+  nodeReference.data.user.credit_amount = creditAmount;
   subGridApi.redrawRows({
     rowNodes: [nodeReference]
   });
@@ -860,8 +875,8 @@ const Grid = (props) => {
           closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData)}
         />
         <InvoicePdfDrawer
-          savePaymentDataForCreditMemo={(creditAmount) => savePaymentDataForCreditMemo(creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
-          savePaymentData={(distroStripeId, charged) => savePaymentData(charged, distroStripeId, drawerExtras, setDrawerExtras, nodeReference)}
+          savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
+          savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
           addNewCard={addNewCard}
