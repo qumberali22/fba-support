@@ -155,9 +155,12 @@ class GenerateFileOutputService
       pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
       data_set["charged"] = ppoi&.charged
+      data_set["pending_status"] = ppoi&.pending_status
       data_set["charged_at"] = ppoi&.charged_at
+      data_set["distro_cost"] = ppoi&.vendorasins.joins(:asin_with_costs).sum("asin_with_costs.cost").round(2)
+      data_set["is_credit_added"] = ppoi&.is_credit_added
       data_set["user"] = ppoi&.vendor&.user
-      data_set["pending_pos"] = pick_data(ppoi&.pending_pos)
+      data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
     end
     final_data
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200922085500) do
+ActiveRecord::Schema.define(version: 20201002092014) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -67,6 +67,15 @@ ActiveRecord::Schema.define(version: 20200922085500) do
     t.string  "asin_str",                                                null: false
     t.index ["asin_str"], name: "index_asin_sellers_on_asin_str", using: :btree
     t.index ["seller_id"], name: "index_asin_sellers_on_seller_id", using: :btree
+  end
+
+  create_table "asin_with_costs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "order_id"
+    t.integer  "vendorasin_id"
+    t.float    "cost",          limit: 24
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
+    t.index ["vendorasin_id"], name: "index_asin_with_costs_on_vendorasin_id", using: :btree
   end
 
   create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -824,6 +833,8 @@ ActiveRecord::Schema.define(version: 20200922085500) do
     t.boolean  "charged"
     t.datetime "charged_at"
     t.string   "distro_stripe_charge_id"
+    t.boolean  "is_credit_added"
+    t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
@@ -1424,6 +1435,7 @@ ActiveRecord::Schema.define(version: 20200922085500) do
     t.float    "additional_cost",                  limit: 24, default: 0.0
     t.boolean  "allow_editing_of_costs",                      default: true
     t.string   "distro_stripe_id"
+    t.float    "credit_amount",           limit: 24
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

@@ -23,9 +23,11 @@
 #  charged                 :boolean
 #  charged_at              :datetime
 #  distro_stripe_charge_id :string(255)
+#  is_credit_added         :boolean
 #
 # Indexes
 #
+#  index_pending_po_indices_on_order_id         (order_id)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
@@ -33,6 +35,7 @@
 class PendingPoIndex < ApplicationRecord
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
+  has_many    :vendorasins, through: :pending_pos
   has_many    :inbound_shipments
   has_many    :customer_invoices, dependent: :delete_all
   after_create :set_po_index

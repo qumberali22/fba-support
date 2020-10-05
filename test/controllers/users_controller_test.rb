@@ -64,6 +64,7 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
+#  credit_amount                    :float(24)
 #
 # Indexes
 #

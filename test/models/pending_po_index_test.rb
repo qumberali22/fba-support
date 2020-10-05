@@ -23,9 +23,11 @@
 #  charged                 :boolean
 #  charged_at              :datetime
 #  distro_stripe_charge_id :string(255)
+#  is_credit_added         :boolean
 #
 # Indexes
 #
+#  index_pending_po_indices_on_order_id         (order_id)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
