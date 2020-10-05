@@ -350,23 +350,46 @@ const generateCreditMemoPDF = (poData) => {
   pdfDoc.setFontSize(12);
 
   const balanceDue = subTotal || 0.0;
+  const formattedSubTotal = `${formatAmount(subTotal)}`;
   const formattedBalanceDue = `${formatAmount(balanceDue)}`;
 
-  pdfDoc.line(360, tableHeight + 45, maxY, tableHeight + 45);
+  const aggregateValueList = [
+    formattedSubTotal
+  ];
 
-  pdfDoc.setTextColor(0, 0, 0);
+  const aggregateColumnList = [
+    'SUB TOTAL'
+  ];
 
-  pdfDoc.setFontSize(15);
+  pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text('SUB TOTAL', 365, tableHeight + 35);
-  pdfDoc.text(formattedBalanceDue, 510, tableHeight + 35);
+  let i = 0;
+  while (i < aggregateColumnList.length) {
+    const key = aggregateColumnList[i];
+    const value = aggregateValueList[i];
+
+    pdfDoc.text(key, 510, tableHeight, 'right');
+    pdfDoc.text(value, 535, tableHeight);
+
+    tableHeight += 10;
+
+    if (tableHeight >= maxY) {
+      pdfDoc.addPage();
+      tableHeight = 25;
+    }
+
+    i += 1;
+  }
+
+  pdfDoc.line(400, tableHeight, maxY, tableHeight);
 
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('BALANCE DUE', 365, tableHeight + 66);
-  pdfDoc.text(formattedBalanceDue, 510, tableHeight + 66);
+  pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
+  pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
-  pdfDoc.line(360, (tableHeight + 80), maxY, (tableHeight + 80));
+  pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
+
   return {
     pdfDoc,
     balanceDue
@@ -490,33 +513,54 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
     }
   });
 
-  tableHeight += 40;
-  pdfDoc.setFontSize(12);
-
   let balanceDue = subTotal || 0.0;
   balanceDue += cardSubCharge || 0.0;
 
-  subTotal = `${formatAmount(subTotal)}`;
-
   if (!isPdfSimple) {
-    pdfDoc.line(360, tableHeight + 45, maxY, tableHeight + 45);
+    tableHeight += 40;
 
+    const formattedSubTotal = formatAmount(subTotal);
+    const formattedBalanceDue = formatAmount(balanceDue);
+    const stripeFees = formatAmount(cardSubCharge);
+
+    const aggregateValueList = [
+      formattedSubTotal,
+      stripeFees
+    ];
+
+    const aggregateColumnList = [
+      'SUB TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
+    ];
+
+    pdfDoc.setFontSize(12);
+    pdfDoc.setFontStyle('normal');
     pdfDoc.setTextColor(0, 0, 0);
 
-    pdfDoc.setFontSize(15);
-    pdfDoc.setFontStyle('normal');
-    pdfDoc.text('SUB TOTAL', 365, tableHeight + 20);
-    pdfDoc.text(subTotal, 510, tableHeight + 20);
+    let i = 0;
+    while (i < aggregateColumnList.length) {
+      const key = aggregateColumnList[i];
+      const value = aggregateValueList[i];
+      pdfDoc.text(key, 510, tableHeight, 'right');
+      pdfDoc.text(value, 535, tableHeight);
 
-    pdfDoc.text('CREDIT CARD SURCHARGE (3.5%)', 210, tableHeight + 37);
-    pdfDoc.text(formatAmount(cardSubCharge), 510, tableHeight + 37);
+      tableHeight += 15;
+
+      if (tableHeight >= maxY) {
+        pdfDoc.addPage();
+        tableHeight = 25;
+      }
+
+      i += 1;
+    }
+
+    pdfDoc.line(400, tableHeight, maxY, tableHeight);
 
     pdfDoc.setFontSize(15);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text('BALANCE DUE', 365, tableHeight + 66);
-    pdfDoc.text(formatAmount(balanceDue), 510, tableHeight + 66);
+    pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
+    pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
-    pdfDoc.line(360, (tableHeight + 80), maxY, (tableHeight + 80));
+    pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
   }
   return {
     pdfDoc,

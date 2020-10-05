@@ -59,7 +59,7 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'Product Title',
       field: 'vendoritem.seller_sku.item_name',
-      width: 400,
+      width: 550,
       cellRenderer: ({ value, data }) => {
         const { vendoritem } = data;
         const { vendorasin } = vendoritem;
@@ -77,35 +77,35 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'Seller SKU',
       field: 'vendoritem.seller_sku.sku',
-      width: 170,
+      width: 200,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'ASIN',
       field: 'vendoritem.vendorasin.asin',
-      width: 150,
+      width: 130,
       cellRenderer: ({ value }) => value || 'N/A'
     },
-    {
-      headerName: 'Distro Cost',
-      field: 'distro_cost',
-      width: 160,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        if (value && value >= 0) {
-          value = parseFloat(value)
-        }
-        return (
-          <div>
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
-            {(value && value >= 0) ? `$${value}` : 'N/A'}
-          </div>
-        );
-      },
-      valueSetter: (params) => distroCostSetter(params, props)
-    }
+    // {
+    //   headerName: 'Distro Cost',
+    //   field: 'distro_cost',
+    //   width: 160,
+    //   editable: true,
+    //   filter: false,
+    //   cellRendererFramework: (params) => {
+    //     let { value } = params;
+    //     if (value && value >= 0) {
+    //       value = parseFloat(value)
+    //     }
+    //     return (
+    //       <div>
+    //         <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+    //         {(value && value >= 0) ? `$${value}` : 'N/A'}
+    //       </div>
+    //     );
+    //   },
+    //   valueSetter: (params) => distroCostSetter(params, props)
+    // }
   ];
 };
 
