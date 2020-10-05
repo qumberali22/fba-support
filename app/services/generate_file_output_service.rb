@@ -153,27 +153,14 @@ class GenerateFileOutputService
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
-
-    blue_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    green_row_style    = work_book.styles.add_style({alignment: {vertical: :top}, sz: 18})
-
-    blue_header_indexes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 13, 14]
-    yellow_header_indexes = [4, 10, 11, 12, 16]
+    header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
     work_book.add_worksheet(name: "Purchase Orders Recon") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
-        if blue_header_indexes.include? header_cell_index
-          header_cell.style = blue_header_style
-        elsif yellow_header_indexes.include? header_cell_index
-          header_cell.style = yellow_header_style
-        else
-          header_cell.style = white_header_style
-        end
+        header_cell.style = header_style
       end
       sheet.sheet_view.pane do |pane|
         pane.top_left_cell = "A2"
@@ -190,13 +177,16 @@ class GenerateFileOutputService
         next unless pending_po_array.present?
 
         pending_po_array.each do |po_item|
-          sheet.add_row po_item.values
+          sheet.add_row po_item.values, types: [nil, :string]
         end
       end
     end
 
     File.write(output_file_url, xlsx_package.to_stream.read)
-    s3_object = S3_BUCKET.put_object({ key: "recon-#{Rails.env}.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
+    byebug
+    s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
 

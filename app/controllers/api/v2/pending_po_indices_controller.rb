@@ -175,6 +175,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {stats: stats}
   end
 
+  def download_recon_file
+    pending_po_indices = PendingPoIndex.where(id: params[:ids])
+    file_url = GenerateFileOutputService.generate_pos_xlsx(pending_po_indices)
+    render json: {
+      file_url: file_url
+    }
+  end
+
   private
 
   def pending_po_indices_params
