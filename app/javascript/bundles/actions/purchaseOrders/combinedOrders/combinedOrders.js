@@ -165,7 +165,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
   });
 };
 
-export const confirmCreditPayment = ({ amount, userId }) => (dispatch) => {
+export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'put',
@@ -174,10 +174,12 @@ export const confirmCreditPayment = ({ amount, userId }) => (dispatch) => {
       'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
     params: {
-      credit_amount: amount
+      credit_amount: amount,
+      pending_po_index_id: pendingPoIndexId
     }
   }).then(({ data }) => {
     const {
+      pending_po_index: pendingPoIndex,
       status,
       message
     } = data;
@@ -188,7 +190,7 @@ export const confirmCreditPayment = ({ amount, userId }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status } });
+      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status, pendingPoIndex } });
     }
 
     notification.warning({
