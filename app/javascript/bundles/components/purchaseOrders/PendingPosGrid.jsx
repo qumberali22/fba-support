@@ -7,6 +7,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
 import { exportAsXlsx } from '../../actions/utils/export';
+import { DECIMAL, wholeNumber } from '../../../utils/regex';
+import { formatDefaultCurrency } from '../../../utils/format';
 
 const { Option } = Select;
 
@@ -74,116 +76,6 @@ class Grid extends React.Component {
     const { id } = params || {};
 
     getTotalQuantities(selectedPendingIdList, id);
-  }
-
-  pendingPoUpdate = (params) => {
-    const { updatePendingPo } = this.props;
-
-    let { newValue, oldValue , colDef, node } = params;
-    let { field } = colDef;
-    const { id } = params.data;
-
-    const pending_po_index = {
-    }
-    pending_po_index[field] = newValue;
-    let isValueChanged = false;
-    if (newValue) {
-      if(field == "invoice_number"){
-        newValue = newValue;
-        oldValue = oldValue;
-          params.data[field]= newValue;
-          isValueChanged = true;
-          updatePendingPo({
-            id,
-            updateObj: pending_po_index
-          }).then(({ payload }) => {
-            if (payload) {
-              node.data = payload.pending_po;
-              this.gridApi.redrawRows({
-                rowNodes: [node]
-              });
-
-              this.selectPendingRow();
-            }
-          });
-      } else {
-        if(field == "ship_fee"){
-          var isNumber = /^-?\d+\.?\d*$/.test(newValue);
-          if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
-            newValue = parseFloat(newValue, 10);
-            oldValue = parseFloat(oldValue, 10);
-              if (newValue >= 0 && newValue !== oldValue) {
-                params.data[field]= newValue;
-                isValueChanged = true;
-                updatePendingPo({
-                  id,
-                  updateObj: pending_po_index
-                }).then(({ payload }) => {
-                  if (payload) {
-                    node.data = payload.pending_po;
-                    this.gridApi.redrawRows({
-                      rowNodes: [node]
-                    });
-
-                    this.selectPendingRow()
-                  }
-                });
-            }
-        }
-      } else if(field == "cost"){
-        var isNumber = /^-?\d+\.?\d*$/.test(newValue);
-        if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
-          newValue = parseFloat(newValue, 10);
-          oldValue = parseFloat(oldValue, 10);
-            if (newValue > 0 && newValue !== oldValue) {
-              params.data[field]= newValue;
-              isValueChanged = true;
-              updatePendingPo({
-                id,
-                updateObj: pending_po_index
-              }).then(({ payload }) => {
-                if (payload) {
-                  node.data = payload.pending_po;
-                  this.gridApi.redrawRows({
-                    rowNodes: [node]
-                  });
-
-                  this.selectPendingRow();
-                }
-              });
-          }
-          else{
-            notification.warning({
-              message: 'Please Enter a Valid Cost Value',
-              duration: 3,
-              top: 60
-            });
-          }
-      }
-    } else {
-          newValue = parseInt(newValue, 10);
-          oldValue = parseInt(oldValue, 10);
-          if (newValue >= 0 && newValue !== oldValue) {
-            params.data[field]= newValue;
-            isValueChanged = true;
-            updatePendingPo({
-              id,
-              updateObj: pending_po_index
-            }).then(({ payload }) => {
-              if (payload) {
-                node.data = payload.pending_po;
-                this.gridApi.redrawRows({
-                  rowNodes: [node]
-                });
-
-                this.selectPendingRow();
-              }
-            });
-          }
-        }
-    }
-   }
-    return isValueChanged;
   }
 
   columnDefinitions = [
@@ -313,7 +205,11 @@ class Grid extends React.Component {
             </div>
           );
         },
-        valueSetter: this.pendingPoUpdate
+        valueSetter: ({ oldValue, newValue, data }) => {
+          if (oldValue == newValue || !wholeNumber.test(newValue)) return false;
+          data.order_quantity = newValue;
+          return true;
+        }
       }, {
         headerName: 'On Invoice',
         field: 'quantity_on_invoice',
@@ -329,7 +225,11 @@ class Grid extends React.Component {
             </div>
           );
         },
-        valueSetter: this.pendingPoUpdate
+        valueSetter: ({ oldValue, newValue, data }) => {
+          if (oldValue == newValue || !wholeNumber.test(newValue)) return false;
+          data.quantity_on_invoice = newValue;
+          return true;
+        }
       }]
     }, {
       headerName: '@3PL',
@@ -435,7 +335,11 @@ class Grid extends React.Component {
               </div>
           );
         },
-        valueSetter: this.pendingPoUpdate,
+        valueSetter: ({ oldValue, newValue, data }) => {
+          if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+          data.reimbursed = newValue;
+          return true;
+        }
       }]
     }, {
       headerName: 'Cost',
@@ -455,7 +359,11 @@ class Grid extends React.Component {
             </div>
           );
         },
-        valueSetter: this.pendingPoUpdate
+        valueSetter: ({ oldValue, newValue, data }) => {
+          if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+          data.cost = newValue;
+          return true;
+        }
       }, {
         headerName: 'Ship Fee',
         field: 'ship_fee',
@@ -473,7 +381,11 @@ class Grid extends React.Component {
             </div>
           );
         },
-        valueSetter: this.pendingPoUpdate
+        valueSetter: ({ oldValue, newValue, data }) => {
+          if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+          data.ship_fee = newValue;
+          return true;
+        }
       }, {
         headerName: 'On Order',
         field: 'order_cost',
@@ -507,7 +419,11 @@ class Grid extends React.Component {
           </div>
         );
       },
-      valueSetter: this.pendingPoUpdate
+      valueSetter: ({ oldValue, newValue, data }) => {
+        if (oldValue == newValue) return false;
+        data.invoice_number = newValue;
+        return true;
+      }
     },{
       headerName: 'Date',
       field: 'created_at',
@@ -604,6 +520,74 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
+    },
+    {
+      headerName: 'Vendor Credit',
+      field: 'vendor_credit',
+      width: 150,
+      editable: true,
+      valueSetter: ({ oldValue, newValue, data }) => {
+        if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+        data.vendor_credit = newValue;
+        return true;
+      },
+      cellRendererFramework: ({ value }) => (
+        <div>
+          {formatDefaultCurrency({ value })}
+          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+        </div>
+      )
+    },
+    {
+      headerName: 'Credit Charge',
+      field: 'credit_charge',
+      width: 120,
+      editable: true,
+      valueSetter: ({ oldValue, newValue, data }) => {
+        if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+        data.credit_charge = newValue;
+        return true;
+      },
+      cellRendererFramework: ({ value }) => (
+        <div>
+          {formatDefaultCurrency({ value })}
+          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+        </div>
+      )
+    },
+    {
+      headerName: 'Notes',
+      field: 'notes',
+      width: 120,
+      editable: true,
+      valueSetter: ({ oldValue, newValue, data }) => {
+        if (oldValue == newValue) return false;
+        data.notes = newValue;
+        return true;
+      },
+      cellRendererFramework: ({ value }) => (
+        <div>
+          {value}
+          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+        </div>
+      )
+    },
+    {
+      headerName: 'Corrective Action',
+      field: 'corrective_action',
+      width: 120,
+      editable: true,
+      valueSetter: ({ oldValue, newValue, data }) => {
+        if (oldValue == newValue) return false;
+        data.corrective_action = newValue;
+        return true;
+      },
+      cellRendererFramework: ({ value }) => (
+        <div>
+          {value}
+          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+        </div>
+      )
     }
   ];
 
@@ -684,6 +668,34 @@ class Grid extends React.Component {
     getPendingPoDetails(id);
   }, 500)
 
+  handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
+    const { updatePendingPo } = this.props;
+    const { field } = colDef;
+    const { data } = node;
+
+    updatePendingPo({
+      id: data.id,
+      updateObj: { [field]: newValue }
+    })
+      .then(({ payload }) => {
+        if (!payload) {
+          node.data[field] = oldValue;
+          this.gridApi.refreshCells({
+            rowNodes: [node],
+            force: true
+          });
+          return;
+        }
+
+        node.data = payload.pending_po;
+        this.gridApi.refreshCells({
+          rowNodes: [node],
+          force: true
+        });
+
+      });
+  }
+
   render() {
     const { pagination, total_records, pendingPos, fetching, stats } = this.props;
     const { amz_received_cost,
@@ -755,6 +767,7 @@ class Grid extends React.Component {
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={pendingPos}
+              onCellValueChanged={this.handleOnChangedCell}
               rowHeight={30}
               enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
