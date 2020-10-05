@@ -78,9 +78,11 @@ const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, s
     }).then(({ payload }) => {
       const { status } = payload;
       if (status) {
-        const { pendingPoIndex } = payload;
+        const { pendingPoIndex, user } = payload;
+        const { credit_amount: creditAmount } = user;
+
         const { is_credit_added: isCreditAdded } = pendingPoIndex;
-        savePaymentDataForCreditMemo(round(amount, 2), isCreditAdded);
+        savePaymentDataForCreditMemo(creditAmount, isCreditAdded);
       } else {
         closeDrawer(false);
       }

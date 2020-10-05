@@ -179,6 +179,7 @@ export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (d
     }
   }).then(({ data }) => {
     const {
+      user,
       pending_po_index: pendingPoIndex,
       status,
       message
@@ -190,7 +191,7 @@ export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (d
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status, pendingPoIndex } });
+      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status, pendingPoIndex, user } });
     }
 
     notification.warning({
