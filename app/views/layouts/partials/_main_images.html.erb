@@ -6,17 +6,30 @@
     <%= image_tag "half-screen.png" %>
   </div>
 </div>
+<!-- <div class="homepage-video">
+  <iframe src="https://player.vimeo.com/video/463695159?autoplay=1&loop=1&autopause=0" width="700" height="400" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</div> -->
 <div class="custom-container">
   <div class="business-amazon">
-    <div class="right-content">
-      <div class="title">Jumpstart your business on Amazon</div>
-      <div class="info">Imagine having exactly what you need to start your Amazon Wholesale business today</div>
-      <div class="btn-wrapper">
-        <%= link_to new_user_registration_path do  %>
-          <button type="button" class="purple-btn">Get started now</button>
-        <% end %>
-      </div>
-      <%= link_to "Book a FREE strategy call Today!", "https://calendly.com/fba-steve/", class: "free-call-link", target: "_blank" %>
+    <div class="row">
+      <div class="col-md-12">
+    <div class="homepage-video  text-center">
+      <iframe class="Homepage-innerVideo"  src="https://player.vimeo.com/video/463695159?autoplay=1&loop=1&autopause=0"  frameborder="0" scrolling="no" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
+    </div>
+    <div class="col-md-12">
+      <div class="right-content">
+        <div class="title">Jumpstart your business on Amazon</div>
+        <div class="info">Imagine having exactly what you need to start your Amazon Wholesale business today</div>
+        <div class="btn-wrapper">
+          <%= link_to new_user_registration_path do  %>
+            <button type="button" class="purple-btn">Get started now</button>
+          <% end %>
+        </div>
+        <%= link_to "Book a FREE strategy call Today!", "https://calendly.com/fba-steve/", class: "free-call-link", target: "_blank" %>
+      </div>
+    </div>
+    </div>
+
   </div>
 </div>

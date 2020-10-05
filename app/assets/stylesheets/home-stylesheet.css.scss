@@ -7424,7 +7424,7 @@ p {
 .blue-back .amazon-screens {
   position: absolute;
   right: 0;
-  top: 57px;
+  top: 350px;
 }
 .blue-back .amazon-screens .screen1 {
   float: left;
@@ -8212,9 +8212,6 @@ footer .question span a:hover {
   }
   .blue-back .amazon-screens {
     position: relative;
-    right: 0;
-    top: 57px;
-    float: right;
   }
 
   .esential-tools .esential-amazon {
@@ -8231,6 +8228,7 @@ footer .question span a:hover {
   }
   .business-amazon .right-content {
     width: 100%;
+
   }
 
   .business-section {
@@ -8279,6 +8277,7 @@ footer .question span a:hover {
   }
   .business-amazon .right-content {
     width: 100%;
+      text-align: center;
   }
   .business-amazon .right-content .title {
     font-size: 24px;
@@ -8723,9 +8722,6 @@ footer .footer-link .contact-link {
   }
   .blue-back .amazon-screens {
     position: relative;
-    right: 0;
-    top: 57px;
-    float: right;
   }
 
   .esential-tools .esential-amazon {
