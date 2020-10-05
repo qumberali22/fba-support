@@ -32,9 +32,7 @@ export const getCombinedOrders = () => (dispatch, getState) => {
 
 export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST' });
-  const pending_po_index = {
-    ...updateObj
-  };
+  const pending_po_index = updateObj;
   return axios({
     method: 'put',
     url: `/api/v2/pending_po_indices/${id}`,
