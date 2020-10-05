@@ -526,6 +526,7 @@ class Grid extends React.Component {
       field: 'vendor_credit',
       width: 150,
       editable: true,
+      exportRenderer: ({ value }) => value || 0,
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
         data.vendor_credit = newValue;
@@ -543,6 +544,7 @@ class Grid extends React.Component {
       field: 'credit_charge',
       width: 120,
       editable: true,
+      exportRenderer: ({ value }) => value || 0,
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
         data.credit_charge = newValue;
@@ -560,6 +562,7 @@ class Grid extends React.Component {
       field: 'notes',
       width: 120,
       editable: true,
+      exportRenderer: ({ value }) => value || 'N/A',
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue) return false;
         data.notes = newValue;
@@ -567,7 +570,7 @@ class Grid extends React.Component {
       },
       cellRendererFramework: ({ value }) => (
         <div>
-          {value}
+          {value || 'N/A'}
           <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
         </div>
       )
@@ -577,6 +580,7 @@ class Grid extends React.Component {
       field: 'corrective_action',
       width: 120,
       editable: true,
+      exportRenderer: ({ value }) => value || 'N/A',
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue) return false;
         data.corrective_action = newValue;
@@ -584,7 +588,7 @@ class Grid extends React.Component {
       },
       cellRendererFramework: ({ value }) => (
         <div>
-          {value}
+          {value || 'N/A'}
           <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
         </div>
       )
