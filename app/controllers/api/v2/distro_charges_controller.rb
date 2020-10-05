@@ -30,11 +30,17 @@ class Api::V2::DistroChargesController < ActionController::API
         if credit >= amount
           @user.update(credit_amount: (credit - amount))
           amount = credit - amount
-        elsif credit < amount
+        else
           @user.update(credit_amount: 0.0)
           amount = amount - credit
         end
       end
+
+      if amount <= 0
+        @pending_po_index.update(charged: true, charged_at: Time.now)
+        ((render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200);return)
+      end
+
       charge = Stripe::Charge.create({customer: @user.distro_stripe_id,
         amount: (amount * 100).to_i,
         currency: "usd",

@@ -160,7 +160,6 @@ export const submitReceiving = ({
         const { response } = error || {};
         const { data } = response || {};
         const { msg } = data || {};
-
         notification.error({
           message: 'SUBMIT RECEIVING',
           description: msg || error.message,
