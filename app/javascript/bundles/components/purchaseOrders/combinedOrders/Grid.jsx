@@ -217,13 +217,13 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           }
         },
         {
-          headerName: 'Is Credit Added',
+          headerName: 'Credit Memo Issued',
           field: 'is_credit_added',
-          width: 155,
+          width: 160,
           cellRendererFramework: ({ value }) => {
             return (
               <div>
-                <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'ADDED' : 'NOT ADDED'}</Tag>
+                <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'TRUE' : 'FALSE'}</Tag>
               </div>
             );
           }
@@ -528,7 +528,7 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'OrderID',
       field: 'order_id',
-      width: 130,
+      width: 160,
       cellRenderer: 'agGroupCellRenderer'
     },
     {

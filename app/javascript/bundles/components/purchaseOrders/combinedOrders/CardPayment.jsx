@@ -92,12 +92,12 @@ const CardPayment = (props) => {
               <div style={{ textAlign: 'center' }}>
                 <Alert
                   style={{ marginBottom: '20px' }}
-                  message={`Credit Amount: ${formatAmount(creditAmount)}`}
+                  message={`User Credit: ${formatAmount(creditAmount)}`}
                   description='Your credit amount will be given first priority while charging'
                   type='info'
                   showIcon
                 />
-                You will be charged <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
+                You will be charged total of <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
               </div>
             </Card.Grid>
             <Card.Grid style={{ 'width': '100%' }}>

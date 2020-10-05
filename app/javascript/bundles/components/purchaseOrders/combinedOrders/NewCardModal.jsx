@@ -17,6 +17,7 @@ const NewCardModal = (props) => {
   return (
     <div>
       <Modal
+        width='50%'
         title="Add New Card"
         destroyOnClose
         maskClosable={false}

@@ -350,42 +350,13 @@ const generateCreditMemoPDF = (poData) => {
   pdfDoc.setFontSize(12);
 
   const balanceDue = subTotal || 0.0;
-  const formattedSubTotal = `${formatAmount(subTotal)}`;
   const formattedBalanceDue = `${formatAmount(balanceDue)}`;
-
-  const aggregateValueList = [
-    formattedSubTotal
-  ];
-
-  const aggregateColumnList = [
-    'SUB TOTAL'
-  ];
-
-  pdfDoc.setFontSize(13);
-  pdfDoc.setFontStyle('normal');
-  let i = 0;
-  while (i < aggregateColumnList.length) {
-    const key = aggregateColumnList[i];
-    const value = aggregateValueList[i];
-
-    pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(value, 535, tableHeight);
-
-    tableHeight += 10;
-
-    if (tableHeight >= maxY) {
-      pdfDoc.addPage();
-      tableHeight = 25;
-    }
-
-    i += 1;
-  }
 
   pdfDoc.line(400, tableHeight, maxY, tableHeight);
 
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
+  pdfDoc.text('EXTRA CHARGED', 500, tableHeight + 20, 'right');
   pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));

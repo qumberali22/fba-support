@@ -17,16 +17,16 @@ const formatAmount = (amount) => {
 
 const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confirmPayment, distroStripeId, closeDrawer, creditAmount) => {
   confirm({
-    width: '40%',
+    width: '50%',
     icon: <Icon style={{ color: '#40A9FF' }} theme='filled' type="exclamation-circle" />,
     content: <div style={{ textAlign: 'center' }}>
         <Alert
-          message={`Credit Amount: ${formatAmount(creditAmount)}`}
+          message={`User Credit: ${formatAmount(creditAmount)}`}
           description='Your credit amount will be given first priority while charging'
           type='info'
         />
         <div style={{ marginTop: '20px' }}>
-          You will be charged <b>{formatAmount(amount)}</b>
+          You will be charged total of <b>{formatAmount(amount)}</b>
         </div>
     </div>,
     cancelText: 'Close',
@@ -152,17 +152,17 @@ const InvoicePdfPreview = (props) => {
               textAlign: 'right',
             }}>
             {
-              (pdfType === 'salesOrder') ?
+              (pdfType === 'salesOrder' && Number(balanceDue) > 0) ?
               <Button
                 onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
                 disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
                 icon='dollar' 
                 loading={fetchingForCharging}
                 type="primary">
-                  {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge') }
+                  {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
               </Button> : 
 
-              (pdfType === 'credit' && 
+              ((pdfType === 'credit' && Number(balanceDue) > 0) &&
               <Button
                 onClick={() => handleChargeForCredit(pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
                 disabled={fetchingForCharging || isCreditAdded} 
