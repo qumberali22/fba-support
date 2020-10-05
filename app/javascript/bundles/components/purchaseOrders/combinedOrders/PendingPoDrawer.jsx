@@ -85,27 +85,7 @@ const getColumnDefinitions = (props) => {
       field: 'vendoritem.vendorasin.asin',
       width: 130,
       cellRenderer: ({ value }) => value || 'N/A'
-    },
-    // {
-    //   headerName: 'Distro Cost',
-    //   field: 'distro_cost',
-    //   width: 160,
-    //   editable: true,
-    //   filter: false,
-    //   cellRendererFramework: (params) => {
-    //     let { value } = params;
-    //     if (value && value >= 0) {
-    //       value = parseFloat(value)
-    //     }
-    //     return (
-    //       <div>
-    //         <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
-    //         {(value && value >= 0) ? `$${value}` : 'N/A'}
-    //       </div>
-    //     );
-    //   },
-    //   valueSetter: (params) => distroCostSetter(params, props)
-    // }
+    }
   ];
 };
 

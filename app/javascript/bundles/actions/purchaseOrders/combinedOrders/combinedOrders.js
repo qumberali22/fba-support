@@ -32,9 +32,7 @@ export const getCombinedOrders = () => (dispatch, getState) => {
 
 export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST' });
-  const pending_po_index = {
-    ...updateObj
-  };
+  const pending_po_index = updateObj;
   return axios({
     method: 'put',
     url: `/api/v2/pending_po_indices/${id}`,
@@ -179,6 +177,7 @@ export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (d
     }
   }).then(({ data }) => {
     const {
+      user,
       pending_po_index: pendingPoIndex,
       status,
       message
@@ -190,7 +189,7 @@ export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (d
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status, pendingPoIndex } });
+      return dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { status, pendingPoIndex, user } });
     }
 
     notification.warning({

@@ -169,6 +169,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           cellEditorParams: {
             values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
           },
+          exportRenderer: ({ value }) => value || 'N/A',
           cellRendererFramework: (params) => {
             const { value } = params;
             if (value && value !== 'N/A') {
@@ -208,6 +209,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           headerName: 'Invoice Status',
           field: 'charged',
           width: 125,
+          exportRenderer: ({ value }) => value ? 'PAID' : 'UNPAID',
           cellRendererFramework: ({ value }) => {
             return (
               <div>
@@ -220,6 +222,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           headerName: 'Credit Memo Issued',
           field: 'is_credit_added',
           width: 160,
+          exportRenderer: ({ value }) => value ? 'TRUE' : 'FALSE',
           cellRendererFramework: ({ value }) => {
             return (
               <div>
@@ -319,7 +322,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
           width: 170,
           cellRendererFramework: (params) => {
             const { data, node } = params;
-            const { pending_status } = data;
+            const { pending_status, charged } = data;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -360,7 +363,7 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGrid
                       </Button>
                     </Tooltip>
                     {
-                      pending_status === 'Completed' &&
+                      (pending_status === 'Completed' && charged) &&
                       <Tooltip title='Credit Memo'>
                         <Button style={{ marginLeft: 5 }} onClick={() => handleViewCreditMemoPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                           <Icon type="dollar-circle" theme="filled" style={{ color: '#40A9FF' }} />
