@@ -19,9 +19,9 @@ class Api::V2::TransportPlansController < ActionController::API
   end
 
   def users
-    @users = current_user.admin? ? User.all : []
+    @users = current_user.admin? ? User.joins(:inbound_shipments).uniq : []
     render json: {
-      users: @users.joins(:inbound_shipments).uniq
+      users: @users
     }
   end
 
