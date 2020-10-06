@@ -291,7 +291,7 @@ class Vendorasin < ApplicationRecord
 
   def as_json(options={order_id: "" })
     super.tap do |hash|
-      hash["asin_with_costs"] = options[:order_id].present? ? asin_with_costs.where(order_id: options[:order_id]).as_json() : []
+      hash["asin_with_cost"] = options[:order_id].present? ? asin_with_costs.find_by_order_id(options[:order_id]).as_json() : nil
     end
   end
 
