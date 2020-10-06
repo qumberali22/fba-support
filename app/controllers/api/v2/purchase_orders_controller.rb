@@ -211,8 +211,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def cost_by_order_id
     ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
-    asin_with_cost = AsinWithCost.where(order_id: params[:order_id])
-    render json: { asins: asin_with_cost.as_json() }
+    vendorasins = Vendorasin.where(id: PendingPoIndex.where(order_id: params[:order_id]).joins(:vendorasins).pluck("vendorasins.id") )
+    render json: { asins: vendorasins.as_json(order_id: params[:order_id]) }
   end
 
   def stats_by_invoice_number

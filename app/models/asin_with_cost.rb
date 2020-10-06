@@ -18,8 +18,8 @@ class AsinWithCost < ApplicationRecord
   belongs_to :vendorasin
 
   def as_json(options = {})
-    super.except("created_at, updated_at").tap do |hash|
-      hash["vendorasin"] = vendorasin
+    super.except("created_at", "updated_at").tap do |hash|
+
     end
   end
 
