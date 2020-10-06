@@ -34,6 +34,12 @@
 #  reimbursed                   :integer
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
+#  credit_charge                :float(24)        default(0.0)
+#  corrective_action            :text(65535)
+#  vendor_credit                :float(24)        default(0.0)
+#  amazon_credit                :float(24)        default(0.0)
+#  notes                        :text(65535)
+#  amazon_corrective_actions    :text(65535)
 #
 # Indexes
 #
@@ -66,6 +72,22 @@ class PendingPo < ApplicationRecord
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
+  HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
+                       "PO#", "Vendor", "Item ID", "Item name", "Seller SKU",
+                       "ASIN", "VendorSKU", "Unit Price", "Bundle",
+                       "Total order QTY", "Total On Invoice QTY",
+                       "Total Units Received To Warehouse",
+                       "Vendor Missing Units", "Vendor Missing Total Price",
+                       "Corrective Action ",
+                       "Total Units shipped to amazon",
+                       "Bundles shipped to Amazon", "Warehouse Missing Units",
+                       "Warehouse Mising Total Price", "FBA SHIPMENT #",
+                       "Total Units Received to Amazon",
+                       "Bundles Received to Amazon", "Missing at Amazon ",
+                       "Amazon Total Price", "Corective action",
+                       "Shipment Status ", "NOTES", "Storage Units", "Vendor Credit",
+                       "Amazon Credit", "invoice total", "received total",
+                       "shipped total", "amazon total", "Storage total"]
   # belongs_to  :seller_sku
   # Item.where('game_name LIKE :search OR genre LIKE :search OR console LIKE :search', search: "%#{search}%")
   scope :search_on, -> (title) { joins(vendoritem: :seller_sku).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{title}%", "%#{title}%", "%#{title}%",  "%#{title}%") }
@@ -385,16 +407,20 @@ class PendingPo < ApplicationRecord
     in_shipment_cost_in_units + workable_cost_in_units
   end
 
+  def work_orders_with_shipments
+    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment)
+  end
+
   def shipped_to_amz
-    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
   end
 
   def shipped_to_amz_in_units
-    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
   end
 
   def amz_received_quantity
@@ -426,6 +452,53 @@ class PendingPo < ApplicationRecord
       amz_received_cost: ppos.sum(&:amz_received_cost_in_units).to_f,
       reimbursed_quantity: ppos.sum(:reimbursed),
       reimbursed_cost: ppos.sum("reimbursed * cost").to_f
+    }
+  end
+
+  def price
+    vendoritem&.seller_sku&.price.to_f / [bundle_quantity, 1].max
+  end
+
+  def quantity_in_storage
+    location_item&.total_quantity.to_i
+  end
+
+  def export_for_xlsx
+    return if vendoritem.blank? || vendoritem.vendorasin.blank?
+
+    {
+      "SKU Status" => vendoritem.seller_sku.sku_status,
+      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => credit_charge,
+      "Date" => created_at, "PO#" => pending_po_index.po_code,
+      "Vendor" => vendoritem.vendor.name, "Item ID" => id,
+      "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
+      "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
+      "Unit Price" => price, "Bundle" => bundle_quantity,
+      "Total order QTY" => order_quantity,
+      "Total On Invoice QTY" => quantity_on_invoice,
+      "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
+      "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
+      "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * price,
+      "Corrective action" => corrective_action,
+      "Total Units shipped to amazon" => shipped_to_amz_in_units,
+      "Bundles shipped to Amazon" => shipped_to_amz,
+      "Warehouse Missing Units" => warehouse_received_quantity_in_units - shipped_to_amz_in_units,
+      "Warehouse Mising Total Price" => (warehouse_received_quantity_in_units - shipped_to_amz_in_units) * price,
+      "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),
+      "Total Units Received to Amazon" => amz_received_quantity_in_units,
+      "Bundles Received to Amazon" => amz_received_quantity_in_units,
+      "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity_in_units,
+      "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * price,
+      "Corrective action " => amazon_corrective_actions,
+      "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
+      "NOTES" => notes, "Storage Units" => quantity_in_storage,
+      "Vendor Credit" => vendor_credit,
+      "Amazon Credit" => amazon_credit,
+      "invoice total" => quantity_on_invoice.to_f * price,
+      "received total" => warehouse_received_quantity_in_units * price,
+      "shipped total" => shipped_to_amz_in_units * price,
+      "amazon total" => amz_received_quantity_in_units * price,
+      "Storage total" => quantity_in_storage * price,
     }
   end
 

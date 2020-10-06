@@ -28,6 +28,7 @@ const pendingPoIndices = (state = initialState, action) => {
         fetchingVendors: true
       };
     }
+    case 'GET_RECON_EXCEL_REQUEST':
     case 'GET_EXPORT_PENDING_PO_INDICES_REQUEST':
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
     case 'UPDATE_PENDING_PO_INDICES_REQUEST':
@@ -46,6 +47,8 @@ const pendingPoIndices = (state = initialState, action) => {
         purchaseOrders: pending_po_indices
       };
     }
+    case 'GET_RECON_EXCEL_FAILED':
+    case 'GET_RECON_EXCEL_SUCCESS':
     case 'GET_EXPORT_PENDING_PO_INDICES_SUCCESS':
     case 'UPDATE_PENDING_PO_INDICES_SUCCESS': {
       return {
