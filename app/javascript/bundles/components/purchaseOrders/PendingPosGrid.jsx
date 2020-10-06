@@ -542,7 +542,7 @@ class Grid extends React.Component {
     {
       headerName: 'Credit Charge',
       field: 'credit_charge',
-      width: 120,
+      width: 150,
       editable: true,
       exportRenderer: ({ value }) => value || 0,
       valueSetter: ({ oldValue, newValue, data }) => {
@@ -578,12 +578,30 @@ class Grid extends React.Component {
     {
       headerName: 'Corrective Action',
       field: 'corrective_action',
-      width: 120,
+      width: 230,
       editable: true,
       exportRenderer: ({ value }) => value || 'N/A',
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue) return false;
         data.corrective_action = newValue;
+        return true;
+      },
+      cellRendererFramework: ({ value }) => (
+        <div>
+          {value || 'N/A'}
+          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+        </div>
+      )
+    },
+    {
+      headerName: 'Amazon Corrective Actions',
+      field: 'amazon_corrective_actions',
+      width: 170,
+      editable: true,
+      exportRenderer: ({ value }) => value || 'N/A',
+      valueSetter: ({ oldValue, newValue, data }) => {
+        if (oldValue == newValue) return false;
+        data.amazon_corrective_actions = newValue;
         return true;
       },
       cellRendererFramework: ({ value }) => (
