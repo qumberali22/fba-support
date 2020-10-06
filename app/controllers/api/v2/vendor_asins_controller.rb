@@ -8,7 +8,7 @@ class Api::V2::VendorAsinsController < ActionController::API
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:cost], params[:order_id]].any?(&:blank?)
     asin_with_cost = vendorasin.asin_with_costs.where(order_id: params[:order_id]).first_or_create
     asin_with_cost.update(cost: params[:cost])
-    render json: {status: true, message: 'Updated Successfully!'}, status: 200
+    render json: {status: true, message: 'Updated Successfully!', asin_with_cost: asin_with_cost}, status: 200
   end
 
 end
