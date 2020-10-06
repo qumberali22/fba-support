@@ -1,6 +1,7 @@
 const initialState = {
   combinedOrders: [],
   users: [],
+  asins: [],
   fetching: false,
   fetchingUsers: false,
   fetchingPendingPoIndices: false,
@@ -17,6 +18,31 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'RESET_UNIQUE_ASINS': {
+      return {
+        ...state,
+        asins: []
+      };
+    }
+    case 'GET_UNIQUE_ASINS_REQUESTS': {
+      return {
+        ...state,
+        fetchingUniqueAsins: true
+      };
+    }
+    case 'GET_UNIQUE_ASINS_FAILED': {
+      return {
+        ...state,
+        fetchingUniqueAsins: false
+      };
+    }
+    case 'GET_UNIQUE_ASINS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingUniqueAsins: false
+      };
+    }
     case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST':
     case 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST': {
       return {

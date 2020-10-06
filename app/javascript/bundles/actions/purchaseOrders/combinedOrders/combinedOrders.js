@@ -30,6 +30,23 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
+export const getUniqueAsinsWithDistroCosts = (orderId) => (dispatch) => {
+  dispatch({ type: 'GET_UNIQUE_ASINS_REQUESTS' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/purchase_orders/cost_by_order_id?order_id=${orderId}`
+  }).then(({ data }) => dispatch({ type: 'GET_UNIQUE_ASINS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET UNIQUE ASINS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_UNIQUE_ASINS_FAILED' });
+  });
+};
+
 export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST' });
   const pending_po_index = updateObj;
@@ -312,28 +329,41 @@ export const getStatsByOrderId = (orderId, isExporting) => (dispatch) => {
   });
 };
 
-export const updateDistroCost = ({ id, distroCost }) => (dispatch) => {
+export const updateDistroCost = ({ id, orderId, distroCost }) => (dispatch) => {
   dispatch({ type: 'UPDATE_DISTRO_COST_REQUEST' });
   return axios({
     method: 'put',
-    url: `/api/v2/pending_pos/${id}`,
+    url: `/api/v2/vendor_asins/${id}/update_distro_cost`,
     params: {
-      pending_po: JSON.stringify({
-        distro_cost: distroCost
-      })
+      cost: distroCost,
+      order_id: orderId
     }
   }).then(({ data }) => {
-    notification.success({
+    const { status, message } = data;
+    if (status) {
+      const { asin_with_cost: asinWithCost } = data;
+      notification.success({
+        message: 'UPDATE DISTRO COST',
+        description: message,
+        top: 65,
+        duration: 5
+      });
+      return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: asinWithCost });
+    }
+
+    notification.warning({
       message: 'UPDATE DISTRO COST',
-      description: 'Distro cost updated successfully !',
-      top: 65
+      description: message,
+      top: 65,
+      duration: 5
     });
-    return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: data });
+    return dispatch({ type: 'UPDATE_DISTRO_COST_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'UPDATE DISTRO COST',
       description: error.message,
-      top: 65
+      top: 65,
+      duration: 5
     });
     return dispatch({ type: 'UPDATE_DISTRO_COST_FAILED' });
   });
@@ -383,4 +413,8 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageSize } });
+};
+
+export const resetPendingPoAsins = () => (dispatch) => {
+  dispatch({ type: 'RESET_UNIQUE_ASINS' });
 };
