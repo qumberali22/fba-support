@@ -173,19 +173,26 @@ class GenerateFileOutputService
         pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
         next if pending_pos.blank?
 
-        pending_po_array = pending_pos.map(&:export_for_xlsx).reject(&:blank?)
-        next unless pending_po_array.present?
-
-        pending_po_array.each do |po_item|
-          sheet.add_row po_item.values, types: [nil, :string]
+        pending_pos.uniq.each do |pending_po|
+          work_orders = pending_po.work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).distinct
+          if work_orders.present?
+            work_orders.each do |work_order|
+              order_row = work_order.export_for_xlsx
+              sheet.add_row order_row.values, types: [nil, :string] if order_row.present?
+            end
+          else
+            po_row = pending_po.export_for_xlsx
+            sheet.add_row po_row.values, types: [nil, :string] if po_row.present?
+          end
         end
+
       end
     end
 
     File.write(output_file_url, xlsx_package.to_stream.read)
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
-    byebug
+
     s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
