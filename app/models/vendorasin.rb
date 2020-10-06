@@ -288,4 +288,11 @@ class Vendorasin < ApplicationRecord
     [saturation_units, saturation_units_beta]
   end
 
+
+  def as_json(options={order_id: "" })
+    super.tap do |hash|
+      hash["asin_with_costs"] = options[:order_id].present? ? asin_with_costs.where(order_id: options[:order_id]).as_json() : []
+    end
+  end
+
 end
