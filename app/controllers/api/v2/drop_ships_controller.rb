@@ -27,6 +27,7 @@ class Api::V2::DropShipsController < ActionController::API
     DropShipMapping.import(columns, values, on_duplicate_key_ignore: true)
     @message = "Added successfully!"
     check_or_subscribe()
+    DropShipService.new.fill_sqs_queue_for_given_user(@user.id)
     render json: {status: true, message: @message}, status: 200
   end
 
@@ -44,4 +45,5 @@ class Api::V2::DropShipsController < ActionController::API
   def mws_client
     client = MWS::Subscriptions::Client.new(marketplace: @user.mws_market_place_id, merchant_id: @user.seller_id, aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"], aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"], auth_token: @user.mws_access_token)
   end
+
 end
