@@ -16,16 +16,18 @@
 #  customer_code           :string(255)
 #  po_code                 :string(255)
 #  labels_status           :string(255)
+#  warehouse_id            :integer
 #  labels_error_message    :text(65535)
 #  for_bulk_shipment       :boolean          default(FALSE)
-#  warehouse_id            :integer
 #  order_id                :string(255)
 #  charged                 :boolean
 #  charged_at              :datetime
 #  distro_stripe_charge_id :string(255)
+#  is_credit_added         :boolean
 #
 # Indexes
 #
+#  index_pending_po_indices_on_order_id         (order_id)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #

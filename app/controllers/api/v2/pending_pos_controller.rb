@@ -481,7 +481,8 @@ class Api::V2::PendingPosController < ActionController::API
                                        :ship_fee, :quantity_on_invoice,
                                        :reimbursed, :distro_cost,
                                        :credit_charge, :corrective_action,
-                                       :vendor_credit, :amazon_credit, :notes)
+                                       :vendor_credit, :amazon_credit, :notes,
+                                       :amazon_corrective_actions)
   end
 
 

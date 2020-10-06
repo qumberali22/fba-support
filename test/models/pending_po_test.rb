@@ -39,6 +39,7 @@
 #  vendor_credit                :float(24)        default(0.0)
 #  amazon_credit                :float(24)        default(0.0)
 #  notes                        :text(65535)
+#  amazon_corrective_actions    :text(65535)
 #
 # Indexes
 #

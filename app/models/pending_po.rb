@@ -39,6 +39,7 @@
 #  vendor_credit                :float(24)        default(0.0)
 #  amazon_credit                :float(24)        default(0.0)
 #  notes                        :text(65535)
+#  amazon_corrective_actions    :text(65535)
 #
 # Indexes
 #
@@ -477,7 +478,7 @@ class PendingPo < ApplicationRecord
       "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
       "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * price,
-      "Corrective action" => "",
+      "Corrective action" => corrective_action,
       "Total Units shipped to amazon" => shipped_to_amz_in_units,
       "Bundles shipped to Amazon" => shipped_to_amz,
       "Warehouse Missing Units" => warehouse_received_quantity_in_units - shipped_to_amz_in_units,
@@ -487,7 +488,7 @@ class PendingPo < ApplicationRecord
       "Bundles Received to Amazon" => amz_received_quantity_in_units,
       "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity_in_units,
       "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * price,
-      "Corrective action " => "",
+      "Corrective action " => amazon_corrective_actions,
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
