@@ -15,7 +15,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def vendors_with_pos
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    vendors = user.vendors.joins(pos: :vendoritem).uniq
+    vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
     vendors = vendors.where(query)
@@ -36,7 +36,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    PoRefreshService.new(@vendor.id).refresh_current_po if params[:page].to_i == 1 && !(params[:without_pagination])
+    PoRefreshService.new(@vendor.id).refresh_current_po if params[:fetch_from_api] != "false"
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
