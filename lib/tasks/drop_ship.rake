@@ -13,7 +13,7 @@ namespace :drop_ship do
       index = 0
       while (true)
         break if User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).blank?
-        User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each_with_index do |user|
+        User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each do |user|
           puts "User ID: #{user.id}"
           puts drop_ship_mappings.count
           drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Added", "Error", nil])
