@@ -13,7 +13,7 @@ namespace :drop_ship do
       while (true)
         break if User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).blank?
         User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each do |user|
-          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", "Error", nil])
+          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", nil])
           drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).limit(1000) : drop_ship_mappings.limit(1000)
           ((ids << user.id);next) if drop_ship_mappings.count == 0
           mapping_data = []
