@@ -157,12 +157,21 @@ class GenerateFileOutputService
       data_set["charged"] = ppoi&.charged
       data_set["pending_status"] = ppoi&.pending_status
       data_set["charged_at"] = ppoi&.charged_at
-      data_set["distro_cost"] = ppoi&.vendorasins.joins(:asin_with_costs).sum("asin_with_costs.cost").round(2)
+      data_set["distro_cost"] = catculate_distro_cost(ppoi)
       data_set["is_credit_added"] = ppoi&.is_credit_added
       data_set["user"] = ppoi&.vendor&.user
       data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
     end
     final_data
+  end
+
+  def self.catculate_distro_cost(ppoi)
+    order_cost = 0.0
+    ppoi.pending_pos.each do |ppo|
+      asin_with_cost = ppo.vendorasin.asin_with_costs.find_by(order_id: ppoi.order_id)
+      order_cost += asin_with_cost&.cost.to_f * ppo.order_quantity.to_i  if asin_with_cost
+    end
+    order_cost.round(2)
   end
 
   def self.pick_data(pending_pos)
