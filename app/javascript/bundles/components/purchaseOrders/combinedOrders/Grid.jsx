@@ -234,7 +234,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         {
           headerName: 'Distro Cost',
           field: 'distro_cost',
-          width: 150,
+          width: 130,
           cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
         },
         {
@@ -246,8 +246,14 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         {
           headerName: 'Vendor Order Quantity',
           field: 'order_quantity',
-          width: 180,
+          width: 175,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Stripe Fees',
+          field: 'order_cost',
+          width: 130,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value: value * 3.5 * 0.01 }) : 'N/A'
         },
         {
           headerName: 'Vendor Invoice Cost',
