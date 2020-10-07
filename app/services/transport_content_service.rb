@@ -183,23 +183,25 @@ class TransportContentService
       elsif transport_info["TransportDetails"]["NonPartneredSmallParcelData"]
         transport_content.update(uploaded_to_amazon: true)
         partnered_data = transport_info["TransportDetails"]["NonPartneredSmallParcelData"]
-        if partnered_data["PackageList"]["member"].class != Array
-          package_information = [partnered_data["PackageList"]["member"]]
-        else
-          package_information = partnered_data["PackageList"]["member"]
-        end
-        transport_content.update(box_count: package_information.count)
-        package_information.each do |pkg|
-          next if !(pkg["Dimensions"].present?) or !(pkg["Weight"].present?)
-          transport_content.update(carrier: pkg["CarrierName"])
-          package = transport_content.packages.create(
-                                                      dimenstion_unit: pkg["Dimensions"]["Unit"],
-                                                      length: pkg["Dimensions"]["Length"],
-                                                      width: pkg["Dimensions"]["Width"],
-                                                      height: pkg["Dimensions"]["Height"],
-                                                      weight_unit: pkg["Weight"]["Unit"],
-                                                      weight: pkg["Weight"]["Value"]
-                                                    )
+        if partnered_data["PackageList"].present?
+          if partnered_data["PackageList"]["member"].class != Array
+            package_information = [partnered_data["PackageList"]["member"]]
+          else
+            package_information = partnered_data["PackageList"]["member"]
+          end
+          transport_content.update(box_count: package_information.count)
+          package_information.each do |pkg|
+            next if !(pkg["Dimensions"].present?) or !(pkg["Weight"].present?)
+            transport_content.update(carrier: pkg["CarrierName"])
+            package = transport_content.packages.create(
+                                                        dimenstion_unit: pkg["Dimensions"]["Unit"],
+                                                        length: pkg["Dimensions"]["Length"],
+                                                        width: pkg["Dimensions"]["Width"],
+                                                        height: pkg["Dimensions"]["Height"],
+                                                        weight_unit: pkg["Weight"]["Unit"],
+                                                        weight: pkg["Weight"]["Value"]
+                                                      )
+          end
         end
       end
       transport_info

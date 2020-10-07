@@ -356,10 +356,10 @@ class InboundShipmentsController < ApplicationController
 
   def sync_transport_plan
     inbound_shipment = InboundShipment.find_by(id: params[:id])
+    PullInboundShipmentWorker.new.parse_user_shipments inbound_shipment.user, inbound_shipment
     response = TransportContentService.new(nil, inbound_shipment.shipment_id).sync_transport_with_amazon
     if response[:success]
       notice = "Plan has been synced with amazon!"
-      PullInboundShipmentWorker.new.parse_user_shipments inbound_shipment.user, inbound_shipment
     else
       notice = "There was a problem while syncing transport plan, please try again! #{response[:error]}"
     end
