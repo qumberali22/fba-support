@@ -1,4 +1,5 @@
 class GenerateFileOutputService
+  require 'axlsx'
 
   def initialize(file_upload)
     @file_upload = file_upload
@@ -140,6 +141,61 @@ class GenerateFileOutputService
     s3_object.public_url
   end
 
+  def self.generate_pos_xlsx(pending_po_indexes = [])
+    directory_path = "po_export_files"
+    FileUtils.mkdir_p directory_path
+    pending_po_indexes = [pending_po_indexes].flatten
+
+    output_file_name = "Recon.xlsx"
+    output_file_url = "#{directory_path}/#{output_file_name}"
+
+    headers = PendingPo::HEADERS_FOR_RECON
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+    header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+
+    work_book.add_worksheet(name: "Purchase Orders Recon") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+      pending_po_indexes.each_with_index do |pending_po_index, index|
+        pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
+        next if pending_pos.blank?
+
+        pending_pos.uniq.each do |pending_po|
+          work_orders = pending_po.work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).distinct
+          if work_orders.present?
+            work_orders.each do |work_order|
+              order_row = work_order.export_for_xlsx
+              sheet.add_row order_row.values, types: [nil, :string] if order_row.present?
+            end
+          else
+            po_row = pending_po.export_for_xlsx
+            sheet.add_row po_row.values, types: [nil, :string] if po_row.present?
+          end
+        end
+      end
+    end
+
+    File.write(output_file_url, xlsx_package.to_stream.read)
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
+    
+    s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
+    s3_object.public_url
+  end
+
   def self.parse_po_information(final_data)
     final_data.each do |data_set|
       ppo_ids = PendingPoIndex.where(order_id: data_set["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
@@ -155,9 +211,12 @@ class GenerateFileOutputService
       pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
       data_set["charged"] = ppoi&.charged
+      data_set["pending_status"] = ppoi&.pending_status
       data_set["charged_at"] = ppoi&.charged_at
+      data_set["distro_cost"] = ppoi&.vendorasins.joins(:asin_with_costs).sum("asin_with_costs.cost").round(2)
+      data_set["is_credit_added"] = ppoi&.is_credit_added
       data_set["user"] = ppoi&.vendor&.user
-      data_set["pending_pos"] = pick_data(ppoi&.pending_pos)
+      data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
     end
     final_data
   end

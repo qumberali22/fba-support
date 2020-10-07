@@ -487,7 +487,7 @@ class allOrdersGrid extends React.Component {
       cellRenderer: ({ value }) => (value || 'N/A')
     }, {
       headerName: 'Invoice #',
-      field: 'pending_po_index.invoice_number',
+      field: 'invoice_number',
       width: 130,
       cellRenderer: ({ value }) => (value || 'N/A')
     }, {

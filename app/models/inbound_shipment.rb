@@ -106,6 +106,8 @@ class InboundShipment < ApplicationRecord
         ship_qty: ship_qty,
         user_name: user.full_name,
         status: shipment_status,
+        shipment_status: shipment_status,
+        label_prep_type: label_prep_type,
         transport_plan: latest_transport_plan,
         created_at: created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,

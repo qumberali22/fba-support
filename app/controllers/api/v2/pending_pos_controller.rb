@@ -122,10 +122,9 @@ class Api::V2::PendingPosController < ActionController::API
     location = Location.find_by_id(params[:location_id])
     if pending_po
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-      if seller_sku.nil?
-        render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422
-        return
-      end
+      ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
+      ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
+
       user = seller_sku.user
       if user.declined_invoices_present? and !(user.is_owner_repricer?)
         UserMailer.notify_recieving_blocked(user).deliver_now
@@ -474,7 +473,15 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed, :distro_cost)
+    params.require(:pending_po).permit(:bundle_quantity, :case_quantity,
+                                       :order_quantity, :received_quantity,
+                                       :confirmed_qty, :paid_qty, :cost,
+                                       :status, :order_id, :invoice_number,
+                                       :ship_fee, :quantity_on_invoice,
+                                       :reimbursed, :distro_cost,
+                                       :credit_charge, :corrective_action,
+                                       :vendor_credit, :amazon_credit, :notes,
+                                       :amazon_corrective_actions)
   end
 
 

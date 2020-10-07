@@ -670,7 +670,7 @@ class Grid extends React.Component {
 
   refreshGrid = () => {
     const { getPurchaseOrderDetails } = this.props;
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(false);
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -678,13 +678,13 @@ class Grid extends React.Component {
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(false);
   }
 
   onPageChange = (pageNumber) => {
     const { getPurchaseOrderDetails,setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(false);
   }
 
   onSortChange = (params) => {
@@ -1179,16 +1179,18 @@ class Grid extends React.Component {
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
             if (validatedOrders && validatedOrders.length){
-              getPurchaseOrderDetails().then(() => {
+              getPurchaseOrderDetails(false).then(() => {
                 this.clearLocalState();
                 clearValidatedOrderItems();
                 clearSelectedItems();
                 (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
               });
             } else {
-              this.clearLocalState();
-              clearValidatedOrderItems();
-              clearSelectedItems();
+              getPurchaseOrderDetails(false).then(() => {
+                this.clearLocalState();
+                clearValidatedOrderItems();
+                clearSelectedItems();
+              });
             }
           }}
           maskClosable={false}
@@ -1364,7 +1366,7 @@ class Grid extends React.Component {
     if (purchaseOrderItemIds && purchaseOrderItemIds.length){
       const { refreshPurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
-        getPurchaseOrderDetails().then(() => {
+        getPurchaseOrderDetails(false).then(() => {
           this.clearLocalState();
           clearSelectedItems();
         });

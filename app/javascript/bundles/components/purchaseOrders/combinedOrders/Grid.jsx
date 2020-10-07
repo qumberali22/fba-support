@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
-import { getPreviewForPDF } from '../../../../utils/invoices/poInvoice';
+import { getPreviewForPDF, getPreviewForCreditMemoPDF } from '../../../../utils/invoices/poInvoice';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
@@ -37,6 +37,7 @@ const sideBar = {
 
 let gridApi;
 let columnApi;
+let subGridApi;
 let orderIdValue;
 
 const formatAmount = (amount) => {
@@ -92,6 +93,42 @@ const gridReady = (params) => {
   columnApi = params.columnApi;
 }
 
+const subGridReady = (params) => {
+  subGridApi = params.api;
+}
+
+const poStatusUpdate = (params, props) => {
+  const { updatePendingPoIndices } = props;
+  let { newValue, oldValue, colDef, node } = params;
+  let { field } = colDef;
+  const { pending_po_index_id } = params.data;
+  if(newValue == 'N/A'){
+    newValue= '';
+  }
+  const pending_po_index = {};
+  pending_po_index[field] = newValue;
+  let isValueChanged = false;
+  if (newValue || newValue == '') {
+    newValue = newValue;
+    oldValue = oldValue;
+    params.data[field] = newValue;
+    isValueChanged = true;
+    updatePendingPoIndices({
+      id: pending_po_index_id,
+      updateObj: pending_po_index,
+    }).then(({ payload }) => {
+      if (payload) {
+        node.data.pending_status = payload.pending_po_index.pending_status;
+        subGridApi.redrawRows({
+          rowNodes: [node]
+        });
+      }
+    });
+  }
+
+  return isValueChanged;
+};
+
 const onKeywordFilterChange = _.debounce(function (event, props) {
   const { setKeywordFilter, setPageNumber, getCombinedOrders } = props;
   const keyword = event.target.value;
@@ -100,9 +137,10 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
   getCombinedOrders();
 }, 500)
 
-const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF) => {
+const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   return {
     detailGridOptions: {
+      onGridReady: subGridReady,
       columnDefs: [
         {
           headerName: 'PO #',
@@ -117,6 +155,57 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
           cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
         },
         {
+          headerName: 'Credit Amount',
+          field: 'user.credit_amount',
+          width: 130,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: "PO Status",
+          field: "pending_status",
+          width: 120,
+          editable: true,
+          cellEditor: 'agSelectCellEditor',
+          cellEditorParams: {
+            values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
+          },
+          exportRenderer: ({ value }) => value || 'N/A',
+          cellRendererFramework: (params) => {
+            const { value } = params;
+            if (value && value !== 'N/A') {
+              return (
+                <div>
+                  <Tag
+                    color={
+                      value === "Completed"
+                        ? "#23C220"
+                        : value === "Rep Payout"
+                        ? "#EA9604"
+                        : value === "Invoice"
+                        ? "#3033F7"
+                        : value === "Inbound"
+                        ? "#E53838"
+                        : value === "Payment"
+                        ? "#9A34EA"
+                        : value === "Confirmed"
+                        ? "#EF62DE"
+                        : "#40A2FF"
+                    }
+                  >
+                    {value}
+                  </Tag>
+                  <Icon type="edit" />
+                </div>
+              );
+            }
+            return <div>
+              N/A
+              <Icon style={{ float: 'right', fontSize: '14px', marginTop: '5px' }} type="edit" />
+            </div>;
+          },
+          valueSetter: (params) => poStatusUpdate(params, props),
+        },
+        {
           headerName: 'Invoice Status',
           field: 'charged',
           width: 125,
@@ -125,6 +214,19 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
             return (
               <div>
                 <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'PAID' : 'UNPAID'}</Tag>
+              </div>
+            );
+          }
+        },
+        {
+          headerName: 'Credit Memo Issued',
+          field: 'is_credit_added',
+          width: 160,
+          exportRenderer: ({ value }) => value ? 'TRUE' : 'FALSE',
+          cellRendererFramework: ({ value }) => {
+            return (
+              <div>
+                <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'TRUE' : 'FALSE'}</Tag>
               </div>
             );
           }
@@ -212,13 +314,15 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
           field: 'charged_quantity',
           width: 150,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        }, 
+        },
         {
           headerName: 'Actions',
           field: 'actions',
           pinned: 'right',
-          width: 85,
-          cellRendererFramework: ({ data }) => {
+          width: 170,
+          cellRendererFramework: (params) => {
+            const { data, node } = params;
+            const { pending_status, charged } = data;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -232,7 +336,9 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
                           const { po_name, pending_pos } = data;
                           if (pending_pos && pending_pos.length) {
                             setDrawerGridData(pending_pos);
-                            setDrawerTitle(po_name || 'N/A');
+                            setDrawerExtras({
+                              drawerTitle: po_name || 'N/A'
+                            });
                             setIsPendingPoDrawerOpen(true);
                           } else {
                             notification.error({
@@ -247,11 +353,24 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
                       </Button>
                     </Tooltip>
                     <Tooltip title='Sales Confirmation'>
-                      <Button onClick={() => handleViewPdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} size='small'>
+                      <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                       </Button>
                     </Tooltip>
-                  </div> 
+                    <Tooltip title='Invoice'>
+                      <Button style={{ marginLeft: 5 }} onClick={() => handleViewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
+                        <Icon theme='filled' style={{ color: '#959598' }} type='file' />
+                      </Button>
+                    </Tooltip>
+                    {
+                      (pending_status === 'Completed' && charged) &&
+                      <Tooltip title='Credit Memo'>
+                        <Button style={{ marginLeft: 5 }} onClick={() => handleViewCreditMemoPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
+                          <Icon type="dollar-circle" theme="filled" style={{ color: '#40A9FF' }} />
+                        </Button>
+                      </Tooltip>
+                    }
+                  </div>
                 }
               </div>
             );
@@ -284,15 +403,61 @@ const detailCellRendererParams = (props, setIsPendingPoDrawerOpen, setDrawerTitl
   };
 };
 
-const handleViewPdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle) => {
-  const { po_name } = data;
-  const pdfHash = {
+const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const pdfType = 'credit'
+  const pendingPoData = {
     ...data,
     order_id: orderIdValue
   }
-  const pdfPreview = getPreviewForPDF({ data: pdfHash });
-  setDrawerTitle(po_name || 'N/A');;
-  setInvoicePDF(pdfPreview);
+  const { previewPDF, balanceDue } = getPreviewForCreditMemoPDF({ 
+    pendingPoData
+  });
+  setDrawerExtras({
+    ...data,
+    balanceDue,
+    pdfType
+  });
+  setNodeReference(node)
+  setInvoicePDF(previewPDF);
+  setIsPdfDrawerVisible(true);
+};
+
+const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const pdfType = 'salesOrder'
+  const pendingPoData = {
+    ...data,
+    order_id: orderIdValue
+  }
+  const { previewPDF, balanceDue } = getPreviewForPDF({ 
+    pendingPoData,
+    isPdfSimple: false
+  });
+  setDrawerExtras({
+    ...data,
+    balanceDue,
+    pdfType
+  });
+  setNodeReference(node)
+  setInvoicePDF(previewPDF);
+  setIsPdfDrawerVisible(true);
+}
+
+const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
+  const pdfType = 'simple'
+  const pendingPoData = {
+    ...data,
+    order_id: orderIdValue
+  }
+  const { previewPDF, balanceDue } = getPreviewForPDF({
+    pendingPoData,
+    isPdfSimple: true
+  });
+  setDrawerExtras({
+    ...data,
+    pdfType,
+    balanceDue
+  });
+  setInvoicePDF(previewPDF);
   setIsPdfDrawerVisible(true);
 }
 
@@ -332,22 +497,23 @@ const getUsersList = (users) => {
         return <Option key={id} value={id}>
           {user_name}
         </Option>
-      } 
+      }
     });
   }
   return usersList;
 };
 
-const closePendingPoDrawer = (setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData) => {
+const closePendingPoDrawer = (setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData) => {
   setIsPendingPoDrawerOpen(false);
-  setDrawerTitle('');
+  setDrawerExtras('');
   setDrawerGridData([]);
 };
 
-const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerTitle) => {
+const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
-  setDrawerTitle('');
+  setDrawerExtras({});
+  setNodeReference({});
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poList) => {
@@ -365,7 +531,7 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'OrderID',
       field: 'order_id',
-      width: 130,
+      width: 160,
       cellRenderer: 'agGroupCellRenderer'
     },
     {
@@ -496,7 +662,7 @@ const getColumnDefinitions = (props) => {
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
         }
       ]
-    }, 
+    },
     {
       headerName: 'Actions',
       pinned: 'right',
@@ -520,30 +686,73 @@ const getColumnDefinitions = (props) => {
   ];
 }
 
+const savePaymentDataForCreditMemo = (creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference) => {
+  const updatedData = { 
+    ...drawerExtras
+  };
+  const { user } = updatedData;
+  user.credit_amount = creditAmount;
+  setDrawerExtras({
+    ...updatedData,
+    is_credit_added: isCreditAdded
+  });
+  nodeReference.data.user.credit_amount = creditAmount;
+  nodeReference.data.is_credit_added = isCreditAdded;
+  subGridApi.redrawRows({
+    rowNodes: [nodeReference]
+  });
+};
+
+const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
+  const updatedData = { 
+    ...drawerExtras
+  };
+  const { user } = updatedData;
+  user.distro_stripe_id = distroStripeId;
+  user.credit_amount = creditAmount;
+  setDrawerExtras({
+    ...updatedData,
+    charged
+  });
+
+  nodeReference.data.charged = charged;
+  nodeReference.data.user.distro_stripe_id = distroStripeId;
+  nodeReference.data.user.credit_amount = creditAmount;
+  subGridApi.redrawRows({
+    rowNodes: [nodeReference]
+  });
+};
+
 const Grid = (props) => {
-  const { 
-    pagination, 
-    total_records, 
-    combinedOrders, 
-    users, 
-    fetching, 
+  const {
+    pagination,
+    total_records,
+    combinedOrders,
+    users,
+    fetching,
     fetchingUsers,
     fetchingPendingPoIndices,
     fetchingForAttachingPo,
+    fetchingForNewCard,
+    fetchingForCharging,
     getCombinedOrders, 
     getUsers,
-    updateDistroCost 
+    updateDistroCost,
+    addNewCard,
+    confirmCreditPayment,
+    confirmPayment
   } = props;
-  
+
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
+  const [isInvoiceAlreadyCharged, setIsInvoicedCharged] = useState('');
   const [invoicePdf, setInvoicePDF] = useState('');
-  const [drawerTitle, setDrawerTitle] = useState('');
+  const [drawerExtras, setDrawerExtras] = useState({});
+  const [nodeReference, setNodeReference] = useState({});
   const [drawerGridData, setDrawerGridData] = useState([]);
 
   const columnDefinitions = getColumnDefinitions(props);
-
   useEffect(() => {
     // getUsers();
     getCombinedOrders();
@@ -555,14 +764,14 @@ const Grid = (props) => {
         style={{ height: '54px' }}
         title='Combined Orders'
         extra={[
-          <Button 
+          <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);
-            }} 
-            style={{ marginRight: 5 }} 
-            icon='tool' 
+            }}
+            style={{ marginRight: 5 }}
             type='primary'
             key='1'>
+              <Icon type='exclamation-circle' theme='filled' />
               Attach POs
           </Button>,
           // <Select
@@ -584,7 +793,7 @@ const Grid = (props) => {
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search by OrderID"
-            style={{ width: 200 }}
+            style={{ width: 250 }}
           />
         ]}
       />
@@ -595,7 +804,7 @@ const Grid = (props) => {
               <AgGridReact
                 reactNext={true}
                 masterDetail
-                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF)}
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPendingPoDrawerOpen, setDrawerGridData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)}
                 icons={{
                   groupExpanded: '<i class="fa fa-minus-circle"/>',
                   groupContracted: '<i class="fa fa-plus-circle"/>'
@@ -617,7 +826,7 @@ const Grid = (props) => {
                 rowData={combinedOrders}
                 rowHeight={30}
                 enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
+                getRowNodeId={({ order_id }) => order_id}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
@@ -656,22 +865,29 @@ const Grid = (props) => {
       <div>
         <AttachPoModal
           fetchingForSaving={fetchingForAttachingPo}
-          saveAttachedPosWithOrderId={(orderId, posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, orderId, posList)} 
+          saveAttachedPosWithOrderId={(orderId, posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, orderId, posList)}
           isAttachPoModalOpen={isAttachPoModalOpen}
           closeModal={setIsAttachPoModalOpen}
         />
         <PendingPoDrawer
-          drawerTitle={drawerTitle}
+          drawerExtras={drawerExtras}
           updateDistroCost={updateDistroCost}
           pendingPoIndices={drawerGridData}
           fetchingPendingPoIndices={fetchingPendingPoIndices}
           isPendingPoDrawerOpen={isPendingPoDrawerOpen}
-          closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerTitle, setDrawerGridData)}
+          closeDrawer={() => closePendingPoDrawer(setIsPendingPoDrawerOpen, setDrawerExtras, setDrawerGridData)}
         />
         <InvoicePdfDrawer
-          drawerTitle={drawerTitle}
+          savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
+          savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
+          fetchingForCharging={fetchingForCharging}
+          fetchingForNewCard={fetchingForNewCard}
+          addNewCard={addNewCard}
+          confirmCreditPayment={confirmCreditPayment}
+          confirmPayment={confirmPayment}
+          drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
-          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerTitle)} 
+          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 
           isPdfDrawerVisible={isPdfDrawerVisible}
         />
       </div>

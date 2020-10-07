@@ -10,23 +10,31 @@ namespace :drop_ship do
 
     if resp.attributes["ApproximateNumberOfMessages"].to_i <= 10
       ids = []
+      index = 0
       while (true)
         break if User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).blank?
         User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each do |user|
-          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", nil])
-          drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).limit(1000) : drop_ship_mappings.limit(1000)
+          puts "User ID: #{user.id}"
+          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Added", "Error", nil])
+          drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).offset(index*1000).limit(1000) : drop_ship_mappings.offset(index*1000).limit(1000)
           ((ids << user.id);next) if drop_ship_mappings.count == 0
           mapping_data = []
+          not_fbm_products = []
           drop_ship_mappings.each do |drop_ship_mapping|
-            next unless user.seller_skus.find_by(sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
-            mapping_data << {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
+            if user.seller_skus.find_by(sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
+              mapping_data << {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity}
+            else
+              not_fbm_products << drop_ship_mapping.id
+            end
           end
-          drop_ship_mappings.update_all(process_status: "Added")
+          DropShipMapping.where(id: mapping_data.pluck(:id)).update_all(process_status: "Added")
+          DropShipMapping.where(id: not_fbm_products).update_all({process_status: "Error", error_message: "Product is not valid FBM!"})
           if mapping_data.present?
             message = {user_id: user.id, seller_id: user.seller_id, data: mapping_data}
             send_message_to_sqs(ENV["DROP_SHIP_INPUT_QUEUE"], message)
           end
         end
+        index += 1
       end
     end
 

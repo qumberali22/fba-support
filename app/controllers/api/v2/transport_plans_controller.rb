@@ -19,9 +19,9 @@ class Api::V2::TransportPlansController < ActionController::API
   end
 
   def users
-    @users = current_user.admin? ? User.all : []
+    @users = current_user.admin? ? User.joins(:inbound_shipments).uniq : []
     render json: {
-      users: @users.joins(:inbound_shipments).uniq
+      users: @users
     }
   end
 
@@ -50,6 +50,7 @@ class Api::V2::TransportPlansController < ActionController::API
     return if filters.count <= 0
     format_filters
     shipment_filter_string = "lower(inbound_shipments.name) LIKE :search_term OR
+                              lower(inbound_shipments.shipment_name) LIKE :search_term OR
                               lower(inbound_shipments.shipment_id) LIKE :search_term OR
                               lower(inbound_shipments.city) LIKE :search_term OR
                               lower(inbound_shipments.label_prep_type) LIKE :search_term OR

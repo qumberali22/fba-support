@@ -263,6 +263,11 @@ Rails.application.routes.draw do
           post :update_columns
         end
       end
+      resources :vendor_asins do
+        member do
+          put :update_distro_cost
+        end
+      end
       resources :invoices do
         collection do
           get :users
@@ -282,6 +287,10 @@ Rails.application.routes.draw do
           post :add_vendor
           delete :remove_account
           get :all_users
+        end
+
+        member do
+          put :add_credit
         end
       end
       resources :charges do
@@ -388,6 +397,7 @@ Rails.application.routes.draw do
       resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
+          get :download_recon_file
         end
         member do
           post :send_email
@@ -518,6 +528,7 @@ Rails.application.routes.draw do
           get :stats_by_order_id_ppoi_based
           get :stats_by_invoice_number
           put :attach_pos_with_order_id
+          get :cost_by_order_id
         end
         member do
           get :by_vendor

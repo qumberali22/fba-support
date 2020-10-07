@@ -113,7 +113,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
-      @pending_po_index.pending_pos.update_all(order_id: pending_po_indices_params[:order_id]) if pending_po_indices_params[:order_id].present?
       response = {
         success: true,
         pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
@@ -175,6 +174,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {stats: stats}
   end
 
+  def download_recon_file
+    pending_po_indices = PendingPoIndex.where(id: params[:ids])
+    file_url = GenerateFileOutputService.generate_pos_xlsx(pending_po_indices)
+    render json: {
+      file_url: file_url
+    }
+  end
+
   private
 
   def pending_po_indices_params
@@ -184,7 +191,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :tracking_number,
       :company_address_id,
       :order_id,
-      :pending_status
+      :pending_status,
+      :is_credit_added
     )
   end
 

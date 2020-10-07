@@ -164,12 +164,12 @@ when 'production'
   every 1.day, at: '01:00 pm' do
     rake "reports:update_quantity_to_be_expire_in_month", :environment => :production
   end
-  
+
   every 1.day, at: '02:00 pm' do
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 15.minutes do
+  every 1.hour do
     rake "drop_ship:fill_sqs_queue", :environment => :production
   end
 
@@ -216,7 +216,7 @@ when 'staging'
     rake "generate_invoices:storage_invoices", :environment => :staging
   end
 
-  every 15.minutes do
+  every 1.hour do
     rake "drop_ship:fill_sqs_queue", :environment => :staging
   end
 

@@ -15,7 +15,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def vendors_with_pos
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    vendors = user.vendors.joins(pos: :vendoritem).uniq
+    vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
     vendors = vendors.where(query)
@@ -36,7 +36,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    PoRefreshService.new(@vendor.id).refresh_current_po if params[:page].to_i == 1 && !(params[:without_pagination])
+    PoRefreshService.new(@vendor.id).refresh_current_po if params[:fetch_from_api] != "false"
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
@@ -202,11 +202,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id_ppoi_based
-    ((render json: {success: false, message: 'Missing required paramter Order Id!'}, status: 422); return) if params[:order_id].blank?
+    ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
     filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: params[:order_id]}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
     final_data = filtered_records.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
     render json: { records: parsed_data }
+  end
+
+  def cost_by_order_id
+    ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
+    asin_with_cost = AsinWithCost.where(order_id: params[:order_id])
+    render json: { asins: asin_with_cost.as_json() }
   end
 
   def stats_by_invoice_number
