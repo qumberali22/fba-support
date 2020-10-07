@@ -191,7 +191,7 @@ class TransportContentService
           end
           transport_content.update(box_count: package_information.count)
           package_information.each do |pkg|
-            next if !(pkg["Dimensions"].present?) or !(pkg["Weight"].present?)
+            next if pkg["Dimensions"].blank? or pkg["Weight"].blank?
             transport_content.update(carrier: pkg["CarrierName"])
             package = transport_content.packages.create(
                                                         dimenstion_unit: pkg["Dimensions"]["Unit"],
