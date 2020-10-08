@@ -191,7 +191,7 @@ class GenerateFileOutputService
     File.write(output_file_url, xlsx_package.to_stream.read)
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
-    
+
     s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
@@ -243,6 +243,58 @@ class GenerateFileOutputService
     data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
     data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
+  end
+
+  def self.generate_shipments_export(shipments = [])
+    directory_path = "shipment_export_files"
+    FileUtils.mkdir_p directory_path
+
+    headers = ["ShipmentID", "Units In A Box", "Number of Boxes", "Label Number", "Expiration Date"]
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+    header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+
+    work_book.add_worksheet(name: "Shipments Information") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+      shipments.each do |shipment|
+        shipment.inbound_shipment_items.uniq.each do |item|
+          work_orders = item.outbound_shipments
+          next if work_orders.blank?
+
+          work_orders.each do |work_order|
+            order_row = {
+              shipment_id: item.inbound_shipment.shipment_id,
+              units_in_a_box: work_order.received_quantity,
+              number_of_boxes: work_order.box_qty,
+              label_number: "?",
+              expiration_date: work_order.expired_date
+            }
+            sheet.add_row order_row.values
+          end
+        end
+      end
+    end
+
+    File.write(output_file_url, xlsx_package.to_stream.read)
+
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
+
+    s3_object = S3_BUCKET.put_object({ key: "#{random_str}-shipments.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
+    s3_object.public_url
   end
 
 end
