@@ -3,7 +3,8 @@ class Api::V2::TransportPlansController < ActionController::API
   impersonates :user
 
   def index
-    @inbound_shipments = InboundShipment.joins(:user).includes(:transport_contents).uniq
+    @inbound_shipments = current_user.admin? ? InboundShipment.all : current_user.inbound_shipments
+    @inbound_shipments = @inbound_shipments.joins(:user).includes(:transport_contents).uniq
     filter_records
     sort_records
     render json: {
