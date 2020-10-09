@@ -385,7 +385,11 @@ class Api::V2::PendingPosController < ActionController::API
     ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
     seller_sku = pending_po.vendoritem.seller_sku
     user = pending_po.vendoritem.seller_sku.user
-    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    sku = GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    if sku.try(:sku_status)&.include?("GetPrepInstructionsForSKU")
+      update_prepinstructions(sku.id)
+      GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    end
     render json: pending_po_json(pending_po), status: 200
   end
 
