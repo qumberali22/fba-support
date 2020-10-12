@@ -178,6 +178,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ppoi = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
     ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: ppoi.order_id).destroy_all }
+    ppoi.update(order_id: nil)
     render json: {success: true, message: "Removed Successfully!"}
   end
 
