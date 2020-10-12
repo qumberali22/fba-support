@@ -531,6 +531,7 @@ Rails.application.routes.draw do
           get :stats_by_invoice_number
           put :attach_pos_with_order_id
           get :cost_by_order_id
+          get :detail_by_vendorasin_of_order_id
         end
         member do
           get :by_vendor

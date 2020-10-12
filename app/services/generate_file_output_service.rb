@@ -145,6 +145,7 @@ class GenerateFileOutputService
       ppo_ids = PendingPoIndex.where(order_id: data_set["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
       pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
+      data_set["invoice_file_url"] = OrderInvoice.find_by_order_id(data_set["order_id"])&.file_url
     end
     final_data
   end
@@ -199,6 +200,13 @@ class GenerateFileOutputService
     data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
     data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
+  end
+
+  def self.vendors_by_vendorasin(final_data)
+    final_data.each do |data_set|
+      data_set["vendoritems"] = Vendorasin.find_by_id(data_set["id"])&.vendoritems
+    end
+    final_data
   end
 
 end

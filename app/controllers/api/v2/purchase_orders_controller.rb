@@ -206,13 +206,21 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: params[:order_id]}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
     final_data = filtered_records.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
-    render json: { records: parsed_data }
+    render json: { records: parsed_data }, status: 200
   end
 
   def cost_by_order_id
     ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
     vendorasins = Vendorasin.where(id: PendingPoIndex.where(order_id: params[:order_id]).joins(:vendorasins).pluck("vendorasins.id") )
-    render json: { asins: vendorasins.as_json(order_id: params[:order_id]) }
+    render json: { asins: vendorasins.as_json(order_id: params[:order_id]) }, status: 200
+  end
+
+  def detail_by_vendorasin_of_order_id
+    ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
+    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [:vendorasin, vendor: :user]).where(pending_po_indices: {order_id: params[:order_id]}).order(created_at: :desc).group(['vendorasins.id']).select(("vendorasins.id, vendorasins.upc, vendorasins.asin, vendorasins.name, SUM(pending_pos.order_quantity) as order_quantity"))
+    final_data = filtered_records.map(&:attributes)
+    parsed_data = GenerateFileOutputService.vendors_by_vendorasin(final_data)
+    render json: { vendorasins: parsed_data }, status: 200
   end
 
   def stats_by_invoice_number
