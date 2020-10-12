@@ -159,6 +159,7 @@ class GenerateFileOutputService
       data_set["charged_at"] = ppoi&.charged_at
       data_set["distro_cost"] = catculate_distro_cost(ppoi)
       data_set["is_credit_added"] = ppoi&.is_credit_added
+      data_set["vendor"] = ppoi&.vendor
       data_set["user"] = ppoi&.vendor&.user
       data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
     end

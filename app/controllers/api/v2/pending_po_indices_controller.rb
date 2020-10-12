@@ -174,6 +174,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {stats: stats}
   end
 
+  def remove_ppoi_from_order_id
+    ppoi = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
+    ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: ppoi.order_id).destroy_all }
+    render json: {success: true, message: "Removed Successfully!"}
+  end
+
+  def upload_invoice
+    ((render json: {success: false, message: "Invalid order id."}, status: 404);return) if params[:order_id].blank?
+    order_invoice = OrderInvoice.where(order_id: params[:order_id]).first_or_create
+    order_invoice.update(file_url: params[:file_url])
+    render json: {success: true, message: "Removed Successfully!"}
+  end
+
   private
 
   def pending_po_indices_params
