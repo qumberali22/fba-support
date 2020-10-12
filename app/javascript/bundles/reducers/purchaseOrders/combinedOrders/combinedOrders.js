@@ -1,5 +1,6 @@
 const initialState = {
   combinedOrders: [],
+  pendingPoStats: [],
   users: [],
   asins: [],
   fetching: false,
@@ -139,6 +140,9 @@ const combinedOrders = (state = initialState, action) => {
         users: users || []
       };
     }
+    case 'SAVE_VENDOR_FILE_REQUEST':
+    case 'UPLOAD_VENDOR_FILE_REQUEST':
+    case 'DELETE_PURHCASE_ORDER_SUBGRID_REQUESTS':
     case 'EXPORT_DATA_AS_XLSX_REQUEST':
     case 'GET_COMBINED_ORDERS_REQUEST': {
       return {
@@ -155,6 +159,19 @@ const combinedOrders = (state = initialState, action) => {
         total_records
       };
     }
+    case 'DELETE_PURHCASE_ORDER_SUBGRID_SUCCESS': {
+      const { updatedPendingPoStats } = action.payload;
+      return {
+        ...state,
+        pendingPoStats: updatedPendingPoStats,
+        fetching: false
+      };
+    }
+    case 'SAVE_VENDOR_FILE_FAILED':
+    case 'SAVE_VENDOR_FILE_SUCCESS':
+    case 'UPLOAD_VENDOR_FILE_FAILED':
+    case 'UPLOAD_VENDOR_FILE_SUCCESS':
+    case 'DELETE_PURHCASE_ORDER_SUBGRID_FAILED':
     case 'EXPORT_DATA_AS_XLSX_SUCCESS':
     case 'EXPORT_DATA_AS_XLSX_FAILED':
     case 'GET_COMBINED_ORDERS_FAILED': {

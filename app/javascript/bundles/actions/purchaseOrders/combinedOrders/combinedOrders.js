@@ -30,6 +30,110 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
+export const UploadInvoice = (invoice, fileName, contentType) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_VENDOR_FILE_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/pos/presiged_url',
+    params: {
+      file_name: fileName,
+      content_type: contentType
+    }
+  }).then(({ data }) => {
+    const { url } = data;
+    const signedRequest = url;
+    const options = {
+      headers: {
+        'Content-Type': 'application/pdf'
+      }
+    };
+    return axios.put(signedRequest, invoice, options)
+      .then(() => dispatch({ type: 'UPLOAD_VENDOR_FILE_SUCCESS', payload: url }));
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      top: 65,
+      message: 'UPLOAD VENDOR FILE',
+      description: 'Unable to upload vendor PDF on S3'
+    });
+    dispatch({ type: 'UPLOAD_VENDOR_FILE_FAILED' });
+  });
+};
+
+export const saveVendorFile = (orderId, url) => (dispatch) => {
+  dispatch({ type: 'SAVE_VENDOR_FILE_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/pending_po_indices/upload_invoice',
+    params: {
+      order_id: orderId,
+      file_url: url
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        top: 65,
+        message: 'SAVE VENDOR FILE',
+        description: message
+      });
+      return dispatch({ type: 'SAVE_VENDOR_FILE_SUCCESS' });
+    }
+    notification.warning({
+      top: 65,
+      message: 'SAVE VENDOR FILE',
+      description: message
+    });
+    return dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      top: 65,
+      message: 'SAVE VENDOR FILE',
+      description: error.message
+    });
+    dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
+  });
+};
+
+export const deletePurhcaseOrder = (poIndexId) => (dispatch, getState) => {
+  const { pendingPoStats } = getState().combinedOrders;
+  dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_REQUESTS' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/pending_po_indices/${poIndexId}/remove_ppoi_from_order_id`
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { message } = data;
+      notification.success({
+        message: 'DELETE PURCHASE ORDER',
+        description: message,
+        top: 65,
+        duration: 5
+      });
+      const updatedPendingPoStats = pendingPoStats
+        .filter(({ pending_po_index_id: pendingPoIndexId }) => pendingPoIndexId !== poIndexId);
+      return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_SUCCESS', payload: { updatedPendingPoStats } });
+    }
+
+    notification.warning({
+      message: 'DELETE PURCHASE ORDER',
+      description: data.message || 'PO could not be deleted',
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'DELETE PURCHASE ORDER',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_FAILED' });
+  });
+};
+
 export const getUniqueAsinsWithDistroCosts = (orderId) => (dispatch) => {
   dispatch({ type: 'GET_UNIQUE_ASINS_REQUESTS' });
 
