@@ -249,7 +249,7 @@ class GenerateFileOutputService
     directory_path = "shipment_export_files"
     FileUtils.mkdir_p directory_path
 
-    headers = ["ShipmentID", "Units In A Box", "Number of Boxes", "Label Number", "Expiration Date"]
+    headers = ["ShipmentID", "Units In A Box", "Label Number", "Expiration Date"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -277,16 +277,15 @@ class GenerateFileOutputService
       end
 
       shipments.each do |shipment|
-        shipment.inbound_shipment_items.uniq.each do |item|
-          work_orders = item.outbound_shipments
+        shipment.inbound_shipment_items.each do |item|
+          work_orders = item.outbound_shipments.order(label_index: :asc)
           next if work_orders.blank?
 
           work_orders.each do |work_order|
             order_row = {
               shipment_id: item.inbound_shipment.shipment_id,
               units_in_a_box: work_order.received_quantity,
-              number_of_boxes: work_order.box_qty,
-              label_number: work_order.label_index,
+              label_number: work_order.box_label_index,
               expiration_date: work_order.expired_date
             }
             sheet.add_row order_row.values
