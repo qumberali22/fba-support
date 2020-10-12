@@ -255,6 +255,11 @@ class GenerateFileOutputService
     work_book = xlsx_package.workbook
     header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
+    output_file_name = "#{random_str}-shipments.xlsx"
+    output_file_url = "#{directory_path}/#{output_file_name}"
+
     work_book.add_worksheet(name: "Shipments Information") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
@@ -262,6 +267,7 @@ class GenerateFileOutputService
       header_row.cells.each_with_index do |header_cell, header_cell_index|
         header_cell.style = header_style
       end
+
       sheet.sheet_view.pane do |pane|
         pane.top_left_cell = "A2"
         pane.state = :frozen_split
@@ -269,6 +275,7 @@ class GenerateFileOutputService
         pane.x_split = 0
         pane.active_pane = :bottom_right
       end
+
       shipments.each do |shipment|
         shipment.inbound_shipment_items.uniq.each do |item|
           work_orders = item.outbound_shipments
@@ -279,7 +286,7 @@ class GenerateFileOutputService
               shipment_id: item.inbound_shipment.shipment_id,
               units_in_a_box: work_order.received_quantity,
               number_of_boxes: work_order.box_qty,
-              label_number: "?",
+              label_number: work_order.label_index,
               expiration_date: work_order.expired_date
             }
             sheet.add_row order_row.values
@@ -290,10 +297,7 @@ class GenerateFileOutputService
 
     File.write(output_file_url, xlsx_package.to_stream.read)
 
-    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
-    random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
-
-    s3_object = S3_BUCKET.put_object({ key: "#{random_str}-shipments.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
+    s3_object = S3_BUCKET.put_object({ key: output_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
 
