@@ -52,6 +52,7 @@ class PendingPoIndex < ApplicationRecord
 
   after_update :tracking_attached_notification, if: :tracking_number_changed?
   after_update :invoice_attached_notification, if: :invoice_file_changed?
+  after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
 
   def tracking_attached_notification
     return if tracking_number.blank?
@@ -258,5 +259,9 @@ class PendingPoIndex < ApplicationRecord
     affiliate_manager_addresses = Address.where(id: user.affiliate_manager&.company&.addresses&.ids)
     addresses = addresses.or(affiliate_manager_addresses)
     addresses.as_json(ids: affiliate_manager_addresses.ids)
+  end
+
+  def update_quantity_on_invoice
+    pending_pos.map { |ppo| ppo.update(quantity_on_invoice: ppo.order_quantity)}
   end
 end

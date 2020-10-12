@@ -189,6 +189,21 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {success: true, message: "Removed Successfully!"}
   end
 
+  def send_invoice_confirmation_email
+    pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    user = pending_po_index.vendor.user
+    file_name = "#{pending_po_index.vendor.name}-#{pending_po_index.po_index}"
+
+    Dir.mkdir("public/po_received") unless File.exists?("public/po_received")
+    base64_file = params[:file].tempfile.open.read
+    File.open(Rails.root.join('public', 'po_received', "#{file_name}.pdf"), 'wb') do |file|
+      file.write(base64_file)
+    end
+    UserMailer.sales_confirmation(user, pending_po_index, file_name).deliver_now
+    pending_po_index.update(sales_confirmation_sent_at: DateTime.now)
+    render json: {success: true, message: "Email sent successfully!"}
+  end
+
   private
 
   def pending_po_indices_params

@@ -157,6 +157,8 @@ class GenerateFileOutputService
       data_set["charged"] = ppoi&.charged
       data_set["pending_status"] = ppoi&.pending_status
       data_set["charged_at"] = ppoi&.charged_at
+      data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
+      data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
       data_set["distro_cost"] = catculate_distro_cost(ppoi)
       data_set["is_credit_added"] = ppoi&.is_credit_added
       data_set["vendor"] = ppoi&.vendor
