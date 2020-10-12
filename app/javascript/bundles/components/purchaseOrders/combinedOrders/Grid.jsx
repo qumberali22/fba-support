@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty } from 'lodash';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip, Icon, notification, Tag } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -11,7 +11,7 @@ import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 
-const { Option } = Select;
+const { confirm } = Modal;
 
 const sideBar = {
   toolPanels: [{
@@ -38,7 +38,9 @@ const sideBar = {
 let gridApi;
 let columnApi;
 let subGridApi;
+
 let orderIdValue;
+let parentGridNodeReference;
 
 const formatAmount = (amount) => {
   let value = 'N/A';
@@ -70,21 +72,6 @@ const onPageChange = (pageNumber, props) => {
 const defaultColDef = {
   resizable: true,
   sortable: false
-}
-
-const selectUserFilter = (userId, props) => {
-  const { setUserNameFilter, setPageNumber, getCombinedOrders } = props;
-  if(userId){
-    setUserNameFilter(Number(userId));
-    setPageNumber(1);
-    getCombinedOrders();
-  }
-  else {
-    setUserNameFilter(Number(userId));
-    setPageNumber(1);
-    getCombinedOrders();
-  }
-
 }
 
 const gridReady = (params) => {
@@ -146,6 +133,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'PO #',
           field: 'po_name',
           width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        },
+        {
+          headerName: 'Vendor',
+          field: 'vendor.name',
+          width: 190,
           cellRenderer: ({ value }) => value || 'N/A'
         },
         {
@@ -331,7 +324,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'Actions',
           field: 'actions',
           pinned: 'right',
-          width: 130,
+          width: 155,
           cellRendererFramework: (params) => {
             const { data, node } = params;
             const { pending_status, charged } = data;
@@ -351,6 +344,14 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Button>
                     </Tooltip>
                     {
+                      !charged &&
+                      <Tooltip title='Delete PO'>
+                        <Button style={{ marginLeft: 5 }} onClick={() => handleDeleteOrder(data, props)} size='small'>
+                          <Icon type="delete" theme="filled" style={{ color: '#FF3838' }} />
+                        </Button>
+                      </Tooltip>
+                    }
+                    {
                       (pending_status === 'Completed' && charged) &&
                       <Tooltip title='Credit Memo'>
                         <Button style={{ marginLeft: 5 }} onClick={() => handleViewCreditMemoPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
@@ -368,6 +369,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
     },
     getDetailRowData: (params) => {
       setMainGridNodeReference(params);
+      parentGridNodeReference = params;
 
       const { data } = params;
       const { order_id: orderId } = data;
@@ -432,6 +434,30 @@ const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   setIsPdfDrawerVisible(true);
 }
 
+const handleDeleteOrder = (data, props) => {
+  const { po_name: poName, pending_po_index_id } = data;
+  confirm({
+    title: 'Are you sure you want to delete this PO ?',
+    content: <p style={{ color: 'black' }}>PO#: <b>{poName || 'N/A'}</b></p>,
+    okText: 'Yes',
+    okType: 'danger',
+    cancelText: 'No',
+    onOk() {
+      const { deletePurhcaseOrder, getCombinedOrders } = props;
+      deletePurhcaseOrder(pending_po_index_id).then(({ payload }) => {
+        const { updatedPendingPoStats } = payload;
+        // const { node } = parentGridNodeReference;
+
+        parentGridNodeReference.successCallback(updatedPendingPoStats);
+        getCombinedOrders();
+        // node.data.order_id = 'XXXXX';
+        // node.data.order_quantity = 54564;
+        // gridApi.refreshCells();
+      });
+    }
+  });
+};
+
 const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
   const pdfType = 'simple'
   const pendingPoData = {
@@ -477,22 +503,6 @@ const handleExportAsXslx = (props, data) => {
   });
 };
 
-const getUsersList = (users) => {
-  let usersList = [];
-  if (users && users.length) {
-    usersList = users.map(({ id, full_name }) => {
-      if (full_name && full_name !== " "){
-        let user_name;
-        user_name = full_name.trim();
-        return <Option key={id} value={id}>
-          {user_name}
-        </Option>
-      }
-    });
-  }
-  return usersList;
-};
-
 const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras) => {
   const { resetPendingPoAsins } = props;
 
@@ -516,6 +526,46 @@ const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poLi
   }).catch(() => {
     setIsAttachPoModalOpen(false);
   });
+};
+
+const handleFileObjectToBuffer = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsArrayBuffer(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  })
+}
+
+const getFileBuffer = (props, file, orderId, params) => {
+  const { UploadInvoice, saveVendorFile } = props;
+  const { node } = params;
+  handleFileObjectToBuffer(file).then((bufferFile) => {
+    UploadInvoice(bufferFile, file.name, 'application/pdf').then(({ payload: url }) => {
+      saveVendorFile(orderId, url);
+      // if (payload) {
+      //   const { pending_po_index } = payload;
+      //   node.data = pending_po_index;
+      //   this.gridApi.redrawRows({
+      //     rowNodes: [node],
+      //   });
+      // }
+    });
+  });
+};
+
+const uploadFile = (props, uploadedFile, orderId, params) => {
+  const { file } = uploadedFile;
+  getFileBuffer(props, file, orderId, params);
+};
+
+const uploadFileProps = {
+  name: "file",
+  accept: ".pdf",
+  action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
+  headers: {
+    authorization: "authorization-text",
+  },
 };
 
 const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) => {
@@ -658,9 +708,30 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 90,
+      width: 125,
       cellRendererFramework: (params) => {
         const { data } = params;
+        const { order_id: orderId } = data;
+        const uploadInvoicePDF = () => {
+          return (
+            <Upload
+              onChange={(file) => uploadFile(props, file, orderId, params)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...uploadFileProps}
+            >
+              <Tooltip placement='left' title="Upload Vendor Invoice">
+                <Button
+                  style={{ width: 35 }}
+                  size="small"
+                >
+                  <Icon type="upload" />
+                </Button>
+              </Tooltip>
+            </Upload>
+          );
+        };
         return (
           <div style={{ textAlign: 'center' }}>
             <Tooltip title='Export as xlsx'>
@@ -671,33 +742,31 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
                   <Icon theme="filled" style={{ color: '#08C408' }} type='file-excel' />
               </Button>
             </Tooltip>
-            {
-              !isEmpty(data) &&
-              <Tooltip title='Edit Distro Cost'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    const { getUniqueAsinsWithDistroCosts } = props;
-                    const { order_id: orderId } = data;
-                    if (orderId) {
-                      setIsPendingPoDrawerOpen(true);
-                      getUniqueAsinsWithDistroCosts(orderId);
-                      setDrawerExtras({
-                        drawerTitle: orderId || 'N/A'
-                      });
-                    } else {
-                      notification.error({
-                        message: 'Edit Distro Cost',
-                        description: `OrderId ${<b>{orderId || 'N/A'}</b>} is invalid`,
-                        duration: 5,
-                        top: 65
-                      });
-                    }
-                  }}>
-                    <Icon style={{ color: 'black' }} type='edit' />
-                </Button>
-              </Tooltip>
-            }
+            <Tooltip title='Edit Distro Cost'>
+              <Button
+                size='small'
+                style={{ marginRight: 5 }}
+                onClick={() => {
+                  const { getUniqueAsinsWithDistroCosts } = props;
+                  if (orderId) {
+                    setIsPendingPoDrawerOpen(true);
+                    getUniqueAsinsWithDistroCosts(orderId);
+                    setDrawerExtras({
+                      drawerTitle: orderId || 'N/A'
+                    });
+                  } else {
+                    notification.error({
+                      message: 'Edit Distro Cost',
+                      description: `OrderId ${<b>{orderId || 'N/A'}</b>} is invalid`,
+                      duration: 5,
+                      top: 65
+                    });
+                  }
+                }}>
+                  <Icon style={{ color: 'black' }} type='edit' />
+              </Button>
+            </Tooltip>
+            {uploadInvoicePDF()}
           </div>
         );
       }
@@ -747,23 +816,20 @@ const Grid = (props) => {
     pagination,
     total_records,
     combinedOrders,
-    users,
+    pendingPoStats,
     asins,
     fetching,
-    fetchingUsers,
     fetchingUniqueAsins,
     fetchingForAttachingPo,
     fetchingForNewCard,
     fetchingForCharging,
-    getCombinedOrders, 
-    getUsers,
+    getCombinedOrders,
     updateDistroCost,
     addNewCard,
     confirmCreditPayment,
     confirmPayment,
     getStatsByOrderId
   } = props;
-
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
@@ -771,12 +837,11 @@ const Grid = (props) => {
   const [drawerExtras, setDrawerExtras] = useState({});
   const [nodeReference, setNodeReference] = useState({});
   const [mainGridNodeReference, setMainGridNodeReference] = useState({});
+
   const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
   useEffect(() => {
-    // getUsers();
     getCombinedOrders();
   }, []);
-  const usersList = getUsersList(users);
   return (
     <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
       <PageHeader
@@ -793,18 +858,6 @@ const Grid = (props) => {
               <Icon type='exclamation-circle' theme='filled' />
               Attach POs
           </Button>,
-          // <Select
-          //   key="2"
-          //   loading={fetchingUsers}
-          //   showSearch
-          //   allowClear
-          //   optionFilterProp="children"
-          //   style={{ width: "190px", marginRight: 5 }}
-          //   placeholder="Select User"
-          //   onChange={(userId) => selectUserFilter(userId, props)}
-          // >
-          //   {usersList}
-          // </Select>,
           <Input
             key="3"
             onChange={(e) => {
@@ -836,7 +889,7 @@ const Grid = (props) => {
                       }
                     });
                   }
-                }}
+                }}  
                 onGridReady={gridReady}
                 rowSelection='multiple'
                 deltaRowDataMode={false}
