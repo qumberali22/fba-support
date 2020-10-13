@@ -127,15 +127,16 @@ class TransportContentService
         void_deadline = partnered_data["PartneredEstimate"]["VoidDeadline"].to_datetime rescue nil
         bill_of_lading_enabled = partnered_data["IsBillOfLadingAvailable"] == "true"
         transport_content.update(
-                                 frieght_read_date: partnered_data["FreightReadyDate"],
-                                 frieght_class: partnered_data["PreviewFreightClass"],
-                                 amazon_estimate: (partnered_data["PartneredEstimate"]["Amount"]["Value"] rescue nil),
-                                 box_count: partnered_data["BoxCount"],
-                                 name: partnered_data["Contact"]["Name"],
-                                 fax: partnered_data["Contact"]["Fax"],
-                                 phone: partnered_data["Contact"]["Phone"],
-                                 email: partnered_data["Contact"]["Email"],
-                                 bill_of_lading_enabled: bill_of_lading_enabled
+                                  frieght_read_date: partnered_data["FreightReadyDate"],
+                                  frieght_class: partnered_data["PreviewFreightClass"],
+                                  amazon_estimate: (partnered_data["PartneredEstimate"]["Amount"]["Value"] rescue nil),
+                                  box_count: partnered_data["BoxCount"],
+                                  name: partnered_data["Contact"]["Name"],
+                                  fax: partnered_data["Contact"]["Fax"],
+                                  phone: partnered_data["Contact"]["Phone"],
+                                  email: partnered_data["Contact"]["Email"],
+                                  bill_of_lading_enabled: bill_of_lading_enabled,
+                                  amazon_reference_id: partnered_data["AmazonReferenceId"]
                                 )
         transport_content.palletes.destroy_all
         unless partnered_data["PalletList"].nil?
