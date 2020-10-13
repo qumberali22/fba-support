@@ -177,9 +177,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def remove_ppoi_from_order_id
     ppoi = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
-    ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: ppoi.order_id).destroy_all }
+    order_id = ppoi.order_id
+    ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: order_id).destroy_all }
     ppoi.update(order_id: nil)
-    render json: {success: true, message: "Removed Successfully!"}
+    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: order_id}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    order_data = filtered_records.map(&:attributes).first
+    order_data = GenerateFileOutputService.single_order_po_information(order_data) if order_data
+    render json: {success: true, message: "Removed Successfully!", order_data: order_data}
   end
 
   def upload_invoice
