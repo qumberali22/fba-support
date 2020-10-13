@@ -202,9 +202,9 @@ class GenerateFileOutputService
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
   end
 
-  def self.vendors_by_vendorasin(final_data)
+  def self.vendors_by_vendorasin(final_data, order_id)
     final_data.each do |data_set|
-      data_set["vendoritems"] = Vendorasin.find_by_id(data_set["id"])&.vendoritems
+      data_set["vendorskus"] = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]}).pluck("vendoritems.vendorsku").uniq
     end
     final_data
   end

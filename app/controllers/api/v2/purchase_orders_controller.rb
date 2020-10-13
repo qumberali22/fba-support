@@ -219,7 +219,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
     filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [:vendorasin, vendor: :user]).where(pending_po_indices: {order_id: params[:order_id]}).order(created_at: :desc).group(['vendorasins.id']).select(("vendorasins.id, vendorasins.upc, vendorasins.asin, vendorasins.name, SUM(pending_pos.order_quantity) as order_quantity"))
     final_data = filtered_records.map(&:attributes)
-    parsed_data = GenerateFileOutputService.vendors_by_vendorasin(final_data)
+    parsed_data = GenerateFileOutputService.vendors_by_vendorasin(final_data, params[:order_id])
     render json: { vendorasins: parsed_data }, status: 200
   end
 
