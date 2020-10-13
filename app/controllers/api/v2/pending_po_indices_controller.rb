@@ -218,7 +218,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :company_address_id,
       :order_id,
       :pending_status,
-      :is_credit_added
+      :is_credit_added,
+      :invoice_approved_at
     )
   end
 
