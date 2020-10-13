@@ -201,7 +201,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     end
     UserMailer.sales_confirmation(user, pending_po_index, file_name).deliver_now
     pending_po_index.update(sales_confirmation_sent_at: DateTime.now)
-    render json: {success: true, message: "Email sent successfully!"}
+    render json: {success: true, message: "Email sent successfully!", pending_po_index: pending_po_index}
   end
 
   private
