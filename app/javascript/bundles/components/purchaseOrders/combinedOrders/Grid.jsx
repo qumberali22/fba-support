@@ -4,6 +4,8 @@ import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, n
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
+import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
+
 import { exportAsXlsx } from '../../../actions/utils/export';
 import { getPreviewForPDF, getPreviewForCreditMemoPDF } from '../../../../utils/invoices/poInvoice';
 
@@ -425,7 +427,7 @@ const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     isPdfSimple: false
   });
   setDrawerExtras({
-    ...data,
+    ...pendingPoData,
     balanceDue,
     pdfType
   });
@@ -478,24 +480,13 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
 }
 
 const handleExportAsXslx = (props, data) => {
-  const { getStatsByOrderId } = props;
+  const { exportPoData } = props;
   const { order_id } = data;
-  getStatsByOrderId(order_id, true).then(({ payload }) => {
-    const { records, success, message } = payload;
-    if (!success && message) {
-      notification.error({
-        message: 'EXPORT DATA AS XLSX',
-        description: message,
-        duration: 5,
-        top: 65
-      });
-    } else {
-      const { detailGridOptions } = detailCellRendererParams();
-      const { columnDefs } = detailGridOptions;
-      const columns = columnDefs.filter(({ headerName }) => headerName && headerName !== 'Actions');
+  exportPoData(order_id).then(({ payload }) => {
+    if (payload && payload.length) {
       exportAsXlsx({
-        gridData: records,
-        columns,
+        gridData: payload,
+        columns: combinedOrderPoColumns,
         sheetName: 'Combined Orders',
         fileName: `POs_${Date.now()}`
       });
@@ -542,7 +533,7 @@ const getFileBuffer = (props, file, orderId, params) => {
   const { node } = params;
   handleFileObjectToBuffer(file).then((bufferFile) => {
     UploadInvoice(bufferFile, file.name, 'application/pdf').then(({ payload: url }) => {
-      saveVendorFile(orderId, url);
+      saveVendorFile(orderId, file.name);
       // if (payload) {
       //   const { pending_po_index } = payload;
       //   node.data = pending_po_index;
@@ -708,10 +699,10 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 125,
+      width: 170,
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { order_id: orderId } = data;
+        const { order_id: orderId, invoice_file_url } = data;
         const uploadInvoicePDF = () => {
           return (
             <Upload
@@ -723,7 +714,7 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
             >
               <Tooltip placement='left' title="Upload Vendor Invoice">
                 <Button
-                  style={{ width: 35 }}
+                  style={{ width: 35, marginLeft: 5 }}
                   size="small"
                 >
                   <Icon type="upload" />
@@ -736,7 +727,6 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
           <div style={{ textAlign: 'center' }}>
             <Tooltip title='Export as xlsx'>
               <Button
-                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => handleExportAsXslx(props, data)}>
                   <Icon theme="filled" style={{ color: '#08C408' }} type='file-excel' />
@@ -745,7 +735,7 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
             <Tooltip title='Edit Distro Cost'>
               <Button
                 size='small'
-                style={{ marginRight: 5 }}
+                style={{ marginLeft: 5 }}
                 onClick={() => {
                   const { getUniqueAsinsWithDistroCosts } = props;
                   if (orderId) {
@@ -766,12 +756,23 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
                   <Icon style={{ color: 'black' }} type='edit' />
               </Button>
             </Tooltip>
-            {uploadInvoicePDF()}
+            {
+              invoice_file_url &&
+              <Tooltip placement='left' title='Download Vendor Invoice'>
+                <Button onClick={() => handleDownload(invoice_file_url)} style={{ marginLeft: 5 }} size='small' icon='download' />
+              </Tooltip>
+            }
+            {!invoice_file_url && uploadInvoicePDF()}
           </div>
         );
       }
     }
   ];
+}
+
+
+const handleDownload = (uploadedFileUrl) => {
+  window.open(uploadedFileUrl);
 }
 
 const savePaymentDataForCreditMemo = (creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference) => {
@@ -816,9 +817,9 @@ const Grid = (props) => {
     pagination,
     total_records,
     combinedOrders,
-    pendingPoStats,
     asins,
     fetching,
+    fetchingForEmail,
     fetchingUniqueAsins,
     fetchingForAttachingPo,
     fetchingForNewCard,
@@ -826,6 +827,7 @@ const Grid = (props) => {
     getCombinedOrders,
     updateDistroCost,
     addNewCard,
+    sendEmailForSalesConfirmation,
     confirmCreditPayment,
     confirmPayment,
     getStatsByOrderId
@@ -953,10 +955,24 @@ const Grid = (props) => {
           closeDrawer={() => closePendingPoDrawer(props, setIsPendingPoDrawerOpen, setDrawerExtras)}
         />
         <InvoicePdfDrawer
+          sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
+            if (payload) {
+              const { sales_confirmation_sent_at } = payload;
+              const updatedData = {
+                ...drawerExtras,
+                sales_confirmation_sent_at
+              };
+              setDrawerExtras(updatedData);
+
+              nodeReference.data.sales_confirmation_sent_at = sales_confirmation_sent_at;
+              subGridApi.refreshCells();
+            }
+          })}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
+          fetchingForEmail={fetchingForEmail}
           addNewCard={addNewCard}
           confirmCreditPayment={confirmCreditPayment}
           confirmPayment={confirmPayment}

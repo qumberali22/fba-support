@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Drawer, Button, notification, Modal, Alert, Icon } from 'antd';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { round } from 'lodash';
+import moment from 'moment';
 
+library.add(faEnvelope);
 const { confirm } = Modal;
 
 import NewCardModal from './NewCardModal.jsx';
@@ -47,6 +52,28 @@ const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confir
         }
       });
     },
+  });
+};
+
+const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras) => {
+  const {
+    order_id: orderId,
+    po_name: poName,
+    user
+  } = drawerExtras;
+  const { full_name: userName } = user;
+  confirm({
+    title: 'Are you sure you want to send email for this PO ?',
+    content: <div>
+      <p style={{ color: 'black', marginTop: '15px', marginBottom: 0 }}>PO#: <b>{poName || 'N/A'}</b></p>
+      <p style={{ color: 'black' }}>OrderID: <b>{orderId || 'N/A'}</b></p>
+    </div>,
+    okText: 'Yes',
+    cancelText: 'No',
+    onOk() {
+      const emailAttachmentName = `${orderId} -- ${poName} -- ${userName.trim() ? userName : 'N/A'}`;
+      sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName);
+    }
   });
 };
 
@@ -108,8 +135,10 @@ const InvoicePdfPreview = (props) => {
     drawerExtras,
     fetchingForNewCard,
     fetchingForCharging,
+    fetchingForEmail,
     savePaymentData,
-    savePaymentDataForCreditMemo
+    savePaymentDataForCreditMemo,
+    sendEmailForSalesConfirmation
   } = props;
   const {
     balanceDue,
@@ -117,7 +146,8 @@ const InvoicePdfPreview = (props) => {
     user,
     pending_po_index_id: pendingPoIndexId,
     pdfType,
-    is_credit_added: isCreditAdded
+    is_credit_added: isCreditAdded,
+    sales_confirmation_sent_at: salesConfirmationEmailSentAt
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
@@ -129,8 +159,8 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Order')}
-        width='50%'
+        title={pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Confirmation')}
+        width='60%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
           <div id='mainDivForCombinedOrderInvoicePdfPreview' style={{ height: 'calc(100% - 110px)' }}>
@@ -155,15 +185,31 @@ const InvoicePdfPreview = (props) => {
             }}>
             {
               (pdfType === 'salesOrder' && Number(balanceDue) > 0) ?
-              <Button
-                onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
-                disabled={fetchingForCharging || isInvoiceAlreadyCharged} 
-                icon='dollar' 
-                loading={fetchingForCharging}
-                type="primary">
-                  {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
-              </Button> : 
-
+              <div>
+                {
+                  salesConfirmationEmailSentAt && 
+                  <p style={{ float: 'left', marginTop: '8px' }}>
+                    <b>Last Email Sent At: </b>
+                    {moment(salesConfirmationEmailSentAt).format('LL - hh:mm A')}
+                  </p>
+                }
+                <Button loading={fetchingForEmail} disabled={fetchingForEmail} type='primary' onClick={() => handleSendEmail(sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras)}>
+                  <FontAwesomeIcon
+                    style={{ marginLeft: 7, marginRight: 5 }}
+                    icon='envelope'
+                  />
+                  {fetchingForEmail ? 'Sending Email' : 'Send Email' }
+                </Button>
+                <Button
+                  style={{ marginLeft: 5 }}
+                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
+                  disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail} 
+                  icon='dollar' 
+                  loading={fetchingForCharging}
+                  type="primary">
+                    {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
+                </Button>
+              </div> : 
               ((pdfType === 'credit' && Number(balanceDue) > 0) &&
               <Button
                 onClick={() => handleChargeForCredit(pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 

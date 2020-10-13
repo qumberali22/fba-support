@@ -60,14 +60,14 @@ export const UploadInvoice = (invoice, fileName, contentType) => (dispatch) => {
   });
 };
 
-export const saveVendorFile = (orderId, url) => (dispatch) => {
+export const saveVendorFile = (orderId, fileName) => (dispatch) => {
   dispatch({ type: 'SAVE_VENDOR_FILE_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/pending_po_indices/upload_invoice',
     params: {
       order_id: orderId,
-      file_url: url
+      file_url: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
     }
   }).then(({ data }) => {
     const { success, message } = data;
@@ -92,6 +92,61 @@ export const saveVendorFile = (orderId, url) => (dispatch) => {
       description: error.message
     });
     dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
+  });
+};
+
+export const sendEmailForSalesConfirmation = (
+  pendingPoIndexId, invoicePdf, emailAttachmentName
+) => (dispatch) => {
+  dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_REQUESTS' });
+
+  const byteString = atob(invoicePdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob, emailAttachmentName);
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}/send_invoice_confirmation_email`,
+    data
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { message, pending_po_index: pendingPoIndex } = data;
+      notification.success({
+        message: 'SEND EMAIL FOR SALES CONFIRMATION',
+        description: message,
+        top: 65,
+        duration: 5
+      });
+      return dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_SUCCESS', payload: pendingPoIndex });
+    }
+    notification.warning({
+      message: 'SEND EMAIL',
+      description: 'Email could not be sent !',
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SEND EMAIL',
+      description: error.message,
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_FAILED' });
   });
 };
 
@@ -394,10 +449,40 @@ export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = (orderId, isExporting) => (dispatch) => {
-  dispatch({
-    type: isExporting ? 'EXPORT_DATA_AS_XLSX_REQUEST' : 'GET_STATS_BY_ORDER_ID_REQUEST'
+export const exportPoData = (orderId) => (dispatch) => {
+  dispatch({ type: 'EXPORT_DATA_AS_XLSX_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/purchase_orders/detail_by_vendorasin_of_order_id?order_id=${orderId}`
+  }).then(({ data }) => {
+    const { vendorasins } = data;
+    if (vendorasins && vendorasins.length) {
+      notification.success({
+        top: 65,
+        message: 'EXPORT DATA AS XLSX',
+        description: 'File exported successfully !'
+      });
+      return dispatch({ type: 'EXPORT_DATA_AS_XLSX_SUCCESS', payload: vendorasins });
+    }
+    notification.warning({
+      top: 65,
+      message: 'EXPORT DATA AS XLSX',
+      description: 'File could not be exported successfully !'
+    });
+    return dispatch({ type: 'EXPORT_DATA_AS_XLSX_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      top: 65,
+      message: 'EXPORT DATA AS XLSX',
+      description: error.message
+    });
+    dispatch({ type: 'EXPORT_DATA_AS_XLSX_FAILED' });
   });
+};
+
+export const getStatsByOrderId = (orderId) => (dispatch) => {
+  dispatch({ type: 'GET_STATS_BY_ORDER_ID_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/purchase_orders/stats_by_order_id_ppoi_based',
@@ -405,31 +490,15 @@ export const getStatsByOrderId = (orderId, isExporting) => (dispatch) => {
       order_id: orderId
     }
   }).then(({ data }) => {
-    const { success, message } = data;
-    if (!success && message) {
-      notification.error({
-        message: 'EXPORT DATA AS XLSX',
-        description: message,
-        duration: 5,
-        top: 65
-      });
-      return dispatch({
-        type: isExporting ? 'EXPORT_DATA_AS_XLSX_FAILED' : 'GET_STATS_BY_ORDER_ID_FAILED'
-      });
-    }
-    return dispatch({
-      type: isExporting ? 'EXPORT_DATA_AS_XLSX_SUCCESS' : 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data
-    });
+    return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
-      message: isExporting ? 'EXPORT DATA AS XLSX' : 'GET PENDING PO',
+      message: 'GET PENDING PO',
       description: error.message,
       top: 65
     });
-    return dispatch({
-      type: isExporting ? 'EXPORT_DATA_AS_XLSX_FAILED' : 'GET_STATS_BY_ORDER_ID_FAILED'
-    });
+    return dispatch({ type: 'GET_STATS_BY_ORDER_ID_FAILED' });
   });
 };
 

@@ -9,6 +9,7 @@ const initialState = {
   fetchingForAttachingPo: false,
   fetchingForNewCard: false,
   fetchingForCharging: false,
+  fetchingForEmail: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -42,6 +43,19 @@ const combinedOrders = (state = initialState, action) => {
         ...state,
         ...action.payload,
         fetchingUniqueAsins: false
+      };
+    }
+    case 'SEND_EMAIL_INVOICE_PDF_REQUESTS': {
+      return {
+        ...state,
+        fetchingForEmail: true
+      };
+    }
+    case 'SEND_EMAIL_INVOICE_PDF_SUCCESS':
+    case 'SEND_EMAIL_INVOICE_PDF_FAILED': {
+      return {
+        ...state,
+        fetchingForEmail: false
       };
     }
     case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST':

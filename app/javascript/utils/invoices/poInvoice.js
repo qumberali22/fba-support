@@ -189,43 +189,36 @@ const getMappedInvoiceItems = ({
     const tableRow = {
       title,
       vendorSku: `${vendorSku}\n${upc || '--'}`,
-      vendorName
+      vendorName,
+      orderQuantity: (orderQuantity || 0),
+      orderCost: `${formatAmount(orderCost)}`
     };
     if (isPdfSimple) {
       extend(tableRow, {
         warehouseShippedQuantity: (warehouseShippedQuantity || 0),
         warehouseShippedCost: `${formatAmount(warehouseShippedCost)}`
       });
-    } else {
-      extend(tableRow, {
-        orderQuantity: (orderQuantity || 0),
-        orderCost: `${formatAmount(orderCost)}`
-      });
     }
     return tableRow;
   });
 
   let total = 0.0;
-  pendingPos.map((invoiceItem) => {
-    const {
-      order_cost: orderCost,
-      shipped_to_amz_cost_in_units: warehouseShippedCost
-    } = invoiceItem;
-    if (isPdfSimple) {
-      if (!isNaN(Number(warehouseShippedCost))) {
-        total += round(Number(warehouseShippedCost), 2);
+  if (!isPdfSimple) {
+    pendingPos.map((invoiceItem) => {
+      const {
+        order_cost: orderCost
+      } = invoiceItem;
+      if (!isNaN(Number(orderCost))) {
+        total += round(Number(orderCost), 2);
       } else {
         total += 0.0;
       }
-    } else if (!isNaN(Number(orderCost))) {
-      total += round(Number(orderCost), 2);
-    } else {
-      total += 0.0;
-    }
-  });
+    });
+    const cardSubCharge = total * 3.5 * 0.01;
+    return [mappedData, total, cardSubCharge];
+  }
 
-  const cardSubCharge = total * 3.5 * 0.01;
-
+  const cardSubCharge = total;
   return [mappedData, total, cardSubCharge];
 };
 
@@ -421,20 +414,42 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
     { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
     { title: 'Vendor', dataKey: 'vendorName' },
-    { title: 'Quantity', dataKey: isPdfSimple ? 'warehouseShippedQuantity' : 'orderQuantity' },
-    { title: 'Cost', dataKey: isPdfSimple ? 'warehouseShippedCost' : 'orderCost' }
+    { title: 'Quantity', dataKey: 'orderQuantity' },
+    { title: 'Cost', dataKey: 'orderCost' }
   ];
+
+  if (isPdfSimple) {
+    columns.push({
+      title: 'Quantity', dataKey: 'warehouseShippedQuantity'
+    }, {
+      title: 'Cost', dataKey: 'warehouseShippedCost'
+    });
+  }
 
   const totalDataRows = pendingPos.length;
 
-  pdfDoc.setFillColor(255, 144, 43);
-  pdfDoc.rect(425, 230, 162, 19, 'F');
+  if (isPdfSimple) {
+    pdfDoc.setFillColor(255, 144, 43);
+    pdfDoc.rect(363, 230, 112, 19, 'F');
 
-  pdfDoc.setFontSize(11);
-  pdfDoc.setFontStyle('bold');
-  pdfDoc.setTextColor(255, 255, 255);
+    pdfDoc.setFontSize(9);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.setTextColor(255, 255, 255);
+    pdfDoc.text('Order', 369, 242);
 
-  pdfDoc.text(`${isPdfSimple ? 'Warehouse' : 'Order'}`, 430, 242);
+    pdfDoc.setTextColor(0, 0, 0);
+    pdfDoc.setFillColor(255, 255, 15);
+    pdfDoc.rect(475, 230, 112, 19, 'F');
+    pdfDoc.text('Warehouse', 480, 242);
+  } else {
+    pdfDoc.setFillColor(255, 144, 43);
+    pdfDoc.rect(420, 230, 162, 19, 'F');
+
+    pdfDoc.setFontSize(11);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.setTextColor(255, 255, 255);
+    pdfDoc.text('Order', 427, 242);
+  }
 
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
@@ -443,18 +458,18 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: 197 },
-      vendorSku: { cellWidth: 100 },
-      vendorName: { cellWidth: 100 },
-      orderQuantity: { cellWidth: 80 },
-      orderCost: { cellWidth: 80 },
-      warehouseShippedQuantity: { cellWidth: 80 },
-      warehouseShippedCost: { cellWidth: 80 }
+      title: { cellWidth: isPdfSimple ? 150 : 197 },
+      vendorSku: { cellWidth: isPdfSimple ? 90 : 100 },
+      vendorName: { cellWidth: 95 },
+      orderQuantity: { cellWidth: isPdfSimple ? 50 : 80 },
+      orderCost: { cellWidth: isPdfSimple ? 60 : 80 },
+      warehouseShippedQuantity: { cellWidth: 50 },
+      warehouseShippedCost: { cellWidth: 60 }
     },
     startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 10,
+      fontSize: isPdfSimple ? 8 : 10,
       minCellHeight: 'auto',
       font: 'Times'
     },
@@ -464,18 +479,20 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
               && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
-
       if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
         data.cell.styles.halign = 'center';
         data.cell.text = ['--'];
       }
       const { cell, column, section } = data;
-      if (section == 'head'
-        && ( column.dataKey == 'orderCost'
-          || column.dataKey == 'orderQuantity'
-          || column.dataKey == 'warehouseShippedQuantity'
-          || column.dataKey == 'warehouseShippedCost')) {
-        cell.styles.fillColor = [255, 144, 43];
+      if (section === 'head') {
+        if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
+          cell.styles.fillColor = [255, 144, 43];
+        } else if (column.dataKey === 'warehouseShippedQuantity' || column.dataKey === 'warehouseShippedCost') {
+          cell.styles.fillColor = [255, 255, 0];
+          cell.styles.textColor = [0, 0, 0];
+        } else {
+          // cell.styles.textColor = [0, 0, 0];
+        }
       }
     },
     didDrawCell(hookData) {
