@@ -186,7 +186,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: "Invalid order id."}, status: 404);return) if params[:order_id].blank?
     order_invoice = OrderInvoice.where(order_id: params[:order_id]).first_or_create
     order_invoice.update(file_url: params[:file_url])
-    render json: {success: true, message: "Removed Successfully!"}
+    render json: {success: true, message: "File Uploaded Successfully!", order_invoice: order_invoice}
   end
 
   def send_invoice_confirmation_email
