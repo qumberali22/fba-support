@@ -851,13 +851,19 @@ const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeRef
   extend(updatedSubGridNodeReference.data, {
     ...poData
   });
-  subGridApi.refreshCells();
+  subGridApi.refreshCells({
+    rowNode: [updatedSubGridNodeReference],
+    force: true
+  });
 
   const updatedMainGridNodeReference = mainGridNodeReference;
   extend(updatedMainGridNodeReference.data, {
     ...orderData
   });
-  gridApi.refreshCells();
+  gridApi.refreshCells({
+    rowNode: [updatedMainGridNodeReference],
+    force: true
+  });
 };
 
 const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
