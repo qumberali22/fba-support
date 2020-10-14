@@ -10,11 +10,13 @@ namespace :drop_ship do
 
     if resp.attributes["ApproximateNumberOfMessages"].to_i <= 10
       ids = []
+      index = 0
       while (true)
         break if User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).blank?
         User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each do |user|
-          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", "Error", nil])
-          drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).limit(1000) : drop_ship_mappings.limit(1000)
+          puts "User ID: #{user.id}"
+          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Added", "Error", nil])
+          drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).offset(index*1000).limit(1000) : drop_ship_mappings.offset(index*1000).limit(1000)
           ((ids << user.id);next) if drop_ship_mappings.count == 0
           mapping_data = []
           not_fbm_products = []
@@ -32,6 +34,7 @@ namespace :drop_ship do
             send_message_to_sqs(ENV["DROP_SHIP_INPUT_QUEUE"], message)
           end
         end
+        index += 1
       end
     end
 

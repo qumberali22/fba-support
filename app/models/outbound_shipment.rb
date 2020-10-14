@@ -369,6 +369,18 @@ class OutboundShipment < ApplicationRecord
     workable&.pending_po_index&.po_code
   end
 
+  def shipped_to_amazon_in_units
+    in_shipment_quantity * ppo_bundle_quantity
+  end
+
+  def amazon_recieved_in_units
+    amazon_recieved * ppo_bundle_quantity
+  end
+
+  def amazon_recieved
+    inbound_shipment_item&.quantity_received.to_i
+  end
+
     # def as_json(options={})
     # {
     #     id: id,
@@ -422,4 +434,46 @@ class OutboundShipment < ApplicationRecord
     #     snl: pending_po.vendoritem.seller_sku.snl
     #     }
     # end
+
+    def export_for_xlsx
+      return if workable.vendoritem.blank? || workable.vendoritem.vendorasin.blank?
+
+      vendoritem = workable.vendoritem
+      vendorasin = workable.vendoritem.vendorasin
+      pending_po_index = workable.pending_po_index
+      {
+        "SKU Status" => vendoritem.seller_sku.sku_status,
+        "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable.credit_charge,
+        "Date" => workable.created_at, "PO#" => workable.pending_po_index.po_code,
+        "Vendor" => vendoritem.vendor.name, "Item ID" => workable.id,
+        "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
+        "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
+        "Unit Price" => workable.cost, "Bundle" => workable.bundle_quantity,
+        "Total order QTY" => workable.order_quantity,
+        "Total On Invoice QTY" => workable.quantity_on_invoice,
+        "Total Units Received To Warehouse" => received_quantity_in_units.to_f,
+        "Vendor Missing Units" => workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f,
+        "Vendor Missing Total Price" => (workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f) * workable.cost,
+        "Corrective action" => workable.corrective_action,
+        "Total Units shipped to amazon" => shipped_to_amazon_in_units,
+        "Bundles shipped to Amazon" => in_shipment_quantity,
+        "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
+        "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
+        "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
+        "Total Units Received to Amazon" => amazon_recieved_in_units,
+        "Bundles Received to Amazon" => amazon_recieved_in_units,
+        "Missing at Amazon " => shipped_to_amazon_in_units - amazon_recieved_in_units,
+        "Amazon Total Price" => (shipped_to_amazon_in_units - amazon_recieved_in_units) * workable.cost,
+        "Corrective action " => workable.amazon_corrective_actions,
+        "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
+        "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
+        "Vendor Credit" => workable.vendor_credit,
+        "Amazon Credit" => workable.amazon_credit,
+        "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
+        "received total" => received_quantity_in_units * workable.cost,
+        "shipped total" => shipped_to_amazon_in_units * workable.cost,
+        "amazon total" => amazon_recieved_in_units * workable.cost,
+        "Storage total" => workable.quantity_in_storage * workable.cost,
+      }
+    end
 end

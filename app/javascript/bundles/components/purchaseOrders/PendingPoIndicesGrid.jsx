@@ -9,6 +9,7 @@ import pendingPoStatus from '../../constants/poStatuses';
 import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
+const { Group } = Input;
 
 const sideBar = {
   toolPanels: [{
@@ -40,6 +41,7 @@ class Grid extends React.Component {
   }
   state = {
     fileList: [],
+    selectedRows: []
   };
 
   formatAmount = (amount) => {
@@ -248,6 +250,16 @@ class Grid extends React.Component {
   };
 
   columnDefinitions = [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      headerCheckboxSelection: true,
+      checkboxSelection: true,
+      sortable: false,
+    },
     {
       headerName: "PO #",
       field: "po_code",
@@ -816,6 +828,26 @@ class Grid extends React.Component {
       });
   }
 
+  handleRowSelected = () => {
+    const rows = this.gridApi.getSelectedRows();
+    this.setState({ selectedRows: rows });
+  }
+
+  handleReconExcel = () => {
+    const { getReconExcel } = this.props;
+    const { selectedRows } = this.state;
+    const ids = selectedRows.map(({ id }) => id);
+
+    getReconExcel({ ids }).then(({ link }) => {
+      if (!link) return;
+
+      const anchor = document.createElement('a');
+      anchor.href = link;
+      anchor.setAttribute('download', `RECON._EXCEL_${Date.now()}.xlsx`);
+      anchor.click();
+    });
+  }
+
   render() {
     const {
       pagination,
@@ -834,6 +866,8 @@ class Grid extends React.Component {
         return <Option key={id}>{name}</Option>;
       });
     }
+
+    const { selectedRows } = this.state
     return (
       <div
         id="mainDivForPendingPoIndices"
@@ -881,11 +915,19 @@ class Grid extends React.Component {
               style={{ width: 250 }}
             />,
             <Button
-                key='export-sale-data'
-                onClick={this.handleExportAsXslx}
-                type='primary'>
-                Export
-              </Button>
+              key='export-sale-data'
+              onClick={this.handleExportAsXslx}
+              type='primary'>
+              Export
+            </Button>,
+            <Button
+              disabled={!selectedRows || !selectedRows.length}
+              key='export-recon-data'
+              onClick={this.handleReconExcel}
+              icon='file-excel'
+              type='primary'>
+              Recon. Excel
+            </Button>
           ]}
         />
         <Spin tip="Loading..." spinning={fetching}>
@@ -911,6 +953,7 @@ class Grid extends React.Component {
               sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
+              onRowSelected={this.handleRowSelected}
               onFilterChanged={this.onFilterChange}
             />
           </div>

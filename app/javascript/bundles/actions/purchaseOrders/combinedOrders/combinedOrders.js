@@ -1,5 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
+import moment from 'moment';
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
@@ -72,26 +73,64 @@ export const saveVendorFile = (orderId, fileName) => (dispatch) => {
   }).then(({ data }) => {
     const { success, message } = data;
     if (success) {
+      const { order_invoice: orderInvoice } = data;
       notification.success({
         top: 65,
-        message: 'SAVE VENDOR FILE',
+        message: 'SAVE VENDOR PDF',
         description: message
       });
-      return dispatch({ type: 'SAVE_VENDOR_FILE_SUCCESS' });
+      return dispatch({ type: 'SAVE_VENDOR_FILE_SUCCESS', payload: orderInvoice });
     }
     notification.warning({
       top: 65,
-      message: 'SAVE VENDOR FILE',
+      message: 'SAVE VENDOR PDF',
       description: message
     });
     return dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
   }).catch((error) => {
     notification.error({
       top: 65,
-      message: 'SAVE VENDOR FILE',
+      message: 'SAVE VENDOR PDF',
       description: error.message
     });
     dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
+  });
+};
+
+export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
+  dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}`,
+    params: {
+      pending_po_index: {
+        invoice_approved_at: moment().toDate()
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      const { pending_po_index: pendingPoIndex } = data;
+      notification.success({
+        top: 65,
+        message: 'APPROVE INVOICE',
+        description: 'Invoice approved successfully !!'
+      });
+      return dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS', payload: pendingPoIndex });
+    }
+    notification.warning({
+      top: 65,
+      message: 'APPROVE INVOICE',
+      description: message
+    });
+    return dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      top: 65,
+      message: 'APPROVE INVOICE',
+      description: error.message
+    });
+    dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED' });
   });
 };
 
@@ -160,7 +199,7 @@ export const deletePurhcaseOrder = (poIndexId) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { success } = data;
     if (success) {
-      const { message } = data;
+      const { message, order_data: orderData } = data;
       notification.success({
         message: 'DELETE PURCHASE ORDER',
         description: message,
@@ -169,7 +208,7 @@ export const deletePurhcaseOrder = (poIndexId) => (dispatch, getState) => {
       });
       const updatedPendingPoStats = pendingPoStats
         .filter(({ pending_po_index_id: pendingPoIndexId }) => pendingPoIndexId !== poIndexId);
-      return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_SUCCESS', payload: { updatedPendingPoStats } });
+      return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_SUCCESS', payload: { orderData, updatedPendingPoStats } });
     }
 
     notification.warning({

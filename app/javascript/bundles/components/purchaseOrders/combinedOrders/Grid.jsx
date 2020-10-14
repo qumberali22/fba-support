@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { round, isEmpty } from 'lodash';
+import { round, isEmpty, extend } from 'lodash';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
@@ -214,6 +214,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           }
         },
         {
+          headerName: 'Invoice Approved At',
+          field: 'invoice_approved_at',
+          width: 210,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL - hh:mm A') : 'N/A'
+        },
+        {
           headerName: 'Credit Memo Issued',
           field: 'is_credit_added',
           width: 160,
@@ -329,7 +335,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           width: 155,
           cellRendererFramework: (params) => {
             const { data, node } = params;
-            const { pending_status, charged } = data;
+            const { charged, invoice_approved_at } = data;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -341,7 +347,13 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Button>
                     </Tooltip>
                     <Tooltip title='Invoice'>
-                      <Button style={{ marginLeft: 5 }} onClick={() => handleViewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)} size='small'>
+                      <Button 
+                          style={{ marginLeft: 5 }} 
+                          onClick={() => {
+                            setNodeReference(node);
+                            handleViewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)
+                          }} 
+                          size='small'>
                         <Icon theme='filled' style={{ color: '#959598' }} type='file' />
                       </Button>
                     </Tooltip>
@@ -354,7 +366,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Tooltip>
                     }
                     {
-                      (pending_status === 'Completed' && charged) &&
+                      (invoice_approved_at && charged) &&
                       <Tooltip title='Credit Memo'>
                         <Button style={{ marginLeft: 5 }} onClick={() => handleViewCreditMemoPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                           <Icon type="dollar-circle" theme="filled" style={{ color: '#40A9FF' }} />
@@ -447,14 +459,18 @@ const handleDeleteOrder = (data, props) => {
     onOk() {
       const { deletePurhcaseOrder, getCombinedOrders } = props;
       deletePurhcaseOrder(pending_po_index_id).then(({ payload }) => {
-        const { updatedPendingPoStats } = payload;
-        // const { node } = parentGridNodeReference;
-
+        const { updatedPendingPoStats, orderData } = payload;
         parentGridNodeReference.successCallback(updatedPendingPoStats);
-        getCombinedOrders();
-        // node.data.order_id = 'XXXXX';
-        // node.data.order_quantity = 54564;
-        // gridApi.refreshCells();
+
+        if (isEmpty(orderData)) {
+          getCombinedOrders();
+        } else {
+          const { node } = parentGridNodeReference;
+          extend(node.data, {
+            ...orderData
+          });
+          gridApi.refreshCells();
+        }
       });
     }
   });
@@ -529,18 +545,25 @@ const handleFileObjectToBuffer = (file) => {
 }
 
 const getFileBuffer = (props, file, orderId, params) => {
+  let fileNameWithoutExtension = 'N/A';
+  if (file && file.name) {
+    [fileNameWithoutExtension] = file.name.split('.');
+  }
+  const fileName = `${fileNameWithoutExtension}_${orderId}_${Date.now()}.pdf`;
   const { UploadInvoice, saveVendorFile } = props;
   const { node } = params;
   handleFileObjectToBuffer(file).then((bufferFile) => {
-    UploadInvoice(bufferFile, file.name, 'application/pdf').then(({ payload: url }) => {
-      saveVendorFile(orderId, file.name);
-      // if (payload) {
-      //   const { pending_po_index } = payload;
-      //   node.data = pending_po_index;
-      //   this.gridApi.redrawRows({
-      //     rowNodes: [node],
-      //   });
-      // }
+    UploadInvoice(bufferFile, fileName, 'application/pdf').then(() => {
+      saveVendorFile(orderId, fileName).then(({ payload }) => {
+        if (payload) {
+          const { file_url } = payload;
+          node.data.invoice_file_url = file_url;
+          gridApi.refreshCells({
+            rowNodes: [node],
+            force: true
+          });
+        }
+      });
     });
   });
 };
@@ -775,6 +798,35 @@ const handleDownload = (uploadedFileUrl) => {
   window.open(uploadedFileUrl);
 }
 
+const saveSalesConfirmationData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
+  if (payload) {
+    const { sales_confirmation_sent_at } = payload;
+    const updatedData = {
+      ...drawerExtras,
+      sales_confirmation_sent_at
+    };
+    setDrawerExtras(updatedData);
+
+    nodeReference.data.sales_confirmation_sent_at = sales_confirmation_sent_at;
+    subGridApi.refreshCells();
+  }
+};
+
+const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
+  const { invoice_approved_at } = payload;
+  const updatedDrawerExtras = {
+    ...drawerExtras,
+    invoice_approved_at
+  };
+  setDrawerExtras(updatedDrawerExtras);
+
+  nodeReference.data.invoice_approved_at = invoice_approved_at
+  subGridApi.refreshCells({
+    rowNodes: [nodeReference],
+    force: true
+  });
+};
+
 const savePaymentDataForCreditMemo = (creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
@@ -824,12 +876,14 @@ const Grid = (props) => {
     fetchingForAttachingPo,
     fetchingForNewCard,
     fetchingForCharging,
+    fetchingForApprove,
     getCombinedOrders,
     updateDistroCost,
     addNewCard,
     sendEmailForSalesConfirmation,
     confirmCreditPayment,
     confirmPayment,
+    approveInvoice,
     getStatsByOrderId
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
@@ -955,24 +1009,18 @@ const Grid = (props) => {
           closeDrawer={() => closePendingPoDrawer(props, setIsPendingPoDrawerOpen, setDrawerExtras)}
         />
         <InvoicePdfDrawer
+          approveInvoice={(approveSimpleInvoice, pendingPoIndex) => approveInvoice(approveSimpleInvoice, pendingPoIndex).then(({ payload }) => {
+            saveApprovedInvoiceData(payload, drawerExtras, setDrawerExtras, nodeReference);
+          })}
           sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
-            if (payload) {
-              const { sales_confirmation_sent_at } = payload;
-              const updatedData = {
-                ...drawerExtras,
-                sales_confirmation_sent_at
-              };
-              setDrawerExtras(updatedData);
-
-              nodeReference.data.sales_confirmation_sent_at = sales_confirmation_sent_at;
-              subGridApi.refreshCells();
-            }
+            saveSalesConfirmationData(payload, drawerExtras, setDrawerExtras, nodeReference);
           })}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
           fetchingForEmail={fetchingForEmail}
+          fetchingForApprove={fetchingForApprove}
           addNewCard={addNewCard}
           confirmCreditPayment={confirmCreditPayment}
           confirmPayment={confirmPayment}

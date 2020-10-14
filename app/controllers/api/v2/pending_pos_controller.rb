@@ -386,7 +386,11 @@ class Api::V2::PendingPosController < ActionController::API
     ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
     seller_sku = pending_po.vendoritem.seller_sku
     user = pending_po.vendoritem.seller_sku.user
-    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    sku = GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    if sku.try(:sku_status)&.include?("GetPrepInstructionsForSKU")
+      update_prepinstructions(sku.id)
+      GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    end
     render json: pending_po_json(pending_po), status: 200
   end
 
@@ -474,7 +478,15 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number, :ship_fee, :quantity_on_invoice, :reimbursed, :distro_cost)
+    params.require(:pending_po).permit(:bundle_quantity, :case_quantity,
+                                       :order_quantity, :received_quantity,
+                                       :confirmed_qty, :paid_qty, :cost,
+                                       :status, :order_id, :invoice_number,
+                                       :ship_fee, :quantity_on_invoice,
+                                       :reimbursed, :distro_cost,
+                                       :credit_charge, :corrective_action,
+                                       :vendor_credit, :amazon_credit, :notes,
+                                       :amazon_corrective_actions)
   end
 
 

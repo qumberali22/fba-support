@@ -276,3 +276,35 @@ export const getExportPendingPoIndices = ({ withoutPagination }) => (dispatch, g
       return dispatch({ type: 'GET_EXPORT_PENDING_PO_INDICES_FAILED' });
     });
 };
+
+export const getReconExcel = ({ ids }) => (dispatch) => {
+  dispatch({ type: 'GET_RECON_EXCEL_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/download_recon_file',
+    params: { ids }
+  })
+    .then(({ data }) => {
+      const { file_url } = data || {};
+      dispatch({ type: 'GET_RECON_EXCEL_SUCCESS' });
+
+      return { link: file_url };
+    })
+    .catch((error) => {
+      if (axios.isCancel(error)) return;
+
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET PENDING PO INDICES',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_RECON_EXCEL_FAILED' });
+      return { error };
+    });
+};
