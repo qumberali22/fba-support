@@ -317,7 +317,7 @@ const generateCreditMemoPDF = (poData) => {
     startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: 15,
+      fontSize: 11,
       minCellHeight: 'auto',
       font: 'Times'
     },
@@ -340,19 +340,18 @@ const generateCreditMemoPDF = (poData) => {
   });
 
   tableHeight += 40;
-  pdfDoc.setFontSize(12);
 
   const balanceDue = subTotal || 0.0;
   const formattedBalanceDue = `${formatAmount(balanceDue)}`;
 
-  pdfDoc.line(400, tableHeight, maxY, tableHeight);
+  pdfDoc.line(370, tableHeight, maxY, tableHeight);
 
-  pdfDoc.setFontSize(15);
+  pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('EXTRA CHARGED', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
+  pdfDoc.text('EXTRA CHARGED', 500, tableHeight + 19, 'right');
+  pdfDoc.text(formattedBalanceDue, 525, tableHeight + 19);
 
-  pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
+  pdfDoc.line(370, (tableHeight + 30), maxY, (tableHeight + 30));
 
   return {
     pdfDoc,
@@ -541,14 +540,14 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
       i += 1;
     }
 
-    pdfDoc.line(400, tableHeight, maxY, tableHeight);
+    pdfDoc.line(380, tableHeight, maxY, tableHeight);
 
     pdfDoc.setFontSize(15);
     pdfDoc.setFontStyle('bold');
     pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
     pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
-    pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
+    pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
   }
   return {
     pdfDoc,

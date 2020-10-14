@@ -110,13 +110,13 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
   }).then(({ data }) => {
     const { success, message } = data;
     if (success) {
-      const { pending_po_index: pendingPoIndex } = data;
+      const { ppoi_data: poData, order_data: orderData } = data;
       notification.success({
         top: 65,
         message: 'APPROVE INVOICE',
         description: 'Invoice approved successfully !!'
       });
-      return dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS', payload: pendingPoIndex });
+      return dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS', payload: { poData, orderData } });
     }
     notification.warning({
       top: 65,

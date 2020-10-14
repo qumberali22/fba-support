@@ -20,7 +20,7 @@ const formatAmount = (amount) => {
   return value;
 }
 
-const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confirmPayment, distroStripeId, closeDrawer, creditAmount) => {
+const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confirmPaymentForSalesConfirmationInvoice, distroStripeId, closeDrawer, creditAmount) => {
   confirm({
     width: '50%',
     icon: <Icon style={{ color: '#40A9FF' }} theme='filled' type="exclamation-circle" />,
@@ -37,7 +37,7 @@ const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confir
     cancelText: 'Close',
     okText: 'Confirm',
     onOk() {
-      confirmPayment({
+      confirmPaymentForSalesConfirmationInvoice({
         amount: round(amount, 2),
         pendingPoIndexId
       }).then(({ payload }) => {
@@ -106,17 +106,6 @@ const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, s
       amount: round(amount, 2),
       userId,
       pendingPoIndexId
-    }).then(({ payload }) => {
-      const { status } = payload;
-      if (status) {
-        const { pendingPoIndex, user } = payload;
-        const { credit_amount: creditAmount } = user;
-
-        const { is_credit_added: isCreditAdded } = pendingPoIndex;
-        savePaymentDataForCreditMemo(creditAmount, isCreditAdded);
-      } else {
-        closeDrawer(false);
-      }
     });
   } else {
     notification.warning({
@@ -134,7 +123,7 @@ const InvoicePdfPreview = (props) => {
     isPdfDrawerVisible,
     invoicePdf,
     addNewCard,
-    confirmPayment,
+    confirmPaymentForSalesConfirmationInvoice,
     confirmCreditPayment,
     drawerExtras,
     fetchingForNewCard,
@@ -209,7 +198,7 @@ const InvoicePdfPreview = (props) => {
                 </Button>
                 <Button
                   style={{ marginLeft: 5 }}
-                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
+                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
                   disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail} 
                   icon='dollar' 
                   loading={fetchingForCharging}
@@ -236,7 +225,7 @@ const InvoicePdfPreview = (props) => {
             drawerExtras={drawerExtras}
             fetchingForCharging={fetchingForCharging}
             fetchingForNewCard={fetchingForNewCard}
-            confirmPayment={confirmPayment}
+            confirmPaymentForSalesConfirmationInvoice={confirmPaymentForSalesConfirmationInvoice}
             addNewCard={addNewCard}
             closeModal={(close, distroStripeId, charged) => {
               if (distroStripeId) {

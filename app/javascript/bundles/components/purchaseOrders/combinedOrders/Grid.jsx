@@ -798,7 +798,33 @@ const handleDownload = (uploadedFileUrl) => {
   window.open(uploadedFileUrl);
 }
 
-const saveSalesConfirmationData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
+const saveCreditPaymentData = (payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const { status } = payload;
+  if (status) {
+    const { pendingPoIndex, user: updatedUser } = payload;
+    const { credit_amount: creditAmount } = updatedUser;
+    const { is_credit_added: isCreditAdded } = pendingPoIndex;
+    
+    const updatedData = { 
+      ...drawerExtras
+    };
+    const { user } = updatedData;
+    user.credit_amount = creditAmount;
+    setDrawerExtras({
+      ...updatedData,
+      is_credit_added: isCreditAdded
+    });
+    nodeReference.data.user.credit_amount = creditAmount;
+    nodeReference.data.is_credit_added = isCreditAdded;
+    subGridApi.redrawRows({
+      rowNodes: [nodeReference]
+    });
+  } else {
+    closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
+  }
+};
+
+const saveSalesConfirmationEmailData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
   if (payload) {
     const { sales_confirmation_sent_at } = payload;
     const updatedData = {
@@ -812,36 +838,26 @@ const saveSalesConfirmationData = (payload, drawerExtras, setDrawerExtras, nodeR
   }
 };
 
-const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
-  const { invoice_approved_at } = payload;
+const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeReference, mainGridNodeReference) => {
+  const { poData, orderData } = payload;
+  const { invoice_approved_at } = poData;
   const updatedDrawerExtras = {
     ...drawerExtras,
     invoice_approved_at
   };
   setDrawerExtras(updatedDrawerExtras);
 
-  nodeReference.data.invoice_approved_at = invoice_approved_at
-  subGridApi.refreshCells({
-    rowNodes: [nodeReference],
-    force: true
+  const updatedSubGridNodeReference = nodeReference;
+  extend(updatedSubGridNodeReference.data, {
+    ...poData
   });
-};
+  subGridApi.refreshCells();
 
-const savePaymentDataForCreditMemo = (creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference) => {
-  const updatedData = { 
-    ...drawerExtras
-  };
-  const { user } = updatedData;
-  user.credit_amount = creditAmount;
-  setDrawerExtras({
-    ...updatedData,
-    is_credit_added: isCreditAdded
+  const updatedMainGridNodeReference = mainGridNodeReference;
+  extend(updatedMainGridNodeReference.data, {
+    ...orderData
   });
-  nodeReference.data.user.credit_amount = creditAmount;
-  nodeReference.data.is_credit_added = isCreditAdded;
-  subGridApi.redrawRows({
-    rowNodes: [nodeReference]
-  });
+  gridApi.refreshCells();
 };
 
 const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
@@ -1010,20 +1026,22 @@ const Grid = (props) => {
         />
         <InvoicePdfDrawer
           approveInvoice={(approveSimpleInvoice, pendingPoIndex) => approveInvoice(approveSimpleInvoice, pendingPoIndex).then(({ payload }) => {
-            saveApprovedInvoiceData(payload, drawerExtras, setDrawerExtras, nodeReference);
+            saveApprovedInvoiceData(payload, drawerExtras, setDrawerExtras, nodeReference, mainGridNodeReference);
           })}
           sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
-            saveSalesConfirmationData(payload, drawerExtras, setDrawerExtras, nodeReference);
+            saveSalesConfirmationEmailData(payload, drawerExtras, setDrawerExtras, nodeReference);
           })}
+          confirmCreditPayment={(amount, userId, pendingPoIndexId) => confirmCreditPayment(amount, userId, pendingPoIndexId).then(({ payload }) => {
+            saveCreditPaymentData(payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
+          })}
+          addNewCard={addNewCard}
+          confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
           fetchingForCharging={fetchingForCharging}
           fetchingForNewCard={fetchingForNewCard}
           fetchingForEmail={fetchingForEmail}
           fetchingForApprove={fetchingForApprove}
-          addNewCard={addNewCard}
-          confirmCreditPayment={confirmCreditPayment}
-          confirmPayment={confirmPayment}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
           closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 
