@@ -545,11 +545,12 @@ const handleFileObjectToBuffer = (file) => {
 }
 
 const getFileBuffer = (props, file, orderId, params) => {
+  const fileName = `${file.name || 'N/A'}_${orderId}_${Date.now()}`;
   const { UploadInvoice, saveVendorFile } = props;
   const { node } = params;
   handleFileObjectToBuffer(file).then((bufferFile) => {
-    UploadInvoice(bufferFile, file.name, 'application/pdf').then(({ payload: url }) => {
-      saveVendorFile(orderId, file.name).then(({ payload }) => {
+    UploadInvoice(bufferFile, fileName, 'application/pdf').then(() => {
+      saveVendorFile(orderId, fileName).then(({ payload }) => {
         if (payload) {
           const { file_url } = payload;
           node.data.invoice_file_url = file_url;
