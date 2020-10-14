@@ -230,7 +230,7 @@ class GenerateFileOutputService
                               "shipped total" => sub_item.sum{|item| item["shipped total"]},
                               "amazon total" => sub_item.sum{|item| item["amazon total"]},
                               "Storage total" => sub_item.sum{|item| item["Storage total"]}
-                            }.values)
+                            }.values), types: [nil, :string]
       end
     end
 
