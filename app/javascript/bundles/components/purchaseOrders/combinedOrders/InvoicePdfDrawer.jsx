@@ -95,6 +95,10 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirm
   }
 };
 
+const handleApproveInvoice = (approveInvoice, pendingPoIndexId) => {
+  approveInvoice(pendingPoIndexId);
+};
+
 const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
@@ -134,10 +138,12 @@ const InvoicePdfPreview = (props) => {
     confirmCreditPayment,
     drawerExtras,
     fetchingForNewCard,
+    fetchingForApprove,
     fetchingForCharging,
     fetchingForEmail,
     savePaymentData,
     savePaymentDataForCreditMemo,
+    approveInvoice,
     sendEmailForSalesConfirmation
   } = props;
   const {
@@ -147,7 +153,8 @@ const InvoicePdfPreview = (props) => {
     pending_po_index_id: pendingPoIndexId,
     pdfType,
     is_credit_added: isCreditAdded,
-    sales_confirmation_sent_at: salesConfirmationEmailSentAt
+    sales_confirmation_sent_at: salesConfirmationEmailSentAt,
+    invoice_approved_at: invoiceApprovedAt
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
@@ -210,7 +217,7 @@ const InvoicePdfPreview = (props) => {
                     {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
                 </Button>
               </div> : 
-              ((pdfType === 'credit' && Number(balanceDue) > 0) &&
+              ((pdfType === 'credit' && Number(balanceDue) > 0) ?
               <Button
                 onClick={() => handleChargeForCredit(pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
                 disabled={fetchingForCharging || isCreditAdded} 
@@ -218,6 +225,10 @@ const InvoicePdfPreview = (props) => {
                 loading={fetchingForCharging}
                 type="primary">
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit') }
+              </Button> : 
+              pdfType === 'simple' &&
+              <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(approveInvoice, pendingPoIndexId)} type='primary' icon='check-circle'>
+                {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve' }
               </Button>)
             }
           </div>

@@ -10,6 +10,7 @@ const initialState = {
   fetchingForNewCard: false,
   fetchingForCharging: false,
   fetchingForEmail: false,
+  fetchingForApprove: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -24,6 +25,19 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         asins: []
+      };
+    }
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingForApprove: true
+      };
+    }
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED':
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForApprove: false
       };
     }
     case 'GET_UNIQUE_ASINS_REQUESTS': {

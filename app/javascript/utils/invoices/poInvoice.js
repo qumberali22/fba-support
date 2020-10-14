@@ -160,8 +160,8 @@ const getMappedInvoiceItems = ({
       vendoritem,
       order_quantity: orderQuantity,
       order_cost: orderCost,
-      shipped_to_amz_cost_in_units: warehouseShippedCost,
-      shipped_to_amz_in_units: warehouseShippedQuantity
+      warehouse_received_cost_in_units: warehouseReceivedCost,
+      warehouse_received_quantity_in_units: warehouseReceivedQuantity
     } = invoiceItem;
     const {
       upc,
@@ -195,8 +195,8 @@ const getMappedInvoiceItems = ({
     };
     if (isPdfSimple) {
       extend(tableRow, {
-        warehouseShippedQuantity: (warehouseShippedQuantity || 0),
-        warehouseShippedCost: `${formatAmount(warehouseShippedCost)}`
+        warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
+        warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
       });
     }
     return tableRow;
@@ -227,21 +227,21 @@ const getMappedInvoiceItemsForCreditMemoInvoice = ({
 }) => {
   let {
     order_cost: orderCost,
-    shipped_to_amz_cost_in_units: warehouseShippedCost
+    warehouse_received_cost_in_units: warehouseReceivedCost
   } = poData;
   const data = [{
     description: 'Order Cost',
     amount: formatAmount(orderCost)
   }, {
-    description: 'Warehouse Shipped Cost',
-    amount: `${formatAmount(warehouseShippedCost)}`
+    description: 'Warehouse Received Cost',
+    amount: `${formatAmount(warehouseReceivedCost)}`
   }];
 
   let result = 0.0;
-  if (!isNaN(Number(warehouseShippedCost))) {
-    warehouseShippedCost = round(Number(warehouseShippedCost), 2);
+  if (!isNaN(Number(warehouseReceivedCost))) {
+    warehouseReceivedCost = round(Number(warehouseReceivedCost), 2);
   } else {
-    warehouseShippedCost = 0.0;
+    warehouseReceivedCost = 0.0;
   }
 
   if (!isNaN(Number(orderCost))) {
@@ -249,7 +249,7 @@ const getMappedInvoiceItemsForCreditMemoInvoice = ({
   } else {
     orderCost = 0.0;
   }
-  result = orderCost - warehouseShippedCost;
+  result = orderCost - warehouseReceivedCost;
   return [data, result];
 };
 
@@ -420,9 +420,9 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
 
   if (isPdfSimple) {
     columns.push({
-      title: 'Quantity', dataKey: 'warehouseShippedQuantity'
+      title: 'Quantity', dataKey: 'warehouseReceivedQuantity'
     }, {
-      title: 'Cost', dataKey: 'warehouseShippedCost'
+      title: 'Cost', dataKey: 'warehouseReceivedCost'
     });
   }
 
@@ -463,8 +463,8 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
       vendorName: { cellWidth: 95 },
       orderQuantity: { cellWidth: isPdfSimple ? 50 : 80 },
       orderCost: { cellWidth: isPdfSimple ? 60 : 80 },
-      warehouseShippedQuantity: { cellWidth: 50 },
-      warehouseShippedCost: { cellWidth: 60 }
+      warehouseReceivedQuantity: { cellWidth: 50 },
+      warehouseReceivedCost: { cellWidth: 60 }
     },
     startY: 250,
     styles: {
@@ -487,7 +487,7 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
       if (section === 'head') {
         if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
           cell.styles.fillColor = [255, 144, 43];
-        } else if (column.dataKey === 'warehouseShippedQuantity' || column.dataKey === 'warehouseShippedCost') {
+        } else if (column.dataKey === 'warehouseReceivedQuantity' || column.dataKey === 'warehouseReceivedCost') {
           cell.styles.fillColor = [255, 255, 0];
           cell.styles.textColor = [0, 0, 0];
         } else {
