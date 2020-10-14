@@ -545,7 +545,11 @@ const handleFileObjectToBuffer = (file) => {
 }
 
 const getFileBuffer = (props, file, orderId, params) => {
-  const fileName = `${file.name || 'N/A'}_${orderId}_${Date.now()}`;
+  let fileNameWithoutExtension = 'N/A';
+  if (file && file.name) {
+    [fileNameWithoutExtension] = file.name.split('.');
+  }
+  const fileName = `${fileNameWithoutExtension}_${orderId}_${Date.now()}.pdf`;
   const { UploadInvoice, saveVendorFile } = props;
   const { node } = params;
   handleFileObjectToBuffer(file).then((bufferFile) => {

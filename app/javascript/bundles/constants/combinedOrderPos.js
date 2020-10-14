@@ -12,22 +12,16 @@ const COMBINED_ORDER_PO_COLUMNS = [
     exportRenderer: ({ value }) => value || 'N/A'
   },
   {
+    headerName: 'Vendor SKUs',
+    field: 'vendorskus',
+    width: 180,
+    exportRenderer: ({ value }) => (value && value.length ? value.toString() : 'N/A')
+  },
+  {
     headerName: 'Order Quantity',
     field: 'order_quantity',
     width: 100,
     exportRenderer: ({ value }) => ((value && (value > 0)) ? value : 'N/A')
-  },
-  {
-    headerName: 'ASIN',
-    field: 'asin',
-    width: 110,
-    exportRenderer: ({ value }) => value || 'N/A'
-  },
-  {
-    headerName: 'SKUs',
-    field: 'vendorskus',
-    width: 180,
-    exportRenderer: ({ value }) => value && value.length ? value.toString() : 'N/A'
   }
 ];
 

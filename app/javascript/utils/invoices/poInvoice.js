@@ -233,7 +233,7 @@ const getMappedInvoiceItemsForCreditMemoInvoice = ({
     description: 'Order Cost',
     amount: formatAmount(orderCost)
   }, {
-    description: 'Warehouse Received Cost',
+    description: 'Received Cost',
     amount: `${formatAmount(warehouseReceivedCost)}`
   }];
 
@@ -440,7 +440,7 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
     pdfDoc.setTextColor(0, 0, 0);
     pdfDoc.setFillColor(255, 255, 15);
     pdfDoc.rect(475, 230, 112, 19, 'F');
-    pdfDoc.text('Warehouse', 480, 242);
+    pdfDoc.text('Received', 480, 242);
   } else {
     pdfDoc.setFillColor(255, 144, 43);
     pdfDoc.rect(420, 230, 162, 19, 'F');
