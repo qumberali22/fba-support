@@ -793,6 +793,35 @@ const handleDownload = (uploadedFileUrl) => {
   window.open(uploadedFileUrl);
 }
 
+const saveSalesConfirmationData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
+  if (payload) {
+    const { sales_confirmation_sent_at } = payload;
+    const updatedData = {
+      ...drawerExtras,
+      sales_confirmation_sent_at
+    };
+    setDrawerExtras(updatedData);
+
+    nodeReference.data.sales_confirmation_sent_at = sales_confirmation_sent_at;
+    subGridApi.refreshCells();
+  }
+};
+
+const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
+  const { invoice_approved_at } = payload;
+  const updatedDrawerExtras = {
+    ...drawerExtras,
+    invoice_approved_at
+  };
+  setDrawerExtras(updatedDrawerExtras);
+
+  nodeReference.data.invoice_approved_at = invoice_approved_at
+  subGridApi.refreshCells({
+    rowNodes: [nodeReference],
+    force: true
+  });
+};
+
 const savePaymentDataForCreditMemo = (creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
@@ -976,31 +1005,10 @@ const Grid = (props) => {
         />
         <InvoicePdfDrawer
           approveInvoice={(approveSimpleInvoice, pendingPoIndex) => approveInvoice(approveSimpleInvoice, pendingPoIndex).then(({ payload }) => {
-            const { invoice_approved_at } = payload;
-            const updatedDrawerExtras = {
-              ...drawerExtras,
-              invoice_approved_at
-            };
-            setDrawerExtras(updatedDrawerExtras);
-
-            nodeReference.data.invoice_approved_at = invoice_approved_at
-            subGridApi.refreshCells({
-              rowNodes: [nodeReference],
-              force: true
-            });
+            saveApprovedInvoiceData(payload, drawerExtras, setDrawerExtras, nodeReference);
           })}
           sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
-            if (payload) {
-              const { sales_confirmation_sent_at } = payload;
-              const updatedData = {
-                ...drawerExtras,
-                sales_confirmation_sent_at
-              };
-              setDrawerExtras(updatedData);
-
-              nodeReference.data.sales_confirmation_sent_at = sales_confirmation_sent_at;
-              subGridApi.refreshCells();
-            }
+            saveSalesConfirmationData(payload, drawerExtras, setDrawerExtras, nodeReference);
           })}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
