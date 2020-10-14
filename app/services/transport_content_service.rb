@@ -127,15 +127,16 @@ class TransportContentService
         void_deadline = partnered_data["PartneredEstimate"]["VoidDeadline"].to_datetime rescue nil
         bill_of_lading_enabled = partnered_data["IsBillOfLadingAvailable"] == "true"
         transport_content.update(
-                                 frieght_read_date: partnered_data["FreightReadyDate"],
-                                 frieght_class: partnered_data["PreviewFreightClass"],
-                                 amazon_estimate: (partnered_data["PartneredEstimate"]["Amount"]["Value"] rescue nil),
-                                 box_count: partnered_data["BoxCount"],
-                                 name: partnered_data["Contact"]["Name"],
-                                 fax: partnered_data["Contact"]["Fax"],
-                                 phone: partnered_data["Contact"]["Phone"],
-                                 email: partnered_data["Contact"]["Email"],
-                                 bill_of_lading_enabled: bill_of_lading_enabled
+                                  frieght_read_date: partnered_data["FreightReadyDate"],
+                                  frieght_class: partnered_data["PreviewFreightClass"],
+                                  amazon_estimate: (partnered_data["PartneredEstimate"]["Amount"]["Value"] rescue nil),
+                                  box_count: partnered_data["BoxCount"],
+                                  name: partnered_data["Contact"]["Name"],
+                                  fax: partnered_data["Contact"]["Fax"],
+                                  phone: partnered_data["Contact"]["Phone"],
+                                  email: partnered_data["Contact"]["Email"],
+                                  bill_of_lading_enabled: bill_of_lading_enabled,
+                                  amazon_reference_id: partnered_data["AmazonReferenceId"]
                                 )
         transport_content.palletes.destroy_all
         unless partnered_data["PalletList"].nil?
@@ -183,23 +184,25 @@ class TransportContentService
       elsif transport_info["TransportDetails"]["NonPartneredSmallParcelData"]
         transport_content.update(uploaded_to_amazon: true)
         partnered_data = transport_info["TransportDetails"]["NonPartneredSmallParcelData"]
-        if partnered_data["PackageList"]["member"].class != Array
-          package_information = [partnered_data["PackageList"]["member"]]
-        else
-          package_information = partnered_data["PackageList"]["member"]
-        end
-        transport_content.update(box_count: package_information.count)
-        package_information.each do |pkg|
-          next if !(pkg["Dimensions"].present?) or !(pkg["Weight"].present?)
-          transport_content.update(carrier: pkg["CarrierName"])
-          package = transport_content.packages.create(
-                                                      dimenstion_unit: pkg["Dimensions"]["Unit"],
-                                                      length: pkg["Dimensions"]["Length"],
-                                                      width: pkg["Dimensions"]["Width"],
-                                                      height: pkg["Dimensions"]["Height"],
-                                                      weight_unit: pkg["Weight"]["Unit"],
-                                                      weight: pkg["Weight"]["Value"]
-                                                    )
+        if partnered_data["PackageList"].present?
+          if partnered_data["PackageList"]["member"].class != Array
+            package_information = [partnered_data["PackageList"]["member"]]
+          else
+            package_information = partnered_data["PackageList"]["member"]
+          end
+          transport_content.update(box_count: package_information.count)
+          package_information.each do |pkg|
+            next if pkg["Dimensions"].blank? or pkg["Weight"].blank?
+            transport_content.update(carrier: pkg["CarrierName"])
+            package = transport_content.packages.create(
+                                                        dimenstion_unit: pkg["Dimensions"]["Unit"],
+                                                        length: pkg["Dimensions"]["Length"],
+                                                        width: pkg["Dimensions"]["Width"],
+                                                        height: pkg["Dimensions"]["Height"],
+                                                        weight_unit: pkg["Weight"]["Unit"],
+                                                        weight: pkg["Weight"]["Value"]
+                                                      )
+          end
         end
       end
       transport_info

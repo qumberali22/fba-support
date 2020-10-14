@@ -29,6 +29,7 @@
 #  pallete_count          :integer          default(0)
 #  void_deadline          :datetime
 #  shipping_fee           :float(24)
+#  amazon_reference_id    :string(255)
 #
 
 #

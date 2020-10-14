@@ -3,7 +3,8 @@ class Api::V2::TransportPlansController < ActionController::API
   impersonates :user
 
   def index
-    @inbound_shipments = InboundShipment.joins(:user).includes(:transport_contents).uniq
+    @inbound_shipments = current_user.admin? ? InboundShipment.all : current_user.inbound_shipments
+    @inbound_shipments = @inbound_shipments.joins(:user).includes(:transport_contents).uniq
     filter_records
     sort_records
     render json: {
@@ -60,7 +61,7 @@ class Api::V2::TransportPlansController < ActionController::API
                               lower(users.first_name) LIKE :search_term OR
                               lower(users.last_name) LIKE :search_term"
     filters.each do |filter|
-      @inbound_shipments = @inbound_shipments.joins(inbound_shipment_items: :pending_po).uniq if filter[:field] == "created_on_fba" and filter[:value]
+      @inbound_shipments = @inbound_shipments.joins(inbound_shipment_items: :outbound_shipments).uniq if filter[:field] == "created_on_fba" and filter[:value]
       @inbound_shipments = @inbound_shipments.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
       @inbound_shipments = @inbound_shipments.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @inbound_shipments = @inbound_shipments.where(shipment_status: filter[:value]) if filter[:field] == "shipment_status" and filter[:value].present?

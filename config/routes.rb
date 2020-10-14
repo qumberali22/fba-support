@@ -398,6 +398,7 @@ Rails.application.routes.draw do
         collection do
           get :vendors
           post :upload_invoice
+          get :download_recon_file
         end
         member do
           post :send_email
