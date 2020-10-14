@@ -154,6 +154,24 @@ class GenerateFileOutputService
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
     header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    data_array = []
+    pending_po_indexes.each_with_index do |pending_po_index, index|
+      pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
+      next if pending_pos.blank?
+
+      pending_pos.uniq.each do |pending_po|
+        work_orders = pending_po.work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).distinct
+        if work_orders.present?
+          work_orders.each do |work_order|
+            order_row = work_order.export_for_xlsx
+            data_array << order_row if order_row.present?
+          end
+        else
+          po_row = pending_po.export_for_xlsx
+          data_array << po_row if po_row.present?
+        end
+      end
+    end
 
     work_book.add_worksheet(name: "Purchase Orders Recon") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
@@ -169,29 +187,57 @@ class GenerateFileOutputService
         pane.x_split = 0
         pane.active_pane = :bottom_right
       end
-      pending_po_indexes.each_with_index do |pending_po_index, index|
-        pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
-        next if pending_pos.blank?
-
-        pending_pos.uniq.each do |pending_po|
-          work_orders = pending_po.work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).distinct
-          if work_orders.present?
-            work_orders.each do |work_order|
-              order_row = work_order.export_for_xlsx
-              sheet.add_row order_row.values, types: [nil, :string] if order_row.present?
-            end
-          else
-            po_row = pending_po.export_for_xlsx
-            sheet.add_row po_row.values, types: [nil, :string] if po_row.present?
-          end
-        end
+      grouped_data = data_array.group_by { |d| d["FBA SHIPMENT #"]}
+      grouped_data.keys.each do |grouped_item|
+        sub_item = grouped_data[grouped_item]
+        row = sheet.add_row ({
+                              "SKU Status" => sub_item.first["SKU Status"],
+                              "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
+                              "CREDIT CHARGE" => sub_item.sum{|item| item["CREDIT CHARGE"]},
+                              "Date" => sub_item.first["Date"],
+                              "PO#" => sub_item.first["PO#"],
+                              "Vendor" => sub_item.first["Vendor"],
+                              "Item ID" => sub_item.first["Item ID"],
+                              "Item name" => sub_item.first["Item name"],
+                              "Seller SKU" => sub_item.first["Seller SKU"],
+                              "ASIN" => sub_item.first["ASIN"],
+                              "VendorSKU" => sub_item.first["VendorSKU"],
+                              "Unit Price" => sub_item.first["Unit Price"],
+                              "Bundle" => sub_item.first["Bundle"],
+                              "Total order QTY" => sub_item.sum{|item| item["Total order QTY"]},
+                              "Total On Invoice QTY" => sub_item.sum{|item| item["Total On Invoice QTY"]},
+                              "Total Units Received To Warehouse" => sub_item.sum{|item| item["Total Units Received To Warehouse"]},
+                              "Vendor Missing Units" => sub_item.sum{|item| item["Vendor Missing Units"]},
+                              "Vendor Missing Total Price" => sub_item.sum{|item| item["Vendor Missing Total Price"]},
+                              "Corrective action" => sub_item.first["Corrective action"],
+                              "Total Units shipped to amazon" => sub_item.sum{|item| item["Total Units shipped to amazon"]},
+                              "Bundles shipped to Amazon" => sub_item.sum{|item| item["Bundles shipped to Amazon"]},
+                              "Warehouse Missing Units" => sub_item.sum{|item| item["Warehouse Missing Units"]},
+                              "Warehouse Mising Total Price" => sub_item.sum{|item| item["Warehouse Mising Total Price"]},
+                              "FBA SHIPMENT #" => sub_item.first["FBA SHIPMENT #"],
+                              "Total Units Received to Amazon" => sub_item.first["Total Units Received to Amazon"],
+                              "Bundles Received to Amazon" => sub_item.first["Bundles Received to Amazon"],
+                              "Missing at Amazon " => sub_item.first["Missing at Amazon "],
+                              "Amazon Total Price" => sub_item.first["Amazon Total Price"],
+                              "Corrective action " => sub_item.first["Corrective action "],
+                              "Shipment Status " => sub_item.first["Shipment Status "],
+                              "NOTES" => sub_item.first["NOTES"],
+                              "Storage Units" => sub_item.sum{|item| item["Storage Units"]},
+                              "Vendor Credit" => sub_item.sum{|item| item["Vendor Credit"]},
+                              "Amazon Credit" => sub_item.sum{|item| item["Amazon Credit"]},
+                              "invoice total" => sub_item.sum{|item| item["invoice total"]},
+                              "received total" => sub_item.sum{|item| item["received total"]},
+                              "shipped total" => sub_item.sum{|item| item["shipped total"]},
+                              "amazon total" => sub_item.sum{|item| item["amazon total"]},
+                              "Storage total" => sub_item.sum{|item| item["Storage total"]}
+                            }.values)
       end
     end
 
     File.write(output_file_url, xlsx_package.to_stream.read)
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
-    
+
     s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end

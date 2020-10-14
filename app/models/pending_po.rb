@@ -486,7 +486,7 @@ class PendingPo < ApplicationRecord
       "Warehouse Mising Total Price" => (warehouse_received_quantity_in_units - shipped_to_amz_in_units) * cost,
       "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),
       "Total Units Received to Amazon" => amz_received_quantity_in_units,
-      "Bundles Received to Amazon" => amz_received_quantity_in_units,
+      "Bundles Received to Amazon" => amz_received_quantity,
       "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity_in_units,
       "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * cost,
       "Corrective action " => amazon_corrective_actions,
