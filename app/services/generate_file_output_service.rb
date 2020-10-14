@@ -161,20 +161,25 @@ class GenerateFileOutputService
   def self.parse_po_information_ppoi_base(final_data)
     final_data.each do |data_set|
       ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
-      pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
-      detail_data(pos, data_set)
-      data_set["charged"] = ppoi&.charged
-      data_set["pending_status"] = ppoi&.pending_status
-      data_set["charged_at"] = ppoi&.charged_at
-      data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
-      data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
-      data_set["distro_cost"] = catculate_distro_cost(ppoi)
-      data_set["is_credit_added"] = ppoi&.is_credit_added
-      data_set["vendor"] = ppoi&.vendor
-      data_set["user"] = ppoi&.vendor&.user
-      data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+      ppoi_detail_data(ppoi, data_set)
     end
     final_data
+  end
+
+  def self.ppoi_detail_data(ppoi, data_set)
+    pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+    detail_data(pos, data_set)
+    data_set["charged"] = ppoi&.charged
+    data_set["pending_status"] = ppoi&.pending_status
+    data_set["charged_at"] = ppoi&.charged_at
+    data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
+    data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
+    data_set["distro_cost"] = catculate_distro_cost(ppoi)
+    data_set["is_credit_added"] = ppoi&.is_credit_added
+    data_set["vendor"] = ppoi&.vendor
+    data_set["user"] = ppoi&.vendor&.user
+    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+    data_set
   end
 
   def self.catculate_distro_cost(ppoi)
