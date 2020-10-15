@@ -83,7 +83,8 @@ class PendingPo < ApplicationRecord
                        "Bundles shipped to Amazon", "Warehouse Missing Units",
                        "Warehouse Mising Total Price", "FBA SHIPMENT #",
                        "Total Units Received to Amazon",
-                       "Bundles Received to Amazon", "Missing at Amazon ",
+                       "Bundles Received to Amazon", "Missing at Amazon Bundles",
+                       "Missing at Amazon Units",
                        "Amazon Total Price", "Corective action",
                        "Shipment Status ", "NOTES", "Storage Units", "Vendor Credit",
                        "Amazon Credit", "invoice total", "received total",
@@ -432,7 +433,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.inbound_shipment_item.quantity_received * wo.ppo_bundle_quantity * wo.workable.cost}
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost} * wo.inbound_shipment_item.quantity_received.to_i
   end
 
   def self.stats(ids)
