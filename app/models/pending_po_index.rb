@@ -262,6 +262,6 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def update_quantity_on_invoice
-    pending_pos.map { |ppo| ppo.update(quantity_on_invoice: ppo.order_quantity)}
+    pending_pos.update_all("quantity_on_invoice = order_quantity")
   end
 end
