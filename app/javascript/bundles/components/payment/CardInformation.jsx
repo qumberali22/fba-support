@@ -108,7 +108,7 @@ class CardInformation extends React.Component {
         <Row>
           <Col span={16} offset={4}>
             <PageHeader
-              style={{ height: '275px', marginTop: '130px' }}
+              style={{ marginTop: '130px' }}
               subTitle={(
                 <React.Fragment>
                   <h2>Welcome to the FBA Community!</h2>
