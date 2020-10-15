@@ -271,7 +271,7 @@ class GenerateFileOutputService
               "Storage Units" => item_wise_data_item.sum{|item| item["Storage Units"]},
               "Vendor Credit" => item_wise_data_item.first["Vendor Credit"].to_f,
               "Amazon Credit" => item_wise_data_item.first["Amazon Credit"].to_f,
-              "invoice total" => item_wise_data_item.first["invoice total"].to_f,
+              "invoice total" => "",
               "received total" => item_wise_data_item.sum{|item| item["received total"]}.to_f,
               "shipped total" => item_wise_data_item.sum{|item| item["shipped total"]}.to_f,
               "amazon total" => item_wise_data_item.first["amazon total"].to_f,
@@ -285,7 +285,7 @@ class GenerateFileOutputService
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
 
-    s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
+    s3_object = S3_BUCKET.put_object({ key: "#{pending_po_indexes.first(3).map(&:po_name)}-#{pending_po_indexes.count}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
 
