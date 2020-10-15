@@ -5,6 +5,7 @@ class Api::V2::PosController < ActionController::API
   include VendoritemsHelper
 
   def presiged_url
+    content_type = params[:content_type].present? ? params[:content_type] : 'application/json'
     Aws.config[:s3] = {
       region: 'us-west-1',
       credentials: Aws::Credentials.new(
@@ -16,7 +17,7 @@ class Api::V2::PosController < ActionController::API
     amz_params = {
       bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
       key: params[:file_name],
-      content_type: 'application/json',
+      content_type: content_type,
       acl: 'public-read',
       expires_in: 86400,
     }

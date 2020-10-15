@@ -294,24 +294,50 @@ class GenerateFileOutputService
       ppo_ids = PendingPoIndex.where(order_id: data_set["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
       pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
+      data_set["invoice_file_url"] = OrderInvoice.find_by_order_id(data_set["order_id"])&.file_url
     end
     final_data
+  end
+
+  def self.single_order_po_information(order_data)
+    ppo_ids = PendingPoIndex.where(order_id: order_data["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
+    pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+    detail_data(pos, order_data)
+    order_data["invoice_file_url"] = OrderInvoice.find_by_order_id(order_data["order_id"])&.file_url
+    order_data
   end
 
   def self.parse_po_information_ppoi_base(final_data)
     final_data.each do |data_set|
       ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
-      pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
-      detail_data(pos, data_set)
-      data_set["charged"] = ppoi&.charged
-      data_set["pending_status"] = ppoi&.pending_status
-      data_set["charged_at"] = ppoi&.charged_at
-      data_set["distro_cost"] = ppoi&.vendorasins.joins(:asin_with_costs).sum("asin_with_costs.cost").round(2)
-      data_set["is_credit_added"] = ppoi&.is_credit_added
-      data_set["user"] = ppoi&.vendor&.user
-      data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+      ppoi_detail_data(ppoi, data_set)
     end
     final_data
+  end
+
+  def self.ppoi_detail_data(ppoi, data_set)
+    pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
+    detail_data(pos, data_set)
+    data_set["charged"] = ppoi&.charged
+    data_set["pending_status"] = ppoi&.pending_status
+    data_set["charged_at"] = ppoi&.charged_at
+    data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
+    data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
+    data_set["distro_cost"] = catculate_distro_cost(ppoi)
+    data_set["is_credit_added"] = ppoi&.is_credit_added
+    data_set["vendor"] = ppoi&.vendor
+    data_set["user"] = ppoi&.vendor&.user
+    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+    data_set
+  end
+
+  def self.catculate_distro_cost(ppoi)
+    order_cost = 0.0
+    ppoi.pending_pos.each do |ppo|
+      asin_with_cost = ppo.vendorasin.asin_with_costs.find_by(order_id: ppoi.order_id)
+      order_cost += asin_with_cost&.cost.to_f * ppo.order_quantity.to_i  if asin_with_cost
+    end
+    order_cost.round(2)
   end
 
   def self.pick_data(pending_pos)
@@ -336,6 +362,13 @@ class GenerateFileOutputService
     data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
     data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
+  end
+
+  def self.vendors_by_vendorasin(final_data, order_id)
+    final_data.each do |data_set|
+      data_set["vendorskus"] = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]}).pluck("vendoritems.vendorsku").uniq - [nil, ""]
+    end
+    final_data
   end
 
 end

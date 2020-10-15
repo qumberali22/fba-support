@@ -397,6 +397,7 @@ Rails.application.routes.draw do
       resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
+          post :upload_invoice
           get :download_recon_file
         end
         member do
@@ -406,6 +407,8 @@ Rails.application.routes.draw do
           post :upload_invoice_file
           get :get_ppoi
           get :stats
+          delete :remove_ppoi_from_order_id
+          post :send_invoice_confirmation_email
         end
       end
 
@@ -529,6 +532,7 @@ Rails.application.routes.draw do
           get :stats_by_invoice_number
           put :attach_pos_with_order_id
           get :cost_by_order_id
+          get :detail_by_vendorasin_of_order_id
         end
         member do
           get :by_vendor
