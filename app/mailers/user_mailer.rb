@@ -342,7 +342,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @ppoi = ppoi
     attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
-    mail(to: user.email, from: "noreply@sales.support", subject: "Sales Confirmation On Po#!")
+    mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On Po#!")
   end
 
 end

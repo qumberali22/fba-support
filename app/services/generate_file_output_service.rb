@@ -191,7 +191,7 @@ class GenerateFileOutputService
     File.write(output_file_url, xlsx_package.to_stream.read)
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
-    
+
     s3_object = S3_BUCKET.put_object({ key: "#{random_str}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
@@ -273,7 +273,7 @@ class GenerateFileOutputService
 
   def self.vendors_by_vendorasin(final_data, order_id)
     final_data.each do |data_set|
-      data_set["vendorskus"] = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]}).pluck("vendoritems.vendorsku").uniq
+      data_set["vendorskus"] = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]}).pluck("vendoritems.vendorsku").uniq - [nil, ""]
     end
     final_data
   end
