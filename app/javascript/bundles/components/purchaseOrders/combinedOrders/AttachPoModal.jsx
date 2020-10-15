@@ -5,7 +5,7 @@ const handleOk = (props, orderId, pos) => {
   const {
     saveAttachedPosWithOrderId
   } = props;
-  const poList = pos.replace(/\s/g, '')
+  const poList = pos.replace(/\s*,\s*/g, ",");
   saveAttachedPosWithOrderId(orderId, poList.split(','));
 };
 
