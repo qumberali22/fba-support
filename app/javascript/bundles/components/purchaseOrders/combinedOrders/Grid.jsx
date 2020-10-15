@@ -129,6 +129,10 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
 const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference) => {
   return {
     detailGridOptions: {
+      defaultColDef: {
+        resizable: true,
+        sortable: false
+      },
       onGridReady: subGridReady,
       columnDefs: [
         {
