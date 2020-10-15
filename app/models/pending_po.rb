@@ -433,7 +433,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost} * wo.inbound_shipment_item.quantity_received.to_i
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
   end
 
   def self.stats(ids)
