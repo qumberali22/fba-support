@@ -256,4 +256,8 @@ class PendingPoIndex < ApplicationRecord
     addresses = addresses.or(affiliate_manager_addresses)
     addresses.as_json(ids: affiliate_manager_addresses.ids)
   end
+
+  def formatted_po_name
+    po_code || po_name
+  end
 end
