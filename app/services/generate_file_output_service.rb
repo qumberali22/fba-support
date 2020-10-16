@@ -173,7 +173,7 @@ class GenerateFileOutputService
       end
     end
 
-    work_book.add_worksheet(name: "Purchase Orders Recon") do |sheet|
+    work_book.add_worksheet(name: "Purchase Orders Recon Details") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
@@ -191,101 +191,42 @@ class GenerateFileOutputService
       grouped_data.keys.each do |grouped_item|
         sub_item = grouped_data[grouped_item]
         uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
-        row = sheet.add_row ({
-          "SKU Status" => sub_item.first["SKU Status"],
-          "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-          "CREDIT CHARGE" => sub_item.sum{|item| item["CREDIT CHARGE"]},
-          "Date" => sub_item.first["Date"],
-          "PO#" => sub_item.first["PO#"],
-          "Vendor" => sub_item.first["Vendor"],
-          "Item ID" => sub_item.first["Item ID"],
-          "Item name" => sub_item.first["Item name"],
-          "Seller SKU" => sub_item.first["Seller SKU"],
-          "ASIN" => sub_item.first["ASIN"],
-          "VendorSKU" => sub_item.first["VendorSKU"],
-          "Unit Price" => sub_item.first["Unit Price"],
-          "Bundle" => sub_item.first["Bundle"],
-          "Total order QTY" => (sub_item.first["Total order QTY"]),
-          "Total On Invoice QTY" => (sub_item.first["Total On Invoice QTY"]),
-          "Total Units Received To Warehouse" => sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i},
-          "Vendor Missing Units" => (sub_item.first["Total On Invoice QTY"].to_i - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}),
-          "Vendor Missing Total Price" => ((sub_item.first["Total On Invoice QTY"].to_f - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) * sub_item.first["Unit Price"].to_f),
-          "Corrective action" => sub_item.first["Corrective action"],
-          "Total Units shipped to amazon" => sub_item.sum{|item| item["Total Units shipped to amazon"]},
-          "Bundles shipped to Amazon" => sub_item.sum{|item| item["Bundles shipped to Amazon"]},
-          "Warehouse Missing Units" => sub_item.sum{|item| item["Warehouse Missing Units"]},
-          "Warehouse Mising Total Price" => sub_item.sum{|item| item["Warehouse Mising Total Price"]},
-          "FBA SHIPMENT #" => sub_item.map{|s| s["FBA SHIPMENT #"]}.uniq.join(","),
-          "Total Units Received to Amazon" => uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]},
-          "Bundles Received to Amazon" => uniq_by_shipment.sum{|item| item["Bundles Received to Amazon"]},
-          "Missing at Amazon Bundles" => sub_item.sum{|item| item["Bundles shipped to Amazon"].to_i} - uniq_by_shipment.sum{|item| item["Bundles Received to Amazon"]},
-          "Missing at Amazon Units" => sub_item.sum{|item| item["Total Units shipped to amazon"].to_i} - uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]},
-          "Amazon Total Price" => (sub_item.sum{|item| item["Total Units shipped to amazon"].to_i} - uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]}) * sub_item.first["Unit Price"],
-          "Corrective action " => sub_item.first["Corrective action "],
-          "Shipment Status " => sub_item.map{|s| s["Shipment Status "]}.uniq.join(","),
-          "NOTES" => sub_item.first["NOTES"],
-          "Storage Units" => sub_item.sum{|item| item["Storage Units"]},
-          "Vendor Credit" => sub_item.first["Vendor Credit"].to_f,
-          "Amazon Credit" => sub_item.first["Amazon Credit"].to_f,
-          "invoice total" => sub_item.first["invoice total"].to_f,
-          "received total" => sub_item.sum{|item| item["received total"]}.to_f,
-          "shipped total" => sub_item.sum{|item| item["shipped total"]}.to_f,
-          "amazon total" => uniq_by_shipment.sum{|item| item["amazon total"]},
-          "Storage total" => sub_item.first["Storage total"].to_f
-        }.values), types: [nil, :string]
-        sub_item.group_by { |d| d.values_at("FBA SHIPMENT #")}.keys.each do |item_wise_data|
+        sub_item.group_by { |d| d.values_at("FBA SHIPMENT #")}.keys.each_with_index do |item_wise_data, index|
           item_wise_data_item = sub_item.select{|data_item| data_item["FBA SHIPMENT #"] == item_wise_data.first}
-          row = sheet.add_row ({
-              "SKU Status" => item_wise_data_item.first["SKU Status"],
-              "INVOICE NUMBER" => item_wise_data_item.first["INVOICE NUMBER"],
-              "CREDIT CHARGE" => item_wise_data_item.sum{|item| item["CREDIT CHARGE"]},
-              "Date" => item_wise_data_item.first["Date"],
-              "PO#" => item_wise_data_item.first["PO#"],
-              "Vendor" => item_wise_data_item.first["Vendor"],
-              "Item ID" => item_wise_data_item.first["Item ID"],
-              "Item name" => item_wise_data_item.first["Item name"],
-              "Seller SKU" => item_wise_data_item.first["Seller SKU"],
-              "ASIN" => item_wise_data_item.first["ASIN"],
-              "VendorSKU" => item_wise_data_item.first["VendorSKU"],
-              "Unit Price" => item_wise_data_item.first["Unit Price"],
-              "Bundle" => item_wise_data_item.first["Bundle"],
-              "Total order QTY" => "",
-              "Total On Invoice QTY" => "",
-              "Total Units Received To Warehouse" => item_wise_data_item.sum{|item| item["Total Units Received To Warehouse"].to_i},
-              "Vendor Missing Units" => "",
-              "Vendor Missing Total Price" => "",
-              "Corrective action" => item_wise_data_item.first["Corrective action"],
-              "Total Units shipped to amazon" => item_wise_data_item.sum{|item| item["Total Units shipped to amazon"]},
-              "Bundles shipped to Amazon" => item_wise_data_item.sum{|item| item["Bundles shipped to Amazon"]},
-              "Warehouse Missing Units" => item_wise_data_item.sum{|item| item["Warehouse Missing Units"]},
-              "Warehouse Mising Total Price" => item_wise_data_item.sum{|item| item["Warehouse Mising Total Price"]},
-              "FBA SHIPMENT #" => item_wise_data_item.first["FBA SHIPMENT #"],
-              "Total Units Received to Amazon" => item_wise_data_item.first["Total Units Received to Amazon"],
-              "Bundles Received to Amazon" => item_wise_data_item.first["Bundles Received to Amazon"],
-              "Missing at Amazon Bundles" => item_wise_data_item.sum{|item| item["Bundles shipped to Amazon"].to_i} - item_wise_data_item.first["Bundles Received to Amazon"],
-              "Missing at Amazon Units" => item_wise_data_item.sum{|item| item["Total Units shipped to amazon"].to_i} - item_wise_data_item.first["Total Units Received to Amazon"],
-              "Amazon Total Price" => (item_wise_data_item.sum{|item| item["Total Units shipped to amazon"].to_i} - item_wise_data_item.first["Total Units Received to Amazon"]) * item_wise_data_item.first["Unit Price"],
-              "Corrective action " => item_wise_data_item.first["Corrective action "],
-              "Shipment Status " => item_wise_data_item.first["Shipment Status "],
-              "NOTES" => item_wise_data_item.first["NOTES"],
-              "Storage Units" => item_wise_data_item.sum{|item| item["Storage Units"]},
-              "Vendor Credit" => item_wise_data_item.first["Vendor Credit"].to_f,
-              "Amazon Credit" => item_wise_data_item.first["Amazon Credit"].to_f,
-              "invoice total" => "",
-              "received total" => item_wise_data_item.sum{|item| item["received total"]}.to_f,
-              "shipped total" => item_wise_data_item.sum{|item| item["shipped total"]}.to_f,
-              "amazon total" => item_wise_data_item.first["amazon total"].to_f,
-              "Storage total" => item_wise_data_item.first["Storage total"].to_f
-            }.values), types: [nil, :string] if uniq_by_shipment.count > 1
+          row = sheet.add_row (row_for_recon(sub_item, item_wise_data_item, index, true)), types: [nil, :string]
         end
       end
     end
 
-    File.write(output_file_url, xlsx_package.to_stream.read)
-    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
-    random_str = (0...10).map { possibilities[rand(possibilities.length)] }.join
+    work_book.add_worksheet(name: "Purchase Orders Recon Totals") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
-    s3_object = S3_BUCKET.put_object({ key: "#{pending_po_indexes.first(3).map(&:po_name)}-#{pending_po_indexes.count}-recon.xlsx", body: open(output_file_url, 'rb'), acl: 'public-read'})
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+      grouped_data = data_array.group_by { |d| d.values_at("Item ID")}
+      grouped_data.keys.each do |grouped_item|
+        sub_item = grouped_data[grouped_item]
+        uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
+        row = sheet.add_row row_for_recon(sub_item, nil), types: [nil, :string]
+      end
+    end
+
+    File.write(output_file_url, xlsx_package.to_stream.read)
+    file_name = if pending_po_indexes.count > 1
+                  "Combined-Recon-#{pending_po_indexes.count}.xlsx"
+                else
+                  "#{pending_po_indexes.first.formatted_po_name}-Recon.xlsx"
+                end
+    s3_object = S3_BUCKET.put_object({ key: file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url
   end
 
@@ -362,6 +303,53 @@ class GenerateFileOutputService
     data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
     data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
+  end
+
+  def self.row_for_recon(sub_item, item_wise_data_item, index = nil, use_sub_item_data = false)
+    main_item = use_sub_item_data ? item_wise_data_item : sub_item
+    secondary_item = use_sub_item_data ? sub_item : main_item
+    return ({
+      "SKU Status" => main_item.first["SKU Status"],
+      "INVOICE NUMBER" => main_item.first["INVOICE NUMBER"],
+      "CREDIT CHARGE" => main_item.sum{|item| item["CREDIT CHARGE"]},
+      "Date" => main_item.first["Date"],
+      "PO#" => main_item.first["PO#"],
+      "Vendor" => main_item.first["Vendor"],
+      "Item ID" => main_item.first["Item ID"],
+      "Item name" => main_item.first["Item name"],
+      "Seller SKU" => main_item.first["Seller SKU"],
+      "ASIN" => main_item.first["ASIN"],
+      "VendorSKU" => main_item.first["VendorSKU"],
+      "Unit Price" => main_item.first["Unit Price"],
+      "Bundle" => main_item.first["Bundle"],
+      "Total order QTY" => ((main_item.first["Total order QTY"]) if index == 0),
+      "Total On Invoice QTY" => ((main_item.first["Total On Invoice QTY"]) if index == 0),
+      "Total Units Received To Warehouse" => main_item.sum{|item| item["Total Units Received To Warehouse"].to_i},
+      "Vendor Missing Units" => ((secondary_item.first["Total On Invoice QTY"].to_i - secondary_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) if index == 0),
+      "Vendor Missing Total Price" => (((secondary_item.first["Total On Invoice QTY"].to_f - secondary_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) * sub_item.first["Unit Price"].to_f) if index == 0),
+      "Corrective action" => main_item.first["Corrective action"],
+      "Total Units shipped to amazon" => main_item.sum{|item| item["Total Units shipped to amazon"]},
+      "Bundles shipped to Amazon" => main_item.sum{|item| item["Bundles shipped to Amazon"]},
+      "Warehouse Missing Units" => main_item.sum{|item| item["Warehouse Missing Units"]},
+      "Warehouse Mising Total Price" => main_item.sum{|item| item["Warehouse Mising Total Price"]},
+      "FBA SHIPMENT #" => main_item.first["FBA SHIPMENT #"],
+      "Total Units Received to Amazon" => main_item.first["Total Units Received to Amazon"],
+      "Bundles Received to Amazon" => main_item.first["Bundles Received to Amazon"],
+      "Missing at Amazon Bundles" => main_item.sum{|item| item["Bundles shipped to Amazon"].to_i} - main_item.first["Bundles Received to Amazon"],
+      "Missing at Amazon Units" => main_item.sum{|item| item["Total Units shipped to amazon"].to_i} - main_item.first["Total Units Received to Amazon"],
+      "Amazon Total Price" => (main_item.sum{|item| item["Total Units shipped to amazon"].to_i} - main_item.first["Total Units Received to Amazon"]) * main_item.first["Unit Price"],
+      "Corrective action " => main_item.first["Corrective action "],
+      "Shipment Status " => main_item.first["Shipment Status "],
+      "NOTES" => main_item.first["NOTES"],
+      "Storage Units" => main_item.sum{|item| item["Storage Units"]},
+      "Vendor Credit" => main_item.first["Vendor Credit"].to_f,
+      "Amazon Credit" => main_item.first["Amazon Credit"].to_f,
+      "invoice total" => (main_item.first["invoice total"].to_f if index == 0),
+      "received total" => main_item.sum{|item| item["received total"]}.to_f,
+      "shipped total" => main_item.sum{|item| item["shipped total"]}.to_f,
+      "amazon total" => main_item.first["amazon total"].to_f,
+      "Storage total" => main_item.first["Storage total"].to_f
+    }.values)
   end
 
   def self.vendors_by_vendorasin(final_data, order_id)
