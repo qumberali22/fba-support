@@ -305,7 +305,7 @@ class GenerateFileOutputService
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
   end
 
-  def self.row_for_recon(sub_item, item_wise_data_item, index = nil, use_sub_item_data = false)
+  def self.row_for_recon(sub_item, item_wise_data_item, index = 0, use_sub_item_data = false)
     main_item = use_sub_item_data ? item_wise_data_item : sub_item
     secondary_item = use_sub_item_data ? sub_item : main_item
     return ({
