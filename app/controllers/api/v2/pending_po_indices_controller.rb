@@ -113,10 +113,25 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
+      order_data = nil
+      ppoi_data = nil
+      if pending_po_indices_params[:invoice_approved_at].present?
+        filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user])
+        filtered_records_by_order = filtered_records.where(pending_po_indices: {order_id: @pending_po_index.order_id}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+        order_data = filtered_records_by_order.map(&:attributes).first
+        order_data = GenerateFileOutputService.single_order_po_information(order_data) if order_data
+
+        filtered_records_by_ppoi = filtered_records.where(pending_po_indices: {id: @pending_po_index.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+        ppoi_data = filtered_records_by_ppoi.map(&:attributes).first
+        ppoi_data = GenerateFileOutputService.ppoi_detail_data(@pending_po_index, ppoi_data)
+      end
+
       response = {
         success: true,
         pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
-        include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+        include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}]),
+        order_data: order_data,
+        ppoi_data: ppoi_data
       }
     else
       response = {
@@ -174,6 +189,40 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {stats: stats}
   end
 
+  def remove_ppoi_from_order_id
+    ppoi = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
+    order_id = ppoi.order_id
+    ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: order_id).destroy_all }
+    ppoi.update(order_id: nil)
+    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: order_id}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    order_data = filtered_records.map(&:attributes).first
+    order_data = GenerateFileOutputService.single_order_po_information(order_data) if order_data
+    render json: {success: true, message: "Removed Successfully!", order_data: order_data}
+  end
+
+  def upload_invoice
+    ((render json: {success: false, message: "Invalid order id."}, status: 404);return) if params[:order_id].blank?
+    order_invoice = OrderInvoice.where(order_id: params[:order_id]).first_or_create
+    order_invoice.update(file_url: params[:file_url])
+    render json: {success: true, message: "File Uploaded Successfully!", order_invoice: order_invoice}
+  end
+
+  def send_invoice_confirmation_email
+    pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    user = pending_po_index.vendor.user
+    file_name = "#{pending_po_index.vendor.name}-#{pending_po_index.po_index}"
+
+    Dir.mkdir("public/po_received") unless File.exists?("public/po_received")
+    base64_file = params[:file].tempfile.open.read
+    File.open(Rails.root.join('public', 'po_received', "#{file_name}.pdf"), 'wb') do |file|
+      file.write(base64_file)
+    end
+    UserMailer.sales_confirmation(user, pending_po_index, file_name).deliver_now
+    pending_po_index.update(sales_confirmation_sent_at: DateTime.now)
+    render json: {success: true, message: "Email sent successfully!", pending_po_index: pending_po_index}
+  end
+
   def download_recon_file
     pending_po_indices = PendingPoIndex.where(id: params[:ids])
     file_url = GenerateFileOutputService.generate_pos_xlsx(pending_po_indices)
@@ -192,7 +241,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :company_address_id,
       :order_id,
       :pending_status,
-      :is_credit_added
+      :is_credit_added,
+      :invoice_approved_at
     )
   end
 

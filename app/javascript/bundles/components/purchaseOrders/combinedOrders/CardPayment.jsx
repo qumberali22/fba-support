@@ -12,7 +12,7 @@ const formatAmount = (amount) => {
   return value;
 }
 
-const saveCard = (stripe, addNewCard, confirmPayment, setLoading, drawerExtras, closeModal) => {
+const saveCard = (stripe, addNewCard, confirmPaymentForSalesConfirmationInvoice, setLoading, drawerExtras, closeModal) => {
   const { pending_po_index_id, balanceDue, user } = drawerExtras;
   setLoading(true);
   stripe.createToken().then((response) => {
@@ -33,7 +33,7 @@ const saveCard = (stripe, addNewCard, confirmPayment, setLoading, drawerExtras, 
       const { success, user } = payload;
       const { distro_stripe_id: distroStripeId } = user;
       if (success) {
-        confirmPayment({
+        confirmPaymentForSalesConfirmationInvoice({
           amount: round(Number(balanceDue), 2),
           pendingPoIndexId: pending_po_index_id
         }).then(({ payload }) => {
@@ -63,7 +63,7 @@ const CardPayment = (props) => {
   const {
     drawerExtras,
     addNewCard,
-    confirmPayment,
+    confirmPaymentForSalesConfirmationInvoice,
     fetchingForNewCard,
     fetchingForCharging,
     stripe,
@@ -84,7 +84,7 @@ const CardPayment = (props) => {
               <Button
                 type='primary'
                 loading={loading || fetchingForNewCard || fetchingForCharging}
-                onClick={() => saveCard(stripe, addNewCard, confirmPayment, setLoading, drawerExtras, closeModal)}>
+                onClick={() => saveCard(stripe, addNewCard, confirmPaymentForSalesConfirmationInvoice, setLoading, drawerExtras, closeModal)}>
                   {(fetchingForNewCard || loading) ? 'Adding Card' : fetchingForCharging ? 'Charging' : 'Add Card and Charge'}
               </Button>
             ]}>

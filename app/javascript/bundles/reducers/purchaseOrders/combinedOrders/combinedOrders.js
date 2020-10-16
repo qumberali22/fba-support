@@ -1,12 +1,16 @@
 const initialState = {
   combinedOrders: [],
+  pendingPoStats: [],
   users: [],
+  asins: [],
   fetching: false,
   fetchingUsers: false,
   fetchingPendingPoIndices: false,
   fetchingForAttachingPo: false,
   fetchingForNewCard: false,
   fetchingForCharging: false,
+  fetchingForEmail: false,
+  fetchingForApprove: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -17,6 +21,57 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'RESET_UNIQUE_ASINS': {
+      return {
+        ...state,
+        asins: []
+      };
+    }
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingForApprove: true
+      };
+    }
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED':
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForApprove: false
+      };
+    }
+    case 'GET_UNIQUE_ASINS_REQUESTS': {
+      return {
+        ...state,
+        fetchingUniqueAsins: true
+      };
+    }
+    case 'GET_UNIQUE_ASINS_FAILED': {
+      return {
+        ...state,
+        fetchingUniqueAsins: false
+      };
+    }
+    case 'GET_UNIQUE_ASINS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingUniqueAsins: false
+      };
+    }
+    case 'SEND_EMAIL_INVOICE_PDF_REQUESTS': {
+      return {
+        ...state,
+        fetchingForEmail: true
+      };
+    }
+    case 'SEND_EMAIL_INVOICE_PDF_SUCCESS':
+    case 'SEND_EMAIL_INVOICE_PDF_FAILED': {
+      return {
+        ...state,
+        fetchingForEmail: false
+      };
+    }
     case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST':
     case 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST': {
       return {
@@ -113,6 +168,9 @@ const combinedOrders = (state = initialState, action) => {
         users: users || []
       };
     }
+    case 'SAVE_VENDOR_FILE_REQUEST':
+    case 'UPLOAD_VENDOR_FILE_REQUEST':
+    case 'DELETE_PURHCASE_ORDER_SUBGRID_REQUESTS':
     case 'EXPORT_DATA_AS_XLSX_REQUEST':
     case 'GET_COMBINED_ORDERS_REQUEST': {
       return {
@@ -129,6 +187,19 @@ const combinedOrders = (state = initialState, action) => {
         total_records
       };
     }
+    case 'DELETE_PURHCASE_ORDER_SUBGRID_SUCCESS': {
+      const { updatedPendingPoStats } = action.payload;
+      return {
+        ...state,
+        pendingPoStats: updatedPendingPoStats,
+        fetching: false
+      };
+    }
+    case 'SAVE_VENDOR_FILE_FAILED':
+    case 'SAVE_VENDOR_FILE_SUCCESS':
+    case 'UPLOAD_VENDOR_FILE_FAILED':
+    case 'UPLOAD_VENDOR_FILE_SUCCESS':
+    case 'DELETE_PURHCASE_ORDER_SUBGRID_FAILED':
     case 'EXPORT_DATA_AS_XLSX_SUCCESS':
     case 'EXPORT_DATA_AS_XLSX_FAILED':
     case 'GET_COMBINED_ORDERS_FAILED': {
