@@ -319,7 +319,11 @@ class GenerateFileOutputService
 
   def self.vendors_by_vendorasin(final_data, order_id)
     final_data.each do |data_set|
-      data_set["vendorskus"] = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]}).pluck("vendoritems.vendorsku").uniq - [nil, ""]
+      ppos = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]})
+      data_set["vendorskus"] = ppos.pluck("vendoritems.vendorsku").reject(&:blank?)
+      data_set["received_quantity"] = ppos.sum(:received_quantity)
+      data_set["shipped_to_amz_quantity"] = ppos.sum(&:shipped_to_amz_in_units)
+      data_set["amz_received_quantity"] = ppos.sum(&:amz_received_quantity_in_units)
     end
     final_data
   end
