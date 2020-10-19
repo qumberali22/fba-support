@@ -399,6 +399,7 @@ Rails.application.routes.draw do
           get :vendors
           post :upload_invoice
           get :download_recon_file
+          get :combined_data_of_pos
         end
         member do
           post :send_email
