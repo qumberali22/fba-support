@@ -15,11 +15,10 @@ class Api::V2::LocationsController < ActionController::API
   impersonates :user
 
   def index
-    if params[:user_id].present?
-      render json: Location.joins(:location_items).distinct.where('locations.user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
-    else
-      render json: Location.joins(:location_items).distinct.as_json, status: 200
-    end
+    locations = Location.joins(:location_items)
+    locations = locations.distinct.where('locations.warehouse_id = ? OR locations.user_id IS NULL', params[:user_id]) if params[:user_id]
+    locations = locations.distinct.where('locations.warehouse_id = ?', params[:warehouse_id]) if params[:warehouse_id]
+    render json: locations.distinct.as_json, status: 200
   end
 
   def vendors
@@ -110,7 +109,19 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def users
-    render json: User.joins(:locations).distinct.as_json, status: 200
+    locations = User.joins(:locations)
+    locations = locations.where(locations: {warehouse_id: params[:warehouse_id]}) if params[:warehouse_id].present?
+    render json: locations.distinct.as_json, status: 200
+  end
+
+  def warehouses_by_user
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:user_id].blank?
+    users_with_warehouse = User.where(id: params[:user_id])
+    warehouses = []
+    users_with_warehouse.each do |user_warehouse|
+      warehouses << user_warehouse.warehouse_address.merge({warehouse_id: user_warehouse.id})
+    end
+    render json: {warehouses: warehouses}, status: 200
   end
 
   def add_to_po
@@ -233,7 +244,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def check_location_availability
-    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
+    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"], warehouse_id: @warehouse.id)
     ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
   end
 
@@ -245,7 +256,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def assign_location
-    @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"])
+    @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"], warehouse_id: @warehouse.id)
     @location.update(user_id: @user.id)
 
     storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
@@ -264,6 +275,7 @@ class Api::V2::LocationsController < ActionController::API
   def set_user
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"]].any?(&:blank?)
     @user = User.find(location_params["user_id"])
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
   end
 
   def setup_user

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201009180234) do
+ActiveRecord::Schema.define(version: 20201016103414) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -606,6 +606,7 @@ ActiveRecord::Schema.define(version: 20201009180234) do
     t.integer  "staging_quantity",     default: 0
     t.string   "item_status"
     t.integer  "outbound_shipment_id"
+    t.integer  "warehouse_id"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
@@ -631,6 +632,7 @@ ActiveRecord::Schema.define(version: 20201009180234) do
     t.datetime "created_at",                     null: false
     t.datetime "updated_at",                     null: false
     t.boolean  "removal_action", default: false
+    t.integer  "warehouse_id"
     t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
   end
 

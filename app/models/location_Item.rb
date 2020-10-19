@@ -18,6 +18,7 @@
 #  staging_quantity     :integer          default(0)
 #  item_status          :string(255)
 #  outbound_shipment_id :integer
+#  warehouse_id         :integer
 #
 # Indexes
 #
