@@ -515,8 +515,18 @@ const handleOrderExportAsXslx = (props, data) => {
 };
 
 const addReconDataColumns = (combinedOrderPoColumns) => {
-  const reconColumns = combinedOrderPoColumns.map((columns) => columns);
+  const reconColumns = combinedOrderPoColumns.filter(({ field }) => field !== 'order_quantity');
   reconColumns.push({
+    headerName: 'ASIN',
+    field: 'asin',
+    width: 110,
+    exportRenderer: ({ value }) => value || 'N/A'
+  },{
+    headerName: 'Order Quantity',
+    field: 'order_quantity',
+    width: 100,
+    exportRenderer: ({ value }) => ((value && (value > 0)) ? value : 'N/A')
+  },{
     headerName: 'Received Quantity',
     field: 'received_quantity',
     width: 110,
