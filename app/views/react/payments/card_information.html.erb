@@ -28,7 +28,14 @@
     .ant-card-body {
         padding: 10px 0px 10px 60px;
     }
-
+    @media(max-width: 768px){
+      #plans-cards {
+        flex-direction: column;
+      }
+      .ant-card-body {
+        padding: 10px 0px 10px 10px;
+      }
+    }
     #plans-cards .ant-card-body {
         height: calc(100% - 128px)
     }
