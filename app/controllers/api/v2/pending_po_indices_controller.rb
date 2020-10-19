@@ -12,7 +12,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                           else
                             current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
-
+    pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if (current_user.admin? || current_user.owner_worker?) && params[:user_id]
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)  unless params[:without_pagination]
     render json: {
@@ -228,6 +228,21 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     file_url = GenerateFileOutputService.generate_pos_xlsx(pending_po_indices)
     render json: {
       file_url: file_url
+    }
+  end
+
+  def combined_data_of_pos
+    pending_pos = PendingPo.includes(:work_orders, pending_po_index: [vendor: :user])
+    if current_user.admin? && params[:pending_po_index_ids].blank?
+    elsif current_user.admin? && params[:pending_po_index_ids].present?
+      pending_pos = pending_pos.where(pending_po_indices: {id: params[:pending_po_index_ids]})
+    elsif !(current_user.admin?) && params[:pending_po_index_ids].blank?
+      pending_pos = pending_pos.where(users: {id: current_user.id})
+    elsif !(current_user.admin?) && params[:pending_po_index_ids].present?
+      pending_pos = pending_pos.where(users: {id: current_user.id}, pending_po_indices: {id: params[:pending_po_index_ids]})
+    end
+    render json: {
+      pending_pos: PendingPo.stats(pending_pos.uniq.ids)
     }
   end
 
