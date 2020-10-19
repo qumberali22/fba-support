@@ -488,7 +488,7 @@ export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
   });
 };
 
-export const exportPoData = (orderId) => (dispatch) => {
+export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
   dispatch({ type: 'EXPORT_DATA_AS_XLSX_REQUEST' });
   return axios({
     method: 'get',
@@ -498,14 +498,14 @@ export const exportPoData = (orderId) => (dispatch) => {
     if (vendorasins && vendorasins.length) {
       notification.success({
         top: 65,
-        message: 'EXPORT DATA AS XLSX',
+        message: `EXPORT ${isReconExcel ? 'RECON DATA' : 'ORDER DATA'} AS XLSX`,
         description: 'File exported successfully !'
       });
       return dispatch({ type: 'EXPORT_DATA_AS_XLSX_SUCCESS', payload: vendorasins });
     }
     notification.warning({
       top: 65,
-      message: 'EXPORT DATA AS XLSX',
+      message: `EXPORT ${isReconExcel ? 'RECON DATA' : 'ORDER DATA'}  AS XLSX`,
       description: 'File could not be exported successfully !'
     });
     return dispatch({ type: 'EXPORT_DATA_AS_XLSX_FAILED' });
@@ -513,7 +513,7 @@ export const exportPoData = (orderId) => (dispatch) => {
     if (axios.isCancel(error)) return;
     notification.error({
       top: 65,
-      message: 'EXPORT DATA AS XLSX',
+      message: `EXPORT ${isReconExcel ? 'RECON DATA' : 'ORDER DATA'}  AS XLSX`,
       description: error.message
     });
     dispatch({ type: 'EXPORT_DATA_AS_XLSX_FAILED' });
