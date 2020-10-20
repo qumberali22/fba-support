@@ -254,7 +254,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                           else
                             current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
-    pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if (current_user.admin? || current_user.owner_worker?) && params[:user_id]
+    pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices
   end
 
