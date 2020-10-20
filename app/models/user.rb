@@ -269,9 +269,21 @@ class User < ApplicationRecord
     email == 'steven@dailydistro.com'
   end
 
+  def is_warehouse_owner_admin?
+    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).ids
+    if (owner_warehouses.include? warehouse_manager&.id ||  warehouse_manager&.is_affiliate_manager?)
+      true
+    elsif worker? && (owner_warehouses.include? warehouse_manager&.id ||  warehouse_manager&.is_affiliate_manager?)
+      true
+    else
+      false
+    end
+  end
+
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
+      hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
       unless options[:for_drop_down]
         hash[:role] = role
