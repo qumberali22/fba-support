@@ -28,7 +28,7 @@
     }
 
     #mainDivForPendingPoIndices .ant-spin-nested-loading{
-        height: calc(100% - 54px - 23px);
+        height: calc(100% -  181px - 23px);
     }
 
     #mainDivForUploadPurchaseOrder .ant-spin-container {
@@ -71,4 +71,11 @@
         width: 100%;
     }
 </style>
-<%= react_component("PurchaseOrdersApp", prerender: false, id: "PurchaseOrdersApp-parent-component") %>
+<%= 
+  react_component("PurchaseOrdersApp",
+  props: {
+    currentUser: current_user
+  }, 
+  prerender: false, 
+  id: "PurchaseOrdersApp-parent-component") 
+%>
