@@ -245,7 +245,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def set_pending_po_indices
-    params[:filters_hash] = JSON.parse(params[:filters_hash]) || [] rescue []
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
     pending_po_indices =  if current_user.admin? || current_user.owner_worker?
                             PendingPoIndex.where(query).joins(vendor: :user)
