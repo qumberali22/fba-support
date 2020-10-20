@@ -558,7 +558,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     invalid_items = []
     inbound_shipment_items = []
     pending_pos = []
-
+    update_prepinstructions(pending_po_index.pending_pos.map{|po| po.vendoritem.seller_sku_id})
+    
     pending_po_index.pending_pos.each do |pending_po|
       next if pending_po.quantity_available_for_shipment <= 0
 
@@ -723,6 +724,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment_items = []
     prep_details = []
     prep_instructions = work_order.vendoritem.seller_sku.prepinstruction
+    update_prepinstructions(work_order.vendoritem.sellersku.id)
     if prep_instructions.present?
       prep_instructions.split(',').each do |prep|
         prep_detail = {
