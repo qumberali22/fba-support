@@ -115,11 +115,11 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def warehouses_by_user
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:user_id].blank?
-    users_with_warehouse = User.where(id: params[:user_id])
+    user = params[:user_id].present? ? User.find_by_id(params[:user_id]) : current_user
+    users = User.where(id: Location.where(user_id: user.id).pluck(:warehouse_id))
     warehouses = []
-    users_with_warehouse.each do |user_warehouse|
-      warehouses << user_warehouse.warehouse_address.merge({warehouse_id: user_warehouse.id})
+    users.each do |user_warehouse|
+      warehouses << user.warehouse_address.merge({warehouse_id: user_warehouse.id})
     end
     render json: {warehouses: warehouses}, status: 200
   end
