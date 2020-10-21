@@ -438,6 +438,7 @@ class GenerateFileOutputService
     final_data.each do |data_set|
       ppos = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]})
       data_set["vendorskus"] = ppos.pluck("vendoritems.vendorsku").reject(&:blank?)
+      data_set["distro_cost"] = AsinWithCost.find_by(order_id: order_id, vendorasin_id: data_set["id"])
       data_set["received_quantity"] = ppos.sum(:received_quantity)
       data_set["shipped_to_amz_quantity"] = ppos.sum(&:shipped_to_amz_in_units)
       data_set["amz_received_quantity"] = ppos.sum(&:amz_received_quantity_in_units)
