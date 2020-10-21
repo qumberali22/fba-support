@@ -438,7 +438,7 @@ export const getUsers = () => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/locations/users'
-  }).then(({ data }) => dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS', payload: { data } })).catch((error) => {
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS', payload: { users: data } })).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
     if (!(isEmpty(data))) {
