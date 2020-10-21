@@ -522,7 +522,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def check_sku
     seller_sku = @work_order.vendoritem.seller_sku
     user = @work_order.vendoritem.seller_sku.user
-    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    sku = GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    if sku.try(:sku_status)&.include?("GetPrepInstructionsForSKU")
+      update_prepinstructions(sku.id)
+      GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    end
     render json: {success: true, message: "Sku Status refreshed Successfully!", work_order: @work_order.reload}, status: 200
   end
 
@@ -670,6 +674,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     inbound_shipment_items = []
     prep_details = []
+    update_prepinstructions(work_order.vendoritem.seller_sku.id)
     prep_instructions = work_order.vendoritem.seller_sku.prepinstruction
     if prep_instructions.present?
       prep_instructions.split(',').each do |prep|

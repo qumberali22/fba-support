@@ -2,28 +2,30 @@
 #
 # Table name: pending_po_indices
 #
-#  id                      :integer          not null, primary key
-#  po_index                :integer
-#  po_name                 :string(255)
-#  vendor_id               :integer
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  pending_status          :integer          default("")
-#  company_address_id      :integer
-#  vendor_address_id       :integer
-#  tracking_number         :string(255)
-#  invoice_file            :string(255)
-#  customer_code           :string(255)
-#  po_code                 :string(255)
-#  labels_status           :string(255)
-#  warehouse_id            :integer
-#  labels_error_message    :text(65535)
-#  for_bulk_shipment       :boolean          default(FALSE)
-#  order_id                :string(255)
-#  charged                 :boolean
-#  charged_at              :datetime
-#  distro_stripe_charge_id :string(255)
-#  is_credit_added         :boolean
+#  id                         :integer          not null, primary key
+#  po_index                   :integer
+#  po_name                    :string(255)
+#  vendor_id                  :integer
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  pending_status             :integer          default("")
+#  company_address_id         :integer
+#  vendor_address_id          :integer
+#  tracking_number            :string(255)
+#  invoice_file               :string(255)
+#  customer_code              :string(255)
+#  po_code                    :string(255)
+#  labels_status              :string(255)
+#  labels_error_message       :text(65535)
+#  for_bulk_shipment          :boolean          default(FALSE)
+#  warehouse_id               :integer
+#  order_id                   :string(255)
+#  charged                    :boolean
+#  charged_at                 :datetime
+#  distro_stripe_charge_id    :string(255)
+#  is_credit_added            :boolean
+#  sales_confirmation_sent_at :datetime
+#  invoice_approved_at        :datetime
 #
 # Indexes
 #
@@ -46,9 +48,11 @@ class PendingPoIndex < ApplicationRecord
   before_save :verify_addresses
   before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
+  has_one :order_invoice, foreign_key: "order_id", primary_key: "order_id"
 
   after_update :tracking_attached_notification, if: :tracking_number_changed?
   after_update :invoice_attached_notification, if: :invoice_file_changed?
+  after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
 
   def tracking_attached_notification
     return if tracking_number.blank?
@@ -255,5 +259,13 @@ class PendingPoIndex < ApplicationRecord
     affiliate_manager_addresses = Address.where(id: user.affiliate_manager&.company&.addresses&.ids)
     addresses = addresses.or(affiliate_manager_addresses)
     addresses.as_json(ids: affiliate_manager_addresses.ids)
+  end
+
+  def formatted_po_name
+    po_code || po_name
+  end
+
+  def update_quantity_on_invoice
+    pending_pos.update_all("quantity_on_invoice = order_quantity")
   end
 end

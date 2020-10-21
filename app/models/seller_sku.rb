@@ -546,6 +546,7 @@ class SellerSku < ApplicationRecord
     current_status = super
     gating_code = current_status.gsub("This operation may be partially successful, Please check the status. ", "").split("with reason").last
     gating_code = "ITEM GATED" if gating_code.blank?
+    
     if gating_code.include?("GL_EXCLUDED_FROM_FULFILLMENT")
       gating_code = "Amazon Blocked SKU because ASIN is not medical, household, or high demand "
     elsif gating_code.include?("STRANDED")
@@ -564,6 +565,8 @@ class SellerSku < ApplicationRecord
       gating_code = "You are already at the maximum inventory allowed for this product, due to capacity or other restrictions.!"
     elsif gating_code.include?("EXTERNAL_ID_MAPS_MULTIPLE_IAIDS_FOR_EXISTING_MAP")
       gating_code = "The item has a new FNSKU and can longer be posted under the existing one."
+    elsif gating_code.include?("AndonCordManager")
+      gating_code = "Your shipping capabilities have been blocked from within SellerCentral. Please login to sellercentral.amazon.com and go to inbound performance notifications to acknowledge and remove the block."
     end
     gating_code
   end

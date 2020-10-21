@@ -524,7 +524,7 @@ class Grid extends React.Component {
       fnsku: fnsku,
       title: title,
       condition: label,
-      expiryDate: expiryDate ? expiryDate.format('MM/DD/YY') : 'N/A',
+      expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
       packageQuantity: bundle_quantity,
       numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,

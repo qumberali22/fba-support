@@ -119,7 +119,8 @@ class InboundShipment < ApplicationRecord
         city: city,
         locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil,
         generated_by: generated_by,
-        disabled_for_user: disabled_for?(option[:current_user])
+        disabled_for_user: disabled_for?(option[:current_user]),
+        created_on_fba: created_on_fba
       }
   end
 

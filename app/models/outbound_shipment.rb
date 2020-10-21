@@ -477,7 +477,7 @@ class OutboundShipment < ApplicationRecord
         "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
         "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
         "Total Units Received to Amazon" => amazon_recieved_in_units,
-        "Bundles Received to Amazon" => amazon_recieved_in_units,
+        "Bundles Received to Amazon" => amazon_recieved,
         "Missing at Amazon " => shipped_to_amazon_in_units - amazon_recieved_in_units,
         "Amazon Total Price" => (shipped_to_amazon_in_units - amazon_recieved_in_units) * workable.cost,
         "Corrective action " => workable.amazon_corrective_actions,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Drawer, Spin, Icon } from 'antd';
+import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
 
 let gridApi;
@@ -12,21 +13,44 @@ const gridReady = (params) => {
 }
 
 const distroCostSetter = (params, props) => {
-  const { updateDistroCost } = props;
-  let { newValue, oldValue } = params;
-  const { id } = params.data;
-
+  const { mainGridApi, updateDistroCost, drawerExtras, mainGridNodeReference, getStatsByOrderId } = props;
+  let { newValue, oldValue, node } = params;
   let isValueChanged = false;
   if (newValue) {
     newValue = parseFloat(newValue);
     oldValue = parseFloat(oldValue);
     if (newValue > 0 && newValue !== oldValue) {
-      params.data.distro_cost = newValue;
       isValueChanged = true;
+      const { id } = params.data;
+      const { drawerTitle: orderId } = drawerExtras;
 
       updateDistroCost({
         id,
-        distroCost: newValue
+        orderId,
+        distroCost: round(newValue, 2)
+      }).then(({ payload }) => {
+        if (payload) {
+          node.data.asin_with_cost = payload;
+          gridApi.redrawRows({
+            rowNodes: [node]
+          });
+          mainGridApi.forEachNode((rowNode) => {
+            if (rowNode.expanded && rowNode.data.order_id === orderId) {
+              getStatsByOrderId(orderId, false).then(({ payload }) => {
+                const { records, success, message } = payload;
+                if (!success && message) {
+                  notification.error({
+                    description: message,
+                    duration: 5,
+                    top: 65
+                  });
+                } else {
+                  mainGridNodeReference.successCallback(records);
+                }
+              });
+            }
+          });
+        }
       });
     }
   }
@@ -58,34 +82,44 @@ const getColumnDefinitions = (props) => {
   return [
     {
       headerName: 'Product Title',
-      field: 'vendoritem.seller_sku.item_name',
-      width: 550,
-      cellRenderer: ({ value, data }) => {
-        const { vendoritem } = data;
-        const { vendorasin } = vendoritem;
-        if (value) {
-          return value;
-        } else if (vendorasin && vendorasin.name) {
-          return vendorasin.name;
-        } else if (vendoritem && vendoritem.vendortitle) {
-          return vendoritem.vendortitle;
-        } else {
-          return 'N/A';
-        }
+      field: 'name',
+      width: 450,
+      cellRenderer: ({ data }) => {
+        const { small_image, name } = data || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || 'N/A'}`;
       }
     },
     {
-      headerName: 'Seller SKU',
-      field: 'vendoritem.seller_sku.sku',
-      width: 200,
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 120,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
-      headerName: 'ASIN',
-      field: 'vendoritem.vendorasin.asin',
-      width: 130,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }
+      headerName: 'Distro Cost',
+      field: 'asin_with_cost.cost',
+      width: 140,
+      editable: true,
+      filter: false,
+      cellRendererFramework: ({ value }) => {
+        if (value && value >= 0) {
+          value = parseFloat(value)
+        }
+        return (
+          <div>
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+            {(value && value >= 0) ? `$${round(value, 2)}` : 'N/A'}
+          </div>
+        );
+      },
+      valueSetter: (params) => distroCostSetter(params, props)
+    },
+    {
+      headerName: 'Vendor SKUs',
+      field: 'vendorskus',
+      width: 220,
+      cellRenderer: ({ value }) => value && value.length ? value.toString() : 'N/A'
+    },
   ];
 };
 
@@ -102,13 +136,14 @@ const PendingPoDrawer = (props) => {
   return (
     <div>
       <Drawer
+        destroyOnClose
         style={{
           marginTop: '55px',
         }}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
         title={
           <div>
-            Pending POs for <b>{drawerTitle}</b>
+            Edit Distro Cost for <b>{drawerTitle}</b>
           </div>
         }
         width='70%'

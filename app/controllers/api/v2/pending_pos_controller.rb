@@ -124,6 +124,7 @@ class Api::V2::PendingPosController < ActionController::API
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
+      ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
       if user.declined_invoices_present? and !(user.is_owner_repricer?)
@@ -385,7 +386,11 @@ class Api::V2::PendingPosController < ActionController::API
     ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
     seller_sku = pending_po.vendoritem.seller_sku
     user = pending_po.vendoritem.seller_sku.user
-    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    sku = GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    if sku.try(:sku_status)&.include?("GetPrepInstructionsForSKU")
+      update_prepinstructions(sku.id)
+      GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    end
     render json: pending_po_json(pending_po), status: 200
   end
 

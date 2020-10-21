@@ -1,5 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
+import moment from 'moment';
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
@@ -27,6 +28,220 @@ export const getCombinedOrders = () => (dispatch, getState) => {
       top: 65
     });
     return dispatch({ type: 'GET_COMBINED_ORDERS_FAILED' });
+  });
+};
+
+export const UploadInvoice = (invoice, fileName, contentType) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_VENDOR_FILE_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/pos/presiged_url',
+    params: {
+      file_name: fileName,
+      content_type: contentType
+    }
+  }).then(({ data }) => {
+    const { url } = data;
+    const signedRequest = url;
+    const options = {
+      headers: {
+        'Content-Type': 'application/pdf'
+      }
+    };
+    return axios.put(signedRequest, invoice, options)
+      .then(() => dispatch({ type: 'UPLOAD_VENDOR_FILE_SUCCESS', payload: url }));
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      top: 65,
+      message: 'UPLOAD VENDOR FILE',
+      description: 'Unable to upload vendor PDF on S3'
+    });
+    dispatch({ type: 'UPLOAD_VENDOR_FILE_FAILED' });
+  });
+};
+
+export const saveVendorFile = (orderId, fileName) => (dispatch) => {
+  dispatch({ type: 'SAVE_VENDOR_FILE_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/pending_po_indices/upload_invoice',
+    params: {
+      order_id: orderId,
+      file_url: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      const { order_invoice: orderInvoice } = data;
+      notification.success({
+        top: 65,
+        message: 'SAVE VENDOR PDF',
+        description: message
+      });
+      return dispatch({ type: 'SAVE_VENDOR_FILE_SUCCESS', payload: orderInvoice });
+    }
+    notification.warning({
+      top: 65,
+      message: 'SAVE VENDOR PDF',
+      description: message
+    });
+    return dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      top: 65,
+      message: 'SAVE VENDOR PDF',
+      description: error.message
+    });
+    dispatch({ type: 'SAVE_VENDOR_FILE_FAILED' });
+  });
+};
+
+export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
+  dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}`,
+    params: {
+      pending_po_index: {
+        invoice_approved_at: moment().toDate()
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      const { ppoi_data: poData, order_data: orderData } = data;
+      notification.success({
+        top: 65,
+        message: 'APPROVE INVOICE',
+        description: 'Invoice approved successfully !!'
+      });
+      return dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS', payload: { poData, orderData } });
+    }
+    notification.warning({
+      top: 65,
+      message: 'APPROVE INVOICE',
+      description: message
+    });
+    return dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      top: 65,
+      message: 'APPROVE INVOICE',
+      description: error.message
+    });
+    dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED' });
+  });
+};
+
+export const sendEmailForSalesConfirmation = (
+  pendingPoIndexId, invoicePdf, emailAttachmentName
+) => (dispatch) => {
+  dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_REQUESTS' });
+
+  const byteString = atob(invoicePdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob, emailAttachmentName);
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}/send_invoice_confirmation_email`,
+    data
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { message, pending_po_index: pendingPoIndex } = data;
+      notification.success({
+        message: 'SEND EMAIL FOR SALES CONFIRMATION',
+        description: message,
+        top: 65,
+        duration: 5
+      });
+      return dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_SUCCESS', payload: pendingPoIndex });
+    }
+    notification.warning({
+      message: 'SEND EMAIL',
+      description: 'Email could not be sent !',
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SEND EMAIL',
+      description: error.message,
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'SEND_EMAIL_INVOICE_PDF_FAILED' });
+  });
+};
+
+export const deletePurhcaseOrder = (poIndexId) => (dispatch, getState) => {
+  const { pendingPoStats } = getState().combinedOrders;
+  dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_REQUESTS' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/pending_po_indices/${poIndexId}/remove_ppoi_from_order_id`
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { message, order_data: orderData } = data;
+      notification.success({
+        message: 'DELETE PURCHASE ORDER',
+        description: message,
+        top: 65,
+        duration: 5
+      });
+      const updatedPendingPoStats = pendingPoStats
+        .filter(({ pending_po_index_id: pendingPoIndexId }) => pendingPoIndexId !== poIndexId);
+      return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_SUCCESS', payload: { orderData, updatedPendingPoStats } });
+    }
+
+    notification.warning({
+      message: 'DELETE PURCHASE ORDER',
+      description: data.message || 'PO could not be deleted',
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'DELETE PURCHASE ORDER',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_PURHCASE_ORDER_SUBGRID_FAILED' });
+  });
+};
+
+export const getUniqueAsinsWithDistroCosts = (orderId) => (dispatch) => {
+  dispatch({ type: 'GET_UNIQUE_ASINS_REQUESTS' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/purchase_orders/cost_by_order_id?order_id=${orderId}`
+  }).then(({ data }) => dispatch({ type: 'GET_UNIQUE_ASINS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET UNIQUE ASINS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_UNIQUE_ASINS_FAILED' });
   });
 };
 
@@ -273,10 +488,40 @@ export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = (orderId, isExporting) => (dispatch) => {
-  dispatch({
-    type: isExporting ? 'EXPORT_DATA_AS_XLSX_REQUEST' : 'GET_STATS_BY_ORDER_ID_REQUEST'
+export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
+  dispatch({ type: 'EXPORT_DATA_AS_XLSX_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/purchase_orders/detail_by_vendorasin_of_order_id?order_id=${orderId}`
+  }).then(({ data }) => {
+    const { vendorasins } = data;
+    if (vendorasins && vendorasins.length) {
+      notification.success({
+        top: 65,
+        message: `EXPORT ${isReconExcel ? 'RECON DATA' : 'ORDER DATA'} AS XLSX`,
+        description: 'File exported successfully !'
+      });
+      return dispatch({ type: 'EXPORT_DATA_AS_XLSX_SUCCESS', payload: vendorasins });
+    }
+    notification.warning({
+      top: 65,
+      message: `EXPORT ${isReconExcel ? 'RECON DATA' : 'ORDER DATA'}  AS XLSX`,
+      description: 'File could not be exported successfully !'
+    });
+    return dispatch({ type: 'EXPORT_DATA_AS_XLSX_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      top: 65,
+      message: `EXPORT ${isReconExcel ? 'RECON DATA' : 'ORDER DATA'}  AS XLSX`,
+      description: error.message
+    });
+    dispatch({ type: 'EXPORT_DATA_AS_XLSX_FAILED' });
   });
+};
+
+export const getStatsByOrderId = (orderId) => (dispatch) => {
+  dispatch({ type: 'GET_STATS_BY_ORDER_ID_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/purchase_orders/stats_by_order_id_ppoi_based',
@@ -284,56 +529,53 @@ export const getStatsByOrderId = (orderId, isExporting) => (dispatch) => {
       order_id: orderId
     }
   }).then(({ data }) => {
-    const { success, message } = data;
-    if (!success && message) {
-      notification.error({
-        message: 'EXPORT DATA AS XLSX',
-        description: message,
-        duration: 5,
-        top: 65
-      });
-      return dispatch({
-        type: isExporting ? 'EXPORT_DATA_AS_XLSX_FAILED' : 'GET_STATS_BY_ORDER_ID_FAILED'
-      });
-    }
-    return dispatch({
-      type: isExporting ? 'EXPORT_DATA_AS_XLSX_SUCCESS' : 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data
-    });
+    return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
-      message: isExporting ? 'EXPORT DATA AS XLSX' : 'GET PENDING PO',
+      message: 'GET PENDING PO',
       description: error.message,
       top: 65
     });
-    return dispatch({
-      type: isExporting ? 'EXPORT_DATA_AS_XLSX_FAILED' : 'GET_STATS_BY_ORDER_ID_FAILED'
-    });
+    return dispatch({ type: 'GET_STATS_BY_ORDER_ID_FAILED' });
   });
 };
 
-export const updateDistroCost = ({ id, distroCost }) => (dispatch) => {
+export const updateDistroCost = ({ id, orderId, distroCost }) => (dispatch) => {
   dispatch({ type: 'UPDATE_DISTRO_COST_REQUEST' });
   return axios({
     method: 'put',
-    url: `/api/v2/pending_pos/${id}`,
+    url: `/api/v2/vendor_asins/${id}/update_distro_cost`,
     params: {
-      pending_po: JSON.stringify({
-        distro_cost: distroCost
-      })
+      cost: distroCost,
+      order_id: orderId
     }
   }).then(({ data }) => {
-    notification.success({
+    const { status, message } = data;
+    if (status) {
+      const { asin_with_cost: asinWithCost } = data;
+      notification.success({
+        message: 'UPDATE DISTRO COST',
+        description: message,
+        top: 65,
+        duration: 5
+      });
+      return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: asinWithCost });
+    }
+
+    notification.warning({
       message: 'UPDATE DISTRO COST',
-      description: 'Distro cost updated successfully !',
-      top: 65
+      description: message,
+      top: 65,
+      duration: 5
     });
-    return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: data });
+    return dispatch({ type: 'UPDATE_DISTRO_COST_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'UPDATE DISTRO COST',
       description: error.message,
-      top: 65
+      top: 65,
+      duration: 5
     });
     return dispatch({ type: 'UPDATE_DISTRO_COST_FAILED' });
   });
@@ -383,4 +625,8 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageSize } });
+};
+
+export const resetPendingPoAsins = () => (dispatch) => {
+  dispatch({ type: 'RESET_UNIQUE_ASINS' });
 };

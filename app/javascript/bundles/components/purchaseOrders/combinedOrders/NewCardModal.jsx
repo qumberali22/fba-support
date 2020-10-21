@@ -9,7 +9,7 @@ const NewCardModal = (props) => {
     drawerExtras,
     isAddNewCard,
     closeModal,
-    confirmPayment,
+    confirmPaymentForSalesConfirmationInvoice,
     addNewCard,
     fetchingForNewCard,
     fetchingForCharging
@@ -35,7 +35,7 @@ const NewCardModal = (props) => {
                   fetchingForCharging={fetchingForCharging}
                   fetchingForNewCard={fetchingForNewCard}
                   addNewCard={addNewCard}
-                  confirmPayment={confirmPayment}
+                  confirmPaymentForSalesConfirmationInvoice={confirmPaymentForSalesConfirmationInvoice}
                 />
               </Elements>
             </div>

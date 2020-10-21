@@ -288,4 +288,16 @@ class Vendorasin < ApplicationRecord
     [saturation_units, saturation_units_beta]
   end
 
+
+  def as_json(options={order_id: "" })
+    super.tap do |hash|
+      if options[:order_id].present?
+        hash["asin_with_cost"] = options[:order_id].present? ? asin_with_costs.find_by_order_id(options[:order_id]).as_json() : nil
+        ppos = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: options[:order_id]}).where(vendoritems: {vendorasin_id: id})
+
+        hash["vendorskus"] = ppos.pluck("vendoritems.vendorsku").reject(&:blank?)
+      end
+    end
+  end
+
 end
