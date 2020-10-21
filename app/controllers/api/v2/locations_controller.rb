@@ -50,6 +50,7 @@ class Api::V2::LocationsController < ActionController::API
     map_filters(params[:filters_hash])
     location_items = current_user.location_items.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
+    location_items = location_items.where(warehouse_id: @warehouse_id) if @warehouse_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -60,6 +61,7 @@ class Api::V2::LocationsController < ActionController::API
     location_items = LocationItem.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
     location_items = location_items.where(user_id: @user_id) if @user_id.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
+    location_items = location_items.where(warehouse_id: @warehouse_id) if @warehouse_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -213,6 +215,8 @@ class Api::V2::LocationsController < ActionController::API
         @user_id = filter[:value]
       when "location_id"
         @location_id = filter[:value]
+      when "warehouse_id"
+        @warehouse_id = filter[:value]
       end
     end
   end
