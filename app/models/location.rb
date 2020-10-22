@@ -136,7 +136,7 @@ class Location < ApplicationRecord
 
   def as_json(options = {})
     super.tap do |hash|
-      hash["warehouse"] = User.find_by_id(warehouse_id).warehouse_address
+      hash["warehouse"] = User.find_by_id(warehouse_id).company&.addresses&.find_by(default_address: true)
     end
   end
 
