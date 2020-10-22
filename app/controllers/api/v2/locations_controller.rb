@@ -120,7 +120,7 @@ class Api::V2::LocationsController < ActionController::API
     users = User.where(id: Location.where(user_id: user.id).pluck(:warehouse_id))
     warehouses = []
     users.each do |user_warehouse|
-      warehouses << user_warehouse.company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(user_warehouse.warehouse_id)
+      warehouses << user_warehouse.company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(user_warehouse.id)
     end
     render json: {warehouses: warehouses}, status: 200
   end
