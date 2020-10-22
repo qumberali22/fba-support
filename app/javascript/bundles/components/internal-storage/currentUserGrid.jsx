@@ -70,7 +70,7 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: "Warehouse",
-      field: "location.warehouse.name",
+      field: "location.warehouse.title",
       width: 190,
       cellRenderer: ({ value }) => value || 'N/A'
     },
