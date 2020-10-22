@@ -4,7 +4,6 @@ class Api::V2::LocationsController < ActionController::API
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
   before_action :setup_user, only: [:add_items_to_storage]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location, :add_items_to_storage]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
@@ -241,10 +240,6 @@ class Api::V2::LocationsController < ActionController::API
 
   def set_location_item
     @location_item = LocationItem.find(params[:id])
-  end
-
-  def check_authorise_user
-    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) if !(current_user.is_owner? || current_user.owner_worker?)
   end
 
   def check_location_availability
