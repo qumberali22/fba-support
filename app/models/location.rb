@@ -9,6 +9,7 @@
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  removal_action :boolean          default(FALSE)
+#  warehouse_id   :integer
 #
 # Indexes
 #
