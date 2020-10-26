@@ -1,7 +1,7 @@
 development:
   :concurrency: 22
 production:
-  :concurrency: 50
+  :concurrency: 40
 :queues:
   - critical
   - file_uploads
