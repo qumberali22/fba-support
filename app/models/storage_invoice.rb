@@ -18,10 +18,12 @@
 #  source_last_four     :string(255)
 #  chargeable_total     :float(24)
 #  declined             :boolean          default(FALSE)
+#  warehouse_id         :integer
 #
 # Indexes
 #
-#  index_storage_invoices_on_user_id  (user_id)
+#  index_storage_invoices_on_user_id       (user_id)
+#  index_storage_invoices_on_warehouse_id  (warehouse_id)
 #
 
 class StorageInvoice < ApplicationRecord

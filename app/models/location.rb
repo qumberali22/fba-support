@@ -32,7 +32,7 @@ class Location < ApplicationRecord
   end
 
   def insert_items(items, vendor_id)
-    lh = location_histories.find_by(user_id: user_id)
+    lh = location_histories.find_by(user_id: user_id, warehouse_id: warehouse_id)
     lh.update(end_time: nil) if lh.present? && location_items.without_work_order.sum(:quantity) < 1
     items.to_a.each do |item|
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)

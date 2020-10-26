@@ -95,6 +95,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def remove_items
     @location = Location.find(params[:id])
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     render json: {success: true, message: @location.remove_items_from_location(location_params["location_items"])}, status: 200
   end
 
@@ -249,7 +250,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def update_log_history
     if @location.location_items.without_work_order.sum(:quantity) < 1
-      lh = @location.location_histories.find_by(user_id: @user.id)
+      lh = @location.location_histories.find_by(user_id: @user.id, warehouse_id: @warehouse.id)
       lh.update(end_time: Time.now) if lh.present?
     end
   end
@@ -258,7 +259,7 @@ class Api::V2::LocationsController < ActionController::API
     @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"], warehouse_id: @warehouse.id)
     @location.update(user_id: @user.id)
 
-    storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+    storage_invoice = @user.storage_invoices.where(warehouse_id: @warehouse.id, month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
     storage_invoice.update(
       name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
       status: "Open"
@@ -268,7 +269,7 @@ class Api::V2::LocationsController < ActionController::API
     if storage_invoice.storage_invoice_line_items.where(location_id: @location.id, in_use: true).blank?
       storage_invoice.locations << @location
     end
-    @user.location_histories.where(location_id: @location.id).where.not(end_time: nil).first_or_create
+    @user.location_histories.where(warehouse_id: @warehouse.id, location_id: @location.id).where.not(end_time: nil).first_or_create
   end
 
   def set_user
