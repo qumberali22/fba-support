@@ -27,19 +27,13 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def get
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    locations = Location.where(warehouse_id: @warehouse.id)
     if params[:location_with_items] == "true"
-      if (current_user.is_owner? || current_user.owner_worker?)
-        locations = params[:user_id].present? ? Location.joins(:location_items).where('locations.user_id=? OR locations.user_id IS NULL', params[:user_id]) : Location.joins(:location_items)
-      else
-        locations = current_user.locations.joins(:location_items)
-      end
+      locations = params[:user_id].present? ? locations.where('user_id=? OR user_id IS NULL', params[:user_id]).joins(:location_items) : locations.joins(:location_items)
       render json: locations.distinct, status: 200
     else
-      if (current_user.is_owner? || current_user.owner_worker?)
-        locations = params[:user_id].present? ? Location.where('user_id=? OR user_id IS NULL', params[:user_id]) : Location.all
-      else
-        locations = current_user.locations
-      end
+      locations = params[:user_id].present? ? locations.where('user_id=? OR user_id IS NULL', params[:user_id]) : locations
       render json: locations, status: 200
     end
   end
@@ -75,8 +69,10 @@ class Api::V2::LocationsController < ActionController::API
 
   def add_items_to_storage
     @location = Location.find_by_id(params[:id])
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @user && @location.user_id && @location.user_id != @user.id
     message, status = @location.insert_items(params[:location_items], params[:vendor_id])
+    generate_invoice_and_invoice_items
     render json: {success: (message.include? " successfully") ? true : false, message: message}, status: status
   end
 
@@ -258,18 +254,18 @@ class Api::V2::LocationsController < ActionController::API
   def assign_location
     @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"], warehouse_id: @warehouse.id)
     @location.update(user_id: @user.id)
+    @user.location_histories.where(warehouse_id: @warehouse.id, location_id: @location.id).where.not(end_time: nil).first_or_create
+  end
 
+  def generate_invoice_and_invoice_items
     storage_invoice = @user.storage_invoices.where(warehouse_id: @warehouse.id, month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
     storage_invoice.update(
       name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
       status: "Open"
     )
-    return unless location_params["location_items"].present?
-
     if storage_invoice.storage_invoice_line_items.where(location_id: @location.id, in_use: true).blank?
       storage_invoice.locations << @location
     end
-    @user.location_histories.where(warehouse_id: @warehouse.id, location_id: @location.id).where.not(end_time: nil).first_or_create
   end
 
   def set_user

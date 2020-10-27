@@ -28,7 +28,7 @@
 
 class StorageInvoice < ApplicationRecord
   belongs_to :user
-  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "already have this month invoice."
+  validates_uniqueness_of :user_id, scope:  [:year, :month, :warehouse_id], message: "already have this month invoice."
   has_many :storage_invoice_line_items
   has_many :locations, through: :storage_invoice_line_items
 
