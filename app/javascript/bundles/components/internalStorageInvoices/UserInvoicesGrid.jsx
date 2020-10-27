@@ -6,6 +6,8 @@ import { Spin, Tooltip, DatePicker, Drawer, Tag, Pagination, Icon, PageHeader, I
 import { AgGridReact } from 'ag-grid-react';
 import { getStorageInvoicePDF, downloadStorageInvoice } from '../../actions/utils/generatePDF';
 
+const { Option } = Select;
+
 const { MonthPicker } = DatePicker;
 const sideBar = {
   toolPanels: [{
@@ -31,7 +33,8 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUserStorageInvoices } = this.props;
+    const { getUserStorageInvoices, getWarehouses } = this.props;
+    getWarehouses();
     getUserStorageInvoices();
   }
 
@@ -337,16 +340,36 @@ class Grid extends React.Component {
     getUserStorageInvoices();
   }
 
+  setWarehouseFilter = (value) => {
+    const { setWarehouseFilter, setPageNumber, getUserStorageInvoices } = this.props;
+    setWarehouseFilter(Number(value));
+    setPageNumber(1);
+    getUserStorageInvoices();
+  }
+
   render() {
-    const { pagination, total_records, invoices, fetching } = this.props;
+    const { pagination, total_records, invoices, warehouses, fetching, fetchingWarehouses } = this.props;
+    const warehousesOptions = warehouses.map(({ warehouse_id, name }) => <Option key={warehouse_id}>{name}</Option>);
     return (
       <div id='mainDivForUserStorageInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Storage Invoices'
           extra={[
-            <MonthPicker key='1' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:150, marginRight:5}} placeholder='Select month' />,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
+            <Select
+              key='warehouse-filter'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              loading={fetchingWarehouses}
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: '5px' }}
+              placeholder='Search by Warehouse'
+              onChange={this.setWarehouseFilter}>
+              {warehousesOptions}
+            </Select>,
+            <MonthPicker key='month-filter' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:150, marginRight:5}} placeholder='Select month' />,
+            <Input key='keyword-filter' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
