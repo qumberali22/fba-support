@@ -668,7 +668,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     } = selectedSKU;
 
     const { vendor_obj, asin, id: vendorItemId } = vendoritem || {};
-    const { name: vendorName } = vendor_obj || {};
+    const { name: vendorName, id: vendorId } = vendor_obj || {};
     const { full_name, id: userId } = user || {};
 
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
@@ -852,16 +852,14 @@ class FbaRemovalShipmentDetails extends React.Component {
               }}
               loadingNewStorage={fetching}
               onSubmitNewStorage={({ resetFields, location, sellable, unsellable }) => {
-                const { row, pallet } = userLocations.find(({ id }) => id == location);
                 saveItemForStorage({
-                  rowNumberForStorage: row,
-                  palletNumberForStorage: pallet,
-                  unSellableQuantity: unsellable,
-                  sellableQuantity: sellable,
+                  locationId: location,
                   userID: userId,
                   vendorItemId: vendorItemId,
-                  removalId
-                })
+                  vendorId,
+                  unSellableQuantity: unsellable,
+                  sellableQuantity: sellable
+                }, true)
                   .then(({ success }) => {
                     if (!success) return;
                     resetFields();

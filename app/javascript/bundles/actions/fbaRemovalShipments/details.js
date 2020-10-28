@@ -99,22 +99,40 @@ export const saveItemForStorage = ({
   unSellableQuantity,
   userID,
   vendorItemId,
-  removalId
-}) => (dispatch) => {
+  removalId,
+  locationId,
+  vendorId
+}, isItemBeingAddedToStorage = false) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
   let locationItems = [];
   // eslint-disable-next-line max-len
   if (vendorItemId) {
-    locationItems = [{
-      storeditem_id: vendorItemId,
-      sellable_quantity: sellableQuantity,
-      unsellable_quantity: unSellableQuantity
-    }];
+    if (isItemBeingAddedToStorage) {
+      locationItems = [{
+        item_status: 'General',
+        sellable_quantity: sellableQuantity,
+        unsellable_quantity: unSellableQuantity,
+        item_ref: vendorItemId
+      }];
+    } else {
+      locationItems = [{
+        storeditem_id: vendorItemId,
+        sellable_quantity: sellableQuantity,
+        unsellable_quantity: unSellableQuantity
+      }];
+    }
   }
-  return axios({
-    method: 'post',
-    url: '/api/v2/locations',
-    params: {
+
+  const url = isItemBeingAddedToStorage ? `/api/v2/locations/${locationId}/add_items_to_storage` : 'api/v2/locations';
+  let params = {};
+  if (isItemBeingAddedToStorage) {
+    params = {
+      location_items: locationItems,
+      user_id: userID,
+      vendor_id: vendorId
+    };
+  } else {
+    params = {
       location: {
         fba_removal_shipment_id: removalId,
         pallet: palletNumberForStorage,
@@ -122,7 +140,12 @@ export const saveItemForStorage = ({
         user_id: userID,
         location_items: locationItems
       }
-    }
+    };
+  }
+  return axios({
+    method: 'post',
+    url,
+    params
   }).then(({ data }) => {
     const { success, message } = data;
     if (success) {
