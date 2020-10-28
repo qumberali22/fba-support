@@ -32,6 +32,7 @@ class LocationItem < ApplicationRecord
   belongs_to :user
   belongs_to :location
   belongs_to :outbound_shipment, optional: true
+  after_create :generate_invoice_and_invoice_items
 
   validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
   has_one :staging_inventory, as: :stageable
@@ -99,6 +100,17 @@ class LocationItem < ApplicationRecord
 
   def total_quantity
     sellable_quantity + unsellable_quantity
+  end
+
+  def generate_invoice_and_invoice_items
+    storage_invoice = location.user.storage_invoices.where(warehouse_id: location.warehouse_id, month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+    storage_invoice.update(
+      name: "Storage Invoice - #{location.user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
+      status: "Open"
+    )
+    if storage_invoice.storage_invoice_line_items.where(location_id: location.id, in_use: true).blank?
+      storage_invoice.locations << location
+    end
   end
 
 end

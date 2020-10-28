@@ -64,7 +64,7 @@ class StorageInvoice < ApplicationRecord
     super.tap do |hash|
       hash[:locations] = locations
       hash[:user_name] = user.full_name
-      hash[:location_names] = locations.map(&:name)
+      hash[:location_names] = hash[:locations].map(&:name)
       hash[:current_default_source_bank] = current_default_source_bank
       hash[:account_last_four] = user.default_source.try(:last4)
     end
