@@ -63,6 +63,8 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -269,9 +271,22 @@ class User < ApplicationRecord
     email == 'steven@dailydistro.com'
   end
 
+  def is_warehouse_owner_admin?
+    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).ids
+    user = self.worker? ? warehouse_manager : self
+    if user.is_owner?
+      true
+    elsif (owner_warehouses.include? user.id ||  user.is_affiliate_manager?)
+      true
+    else
+      false
+    end
+  end
+
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
+      hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
       unless options[:for_drop_down]
         hash[:role] = role

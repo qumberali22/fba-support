@@ -1,6 +1,8 @@
 const initialState = {
   fetching: false,
+  fetchingWarehouses: false,
   invoices: [],
+  warehouses: [],
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -29,6 +31,25 @@ const userStorageInvoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_USER_STORAGE_INVOICES_REQUEST': {
+      return {
+        ...state,
+        fetchingWarehouses: true
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_USER_STORAGE_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        fetchingWarehouses: false,
+        ...action.payload
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_USER_STORAGE_INVOICES_FAILED': {
+      return {
+        ...state,
+        fetchingWarehouses: false
       };
     }
     case 'GET_USER_STORAGE_INVOICES_SUCCESS': {

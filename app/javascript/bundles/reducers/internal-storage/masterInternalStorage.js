@@ -60,7 +60,7 @@ const masterInternalStorage = (state = initialState, action) => {
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS': {
       return {
         ...state,
-        users: action.payload,
+        ...action.payload,
         fetchingUser: false
       };
     }

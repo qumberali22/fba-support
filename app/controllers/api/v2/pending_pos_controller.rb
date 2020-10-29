@@ -215,21 +215,22 @@ class Api::V2::PendingPosController < ActionController::API
     if current_user.admin? || current_user.owner_worker?
       @users = User.joins(:pending_pos).distinct
       response = {
-        users: @users
+        users: @users,
+        message: "Users Fetched Successfully!"
       }
     elsif current_user.is_affiliate_manager?
       @users = current_user.affiliates.joins(:pending_pos).distinct
       response = {
-        users: @users
+        users: @users,
+        message: "Users Fetched Successfully!"
       }
     else
       response = {
-        status: 404,
-        message: "You are not allowed to do this action",
-        users: []
+        users: [current_user],
+        message: "Users Fetched Successfully!"
       }
     end
-    render json: response
+    render json: response, status: 200
   end
 
   def create_ship_plan

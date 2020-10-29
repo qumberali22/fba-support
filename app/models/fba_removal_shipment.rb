@@ -112,10 +112,10 @@ class FbaRemovalShipment < ApplicationRecord
     else
       {
         fnsku: seller_sku.fnsku,
-        item_name: seller_sku.vendorasin.name || seller_sku.item_name,
+        item_name: seller_sku.vendorasin&.name || seller_sku.item_name,
         item_condition: seller_sku.item_condition,
-        packagequantity: seller_sku.vendorasin.packagequantity,
-        small_image: seller_sku.vendorasin.small_image
+        packagequantity: seller_sku.vendorasin&.packagequantity,
+        small_image: seller_sku.vendorasin&.small_image
       }
     end
   end

@@ -6,6 +6,7 @@ const initialState = {
   locations: [],
   sortOptions: {},
   updatedLocationItem: {},
+  warehouses: [],
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -18,6 +19,7 @@ const initialState = {
 
 export const currentUserInternalStorage = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_WAREHOUSES_FOR_MASTER_STORAGE_REQUEST':
     case 'GET_CURRENT_USER_LOCATIONS_REQUEST':
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
@@ -121,6 +123,14 @@ export const currentUserInternalStorage = (state = initialState, action) => {
         ...state,
         fetching: false,
         updatedLocationItem: action.payload
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_USER_STORAGE_FAILED':
+    case 'GET_WAREHOUSES_FOR_USER_STORAGE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
       };
     }
     default:

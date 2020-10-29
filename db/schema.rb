@@ -590,8 +590,10 @@ ActiveRecord::Schema.define(version: 20201023104035) do
     t.datetime "end_time"
     t.datetime "created_at",  null: false
     t.datetime "updated_at",  null: false
+    t.integer  "warehouse_id"
     t.index ["location_id"], name: "index_location_histories_on_location_id", using: :btree
     t.index ["user_id"], name: "index_location_histories_on_user_id", using: :btree
+    t.index ["warehouse_id"], name: "index_location_histories_on_warehouse_id", using: :btree
   end
 
   create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
@@ -610,6 +612,7 @@ ActiveRecord::Schema.define(version: 20201023104035) do
     t.integer  "staging_quantity",     default: 0
     t.string   "item_status"
     t.integer  "outbound_shipment_id"
+    t.integer  "warehouse_id"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
@@ -635,6 +638,7 @@ ActiveRecord::Schema.define(version: 20201023104035) do
     t.datetime "created_at",                     null: false
     t.datetime "updated_at",                     null: false
     t.boolean  "removal_action", default: false
+    t.integer  "warehouse_id"
     t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
   end
 
@@ -1287,7 +1291,9 @@ ActiveRecord::Schema.define(version: 20201023104035) do
     t.string   "source_last_four"
     t.float    "chargeable_total",     limit: 24
     t.boolean  "declined",                        default: false
+    t.integer  "warehouse_id"
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
+    t.index ["warehouse_id"], name: "index_storage_invoices_on_warehouse_id", using: :btree
   end
 
   create_table "subscription_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
