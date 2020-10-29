@@ -14,7 +14,8 @@ class Api::V2::LocationsController < ActionController::API
   impersonates :user
 
   def index
-    locations = Location.joins(:location_items)
+    warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    locations = Location.where(warehouse_id: warehouse.id).joins(:location_items)
     locations = locations.distinct.where('locations.warehouse_id = ? OR locations.user_id IS NULL', params[:user_id]) if params[:user_id]
     locations = locations.distinct.where('locations.warehouse_id = ?', params[:warehouse_id]) if params[:warehouse_id]
     render json: locations.distinct.as_json, status: 200
@@ -51,10 +52,10 @@ class Api::V2::LocationsController < ActionController::API
   def stored_items
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
-    location_items = LocationItem.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    location_items = LocationItem.where(warehouse_id: warehouse.id).left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
     location_items = location_items.where(user_id: @user_id) if @user_id.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
-    location_items = location_items.where(warehouse_id: @warehouse_id) if @warehouse_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -116,7 +117,8 @@ class Api::V2::LocationsController < ActionController::API
     users = User.where(id: Location.where(user_id: user.id).pluck(:warehouse_id))
     warehouses = []
     users.each do |user_warehouse|
-      warehouses << user_warehouse.company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(user_warehouse.id)
+      warehouse = user_warehouse.company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(user_warehouse.id)
+      warehouses << warehouse if warehouse.present?
     end
     render json: {warehouses: warehouses}, status: 200
   end

@@ -186,7 +186,7 @@ class Mix2DLabelModal extends Component {
 
         let exp = null;
         if (expired_date) {
-          exp = moment(expired_date, 'YYYY-MM-DD').format('DDMMYY');
+          exp = moment(expired_date, 'YYYY-MM-DD').format('YYMMDD');
         }
 
         if (!quantity_to_be_boxed) {

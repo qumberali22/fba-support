@@ -99,40 +99,23 @@ export const saveItemForStorage = ({
   unSellableQuantity,
   userID,
   vendorItemId,
-  removalId,
-  locationId,
-  vendorId
-}, isItemBeingAddedToStorage = false) => (dispatch) => {
+  removalId
+}) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
   let locationItems = [];
   // eslint-disable-next-line max-len
   if (vendorItemId) {
-    if (isItemBeingAddedToStorage) {
-      locationItems = [{
-        item_status: 'General',
-        sellable_quantity: sellableQuantity,
-        unsellable_quantity: unSellableQuantity,
-        item_ref: vendorItemId
-      }];
-    } else {
-      locationItems = [{
-        storeditem_id: vendorItemId,
-        sellable_quantity: sellableQuantity,
-        unsellable_quantity: unSellableQuantity
-      }];
-    }
+    locationItems = [{
+      storeditem_id: vendorItemId,
+      sellable_quantity: sellableQuantity,
+      unsellable_quantity: unSellableQuantity
+    }];
   }
 
-  const url = isItemBeingAddedToStorage ? `/api/v2/locations/${locationId}/add_items_to_storage` : 'api/v2/locations';
-  let params = {};
-  if (isItemBeingAddedToStorage) {
-    params = {
-      location_items: locationItems,
-      user_id: userID,
-      vendor_id: vendorId
-    };
-  } else {
-    params = {
+  return axios({
+    method: 'post',
+    url: '/api/v2/locations',
+    params: {
       location: {
         fba_removal_shipment_id: removalId,
         pallet: palletNumberForStorage,
@@ -140,12 +123,7 @@ export const saveItemForStorage = ({
         user_id: userID,
         location_items: locationItems
       }
-    };
-  }
-  return axios({
-    method: 'post',
-    url,
-    params
+    }
   }).then(({ data }) => {
     const { success, message } = data;
     if (success) {
@@ -164,6 +142,55 @@ export const saveItemForStorage = ({
     });
     return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
   });
+};
+
+export const addIntoInternalStorage = ({
+  identity,
+  sellable,
+  unsellable,
+  user,
+  vendor,
+  location
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/locations/${location}/add_items_to_storage`,
+    data: {
+      user_id: user,
+      vendor_id: vendor,
+      location_items: [{
+        item_status: 'General',
+        sellable_quantity: sellable,
+        unsellable_quantity: unsellable,
+        item_ref: identity
+      }]
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SAVE STORAGE',
+        description: 'Item has been added successfully into internal storage',
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE STORAGE',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+      return { error };
+    });
 };
 
 export const saveShipmentForRemoval = ({

@@ -150,7 +150,7 @@
               <% end %>
            </li>
          <% end %>
-         
+
 
          <% if !(current_user.warehouse_worker?) %>
             <li class="<%= 'active' if controller?('react/reprice') %>">
@@ -386,7 +386,7 @@
                   <%= link_to 'Subscription', react_subscription_invoices_path %>
                   </li>
 
-                 <% if current_user.admin? && current_user.is_warehouse_owner_admin? %>
+                 <% if current_user.is_warehouse_owner_admin? %>
                     <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
                        <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
                     </li>

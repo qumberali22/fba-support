@@ -261,6 +261,10 @@ class PendingPoIndex < ApplicationRecord
     addresses.as_json(ids: affiliate_manager_addresses.ids)
   end
 
+  def formatted_po_name
+    po_code || po_name
+  end
+
   def update_quantity_on_invoice
     pending_pos.update_all("quantity_on_invoice = order_quantity")
   end

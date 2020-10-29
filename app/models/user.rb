@@ -273,11 +273,10 @@ class User < ApplicationRecord
 
   def is_warehouse_owner_admin?
     owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).ids
-    if is_owner?
+    user = self.worker? ? warehouse_manager : self
+    if user.is_owner?
       true
-    elsif (owner_warehouses.include? warehouse_manager&.id ||  warehouse_manager&.is_affiliate_manager?)
-      true
-    elsif worker? && (owner_warehouses.include? warehouse_manager&.id ||  warehouse_manager&.is_affiliate_manager?)
+    elsif (owner_warehouses.include? user.id ||  user.is_affiliate_manager?)
       true
     else
       false

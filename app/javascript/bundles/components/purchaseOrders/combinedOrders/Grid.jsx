@@ -499,16 +499,65 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   setIsPdfDrawerVisible(true);
 }
 
-const handleExportAsXslx = (props, data) => {
+const handleOrderExportAsXslx = (props, data) => {
   const { exportPoData } = props;
   const { order_id } = data;
-  exportPoData(order_id).then(({ payload }) => {
+  exportPoData(order_id, false).then(({ payload }) => {
     if (payload && payload.length) {
       exportAsXlsx({
         gridData: payload,
         columns: combinedOrderPoColumns,
         sheetName: 'Combined Orders',
-        fileName: `POs_${Date.now()}`
+        fileName: `OrderData_${Date.now()}`
+      });
+    }
+  });
+};
+
+const addReconDataColumns = (combinedOrderPoColumns) => {
+  const reconColumns = combinedOrderPoColumns.filter(({ field }) => field !== 'order_quantity');
+  reconColumns.push({
+    headerName: 'ASIN',
+    field: 'asin',
+    width: 110,
+    exportRenderer: ({ value }) => value || 'N/A'
+  },{
+    headerName: 'Order Quantity',
+    field: 'order_quantity',
+    width: 100,
+    exportRenderer: ({ value }) => ((value && (value > 0)) ? value : 'N/A')
+  },{
+    headerName: 'Received Quantity',
+    field: 'received_quantity',
+    width: 110,
+    exportRenderer: ({ value }) => ((value && (value > 0)) ? value : 'N/A')
+  },
+  {
+    headerName: 'Amazon Shipped Quantity',
+    field: 'shipped_to_amz_quantity',
+    width: 145,
+    exportRenderer: ({ value }) => ((value && (value > 0)) ? value : 'N/A')
+  },
+  {
+    headerName: 'Amazon Received Quantity',
+    field: 'amz_received_quantity',
+    width: 145,
+    exportRenderer: ({ value }) => ((value && (value > 0)) ? value : 'N/A')
+  });
+  return reconColumns;
+};
+
+const handleReconExportAsXslx = (props, data) => {
+  const { exportPoData } = props;
+  const { order_id } = data;
+  exportPoData(order_id, true).then(({ payload }) => {
+    if (payload && payload.length) {
+      const columns = addReconDataColumns(combinedOrderPoColumns);
+      exportAsXlsx({
+        gridData: payload,
+        columns,
+        sheetName: 'Combined Orders',
+        fileName: `ReconData_${Date.now()}`
       });
     }
   });
@@ -733,6 +782,7 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
         const uploadInvoicePDF = () => {
           return (
             <Upload
+              style={{ marginLeft: 5 }}
               onChange={(file) => uploadFile(props, file, orderId, params)}
               beforeUpload={() => {
                 return false;
@@ -741,7 +791,6 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
             >
               <Tooltip placement='left' title="Upload Vendor Invoice">
                 <Button
-                  style={{ width: 35, marginLeft: 5 }}
                   size="small"
                 >
                   <Icon type="upload" />
@@ -752,10 +801,18 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
         };
         return (
           <div style={{ textAlign: 'center' }}>
-            <Tooltip title='Export as xlsx'>
+            <Tooltip title='Export Order Xlsx'>
               <Button
                 size='small'
-                onClick={() => handleExportAsXslx(props, data)}>
+                onClick={() => handleOrderExportAsXslx(props, data)}>
+                  <Icon theme="filled" style={{ color: '#08C408' }} type='file-excel' />
+              </Button>
+            </Tooltip>
+            <Tooltip title='Export Recon Xlsx'>
+              <Button
+                style={{ marginLeft: 5 }}
+                size='small'
+                onClick={() => handleReconExportAsXslx(props, data)}>
                   <Icon theme="filled" style={{ color: '#08C408' }} type='file-excel' />
               </Button>
             </Tooltip>

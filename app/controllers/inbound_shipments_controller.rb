@@ -83,11 +83,7 @@ class InboundShipmentsController < ApplicationController
   def show
     respond_to do |format|
       format.html do
-        begin
-          @inbound_shipment.build_ship_cus_invoice if @inbound_shipment.ship_cus_invoice.nil?
-          # response = TransportContentService.new(nil, @inbound_shipment.shipment_id).sync_transport_with_amazon @inbound_shipment.user
-        rescue => e
-        end
+        response = TransportContentService.new(nil, @inbound_shipment.shipment_id).sync_transport_with_amazon
         @transport_plan = @inbound_shipment.latest_transport_plan
         @transport_content = @inbound_shipment.transport_contents.new
       end

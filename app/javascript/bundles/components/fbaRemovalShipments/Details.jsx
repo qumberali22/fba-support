@@ -672,7 +672,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { full_name, id: userId } = user || {};
 
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
-    const { removal_shipments, fetching, userLocations, saveItemForStorage, getLocationsForUser } = this.props;
+    const { removal_shipments, fetching, userLocations, saveItemForStorage, addIntoInternalStorage, getLocationsForUser } = this.props;
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
     unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
 
@@ -852,16 +852,16 @@ class FbaRemovalShipmentDetails extends React.Component {
               }}
               loadingNewStorage={fetching}
               onSubmitNewStorage={({ resetFields, location, sellable, unsellable }) => {
-                saveItemForStorage({
-                  locationId: location,
-                  userID: userId,
-                  vendorItemId: vendorItemId,
-                  vendorId,
-                  unSellableQuantity: unsellable,
-                  sellableQuantity: sellable
+                addIntoInternalStorage({
+                  identity: vendorItemId,
+                  sellable,
+                  unsellable,
+                  user: userId,
+                  vendor: vendorId,
+                  location
                 }, true)
-                  .then(({ success }) => {
-                    if (!success) return;
+                  .then(({ isAdded }) => {
+                    if (!isAdded) return;
                     resetFields();
                     this.setState({ isModalForStorageOpen: false });
                     this.componentDidMount();

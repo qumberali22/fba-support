@@ -98,7 +98,7 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'Distro Cost',
       field: 'asin_with_cost.cost',
-      width: 170,
+      width: 140,
       editable: true,
       filter: false,
       cellRendererFramework: ({ value }) => {
@@ -113,7 +113,13 @@ const getColumnDefinitions = (props) => {
         );
       },
       valueSetter: (params) => distroCostSetter(params, props)
-    }
+    },
+    {
+      headerName: 'Vendor SKUs',
+      field: 'vendorskus',
+      width: 220,
+      cellRenderer: ({ value }) => value && value.length ? value.toString() : 'N/A'
+    },
   ];
 };
 
