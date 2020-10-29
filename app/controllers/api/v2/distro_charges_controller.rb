@@ -20,7 +20,7 @@ class Api::V2::DistroChargesController < ActionController::API
   def create_charge
     begin
       unless @user.distro_stripe_id.present?
-        UserMailer.send_invalid_distro_card_notification(@user).deliver_now
+        UserMailer.send_invalid_distro_card_notification().deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
 
@@ -57,7 +57,7 @@ class Api::V2::DistroChargesController < ActionController::API
       render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload}, status: 200
     rescue => e
       @pending_po_index.update(charged: false)
-      UserMailer.send_invalid_distro_card_notification(@user).deliver_now
+      UserMailer.send_invalid_distro_card_notification().deliver_now
       render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload}, status: 422
     end
   end
