@@ -202,24 +202,33 @@ const getMappedInvoiceItems = ({
     return tableRow;
   });
 
-  let total = 0.0;
-  if (!isPdfSimple) {
-    pendingPos.map((invoiceItem) => {
-      const {
-        order_cost: orderCost
-      } = invoiceItem;
-      if (!isNaN(Number(orderCost))) {
-        total += round(Number(orderCost), 2);
-      } else {
-        total += 0.0;
-      }
-    });
-    const cardSubCharge = total * 3.5 * 0.01;
-    return [mappedData, total, cardSubCharge];
-  }
+  let totalOrder = 0.0;
+  let totalReceived = 0.0;
+  pendingPos.map((invoiceItem) => {
+    const {
+      order_cost: orderCost,
+      warehouse_received_cost_in_units: warehouseReceivedCost
+    } = invoiceItem;
+    if (!isNaN(Number(orderCost))) {
+      totalOrder += round(Number(orderCost), 2);
+    } else {
+      totalOrder += 0.0;
+    }
 
-  const cardSubCharge = total;
-  return [mappedData, total, cardSubCharge];
+    if (isPdfSimple) {
+      if (!isNaN(Number(warehouseReceivedCost))) {
+        totalReceived += round(Number(warehouseReceivedCost), 2);
+      } else {
+        totalReceived += 0.0;
+      }
+    }
+  });
+
+  if (!isPdfSimple) {
+    const cardSubCharge = totalOrder * 3.5 * 0.01;
+    return [mappedData, totalOrder, cardSubCharge];
+  }
+  return [mappedData, totalOrder, totalReceived];
 };
 
 const getMappedInvoiceItemsForCreditMemoInvoice = ({
@@ -359,7 +368,7 @@ const generateCreditMemoPDF = (poData) => {
   };
 };
 
-const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
+const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   const {
     order_id: orderId,
     user,
@@ -404,10 +413,23 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(user && user.full_name && user.full_name.trim() ? `${user.full_name} - ${user.company.name || 'N/A'}` : 'N/A', 25, 185);
 
-  let [mappedData, subTotal, cardSubCharge] = getMappedInvoiceItems({
-    pendingPos,
-    isPdfSimple
-  });
+  let mappedData;
+  let subTotalOrder;
+  let cardSubCharge;
+
+  let subTotalReceived;
+
+  if (!isPdfSimple) {
+    [mappedData, subTotalOrder, cardSubCharge] = getMappedInvoiceItems({
+      pendingPos,
+      isPdfSimple
+    });
+  } else {
+    [mappedData, subTotalOrder, subTotalReceived] = getMappedInvoiceItems({
+      pendingPos,
+      isPdfSimple
+    });
+  }
 
   const columns = [
     { title: 'Description', dataKey: 'title', colSpan: 2 },
@@ -451,6 +473,8 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
   }
 
   let tableHeight;
+  let balanceDueForOrder;
+  let balanceDueForReceived;
   pdfDoc.autoTable(columns, mappedData, {
     headStyles: {
       fillColor: [69, 194, 233]
@@ -500,14 +524,19 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
     }
   });
 
-  let balanceDue = subTotal || 0.0;
-  balanceDue += cardSubCharge || 0.0;
+  if (isPdfSimple) {
+    balanceDueForOrder = subTotalOrder || 0.0;
+    balanceDueForReceived = subTotalReceived || 0.0;
+  } else {
+    balanceDueForOrder = subTotalOrder || 0.0;
+    balanceDueForOrder += cardSubCharge || 0.0;
+  }
+
+  tableHeight += 40;
 
   if (!isPdfSimple) {
-    tableHeight += 40;
-
-    const formattedSubTotal = formatAmount(subTotal);
-    const formattedBalanceDue = formatAmount(balanceDue);
+    const formattedSubTotal = formatAmount(subTotalOrder);
+    const formattedBalanceDue = formatAmount(balanceDueForOrder);
     const stripeFees = formatAmount(cardSubCharge);
 
     const aggregateValueList = [
@@ -548,15 +577,48 @@ const generateDistroInvoicePDF = (pendingPoData, isPdfSimple) => {
     pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
     pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
+  } else {
+    const formattedBalanceDueForOrder = formatAmount(balanceDueForOrder);
+    const formattedBalanceDueForReceived = formatAmount(balanceDueForReceived);
+
+    const aggregateValueList = [
+      formattedBalanceDueForOrder,
+      formattedBalanceDueForReceived
+    ];
+
+    const aggregateColumnList = [
+      'SUB TOTAL (ORDERS)', 'SUB TOTAL (RECEIVED)'
+    ];
+
+    pdfDoc.setFontSize(13);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.setTextColor(0, 0, 0);
+
+    let i = 0;
+    while (i < aggregateColumnList.length) {
+      const key = aggregateColumnList[i];
+      const value = aggregateValueList[i];
+      pdfDoc.text(key, 510, tableHeight, 'right');
+      pdfDoc.text(value, 535, tableHeight);
+
+      tableHeight += 20;
+
+      if (tableHeight >= maxY) {
+        pdfDoc.addPage();
+        tableHeight = 25;
+      }
+
+      i += 1;
+    }
   }
   return {
     pdfDoc,
-    balanceDue
+    balanceDue: balanceDueForOrder
   };
 };
 
 export const getPreviewForPDF = ({ pendingPoData, isPdfSimple }) => {
-  const { pdfDoc, balanceDue } = generateDistroInvoicePDF(pendingPoData, isPdfSimple);
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };
