@@ -130,7 +130,11 @@ class UploadForm extends React.Component {
           formattedObject[siteNameObject.actualKey] = siteNameObject.fileColumn;
         }
       };
-      if ((!isEmpty(formattedObject)) && formattedObject.amazon_identifier && formattedObject.site_name && formattedObject.site_identifier){
+      if ((!isEmpty(formattedObject))
+            && formattedObject.amazon_identifier
+              && formattedObject.site_name
+                && formattedObject.site_identifier
+                  && formattedObject.bundle_quantity) {
         uploadedFileData.push({
           ...formattedObject
         });
@@ -148,6 +152,15 @@ class UploadForm extends React.Component {
     if (actualKey === 'amazon_identifier' || actualKey === 'site_identifier') {
       value = trim(value);
       value = trim(value,'\\t');
+      return value;
+    }
+
+    if (actualKey === 'bundle_quantity') {
+      if (value && !isEmpty(value)) {
+        value = parseInt(value, 10)
+      } else {
+        value = null;
+      }
       return value;
     }
 
@@ -193,43 +206,11 @@ class UploadForm extends React.Component {
     });
   }
 
-  selectWebsiteColumn = (columnName) => {
+  selectIdentifier = (columnName, mappingKey) => {
     const { form } = this.props;
     const formValuesHash = form.getFieldsValue();
     const { fileColumns } = this.state;
-    const formValue = formValuesHash['site_name'];
-    let excludedList = [];
-    excludedList = fileColumns.filter((col) => col !== columnName);
-
-    if (formValue){
-      excludedList.push(formValue);
-    }
-    this.setState({
-      fileColumns: excludedList
-    });
-  }
-
-  selectSellerSku = (columnName) => {
-    const { form } = this.props;
-    const formValuesHash = form.getFieldsValue();
-    const { fileColumns } = this.state;
-    const formValue = formValuesHash['amazon_identifier'];
-    let excludedList = [];
-    excludedList = fileColumns.filter((col) => col !== columnName);
-
-    if (formValue){
-      excludedList.push(formValue);
-    }
-    this.setState({
-      fileColumns: excludedList
-    });
-  }
-
-  selectWebsiteIdentifier = (columnName) => {
-    const { form } = this.props;
-    const formValuesHash = form.getFieldsValue();
-    const { fileColumns } = this.state;
-    const formValue = formValuesHash['site_identifier'];
+    const formValue = formValuesHash[mappingKey];
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
@@ -252,14 +233,12 @@ class UploadForm extends React.Component {
 
   downloadSampleFile = () => {
     const sampleList = [
-      { amazonIdentifier: 'ZX-H3UR-I3W8', siteIdentifier: 'ZX-H3UR-I3W8-22' },
-      { amazonIdentifier: 'zan-drymate-clning-pad-12x20-03-26-19', siteIdentifier: 'zan-drymate-clning-pad-12x20-03-26-19-22' },
-      { amazonIdentifier: 'YT77347', siteIdentifier: 'YT77347-22' }
+      { amazonIdentifier: 'ZX-H3UR-I3W8', siteIdentifier: 'ZX-H3UR-I3W8-22', bundleQuantity: 1 },
     ];
 
-    const headers = { amazonIdentifier: 'Amazon Identifier', siteIdentifier: 'Site Identifier' };
+    const headers = { amazonIdentifier: 'Amazon Seller SKU', siteIdentifier: 'Site Identifier/Link', bundleQuantity: 'Bundle Quantity' };
 
-    downloadCsv(sampleList, headers, 'sample_file.csv');
+    downloadCsv(sampleList, headers, 'sample_dropship_file.csv');
   };
 
   renderUploadFormControls = () => {
@@ -298,7 +277,7 @@ class UploadForm extends React.Component {
         <div style={{ textAlign: 'center', marginTop: '20px' }}>
           <Form layout='inline'>
             <Row>
-              <Col span={8}>
+              <Col span={6}>
                 <h5>Amazon Seller SKU <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('amazon_identifier', {
@@ -313,14 +292,14 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectSellerSku}>
+                      onChange={(columnName) => this.selectIdentifier(columnName, 'amazon_identifier')}>
                       {columnOptions}
                     </Select>
                   )}
                 </Form.Item>
               </Col>
 
-              <Col span={8}>
+              <Col span={6}>
                 <h5>Website <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('site_name', {
@@ -335,14 +314,14 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectWebsiteColumn}>
+                      onChange={(columnName) => this.selectIdentifier(columnName, 'site_name')}>
                       {columnOptionsForWebsites}
                     </Select>
                   )}
                 </Form.Item>
               </Col>
 
-              <Col span={8}>
+              <Col span={6}>
                 <h5>Website Identifier <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('site_identifier', {
@@ -357,7 +336,29 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectWebsiteIdentifier}>
+                      onChange={(columnName) => this.selectIdentifier(columnName, 'site_identifier')}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={6}>
+                <h5>Bundle Quantity <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{ width: '95%' }}>
+                  {getFieldDecorator('bundle_quantity', {
+                    rules: [
+                      {
+                        required: true,
+                        message: 'Please enter Bundle Quantity',
+                      },
+                    ]
+                  })(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={(columnName) => this.selectIdentifier(columnName, 'bundle_quantity')}>
                       {columnOptions}
                     </Select>
                   )}
