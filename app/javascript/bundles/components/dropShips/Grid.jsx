@@ -136,14 +136,13 @@ const columnDefinitions = [
       {
         headerName: 'Price',
         field: 'current_price',
-        width: 100,
+        width: 90,
         cellRenderer: ({ value }) => formatAmount(value)
       },
       {
         headerName: 'Bundle Quantity',
         field: 'bundle_quantity',
-        width: 100,
-        cellRenderer: ({ value }) => formatAmount(value)
+        width: 130
       },
       {
         headerName: 'Quantity',
