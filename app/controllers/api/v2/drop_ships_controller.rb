@@ -14,14 +14,15 @@ class Api::V2::DropShipsController < ActionController::API
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     csv_rows = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
     @user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    columns = [:user_id, :site_name, :site_identifier, :amazon_identifier]
+    columns = [:user_id, :site_name, :site_identifier, :amazon_identifier, :bundle_quantity]
     values = []
     csv_rows.each do |row|
       values << [
         @user.id,
         row["site_name"],
         row["site_identifier"],
-        row["amazon_identifier"]
+        row["amazon_identifier"],
+        row["bundle_quantity"]
       ]
     end
     DropShipMapping.import(columns, values, on_duplicate_key_ignore: true)
