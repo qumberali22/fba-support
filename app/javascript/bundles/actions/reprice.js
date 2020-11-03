@@ -428,13 +428,15 @@ export const isDataSynced = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_DATA_SYNCED_FLAG_SUCCESS', payload: { dataSynced } });
     }
 
-    window.open('/react/reprice/settings', '_self');
+    if (id !== 5) {
+      window.open('/react/reprice/settings', '_self');
 
-    notification.error({
-      message: 'Repricer',
-      description: error,
-      top: 65
-    });
+      notification.error({
+        message: 'Repricer',
+        description: error,
+        top: 65
+      });
+    }
 
     return dispatch({ type: 'GET_DATA_SYNCED_FLAG_FAILED' });
   }).catch((error) => {
