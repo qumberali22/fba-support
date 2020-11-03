@@ -5,7 +5,7 @@ class Api::V2::FeedController < ActionController::API
 
   def feed_creation
     @feed = Feed.new(name: FeedService.new.feed_name(params[:vender_id], params[:pos_list].length),
-                     vendor_id: params[:vender_id], mail_to: params[:mail_to])
+                     vendor_id: params[:vendor_id], mail_to: params[:mail_to])
     if @feed.save
       Po.where(id: params[:pos_list]).update_all(feed_id: @feed.id)
       response = { status: 200, message: "Know your feed is in-process" }
@@ -16,7 +16,7 @@ class Api::V2::FeedController < ActionController::API
   end
 
   def vendor_feeds_list
-    vendor_feeds = Feed.where(vendor_id: params[:vender_id])
+    vendor_feeds = Feed.where(vendor_id: params[:vendor_id])
     render json: { status: 200, message: vendor_feeds.as_json }
   end
 
