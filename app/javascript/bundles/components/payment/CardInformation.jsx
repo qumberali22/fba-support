@@ -126,6 +126,17 @@ class CardInformation extends React.Component {
               )}
             />
             <div>
+              <iframe
+                style={{ border: '2px solid black' }} 
+                className='CardInformation-innerVideo'
+                src='https://player.vimeo.com/video/463695159?autoplay=1&loop=1&autopause=0'
+                frameborder='0' 
+                scrolling='no' 
+                allow='autoplay; fullscreen'
+                allowfullscreen 
+              />
+            </div>
+            <div>
               <Plans
                 {...this.state}
                 {...cardInformationProps}
