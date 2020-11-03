@@ -16,9 +16,11 @@
 #  automatic_generated :boolean          default(FALSE)
 #  ship_fee            :float(24)        default(0.0)
 #  list_price          :float(24)
+#  feed_id             :integer
 #
 # Indexes
 #
+#  index_pos_on_feed_id           (feed_id)
 #  index_pos_on_location_item_id  (location_item_id)
 #  index_pos_on_po_status_id      (po_status_id)
 #  index_pos_on_vendoritem_id     (vendoritem_id)
@@ -28,6 +30,7 @@ class Po < ApplicationRecord
   belongs_to :vendoritem
   belongs_to :location_item, optional: true
   belongs_to :vendorasin
+  belongs_to :feed
 
   after_update :update_vendoritem_and_ssku
 
