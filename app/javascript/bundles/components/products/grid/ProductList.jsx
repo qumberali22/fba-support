@@ -8,6 +8,8 @@ import { CONDITION_TYPE } from '../../../constants/products';
 import ProductDetailModal from './ProductDetailModal';
 import { exportAsXlsx } from '../../../actions/utils/export';
 
+import SuperSelect from '../../customComponents/SuperSelect.jsx';
+
 const { Option } = Select;
 const { Text } = Typography;
 const { Group } = Input;
@@ -57,7 +59,7 @@ class Grid extends React.Component {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
     const { allInventory } = this.state;
 
-    fetchVendorNames().then(() => {
+    fetchVendorNames(null, true).then(() => {
       getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
         getProducts(allInventory ? 'Affiliates' : null);
       });
@@ -1072,7 +1074,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { items, fetching, pagination, total, vendors, currentUser } = this.props;
+    const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText } = this.state;
     let vendorNamesList = [];
@@ -1095,8 +1097,8 @@ class Grid extends React.Component {
     }
 
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({ id, name }) => {
-        return <Option key={id}>{name}</Option>;
+      vendorNamesList = vendors.map(({ id, name, full_name, email }) => {
+        return <Option key={id}>{`${name} - ${full_name && full_name.trim() ? full_name : email}`}</Option>;
       });
     }
     return (
@@ -1119,8 +1121,9 @@ class Grid extends React.Component {
                   style={{ marginRight: 5, width: '120px' }}
                   onChange={this.toggleMissingCost}
                 />
-                <Select
+                <SuperSelect
                   key='5'
+                  loading={fetchingVendors}
                   showSearch
                   optionFilterProp='children'
                   maxTagCount={1}
@@ -1128,11 +1131,16 @@ class Grid extends React.Component {
                   showSearch
                   optionFilterProp='children'
                   mode='multiple'
-                  style={{ width: '160px', marginRight: 10 }}
+                  style={{ width: '210px', marginRight: 3 }}
                   placeholder='Search by Vendors'
-                  onChange={this.selectVendorFilter}>
-                  {vendorNamesList && vendorNamesList}
-                </Select>
+                  onChange={this.selectVendorFilter}
+                  notFoundContent={
+                    <div style={{ textAlign: 'center' }}>
+                      Not Found
+                    </div>
+                  }>
+                    {vendorNamesList}
+                </SuperSelect>
                 {
                   isAffiliateManager
                   && (
@@ -1141,11 +1149,11 @@ class Grid extends React.Component {
                       optionFilterProp='children'
                       optionFilterProp='children'
                       allowClear={true}
-                      style={{ width: '150px', marginRight: 10 }}
+                      style={{ width: '150px', marginRight: 3 }}
                       placeholder='Profit Calculation'
                       onChange={this.selectSkipFromCalculation}>
-                      <Option key={'no'}>Included</Option>
-                      <Option key={'yes'}>Excluded</Option>
+                        <Option key={'no'}>Included</Option>
+                        <Option key={'yes'}>Excluded</Option>
                     </Select>
                   )
                 }
