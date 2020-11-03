@@ -216,10 +216,6 @@ when 'staging'
     rake "generate_invoices:storage_invoices", :environment => :staging
   end
 
-  every 1.hour do
-    rake "drop_ship:fill_sqs_queue", :environment => :staging
-  end
-
 when 'development'
 
 end
