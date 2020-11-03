@@ -436,9 +436,10 @@ export const isDataSynced = () => (dispatch, getState) => {
         description: error,
         top: 65
       });
+      return dispatch({ type: 'GET_DATA_SYNCED_FLAG_FAILED' });
     }
 
-    return dispatch({ type: 'GET_DATA_SYNCED_FLAG_FAILED' });
+    return dispatch({ type: 'GET_DATA_SYNCED_FLAG_SUCCESS', payload: { dataSynced: true } });
   }).catch((error) => {
     return dispatch({ type: 'GET_DATA_SYNCED_FLAG_FAILED' });
   });
