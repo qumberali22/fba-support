@@ -463,7 +463,7 @@ class Grid extends React.Component {
             <TabPane tab="Local" key="2">
               <div style={{ height: 'calc(100vh - 257px)', margin: '-16px 20px 2px 20px' }}>
                 {
-                  isAdmin
+                  currentUser?.is_warehouse_owner_admin
                     ? <MasterInternalStorage/>
                     : <InternalStorage/>
                 }

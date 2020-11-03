@@ -89,7 +89,7 @@ class UserMailer < ApplicationMailer
 
   def send_invalid_distro_card_notification(user)
     @user = user
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Please Update your Distro Card Details!")
+    mail(to: "steven@sales.support", cc: ["sina@sales.support"], from: "info@sales.support", subject: "Please Update Distro Card Details!")
   end
 
 	def send_contact_information(contact_information)

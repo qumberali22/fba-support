@@ -143,6 +143,22 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_CURRENT_USER_LOCATIONS', payload: { filters } });
 };
 
+export const setFilter = ({ field, operator, value }) => (dispatch, getState) => {
+  const { filters } = getState().currentUserInternalStorage;
+
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({ field, operator, value });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_CURRENT_USER_LOCATIONS', payload: { filters } });
+};
+
 export const submitAddToWorkOrder = ({
   id,
   isLooseQty,
@@ -280,4 +296,33 @@ export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
 
     return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
   });
+};
+
+export const getWarehouses = () => (dispatch) => {
+  dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/locations/warehouses_by_user',
+  })
+    .then(({ data }) => {
+      const { warehouses } = data || {};
+      dispatch({
+        type: 'GET_WAREHOUSES_FOR_USER_STORAGE_SUCCESS',
+        payload: { warehouses }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET WAREHOUSES',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_FAILED' });
+    });
 };

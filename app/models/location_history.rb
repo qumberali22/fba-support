@@ -2,18 +2,20 @@
 #
 # Table name: location_histories
 #
-#  id          :integer          not null, primary key
-#  user_id     :integer
-#  location_id :integer
-#  start_time  :datetime
-#  end_time    :datetime
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
+#  id           :integer          not null, primary key
+#  user_id      :integer
+#  location_id  :integer
+#  start_time   :datetime
+#  end_time     :datetime
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  warehouse_id :integer
 #
 # Indexes
 #
-#  index_location_histories_on_location_id  (location_id)
-#  index_location_histories_on_user_id      (user_id)
+#  index_location_histories_on_location_id   (location_id)
+#  index_location_histories_on_user_id       (user_id)
+#  index_location_histories_on_warehouse_id  (warehouse_id)
 #
 
 class LocationHistory < ApplicationRecord

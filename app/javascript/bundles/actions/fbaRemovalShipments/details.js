@@ -111,6 +111,7 @@ export const saveItemForStorage = ({
       unsellable_quantity: unSellableQuantity
     }];
   }
+
   return axios({
     method: 'post',
     url: '/api/v2/locations',
@@ -141,6 +142,55 @@ export const saveItemForStorage = ({
     });
     return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
   });
+};
+
+export const addIntoInternalStorage = ({
+  identity,
+  sellable,
+  unsellable,
+  user,
+  vendor,
+  location
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/locations/${location}/add_items_to_storage`,
+    data: {
+      user_id: user,
+      vendor_id: vendor,
+      location_items: [{
+        item_status: 'General',
+        sellable_quantity: sellable,
+        unsellable_quantity: unsellable,
+        item_ref: identity
+      }]
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SAVE STORAGE',
+        description: 'Item has been added successfully into internal storage',
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE STORAGE',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+      return { error };
+    });
 };
 
 export const saveShipmentForRemoval = ({

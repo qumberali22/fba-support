@@ -18,15 +18,17 @@
 #  source_last_four     :string(255)
 #  chargeable_total     :float(24)
 #  declined             :boolean          default(FALSE)
+#  warehouse_id         :integer
 #
 # Indexes
 #
-#  index_storage_invoices_on_user_id  (user_id)
+#  index_storage_invoices_on_user_id       (user_id)
+#  index_storage_invoices_on_warehouse_id  (warehouse_id)
 #
 
 class StorageInvoice < ApplicationRecord
   belongs_to :user
-  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "already have this month invoice."
+  validates_uniqueness_of :user_id, scope:  [:year, :month, :warehouse_id], message: "already have this month invoice."
   has_many :storage_invoice_line_items
   has_many :locations, through: :storage_invoice_line_items
 
@@ -62,7 +64,7 @@ class StorageInvoice < ApplicationRecord
     super.tap do |hash|
       hash[:locations] = locations
       hash[:user_name] = user.full_name
-      hash[:location_names] = locations.map(&:name)
+      hash[:location_names] = hash[:locations].map(&:name)
       hash[:current_default_source_bank] = current_default_source_bank
       hash[:account_last_four] = user.default_source.try(:last4)
     end

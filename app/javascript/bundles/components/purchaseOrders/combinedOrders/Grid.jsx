@@ -522,6 +522,11 @@ const addReconDataColumns = (combinedOrderPoColumns) => {
     width: 110,
     exportRenderer: ({ value }) => value || 'N/A'
   },{
+    headerName: 'Distro Cost',
+    field: 'distro_cost',
+    width: 100,
+    exportRenderer: ({ value }) => (value && (value.cost || value.cost == 0)) ? formatDefaultCurrency({ value: value.cost }) : 'N/A',
+  },{
     headerName: 'Order Quantity',
     field: 'order_quantity',
     width: 100,

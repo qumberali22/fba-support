@@ -83,6 +83,21 @@ class Address < ApplicationRecord
     end
   end
 
+  def warehouse_address_for_internal_storage(warehouse_id)
+    if [title, address_line_1, city, state_or_province, zipcode, country].all?
+      {
+        name: title,
+        address_line1: address_line_1,
+        address_line2: address_line_2,
+        city: city,
+        state_or_province_code: formatted_state_code,
+        postal_code: zipcode,
+        country_code: country,
+        warehouse_id: warehouse_id
+      }
+    end
+  end
+
   def formatted_state_code
     state_or_province.present? ? state_or_province.gsub(/[a-z]+/, "").gsub(" ", "") : ""
   end
