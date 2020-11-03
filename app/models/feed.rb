@@ -20,4 +20,13 @@ class Feed < ApplicationRecord
   belongs_to :vendor
 
   has_many :pos
+
+  def as_json
+    super.except("created_at", "updated_at").tap do |hash|
+      if option[:all_fields]
+        hash[:pos] = pos
+      end
+    end
+  end
+
 end
