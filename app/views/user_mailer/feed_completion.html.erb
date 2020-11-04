@@ -1,0 +1,26 @@
+<p>Hi <%= @feed.vendor.name %></p>
+<p>Yor Feed has been processed</p>
+
+<table>
+  <tr>
+  <th>Asin<th>
+  <th>Cost<th>
+  <th>Item Name<th>
+  <th>UPC<th>
+  <th>Profit<th>
+  <th>BuyBox Price<th>
+  </tr>
+  <% @feed.pos.each do |po| %>
+    <tr>
+      <td>po.vendoritem.asin</td>
+      <td>po.vendoritem.cost</td>
+      <td>po.vendoritem.title</td>
+      <td>po.vendoritem.upc</td>
+      <td>po.vendoritem.profit</td>
+      <td>po.vendoritem.vendorasin.buyboxprice</td>
+    </tr>
+  <% end %>
+
+</table>
+<p>Regards</p>
+<p>Sales Support</p>
