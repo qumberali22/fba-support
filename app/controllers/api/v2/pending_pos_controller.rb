@@ -127,10 +127,12 @@ class Api::V2::PendingPosController < ActionController::API
       ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
-      if user.declined_invoices_present? and !(user.is_owner_repricer?)
-        UserMailer.notify_recieving_blocked(user).deliver_now
-        render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
-        return
+      unless user.is_owner_repricer?
+        if user.declined_invoices_present? and !(user.is_owner_repricer?)
+          UserMailer.notify_recieving_blocked(user).deliver_now
+          render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
+          return
+        end
       end
       unless seller_sku.user.mws_key_valid
         render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
