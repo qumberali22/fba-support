@@ -345,4 +345,8 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
   end
 
+  def feed_completion(email)
+    mail(to: email, from: "info@sales.support", subject: "Feed Process Completed")
+  end
+
 end
