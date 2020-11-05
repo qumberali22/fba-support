@@ -23,7 +23,7 @@ class Api::V2::FeedController < ActionController::API
     else
       response = {
         status: 422,
-        message: "There is some issue. Feed Not Created"
+        message: "Some Values are missing"
       }
     end
     render json: response

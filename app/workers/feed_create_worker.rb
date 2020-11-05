@@ -10,12 +10,14 @@ class FeedCreateWorker
     po_items = feed.pos
     if po_items.count == 0
       feed.update(error_message: 'Selected items are invalid', status: "Errored")
+      po_items.update_all(feed_id: nil)
       UserMailer.feed_processing_error(feed).deliver_now
       return
     end
     user = po_items.first.vendoritem.vendor.user
     unless user.mws_key_valid
       feed.update(error_message: 'User does not have valid MWS keys!', status: "Errored")
+      po_items.update_all(feed_id: nil)
       UserMailer.feed_processing_error(feed).deliver_now
       return
     end
@@ -32,6 +34,7 @@ class FeedCreateWorker
     if po_items.count == 0
 
       feed.update(error_message: error_sku_create, status: "Errored")
+      po_items.update_all(feed_id: nil)
       UserMailer.feed_processing_error(feed).deliver_now
       return
     end
