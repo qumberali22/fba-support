@@ -270,7 +270,7 @@ module SellerSkusHelper
     return result
   end
 
-  def create_skus_from_vendor(ids, recreate=false, feed_object=nil)
+  def create_skus_from_vendor(ids, recreate = false, feed_object = nil)
     success = true
     result = {
       :status => 200,
@@ -431,7 +431,6 @@ module SellerSkusHelper
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
           item[:seller_sku].update(sku: item[:sku_title]) if item[:seller_sku]
-          byebug
           new_sku = user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).first_or_create
           new_sku.update(status: "Active")
           user.vendoritems.where(:vendorasin_id => item[:asin_id]).each do |vi|
