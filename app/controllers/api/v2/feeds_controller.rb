@@ -33,7 +33,7 @@ class Api::V2::FeedsController < ActionController::API
     vendor_feeds = Vendor.find_by_id(params[:vendor_id]).feeds
     render json: {
       status: 200,
-      message: vendor_feeds.as_json
+      vendor_feeds: vendor_feeds.as_json
     }
   end
 
@@ -41,7 +41,7 @@ class Api::V2::FeedsController < ActionController::API
     feed_pos = Feed.find_by_id(params[:id]).pos
     render json: {
       status: 200,
-      message: feed_pos
+      feed_pos: feed_pos
     }
   end
 
