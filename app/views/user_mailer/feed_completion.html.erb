@@ -12,12 +12,12 @@
   </tr>
   <% @feed.pos.each do |po| %>
     <tr>
-      <td>po.vendoritem.asin</td>
-      <td>po.vendoritem.cost</td>
-      <td>po.vendoritem.title</td>
-      <td>po.vendoritem.upc</td>
-      <td>po.vendoritem.profit</td>
-      <td>po.vendoritem.vendorasin.buyboxprice</td>
+      <td><%= po.vendoritem.asin %></td>
+      <td><%= po.vendoritem.cost.to_f %></td>
+      <td><%= po.vendoritem.title %></td>
+      <td><%= po.vendoritem.upc %></td>
+      <td><%= po.vendoritem.profit.to_f %></td>
+      <td><%= po.vendoritem.vendorasin.buyboxprice.to_f %></td>
     </tr>
   <% end %>
 
