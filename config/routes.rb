@@ -189,10 +189,10 @@ Rails.application.routes.draw do
     namespace :v2 do
       resources :feeds, only: [:create, :destroy] do
         collection do
-          get :vendor_feeds
+          get :by_vendor
         end
         member do
-          get :feed_pos
+          get :pos
         end
       end
       resources :seller_skus do
