@@ -42,7 +42,6 @@ class Api::V2::FeedsController < ActionController::API
         status: 200,
         message: "Vendor does not exist!"
       }
-
     end
     vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
     render json: {
@@ -66,7 +65,6 @@ class Api::V2::FeedsController < ActionController::API
       }
     end
     render json: response
-
   end
 
   def destroy
