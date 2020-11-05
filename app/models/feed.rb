@@ -21,8 +21,6 @@ class Feed < ApplicationRecord
   belongs_to :vendor
   has_many :pos
 
-  scope :processing, ->  { where(status: "processing") }
-
   def as_json
     super.except("created_at", "updated_at").tap do |hash|
       hash[:pos] = pos

@@ -1,10 +1,10 @@
 class Api::V2::FeedsController < ActionController::API
-  before_action :authenticate_user!
+  #before_action :authenticate_user!
   include ::SellerSkusHelper
   impersonates :user
 
   def create
-    if Vendor.find_by_id(params[:vendor_id]).feed.processing.count > 0
+    if Vendor.find_by_id(params[:vendor_id]).feed.present?
       render json: {
         status: 406,
         message: "Your last Feed is in process, you can not place another one"
@@ -29,15 +29,15 @@ class Api::V2::FeedsController < ActionController::API
     render json: response
   end
 
-  def vendor_feeds
-    vendor_feeds = Vendor.find_by_id(params[:vendor_id]).feeds
+  def by_vendor
+    vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
     render json: {
       status: 200,
-      vendor_feeds: vendor_feeds.as_json
+      vendor_feed: vendor_feed.as_json
     }
   end
 
-  def feed_pos
+  def pos
     feed_pos = Feed.find_by_id(params[:id]).pos
     render json: {
       status: 200,
@@ -45,13 +45,13 @@ class Api::V2::FeedsController < ActionController::API
     }
   end
 
-  def discard_feed
+  def destroy
     feed = Feed.find_by_id(params[:id])
     feed.pos.update_all(feed_id: nil)
     feed.destroy
     render json: {
       status: 200,
-      message: "Feed discarded"
+      message: "Feed discarded!"
     }
   end
 
