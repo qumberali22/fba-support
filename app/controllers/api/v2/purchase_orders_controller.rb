@@ -176,9 +176,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         }])
       po_item.destroy
     end
-    vendor = Vendor.find_by_id(id: params[:vendor_id])
-    vendor_feed = vendor.feed if vendor.present?
-    vendor_feed.destroy if vendor_feed.present?
+    vendor = Vendor.find_by_id(params[:vendor_id])
+    vendor.feed.destroy if vendor.present? && vendor_feed.present?
     render json: {
       success: true,
       pending_po_index: pending_po_index

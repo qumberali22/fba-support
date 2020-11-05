@@ -21,6 +21,9 @@ class Feed < ApplicationRecord
   belongs_to :vendor
   has_many :pos
 
+  validates :mail_to, presence: true
+  validates :name, presence: true, uniqueness: true
+
   def as_json
     super.except("created_at", "updated_at").tap do |hash|
       hash[:pos] = pos

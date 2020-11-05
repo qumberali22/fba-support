@@ -1,5 +1,5 @@
 class Api::V2::FeedsController < ActionController::API
-  #before_action :authenticate_user!
+  before_action :authenticate_user!
   include ::SellerSkusHelper
   impersonates :user
 
@@ -21,10 +21,7 @@ class Api::V2::FeedsController < ActionController::API
       }
       FeedCreateWorker.perform_async(@feed.id)
     else
-      response = {
-        status: 422,
-        message: "Some Values are missing"
-      }
+      response = { status: 422, message: @feed.errors.full_messages }
     end
     render json: response
   end
@@ -33,36 +30,19 @@ class Api::V2::FeedsController < ActionController::API
     vendor = Vendor.find_by_id(params[:vendor_id])
     if vendor.present?
       vendor_feed = vendor.feed
-      render json: {
-        status: 200,
-        vendor_feed: vendor_feed.as_json
-      }
+      render json: { status: 200, vendor_feed: vendor_feed.as_json }
     else
-      render json: {
-        status: 200,
-        message: "Vendor does not exist!"
-      }
+      render json: { status: 200, message: "Vendor does not exist!" }
     end
-    vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
-    render json: {
-      status: 200,
-      vendor_feed: vendor_feed.as_json
-    }
   end
 
   def pos
     feed = Feed.find_by_id(params[:id])
     if feed.present?
       feed_pos = feed.pos
-      response = {
-        status: 200,
-        feed_pos: feed_pos
-      }
+      response = { status: 200, feed_pos: feed_pos }
     else
-      response = {
-        status: 404,
-        message: "Feed doesn't exist!"
-      }
+      response = { status: 404, message: "Feed doesn't exist!" }
     end
     render json: response
   end
@@ -72,15 +52,9 @@ class Api::V2::FeedsController < ActionController::API
     if feed.present?
       feed.pos.update_all(feed_id: nil)
       feed.destroy
-      response = {
-        status: 200,
-        message: "Feed discarded!"
-      }
+      response = { status: 200, message: "Feed discarded!" }
     else
-      response = {
-        status: 200,
-        message: "Feed doesn't exist!"
-      }
+      response = { status: 200, message: "Feed doesn't exist!" }
     end
     render json: response
   end
