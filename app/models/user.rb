@@ -667,4 +667,8 @@ class User < ApplicationRecord
       return true
     end
   end
+
+  def user_name
+    "#{first_name.downcase}#{last_name.downcase}-#{id}".strip
+  end
 end
