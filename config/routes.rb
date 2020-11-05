@@ -189,7 +189,6 @@ Rails.application.routes.draw do
     namespace :v2 do
       resources :feeds, only: [:create] do
         collection do
-          #post :feed_creation
           get :vendor_feeds
         end
         member do
