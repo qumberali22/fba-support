@@ -125,7 +125,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
-    result = create_skus_from_vendor(vendoritem_ids)
+    result = (vendoritem_ids)
     error_sku_create = nil
     errored_skus = result[:error_skus] || []
 
@@ -176,6 +176,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         }])
       po_item.destroy
     end
+    vendor_feed = Vendor.find_by_id(id: params[:vendor_id]).feed
+    vendor_feed.destroy if vendor_feed.present?
     render json: {
       success: true,
       pending_po_index: pending_po_index

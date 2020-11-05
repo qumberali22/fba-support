@@ -193,6 +193,7 @@ Rails.application.routes.draw do
         end
         member do
           get :feed_pos
+          get :discard_feed
         end
       end
       resources :seller_skus do

@@ -4,7 +4,7 @@ class Api::V2::FeedsController < ActionController::API
   impersonates :user
 
   def create
-    if Vendor.find_by_id(params[:vendor_id]).feeds.processing.count > 0
+    if Vendor.find_by_id(params[:vendor_id]).feed.processing.count > 0
       render json: {
         status: 406,
         message: "Your last Feed is in process, you can not place another one"
@@ -42,6 +42,16 @@ class Api::V2::FeedsController < ActionController::API
     render json: {
       status: 200,
       message: feed_pos
+    }
+  end
+
+  def discard_feed
+    feed = Feed.find_by_id(params[:id])
+    feed.pos.update_all(feed_id: nil)
+    feed.destroy
+    render json: {
+      status: 200,
+      message: "Feed discarded"
     }
   end
 
