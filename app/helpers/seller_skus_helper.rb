@@ -345,7 +345,7 @@ module SellerSkusHelper
         result[:msg] = "There is no  new SellerSku."
         return result
     end
-    if Rails.env.production?
+    if Rails.env.production? || Rails.env.development?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
