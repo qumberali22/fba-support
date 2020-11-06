@@ -179,8 +179,8 @@ const REPRICE_MAPPING = {
   setToMaximumForSleepMode: 'set price to maximum during sleep mode of repricer',
   manualPriceChange: 'Manual price change on minimum and maximum price change',
   manualPriceChangeToMinimum: 'Change price to minimum to get buybox',
-  manualPriceInrement: 'Incremented price to increase profit margin',
-  manualPriceDecrement: 'Decremented price to get lost buybox'
+  manualPriceInrement: 'Increase price to increase profit',
+  manualPriceDecrement: 'Decrease price to reachieve buybox'
 };
 
 export const getChangeType = (obj, endValue) => {
