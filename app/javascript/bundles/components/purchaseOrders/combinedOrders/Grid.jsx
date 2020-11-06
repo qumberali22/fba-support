@@ -7,7 +7,7 @@ import { formatDefaultCurrency } from '../../../../utils/format';
 import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
-import { getPreviewForPDF, getPreviewForCreditMemoPDF } from '../../../../utils/invoices/poInvoice';
+import { getPreviewForPDF, getPreviewForCreditMemoPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
@@ -432,7 +432,41 @@ const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePD
   setIsPdfDrawerVisible(true);
 };
 
+const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices) => {
+  const updateObj = {
+    is_skip_surcharge: isSubChargeSkipped
+  };
+  updatePendingPoIndices({
+    id: pendingPoIndexId, 
+    updateObj
+  }).then(({ payload }) => {
+    if (payload) {
+      const pdfType = 'salesOrder'
+      const pendingPoData = {
+        ...drawerExtras,
+        is_skip_surcharge: isSubChargeSkipped
+      }
+      const { previewPDF, balanceDue } = updatePdfPreview({ 
+        pendingPoData,
+        isPdfSimple: false,
+        isSubChargeSkipped
+      });
+      setDrawerExtras({
+        ...pendingPoData,
+        balanceDue,
+        pdfType
+      });
+      nodeReference.data.is_skip_surcharge = isSubChargeSkipped;
+      subGridApi.redrawRows({
+        rowNodes: [nodeReference]
+      });
+      setInvoicePDF(previewPDF);
+    }
+  });
+}
+
 const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const { is_skip_surcharge: isSkipSurcharge } = data;
   const pdfType = 'salesOrder'
   const pendingPoData = {
     ...data,
@@ -440,7 +474,8 @@ const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   }
   const { previewPDF, balanceDue } = getPreviewForPDF({ 
     pendingPoData,
-    isPdfSimple: false
+    isPdfSimple: false,
+    isSkipSurcharge
   });
   setDrawerExtras({
     ...pendingPoData,
@@ -972,7 +1007,8 @@ const Grid = (props) => {
     confirmCreditPayment,
     confirmPayment,
     approveInvoice,
-    getStatsByOrderId
+    getStatsByOrderId,
+    updatePendingPoIndices
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
@@ -1105,7 +1141,8 @@ const Grid = (props) => {
           })}
           confirmCreditPayment={(amount, userId, pendingPoIndexId) => confirmCreditPayment(amount, userId, pendingPoIndexId).then(({ payload }) => {
             saveCreditPaymentData(payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
-          })}
+          })}                                                                        
+          skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
           addNewCard={addNewCard}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}

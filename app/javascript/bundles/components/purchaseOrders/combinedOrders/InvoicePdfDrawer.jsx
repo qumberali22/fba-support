@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Drawer, Button, notification, Modal, Alert, Icon } from 'antd';
+import { Checkbox, Drawer, Button, notification, Modal, Alert, Icon } from 'antd';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
@@ -117,6 +117,10 @@ const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, s
   }
 };
 
+const handleSkipCreditSubCharge = (skipCreditSubCharge, pendingPoIndexId, isChecked) => {
+  skipCreditSubCharge(isChecked, pendingPoIndexId);
+};
+
 const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
@@ -133,7 +137,8 @@ const InvoicePdfPreview = (props) => {
     savePaymentData,
     savePaymentDataForCreditMemo,
     approveInvoice,
-    sendEmailForSalesConfirmation
+    sendEmailForSalesConfirmation,
+    skipCreditSubCharge
   } = props;
   const {
     balanceDue,
@@ -143,7 +148,8 @@ const InvoicePdfPreview = (props) => {
     pdfType,
     is_credit_added: isCreditAdded,
     sales_confirmation_sent_at: salesConfirmationEmailSentAt,
-    invoice_approved_at: invoiceApprovedAt
+    invoice_approved_at: invoiceApprovedAt,
+    is_skip_surcharge: isSkipSurcharged
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
@@ -155,7 +161,21 @@ const InvoicePdfPreview = (props) => {
         }}
         maskClosable={false}
         bodyStyle={{ height: 'calc(100% - 55px)' }}
-        title={pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Confirmation')}
+        title={
+          <div style={{ height: '22px' }}>
+            <div style={{ float: 'left' }}>
+              {pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Confirmation')}
+            </div>
+            <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
+              {
+                pdfType === 'salesOrder' &&
+                <Checkbox disabled={(salesConfirmationEmailSentAt || isInvoiceAlreadyCharged || Number(balanceDue) <= 0) ? true : false} checked={isSkipSurcharged} onChange={({ target }) => handleSkipCreditSubCharge(skipCreditSubCharge, pendingPoIndexId, target.checked)}>
+                  Skip credit sub-charge
+                </Checkbox>
+              }
+            </div>
+          </div>
+        }
         width='60%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>

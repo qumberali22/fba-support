@@ -153,7 +153,8 @@ const generateSubscriptionInvoicePDF = ({
 
 const getMappedInvoiceItems = ({
   pendingPos,
-  isPdfSimple
+  isPdfSimple,
+  isSubChargeSkipped
 }) => {
   const mappedData = pendingPos.map((invoiceItem) => {
     const {
@@ -225,6 +226,9 @@ const getMappedInvoiceItems = ({
   });
 
   if (!isPdfSimple) {
+    if (isSubChargeSkipped) {
+      return [mappedData, totalOrder];
+    }
     const cardSubCharge = totalOrder * 3.5 * 0.01;
     return [mappedData, totalOrder, cardSubCharge];
   }
@@ -368,7 +372,7 @@ const generateCreditMemoPDF = (poData) => {
   };
 };
 
-const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
+const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
   const {
     order_id: orderId,
     user,
@@ -422,7 +426,8 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   if (!isPdfSimple) {
     [mappedData, subTotalOrder, cardSubCharge] = getMappedInvoiceItems({
       pendingPos,
-      isPdfSimple
+      isPdfSimple,
+      isSubChargeSkipped
     });
   } else {
     [mappedData, subTotalOrder, subTotalReceived] = getMappedInvoiceItems({
@@ -529,7 +534,9 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
     balanceDueForReceived = subTotalReceived || 0.0;
   } else {
     balanceDueForOrder = subTotalOrder || 0.0;
-    balanceDueForOrder += cardSubCharge || 0.0;
+    if (!isSubChargeSkipped) {
+      balanceDueForOrder += cardSubCharge || 0.0;
+    }
   }
 
   tableHeight += 40;
@@ -537,16 +544,23 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   if (!isPdfSimple) {
     const formattedSubTotal = formatAmount(subTotalOrder);
     const formattedBalanceDue = formatAmount(balanceDueForOrder);
-    const stripeFees = formatAmount(cardSubCharge);
+    let stripeFees;
+    if (!isSubChargeSkipped) {
+      stripeFees = formatAmount(cardSubCharge);
+    }
 
     const aggregateValueList = [
-      formattedSubTotal,
-      stripeFees
+      formattedSubTotal
     ];
 
     const aggregateColumnList = [
-      'SUB TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
+      'SUB TOTAL'
     ];
+
+    if (!isSubChargeSkipped) {
+      aggregateValueList.push(stripeFees);
+      aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
+    }
 
     pdfDoc.setFontSize(12);
     pdfDoc.setFontStyle('normal');
@@ -617,8 +631,14 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   };
 };
 
-export const getPreviewForPDF = ({ pendingPoData, isPdfSimple }) => {
-  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple);
+export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge }) => {
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
+  const previewPDF = pdfDoc.output('datauristring');
+  return { previewPDF, balanceDue };
+};
+
+export const updatePdfPreview = ({ pendingPoData, isPdfSimple, isSubChargeSkipped }) => {
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSubChargeSkipped);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };
