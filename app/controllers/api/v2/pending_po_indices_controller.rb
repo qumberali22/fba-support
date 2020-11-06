@@ -240,7 +240,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :order_id,
       :pending_status,
       :is_credit_added,
-      :invoice_approved_at
+      :invoice_approved_at,
+      :is_skip_surcharge
     )
   end
 
