@@ -437,12 +437,12 @@ class PendingPo < ApplicationRecord
   end
 
   def self.stats(ids)
-    ppos = where(id: ids)
+    ppos = where(id: ids).includes(:work_orders)
     {
       order_quantity: ppos.sum(:order_quantity),
-      order_cost: ppos.sum("order_quantity * cost").to_f,
+      order_cost: ppos.sum("order_quantity * pending_pos.cost").to_f,
       quantity_on_invoice: ppos.sum(:quantity_on_invoice),
-      cost_on_invoice: ppos.sum("quantity_on_invoice * cost").to_f,
+      cost_on_invoice: ppos.sum("quantity_on_invoice * pending_pos.cost").to_f,
       warehouse_received_quantity: ppos.sum(&:warehouse_received_quantity_in_units),
       warehouse_received_cost: ppos.sum(&:warehouse_received_cost_in_units).to_f,
       shipped_to_amz_quantity: ppos.sum(&:shipped_to_amz_in_units),
@@ -452,7 +452,7 @@ class PendingPo < ApplicationRecord
       amz_received_quantity: ppos.sum(&:amz_received_quantity_in_units),
       amz_received_cost: ppos.sum(&:amz_received_cost_in_units).to_f,
       reimbursed_quantity: ppos.sum(:reimbursed),
-      reimbursed_cost: ppos.sum("reimbursed * cost").to_f
+      reimbursed_cost: ppos.sum("reimbursed * pending_pos.cost").to_f
     }
   end
 
