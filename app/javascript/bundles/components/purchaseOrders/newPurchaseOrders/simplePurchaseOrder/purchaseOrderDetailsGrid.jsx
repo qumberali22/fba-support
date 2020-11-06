@@ -6,6 +6,9 @@ import { isEmpty, round, find } from 'lodash';
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import ScheduledFeedJob from './ScheduledFeedJob.jsx';
+import FeedJobModal from './FeedJobModal.jsx';
+
 import { exportAsXlsx } from '../../../../actions/utils/export';
 
 const { confirm } = Modal;
@@ -53,9 +56,10 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getPurchaseOrderDetails, getCompanyAddresses, setVendorId } = this.props;
+    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId } = this.props;
     setVendorId(vendorId);
 
+    getFeedJobs(vendorId);
     getPurchaseOrderDetails().then(({payload}) => {
       const { vendor_addresses, company } = payload;
       if (vendor_addresses && vendor_addresses.length){
@@ -69,7 +73,8 @@ class Grid extends React.Component {
         const company_addresses = payload;
         if (company_addresses && company_addresses.length) {
           if (company_addresses && company_addresses.length) {
-            const { id } = company_addresses.find(({ owner_address }) => owner_address);
+            const companyAddress = company_addresses.find(({ owner_address }) => owner_address);
+            const { id } = companyAddress || {};
             this.setState({
               defaultCompanyAddress: id
             });
@@ -96,7 +101,8 @@ class Grid extends React.Component {
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false,
     appWarehouses: true,
-    sendEmail: true
+    sendEmail: true,
+    isFeedModalVisible: false
   }
 
   formatAmount = (amount) => {
@@ -336,7 +342,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Created At',
       field: 'created_at',
-      width: 130,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -1117,11 +1123,28 @@ class Grid extends React.Component {
     )
   }
 
+  renderFeedJobModal = () => {
+    const { isFeedModalVisible } = this.state;
+    return (
+      <FeedJobModal
+        {...this.props}
+        isFeedModalVisible={isFeedModalVisible}
+        closeFeedModal={this.closeFeedModal}
+      />
+    );
+  };
+
+  closeFeedModal = () => {
+    this.setState({
+      isFeedModalVisible: false
+    });
+  };
+
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
 
-    const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
+    const tableData = processedFeedItems && processedFeedItems.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
         asin,
@@ -1178,7 +1201,7 @@ class Grid extends React.Component {
           style={{marginTop:'55px'}}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
-            if (validatedOrders && validatedOrders.length){
+            if (processedFeedItems && processedFeedItems.length){
               getPurchaseOrderDetails(false).then(() => {
                 this.clearLocalState();
                 clearValidatedOrderItems();
@@ -1405,7 +1428,7 @@ class Grid extends React.Component {
   }
 
   handleSelectedConfirm = () => {
-    const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
+    const { selectedItems } = this.props;
 
     const isInvalid = selectedItems.filter(({ poItem }) => {
       if (!poItem.order_quantity || poItem.order_quantity <= 0 || (!poItem.buyboxprice && !poItem.list_price)) {
@@ -1423,15 +1446,8 @@ class Grid extends React.Component {
 
       return;
     }
-
-    this.setState({isDrawerVisibleForConfirmation: true});
-    const poIds = selectedItems.map(({poItem}) => poItem.id);
-    validateOrderItemsForConfirmation(poIds).then(({payload}) => {
-      const { success } = payload;
-      if (!success){
-        this.clearLocalState();
-        clearSelectedItems();
-      }
+    this.setState({
+      isFeedModalVisible: true
     });
   }
 
@@ -1474,135 +1490,152 @@ class Grid extends React.Component {
     getPurchaseOrderDetails();
   }
 
+  viewDrawerForConfirmation = () => {
+    this.setState({
+      isDrawerVisibleForConfirmation: true
+    });
+  }
+
   render() {
-    const { selectedItems, clearSelectedItems } = this.props;
+    const { selectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title={vendorName}
-          extra={[
-            <Switch
-              key='1'
-              style={{
-                width: '150px', marginRight: 5
-              }}
-              checkedChildren={'Show All'}
-              unCheckedChildren={'Hide Auto Generated'}
-              onChange={this.handleHideAutoGenerate}
-            />,
-            <Tooltip key='2' title="Reorder Suggestion Days:">
-              <Select
-                defaultValue={reOrderSuggestionDays}
+        <div style={{ height: '130px', padding: '10px' }}>
+          <ScheduledFeedJob 
+            setDrawerVisibleForConfirmation={this.viewDrawerForConfirmation}
+            {...this.props}
+          />
+        </div> 
+        <div style={{ height: 'calc(100% - 130px)' }}>
+          <PageHeader
+            style={{ height: '54px' }}
+            title={vendorName}
+            extra={[
+              <Switch
+                key='1'
                 style={{
-                  width: '150px', marginRight: 10
+                  width: '150px', marginRight: 5
                 }}
-                placeholder='Select Reorder Suggestion Days'
-                onChange={this.handleReOrderSuggestionDays}>
-                <Option value={15}>15 Days</Option>
-                <Option value={30}>30 Days</Option>
-                <Option value={60}>60 Days</Option>
-                <Option value={90}>90 Days</Option>
-              </Select>
-            </Tooltip>,
-            <Button
-              key='3'
-              type='danger'
-              icon='delete'
-              onClick={this.showDeleteConfirm}
-              disabled={!(selectedItems.length)}>
-              Delete
-            </Button>,
-            <Button
-              key='4'
-              type='primary'
-              disabled={!(selectedItems.length)}
-              onClick={this.handleRefresh}
-              icon='reload'>
-              Refresh
-            </Button>,
-            <Button 
-              key='5' 
-              type='primary' 
-              disabled={!(selectedItems.length)} 
-              style={{ marginRight: 10 }} 
-              onClick={() => this.handleSelectedConfirm()}
-              icon='login'>
-              Confirm
-            </Button>,
-            <Input
-              key='6'
-              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
-              placeholder="Search ..."
-              style={{ width: 200 }}
-              suffix={
-                <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-            />,
-            <Tooltip
-              key='7'
-              title='Export as xlsx'>
+                checkedChildren={'Show All'}
+                unCheckedChildren={'Hide Auto Generated'}
+                onChange={this.handleHideAutoGenerate}
+              />,
+              <Tooltip key='2' title="Reorder Suggestion Days:">
+                <Select
+                  defaultValue={reOrderSuggestionDays}
+                  style={{
+                    width: '105px'
+                  }}
+                  placeholder='Select Reorder Suggestion Days'
+                  onChange={this.handleReOrderSuggestionDays}>
+                    <Option value={15}>15 Days</Option>
+                    <Option value={30}>30 Days</Option>
+                    <Option value={60}>60 Days</Option>
+                    <Option value={90}>90 Days</Option>
+                </Select>
+              </Tooltip>,
               <Button
-                onClick={this.handleExportAsXslx}
-                icon='export'
+                key='3'
+                type='danger'
+                icon='delete'
+                onClick={this.showDeleteConfirm}
+                disabled={!(selectedItems.length)}>
+                Delete
+              </Button>,
+              <Button
+                key='4'
                 type='primary'
-              />
-            </Tooltip>
-          ]}
-        />
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={purchaseOrders}
-              rowHeight={30}
-              enableCellTextSelection={true}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              onPaginationChanged={this.handlePaginationChange}
-              onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={defaultColDef}
-              onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
-            />
-          </div>
-        </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total_records}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                disabled={!(selectedItems.length)}
+                onClick={this.handleRefresh}
+                icon='reload'>
+                Refresh
+              </Button>,
+              <Button 
+                key='5' 
+                type='primary' 
+                disabled={!(selectedItems.length)} 
+                style={{ marginRight: 10 }} 
+                onClick={() => this.handleSelectedConfirm()}
+                icon='login'>
+                Confirm
+              </Button>,
+              <Input
+                key='6'
+                onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+                placeholder="Search ..."
+                style={{ width: 200 }}
+                suffix={
+                  <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+              />,
+              <Tooltip
+                key='7'
+                title='Export as xlsx'>
+                <Button
+                  onClick={this.handleExportAsXslx}
+                  icon='export'
+                  type='primary'
+                />
+              </Tooltip>
+            ]}
+          />
+          <div style={{ height: 'calc(100% - 54px)' }}>
+            <Spin tip='Loading...' spinning={fetching}>
+              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection='multiple'
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={purchaseOrders}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                  onPaginationChanged={this.handlePaginationChange}
+                  onSelectionChanged={this.handleSelectionChange}
+                  defaultColDef={defaultColDef}
+                  onSortChanged={this.onSortChange}
+                  onFilterChanged={this.onFilterChange}
+                />
               </div>
-            </Col>
-          </Row>
+            </Spin>
+            <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+              <Row gutter={24}>
+                <Col span={22}>
+                  <Pagination
+                    style={{ float: 'right' }}
+                    current={pagination.pageNumber}
+                    defaultPageSize={pagination.pageSize}
+                    pageSizeOptions={['25', '50', '100']}
+                    showSizeChanger
+                    onShowSizeChange={this.onPageSizeChange}
+                    showQuickJumper
+                    total={total_records}
+                    onChange={this.onPageChange}
+                    showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                  />
+                </Col>
+                <Col span={1}>
+                  <div>
+                    <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+            {this.renderDrawerForOrderConfirmation()}
+            {this.renderFeedJobModal()}
+          </div>
         </div>
-        {this.renderDrawerForOrderConfirmation()}
       </div>
     );
   }
