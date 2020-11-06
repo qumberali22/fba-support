@@ -150,7 +150,10 @@ export const REPRICE_CHANGE_TREE_CODES = {
   setToMinimum: 65,
   setToMaximum: 66,
   setToMaximumForSleepMode: 67,
-  manualPriceChange: 68
+  manualPriceChange: 68,
+  manualPriceChangeToMinimum: 69,
+  manualPriceInrement: 70,
+  manualPriceDecrement: 71
 };
 
 const REPRICE_MAPPING = {
@@ -174,7 +177,10 @@ const REPRICE_MAPPING = {
   setToMinimum: 'Set price to minimum as price is below minimum',
   setToMaximum: 'Set price to maximum as price is above maximum',
   setToMaximumForSleepMode: 'set price to maximum during sleep mode of repricer',
-  manualPriceChange: 'Manual price change on minimum and maximum price change'
+  manualPriceChange: 'Manual price change on minimum and maximum price change',
+  manualPriceChangeToMinimum: 'Change price to minimum to get buybox',
+  manualPriceInrement: 'Increase price to increase profit',
+  manualPriceDecrement: 'Decrease price to reachieve buybox'
 };
 
 export const getChangeType = (obj, endValue) => {
