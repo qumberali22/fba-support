@@ -39,8 +39,7 @@ class Api::V2::FeedsController < ActionController::API
   def pos
     feed = Feed.find_by_id(params[:id])
     if feed.present?
-      feed_pos = feed.pos
-      response = { status: 200, feed_pos: feed_pos }
+      response = { status: 200, feed_pos: feed.pos }
     else
       response = { status: 404, message: "Feed doesn't exist!" }
     end
