@@ -152,8 +152,8 @@ export const REPRICE_CHANGE_TREE_CODES = {
   setToMaximumForSleepMode: 67,
   manualPriceChange: 68,
   manualPriceChangeToMinimum: 69,
-  manualPriceInrement: 70,
-  manualPriceDecrement: 71
+  manualPriceInrement: 84,
+  manualPriceDecrement: 85
 };
 
 const REPRICE_MAPPING = {
