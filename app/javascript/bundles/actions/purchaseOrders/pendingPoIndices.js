@@ -16,8 +16,9 @@ export const getBase64Image = (imageUrl) => (dispatch) => {
 
 export const getPendingPoIndices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().pendingPoIndices.pagination;
-  const { selectedUserIdFilter, filters, sortOptions } = getState().pendingPoIndices;
+  const { filters, sortOptions } = getState().pendingPoIndices;
   dispatch({ type: 'GET_PENDING_PO_INDICES_REQUEST' });
+
   return axios({
     method: 'get',
     url: '/api/v2/pending_po_indices',
@@ -27,8 +28,7 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
-      },
-      user_id: selectedUserIdFilter
+      }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_INDICES_SUCCESS', payload: data })).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -70,25 +70,6 @@ export const deletePendingPoIndices = (id) => (dispatch) => {
       return dispatch({ type: 'DELETE PENDING PO INDICES' });
     });
 };
-export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_PENDING_PO_INDICES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/users/all_users'
-  }).then(({ data }) => {
-    const { users } = data;
-    return dispatch({ type: 'GET_USERS_FOR_PENDING_PO_INDICES_SUCCESS', payload: users });
-  }).catch((error) => {
-    if (axios.isCancel(error)) return;
-    notification.error({
-      message: 'GET USERS',
-      description: error.message,
-      top: 65
-    });
-    return dispatch({ type: 'GET_USERS_FOR_PENDING_PO_INDICES_FAILED' });
-  });
-};
 export const getVendors = () => (dispatch) => {
   dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST' });
 
@@ -99,7 +80,6 @@ export const getVendors = () => (dispatch) => {
     const { vendors } = data;
     return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS', payload: vendors });
   }).catch((error) => {
-    if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET VENDORS',
       description: error.message,
@@ -107,32 +87,6 @@ export const getVendors = () => (dispatch) => {
     });
 
     return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED' });
-  });
-};
-export const getStatsForPendingPoIndices = () => (dispatch, getState) => {
-  const { filters, selectedUserIdFilter } = getState().pendingPoIndices;
-  dispatch({ type: 'GET_STATS_FOR_PENDING_PO_INDICES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/pending_po_indices/combined_data_of_pos',
-    params: {
-      filters_hash: {
-        filters: (filters || [])
-      },
-      user_id: selectedUserIdFilter
-    }
-  }).then(({ data }) => {
-    const { pending_pos: pendingPos } = data;
-    return dispatch({ type: 'GET_STATS_FOR_PENDING_PO_INDICES_SUCCESS', payload: pendingPos });
-  }).catch((error) => {
-    if (axios.isCancel(error)) return;
-    notification.error({
-      message: 'GET STATS',
-      description: error.message,
-      top: 65
-    });
-    return dispatch({ type: 'GET_STATS_FOR_PENDING_PO_INDICES_FAILED' });
   });
 };
 export const uploadVendorInvoiceFile = (base64Pdf, id, fileName) => (dispatch) => {
@@ -233,13 +187,6 @@ export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
-};
-
-export const setUserFilter = (userId) => (dispatch) => {
-  dispatch({
-    type: 'SET_USERID_FILTER_PENDING_PO_INDICES',
-    payload: userId || null
-  });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {

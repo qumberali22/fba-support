@@ -3,8 +3,7 @@ import Grid from '../../components/purchaseOrders/PendingPoIndicesGrid.jsx';
 import * as actions from '../../actions/purchaseOrders/pendingPoIndices';
 
 const mapStateToProps = ({
-  pendingPoIndices,
-  currentUser
-}) => ({ pendingPoIndices, currentUser });
+  pendingPoIndices
+}) => (pendingPoIndices);
 
 export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);

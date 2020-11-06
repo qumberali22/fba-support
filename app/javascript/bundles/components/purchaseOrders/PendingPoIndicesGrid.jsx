@@ -8,8 +8,6 @@ import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
 import { exportAsXlsx } from '../../actions/utils/export';
 
-import Stats from './pendingPoIndices/Stats.jsx';
-
 const { Option } = Select;
 const { Group } = Input;
 
@@ -37,14 +35,9 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getPendingPoIndices, getVendors, getUsers, getStatsForPendingPoIndices, currentUser } = this.props;
-
+    const { getPendingPoIndices, getVendors } = this.props;
     getPendingPoIndices();
     getVendors();
-    if (currentUser && currentUser.is_admin) {
-      getUsers();
-    }
-    getStatsForPendingPoIndices();
   }
   state = {
     fileList: [],
@@ -291,14 +284,6 @@ class Grid extends React.Component {
           </div>
         );
       },
-    },
-    {
-      headerName: "User",
-      field: "vendor.user.full_name",
-      width: 190,
-      filter: false,
-      exportRenderer: ({ value }) => value && value.trim() ? value : 'N/A',
-      cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
     },
     {
       headerName: "Ship To",
@@ -774,11 +759,9 @@ class Grid extends React.Component {
   };
 
   refreshGrid = () => {
-    const { getPendingPoIndices, getVendors, getStatsForPendingPoIndices } = this.props;
-    
+    const { getPendingPoIndices, getVendors } = this.props;
     getPendingPoIndices();
     getVendors();
-    getStatsForPendingPoIndices();
   };
 
   defaultColDef = {
@@ -788,24 +771,18 @@ class Grid extends React.Component {
   };
 
   gridReady = (params) => {
-    const { currentUser } = this.props;
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-
-    if (currentUser && (!currentUser.is_admin)) {
-      this.columnApi.setColumnVisible('vendor.user.full_name', false);
-    }
   };
 
   onKeywordFilterChange = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getPendingPoIndices, getStatsForPendingPoIndices } = this.props;
+    const { setKeywordFilter, setPageNumber, getPendingPoIndices } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getPendingPoIndices();
-    getStatsForPendingPoIndices();
   }, 500);
 
   selectPoStatus = (status) => {
@@ -813,27 +790,10 @@ class Grid extends React.Component {
       setPoStatusFilter,
       setPageNumber,
       getPendingPoIndices,
-      getStatsForPendingPoIndices,
     } = this.props;
-
     setPoStatusFilter(status);
     setPageNumber(1);
     getPendingPoIndices();
-    getStatsForPendingPoIndices();
-  };
-
-  selectUser = (userId) => {
-    const {
-      setUserFilter,
-      setPageNumber,
-      getPendingPoIndices,
-      getStatsForPendingPoIndices,
-    } = this.props;
-
-    setUserFilter(Number(userId));
-    setPageNumber(1);
-    getPendingPoIndices();
-    getStatsForPendingPoIndices();
   };
 
   selectVendorFilter = (vendorId) => {
@@ -841,13 +801,10 @@ class Grid extends React.Component {
       setVendorNameFilter,
       setPageNumber,
       getPendingPoIndices,
-      getStatsForPendingPoIndices
     } = this.props;
-
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
     getPendingPoIndices();
-    getStatsForPendingPoIndices();
   };
 
   handleExportAsXslx = () => {
@@ -893,27 +850,16 @@ class Grid extends React.Component {
 
   render() {
     const {
-      pendingPoIndices,
-      currentUser
-    } = this.props;
-    const { 
       pagination,
       vendors,
-      stats,
-      users,
       total_records,
       purchaseOrders,
       fetching,
-      fetchingUsers,
-      fetchingStats,
       fetchingVendors
-    } = pendingPoIndices;
+    } = this.props;
     let vendorNamesList = [];
     const statuses = pendingPoStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
-    });
-    const usersList = users.map(({ id, full_name }) => {
-      return <Option key={id}>{full_name && full_name.trim() ? full_name : 'N/A'}</Option>;
     });
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({ id, name }) => {
@@ -922,7 +868,6 @@ class Grid extends React.Component {
     }
 
     const { selectedRows } = this.state
-    const isAdmin = (currentUser && currentUser.is_admin) || false;
     return (
       <div
         id="mainDivForPendingPoIndices"
@@ -932,37 +877,24 @@ class Grid extends React.Component {
           style={{ height: "54px" }}
           title="Confirmed Purchase Orders"
           extra={[
-            isAdmin && 
             <Select
               key="1"
               showSearch
               allowClear
               optionFilterProp="children"
-              style={{ width: "190px", marginRight: 5 }}
-              loading={fetchingUsers}
-              placeholder="Select User"
-              onChange={this.selectUser}
-            >
-              {usersList}
-            </Select>,
-            <Select
-              key="2"
-              showSearch
-              allowClear
-              optionFilterProp="children"
-              style={{ width: "145px", marginRight: 5 }}
+              style={{ width: "150px", marginRight: 5 }}
               placeholder="Select PO Status"
               onChange={this.selectPoStatus}
             >
               {statuses}
             </Select>,
             <Select
-              key="3"
+              key="2"
               allowClear
               showSearch
               loading={fetchingVendors}
               optionFilterProp="children"
-              style={{ width: "190px", marginRight: 5 }}
+              style={{ width: "220px", marginRight: 5 }}
               placeholder="Search by Vendors"
               onChange={this.selectVendorFilter}
             >
@@ -974,16 +906,15 @@ class Grid extends React.Component {
                   <Icon type="question-circle" />
                 </Tooltip>
               }
-              key="4"
+              key="3"
               onChange={(e) => {
                 e.persist();
                 this.onKeywordFilterChange(e);
               }}
               placeholder="Search ..."
-              style={{ width: 200, marginRight: '-5px' }}
+              style={{ width: 250 }}
             />,
             <Button
-              style={{ marginRight: '-5px' }}
               key='export-sale-data'
               onClick={this.handleExportAsXslx}
               type='primary'>
@@ -999,72 +930,63 @@ class Grid extends React.Component {
             </Button>
           ]}
         />
-        <div style={{ height: 'calc(100% - 54px)' }}>
-          <div style={{ padding: '10px', borderTop: '1px solid', borderBottom: '1px solid' }}>
-            <Spin tip="Loading..." spinning={fetchingStats}>
-              <Stats 
-                {...stats}
-              />
-            </Spin>
+        <Spin tip="Loading..." spinning={fetching}>
+          <div
+            className="ag-theme-balham"
+            style={{ height: "100%", padding: "10px" }}
+          >
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection="multiple"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={purchaseOrders}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onRowSelected={this.handleRowSelected}
+              onFilterChanged={this.onFilterChange}
+            />
           </div>
-          <Spin tip="Loading..." spinning={fetching}>
-            <div
-              className="ag-theme-balham"
-              style={{ height: '100%', padding: "10px" }}
-            >
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                rowSelection="multiple"
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                rowData={purchaseOrders}
-                rowHeight={30}
-                enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                sideBar={sideBar}
-                defaultColDef={this.defaultColDef}
-                onSortChanged={this.onSortChange}
-                onRowSelected={this.handleRowSelected}
-                onFilterChanged={this.onFilterChange}
+        </Spin>
+        <div style={{ marginTop: "5px", marginBottom: "3px", height: "23px" }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: "right" }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={["25", "50", "100"]}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, [start, end]) =>
+                  `${start}-${end} of ${total} items`
+                }
               />
-            </div>
-          </Spin>
-          <div style={{ marginTop: "5px", marginBottom: "3px", height: "23px" }}>
-            <Row gutter={24}>
-              <Col span={22}>
-                <Pagination
-                  style={{ float: "right" }}
-                  current={pagination.pageNumber}
-                  defaultPageSize={pagination.pageSize}
-                  pageSizeOptions={["25", "50", "100"]}
-                  showSizeChanger
-                  onShowSizeChange={this.onPageSizeChange}
-                  showQuickJumper
-                  total={total_records}
-                  onChange={this.onPageChange}
-                  showTotal={(total, [start, end]) =>
-                    `${start}-${end} of ${total} items`
-                  }
-                />
-              </Col>
-              <Col span={1}>
-                <div>
-                  <Button
-                    onClick={this.refreshGrid}
-                    key='refresh'
-                    type="primary"
-                    icon="reload"
-                  ></Button>
-                </div>
-              </Col>
-            </Row>
-          </div>
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button
+                  onClick={this.refreshGrid}
+                  key="2"
+                  type="primary"
+                  icon="reload"
+                ></Button>
+              </div>
+            </Col>
+          </Row>
         </div>
       </div>
     );

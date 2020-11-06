@@ -1,16 +1,11 @@
 
 const initialState = {
   fetching: false,
-  fetchingUsers: false,
   fetchingVendors: false,
-  fetchingStats: false,
   purchaseOrders: [],
-  stats: {},
   total_records: 0,
   vendors: [],
-  users: [],
   filters: [],
-  selectedUserIdFilter: null,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
@@ -20,12 +15,6 @@ const initialState = {
 
 const pendingPoIndices = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_USERID_FILTER_PENDING_PO_INDICES': {
-      return {
-        ...state,
-        selectedUserIdFilter: action.payload
-      };
-    }
     case 'SET_FILTERS_PENDING_PO_INDICES':
     case 'SET_SORT_OPTIONS_PENDING_PO_INDICES': {
       return {
@@ -33,48 +22,10 @@ const pendingPoIndices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_USERS_FOR_PENDING_PO_INDICES_REQUEST': {
-      return {
-        ...state,
-        fetchingUsers: true
-      };
-    }
-    case 'GET_USERS_FOR_PENDING_PO_INDICES_SUCCESS': {
-      return {
-        ...state,
-        fetchingUsers: false,
-        users: action.payload
-      };
-    }
-    case 'GET_USERS_FOR_PENDING_PO_INDICES_FAILED': {
-      return {
-        ...state,
-        fetchingUsers: false
-      };
-    }
     case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST': {
       return {
         ...state,
         fetchingVendors: true
-      };
-    }
-    case 'GET_STATS_FOR_PENDING_PO_INDICES_REQUEST': {
-      return {
-        ...state,
-        fetchingStats: true
-      };
-    }
-    case 'GET_STATS_FOR_PENDING_PO_INDICES_SUCCESS': {
-      return {
-        ...state,
-        fetchingStats: false,
-        stats: action.payload
-      };
-    }
-    case 'GET_STATS_FOR_PENDING_PO_INDICES_FAILED': {
-      return {
-        ...state,
-        fetchingStats: false
       };
     }
     case 'GET_RECON_EXCEL_REQUEST':
@@ -102,7 +53,7 @@ const pendingPoIndices = (state = initialState, action) => {
     case 'UPDATE_PENDING_PO_INDICES_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        fetching: false,
       };
     }
     case 'SET_PAGINATION_PENDING_PO_INDICES': {
