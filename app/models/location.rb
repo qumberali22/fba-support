@@ -9,6 +9,7 @@
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  removal_action :boolean          default(FALSE)
+#  warehouse_id   :integer
 #
 # Indexes
 #
@@ -31,7 +32,7 @@ class Location < ApplicationRecord
   end
 
   def insert_items(items, vendor_id)
-    lh = location_histories.find_by(user_id: user_id)
+    lh = location_histories.find_by(user_id: user_id, warehouse_id: warehouse_id)
     lh.update(end_time: nil) if lh.present? && location_items.without_work_order.sum(:quantity) < 1
     items.to_a.each do |item|
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
@@ -49,7 +50,7 @@ class Location < ApplicationRecord
   end
 
   def add_location_item(item)
-    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id], outbound_shipment_id: nil).first_or_create
+    location_item = location_items.where(user_id: user_id, warehouse_id: warehouse_id, storeditem_id: item[:storeditem_id], outbound_shipment_id: nil).first_or_create
     location_item.update(item_status: item[:item_status])
     location_item.update(sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
     location_item.update(unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
@@ -113,33 +114,32 @@ class Location < ApplicationRecord
   end
 
   def update_or_add_location(item)
-    location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"], outbound_shipment_id: nil).first_or_create
+    location_item = location_items.where(user_id: user_id, warehouse_id: warehouse_id, storeditem_id: item["storeditem_id"], outbound_shipment_id: nil).first_or_create
     location_item.update(sellable_quantity: location_item.sellable_quantity + item["sellable_quantity"].to_i) if item["sellable_quantity"].present?
     location_item.update(unsellable_quantity: location_item.unsellable_quantity + item["unsellable_quantity"].to_i) if item["unsellable_quantity"].present?
     location_item
   end
 
   def add_items_by_work_order(work_order, units)
-    location_item = location_items.where(user_id: user_id, storeditem_id: work_order.vendoritem_id, outbound_shipment_id: work_order.id).first_or_create
+    location_item = location_items.where(user_id: user_id, warehouse_id: warehouse_id, storeditem_id: work_order.vendoritem_id, outbound_shipment_id: work_order.id).first_or_create
     location_item.update(sellable_quantity: location_item.sellable_quantity + units)
   end
 
   def remove_items_from_location(items)
     items.to_a.each do |item|
       return "Missing Parameters!" if item["storeditem_id"].blank?
-      item = location_items.find_by(user_id: user_id, storeditem_id: item["storeditem_id"], outbound_shipment_id: nil)
+      item = location_items.find_by(user_id: user_id, warehouse_id: warehouse_id, storeditem_id: item["storeditem_id"], outbound_shipment_id: nil)
       item.destroy if item.present?
     end
     'Item Removed from location successfully!'
   end
 
-  def as_json(attrs = {})
-    {
-      id: id,
-      pallet: pallet,
-      row: row
-    }
+  def as_json(options = {})
+    super.tap do |hash|
+      hash["warehouse"] = User.find_by_id(warehouse_id).company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(warehouse_id)
+    end
   end
+
 
   def name
     "#{pallet}#{row}"

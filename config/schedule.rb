@@ -89,7 +89,7 @@ when 'production'
     rake "MwsHourly.new.process()", :environment => :production
   end
 
-  every 1.hour do
+  every 3.hours do
     runner "MwsThreeHourly.new.process()", :environment => :production
   end
 
@@ -214,10 +214,6 @@ when 'staging'
 
   every 1.month, at: '12:00 am' do
     rake "generate_invoices:storage_invoices", :environment => :staging
-  end
-
-  every 1.hour do
-    rake "drop_ship:fill_sqs_queue", :environment => :staging
   end
 
 when 'development'

@@ -4,7 +4,6 @@ class Api::V2::LocationsController < ActionController::API
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
   before_action :setup_user, only: [:add_items_to_storage]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location, :add_items_to_storage]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
@@ -15,11 +14,11 @@ class Api::V2::LocationsController < ActionController::API
   impersonates :user
 
   def index
-    if params[:user_id].present?
-      render json: Location.joins(:location_items).distinct.where('locations.user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
-    else
-      render json: Location.joins(:location_items).distinct.as_json, status: 200
-    end
+    warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    locations = Location.where(warehouse_id: warehouse.id).joins(:location_items)
+    locations = locations.distinct.where('locations.warehouse_id = ? OR locations.user_id IS NULL', params[:user_id]) if params[:user_id]
+    locations = locations.distinct.where('locations.warehouse_id = ?', params[:warehouse_id]) if params[:warehouse_id]
+    render json: locations.distinct.as_json, status: 200
   end
 
   def vendors
@@ -29,19 +28,13 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def get
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    locations = Location.where(warehouse_id: @warehouse.id)
     if params[:location_with_items] == "true"
-      if (current_user.is_owner? || current_user.owner_worker?)
-        locations = params[:user_id].present? ? Location.joins(:location_items).where('locations.user_id=? OR locations.user_id IS NULL', params[:user_id]) : Location.joins(:location_items)
-      else
-        locations = current_user.locations.joins(:location_items)
-      end
+      locations = params[:user_id].present? ? locations.where('user_id=? OR user_id IS NULL', params[:user_id]).joins(:location_items) : locations.joins(:location_items)
       render json: locations.distinct, status: 200
     else
-      if (current_user.is_owner? || current_user.owner_worker?)
-        locations = params[:user_id].present? ? Location.where('user_id=? OR user_id IS NULL', params[:user_id]) : Location.all
-      else
-        locations = current_user.locations
-      end
+      locations = params[:user_id].present? ? locations.where('user_id=? OR user_id IS NULL', params[:user_id]) : locations
       render json: locations, status: 200
     end
   end
@@ -51,6 +44,7 @@ class Api::V2::LocationsController < ActionController::API
     map_filters(params[:filters_hash])
     location_items = current_user.location_items.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
+    location_items = location_items.where(warehouse_id: @warehouse_id) if @warehouse_id.present?
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -58,7 +52,8 @@ class Api::V2::LocationsController < ActionController::API
   def stored_items
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
-    location_items = LocationItem.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    location_items = LocationItem.where(warehouse_id: warehouse.id).left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
     location_items = location_items.where(user_id: @user_id) if @user_id.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
     totalRecords = location_items.count
@@ -75,6 +70,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def add_items_to_storage
     @location = Location.find_by_id(params[:id])
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @user && @location.user_id && @location.user_id != @user.id
     message, status = @location.insert_items(params[:location_items], params[:vendor_id])
     render json: {success: (message.include? " successfully") ? true : false, message: message}, status: status
@@ -95,6 +91,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def remove_items
     @location = Location.find(params[:id])
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     render json: {success: true, message: @location.remove_items_from_location(location_params["location_items"])}, status: 200
   end
 
@@ -110,7 +107,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def users
-    render json: User.joins(:locations).distinct.as_json, status: 200
+    locations = User.joins(:locations)
+    locations = locations.where(locations: {warehouse_id: params[:warehouse_id]}) if params[:warehouse_id].present?
+    render json: locations.distinct.as_json, status: 200
+  end
+
+  def warehouses_by_user
+    user = params[:user_id].present? ? User.find_by_id(params[:user_id]) : current_user
+    users = User.where(id: Location.where(user_id: user.id).pluck(:warehouse_id))
+    warehouses = []
+    users.each do |user_warehouse|
+      warehouse = user_warehouse.company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(user_warehouse.id)
+      warehouses << warehouse if warehouse.present?
+    end
+    render json: {warehouses: warehouses}, status: 200
   end
 
   def add_to_po
@@ -202,6 +212,8 @@ class Api::V2::LocationsController < ActionController::API
         @user_id = filter[:value]
       when "location_id"
         @location_id = filter[:value]
+      when "warehouse_id"
+        @warehouse_id = filter[:value]
       end
     end
   end
@@ -228,42 +240,28 @@ class Api::V2::LocationsController < ActionController::API
     @location_item = LocationItem.find(params[:id])
   end
 
-  def check_authorise_user
-    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) if !(current_user.is_owner? || current_user.owner_worker?)
-  end
-
   def check_location_availability
-    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
+    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"], warehouse_id: @warehouse.id)
     ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
   end
 
   def update_log_history
     if @location.location_items.without_work_order.sum(:quantity) < 1
-      lh = @location.location_histories.find_by(user_id: @user.id)
+      lh = @location.location_histories.find_by(user_id: @user.id, warehouse_id: @warehouse.id)
       lh.update(end_time: Time.now) if lh.present?
     end
   end
 
   def assign_location
-    @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"])
+    @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"], warehouse_id: @warehouse.id)
     @location.update(user_id: @user.id)
-
-    storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
-    storage_invoice.update(
-      name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
-      status: "Open"
-    )
-    return unless location_params["location_items"].present?
-
-    if storage_invoice.storage_invoice_line_items.where(location_id: @location.id, in_use: true).blank?
-      storage_invoice.locations << @location
-    end
-    @user.location_histories.where(location_id: @location.id).where.not(end_time: nil).first_or_create
+    @user.location_histories.where(warehouse_id: @warehouse.id, location_id: @location.id).where.not(end_time: nil).first_or_create
   end
 
   def set_user
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"]].any?(&:blank?)
     @user = User.find(location_params["user_id"])
+    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
   end
 
   def setup_user

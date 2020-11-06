@@ -674,6 +674,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     inbound_shipment_items = []
     prep_details = []
+    update_prepinstructions(work_order.vendoritem.seller_sku.id)
     prep_instructions = work_order.vendoritem.seller_sku.prepinstruction
     if prep_instructions.present?
       prep_instructions.split(',').each do |prep|

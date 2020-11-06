@@ -254,7 +254,7 @@ class PendingPo < ApplicationRecord
       hash["bundle_fee"] = bundle_fee
       hash["box_fee"] = box_fee
       hash["package_quantity"] = vendoritem.vendorasin&.packagequantity
-      hash["prep_fee_estimate"] = vendoritem.prep_fee
+      hash["prep_fee_estimate"] = vendoritem.prep_fee.to_f.round(2)
       hash["sku_status"] = vendoritem.try(:seller_sku).try(:sku_status)
       hash["vendor"] = vendoritem.vendor.name
       hash["customer"] = vendoritem.vendor.user.full_name

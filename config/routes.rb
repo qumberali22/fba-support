@@ -339,6 +339,7 @@ Rails.application.routes.draw do
           get :users
           get :vendors
           get :get
+          get :warehouses_by_user
         end
         member do
           delete :remove_items

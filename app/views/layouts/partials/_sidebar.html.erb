@@ -150,7 +150,7 @@
               <% end %>
            </li>
          <% end %>
-         
+
 
          <% if !(current_user.warehouse_worker?) %>
             <li class="<%= 'active' if controller?('react/reprice') %>">
@@ -162,18 +162,21 @@
                   <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
                      <%= link_to 'Dashboard', react_reprice_dashboard_path %>
                   </li>
-                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
-                     <%= link_to 'Products', react_reprice_products_path %>
-                  </li>
-                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
-                     <%= link_to 'Strategies', react_reprice_strategies_path %>
-                  </li>
-                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_price_history') %>">
-                     <%= link_to 'Price History', react_reprice_price_history_path %>
-                  </li>
-                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_settings') %>">
-                     <%= link_to 'Settings', react_reprice_settings_path %>
-                  </li>
+
+                  <% if !(current_user.is_owner?) %>
+                     <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
+                        <%= link_to 'Products', react_reprice_products_path %>
+                     </li>
+                     <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
+                        <%= link_to 'Strategies', react_reprice_strategies_path %>
+                     </li>
+                     <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_price_history') %>">
+                        <%= link_to 'Price History', react_reprice_price_history_path %>
+                     </li>
+                     <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_settings') %>">
+                        <%= link_to 'Settings', react_reprice_settings_path %>
+                     </li>
+                  <% end %>
                </ul>
             </li>
          <% end %>
@@ -386,7 +389,7 @@
                   <%= link_to 'Subscription', react_subscription_invoices_path %>
                   </li>
 
-                 <% if current_user.admin? %>
+                 <% if current_user.is_warehouse_owner_admin? %>
                     <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
                        <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
                     </li>

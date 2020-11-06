@@ -127,7 +127,7 @@ class Api::V2::PendingPosController < ActionController::API
       ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
-      if user.declined_invoices_present? and !(user.is_owner_repricer?)
+      if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
         UserMailer.notify_recieving_blocked(user).deliver_now
         render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
         return
@@ -215,21 +215,22 @@ class Api::V2::PendingPosController < ActionController::API
     if current_user.admin? || current_user.owner_worker?
       @users = User.joins(:pending_pos).distinct
       response = {
-        users: @users
+        users: @users,
+        message: "Users Fetched Successfully!"
       }
     elsif current_user.is_affiliate_manager?
       @users = current_user.affiliates.joins(:pending_pos).distinct
       response = {
-        users: @users
+        users: @users,
+        message: "Users Fetched Successfully!"
       }
     else
       response = {
-        status: 404,
-        message: "You are not allowed to do this action",
-        users: []
+        users: [current_user],
+        message: "Users Fetched Successfully!"
       }
     end
-    render json: response
+    render json: response, status: 200
   end
 
   def create_ship_plan

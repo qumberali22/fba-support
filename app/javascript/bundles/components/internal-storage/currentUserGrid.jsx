@@ -42,9 +42,10 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const { getCurrentUserLocationsItems, getUserLocations } = this.props;
+    const { getCurrentUserLocationsItems, getUserLocations, getWarehouses } = this.props;
     getCurrentUserLocationsItems();
     getUserLocations();
+    getWarehouses();
   }
 
   componentDidUpdate() {
@@ -67,6 +68,12 @@ class Grid extends React.Component {
   }
 
   columnDefinitions = [
+    {
+      headerName: "Warehouse",
+      field: "location.warehouse.name",
+      width: 190,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
     {
       headerName: "Location",
       field: "location",
@@ -331,21 +338,41 @@ class Grid extends React.Component {
     getCurrentUserLocationsItems();
   }, 500)
 
+  setWarehouseFilter = (value) => {
+    const { setFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
+    setFilter({ field: 'warehouse_id', value});
+    setPageNumber(1);
+    getCurrentUserLocationsItems();
+  }
+
   render() {
     const { currentUserInternalStorage } = this.props;
-    const { totalRecords, locationsItems, locations, fetching, pagination } = currentUserInternalStorage;
+    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[] } = currentUserInternalStorage;
     let locationsList = [];
     if (locations && locations.length) {
       locationsList = locations.map(({id, pallet, row}) => {
         return <Option key={id}>{`${row}${pallet}`}</Option>;
       });
     }
+
+    const warehousesOptions = warehouses.map(({ warehouse_id, name }) => <Option key={warehouse_id}>{name}</Option>);
     return (
       <div id='mainDivForCurrentUserInternalStorage' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
+            <Select
+              key='dropdowm-warehouse'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: '5px' }}
+              placeholder='Search by Warehouse'
+              onChange={this.setWarehouseFilter}>
+              {warehousesOptions}
+            </Select>,
             <Select
               key='1'
               maxTagTextLength={10}

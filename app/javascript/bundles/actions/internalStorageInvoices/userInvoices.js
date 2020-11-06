@@ -41,6 +41,33 @@ export const getUserStorageInvoices = () => (dispatch, getState) => {
   });
 };
 
+export const getWarehouses = () => (dispatch) => {
+  dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_INVOICES_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/locations/warehouses_by_user'
+  }).then(({ data }) => {
+    const { warehouses } = data || {};
+    dispatch({
+      type: 'GET_WAREHOUSES_FOR_USER_STORAGE_INVOICES_SUCCESS',
+      payload: { warehouses }
+    });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET WAREHOUSES',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_INVOICES_FAILED' });
+  });
+};
+
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_USER_STORAGE_INVOICES', payload: { pageNumber } });
 };
@@ -99,6 +126,26 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     }
   } else if (keyword) {
     filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_USER_STORAGE_INVOICES', payload: { filters } });
+};
+
+export const setWarehouseFilter = (warehouseId) => (dispatch, getState) => {
+  const { filters } = getState().userStorageInvoices;
+
+  const filterIndex = findIndex(filters, { field: 'warehouse_id' });
+  if (filterIndex === -1) {
+    if (warehouseId) {
+      filters.push({
+        field: 'warehouse_id',
+        operator: '=',
+        value: warehouseId
+      });
+    }
+  } else if (warehouseId) {
+    filters[filterIndex].value = warehouseId;
   } else {
     filters.splice(filterIndex, 1);
   }
