@@ -10,6 +10,7 @@ import ScheduledFeedJob from './ScheduledFeedJob.jsx';
 import FeedJobModal from './FeedJobModal.jsx';
 
 import { exportAsXlsx } from '../../../../actions/utils/export';
+import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -102,7 +103,9 @@ class Grid extends React.Component {
     isModalForCompanyAddressVisible: false,
     appWarehouses: true,
     sendEmail: true,
-    isFeedModalVisible: false
+    isFeedModalVisible: false,
+    childNodeToBeRefreshed: {},
+    isChildNodeCheckboxChecked: false
   }
 
   formatAmount = (amount) => {
@@ -135,6 +138,12 @@ class Grid extends React.Component {
       }
     });
   }
+
+  clearChildRefreshedRow = () => {
+    this.setState({
+      childNodeToBeRefreshed: {}
+    });
+  };
 
   componentDidUpdate(prevProps) {
     if (!this.props.fetchiing && this.gridApi) {
@@ -934,7 +943,6 @@ class Grid extends React.Component {
       const hold_for_pictures = holdForPictureIdList.includes(id)
       return { id, hold_for_pictures };
     });
-
     createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
       const { success } = payload;
       if (success) {
@@ -969,7 +977,7 @@ class Grid extends React.Component {
     });
   }
 
-  createIgnoredItemIdsList = (itemId) => {
+  createIgnoredItemIdsList = (itemId, node, checked) => {
     let { allowGatedProductList } = this.state;
 
     const alreadyPresentId = allowGatedProductList.find((id) => id === itemId);
@@ -978,10 +986,17 @@ class Grid extends React.Component {
     } else {
       allowGatedProductList.push(itemId);
     }
-
-    this.setState({
-      allowGatedProductList
-    });
+    if (node) {
+      this.setState({
+        allowGatedProductList,
+        childNodeToBeRefreshed: node,
+        isChildNodeCheckboxChecked: checked
+      });
+    } else {
+      this.setState({
+        allowGatedProductList
+      });
+    }
   }
 
   updateHoldForPictureIdList = (itemId) => {
@@ -998,81 +1013,6 @@ class Grid extends React.Component {
       holdForPictureIdList
     });
   }
-
-  tableColumns = [
-    {
-      title: 'ASIN',
-      dataIndex: 'asin',
-      key: 'asin',
-    },
-    {
-      title: 'Name',
-      dataIndex: 'name',
-      key: 'name',
-      width: '15%'
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: '25%',
-      render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
-    },
-    {
-      title: 'Add Gated to PO',
-      key: 'action',
-      width: '7%',
-      render: ({key, status}) => <div style={{textAlign: 'center'}}><Checkbox disabled={this.state.showDownloadPDFButton ? true : (status === 'OK') || (!status)} onChange={() => this.createIgnoredItemIdsList(key)} /></div>
-    },
-    {
-      title: 'Hold for Pictures',
-      key: 'hold_for_pictures',
-      width: '6%',
-      render: ({ key, status }) => {
-        const { allowGatedProductList, showDownloadPDFButton } = this.state;
-
-        let disabled = false;
-        let tooltip = '';
-        if (showDownloadPDFButton || status === 'OK' || !status) {
-          disabled = true;
-          tooltip = 'Product is not gated.'
-        }
-
-        if (status && status !== 'OK' && !allowGatedProductList.includes(key)) {
-          disabled = true;
-          tooltip = 'Please first select add gated to PO.'
-        }
-
-        if (disabled) {
-          return (
-            <div style={{textAlign: 'center'}}>
-              <Tooltip title={tooltip}>
-                <Checkbox disabled={true} />
-              </Tooltip>
-            </div>
-          );
-        }
-
-        return (
-          <div style={{textAlign: 'center'}}>
-            <Checkbox
-              onChange={() => this.updateHoldForPictureIdList(key)}
-            />
-          </div>
-        );
-      }
-    },
-    {
-      title: 'Order Quantity',
-      dataIndex: 'quantity',
-      key: 'quantity',
-    },
-    {
-      title: 'Order Cost',
-      dataIndex: 'cost',
-      key: 'cost',
-    }
-  ];
 
   showButtonGroups = () => {
     const { appWarehouses } = this.state;
@@ -1141,7 +1081,7 @@ class Grid extends React.Component {
   };
 
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
+    const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
     const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
 
     const tableData = processedFeedItems && processedFeedItems.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
@@ -1259,14 +1199,16 @@ class Grid extends React.Component {
                         </Col>
                       </Row>
                     </div>
-                    <div style={{ marginTop: '5px', height: '80%', overflowY: 'auto' }}>
-                      <Table
-                        style={{border: '2px solid'}}
-                        pagination={false}
-                        bordered
-                        size='small'
-                        dataSource={tableData}
-                        columns={this.tableColumns} 
+                    <div style={{ height: '80%' }}>
+                      <PurchaseOrdersSummaryGrid
+                        clearChildRefreshedRow={this.clearChildRefreshedRow}
+                        updateHoldForPictureIdList={(itemId) => this.updateHoldForPictureIdList(itemId)}
+                        createIgnoredItemIdsList={(itemId, node, checked) => this.createIgnoredItemIdsList(itemId, node, checked)}
+                        childNodeToBeRefreshed={childNodeToBeRefreshed}
+                        allowGatedProductList={allowGatedProductList}
+                        showDownloadPDFButton={showDownloadPDFButton}
+                        isChildNodeCheckboxChecked={isChildNodeCheckboxChecked}
+                        tableData={tableData}
                       />
                     </div>
                   </div>
