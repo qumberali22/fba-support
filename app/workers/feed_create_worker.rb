@@ -28,6 +28,7 @@ class FeedCreateWorker
     if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
       error_sku_create = "Seller SKU is not created."
       error_sku_create += result[:error_message]
+      error_sku_create = "#{error_sku_create.slice(0,100)}..."
     end
 
     po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is null").update_all(feed_id: nil)
