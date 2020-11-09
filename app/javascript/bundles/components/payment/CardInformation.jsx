@@ -126,6 +126,11 @@ class CardInformation extends React.Component {
               )}
             />
             <div>
+              <video autoPlay={true} controls muted width='100%'>
+                <source src='https://sales-support-videos.s3-us-west-2.amazonaws.com/payment.mov'/>
+              </video>
+            </div>
+            <div>
               <Plans
                 {...this.state}
                 {...cardInformationProps}
