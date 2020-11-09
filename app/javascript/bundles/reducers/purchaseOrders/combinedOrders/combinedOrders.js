@@ -11,6 +11,7 @@ const initialState = {
   fetchingForCharging: false,
   fetchingForEmail: false,
   fetchingForApprove: false,
+  fetchingForUpdate: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -21,6 +22,19 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingForUpdate: true
+      };
+    }
+    case 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED':
+    case 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForUpdate: false
+      };
+    }
     case 'RESET_UNIQUE_ASINS': {
       return {
         ...state,

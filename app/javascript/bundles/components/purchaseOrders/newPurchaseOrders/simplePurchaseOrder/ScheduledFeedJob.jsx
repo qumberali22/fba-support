@@ -100,12 +100,9 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
                   <Tooltip title='View PO Items'>
                     <Button style={{ marginRight: 3 }} onClick={() => handleViewPoItems(poItems, setPoItemsDrawerVisible, setPoItems)} size='small' icon='exclamation-circle' type='primary'/>
                   </Tooltip>
-                  {
-                    status && status === 'processed' &&
-                    <Tooltip title='Confirm'>
-                      <Button style={{ marginRight: 3 }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'/>
-                    </Tooltip>
-                  }
+                  <Tooltip placement='topLeft' title={status === 'processed' ? 'Confirm' : (status === 'processing' ? 'PO is under confirmation process' : 'Cannot confirm an errored PO')}>
+                    <Button disabled={status !== 'processed' || false} style={{ marginRight: 3 }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'/>
+                  </Tooltip>
                   <Tooltip title='Discard'>
                     <Button onClick={() => confirmFeedDeletion(props, vendorFeedId, jobName)} size='small' icon='delete' type='danger'/>
                   </Tooltip>

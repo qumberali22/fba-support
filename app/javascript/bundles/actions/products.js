@@ -55,20 +55,21 @@ export const getProducts = (inventoryOf) => (dispatch, getState) => {
   });
 };
 
-export const fetchVendorNames = (inventoryOf) => (dispatch, getState) => {
+export const fetchVendorNames = (inventoryOf, for_inventory = false) => (dispatch) => {
   dispatch({ type: 'GET_VENDOR_NAMES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/seller_skus/vendors',
     params: {
-      inventory_of: inventoryOf
+      inventory_of: inventoryOf,
+      for_inventory
     }
   }).then(({ data }) => {
     const { message } = data;
     return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS', payload: message });
   }).catch((error) => {
-    notification['error']({
+    notification.error({
       message: 'FetchVendorNames',
       description: error.message,
       top: 65

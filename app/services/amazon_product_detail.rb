@@ -7,13 +7,11 @@ class AmazonProductDetail < BaseService
     @file_semaphore = Mutex.new
 
     @proxy_usage = proxy_usage
-    @proxy_array = Proxy.order("user DESC, id ASC").all
-    @proxy_count = @proxy_array.count
     @cur_proxy_index = 0
   end
 
   def start()
-    puts "Total proxies: #{@proxy_array.size}"
+    puts "Proxy Usage: #{@proxy_usage}"
     while (file = get_available_file())
       puts "File Id: #{file.id}, File Name: #{file.file_name}"
       entries = file.entries.where(service_status: 4).limit(@records_limit)

@@ -41,7 +41,7 @@ const columnDefinitions = [{
       cellRenderer: ({ value }) => (!value || value < 0) ? 'N/A' : value
     },{
         headerName: 'Cost',
-        field: 'order_quantity',
+        field: 'order_cost',
         width: 110,
         cellRenderer: ({ value }) => value && value >= 0 ? formatAmount(value) : 'N/A'
     }]

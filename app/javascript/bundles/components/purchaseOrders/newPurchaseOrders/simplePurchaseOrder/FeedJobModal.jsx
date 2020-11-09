@@ -37,16 +37,20 @@ const FeedJobModal = (props) => {
       cancelText='Close'>
         <div>
         <Form>
+            <div style={{ marginBottom: '13px' }}>
+              Kindly provide an email address where you will receive
+              an email regarding PO Confirmation.
+            </div>
             <Form.Item style={{ marginBottom: 0 }}>
               {getFieldDecorator('email', {
                 initialValue: vendorUserEmail,
                 rules: [{
                   type: 'email', message: 'Please enter a valid email!',
                 }, {
-                  required: true, message: 'Please input the users email!'
+                  required: true, message: 'Please enter a email!'
                 }],
               })(
-                <Input placeholder="Enter users email" />
+                <Input placeholder="Enter email" />
               )}
             </Form.Item>
           </Form>
