@@ -3,16 +3,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   impersonates :user
 
   def index
-    params[:filters_hash] = JSON.parse(params[:filters_hash])
-    query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
-                            PendingPoIndex.where(query).joins(vendor: :user)
-                          elsif current_user.warehouse_worker?
-                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
-                          else
-                            current_user.pending_po_indices.where(query).joins(vendor: :user)
-                          end
-
+    pending_po_indices = set_pending_po_indices
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)  unless params[:without_pagination]
     render json: {
@@ -231,6 +222,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def combined_data_of_pos
+    pending_po_indices = set_pending_po_indices
+    render json: {
+      pending_pos: PendingPo.stats(PendingPo.where(pending_po_index_id: pending_po_indices.uniq.ids))
+    }
+  end
+
   private
 
   def pending_po_indices_params
@@ -245,6 +243,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :invoice_approved_at,
       :is_skip_surcharge
     )
+  end
+
+  def set_pending_po_indices
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
+    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
+                            PendingPoIndex.where(query).joins(vendor: :user)
+                          elsif current_user.warehouse_worker?
+                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
+                          else
+                            current_user.pending_po_indices.where(query).joins(vendor: :user)
+                          end
+    pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
+    return pending_po_indices
   end
 
 end
