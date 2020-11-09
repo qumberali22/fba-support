@@ -792,7 +792,7 @@ class Grid extends React.Component {
 
   handleDownloadPDF = () => {
     const { allowGatedProductList } = this.state;
-    const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
+    const { getPurchaseOrderDetails, getFeedJobs, vendorId, pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
     const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
@@ -828,12 +828,12 @@ class Grid extends React.Component {
         orderInformation,
         orderLineItems: mappedList
       });
-      const { getPurchaseOrderDetails,  } = this.props;
-      getPurchaseOrderDetails().then(() => {
-        this.clearLocalState();
-        clearValidatedOrderItems();
-        clearPendingPoIndex();
-      });
+      this.clearLocalState();
+      clearValidatedOrderItems();
+      clearPendingPoIndex();
+
+      getFeedJobs(vendorId);
+      getPurchaseOrderDetails();
     }
 
     if (logoUrl) {
@@ -842,11 +842,12 @@ class Grid extends React.Component {
   
         sendToDownloadPOPDF();
       }).catch((error) => {
-        getPurchaseOrderDetails().then(() => {
-          this.clearLocalState();
-          clearValidatedOrderItems();
-          clearPendingPoIndex();
-        });
+        this.clearLocalState();
+        clearValidatedOrderItems();
+        clearPendingPoIndex();
+        
+        getFeedJobs(vendorId);
+        getPurchaseOrderDetails();
         notification.error({
           top: 65,
           message: 'CONVERT COMPANY IMAGE FOR PDF',
@@ -1082,7 +1083,7 @@ class Grid extends React.Component {
 
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId } = this.props;
 
     const tableData = processedFeedItems && processedFeedItems.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
@@ -1141,20 +1142,14 @@ class Grid extends React.Component {
           style={{marginTop:'55px'}}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
+            this.clearLocalState();
+            clearValidatedOrderItems();
+            clearSelectedItems();
             if (processedFeedItems && processedFeedItems.length){
-              getPurchaseOrderDetails(false).then(() => {
-                this.clearLocalState();
-                clearValidatedOrderItems();
-                clearSelectedItems();
-                (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
-              });
-            } else {
-              getPurchaseOrderDetails(false).then(() => {
-                this.clearLocalState();
-                clearValidatedOrderItems();
-                clearSelectedItems();
-              });
+              (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
             }
+            getFeedJobs(vendorId);
+            getPurchaseOrderDetails(false);
           }}
           maskClosable={false}
           destroyOnClose={true}
@@ -1238,12 +1233,13 @@ class Grid extends React.Component {
                     <Button
                       type='primary'
                       onClick={() => {
-                        const { getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
-                        getPurchaseOrderDetails().then(() => {
-                          this.clearLocalState();
-                          clearValidatedOrderItems();
-                          clearPendingPoIndex();
-                        });
+                        const { vendorId, getFeedJobs, getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
+                        this.clearLocalState();
+                        clearValidatedOrderItems();
+                        clearPendingPoIndex();
+
+                        getFeedJobs(vendorId);
+                        getPurchaseOrderDetails();
                       }}
                       style={{marginRight: '10px'}}>
                       Close without downloading PDF
