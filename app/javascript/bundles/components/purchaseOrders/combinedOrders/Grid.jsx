@@ -1000,6 +1000,7 @@ const Grid = (props) => {
     fetchingForNewCard,
     fetchingForCharging,
     fetchingForApprove,
+    fetchingForUpdate,
     getCombinedOrders,
     updateDistroCost,
     addNewCard,
@@ -1151,6 +1152,7 @@ const Grid = (props) => {
           fetchingForNewCard={fetchingForNewCard}
           fetchingForEmail={fetchingForEmail}
           fetchingForApprove={fetchingForApprove}
+          fetchingForUpdate={fetchingForUpdate}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
           closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 

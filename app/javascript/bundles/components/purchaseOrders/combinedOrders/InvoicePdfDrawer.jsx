@@ -138,7 +138,8 @@ const InvoicePdfPreview = (props) => {
     savePaymentDataForCreditMemo,
     approveInvoice,
     sendEmailForSalesConfirmation,
-    skipCreditSubCharge
+    skipCreditSubCharge,
+    fetchingForUpdate
   } = props;
   const {
     balanceDue,
@@ -170,7 +171,7 @@ const InvoicePdfPreview = (props) => {
               {
                 pdfType === 'salesOrder' &&
                 <Checkbox disabled={(salesConfirmationEmailSentAt || isInvoiceAlreadyCharged || Number(balanceDue) <= 0) ? true : false} checked={isSkipSurcharged} onChange={({ target }) => handleSkipCreditSubCharge(skipCreditSubCharge, pendingPoIndexId, target.checked)}>
-                  Skip credit sub-charge
+                  Skip credit surcharge
                 </Checkbox>
               }
             </div>
@@ -209,7 +210,7 @@ const InvoicePdfPreview = (props) => {
                     {moment(salesConfirmationEmailSentAt).format('LL - hh:mm A')}
                   </p>
                 }
-                <Button loading={fetchingForEmail} disabled={fetchingForEmail} type='primary' onClick={() => handleSendEmail(sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras)}>
+                <Button loading={fetchingForEmail} disabled={fetchingForEmail || fetchingForUpdate} type='primary' onClick={() => handleSendEmail(sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras)}>
                   <FontAwesomeIcon
                     style={{ marginLeft: 7, marginRight: 5 }}
                     icon='envelope'
@@ -219,7 +220,7 @@ const InvoicePdfPreview = (props) => {
                 <Button
                   style={{ marginLeft: 5 }}
                   onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
-                  disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail} 
+                  disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
                   icon='dollar' 
                   loading={fetchingForCharging}
                   type="primary">
