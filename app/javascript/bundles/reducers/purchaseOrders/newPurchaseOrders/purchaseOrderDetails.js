@@ -49,7 +49,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         savingFeedJob: false,
         processedFeedItems: [],
-        vendorFeed: {}
+        vendorFeed: {},
+        selectedItems: []
       };
     }
     case 'CREATE_FEED_JOBS_FAILED': {
@@ -223,7 +224,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'CLEAR_VALIDATED_ORDER_ITEMS': {
       return {
         ...state,
-        validatedOrders: []
+        processedFeedItems: []
       };
     }
     case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {

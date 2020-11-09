@@ -787,7 +787,7 @@ class Grid extends React.Component {
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
     const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
-    const { validatedOrders } = this.props;
+    const { processedFeedItems } = this.props;
     let mappedList = [];
 
     let base64Image = null;
@@ -809,9 +809,9 @@ class Grid extends React.Component {
 
       let purchaseOrderItems = [];
       if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+        purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
       } else {
-        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+        purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
       }
       mappedList = this.mapListForDownloading(purchaseOrderItems);
 
@@ -855,7 +855,7 @@ class Grid extends React.Component {
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
     const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
-    const { validatedOrders } = this.props;
+    const { processedFeedItems } = this.props;
     let mappedList = [];
 
     let base64Image = null;
@@ -877,9 +877,9 @@ class Grid extends React.Component {
 
       let purchaseOrderItems = [];
       if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+        purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
       } else {
-        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+        purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
       }
       mappedList = this.mapListForDownloading(purchaseOrderItems);
 
@@ -922,12 +922,12 @@ class Grid extends React.Component {
 
   handleConfirm = () => {
     const { defaultCompanyAddress, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
-    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
+    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, processedFeedItems } = this.props;
     let purchaseOrderItems = [];
     if (allowGatedProductList && allowGatedProductList.length) {
-      purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
+      purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
     } else {
-      purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+      purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
     }
 
     purchaseOrderItems = purchaseOrderItems.map(({ id }) => {
@@ -1332,19 +1332,18 @@ class Grid extends React.Component {
 
   showConfirmButton = () => {
     const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList } = this.state;
-    const { validatedOrders } = this.props;
+    const { processedFeedItems } = this.props;
 
     let validator = false;
-    if (validatedOrders.length) {
-      const count = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK')).length;
+    if (processedFeedItems.length) {
+      const count = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK')).length;
 
       if (count === 0 && allowGatedProductList.length === 0) validator = true;
     }
-
     return (
       <div>
         {
-          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
+          (!((defaultCompanyAddress && defaultCompanyAddress >= 0) && (defaultVendorAddress && defaultVendorAddress >= 0))) ? 
             <div>
               <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
               <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
