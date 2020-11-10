@@ -1,4 +1,3 @@
-
 const initialState = {
   fetching: false,
   fetchingFeedJobs: false,
@@ -49,7 +48,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         savingFeedJob: false,
         processedFeedItems: [],
-        vendorFeed: {}
+        selectedItems: []
       };
     }
     case 'CREATE_FEED_JOBS_FAILED': {
@@ -119,19 +118,19 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
-      }
+      };
     }
     case 'SET_REORDER_SUGGESTION_DAYS': {
       return {
         ...state,
         ...action.payload
-      }
+      };
     }
     case 'SET_VENDOR_ID': {
       return {
         ...state,
         ...action.payload
-      }
+      };
     }
     case 'SET_FILTERS_PURCHASE_ORDER_DETAILS':
     case 'SET_SORT_OPTIONS_PURCHASE_ORDER_DETAILS': {
@@ -223,7 +222,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'CLEAR_VALIDATED_ORDER_ITEMS': {
       return {
         ...state,
-        validatedOrders: []
+        processedFeedItems: []
       };
     }
     case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {

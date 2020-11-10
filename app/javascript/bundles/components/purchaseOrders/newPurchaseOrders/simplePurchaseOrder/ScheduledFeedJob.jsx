@@ -6,8 +6,13 @@ import PoItemsDrawer from './poItemsDrawer.jsx';
 const { confirm } = Modal;
 
 const handleFeedRefresh = (props) => {
-  const { getFeedJobs, vendorId } = props;
-  getFeedJobs(vendorId);
+  const { getPurchaseOrderDetails, getFeedJobs, vendorId } = props;
+  getFeedJobs(vendorId).then(({ payload }) => {
+    const { vendor_feed: vendorFeed } = payload;
+    if (vendorFeed && vendorFeed.status === 'errored') {
+      getPurchaseOrderDetails(false);
+    }
+  });
 };
 
 const handleViewPoItems = (poItems, setPoItemsDrawerVisible, setPoItems) => {
@@ -44,12 +49,13 @@ const handleConfirmPo = (props, vendorFeedId) => {
 };
 
 const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisible, setPoItems) => {
-  const { name, status, pos, id: vendorFeedId } = vendorFeed || {};
+  const { name, status, pos, id: vendorFeedId, error_message } = vendorFeed || {};
   const dataSource = [{
     name, 
     status, 
     poItems: pos,
     vendorFeedId,
+    error_message,
     key: vendorFeedId || 1
   }];
 
@@ -58,7 +64,7 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       title: 'Name',
       dataIndex: 'name',
       key: 'name',
-      width: 500,
+      width: 400,
       render: (feedName) => feedName || 'N/A'
     },
     {
@@ -76,17 +82,38 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       }
     },
     {
+      title: 'Error Message',
+      dataIndex: 'error_message',
+      key: 'error_message',
+      width: 170,
+      render: (errorMessage) => {
+        if (errorMessage){
+          const shortErrorMessage = errorMessage.length > 27 ? `${errorMessage.substring(0, 27)}...` : errorMessage;
+          return (
+            <div>
+              <Tooltip placement='topLeft' title={errorMessage}>
+                <Tag color='#FF4848'>
+                  {shortErrorMessage}
+                </Tag>
+              </Tooltip>
+            </div>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    },
+    {
       title: 'Total PO Items',
       dataIndex: 'poItems',
       key: 'poItems',
-      width: 160,
+      width: 150,
       render: (poItems) => poItems && poItems.length ? poItems.length : 'N/A'
     },
     {
       title: 'Actions',
       dataIndex: 'actions',
       key: 'actions',
-      width: 190,
+      width: 210,
       render: (data, record) => {
         const { vendorFeedId, name: jobName, poItems, status } = record;
         return (
@@ -100,12 +127,9 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
                   <Tooltip title='View PO Items'>
                     <Button style={{ marginRight: 3 }} onClick={() => handleViewPoItems(poItems, setPoItemsDrawerVisible, setPoItems)} size='small' icon='exclamation-circle' type='primary'/>
                   </Tooltip>
-                  {
-                    status && status === 'processed' &&
-                    <Tooltip title='Confirm'>
-                      <Button style={{ marginRight: 3 }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'/>
-                    </Tooltip>
-                  }
+                  <Tooltip placement='topLeft' title={status === 'processed' ? 'Confirm' : (status === 'processing' ? 'PO is under confirmation process' : 'Cannot confirm an errored PO')}>
+                    <Button disabled={status !== 'processed' || false} style={{ marginRight: 3 }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'/>
+                  </Tooltip>
                   <Tooltip title='Discard'>
                     <Button onClick={() => confirmFeedDeletion(props, vendorFeedId, jobName)} size='small' icon='delete' type='danger'/>
                   </Tooltip>

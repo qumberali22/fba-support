@@ -33,7 +33,7 @@ class FeedCreateWorker
     po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is null").update_all(feed_id: nil)
     po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
     if po_items.count == 0
-      feed.update(error_message: error_sku_create, status: "errored")
+      feed.update(error_message: error_sku_create.to_s.first(100), status: "errored")
       po_items.update_all(feed_id: nil)
       UserMailer.feed_processing_error(feed).deliver_now
       return
@@ -55,7 +55,7 @@ class FeedCreateWorker
       end
     end
     UserMailer.feed_completion(feed).deliver_now
-    feed.update(status: "processed")
+    feed.update(error_message: error_sku_create.to_s.first(100), status: "processed")
   end
 
 end
