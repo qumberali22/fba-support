@@ -55,7 +55,7 @@ class FeedCreateWorker
       end
     end
     UserMailer.feed_completion(feed).deliver_now
-    feed.update(status: "processed")
+    feed.update(error_message: error_sku_create.to_s.first(100), status: "processed")
   end
 
 end
