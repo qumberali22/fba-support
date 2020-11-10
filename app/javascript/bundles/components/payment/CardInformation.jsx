@@ -126,9 +126,16 @@ class CardInformation extends React.Component {
               )}
             />
             <div>
-              <video autoPlay={true} controls muted width='100%'>
-                <source src='https://sales-support-videos.s3-us-west-2.amazonaws.com/payment.mov'/>
-              </video>
+              <div className="homepage-video  text-center">
+                <iframe
+                  className="Homepage-innerVideo"
+                  src="https://player.vimeo.com/video/476975555?autoplay=1&loop=1&autopause=0"
+                  frameBorder="0"
+                  scrolling="no"
+                  allow="autoplay; fullscreen"
+                  allowFullScreen>
+                </iframe>
+              </div>
             </div>
             <div>
               <Plans
