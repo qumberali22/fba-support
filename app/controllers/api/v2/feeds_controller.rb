@@ -6,7 +6,7 @@ class Api::V2::FeedsController < ActionController::API
   def create
     vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
     if vendor_feed.present?
-      if vendor_feed.status != 'errored'
+      if vendor_feed.status.errored?
         render json: {
           status: 406,
           message: "Your last Feed is in process, you can not place another one"

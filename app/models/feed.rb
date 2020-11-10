@@ -30,4 +30,8 @@ class Feed < ApplicationRecord
     end
   end
 
+  def errored?
+    status == 'errored'
+  end
+
 end
