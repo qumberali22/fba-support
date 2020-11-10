@@ -1,5 +1,5 @@
 class Api::V2::FeedsController < ActionController::API
-  #before_action :authenticate_user!
+  before_action :authenticate_user!
   include ::SellerSkusHelper
   impersonates :user
 
