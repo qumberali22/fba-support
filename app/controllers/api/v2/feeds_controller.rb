@@ -1,15 +1,21 @@
 class Api::V2::FeedsController < ActionController::API
-  before_action :authenticate_user!
+  #before_action :authenticate_user!
   include ::SellerSkusHelper
   impersonates :user
 
   def create
-    if Vendor.find_by_id(params[:vendor_id]).feed.present?
-      render json: {
-        status: 406,
-        message: "Your last Feed is in process, you can not place another one"
-      }
-      return
+    vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
+    if vendor_feed.present?
+      if vendor_feed.status != 'errored'
+        render json: {
+          status: 406,
+          message: "Your last Feed is in process, you can not place another one"
+        }
+        return
+      else
+        vendor_feed.pos.update_all(feed_id: nil)
+        vendor_feed.destroy
+      end
     end
     @feed = Feed.new(name: FeedService.new.feed_name(params[:vendor_id], params[:purchase_order_ids].length),
                      vendor_id: params[:vendor_id], mail_to: params[:mail_to])
