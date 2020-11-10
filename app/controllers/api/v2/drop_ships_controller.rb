@@ -25,7 +25,8 @@ class Api::V2::DropShipsController < ActionController::API
         row["bundle_quantity"]
       ]
     end
-    DropShipMapping.import(columns, values, on_duplicate_key_ignore: true)
+
+    DropShipMapping.import(columns, values, on_duplicate_key_update: [:bundle_quantity])
     @message = "Added successfully!"
     check_or_subscribe()
     DropShipService.new.fill_sqs_queue_for_given_user(@user.id)
