@@ -2,12 +2,13 @@ class InvoicesController < ApplicationController
   before_action :authenticate_user!
   before_action :authenticate_manager, only: [:index]
   before_action :set_invoice_item, only: [:show]
+  skip_before_action :check_basic_plan, only: :index
   def index
     @user_option = User.where(id: PendingPo.joins(vendoritem: :vendor).joins("INNER JOIN users on vendors.user_id = users.id").pluck("users.id"))
     @vendor_option = Vendor.where(id: PendingPo.joins(vendoritem: :vendor).pluck("vendors.id"))
     @po_option = PendingPoIndex.all
   end
-  
+
   def show
     respond_to do |format|
       format.html do
@@ -101,13 +102,13 @@ class InvoicesController < ApplicationController
     end
 
     invoice = Invoice.where(:invoice_name => invoice_name).first_or_create
-    
-    invoice_item = invoice.invoice_items.where(:pending_po_id => po_id).first_or_create    
+
+    invoice_item = invoice.invoice_items.where(:pending_po_id => po_id).first_or_create
 
     invoice_item.quantity = txt_invoice_qty
     invoice_item.cost = txt_invoice_cost
-    
-    invoice_item.save 
+
+    invoice_item.save
 
     render json: {'status'=>true}
 
