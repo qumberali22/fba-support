@@ -6,8 +6,13 @@ import PoItemsDrawer from './poItemsDrawer.jsx';
 const { confirm } = Modal;
 
 const handleFeedRefresh = (props) => {
-  const { getFeedJobs, vendorId } = props;
-  getFeedJobs(vendorId);
+  const { getPurchaseOrderDetails, getFeedJobs, vendorId } = props;
+  getFeedJobs(vendorId).then(({ payload }) => {
+    const { vendor_feed: vendorFeed } = payload;
+    if (vendorFeed && vendorFeed.status === 'errored') {
+      getPurchaseOrderDetails(false);
+    }
+  });
 };
 
 const handleViewPoItems = (poItems, setPoItemsDrawerVisible, setPoItems) => {
@@ -44,12 +49,13 @@ const handleConfirmPo = (props, vendorFeedId) => {
 };
 
 const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisible, setPoItems) => {
-  const { name, status, pos, id: vendorFeedId } = vendorFeed || {};
+  const { name, status, pos, id: vendorFeedId, error_message } = vendorFeed || {};
   const dataSource = [{
     name, 
     status, 
     poItems: pos,
     vendorFeedId,
+    error_message,
     key: vendorFeedId || 1
   }];
 
@@ -76,10 +82,30 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       }
     },
     {
+      title: 'Error Message',
+      dataIndex: 'error_message',
+      key: 'error_message',
+      render: (errorMessage) => {
+        if (errorMessage){
+          const shortErrorMessage = errorMessage.length > 27 ? `${errorMessage.substring(0, 27)}...` : errorMessage;
+          return (
+            <div>
+              <Tooltip placement='topLeft' title={shortErrorMessage}>
+                <Tag color='#FF4848'>
+                  {shortErrorMessage}
+                </Tag>
+              </Tooltip>
+            </div>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    },
+    {
       title: 'Total PO Items',
       dataIndex: 'poItems',
       key: 'poItems',
-      width: 160,
+      width: 130,
       render: (poItems) => poItems && poItems.length ? poItems.length : 'N/A'
     },
     {

@@ -2,18 +2,20 @@ import React from 'react';
 import { Modal, Input, Form } from 'antd';
 
 const handleFeedJobSubmission = (props, closeFeedModal) => {
-  const { form, selectedItems, vendorId, createFeedJob, getFeedJobs, getPurchaseOrderDetails } = props;
+  const { form, gridApi, selectedItems, vendorId, createFeedJob, getFeedJobs, getPurchaseOrderDetails } = props;
   form.validateFieldsAndScroll((err, values) => {
     if (!err) {
       const { email } = values;
       const purchaseOrderIds = selectedItems.map(({ poItem }) => poItem.id);
       createFeedJob(vendorId, email, purchaseOrderIds).then(({ payload: status }) => {
         closeFeedModal();
+        gridApi.deselectAll();
         if (status === 200) {
           getFeedJobs(vendorId);
           getPurchaseOrderDetails(false);
         }
       }).catch(() => {
+        clearValidatedOrderItems();
         closeFeedModal();
       });
     };

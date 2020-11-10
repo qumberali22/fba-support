@@ -61,8 +61,8 @@ class Grid extends React.Component {
     setVendorId(vendorId);
 
     getFeedJobs(vendorId);
-    getPurchaseOrderDetails().then(({payload}) => {
-      const { vendor_addresses, company } = payload;
+    getPurchaseOrderDetails().then(({ payload }) => {
+      const { vendor_addresses, company } = payload || {};
       if (vendor_addresses && vendor_addresses.length){
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
         this.setState({
@@ -1069,6 +1069,7 @@ class Grid extends React.Component {
     return (
       <FeedJobModal
         {...this.props}
+        gridApi={this.gridApi}
         isFeedModalVisible={isFeedModalVisible}
         closeFeedModal={this.closeFeedModal}
       />
@@ -1438,13 +1439,13 @@ class Grid extends React.Component {
     const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div style={{ height: '130px', padding: '10px' }}>
+        <div style={{ height: '143px', padding: '10px' }}>
           <ScheduledFeedJob 
             setDrawerVisibleForConfirmation={this.viewDrawerForConfirmation}
             {...this.props}
           />
         </div> 
-        <div style={{ height: 'calc(100% - 130px)' }}>
+        <div style={{ height: 'calc(100% - 143px)' }}>
           <PageHeader
             style={{ height: '54px' }}
             title={vendorName}
