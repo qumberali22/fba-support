@@ -6,7 +6,6 @@ production:
   - critical
   - file_uploads
   - finalize_files
-  - po_files
   - default
   - low
   - mws
