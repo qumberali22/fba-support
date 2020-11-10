@@ -4,7 +4,7 @@
 #
 #  id                   :integer          not null, primary key
 #  site_name            :string(255)
-#  site_identifier      :string(255)
+#  site_identifier      :text(65535)
 #  amazon_identifier    :string(255)
 #  last_updated_at      :datetime
 #  old_price            :float(24)
