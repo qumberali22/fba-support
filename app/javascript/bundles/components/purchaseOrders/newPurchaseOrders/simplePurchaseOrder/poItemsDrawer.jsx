@@ -37,12 +37,14 @@ const columnDefinitions = [{
     children: [{
       headerName: 'Quantity',
       field: 'order_quantity',
-      width: 130,
+      width: 100,
+      pinned: 'right',
       cellRenderer: ({ value }) => (!value || value < 0) ? 'N/A' : value
     },{
         headerName: 'Cost',
         field: 'order_cost',
-        width: 110,
+        width: 130,
+        pinned: 'right',
         cellRenderer: ({ value }) => value && value >= 0 ? formatAmount(value) : 'N/A'
     }]
   }
