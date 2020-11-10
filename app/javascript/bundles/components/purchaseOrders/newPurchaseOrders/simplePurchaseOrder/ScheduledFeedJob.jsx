@@ -64,7 +64,7 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       title: 'Name',
       dataIndex: 'name',
       key: 'name',
-      width: 500,
+      width: 400,
       render: (feedName) => feedName || 'N/A'
     },
     {
@@ -85,12 +85,13 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       title: 'Error Message',
       dataIndex: 'error_message',
       key: 'error_message',
+      width: 170,
       render: (errorMessage) => {
         if (errorMessage){
           const shortErrorMessage = errorMessage.length > 27 ? `${errorMessage.substring(0, 27)}...` : errorMessage;
           return (
             <div>
-              <Tooltip placement='topLeft' title={shortErrorMessage}>
+              <Tooltip placement='topLeft' title={errorMessage}>
                 <Tag color='#FF4848'>
                   {shortErrorMessage}
                 </Tag>
@@ -105,14 +106,14 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       title: 'Total PO Items',
       dataIndex: 'poItems',
       key: 'poItems',
-      width: 130,
+      width: 150,
       render: (poItems) => poItems && poItems.length ? poItems.length : 'N/A'
     },
     {
       title: 'Actions',
       dataIndex: 'actions',
       key: 'actions',
-      width: 190,
+      width: 210,
       render: (data, record) => {
         const { vendorFeedId, name: jobName, poItems, status } = record;
         return (

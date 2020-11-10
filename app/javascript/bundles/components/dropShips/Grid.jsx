@@ -142,7 +142,8 @@ const columnDefinitions = [
       {
         headerName: 'Bundle Quantity',
         field: 'bundle_quantity',
-        width: 130
+        width: 130,
+        cellRenderer: ({ value }) => (value || 1)
       },
       {
         headerName: 'Quantity',

@@ -3,7 +3,7 @@ class FeedCreateWorker
   include Sidekiq::Status::Worker
   include ::SellerSkusHelper
 
-  sidekiq_options retry: false, backtrace: true, queue: :default
+  sidekiq_options retry: false, backtrace: true, queue: :po_files
 
   def perform(feed_id)
     feed = Feed.find_by_id(feed_id)
