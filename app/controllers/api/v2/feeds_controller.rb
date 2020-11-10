@@ -7,14 +7,14 @@ class Api::V2::FeedsController < ActionController::API
     vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
     if vendor_feed.present?
       if vendor_feed.status.errored?
+        vendor_feed.pos.update_all(feed_id: nil)
+        vendor_feed.destroy
+      else
         render json: {
           status: 406,
           message: "Your last Feed is in process, you can not place another one"
         }
         return
-      else
-        vendor_feed.pos.update_all(feed_id: nil)
-        vendor_feed.destroy
       end
     end
     @feed = Feed.new(name: FeedService.new.feed_name(params[:vendor_id], params[:purchase_order_ids].length),
