@@ -41,6 +41,39 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_PENDING_PO_INDICES_FAILED' });
   });
 };
+
+export const exportPOForExpiryDates = (pendingPoIndexId) => (dispatch) => {
+  dispatch({ type: 'EXPORT_PO_FOR_EXPIRY_DATES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/export_for_expiry_dates',
+    params: {
+      id: pendingPoIndexId
+    }
+  }).then(({ data }) => {
+    const { file_path: filePath } = data || {};
+    if (filePath) {
+      return dispatch({ type: 'EXPORT_PO_FOR_EXPIRY_DATES_SUCCESS', payload: filePath });
+    }
+    notification.warning({
+      message: 'EXPORT FOR EXPIRY DATES',
+      description: 'File path is invalid',
+      top: 65
+    });
+    return dispatch({ type: 'EXPORT_PO_FOR_EXPIRY_DATES_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'EXPORT FOR EXPIRY DATES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'EXPORT_PO_FOR_EXPIRY_DATES_FAILED' });
+  });
+};
+
 export const deletePendingPoIndices = (id) => (dispatch) => {
   dispatch({ type: 'DELETE_PENDING_PO_INDICES_REQUEST' });
 

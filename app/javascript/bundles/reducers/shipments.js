@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
+  fetchingForExport: false,
   inboundShipments: [],
   total: 0,
   filters: [{
@@ -20,6 +21,19 @@ const initialState = {
 
 const shipments = (state = initialState, action) => {
   switch (action.type) {
+    case 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_REQUEST': {
+      return {
+        ...state,
+        fetchingForExport: true
+      };
+    }
+    case 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_FAILED':
+    case 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_SUCCESS': {
+      return {
+        ...state,
+        fetchingForExport: false
+      };
+    }
     case 'GET_USERS_FOR_SHIPMENTS_REQUEST': {
       return {
         ...state
