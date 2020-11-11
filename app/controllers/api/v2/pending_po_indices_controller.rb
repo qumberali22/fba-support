@@ -223,28 +223,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def combined_data_of_pos
+    if params[:user_id]
+      user = User.find_by_id(params[:user_id])
+      render json: { po_stat: user.po_stat }
+      return
+    end
     if current_user.admin?
-      if params[:user_id].nil?
-        all_users_po_stats = PoStat.select("sum(order_quantity) as order_quantity,
-                                sum(order_cost) as order_cost,
-                                sum(quantity_on_invoice) as quantity_on_invoice,
-                                sum(cost_on_invoice) as cost_on_invoice,
-                                sum(warehouse_received_quantity) as warehouse_received_quantity,
-                                sum(warehouse_received_cost) as warehouse_received_cost,
-                                sum(shipped_to_amz_quantity) as shipped_to_amz_quantity,
-                                sum(shipped_to_amz_cost) as shipped_to_amz_cost,
-                                sum(warehouse_pending_quantity) as warehouse_pending_quantity,
-                                sum(warehouse_pending_cost) as warehouse_pending_cost,
-                                sum(amz_received_quantity) as amz_received_quantity,
-                                sum(amz_received_cost) as amz_received_cost,
-                                sum(reimbursed_quantity) as reimbursed_quantity,
-                                sum(reimbursed_cost) as reimbursed_cost"
-                              ).first
-        response = { po_stat: all_users_po_stats }
-      else
-        user = User.find_by_id(params[:user_id])
-        response = { po_stat: user.po_stat }
-      end
+      response = { po_stat: all_users_po_stats }
     else
       response =  { po_stat: current_user.po_stat }
     end
@@ -279,6 +264,24 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                           end
     pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices
+  end
+
+  def all_users_po_stats
+    PoStat.select("sum(order_quantity) as order_quantity,
+                   sum(order_cost) as order_cost,
+                   sum(quantity_on_invoice) as quantity_on_invoice,
+                   sum(cost_on_invoice) as cost_on_invoice,
+                   sum(warehouse_received_quantity) as warehouse_received_quantity,
+                   sum(warehouse_received_cost) as warehouse_received_cost,
+                   sum(shipped_to_amz_quantity) as shipped_to_amz_quantity,
+                   sum(shipped_to_amz_cost) as shipped_to_amz_cost,
+                   sum(warehouse_pending_quantity) as warehouse_pending_quantity,
+                   sum(warehouse_pending_cost) as warehouse_pending_cost,
+                   sum(amz_received_quantity) as amz_received_quantity,
+                   sum(amz_received_cost) as amz_received_cost,
+                   sum(reimbursed_quantity) as reimbursed_quantity,
+                   sum(reimbursed_cost) as reimbursed_cost"
+                  ).first
   end
 
 end
