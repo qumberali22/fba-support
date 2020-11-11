@@ -420,8 +420,8 @@ class GenerateFileOutputService
       end
 
       shipments.each do |shipment|
-        shipment.inbound_shipment_items.each do |item|
-          work_orders = item.outbound_shipments.order(label_index: :asc)
+        shipment.inbound_shipment_items.joins(:outbound_shipments).order('outbound_shipments.label_index ASC').distinct.each do |item|
+          work_orders = item.outbound_shipments.by_new_flow.order(label_index: :asc)
           next if work_orders.blank?
 
           work_orders.each do |work_order|

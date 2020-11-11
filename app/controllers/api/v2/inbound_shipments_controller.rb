@@ -961,6 +961,19 @@ class Api::V2::InboundShipmentsController < ActionController::API
     'public/mix_shipment_labels.pdf'
   end
 
+  def export_for_expiry_dates
+    if current_user.admin? || current_user.owner_worker?
+      inbound_shipments = InboundShipment.all
+    else
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      inbound_shipments = user.inbound_shipments_for_work_order
+    end
+    file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipments)
+    render json: {
+      file_path: file_path
+    }
+  end
+
   def inbound_shipment_params
     params.require(:inbound_shipment).permit(
       :id,

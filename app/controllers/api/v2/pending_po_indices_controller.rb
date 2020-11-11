@@ -231,6 +231,16 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def export_for_expiry_dates
+    pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    shipment_ids = pending_po_index.pending_pos.map{|po| po.work_orders.map{|wo| wo.inbound_shipment_item&.inbound_shipment&.id}}.flatten.reject(&:blank?).uniq
+    inbound_shipments = InboundShipment.where(id: shipment_ids)
+    file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipments)
+    render json: {
+      file_path: file_path
+    }
+  end
+
   private
 
   def pending_po_indices_params
