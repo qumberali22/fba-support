@@ -129,7 +129,7 @@ class CardInformation extends React.Component {
               <div className="homepage-video  text-center">
                 <iframe
                   className="Homepage-innerVideo"
-                  src="https://player.vimeo.com/video/476975555?autoplay=1&loop=1&autopause=0"
+                  src="https://player.vimeo.com/video/476975555?autoplay=1&loop=1&autopause=0&muted=1"
                   frameBorder="0"
                   scrolling="no"
                   allow="autoplay; fullscreen"
