@@ -29,7 +29,7 @@ class FeedCreateWorker
       error_sku_create = "Seller SKU is not created."
       error_sku_create += result[:error_message]
     end
-    po_errors = po_items.map(&:sku_status).uniq.first.first(100)
+    po_errors = po_items.map(&:sku_status).uniq.reject(&:blank?)&.first&.first(100)
     po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is null").update_all(feed_id: nil)
     po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
     if po_items.count == 0
