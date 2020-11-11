@@ -20,7 +20,7 @@ class UserStatWorker
   def update_po_stat(user)
     pending_pos_ids = user.pending_pos.ids
     result = PendingPo.stats(pending_pos_ids)
-    po_stat = PoStat.find_or_initialize_by(user_id: user_id)
+    po_stat = PoStat.find_or_initialize_by(user_id: user.id)
     po_stat.update(result)
   end
 
