@@ -160,11 +160,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def skip_gated
+    purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
+    po_items = Po.where(id: purchase_order_ids)
+    if po_items.blank?
+      render json: {status: 422, message: "There is no po items!"}
+      return
+    end
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
     pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
     pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
-    purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
-    po_items = Po.where(id: purchase_order_ids)
     po_items.each do |po_item|
       hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
