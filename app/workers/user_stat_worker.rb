@@ -7,7 +7,7 @@ class UserStatWorker
   def perform(user_id = nil)
     if user_id.nil?
       User.joins(:pending_pos).uniq.each do |user|
-          update_po_stat(user)
+        update_po_stat(user)
       end
     else
       user = User.find_by(id: user_id)
