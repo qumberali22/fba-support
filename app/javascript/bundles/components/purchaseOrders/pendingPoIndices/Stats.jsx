@@ -29,7 +29,7 @@ const Stats = (props) => {
     warehouse_received_quantity
   } = props;
   return(
-    <div>
+    <div id='pendingPoIndicesStatsDiv'>
       <Row>
         <Col span={8}>
           <Descriptions bordered title="@Vendor" size="small" column={1}>

@@ -110,21 +110,18 @@ export const getVendors = () => (dispatch) => {
   });
 };
 export const getStatsForPendingPoIndices = () => (dispatch, getState) => {
-  const { filters, selectedUserIdFilter } = getState().pendingPoIndices;
+  const { selectedUserIdFilter } = getState().pendingPoIndices;
   dispatch({ type: 'GET_STATS_FOR_PENDING_PO_INDICES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/pending_po_indices/combined_data_of_pos',
     params: {
-      filters_hash: {
-        filters: (filters || [])
-      },
       user_id: selectedUserIdFilter
     }
   }).then(({ data }) => {
-    const { pending_pos: pendingPos } = data;
-    return dispatch({ type: 'GET_STATS_FOR_PENDING_PO_INDICES_SUCCESS', payload: pendingPos });
+    const { po_stat: poStats } = data;
+    return dispatch({ type: 'GET_STATS_FOR_PENDING_PO_INDICES_SUCCESS', payload: poStats });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({

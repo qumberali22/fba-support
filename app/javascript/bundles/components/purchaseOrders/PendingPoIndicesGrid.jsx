@@ -9,6 +9,7 @@ import pendingPoStatus from '../../constants/poStatuses';
 import { exportAsXlsx } from '../../actions/utils/export';
 
 import Stats from './pendingPoIndices/Stats.jsx';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -799,27 +800,24 @@ class Grid extends React.Component {
   };
 
   onKeywordFilterChange = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getPendingPoIndices, getStatsForPendingPoIndices } = this.props;
+    const { setKeywordFilter, setPageNumber, getPendingPoIndices } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getPendingPoIndices();
-    getStatsForPendingPoIndices();
   }, 500);
 
   selectPoStatus = (status) => {
     const {
       setPoStatusFilter,
       setPageNumber,
-      getPendingPoIndices,
-      getStatsForPendingPoIndices,
+      getPendingPoIndices
     } = this.props;
 
     setPoStatusFilter(status);
     setPageNumber(1);
     getPendingPoIndices();
-    getStatsForPendingPoIndices();
   };
 
   selectUser = (userId) => {
@@ -840,14 +838,12 @@ class Grid extends React.Component {
     const {
       setVendorNameFilter,
       setPageNumber,
-      getPendingPoIndices,
-      getStatsForPendingPoIndices
+      getPendingPoIndices
     } = this.props;
 
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
     getPendingPoIndices();
-    getStatsForPendingPoIndices();
   };
 
   handleExportAsXslx = () => {
@@ -912,8 +908,8 @@ class Grid extends React.Component {
     const statuses = pendingPoStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
     });
-    const usersList = users.map(({ id, full_name }) => {
-      return <Option key={id}>{full_name && full_name.trim() ? full_name : 'N/A'}</Option>;
+    const usersList = users.map(({ id, full_name, email }) => {
+      return <Option key={id}>{full_name && full_name.trim() ? full_name : email}</Option>;
     });
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({ id, name }) => {
@@ -928,142 +924,148 @@ class Grid extends React.Component {
         id="mainDivForPendingPoIndices"
         style={{ height: "100%", marginLeft: "-20px", marginRight: "-20px" }}
       >
-        <PageHeader
-          style={{ height: "54px" }}
-          title="Confirmed Purchase Orders"
-          extra={[
-            isAdmin && 
-            <Select
-              key="1"
-              showSearch
-              allowClear
-              optionFilterProp="children"
-              style={{ width: "190px", marginRight: 5 }}
-              loading={fetchingUsers}
-              placeholder="Select User"
-              onChange={this.selectUser}
-            >
-              {usersList}
-            </Select>,
-            <Select
-              key="2"
-              showSearch
-              allowClear
-              optionFilterProp="children"
-              style={{ width: "145px", marginRight: 5 }}
-              placeholder="Select PO Status"
-              onChange={this.selectPoStatus}
-            >
-              {statuses}
-            </Select>,
-            <Select
-              key="3"
-              allowClear
-              showSearch
-              loading={fetchingVendors}
-              optionFilterProp="children"
-              style={{ width: "190px", marginRight: 5 }}
-              placeholder="Search by Vendors"
-              onChange={this.selectVendorFilter}
-            >
-              {vendorNamesList && vendorNamesList}
-            </Select>,
-            <Input
-              suffix={
-                <Tooltip title="PO #/Tracking #">
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-              key="4"
-              onChange={(e) => {
-                e.persist();
-                this.onKeywordFilterChange(e);
-              }}
-              placeholder="Search ..."
-              style={{ width: 200, marginRight: '-5px' }}
-            />,
-            <Button
-              style={{ marginRight: '-5px' }}
-              key='export-sale-data'
-              onClick={this.handleExportAsXslx}
-              type='primary'>
-              Export
-            </Button>,
-            <Button
-              disabled={!selectedRows || !selectedRows.length}
-              key='export-recon-data'
-              onClick={this.handleReconExcel}
-              icon='file-excel'
-              type='primary'>
-              Recon. Excel
-            </Button>
-          ]}
-        />
-        <div style={{ height: 'calc(100% - 54px)' }}>
-          <div style={{ padding: '10px', borderTop: '1px solid', borderBottom: '1px solid' }}>
-            <Spin tip="Loading..." spinning={fetchingStats}>
-              <Stats 
-                {...stats}
-              />
-            </Spin>
-          </div>
-          <Spin tip="Loading..." spinning={fetching}>
-            <div
-              className="ag-theme-balham"
-              style={{ height: '100%', padding: "10px" }}
-            >
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                rowSelection="multiple"
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                rowData={purchaseOrders}
-                rowHeight={30}
-                enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                sideBar={sideBar}
-                defaultColDef={this.defaultColDef}
-                onSortChanged={this.onSortChange}
-                onRowSelected={this.handleRowSelected}
-                onFilterChanged={this.onFilterChange}
-              />
-            </div>
+        <div style={{ padding: '10px', borderBottom: '1px solid' }}>
+          <Spin tip="Loading..." spinning={fetchingStats}>
+            <Stats 
+              {...stats}
+            />
           </Spin>
-          <div style={{ marginTop: "5px", marginBottom: "3px", height: "23px" }}>
-            <Row gutter={24}>
-              <Col span={22}>
-                <Pagination
-                  style={{ float: "right" }}
-                  current={pagination.pageNumber}
-                  defaultPageSize={pagination.pageSize}
-                  pageSizeOptions={["25", "50", "100"]}
-                  showSizeChanger
-                  onShowSizeChange={this.onPageSizeChange}
-                  showQuickJumper
-                  total={total_records}
-                  onChange={this.onPageChange}
-                  showTotal={(total, [start, end]) =>
-                    `${start}-${end} of ${total} items`
-                  }
+        </div>
+        <div style={{ height: 'calc(100% - 130px)' }}>
+          <PageHeader
+            style={{ height: "54px" }}
+            title="Confirmed Purchase Orders"
+            extra={[
+              isAdmin && 
+              <SuperSelect
+                key="1"
+                showSearch
+                allowClear
+                optionFilterProp='children'
+                style={{ width: "190px", marginRight: 5 }}
+                loading={fetchingUsers}
+                placeholder="Select User"
+                onChange={this.selectUser}
+                notFoundContent={
+                  <div style={{ textAlign: 'center' }}>
+                    Not Found
+                  </div>
+                }>
+                  {usersList}
+              </SuperSelect>,
+              <Select
+                key="2"
+                showSearch
+                allowClear
+                optionFilterProp="children"
+                style={{ width: "145px", marginRight: 5 }}
+                placeholder="Select PO Status"
+                onChange={this.selectPoStatus}
+              >
+                {statuses}
+              </Select>,
+              <Select
+                key="3"
+                allowClear
+                showSearch
+                loading={fetchingVendors}
+                optionFilterProp="children"
+                style={{ width: "190px", marginRight: 5 }}
+                placeholder="Search by Vendors"
+                onChange={this.selectVendorFilter}
+              >
+                {vendorNamesList && vendorNamesList}
+              </Select>,
+              <Input
+                suffix={
+                  <Tooltip title="PO #/Tracking #">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+                key="4"
+                onChange={(e) => {
+                  e.persist();
+                  this.onKeywordFilterChange(e);
+                }}
+                placeholder="Search ..."
+                style={{ width: 200, marginRight: '-5px' }}
+              />,
+              <Button
+                style={{ marginRight: '-5px' }}
+                key='export-sale-data'
+                onClick={this.handleExportAsXslx}
+                type='primary'>
+                Export
+              </Button>,
+              <Button
+                disabled={!selectedRows || !selectedRows.length}
+                key='export-recon-data'
+                onClick={this.handleReconExcel}
+                icon='file-excel'
+                type='primary'>
+                Recon. Excel
+              </Button>
+            ]}
+          />
+          <div style={{ height: 'calc(100% - 54px)' }}>
+            <Spin tip="Loading..." spinning={fetching}>
+              <div
+                className="ag-theme-balham"
+                style={{ height: '100%', padding: "10px" }}
+              >
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection="multiple"
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={purchaseOrders}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                  defaultColDef={this.defaultColDef}
+                  onSortChanged={this.onSortChange}
+                  onRowSelected={this.handleRowSelected}
+                  onFilterChanged={this.onFilterChange}
                 />
-              </Col>
-              <Col span={1}>
-                <div>
-                  <Button
-                    onClick={this.refreshGrid}
-                    key='refresh'
-                    type="primary"
-                    icon="reload"
-                  ></Button>
-                </div>
-              </Col>
-            </Row>
+              </div>
+            </Spin>
+            <div style={{ marginTop: "5px", marginBottom: "3px", height: "23px" }}>
+              <Row gutter={24}>
+                <Col span={22}>
+                  <Pagination
+                    style={{ float: "right" }}
+                    current={pagination.pageNumber}
+                    defaultPageSize={pagination.pageSize}
+                    pageSizeOptions={["25", "50", "100"]}
+                    showSizeChanger
+                    onShowSizeChange={this.onPageSizeChange}
+                    showQuickJumper
+                    total={total_records}
+                    onChange={this.onPageChange}
+                    showTotal={(total, [start, end]) =>
+                      `${start}-${end} of ${total} items`
+                    }
+                  />
+                </Col>
+                <Col span={1}>
+                  <div>
+                    <Button
+                      onClick={this.refreshGrid}
+                      key='refresh'
+                      type="primary"
+                      icon="reload"
+                    ></Button>
+                  </div>
+                </Col>
+              </Row>
+            </div>
           </div>
         </div>
       </div>
