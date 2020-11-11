@@ -63,8 +63,6 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
-#  allow_editing_of_costs           :boolean          default(TRUE)
-#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -127,6 +125,7 @@ class User < ApplicationRecord
 
   has_many  :report_logs
   has_many  :drop_ship_mappings
+  has_one   :po_stat
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
