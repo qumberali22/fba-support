@@ -22,7 +22,8 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def add_vendor
-    vendor = current_user.vendors.create(vendor_params)
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    vendor = user.vendors.create(vendor_params)
     if vendor.save
       response = {
         vendor: vendor,
