@@ -149,6 +149,10 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '12:00 pm' do
+   runner "UserStatWorker.perform_async", :environment => :production
+  end
+
   every 1.day, at: '11:00 am' do
     runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production
   end
