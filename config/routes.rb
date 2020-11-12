@@ -401,6 +401,7 @@ Rails.application.routes.draw do
           post :upload_invoice
           get :download_recon_file
           get :export_for_expiry_dates
+          get :combined_data_of_pos
         end
         member do
           post :send_email

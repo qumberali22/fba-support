@@ -149,6 +149,10 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '12:00 pm' do
+   runner "UserStatWorker.perform_async", :environment => :production
+  end
+
   every 1.day, at: '11:00 am' do
     runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production
   end
@@ -214,10 +218,6 @@ when 'staging'
 
   every 1.month, at: '12:00 am' do
     rake "generate_invoices:storage_invoices", :environment => :staging
-  end
-
-  every 1.hour do
-    rake "drop_ship:fill_sqs_queue", :environment => :staging
   end
 
 when 'development'

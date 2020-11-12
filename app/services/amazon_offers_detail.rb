@@ -9,13 +9,11 @@ class AmazonOffersDetail  < BaseService
     @file_semaphore = Mutex.new
 
     @proxy_usage = proxy_usage
-    @proxy_array = Proxy.order("user DESC, id ASC").all
-    @proxy_count = @proxy_array.count
     @cur_proxy_index = 0
   end
 
   def start()
-    puts "Total proxies: #{@proxy_array.size}"
+    puts "Total Usage: #{@proxy_usage}"
     while (file = get_available_file())
       entries = file.entries.where(service_status: 6).limit(@records_limit)
       @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).to_a

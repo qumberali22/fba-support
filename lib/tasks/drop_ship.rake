@@ -15,13 +15,13 @@ namespace :drop_ship do
         break if User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).blank?
         User.where(mws_key_valid: true).where.not(id: ids, seller_id: nil).each do |user|
           puts "User ID: #{user.id}"
-          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Added", "Error", nil])
+          drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", "Error", nil])
           drop_ship_mappings = drop_ship_mappings.where.not(last_updated_at: nil).present? ? drop_ship_mappings.where.not("last_updated_at > ?", 1.hour.ago).offset(index*1000).limit(1000) : drop_ship_mappings.offset(index*1000).limit(1000)
           ((ids << user.id);next) if drop_ship_mappings.count == 0
           mapping_data = []
           not_fbm_products = []
           drop_ship_mappings.each do |drop_ship_mapping|
-            if user.seller_skus.find_by(sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
+            if user.seller_skus.find_by(status: ["Active", "Inactive"], sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
               mapping_data << {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity, bundle_quantity: drop_ship_mapping.bundle_quantity}
             else
               not_fbm_products << drop_ship_mapping.id
