@@ -257,6 +257,15 @@ class Grid extends React.Component {
     }
   };
 
+  handleExportForExpiryDates = (pendingPoIndexId) => {
+    const { exportPOForExpiryDates } = this.props;
+    exportPOForExpiryDates(pendingPoIndexId).then(({ payload: filePath }) => {
+      if (filePath) {
+        window.open(filePath, '_self');
+      }
+    });
+  };
+
   columnDefinitions = [
     {
       headerName: '',
@@ -664,12 +673,12 @@ class Grid extends React.Component {
     },
     {
       headerName: "Actions",
-      width: 140,
+      width: 175,
       sortable: false,
       pinned: "right",
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { invoice_file, received_quantity } = data;
+        const { invoice_file, received_quantity, id: pendingPoIndexId } = data;
         const { fileList } = this.state;
         const disableUploadInvoicePdf = () => {
             return (
@@ -728,6 +737,17 @@ class Grid extends React.Component {
         return (
           <div>
             {showDeleteButton()}
+            <Tooltip placement="left" title='Export Expiration Date'>
+              <Button
+                style={{ width: 35, marginRight: "5px" }}
+                size="small"
+                onClick={() => {
+                  this.handleExportForExpiryDates(pendingPoIndexId);
+                }}
+              >
+                <Icon type="file-excel" />
+              </Button>
+            </Tooltip>
             <Tooltip placement="left" title="Download PO Invoice">
               <Button
                 style={{ width: 35, marginRight: "5px" }}
@@ -736,7 +756,7 @@ class Grid extends React.Component {
                   this.handleDownloadPurchaseOrderPDF(data);
                 }}
               >
-                <Icon type="download" />
+                <Icon type='download' />
               </Button>
             </Tooltip>
             {disableUploadInvoicePdf()}

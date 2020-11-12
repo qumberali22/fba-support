@@ -189,6 +189,40 @@ export const deleteShipment = (id) => (dispatch) => {
     });
 };
 
+export const exportShipmentsForExpiryDates = () => (dispatch) => {
+  dispatch({ type: 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/export_for_expiry_dates'
+  }).then(({ data }) => {
+    const { file_path: filePath } = data || {};
+    if (filePath) {
+      notification.success({
+        message: 'EXPORT FOR EXPIRY DATES',
+        description: 'File exported successfully !',
+        top: 65
+      });
+      return dispatch({ type: 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_SUCCESS', payload: filePath });
+    }
+    notification.warning({
+      message: 'EXPORT FOR EXPIRY DATES',
+      description: 'File path is invalid',
+      top: 65
+    });
+    return dispatch({ type: 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'EXPORT FOR EXPIRY DATES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_FAILED' });
+  });
+};
+
 export const setFBAFilter = (isOnFBA) => (dispatch, getState) => {
   const { filters } = getState().shipments;
   const filterIndex = findIndex(filters, { field: 'created_on_fba' });

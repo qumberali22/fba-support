@@ -4,6 +4,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
   impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
 
+
+
   def index
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
@@ -683,6 +685,19 @@ class Api::V2::InboundShipmentsController < ActionController::API
     }, status: 200
   end
 
+  def export_for_expiry_dates
+    if current_user.admin? || current_user.owner_worker?
+      inbound_shipments = InboundShipment.all
+    else
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      inbound_shipments = user.inbound_shipments_for_work_order
+    end
+    file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipments)
+    render json: {
+      file_path: file_path
+    }
+  end
+
   private
 
   def extract_string(string, start_f, end_t)
@@ -898,6 +913,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     @shipment.generate_transport_content(by_ppo)
   end
 
+
+
   def update_bulk_items_in_shipment(shipment_id, inbound_shipment_items)
     shipment = InboundShipment.find(shipment_id)
 
@@ -960,6 +977,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     pdf.save("public/mix_shipment_labels.pdf")
     'public/mix_shipment_labels.pdf'
   end
+
+
 
   def inbound_shipment_params
     params.require(:inbound_shipment).permit(
