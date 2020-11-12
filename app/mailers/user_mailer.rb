@@ -171,8 +171,8 @@ class UserMailer < ApplicationMailer
     @stats_by_managers = stats_by_managers
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
-    attachments["gatted-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: gated_items_csv}
-    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+    attachments["gated-skus-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: gated_items_csv}
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "mike@sales.support"]), bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
   def shipment_invoice_approved(user, shipment_invoice, invoice_name)
