@@ -143,6 +143,7 @@ namespace :pay_invoices do
         csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).where('vendors.user_id=?', uid)
         wos.each do |wo|
+          next if wo.workable.class.name != "PendingPo"
           csv << ["", wo.workable.pending_po_index.po_name,
                       wo.vendoritem.vendor.name,
                       wo.vendoritem.vendorasin.asin,
