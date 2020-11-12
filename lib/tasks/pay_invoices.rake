@@ -135,7 +135,7 @@ namespace :pay_invoices do
   end
 
   def gated_items_csv(start_date = Date.current, end_date = Date.current)
-    users_ids = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).group('vendors.user_id').distinct.pluck('vendors.user_id')
+    users_ids = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).group('vendors.user_id').distinct.pluck('vendors.user_id')
     file_name = "gated-items-for-#{Date.today.strftime("%B %d, %Y")}"
     gated_items_csv = CSV.generate do |csv|
       csv << ["Vendor Owner", "PO Name", "Vendor", "ASIN", "SKU", "Gating Reason", "Receiving Quantity"]
