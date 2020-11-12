@@ -163,7 +163,7 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, stats_by_managers)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
@@ -171,6 +171,7 @@ class UserMailer < ApplicationMailer
     @stats_by_managers = stats_by_managers
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
+    attachments["gatted-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: gated_items_csv}
     mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
