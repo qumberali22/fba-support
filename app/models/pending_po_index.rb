@@ -271,6 +271,7 @@ class PendingPoIndex < ApplicationRecord
 
   def warehouse_address
     return "N/A" if company_address.blank?
+
     "#{company_address.title}- #{company_address.address_line_1}
     , #{company_address.address_line_2}, #{company_address.state_or_province} #{company_address.zipcode}
     , #{company_address.country}"
