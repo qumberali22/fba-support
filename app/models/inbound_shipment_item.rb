@@ -198,7 +198,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def bundle_quantity
-    return "N/A" if outbound_shipments.blank?
+    return 0 if outbound_shipments.blank?
 
     outbound_shipments.last.bundle_quantity
   end
