@@ -196,4 +196,10 @@ class InboundShipmentItem < ApplicationRecord
 
     outbound_shipments.last.workable.pending_po_index.warehouse_address
   end
+
+  def bundle_quantity
+    return "N/A" if outbound_shipments.blank?
+
+    outbound_shipments.last.bundle_quantity
+  end
 end
