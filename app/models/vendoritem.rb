@@ -88,7 +88,7 @@ class Vendoritem < ApplicationRecord
 
   def custom_margin(bundle_quantity = 1)
     return 0 if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
-    
+
     (custom_profit(bundle_quantity) / cost / bundle_quantity * 100).to_f.round(2)
   end
 

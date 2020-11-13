@@ -190,4 +190,10 @@ class InboundShipmentItem < ApplicationRecord
   def number_to_currency(str)
     ActionController::Base.helpers.number_to_currency(str, delimiter: "", unit: "").to_f
   end
+
+  def warehouse_address
+    return "N/A" if outbound_shipments.blank? || outbound_shipments.last.workable.blank? || outbound_shipments.last.workable.pending_po_index.blank?
+
+    outbound_shipments.last.workable.pending_po_index.warehouse_address
+  end
 end
