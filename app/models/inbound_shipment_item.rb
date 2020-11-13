@@ -180,17 +180,6 @@ class InboundShipmentItem < ApplicationRecord
     end
   end
 
-
-
-  def prep_instructions
-    item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
-  end
-
-  private
-  def number_to_currency(str)
-    ActionController::Base.helpers.number_to_currency(str, delimiter: "", unit: "").to_f
-  end
-
   def warehouse_address
     return "N/A" if outbound_shipments.blank? || outbound_shipments.last.workable.blank? || outbound_shipments.last.workable.pending_po_index.blank?
 
@@ -201,5 +190,15 @@ class InboundShipmentItem < ApplicationRecord
     return 0 if outbound_shipments.blank?
 
     outbound_shipments.last.bundle_quantity
+  end
+
+  def prep_instructions
+    item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
+  end
+
+  private
+
+  def number_to_currency(str)
+    ActionController::Base.helpers.number_to_currency(str, delimiter: "", unit: "").to_f
   end
 end
