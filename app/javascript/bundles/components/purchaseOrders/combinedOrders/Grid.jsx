@@ -557,11 +557,6 @@ const addReconDataColumns = (combinedOrderPoColumns) => {
     width: 110,
     exportRenderer: ({ value }) => value || 'N/A'
   },{
-    headerName: 'Distro Cost',
-    field: 'distro_cost',
-    width: 100,
-    exportRenderer: ({ value }) => (value && (value.cost || value.cost == 0)) ? formatDefaultCurrency({ value: value.cost }) : 'N/A',
-  },{
     headerName: 'Order Quantity',
     field: 'order_quantity',
     width: 100,
@@ -815,13 +810,16 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 170,
+      width: 190,
       cellRendererFramework: (params) => {
         const { data } = params;
         const { order_id: orderId, invoice_file_url } = data;
+        const isDownloadButtonDisabled = invoice_file_url ? false : true;
+        const isUploadButtonDisabled = invoice_file_url ? true : false
         const uploadInvoicePDF = () => {
           return (
             <Upload
+              disabled={isUploadButtonDisabled}
               style={{ marginLeft: 5 }}
               onChange={(file) => uploadFile(props, file, orderId, params)}
               beforeUpload={() => {
@@ -829,8 +827,9 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
               }}
               {...uploadFileProps}
             >
-              <Tooltip placement='left' title="Upload Vendor Invoice">
+              <Tooltip placement='left' title={isUploadButtonDisabled ? 'Invoice already uploaded' : 'Upload Vendor Invoice'}>
                 <Button
+                  disabled={isUploadButtonDisabled}
                   size="small"
                 >
                   <Icon type="upload" />
@@ -880,13 +879,10 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
                   <Icon style={{ color: 'black' }} type='edit' />
               </Button>
             </Tooltip>
-            {
-              invoice_file_url &&
-              <Tooltip placement='left' title='Download Vendor Invoice'>
-                <Button onClick={() => handleDownload(invoice_file_url)} style={{ marginLeft: 5 }} size='small' icon='download' />
-              </Tooltip>
-            }
-            {!invoice_file_url && uploadInvoicePDF()}
+            <Tooltip placement='left' title={isDownloadButtonDisabled ? 'Upload Invoice first to download' : 'Download Vendor Invoice'}>
+              <Button disabled={isDownloadButtonDisabled} onClick={() => handleDownload(invoice_file_url)} style={{ marginLeft: 5 }} size='small' icon='download' />
+            </Tooltip>
+            {uploadInvoicePDF()}
           </div>
         );
       }
