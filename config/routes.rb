@@ -400,6 +400,7 @@ Rails.application.routes.draw do
           get :vendors
           post :upload_invoice
           get :download_recon_file
+          get :export_for_expiry_dates
           get :combined_data_of_pos
         end
         member do
@@ -476,6 +477,7 @@ Rails.application.routes.draw do
           post :add_item_into_shipment_by_ppo
           post :generate_location
           post :sync_shipments
+          get :export_for_expiry_dates
         end
         member do
           get :reset_transport_plan

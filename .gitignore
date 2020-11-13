@@ -33,6 +33,7 @@ public/reports/
 /public/images/barcode
 /output_files
 /po_export_files
+/shipment_export_files
 /repricing_csvs
 /bqool
 /bqool_csvs

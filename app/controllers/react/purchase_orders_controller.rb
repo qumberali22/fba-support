@@ -1,6 +1,7 @@
 class React::PurchaseOrdersController < ApplicationController
     before_action :authenticate_user!
     before_action :authenticate_owner, only: [:combined_orders]
+    skip_before_action :check_basic_plan
 
     def pending_po_indices
     end
@@ -23,4 +24,3 @@ class React::PurchaseOrdersController < ApplicationController
     def combined_orders
     end
   end
-  

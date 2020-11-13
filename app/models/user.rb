@@ -644,7 +644,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    current_plan&.amount == 2000
+    current_plan&.amount.to_i <= 2000
   end
 
   def normal_user?
