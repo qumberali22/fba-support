@@ -71,7 +71,7 @@ namespace :pay_invoices do
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
     units_processed, received_units_csv, shipped_units_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
-    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers).deliver_now
+    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers).deliver_now
   end
 
   def units_processed_stats(start_date = Date.current, end_date = Date.current)
