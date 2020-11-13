@@ -5,11 +5,7 @@ const initialState = {
   fetchingForExport: false,
   inboundShipments: [],
   total: 0,
-  filters: [{
-    field: 'shipment_status',
-    operator: 'in',
-    value: 'WORKING'
-  }],
+  filters: [],
   users: [],
   sortOptions: {},
   pagination: {

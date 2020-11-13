@@ -309,15 +309,24 @@ class Grid extends React.Component {
         </Option>
       );
     });
-    const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
-
+    let statusOptions = [];
+    statuses.forEach((status, index) => {
+      if (index === 0) {
+        statusOptions.push(
+          <Option key='show_all' value='SHOW ALL'>SHOW ALL</Option>
+        );
+      }
+      statusOptions.push(
+        <Option key={index} value={status}>{status}</Option>
+      );
+    });
     const extras = [
       <Checkbox
         key='1'
         checked={isEnabled}
         style={{ marginRight: '5px' }}
         onChange={this.handleFBAFilter}>
-        On Sales Support
+          On Sales Support
       </Checkbox>,
       <Button 
         style={{ marginRight: 5 }} 
@@ -338,11 +347,10 @@ class Grid extends React.Component {
         style={{ width: 309, marginRight: 5 }}
       />,
       <Select
-        defaultValue="WORKING"
+        defaultValue='SHOW ALL'
         key='4'
         maxTagTextLength={10}
         showSearch
-        allowClear
         optionFilterProp='children'
         style={{ width: '139px', marginRight: 5 }}
         placeholder='Shipment Status'

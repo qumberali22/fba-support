@@ -140,7 +140,7 @@ export const getShipmentsStatus = () => (dispatch) => {
 };
 
 export const setStatusFilter = (status) => (dispatch, getState) => {
-  const { filters } = getState().shipments;
+  let { filters } = getState().shipments;
   const filterIndex = findIndex(filters, { field: 'shipment_status' });
   if (filterIndex === -1) {
     if (status) {
@@ -151,7 +151,11 @@ export const setStatusFilter = (status) => (dispatch, getState) => {
       });
     }
   } else if (status) {
-    filters[filterIndex].value = status;
+    if (status === 'SHOW ALL') {
+      filters = filters.filter((filterValue, index) => index !== filterIndex);
+    } else {
+      filters[filterIndex].value = status;
+    }
   } else if (!status) {
     filters.splice(filterIndex, 1);
   }
