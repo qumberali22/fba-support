@@ -106,6 +106,10 @@ when 'production'
   end
 
   every 1.hour do
+    runner "FeedJobsMonitoringWorker.perform_async", :environment => :production
+  end
+
+  every 1.hour do
     runner "GenerateRepricerFileWorker.perform_async()", :environment => :production
   end
 

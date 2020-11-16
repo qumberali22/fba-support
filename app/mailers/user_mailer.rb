@@ -356,4 +356,9 @@ class UserMailer < ApplicationMailer
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
   end
 
+  def enqueued_feeds(feeds)
+    @feeds = feeds
+    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+  end
+
 end
