@@ -489,7 +489,7 @@ class Grid extends React.Component {
       },
       {
         headerName: 'Order ID',
-        field: 'workable.order_id',
+        field: 'workable.pending_po_index.order_id',
         width: 120,
         filter: false,
         cellRenderer: ({ value }) => {
