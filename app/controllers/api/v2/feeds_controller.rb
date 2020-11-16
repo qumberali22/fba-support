@@ -6,7 +6,7 @@ class Api::V2::FeedsController < ActionController::API
   def create
     vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
     if vendor_feed.present?
-      if vendor_feed.status.errored?
+      if vendor_feed.errored?
         vendor_feed.pos.update_all(feed_id: nil)
         vendor_feed.destroy
       else
