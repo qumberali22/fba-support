@@ -188,7 +188,7 @@ class GenerateFileOutputService
         pane.active_pane = :bottom_right
       end
       grouped_data = data_array.group_by { |d| d.values_at("Item ID")}
-      grouped_data.keys.each do |grouped_item|
+      grouped_data.keys.each_with_index do |grouped_item, group_index|
         sub_item = grouped_data[grouped_item]
         uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
         sub_item.group_by { |d| d.values_at("FBA SHIPMENT #")}.keys.each_with_index do |item_wise_data, index|
@@ -196,7 +196,7 @@ class GenerateFileOutputService
           row = sheet.add_row ({
               "SKU Status" => item_wise_data_item.first["SKU Status"],
               "INVOICE NUMBER" => item_wise_data_item.first["INVOICE NUMBER"],
-              "CREDIT CHARGE" => item_wise_data_item.sum{|item| item["CREDIT CHARGE"]},
+              "CREDIT CHARGE" => (sub_item.sum{|item| item["CREDIT CHARGE"]} if index == 0),
               "Date" => item_wise_data_item.first["Date"],
               "PO#" => item_wise_data_item.first["PO#"],
               "Vendor" => item_wise_data_item.first["Vendor"],

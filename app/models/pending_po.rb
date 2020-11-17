@@ -416,6 +416,10 @@ class PendingPo < ApplicationRecord
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
   end
 
+  def shipped_to_amz_for_recon
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity") / bundle_quantity
+  end
+
   def shipped_to_amz_in_units
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
@@ -482,7 +486,7 @@ class PendingPo < ApplicationRecord
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * cost,
       "Corrective action" => corrective_action,
       "Total Units shipped to amazon" => shipped_to_amz_in_units,
-      "Bundles shipped to Amazon" => shipped_to_amz,
+      "Bundles shipped to Amazon" => shipped_to_amz_for_recon,
       "Warehouse Missing Units" => warehouse_received_quantity_in_units - shipped_to_amz_in_units,
       "Warehouse Mising Total Price" => (warehouse_received_quantity_in_units - shipped_to_amz_in_units) * cost,
       "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),

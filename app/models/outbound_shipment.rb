@@ -338,6 +338,22 @@ class OutboundShipment < ApplicationRecord
     start_and_end_indexes
   end
 
+  def box_label_index
+    return nil if inbound_shipment_item.blank?
+
+    index_data = if label_index.present?
+                  { start_index: label_index.to_i, end_index: (label_index.to_i + box_qty.to_i) - 1 }
+                else
+                  { start_index: 1, end_index: box_qty }
+                end
+    box_numbers = if index_data.values.uniq.count == 1
+                    "#{index_data[:start_index]}"
+                  else
+                    "#{index_data[:start_index]} - #{index_data[:end_index]}"
+                  end
+    box_numbers
+  end
+
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
   end
@@ -379,6 +395,10 @@ class OutboundShipment < ApplicationRecord
 
   def amazon_recieved
     inbound_shipment_item&.quantity_received.to_i
+  end
+
+  def in_shipment_quantity_for_recon
+    (in_shipment_quantity * ppo_bundle_quantity) / workable&.bundle_quantity.to_i
   end
 
     # def as_json(options={})
@@ -456,7 +476,7 @@ class OutboundShipment < ApplicationRecord
         "Vendor Missing Total Price" => (workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f) * workable.cost,
         "Corrective action" => workable.corrective_action,
         "Total Units shipped to amazon" => shipped_to_amazon_in_units,
-        "Bundles shipped to Amazon" => in_shipment_quantity,
+        "Bundles shipped to Amazon" => in_shipment_quantity_for_recon,
         "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
         "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
         "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
