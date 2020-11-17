@@ -36,6 +36,7 @@ class Po < ApplicationRecord
 
   scope :vendor_pos, -> {where(automatic_generated: false)}
   scope :auto_generated, -> {where(automatic_generated: true)}
+  scope :with_feed, -> {where(feed_id: nil)}
 
   def update_vendoritem_and_ssku
     if vendoritem && !(automatic_generated)
