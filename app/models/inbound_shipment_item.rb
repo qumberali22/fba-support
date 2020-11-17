@@ -181,9 +181,10 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def warehouse_address
-    return "N/A" if outbound_shipments.blank? || outbound_shipments.last.workable.nil? || outbound_shipments.last.workable.pending_po_index.nil?
+    wo = outbound_shipments.where(workable_type: 'PendingPo').last
+    return "N/A" if wo.nil?
 
-    outbound_shipments.last.workable.pending_po_index.warehouse_address
+    wo.workable.pending_po_index.warehouse_address
   end
 
   def bundle_quantity

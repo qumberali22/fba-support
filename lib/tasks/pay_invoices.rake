@@ -129,7 +129,7 @@ namespace :pay_invoices do
       csv << ["Quantity Shipped", "Pack Count/Bundle Quantity", "Cost", "Title", "Seller Sku", "Warehouse"]
       shipped_items.each do |item|
         title = item.vendoritem&.vendorasin&.name || item.item_sku&.item_name
-        csv << [item.quantity_shipped, [item.bundle_quantity, 1].max, item.item_cost, title, item.seller_sku, item.warehouse_address]
+        csv << [item.quantity_shipped, [item.bundle_quantity, 1].max, item.item_cost.round(2), title, item.seller_sku, item.warehouse_address]
       end
     end
     shipped_units_csv
