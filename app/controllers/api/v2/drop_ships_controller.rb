@@ -33,6 +33,13 @@ class Api::V2::DropShipsController < ActionController::API
     render json: {status: true, message: @message}, status: 200
   end
 
+  def update
+    drop_ship_mapping = DropShipMapping.find_by(id: params[:id])
+    ((render json: {success: false, message: "Drop Ship Mapping is not valid."}, status: 422);return) unless drop_ship_mapping
+    drop_ship_mapping.update(drop_ship_params)
+    render json: {status: true, message: "Updated Successfully", drop_ship_mapping: drop_ship_mapping.as_json}, status: 200
+  end
+
   def check_or_subscribe
     begin
       mws_client.register_destination(ENV["FEED_PROCESSING_QUEUE_URL"], @user.mws_market_place_id)
@@ -46,6 +53,12 @@ class Api::V2::DropShipsController < ActionController::API
 
   def mws_client
     client = MWS::Subscriptions::Client.new(marketplace: @user.mws_market_place_id, merchant_id: @user.seller_id, aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"], aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"], auth_token: @user.mws_access_token)
+  end
+
+  def drop_ship_params
+    params.require(:drop_ship).permit(
+      :bundle_quantity
+    )
   end
 
 end
