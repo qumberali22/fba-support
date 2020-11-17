@@ -315,9 +315,11 @@ class GenerateFileOutputService
 
   def self.parse_po_information(final_data)
     final_data.each do |data_set|
-      ppo_ids = PendingPoIndex.where(order_id: data_set["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
+      pending_po_indices = PendingPoIndex.where(order_id: data_set["order_id"])
+      ppo_ids = pending_po_indices.joins(:pending_pos).pluck("pending_pos.id").uniq
       pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
+      data_set["distro_cost"] = pending_po_indices.map { |ppoi| catculate_distro_cost(ppoi) }.sum
       data_set["invoice_file_url"] = OrderInvoice.find_by_order_id(data_set["order_id"])&.file_url
     end
     final_data
