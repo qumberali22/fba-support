@@ -478,7 +478,7 @@ class OutboundShipment < ApplicationRecord
   end
 
   def purchase_order_name
-    return "N/A" if workable.blank? || workable.pending_po_index.blank?
+    return "N/A" if workable.nil? || workable.pending_po_index.nil?
 
     workable.pending_po_index.po_name
   end
@@ -496,7 +496,7 @@ class OutboundShipment < ApplicationRecord
   end
 
   def asin
-    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.asin?
+    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.asin.blank?
 
     vendoritem.vendorasin.asin
   end
@@ -520,7 +520,7 @@ class OutboundShipment < ApplicationRecord
   end
 
   def warehouse_address
-    return "N/A" if workable.blank? || workable.pending_po_index.blank?
+    return "N/A" if workable.nil? || workable.pending_po_index.nil?
 
     workable.pending_po_index.warehouse_address
   end
