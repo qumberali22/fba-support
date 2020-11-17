@@ -12,6 +12,12 @@ const initialState = {
 
 const dropShipsGrid = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_FILTER_DROP_SHIPS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
     case 'SET_PAGINATION_DROP_SHIPS': {
       return {
         ...state,
@@ -21,6 +27,8 @@ const dropShipsGrid = (state = initialState, action) => {
         }
       };
     }
+    case 'UPDATE_DROP_SHIP_REQUEST':
+    case 'REMOVE_DROP_SHIP_REQUEST':
     case 'GET_DROP_SHIPS_REQUEST': {
       return {
         ...state,
@@ -36,6 +44,10 @@ const dropShipsGrid = (state = initialState, action) => {
         dropShips: drop_ship_mappings
       };
     }
+    case 'REMOVE_DROP_SHIP_SUCCESS':
+    case 'UPDATE_DROP_SHIP_SUCCESS':
+    case 'UPDATE_DROP_SHIP_FAILED':
+    case 'REMOVE_DROP_SHIP_FAILED':
     case 'GET_DROP_SHIPS_FAILED': {
       return {
         ...state,
