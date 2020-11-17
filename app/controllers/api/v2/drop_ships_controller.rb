@@ -1,5 +1,6 @@
 class Api::V2::DropShipsController < ActionController::API
   before_action :authenticate_user!
+  before_action :set_drop_ship_mapping, only: [:update, :destroy]
   impersonates :user
 
   def index
@@ -34,10 +35,18 @@ class Api::V2::DropShipsController < ActionController::API
   end
 
   def update
-    drop_ship_mapping = DropShipMapping.find_by(id: params[:id])
-    ((render json: {success: false, message: "Drop Ship Mapping is not valid."}, status: 422);return) unless drop_ship_mapping
-    drop_ship_mapping.update(drop_ship_params)
-    render json: {status: true, message: "Updated Successfully", drop_ship_mapping: drop_ship_mapping.as_json}, status: 200
+    @drop_ship_mapping.update(drop_ship_params)
+    render json: {status: true, message: "Updated Successfully", drop_ship_mapping: @drop_ship_mapping.as_json}, status: 200
+  end
+
+  def destroy
+    @drop_ship_mapping.destroy
+    render json: {status: true, message: "Deleted Successfully"}, status: 200
+  end
+
+  def set_drop_ship_mapping
+    @drop_ship_mapping = DropShipMapping.find_by(id: params[:id])
+    ((render json: {success: false, message: "Drop Ship Mapping is not valid."}, status: 422);return) unless @drop_ship_mapping
   end
 
   def check_or_subscribe
