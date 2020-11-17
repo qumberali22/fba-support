@@ -351,4 +351,9 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
   end
 
+  def warehouse_wise_work_orders(user)
+    @user = user
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
+  end
+
 end
