@@ -7,8 +7,13 @@ class Api::V2::DropShipsController < ActionController::API
     per_page   = params[:per_page] || 10
     page_no   = params[:page_no] || 1
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    total_records = user.drop_ship_mappings.count
-    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: user.drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json}, status: 200
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    map_filters(params[:filters_hash])
+    drop_ship_mappings = user.drop_ship_mappings
+    drop_ship_mappings = drop_ship_mappings.where('site_identifier LIKE :search OR amazon_identifier LIKE :search', search: "%#{@search}%")
+    drop_ship_mappings = drop_ship_mappings.where(process_status: @process_status) if @process_status.present?
+    total_records = drop_ship_mappings.count
+    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json}, status: 200
   end
 
   def create
@@ -62,6 +67,18 @@ class Api::V2::DropShipsController < ActionController::API
 
   def mws_client
     client = MWS::Subscriptions::Client.new(marketplace: @user.mws_market_place_id, merchant_id: @user.seller_id, aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"], aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"], auth_token: @user.mws_access_token)
+  end
+
+  def map_filters(filters_hash)
+    return if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "keyword"
+        @search = filter[:value]
+      when "process_status"
+        @process_status = filter[:value]
+      end
+    end
   end
 
   def drop_ship_params
