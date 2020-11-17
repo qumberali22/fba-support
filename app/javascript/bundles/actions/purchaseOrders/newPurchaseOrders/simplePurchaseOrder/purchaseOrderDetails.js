@@ -68,14 +68,14 @@ export const createFeedJob = (vendorId, mailTo, purhchaseOrderIds) => (dispatch)
   }).then(({ data }) => {
     const { message, status } = data;
     notification.success({
-      message: 'CREATE FEED JOBS',
+      message: 'CONFIRM PO',
       description: message,
       top: 65
     });
     return dispatch({ type: 'CREATE_FEED_JOBS_SUCCESS', payload: status });
   }).catch((error) => {
     notification.error({
-      message: 'CREATE FEED JOBS',
+      message: 'CONFIRM PO',
       description: error.message,
       top: 65
     });
