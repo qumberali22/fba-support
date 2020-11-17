@@ -23,7 +23,7 @@ class Api::V2::FeedsController < ActionController::API
       Po.where(id: params[:purchase_order_ids]).update_all(feed_id: @feed.id)
       response = {
         status: 200,
-        message: "Your PO is currently under process for confirmation. You will receive an email on provided email address in couple of minutes!"
+        message: "Nice Work! Check back in a bit!"
       }
       FeedCreateWorker.perform_async(@feed.id)
     else

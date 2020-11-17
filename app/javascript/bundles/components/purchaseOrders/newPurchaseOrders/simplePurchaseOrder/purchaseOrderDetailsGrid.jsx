@@ -1520,7 +1520,11 @@ class Grid extends React.Component {
               </Tooltip>
             ]}
           />
-          <div style={{ height: 'calc(100% - 54px)' }}>
+          <p style={{ paddingLeft: 10, marginBottom: 0, fontWeight: 'bold', backgroundColor: 'white' }}>
+            TO CONFIRM YOUR PURCHASE ORDER,
+            PLEASE SELECT THE SKUS BELOW AND CLICK CONFIRM.
+          </p>
+          <div style={{ height: 'calc(100% - 54px - 21px)' }}>
             <Spin tip='Loading...' spinning={fetching}>
               <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact

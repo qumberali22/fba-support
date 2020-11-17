@@ -75,7 +75,7 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       render: (status) => {
         if (status) {
           return <Tag color={status === 'processed' ? '#23C220' : (status === 'processing' ? '#1486FF' : '#FF4848')}>
-            {status && status.toUpperCase()}
+            {status === 'processed' ? 'PROCESSED, PLEASE CLICK READY' : status.toUpperCase()}
           </Tag>
         }
         return 'N/A';
@@ -127,7 +127,7 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
                   <Tooltip title='View PO Items'>
                     <Button style={{ marginRight: 3 }} onClick={() => handleViewPoItems(poItems, setPoItemsDrawerVisible, setPoItems)} size='small' icon='exclamation-circle' type='primary'/>
                   </Tooltip>
-                  <Tooltip placement='topLeft' title={status === 'processed' ? 'Confirm' : (status === 'processing' ? 'PO is under confirmation process' : 'Cannot confirm an errored PO')}>
+                  <Tooltip placement='topLeft' title={status === 'processed' ? 'Ready' : (status === 'processing' ? 'PO is under confirmation process' : 'Cannot confirm an errored PO')}>
                     <Button disabled={status !== 'processed' || false} style={{ marginRight: 3 }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'/>
                   </Tooltip>
                   <Tooltip title='Discard'>
@@ -157,7 +157,7 @@ const ScheduledFeedJob = (props) => {
   return (
     <div style={{ height: '100%' }}>
       <h4 style={{ fontWeight: 'bold' }}>
-        Job
+        Current Uploads in Progress
       </h4>
       <Spin tip='Loading...' spinning={fetchingFeedJobs}>
         <Table

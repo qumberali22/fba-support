@@ -27,7 +27,7 @@ const FeedJobModal = (props) => {
   const { getFieldDecorator } = form;
   return (
     <Modal
-      title='Create Feed'
+      title='Confirm Products'
       visible={isFeedModalVisible}
       destroyOnClose
       closable={false}
@@ -40,8 +40,7 @@ const FeedJobModal = (props) => {
         <div>
         <Form>
             <div style={{ marginBottom: '13px' }}>
-              Kindly provide an email address where you will receive
-              an email regarding PO Confirmation.
+              We will email you a notification when the PO has completed. 
             </div>
             <Form.Item style={{ marginBottom: 0 }}>
               {getFieldDecorator('email', {
