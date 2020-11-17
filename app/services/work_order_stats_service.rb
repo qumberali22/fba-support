@@ -8,8 +8,9 @@ class WorkOrderStatsService
 
   def send_emails
     @users.distinct.each do |user|
-      #warehouse_wise_work_orders_csv = warehouse_work_orders_csv(@start_date, @end_date, user.id)
+
       UserMailer.daily_stats_for_user(user, @start_date, @end_date).deliver_now
+      warehouse_wise_work_orders_csv = warehouse_work_orders_csv(@start_date, @end_date, user.id)
     end
   end
 
@@ -19,8 +20,8 @@ class WorkOrderStatsService
     warehouse_wise_work_orders_csv = CSV.generate do |csv|
       csv << ["Quantity Received", "Pack Count/Bundle Quantity", "Cost", "Vendor", "Seller Sku", "PO CODE"]
       warehouse_ids.each do |warehouse_id|
-        address = Address.find_by(id: warehouse_id).warehouse_address
-        csv << ["#{address[:name]}- #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
+        #address = Address.find_by(id: warehouse_id).warehouse_address
+        #csv << ["#{address[:name]}- #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(sql).joins(vendoritem: :vendor).where('pending_po_indices.company_address_id = ?', warehouse_id).where('vendors.user_id = ?', uid)
         wos.each do |wo|
           csv << [wo.received_quantity,
