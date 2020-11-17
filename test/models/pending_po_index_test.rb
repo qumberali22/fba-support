@@ -27,6 +27,7 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
+#  charged_amount             :float(24)
 #
 # Indexes
 #

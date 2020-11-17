@@ -37,7 +37,7 @@ class Api::V2::DistroChargesController < ActionController::API
       end
 
       if amount <= 0
-        @pending_po_index.update(charged: true, charged_at: Time.now)
+        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
         ((render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200);return)
       end
 
@@ -52,7 +52,7 @@ class Api::V2::DistroChargesController < ActionController::API
           name: @pending_po_index.po_code || @pending_po_index.po_name
         }
       }, distro_stripe_account_creds)
-      @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id)
+      @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id, charged_amount: params[:amount].to_f)
 
       render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload}, status: 200
     rescue => e
