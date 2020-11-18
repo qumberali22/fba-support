@@ -401,6 +401,10 @@ class OutboundShipment < ApplicationRecord
     (in_shipment_quantity * ppo_bundle_quantity) / workable&.bundle_quantity.to_i
   end
 
+  def amazon_recieved_in_units_for_recon
+    amazon_recieved * workable&.bundle_quantity.to_i
+  end
+
     # def as_json(options={})
     # {
     #     id: id,
@@ -480,10 +484,10 @@ class OutboundShipment < ApplicationRecord
         "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
         "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
         "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
-        "Total Units Received to Amazon" => amazon_recieved_in_units,
+        "Total Units Received to Amazon" => amazon_recieved_in_units_for_recon,
         "Bundles Received to Amazon" => amazon_recieved,
-        "Missing at Amazon " => shipped_to_amazon_in_units - amazon_recieved_in_units,
-        "Amazon Total Price" => (shipped_to_amazon_in_units - amazon_recieved_in_units) * workable.cost,
+        "Missing at Amazon " => shipped_to_amazon_in_units - amazon_recieved_in_units_for_recon,
+        "Amazon Total Price" => (shipped_to_amazon_in_units - amazon_recieved_in_units_for_recon) * workable.cost,
         "Corrective action " => workable.amazon_corrective_actions,
         "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
         "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
@@ -492,7 +496,7 @@ class OutboundShipment < ApplicationRecord
         "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
         "received total" => received_quantity_in_units * workable.cost,
         "shipped total" => shipped_to_amazon_in_units * workable.cost,
-        "amazon total" => amazon_recieved_in_units * workable.cost,
+        "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
         "Storage total" => workable.quantity_in_storage * workable.cost,
       }
     end
