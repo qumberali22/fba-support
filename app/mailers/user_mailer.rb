@@ -182,7 +182,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    Rails.env == 'staging' ? ['usama.nasir@qbatch.com', 'nayab.tahir@qbatch.com', 'qumber.ali@qbatch.com'] : emails
+    Rails.env == 'staging' ? ['usama.nasir@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -278,7 +278,7 @@ class UserMailer < ApplicationMailer
 
   def financials_daily_log(file_path)
     mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
-    mail(to: ['usama.nasir@qbatch.com', 'nayab.tahir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
+    mail(to: ['usama.nasir@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
   def high_packcount_skus_notification(skus_csv)
