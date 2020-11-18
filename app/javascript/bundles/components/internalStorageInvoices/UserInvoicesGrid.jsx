@@ -97,6 +97,17 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
+      headerName: 'Warehouse',
+      field: 'locations',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value && value.length) {
+          const warehouse = (value[0].warehouse && value[0].warehouse.name || 'N/A')
+          return warehouse;
+        }
+        return 'N/A';
+      }
+    },{
       headerName: 'Locations',
       field: 'locations',
       width: 120,
@@ -291,7 +302,7 @@ class Grid extends React.Component {
                   width: '100%',
                   height: '100%'
                 }} internalinstanceid='30' >
-              </iframe>              
+              </iframe>
             </div>
             <div
               style={{
