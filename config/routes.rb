@@ -291,6 +291,7 @@ Rails.application.routes.draw do
 
         member do
           put :add_credit
+          get :credit_summary
         end
       end
       resources :charges do

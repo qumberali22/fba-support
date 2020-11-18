@@ -28,6 +28,8 @@
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
 #  charged_amount             :float(24)
+#  credit_issued              :float(24)
+#  credit_issued_at           :datetime
 #
 # Indexes
 #

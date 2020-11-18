@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201117173939) do
+ActiveRecord::Schema.define(version: 20201118105932) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -854,6 +854,8 @@ ActiveRecord::Schema.define(version: 20201117173939) do
     t.datetime "invoice_approved_at"
     t.boolean  "is_skip_surcharge",                        default: false
     t.float    "charged_amount",             limit: 24
+    t.float    "credit_issued",              limit: 24
+    t.datetime "credit_issued_at"
     t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
