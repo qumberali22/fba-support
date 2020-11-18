@@ -8,7 +8,6 @@ class WorkOrderStatsService
 
   def send_emails
     @users.distinct.each do |user|
-
       UserMailer.daily_stats_for_user(user, @start_date, @end_date).deliver_now
       warehouse_work_orders_csv(@start_date, @end_date, user)
     end
