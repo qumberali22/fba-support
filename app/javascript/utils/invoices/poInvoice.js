@@ -153,11 +153,13 @@ const generateSubscriptionInvoicePDF = ({
 
 const getMappedInvoiceItems = ({
   pendingPos,
-  isPdfSimple
+  isPdfSimple,
+  isSubChargeSkipped
 }) => {
   const mappedData = pendingPos.map((invoiceItem) => {
     const {
       vendoritem,
+      cost,
       order_quantity: orderQuantity,
       order_cost: orderCost,
       warehouse_received_cost_in_units: warehouseReceivedCost,
@@ -190,6 +192,7 @@ const getMappedInvoiceItems = ({
       title,
       vendorSku: `${vendorSku}\n${upc || '--'}`,
       vendorName,
+      cost: `${formatAmount(cost)}`,
       orderQuantity: (orderQuantity || 0),
       orderCost: `${formatAmount(orderCost)}`
     };
@@ -225,10 +228,14 @@ const getMappedInvoiceItems = ({
   });
 
   if (!isPdfSimple) {
+    if (isSubChargeSkipped) {
+      return [mappedData, totalOrder];
+    }
     const cardSubCharge = totalOrder * 3.5 * 0.01;
     return [mappedData, totalOrder, cardSubCharge];
   }
-  return [mappedData, totalOrder, totalReceived];
+  const totalDifference = totalOrder - totalReceived;
+  return [mappedData, totalOrder, totalReceived, totalDifference];
 };
 
 const getMappedInvoiceItemsForCreditMemoInvoice = ({
@@ -368,7 +375,7 @@ const generateCreditMemoPDF = (poData) => {
   };
 };
 
-const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
+const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
   const {
     order_id: orderId,
     user,
@@ -418,14 +425,16 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   let cardSubCharge;
 
   let subTotalReceived;
+  let totalDifference;
 
   if (!isPdfSimple) {
     [mappedData, subTotalOrder, cardSubCharge] = getMappedInvoiceItems({
       pendingPos,
-      isPdfSimple
+      isPdfSimple,
+      isSubChargeSkipped
     });
   } else {
-    [mappedData, subTotalOrder, subTotalReceived] = getMappedInvoiceItems({
+    [mappedData, subTotalOrder, subTotalReceived, totalDifference] = getMappedInvoiceItems({
       pendingPos,
       isPdfSimple
     });
@@ -435,6 +444,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
     { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
     { title: 'Vendor', dataKey: 'vendorName' },
+    { title: 'Cost/Unit', dataKey: 'cost' },
     { title: 'Quantity', dataKey: 'orderQuantity' },
     { title: 'Cost', dataKey: 'orderCost' }
   ];
@@ -451,25 +461,25 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
 
   if (isPdfSimple) {
     pdfDoc.setFillColor(255, 144, 43);
-    pdfDoc.rect(363, 230, 112, 19, 'F');
+    pdfDoc.rect(364, 230, 112, 19, 'F');
 
     pdfDoc.setFontSize(9);
     pdfDoc.setFontStyle('bold');
     pdfDoc.setTextColor(255, 255, 255);
-    pdfDoc.text('Order', 369, 242);
+    pdfDoc.text('Order', 368, 242);
 
     pdfDoc.setTextColor(0, 0, 0);
     pdfDoc.setFillColor(255, 255, 15);
-    pdfDoc.rect(475, 230, 112, 19, 'F');
-    pdfDoc.text('Received', 480, 242);
+    pdfDoc.rect(476, 230, 112, 19, 'F');
+    pdfDoc.text('Received', 479, 242);
   } else {
     pdfDoc.setFillColor(255, 144, 43);
-    pdfDoc.rect(420, 230, 162, 19, 'F');
+    pdfDoc.rect(459, 230, 126, 19, 'F');
 
     pdfDoc.setFontSize(11);
     pdfDoc.setFontStyle('bold');
     pdfDoc.setTextColor(255, 255, 255);
-    pdfDoc.text('Order', 427, 242);
+    pdfDoc.text('Order', 465, 242);
   }
 
   let tableHeight;
@@ -481,11 +491,12 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: isPdfSimple ? 150 : 197 },
-      vendorSku: { cellWidth: isPdfSimple ? 90 : 100 },
+      title: { cellWidth: isPdfSimple ? 120 : 170 },
+      vendorSku: { cellWidth: isPdfSimple ? 70 : 100 },
       vendorName: { cellWidth: 95 },
-      orderQuantity: { cellWidth: isPdfSimple ? 50 : 80 },
-      orderCost: { cellWidth: isPdfSimple ? 60 : 80 },
+      cost: { cellWidth: isPdfSimple ? 50 : 65 },
+      orderQuantity: { cellWidth: isPdfSimple ? 50 : 55 },
+      orderCost: { cellWidth: isPdfSimple ? 60 : 69 },
       warehouseReceivedQuantity: { cellWidth: 50 },
       warehouseReceivedCost: { cellWidth: 60 }
     },
@@ -529,7 +540,9 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
     balanceDueForReceived = subTotalReceived || 0.0;
   } else {
     balanceDueForOrder = subTotalOrder || 0.0;
-    balanceDueForOrder += cardSubCharge || 0.0;
+    if (!isSubChargeSkipped) {
+      balanceDueForOrder += cardSubCharge || 0.0;
+    }
   }
 
   tableHeight += 40;
@@ -537,16 +550,23 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   if (!isPdfSimple) {
     const formattedSubTotal = formatAmount(subTotalOrder);
     const formattedBalanceDue = formatAmount(balanceDueForOrder);
-    const stripeFees = formatAmount(cardSubCharge);
+    let stripeFees;
+    if (!isSubChargeSkipped) {
+      stripeFees = formatAmount(cardSubCharge);
+    }
 
     const aggregateValueList = [
-      formattedSubTotal,
-      stripeFees
+      formattedSubTotal
     ];
 
     const aggregateColumnList = [
-      'SUB TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
+      'TOTAL'
     ];
+
+    if (!isSubChargeSkipped) {
+      aggregateValueList.push(stripeFees);
+      aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
+    }
 
     pdfDoc.setFontSize(12);
     pdfDoc.setFontStyle('normal');
@@ -580,6 +600,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   } else {
     const formattedBalanceDueForOrder = formatAmount(balanceDueForOrder);
     const formattedBalanceDueForReceived = formatAmount(balanceDueForReceived);
+    const formattedTotalDifference = formatAmount(totalDifference);
 
     const aggregateValueList = [
       formattedBalanceDueForOrder,
@@ -587,7 +608,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
     ];
 
     const aggregateColumnList = [
-      'SUB TOTAL (ORDERS)', 'SUB TOTAL (RECEIVED)'
+      'TOTAL (ORDERS)', 'TOTAL (RECEIVED)'
     ];
 
     pdfDoc.setFontSize(13);
@@ -610,6 +631,15 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
 
       i += 1;
     }
+
+    pdfDoc.line(450, tableHeight, maxY, tableHeight);
+
+    pdfDoc.setFontSize(15);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text('Total', 500, tableHeight + 20, 'right');
+    pdfDoc.text(formattedTotalDifference, 525, tableHeight + 20);
+
+    pdfDoc.line(450, (tableHeight + 30), maxY, (tableHeight + 30));
   }
   return {
     pdfDoc,
@@ -617,8 +647,14 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple) => {
   };
 };
 
-export const getPreviewForPDF = ({ pendingPoData, isPdfSimple }) => {
-  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple);
+export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge }) => {
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
+  const previewPDF = pdfDoc.output('datauristring');
+  return { previewPDF, balanceDue };
+};
+
+export const updatePdfPreview = ({ pendingPoData, isPdfSimple, isSubChargeSkipped }) => {
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSubChargeSkipped);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };

@@ -7,7 +7,7 @@ import { formatDefaultCurrency } from '../../../../utils/format';
 import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
-import { getPreviewForPDF, getPreviewForCreditMemoPDF } from '../../../../utils/invoices/poInvoice';
+import { getPreviewForPDF, getPreviewForCreditMemoPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
@@ -432,7 +432,41 @@ const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePD
   setIsPdfDrawerVisible(true);
 };
 
+const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices) => {
+  const updateObj = {
+    is_skip_surcharge: isSubChargeSkipped
+  };
+  updatePendingPoIndices({
+    id: pendingPoIndexId, 
+    updateObj
+  }).then(({ payload }) => {
+    if (payload) {
+      const pdfType = 'salesOrder'
+      const pendingPoData = {
+        ...drawerExtras,
+        is_skip_surcharge: isSubChargeSkipped
+      }
+      const { previewPDF, balanceDue } = updatePdfPreview({ 
+        pendingPoData,
+        isPdfSimple: false,
+        isSubChargeSkipped
+      });
+      setDrawerExtras({
+        ...pendingPoData,
+        balanceDue,
+        pdfType
+      });
+      nodeReference.data.is_skip_surcharge = isSubChargeSkipped;
+      subGridApi.redrawRows({
+        rowNodes: [nodeReference]
+      });
+      setInvoicePDF(previewPDF);
+    }
+  });
+}
+
 const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const { is_skip_surcharge: isSkipSurcharge } = data;
   const pdfType = 'salesOrder'
   const pendingPoData = {
     ...data,
@@ -440,7 +474,8 @@ const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   }
   const { previewPDF, balanceDue } = getPreviewForPDF({ 
     pendingPoData,
-    isPdfSimple: false
+    isPdfSimple: false,
+    isSkipSurcharge
   });
   setDrawerExtras({
     ...pendingPoData,
@@ -521,11 +556,6 @@ const addReconDataColumns = (combinedOrderPoColumns) => {
     field: 'asin',
     width: 110,
     exportRenderer: ({ value }) => value || 'N/A'
-  },{
-    headerName: 'Distro Cost',
-    field: 'distro_cost',
-    width: 100,
-    exportRenderer: ({ value }) => (value && (value.cost || value.cost == 0)) ? formatDefaultCurrency({ value: value.cost }) : 'N/A',
   },{
     headerName: 'Order Quantity',
     field: 'order_quantity',
@@ -780,13 +810,16 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 170,
+      width: 190,
       cellRendererFramework: (params) => {
         const { data } = params;
         const { order_id: orderId, invoice_file_url } = data;
+        const isDownloadButtonDisabled = invoice_file_url ? false : true;
+        const isUploadButtonDisabled = invoice_file_url ? true : false
         const uploadInvoicePDF = () => {
           return (
             <Upload
+              disabled={isUploadButtonDisabled}
               style={{ marginLeft: 5 }}
               onChange={(file) => uploadFile(props, file, orderId, params)}
               beforeUpload={() => {
@@ -794,8 +827,9 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
               }}
               {...uploadFileProps}
             >
-              <Tooltip placement='left' title="Upload Vendor Invoice">
+              <Tooltip placement='left' title={isUploadButtonDisabled ? 'Invoice already uploaded' : 'Upload Vendor Invoice'}>
                 <Button
+                  disabled={isUploadButtonDisabled}
                   size="small"
                 >
                   <Icon type="upload" />
@@ -845,13 +879,10 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
                   <Icon style={{ color: 'black' }} type='edit' />
               </Button>
             </Tooltip>
-            {
-              invoice_file_url &&
-              <Tooltip placement='left' title='Download Vendor Invoice'>
-                <Button onClick={() => handleDownload(invoice_file_url)} style={{ marginLeft: 5 }} size='small' icon='download' />
-              </Tooltip>
-            }
-            {!invoice_file_url && uploadInvoicePDF()}
+            <Tooltip placement='left' title={isDownloadButtonDisabled ? 'Upload Invoice first to download' : 'Download Vendor Invoice'}>
+              <Button disabled={isDownloadButtonDisabled} onClick={() => handleDownload(invoice_file_url)} style={{ marginLeft: 5 }} size='small' icon='download' />
+            </Tooltip>
+            {uploadInvoicePDF()}
           </div>
         );
       }
@@ -965,6 +996,7 @@ const Grid = (props) => {
     fetchingForNewCard,
     fetchingForCharging,
     fetchingForApprove,
+    fetchingForUpdate,
     getCombinedOrders,
     updateDistroCost,
     addNewCard,
@@ -972,7 +1004,8 @@ const Grid = (props) => {
     confirmCreditPayment,
     confirmPayment,
     approveInvoice,
-    getStatsByOrderId
+    getStatsByOrderId,
+    updatePendingPoIndices
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
@@ -1105,7 +1138,8 @@ const Grid = (props) => {
           })}
           confirmCreditPayment={(amount, userId, pendingPoIndexId) => confirmCreditPayment(amount, userId, pendingPoIndexId).then(({ payload }) => {
             saveCreditPaymentData(payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
-          })}
+          })}                                                                        
+          skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
           addNewCard={addNewCard}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
@@ -1114,6 +1148,7 @@ const Grid = (props) => {
           fetchingForNewCard={fetchingForNewCard}
           fetchingForEmail={fetchingForEmail}
           fetchingForApprove={fetchingForApprove}
+          fetchingForUpdate={fetchingForUpdate}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
           closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 

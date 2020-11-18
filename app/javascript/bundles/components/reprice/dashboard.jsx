@@ -199,7 +199,7 @@ class Settings extends React.Component {
     const endDate = moment(customPeriod[1]).format();
     this.setState({ startDate, endDate });
 
-    this.getGraphData();
+    setTimeout(() => (this.getGraphData()), 0);
   }
 
   render() {

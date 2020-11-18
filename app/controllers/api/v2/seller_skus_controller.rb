@@ -119,6 +119,14 @@ class Api::V2::SellerSkusController < ApplicationController
     else
       user_vendors = user.vendors.includes(:warehouse_vendor)
     end
+    if params[:for_inventory]
+      user_vendors = user_vendors.map{ |vendor| {
+        id: vendor.id,
+        name: vendor.name,
+        full_name: vendor.user.full_name,
+        email: vendor.user.email }
+      }
+    end
     render json: { status: 200, message: user_vendors.as_json }
   end
 
