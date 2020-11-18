@@ -1,0 +1,32 @@
+<p>Hi <%= @user.full_name %></p>
+
+<table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
+  <tbody>
+    <tr>
+      <th>Quantity Received</th>
+      <th>Pack Count/Bundle Quantity</th>
+      <th>Cost</th>
+      <th>Vendor</th>
+      <th>Seller Sku</th>
+      <th>PO CODE</th>
+    </tr>
+    <% @work_orders.each do |wo| %>
+      <tr>
+        <td><%= wo.received_quantity %></td>
+        <td><%= wo.bundle_quantity %></td>
+        <td><%= wo.cost %></td>
+        <td><%= wo.vendor_name %></td>
+        <td><%= wo.sellersku %></td>
+        <td><%= wo.po_code %></td>
+      </tr>
+  <% end %>
+  </tbody>
+</table>
+
+<p>Regards</p>
+<p><%= @warehouse_address[:name]%></p>
+
+<p>Address:</p>
+<p><i><b><%= "#{@warehouse_address[:address_line2]}, #{@warehouse_address[:address_line1]}" %></i></b></p>
+<p><i><b><%= "#{@warehouse_address[:state_or_province_code]} #{@warehouse_address[:postal_code]}" %></i></b></p>
+<p><i><b><%= "#{@warehouse_address[:country_code]}" %></i></b></p>
