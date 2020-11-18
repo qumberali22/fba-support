@@ -1,10 +1,10 @@
 <p>Hi <%= @user.full_name %></p>
 
-<table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
+<table style="width:60%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
   <tbody>
     <tr>
       <th>Quantity Received</th>
-      <th>Pack Count/Bundle Quantity</th>
+      <th>Bundle Quantity</th>
       <th>Cost</th>
       <th>Vendor</th>
       <th>Seller Sku</th>
@@ -24,9 +24,7 @@
 </table>
 
 <p>Regards</p>
-<p><%= @warehouse_address[:name]%></p>
-
-<p>Address:</p>
+<p><b><%= @warehouse_address[:name]%></b></p>
 <p><i><b><%= "#{@warehouse_address[:address_line2]}, #{@warehouse_address[:address_line1]}" %></i></b></p>
 <p><i><b><%= "#{@warehouse_address[:state_or_province_code]} #{@warehouse_address[:postal_code]}" %></i></b></p>
 <p><i><b><%= "#{@warehouse_address[:country_code]}" %></i></b></p>
