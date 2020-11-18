@@ -320,6 +320,7 @@ class GenerateFileOutputService
       pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
       data_set["distro_cost"] = pending_po_indices.map { |ppoi| catculate_distro_cost(ppoi) }.sum
+      data_set["charged_amount"] = pending_po_indices.map { |ppoi| ppoi.charged_amount.to_f }.sum
       data_set["invoice_file_url"] = OrderInvoice.find_by_order_id(data_set["order_id"])&.file_url
     end
     final_data
@@ -345,6 +346,7 @@ class GenerateFileOutputService
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
     data_set["charged"] = ppoi&.charged
+    data_set["charged_amount"] = ppoi&.charged_amount
     data_set["pending_status"] = ppoi&.pending_status
     data_set["charged_at"] = ppoi&.charged_at
     data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
