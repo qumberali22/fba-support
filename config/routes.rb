@@ -313,6 +313,7 @@ Rails.application.routes.draw do
       resources :distro_charges do
         collection do
           post :add_card
+          get :list_cards
           post :create_charge
         end
       end

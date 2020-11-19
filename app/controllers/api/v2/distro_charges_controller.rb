@@ -17,6 +17,17 @@ class Api::V2::DistroChargesController < ActionController::API
     end
   end
 
+  def list_cards
+    user = User.find_by(id: params[:user_id])
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
+    begin
+      cards = Stripe::Customer.list_sources(user.distro_stripe_id, {object: 'card'}, distro_stripe_account_creds)
+      render json: {success: true, message: "Cards fetched Successfully!", cards: cards}, status: 200
+    rescue => e
+      render json: {success: false, error: e.message}, status: 200
+    end
+  end
+
   def create_charge
     begin
       if params[:mark_as_charged]
@@ -45,8 +56,7 @@ class Api::V2::DistroChargesController < ActionController::API
         @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
         ((render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200);return)
       end
-
-      charge = Stripe::Charge.create({customer: @user.distro_stripe_id,
+      payloads = {customer: @user.distro_stripe_id,
         amount: (amount * 100).to_i,
         currency: "usd",
         description: "Pending Po Index Payment: #{@pending_po_index.po_code || @pending_po_index.po_name}",
@@ -56,7 +66,10 @@ class Api::V2::DistroChargesController < ActionController::API
           total: amount,
           name: @pending_po_index.po_code || @pending_po_index.po_name
         }
-      }, distro_stripe_account_creds)
+      }
+
+      payloads[:source] = params[:source] if params[:source].present?
+      charge = Stripe::Charge.create(payloads, distro_stripe_account_creds)
       @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id, charged_amount: params[:amount].to_f)
 
       render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload}, status: 200
