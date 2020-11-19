@@ -70,8 +70,8 @@ namespace :pay_invoices do
   def send_stats_to_admin(invoices_hash)
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
-    units_processed, received_units_csv, shipped_units_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
-    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, stats_by_managers).deliver_now
+    units_processed, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
+    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers).deliver_now
   end
 
   def units_processed_stats(start_date = Date.current, end_date = Date.current)
@@ -91,6 +91,7 @@ namespace :pay_invoices do
 
     received_units_csv = received_work_order_csv(start_date, end_date)
     shipped_units_csv = shipped_items_csv(start_date, end_date)
+    gated_units_csv = gated_items_csv(start_date, end_date)
 
     [{
       received_quantity_in_units: received_quantity_in_units,
@@ -101,7 +102,7 @@ namespace :pay_invoices do
       approved_prep_fee: approved_prep_fee,
       shipped_prep_fee: shipped_prep_fee,
       received_prep_fee: received_prep_fee,
-    }, received_units_csv, shipped_units_csv, stats_by_managers]
+    }, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers]
   end
 
   def received_work_order_csv(start_date = Date.current, end_date = Date.current)
@@ -131,6 +132,29 @@ namespace :pay_invoices do
       end
     end
     shipped_units_csv
+  end
+
+  def gated_items_csv(start_date = Date.current, end_date = Date.current)
+    users_ids = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).group('vendors.user_id').distinct.pluck('vendors.user_id')
+    file_name = "gated-items-for-#{Date.today.strftime("%B %d, %Y")}"
+    gated_items_csv = CSV.generate do |csv|
+      csv << ["Vendor Owner", "PO Name", "Vendor", "ASIN", "SKU", "Gating Reason", "Stranded Reason", "Receiving Quantity", "Warehouse"]
+      users_ids.each do |uid|
+        csv << [User.find(uid).full_name, "", "", "", "", ""]
+        wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).where('vendors.user_id=?', uid)
+        wos.each do |wo|
+          csv << ["", wo.purchase_order_name,
+                      wo.vendor_name,
+                      wo.asin,
+                      wo.sku,
+                      wo.sku_status,
+                      wo.sku_strander_reason,
+                      wo.received_quantity,
+                      wo.warehouse_address]
+        end
+      end
+    end
+    gated_items_csv
   end
 
   def managers_wise_stats(work_orders)
