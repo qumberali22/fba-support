@@ -345,16 +345,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
   end
 
-  def daily_stats_for_user(user, start_date = Date.today, end_date = Date.today)
-    @user = user
-    @work_orders = @user.work_orders_recieved_between(start_date, end_date)
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
-  end
-
-  def warehouse_wise_work_orders(user, work_orders, warehouse_address)
+  def warehouse_wise_receiving_or_missing_products(user, work_orders, warehouse_address)
     @user = user
     @warehouse_address = warehouse_address
     @work_orders = work_orders
+    @missing_products = work_orders.select{ |wo| wo.workable.missing > 0}.count
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "#{@warehouse_address[:name]} Received Report #{Date.today}")
   end
 

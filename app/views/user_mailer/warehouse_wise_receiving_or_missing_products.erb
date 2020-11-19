@@ -1,0 +1,40 @@
+<p>Hi <%= @user.full_name %></p>
+
+<p>Recieved:</p>
+<table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
+  <tbody>
+    <tr>
+      <th>Quantity Received</th>
+      <th>Item</th>
+    </tr>
+    <% @work_orders.each do |wo| %>
+      <tr>
+        <td style="text-align:right"><%= wo.received_quantity %></td>
+        <td style="text-align:left"><%= "-#{wo&.vendoritem&.title}" %></td>
+      </tr>
+  <% end %>
+  </tbody>
+</table>
+<% if @missing_products > 0 %>
+  <p>Missing:</p>
+  <table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
+    <tbody>
+      <tr>
+        <th>Quantity Received</th>
+        <th>Item</th>
+      </tr>
+      <% @work_orders.each do |wo| %>
+        <tr>
+          <td style="text-align:right"><%= wo.workable.missing %></td>
+          <td style="text-align:left"><%= "-#{wo&.vendoritem&.title}" %></td>
+        </tr>
+    <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p>Regards</p>
+<p><b><%= @warehouse_address[:name]%></b></p>
+<p><i><b><%= "#{@warehouse_address[:address_line2]}, #{@warehouse_address[:address_line1]}" %></i></b></p>
+<p><i><b><%= "#{@warehouse_address[:state_or_province_code]} #{@warehouse_address[:postal_code]}" %></i></b></p>
+<p><i><b><%= "#{@warehouse_address[:country_code]}" %></i></b></p>
