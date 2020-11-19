@@ -508,4 +508,8 @@ class OutboundShipment < ApplicationRecord
 
     vendoritem.sellersku
   end
+
+  def missing_items
+    where(workable_type: 'PendingPo').select{ |wo| wo.workable.missing > 0}
+  end
 end

@@ -349,7 +349,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @warehouse_address = warehouse_address
     @work_orders = work_orders
-    @missing_products = work_orders.select{ |wo| wo.workable.missing > 0}.count
+    @missing_products = work_orders.missing_items
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "#{@warehouse_address[:name]} Received Report #{Date.today}")
   end
 
