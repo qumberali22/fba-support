@@ -115,7 +115,7 @@ namespace :pay_invoices do
         csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).where('vendors.user_id=?', uid)
         wos.each do |wo|
-          csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendor_name, wo.sellersku, wo.po_code, wo.warehouse_address]
+          csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendor_name, wo.sellersku, wo.purchase_order_name, wo.warehouse_address]
         end
       end
     end
@@ -169,7 +169,7 @@ namespace :pay_invoices do
         wos.each do |wo|
           csv << [wo.vendor_owner_name, wo.received_quantity,
                   wo.bundle_quantity, wo.cost, wo.vendor_name,
-                  wo.sellersku, wo.po_code]
+                  wo.sellersku, wo.purchase_order_name]
         end
       end
     end
