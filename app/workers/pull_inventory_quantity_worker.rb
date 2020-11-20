@@ -19,45 +19,27 @@ class PullInventoryQuantityWorker
         aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
 
       response = client.get_report(report.report_id).parse
-      response.each  do |line|
-        sku = line[0].to_s
-        # seller_sku = user.seller_skus.where(:sku => sku).first
-        seller_sku = user.seller_skus.where(:sku => sku).first
-
-        newly_created = false
-        #ignore adding inactive sku
-        if seller_sku.nil?
-          newly_created = true
-          return
-          # seller_sku = user.seller_skus.create(:sku => sku)
-        else
-          if seller_sku.user_id != user.id
-            return
-          end
-        end
-        seller_sku.fnsku = line[1].to_s
-
-        asin1=line[2].to_s
-        asin =  Vendorasin.where(:asin => asin1).first_or_create
+      asins = []
+      columns_for_seller_skus = [:user_id, :sku, :fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity]
+      seller_skus = []
+      response.each do |line|
+        asin =  Vendorasin.where(asin: line["asin"].to_s).first_or_create
         if asin.name.nil? || asin.name.empty?
-          asin.fetched = 0
-          asin.save
+          asins << asin.asin
         end
-        seller_sku.vendorasin_id = asin.id
-
-        seller_sku.price = line[5].to_f
-        seller_sku.reserved_quantity = line[12].to_i
-        seller_sku.item_quantity = line[10].to_i
-        seller_sku.inbound_quantity = line[15].to_i + line[16].to_i + line[17].to_i
-
-        seller_sku.save
-
-        # if newly_created
-        #   puts "#{seller_sku.sku} newly added"
-        #   user.vendoritems.where(:asin => asin1).update_all(:seller_sku_id => seller_sku.id)
-        # end
-        puts seller_sku.id
+        seller_skus << {user_id: user.id,
+                        sku: line["sku"].to_s,
+                        fnsku: line["fnsku"].to_s,
+                        vendorasin_id: asin.id,
+                        price: line["your-price"].to_f,
+                        reserved_quantity: line["afn-reserved-quantity"].to_i,
+                        item_quantity: line["afn-fulfillable-quantity"].to_i,
+                        inbound_quantity: line["afn-inbound-working-quantity"].to_i + line["afn-inbound-shipped-quantity"].to_i + line["afn-inbound-receiving-quantity"].to_i
+                      }
       end
+
+      Vendorasin.where(asin: asins).update_all(fetched: 0)
+      SellerSku.import(columns_for_seller_skus, seller_skus, on_duplicate_key_update: [:fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity])
       report.report_read_status = "read"
       report.save
     rescue Exception => error
