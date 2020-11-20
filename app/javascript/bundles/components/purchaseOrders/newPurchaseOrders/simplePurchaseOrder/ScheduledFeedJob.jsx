@@ -128,7 +128,9 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
                     <Button style={{ marginRight: 3 }} onClick={() => handleViewPoItems(poItems, setPoItemsDrawerVisible, setPoItems)} size='small' icon='exclamation-circle' type='primary'/>
                   </Tooltip>
                   <Tooltip placement='topLeft' title={status === 'processed' ? 'Ready' : (status === 'processing' ? 'PO is under confirmation process' : 'Cannot confirm an errored PO')}>
-                    <Button disabled={status !== 'processed' || false} style={{ marginRight: 3 }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'/>
+                    <Button disabled={status !== 'processed' || false} style={{ marginRight: 3, backgroundColor: 'teal', color: 'white' }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'>
+                      READY
+                    </Button>
                   </Tooltip>
                   <Tooltip title='Discard'>
                     <Button onClick={() => confirmFeedDeletion(props, vendorFeedId, jobName)} size='small' icon='delete' type='danger'/>
