@@ -206,6 +206,15 @@ class Grid extends React.Component {
       .then(() => getShipments());
   }
 
+  handleExportForExpiryDates = () => {
+    const { exportShipmentsForExpiryDates } = this.props;
+    exportShipmentsForExpiryDates().then(({ payload: filePath }) => {
+      if (filePath) {
+        window.open(filePath, '_self');
+      }
+    });
+  };
+
   handleFBAFilter = ({ target: { checked } }) => {
     const { setFBAFilter, setPageNumber, getShipments } = this.props;
     this.setState({
@@ -287,7 +296,7 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { users = [], pagination, total, inboundShipments, fetching, statuses = [], is_admin: isAdmin } = this.props;
+    const { users = [], pagination, total, inboundShipments, fetching, fetchingForExport, statuses = [], is_admin: isAdmin } = this.props;
     const { isEnabled } = this.state;
     const usersList = users.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -300,32 +309,50 @@ class Grid extends React.Component {
         </Option>
       );
     });
-    const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
-
+    let statusOptions = [];
+    statuses.forEach((status, index) => {
+      if (index === 0) {
+        statusOptions.push(
+          <Option key='show_all' value='SHOW ALL'>SHOW ALL</Option>
+        );
+      }
+      statusOptions.push(
+        <Option key={index} value={status}>{status}</Option>
+      );
+    });
     const extras = [
       <Checkbox
         key='1'
         checked={isEnabled}
         style={{ marginRight: '5px' }}
         onChange={this.handleFBAFilter}>
-        On Sales Support
+          On Sales Support
       </Checkbox>,
-      <Input key='2'
+      <Button 
+        style={{ marginRight: 5 }} 
+        key='2'
+        disabled={fetchingForExport}
+        loading={fetchingForExport}
+        onClick={this.handleExportForExpiryDates}
+        icon='file-excel' 
+        type='primary'>
+          Export Expiration Date
+      </Button>,
+      <Input key='3'
         onChange={(e) => {
           e.persist();
           this.setKeywordFilter(e);
         }}
         placeholder="Search by Shipment Name/ShipmentID/Name"
-        style={{ width: 330 }}
+        style={{ width: 309, marginRight: 5 }}
       />,
       <Select
-        defaultValue="WORKING"
-        key='3'
+        defaultValue='SHOW ALL'
+        key='4'
         maxTagTextLength={10}
         showSearch
-        allowClear
         optionFilterProp='children'
-        style={{ width: '150px', marginRight: 5 }}
+        style={{ width: '139px', marginRight: 5 }}
         placeholder='Shipment Status'
         onChange={this.selectStatusFilter}>
         {statusOptions}
@@ -335,11 +362,11 @@ class Grid extends React.Component {
     if (isAdmin) {
       extras.push(
         <Select
-          key='4'
+          key='5'
           showSearch
           allowClear
           optionFilterProp="label"
-          style={{ width: '230px', height: '30px' }}
+          style={{ width: '200px', height: '30px' }}
           placeholder='Search by Users'
           onChange={this.selectUserFilter}>
           {usersList}
@@ -354,7 +381,7 @@ class Grid extends React.Component {
           title='Shipments'
           extra={extras}
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        <Spin tip='Loading...' spinning={fetching || fetchingForExport}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
