@@ -401,6 +401,10 @@ class OutboundShipment < ApplicationRecord
     (in_shipment_quantity * ppo_bundle_quantity) / workable&.bundle_quantity.to_i
   end
 
+  def amazon_recieved_in_units_for_recon
+    amazon_recieved * workable&.bundle_quantity.to_i
+  end
+
     # def as_json(options={})
     # {
     #     id: id,
@@ -508,5 +512,4 @@ class OutboundShipment < ApplicationRecord
 
     vendoritem.sellersku
   end
-
 end
