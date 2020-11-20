@@ -4,9 +4,9 @@ class PullInventoryQuantityWorker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
-  def perform(user = nil)
-    return if user.nil?
-
+  def perform(user_id = nil)
+    return if user_id.nil?
+    user = User.find_by(id: user_id)
     report = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_ALL_INVENTORY_DATA_').last
     if report.nil?
       return
