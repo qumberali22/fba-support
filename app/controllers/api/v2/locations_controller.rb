@@ -117,7 +117,7 @@ class Api::V2::LocationsController < ActionController::API
     users = User.where(id: Location.where(user_id: user.id).pluck(:warehouse_id))
     warehouses = []
     users.each do |user_warehouse|
-      warehouse = user_warehouse.company&.addresses&.find_by(default_address: true)&.warehouse_address_for_internal_storage(user_warehouse.id)
+      warehouse = user_warehouse.owner_warehouses
       warehouses << warehouse if warehouse.present?
     end
     render json: {warehouses: warehouses}, status: 200

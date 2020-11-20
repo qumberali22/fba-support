@@ -7,15 +7,11 @@ class EstimateSale < BaseService
     @_cached_records = Vendorasin.where(asin: asins).to_a
 
     @proxy_usage = proxy_usage
-    @proxy_array = Proxy.order("user DESC, id ASC").all
-    @proxy_count = @proxy_array.count
     @cur_proxy_index = 0
   end
 
   def start()
       puts "Proxy usage: #{@proxy_usage}"
-      puts "Total proxies: #{@proxy_array.size}"
-
       @threads = []
       (0...@thread_size).each do |thread_cnt|
         @threads << Thread.new { do_scrap() }
