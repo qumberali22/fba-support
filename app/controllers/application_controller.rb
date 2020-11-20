@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
-  before_action :check_mws_keys, :check_basic_plan
+  before_action :check_mws_keys, :check_basic_plan, :check_company
 
   impersonates :user
 
@@ -26,8 +26,9 @@ class ApplicationController < ActionController::Base
 
   def check_basic_plan
     return unless current_user
+    return if (true_user != current_user)
 
-    if current_user.normal_user? and current_user.with_basic_plan?
+    if (current_user.normal_user? and current_user.with_basic_plan?)
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
       return
     end
@@ -141,6 +142,11 @@ class ApplicationController < ActionController::Base
     else
       request.user_agent =~ /Mobile|webOS/
     end
+  end
+
+  def check_company
+    return unless current_user
+    redirect_to react_companies_path if current_user.company_id.nil?
   end
 
 end

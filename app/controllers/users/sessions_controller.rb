@@ -2,7 +2,7 @@ class Users::SessionsController < Devise::SessionsController
   layout :resolve_layout
   before_action :configure_sign_in_params, only: [:create]
   skip_before_filter :verify_authenticity_token, :only => :create
-  skip_before_action :check_mws_keys, :check_basic_plan
+  skip_before_action :check_mws_keys, :check_basic_plan, :check_company
   # GET /resource/sign_in
   # def new
   #   super
