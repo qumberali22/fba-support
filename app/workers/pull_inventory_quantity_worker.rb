@@ -39,7 +39,9 @@ class PullInventoryQuantityWorker
       end
 
       Vendorasin.where(asin: asins).update_all(fetched: 0)
-      SellerSku.import(columns_for_seller_skus, seller_skus, on_duplicate_key_update: [:fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity])
+      seller_skus.each_slice(200) do |seller_sku|
+        SellerSku.import(columns_for_seller_skus, seller_sku, on_duplicate_key_update: [:fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity])
+      end
       report.report_read_status = "read"
       report.save
     rescue Exception => error
