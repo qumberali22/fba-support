@@ -2,6 +2,7 @@ const initialState = {
   combinedOrders: [],
   pendingPoStats: [],
   users: [],
+  cards: [],
   asins: [],
   fetching: false,
   fetchingUsers: false,
@@ -12,6 +13,7 @@ const initialState = {
   fetchingForEmail: false,
   fetchingForApprove: false,
   fetchingForUpdate: false,
+  fetchingForCards: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -22,6 +24,25 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USER_CARDS_REQUEST': {
+      return {
+        ...state,
+        fetchingForCards: true
+      };
+    }
+    case 'GET_USER_CARDS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForCards: false,
+        cards: action.payload
+      };
+    }
+    case 'GET_USER_CARDS_FAILED': {
+      return {
+        ...state,
+        fetchingForCards: false
+      };
+    }
     case 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,

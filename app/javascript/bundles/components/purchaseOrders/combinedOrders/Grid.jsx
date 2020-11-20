@@ -989,11 +989,13 @@ const Grid = (props) => {
     total_records,
     combinedOrders,
     asins,
+    cards,
     fetching,
     fetchingForEmail,
     fetchingUniqueAsins,
     fetchingForAttachingPo,
     fetchingForNewCard,
+    fetchingForCards,
     fetchingForCharging,
     fetchingForApprove,
     fetchingForUpdate,
@@ -1005,7 +1007,8 @@ const Grid = (props) => {
     confirmPayment,
     approveInvoice,
     getStatsByOrderId,
-    updatePendingPoIndices
+    updatePendingPoIndices,
+    getUserCards
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
@@ -1141,6 +1144,8 @@ const Grid = (props) => {
           })}                                                                        
           skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
           addNewCard={addNewCard}
+          cards={cards}
+          getUserCards={getUserCards}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
@@ -1149,6 +1154,7 @@ const Grid = (props) => {
           fetchingForEmail={fetchingForEmail}
           fetchingForApprove={fetchingForApprove}
           fetchingForUpdate={fetchingForUpdate}
+          fetchingForCards={fetchingForCards}
           drawerExtras={drawerExtras}
           invoicePdf={invoicePdf}
           closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 

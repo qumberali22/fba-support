@@ -31,6 +31,30 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
+export const getUserCards = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_USER_CARDS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { cards } = data;
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards.data });
+    }
+    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET USER CARDS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+  });
+};
+
 export const UploadInvoice = (invoice, fileName, contentType) => (dispatch) => {
   dispatch({ type: 'UPLOAD_VENDOR_FILE_REQUEST' });
   return axios({
