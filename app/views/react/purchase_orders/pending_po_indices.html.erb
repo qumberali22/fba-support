@@ -2,6 +2,14 @@
     #PurchaseOrdersApp-parent-component{
         height: 100%;
     }
+    
+    #pendingPoIndicesStatsDiv .ant-descriptions-title {
+        margin-bottom: 0px;
+    }
+
+    #pendingPoIndicesStatsDiv .ant-descriptions-bordered.ant-descriptions-small .ant-descriptions-item-label, .ant-descriptions-bordered.ant-descriptions-small .ant-descriptions-item-content {
+        padding: 3px 16px;
+    }
 
     #mainDivForPurchaseOrderDetails .ant-spin-container{
         height: 100%;
@@ -28,7 +36,7 @@
     }
 
     #mainDivForPendingPoIndices .ant-spin-nested-loading{
-        height: calc(100% - 54px - 23px);
+        height: calc(100% - 23px);
     }
 
     #mainDivForUploadPurchaseOrder .ant-spin-container {
@@ -71,4 +79,11 @@
         width: 100%;
     }
 </style>
-<%= react_component("PurchaseOrdersApp", prerender: false, id: "PurchaseOrdersApp-parent-component") %>
+<%= 
+  react_component("PurchaseOrdersApp",
+  props: {
+    currentUser: current_user
+  }, 
+  prerender: false, 
+  id: "PurchaseOrdersApp-parent-component") 
+%>

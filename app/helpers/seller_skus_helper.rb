@@ -270,7 +270,7 @@ module SellerSkusHelper
     return result
   end
 
-  def create_skus_from_vendor(ids, recreate=false)
+  def create_skus_from_vendor(ids, recreate = false, feed_object = nil)
     success = true
     result = {
       :status => 200,
@@ -364,6 +364,7 @@ module SellerSkusHelper
       end
 
       feed_submission_id = submit_result["FeedSubmissionInfo"]["FeedSubmissionId"]
+      feed_object.update(amazon_id: feed_submission_id) if feed_object.present?
       puts "feed_submission_id"
       puts feed_submission_id
       tried = 1
@@ -426,7 +427,6 @@ module SellerSkusHelper
     else
         error_list = []
     end
-
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]

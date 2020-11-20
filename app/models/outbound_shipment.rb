@@ -338,6 +338,22 @@ class OutboundShipment < ApplicationRecord
     start_and_end_indexes
   end
 
+  def box_label_index
+    return nil if inbound_shipment_item.blank?
+
+    index_data = if label_index.present?
+                  { start_index: label_index.to_i, end_index: (label_index.to_i + box_qty.to_i) - 1 }
+                else
+                  { start_index: 1, end_index: box_qty }
+                end
+    box_numbers = if index_data.values.uniq.count == 1
+                    "#{index_data[:start_index]}"
+                  else
+                    "#{index_data[:start_index]} - #{index_data[:end_index]}"
+                  end
+    box_numbers
+  end
+
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
   end
@@ -379,6 +395,14 @@ class OutboundShipment < ApplicationRecord
 
   def amazon_recieved
     inbound_shipment_item&.quantity_received.to_i
+  end
+
+  def in_shipment_quantity_for_recon
+    (in_shipment_quantity * ppo_bundle_quantity) / workable&.bundle_quantity.to_i
+  end
+
+  def amazon_recieved_in_units_for_recon
+    amazon_recieved * workable&.bundle_quantity.to_i
   end
 
     # def as_json(options={})
