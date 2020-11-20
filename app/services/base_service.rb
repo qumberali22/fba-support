@@ -53,11 +53,6 @@ class BaseService
     page
   end
 
-  def get_proxy_index
-    @cur_proxy_index += 1
-    @cur_proxy_index = 0 if @cur_proxy_index == @proxy_count
-  end
-
   def get_user_index
     @cur_user_index += 1
     @cur_user_index = 0 if @cur_user_index == @user_count
@@ -71,18 +66,9 @@ class BaseService
   end
 
   def change_proxy(agent)
-    @proxy_index_semaphore.synchronize do
-      if @proxy_array[@cur_proxy_index]
-        get_proxy_index()
-        if @proxy_array[@cur_proxy_index].user
-          agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port, @proxy_array[@cur_proxy_index].user, @proxy_array[@cur_proxy_index].password)
-          puts "#{@proxy_array[@cur_proxy_index].ip}"
-        else
-          agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port)
-        end
-      end
-    end
+    agent.set_proxy('95.211.175.167', 13400)
   end
+
 
   def format_fields(member, data_hash, prefix_name)
     return if data_hash.blank?

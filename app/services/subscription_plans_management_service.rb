@@ -343,6 +343,7 @@ class SubscriptionPlansManagementService
   def self.plans_with_products
     plans_data = []
     all_plans.data.each do |plan|
+      next if plan.amount == 2000
       plans_data << {
         plan_id: plan.id,
         amount: plan.amount,

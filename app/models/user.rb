@@ -127,6 +127,7 @@ class User < ApplicationRecord
 
   has_many  :report_logs
   has_many  :drop_ship_mappings
+  has_one   :po_stat
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
@@ -645,7 +646,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    current_plan&.amount == 2000
+    current_plan&.amount.to_i <= 2000
   end
 
   def normal_user?
@@ -666,5 +667,11 @@ class User < ApplicationRecord
     else
       return true
     end
+  end
+
+  def owner_warehouses
+    warehouse = company&.addresses&.find_by(owner_address: true)
+    warehouse = warehouse.present? ? warehouse : company&.addresses&.find_by(default_address: true)
+    warehouse = warehouse&.warehouse_address_for_internal_storage(id)
   end
 end

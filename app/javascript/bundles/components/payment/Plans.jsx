@@ -5,6 +5,18 @@ import { round } from 'lodash';
 const basicPlanAttributes = [{
   key: 'Catalog Analyzer',
   description: 'Scan through distributor catalogs 100k products an hour.'
+}, {
+  key: 'Purchase Order History',
+  description: 'Keep track of all your POs with enables history which feeds to inbound flow, and repricer.'
+}, {
+  key: 'Vendor CRM',
+  description: 'Vendors management.'
+}, {
+  key: 'Removals',
+  description: 'Keep track of all removals from Amazon.'
+}, {
+  key: 'Invoices',
+  description: 'Contains information about Prep & Pack and Storage Invoices.'
 }];
 
 const fbaPlanAttributes = [
@@ -35,6 +47,18 @@ const fbaPlanAttributes = [
   {
     key: 'Sale Profit',
     description: 'Graphical view of Sales and Profit.'
+  },
+  {
+    key: 'Vendor CRM',
+    description: 'Vendors management.'
+  },
+  {
+    key: 'Removals',
+    description: 'Keep track of all removals from Amazon.'
+  },
+  {
+    key: 'Invoices',
+    description: 'Contains information about Prep & Pack and Storage Invoices.'
   }
 ];
 

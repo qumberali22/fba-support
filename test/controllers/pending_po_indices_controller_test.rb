@@ -16,9 +16,9 @@
 #  customer_code              :string(255)
 #  po_code                    :string(255)
 #  labels_status              :string(255)
+#  warehouse_id               :integer
 #  labels_error_message       :text(65535)
 #  for_bulk_shipment          :boolean          default(FALSE)
-#  warehouse_id               :integer
 #  order_id                   :string(255)
 #  charged                    :boolean
 #  charged_at                 :datetime
@@ -26,6 +26,7 @@
 #  is_credit_added            :boolean
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
+#  is_skip_surcharge          :boolean          default(FALSE)
 #
 # Indexes
 #
