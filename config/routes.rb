@@ -187,6 +187,14 @@ Rails.application.routes.draw do
     post 'refreshitems' => 'vendoritem#refreshitems'
     get 'send_to_po' => 'vendoritem#send_to_po'
     namespace :v2 do
+      resources :feeds, only: [:create, :destroy] do
+        collection do
+          get :by_vendor
+        end
+        member do
+          get :pos
+        end
+      end
       resources :seller_skus do
         collection do
           get :aggregate_records
@@ -400,6 +408,8 @@ Rails.application.routes.draw do
           get :vendors
           post :upload_invoice
           get :download_recon_file
+          get :export_for_expiry_dates
+          get :combined_data_of_pos
         end
         member do
           post :send_email
@@ -475,6 +485,7 @@ Rails.application.routes.draw do
           post :add_item_into_shipment_by_ppo
           post :generate_location
           post :sync_shipments
+          get :export_for_expiry_dates
         end
         member do
           get :reset_transport_plan
@@ -584,7 +595,7 @@ Rails.application.routes.draw do
           get :users
         end
       end
-      resources :drop_ships,  only: [:index, :create]
+      resources :drop_ships,  only: [:index, :create, :update, :destroy]
     end
   end
 
