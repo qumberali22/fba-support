@@ -6,7 +6,11 @@ import { isEmpty, round, find } from 'lodash';
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import ScheduledFeedJob from './ScheduledFeedJob.jsx';
+import FeedJobModal from './FeedJobModal.jsx';
+
 import { exportAsXlsx } from '../../../../actions/utils/export';
+import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -53,11 +57,12 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getPurchaseOrderDetails, getCompanyAddresses, setVendorId } = this.props;
+    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId } = this.props;
     setVendorId(vendorId);
 
-    getPurchaseOrderDetails().then(({payload}) => {
-      const { vendor_addresses, company } = payload;
+    getFeedJobs(vendorId);
+    getPurchaseOrderDetails().then(({ payload }) => {
+      const { vendor_addresses, company } = payload || {};
       if (vendor_addresses && vendor_addresses.length){
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
         this.setState({
@@ -69,7 +74,8 @@ class Grid extends React.Component {
         const company_addresses = payload;
         if (company_addresses && company_addresses.length) {
           if (company_addresses && company_addresses.length) {
-            const { id } = company_addresses.find(({ owner_address }) => owner_address);
+            const companyAddress = company_addresses.find(({ owner_address }) => owner_address);
+            const { id } = companyAddress || {};
             this.setState({
               defaultCompanyAddress: id
             });
@@ -96,7 +102,10 @@ class Grid extends React.Component {
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false,
     appWarehouses: true,
-    sendEmail: true
+    sendEmail: true,
+    isFeedModalVisible: false,
+    childNodeToBeRefreshed: {},
+    isChildNodeCheckboxChecked: false
   }
 
   formatAmount = (amount) => {
@@ -129,6 +138,12 @@ class Grid extends React.Component {
       }
     });
   }
+
+  clearChildRefreshedRow = () => {
+    this.setState({
+      childNodeToBeRefreshed: {}
+    });
+  };
 
   componentDidUpdate(prevProps) {
     if (!this.props.fetchiing && this.gridApi) {
@@ -336,7 +351,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Created At',
       field: 'created_at',
-      width: 130,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -777,11 +792,11 @@ class Grid extends React.Component {
 
   handleDownloadPDF = () => {
     const { allowGatedProductList } = this.state;
-    const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
+    const { getPurchaseOrderDetails, getFeedJobs, vendorId, pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
     const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
-    const { validatedOrders } = this.props;
+    const { processedFeedItems } = this.props;
     let mappedList = [];
 
     let base64Image = null;
@@ -803,9 +818,9 @@ class Grid extends React.Component {
 
       let purchaseOrderItems = [];
       if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+        purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
       } else {
-        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+        purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
       }
       mappedList = this.mapListForDownloading(purchaseOrderItems);
 
@@ -813,12 +828,12 @@ class Grid extends React.Component {
         orderInformation,
         orderLineItems: mappedList
       });
-      const { getPurchaseOrderDetails,  } = this.props;
-      getPurchaseOrderDetails().then(() => {
-        this.clearLocalState();
-        clearValidatedOrderItems();
-        clearPendingPoIndex();
-      });
+      this.clearLocalState();
+      clearValidatedOrderItems();
+      clearPendingPoIndex();
+
+      getFeedJobs(vendorId);
+      getPurchaseOrderDetails();
     }
 
     if (logoUrl) {
@@ -827,11 +842,12 @@ class Grid extends React.Component {
   
         sendToDownloadPOPDF();
       }).catch((error) => {
-        getPurchaseOrderDetails().then(() => {
-          this.clearLocalState();
-          clearValidatedOrderItems();
-          clearPendingPoIndex();
-        });
+        this.clearLocalState();
+        clearValidatedOrderItems();
+        clearPendingPoIndex();
+        
+        getFeedJobs(vendorId);
+        getPurchaseOrderDetails();
         notification.error({
           top: 65,
           message: 'CONVERT COMPANY IMAGE FOR PDF',
@@ -849,7 +865,7 @@ class Grid extends React.Component {
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
     const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
-    const { validatedOrders } = this.props;
+    const { processedFeedItems } = this.props;
     let mappedList = [];
 
     let base64Image = null;
@@ -871,9 +887,9 @@ class Grid extends React.Component {
 
       let purchaseOrderItems = [];
       if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+        purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
       } else {
-        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+        purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
       }
       mappedList = this.mapListForDownloading(purchaseOrderItems);
 
@@ -916,19 +932,18 @@ class Grid extends React.Component {
 
   handleConfirm = () => {
     const { defaultCompanyAddress, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
-    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
+    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, processedFeedItems } = this.props;
     let purchaseOrderItems = [];
     if (allowGatedProductList && allowGatedProductList.length) {
-      purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
+      purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
     } else {
-      purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+      purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
     }
 
     purchaseOrderItems = purchaseOrderItems.map(({ id }) => {
       const hold_for_pictures = holdForPictureIdList.includes(id)
       return { id, hold_for_pictures };
     });
-
     createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
       const { success } = payload;
       if (success) {
@@ -963,7 +978,7 @@ class Grid extends React.Component {
     });
   }
 
-  createIgnoredItemIdsList = (itemId) => {
+  createIgnoredItemIdsList = (itemId, node, checked) => {
     let { allowGatedProductList } = this.state;
 
     const alreadyPresentId = allowGatedProductList.find((id) => id === itemId);
@@ -972,10 +987,17 @@ class Grid extends React.Component {
     } else {
       allowGatedProductList.push(itemId);
     }
-
-    this.setState({
-      allowGatedProductList
-    });
+    if (node) {
+      this.setState({
+        allowGatedProductList,
+        childNodeToBeRefreshed: node,
+        isChildNodeCheckboxChecked: checked
+      });
+    } else {
+      this.setState({
+        allowGatedProductList
+      });
+    }
   }
 
   updateHoldForPictureIdList = (itemId) => {
@@ -992,81 +1014,6 @@ class Grid extends React.Component {
       holdForPictureIdList
     });
   }
-
-  tableColumns = [
-    {
-      title: 'ASIN',
-      dataIndex: 'asin',
-      key: 'asin',
-    },
-    {
-      title: 'Name',
-      dataIndex: 'name',
-      key: 'name',
-      width: '15%'
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: '25%',
-      render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
-    },
-    {
-      title: 'Add Gated to PO',
-      key: 'action',
-      width: '7%',
-      render: ({key, status}) => <div style={{textAlign: 'center'}}><Checkbox disabled={this.state.showDownloadPDFButton ? true : (status === 'OK') || (!status)} onChange={() => this.createIgnoredItemIdsList(key)} /></div>
-    },
-    {
-      title: 'Hold for Pictures',
-      key: 'hold_for_pictures',
-      width: '6%',
-      render: ({ key, status }) => {
-        const { allowGatedProductList, showDownloadPDFButton } = this.state;
-
-        let disabled = false;
-        let tooltip = '';
-        if (showDownloadPDFButton || status === 'OK' || !status) {
-          disabled = true;
-          tooltip = 'Product is not gated.'
-        }
-
-        if (status && status !== 'OK' && !allowGatedProductList.includes(key)) {
-          disabled = true;
-          tooltip = 'Please first select add gated to PO.'
-        }
-
-        if (disabled) {
-          return (
-            <div style={{textAlign: 'center'}}>
-              <Tooltip title={tooltip}>
-                <Checkbox disabled={true} />
-              </Tooltip>
-            </div>
-          );
-        }
-
-        return (
-          <div style={{textAlign: 'center'}}>
-            <Checkbox
-              onChange={() => this.updateHoldForPictureIdList(key)}
-            />
-          </div>
-        );
-      }
-    },
-    {
-      title: 'Order Quantity',
-      dataIndex: 'quantity',
-      key: 'quantity',
-    },
-    {
-      title: 'Order Cost',
-      dataIndex: 'cost',
-      key: 'cost',
-    }
-  ];
 
   showButtonGroups = () => {
     const { appWarehouses } = this.state;
@@ -1117,11 +1064,29 @@ class Grid extends React.Component {
     )
   }
 
-  renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+  renderFeedJobModal = () => {
+    const { isFeedModalVisible } = this.state;
+    return (
+      <FeedJobModal
+        {...this.props}
+        gridApi={this.gridApi}
+        isFeedModalVisible={isFeedModalVisible}
+        closeFeedModal={this.closeFeedModal}
+      />
+    );
+  };
 
-    const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
+  closeFeedModal = () => {
+    this.setState({
+      isFeedModalVisible: false
+    });
+  };
+
+  renderDrawerForOrderConfirmation = () => {
+    const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId } = this.props;
+
+    const tableData = processedFeedItems && processedFeedItems.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
         asin,
@@ -1178,20 +1143,14 @@ class Grid extends React.Component {
           style={{marginTop:'55px'}}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
-            if (validatedOrders && validatedOrders.length){
-              getPurchaseOrderDetails(false).then(() => {
-                this.clearLocalState();
-                clearValidatedOrderItems();
-                clearSelectedItems();
-                (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
-              });
-            } else {
-              getPurchaseOrderDetails(false).then(() => {
-                this.clearLocalState();
-                clearValidatedOrderItems();
-                clearSelectedItems();
-              });
+            this.clearLocalState();
+            clearValidatedOrderItems();
+            clearSelectedItems();
+            if (processedFeedItems && processedFeedItems.length){
+              (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
             }
+            getFeedJobs(vendorId);
+            getPurchaseOrderDetails(false);
           }}
           maskClosable={false}
           destroyOnClose={true}
@@ -1236,14 +1195,16 @@ class Grid extends React.Component {
                         </Col>
                       </Row>
                     </div>
-                    <div style={{ marginTop: '5px', height: '80%', overflowY: 'auto' }}>
-                      <Table
-                        style={{border: '2px solid'}}
-                        pagination={false}
-                        bordered
-                        size='small'
-                        dataSource={tableData}
-                        columns={this.tableColumns} 
+                    <div style={{ height: '80%' }}>
+                      <PurchaseOrdersSummaryGrid
+                        clearChildRefreshedRow={this.clearChildRefreshedRow}
+                        updateHoldForPictureIdList={(itemId) => this.updateHoldForPictureIdList(itemId)}
+                        createIgnoredItemIdsList={(itemId, node, checked) => this.createIgnoredItemIdsList(itemId, node, checked)}
+                        childNodeToBeRefreshed={childNodeToBeRefreshed}
+                        allowGatedProductList={allowGatedProductList}
+                        showDownloadPDFButton={showDownloadPDFButton}
+                        isChildNodeCheckboxChecked={isChildNodeCheckboxChecked}
+                        tableData={tableData}
                       />
                     </div>
                   </div>
@@ -1273,12 +1234,13 @@ class Grid extends React.Component {
                     <Button
                       type='primary'
                       onClick={() => {
-                        const { getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
-                        getPurchaseOrderDetails().then(() => {
-                          this.clearLocalState();
-                          clearValidatedOrderItems();
-                          clearPendingPoIndex();
-                        });
+                        const { vendorId, getFeedJobs, getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
+                        this.clearLocalState();
+                        clearValidatedOrderItems();
+                        clearPendingPoIndex();
+
+                        getFeedJobs(vendorId);
+                        getPurchaseOrderDetails();
                       }}
                       style={{marginRight: '10px'}}>
                       Close without downloading PDF
@@ -1309,19 +1271,18 @@ class Grid extends React.Component {
 
   showConfirmButton = () => {
     const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList } = this.state;
-    const { validatedOrders } = this.props;
+    const { processedFeedItems } = this.props;
 
     let validator = false;
-    if (validatedOrders.length) {
-      const count = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK')).length;
+    if (processedFeedItems.length) {
+      const count = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK')).length;
 
       if (count === 0 && allowGatedProductList.length === 0) validator = true;
     }
-
     return (
       <div>
         {
-          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
+          (!((defaultCompanyAddress && defaultCompanyAddress >= 0) && (defaultVendorAddress && defaultVendorAddress >= 0))) ? 
             <div>
               <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
               <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
@@ -1405,7 +1366,7 @@ class Grid extends React.Component {
   }
 
   handleSelectedConfirm = () => {
-    const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
+    const { selectedItems } = this.props;
 
     const isInvalid = selectedItems.filter(({ poItem }) => {
       if (!poItem.order_quantity || poItem.order_quantity <= 0 || (!poItem.buyboxprice && !poItem.list_price)) {
@@ -1423,15 +1384,8 @@ class Grid extends React.Component {
 
       return;
     }
-
-    this.setState({isDrawerVisibleForConfirmation: true});
-    const poIds = selectedItems.map(({poItem}) => poItem.id);
-    validateOrderItemsForConfirmation(poIds).then(({payload}) => {
-      const { success } = payload;
-      if (!success){
-        this.clearLocalState();
-        clearSelectedItems();
-      }
+    this.setState({
+      isFeedModalVisible: true
     });
   }
 
@@ -1474,135 +1428,156 @@ class Grid extends React.Component {
     getPurchaseOrderDetails();
   }
 
+  viewDrawerForConfirmation = () => {
+    this.setState({
+      isDrawerVisibleForConfirmation: true
+    });
+  }
+
   render() {
-    const { selectedItems, clearSelectedItems } = this.props;
+    const { selectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title={vendorName}
-          extra={[
-            <Switch
-              key='1'
-              style={{
-                width: '150px', marginRight: 5
-              }}
-              checkedChildren={'Show All'}
-              unCheckedChildren={'Hide Auto Generated'}
-              onChange={this.handleHideAutoGenerate}
-            />,
-            <Tooltip key='2' title="Reorder Suggestion Days:">
-              <Select
-                defaultValue={reOrderSuggestionDays}
+        <div style={{ height: '143px', padding: '10px' }}>
+          <ScheduledFeedJob 
+            setDrawerVisibleForConfirmation={this.viewDrawerForConfirmation}
+            {...this.props}
+          />
+        </div> 
+        <div style={{ height: 'calc(100% - 143px)' }}>
+          <PageHeader
+            style={{ height: '54px' }}
+            title={vendorName}
+            extra={[
+              <Switch
+                key='1'
                 style={{
-                  width: '150px', marginRight: 10
+                  width: '150px', marginRight: 5
                 }}
-                placeholder='Select Reorder Suggestion Days'
-                onChange={this.handleReOrderSuggestionDays}>
-                <Option value={15}>15 Days</Option>
-                <Option value={30}>30 Days</Option>
-                <Option value={60}>60 Days</Option>
-                <Option value={90}>90 Days</Option>
-              </Select>
-            </Tooltip>,
-            <Button
-              key='3'
-              type='danger'
-              icon='delete'
-              onClick={this.showDeleteConfirm}
-              disabled={!(selectedItems.length)}>
-              Delete
-            </Button>,
-            <Button
-              key='4'
-              type='primary'
-              disabled={!(selectedItems.length)}
-              onClick={this.handleRefresh}
-              icon='reload'>
-              Refresh
-            </Button>,
-            <Button 
-              key='5' 
-              type='primary' 
-              disabled={!(selectedItems.length)} 
-              style={{ marginRight: 10 }} 
-              onClick={() => this.handleSelectedConfirm()}
-              icon='login'>
-              Confirm
-            </Button>,
-            <Input
-              key='6'
-              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
-              placeholder="Search ..."
-              style={{ width: 200 }}
-              suffix={
-                <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-            />,
-            <Tooltip
-              key='7'
-              title='Export as xlsx'>
+                checkedChildren={'Show All'}
+                unCheckedChildren={'Hide Auto Generated'}
+                onChange={this.handleHideAutoGenerate}
+              />,
+              <Tooltip key='2' title="Reorder Suggestion Days:">
+                <Select
+                  defaultValue={reOrderSuggestionDays}
+                  style={{
+                    width: '105px'
+                  }}
+                  placeholder='Select Reorder Suggestion Days'
+                  onChange={this.handleReOrderSuggestionDays}>
+                    <Option value={15}>15 Days</Option>
+                    <Option value={30}>30 Days</Option>
+                    <Option value={60}>60 Days</Option>
+                    <Option value={90}>90 Days</Option>
+                </Select>
+              </Tooltip>,
               <Button
-                onClick={this.handleExportAsXslx}
-                icon='export'
+                key='3'
+                type='danger'
+                icon='delete'
+                onClick={this.showDeleteConfirm}
+                disabled={!(selectedItems.length)}>
+                Delete
+              </Button>,
+              <Button
+                key='4'
                 type='primary'
-              />
-            </Tooltip>
-          ]}
-        />
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={purchaseOrders}
-              rowHeight={30}
-              enableCellTextSelection={true}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              onPaginationChanged={this.handlePaginationChange}
-              onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={defaultColDef}
-              onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
-            />
-          </div>
-        </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total_records}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                disabled={!(selectedItems.length)}
+                onClick={this.handleRefresh}
+                icon='reload'>
+                Refresh
+              </Button>,
+              <Button 
+                key='5' 
+                type='primary' 
+                disabled={!(selectedItems.length)} 
+                style={{ marginRight: 10 }} 
+                onClick={() => this.handleSelectedConfirm()}
+                icon='login'>
+                Confirm
+              </Button>,
+              <Input
+                key='6'
+                onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+                placeholder="Search ..."
+                style={{ width: 200 }}
+                suffix={
+                  <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+              />,
+              <Tooltip
+                key='7'
+                title='Export as xlsx'>
+                <Button
+                  onClick={this.handleExportAsXslx}
+                  icon='export'
+                  type='primary'
+                />
+              </Tooltip>
+            ]}
+          />
+          <p style={{ paddingLeft: 10, marginBottom: 0, fontWeight: 'bold', backgroundColor: 'white' }}>
+            TO CONFIRM YOUR PURCHASE ORDER,
+            PLEASE SELECT THE SKUS BELOW AND CLICK CONFIRM.
+          </p>
+          <div style={{ height: 'calc(100% - 54px - 21px)' }}>
+            <Spin tip='Loading...' spinning={fetching}>
+              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection='multiple'
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={purchaseOrders}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                  onPaginationChanged={this.handlePaginationChange}
+                  onSelectionChanged={this.handleSelectionChange}
+                  defaultColDef={defaultColDef}
+                  onSortChanged={this.onSortChange}
+                  onFilterChanged={this.onFilterChange}
+                />
               </div>
-            </Col>
-          </Row>
+            </Spin>
+            <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+              <Row gutter={24}>
+                <Col span={22}>
+                  <Pagination
+                    style={{ float: 'right' }}
+                    current={pagination.pageNumber}
+                    defaultPageSize={pagination.pageSize}
+                    pageSizeOptions={['25', '50', '100']}
+                    showSizeChanger
+                    onShowSizeChange={this.onPageSizeChange}
+                    showQuickJumper
+                    total={total_records}
+                    onChange={this.onPageChange}
+                    showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                  />
+                </Col>
+                <Col span={1}>
+                  <div>
+                    <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+            {this.renderDrawerForOrderConfirmation()}
+            {this.renderFeedJobModal()}
+          </div>
         </div>
-        {this.renderDrawerForOrderConfirmation()}
       </div>
     );
   }

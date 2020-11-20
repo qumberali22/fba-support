@@ -3,16 +3,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   impersonates :user
 
   def index
-    params[:filters_hash] = JSON.parse(params[:filters_hash])
-    query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
-                            PendingPoIndex.where(query).joins(vendor: :user)
-                          elsif current_user.warehouse_worker?
-                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
-                          else
-                            current_user.pending_po_indices.where(query).joins(vendor: :user)
-                          end
-
+    pending_po_indices = set_pending_po_indices
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)  unless params[:without_pagination]
     render json: {
@@ -231,6 +222,30 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def export_for_expiry_dates
+    pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    shipment_ids = pending_po_index.pending_pos.map{|po| po.work_orders.map{|wo| wo.inbound_shipment_item&.inbound_shipment&.id}}.flatten.reject(&:blank?).uniq
+    inbound_shipments = InboundShipment.where(id: shipment_ids)
+    file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipments)
+    render json: {
+      file_path: file_path
+    }
+  end
+
+  def combined_data_of_pos
+    if params[:user_id]
+      user = User.find_by_id(params[:user_id])
+      render json: { po_stat: user.po_stat }
+      return
+    end
+    if current_user.admin?
+      response = { po_stat: all_users_po_stats }
+    else
+      response =  { po_stat: current_user.po_stat }
+    end
+    render json: response
+  end
+
   private
 
   def pending_po_indices_params
@@ -242,8 +257,41 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :order_id,
       :pending_status,
       :is_credit_added,
-      :invoice_approved_at
+      :invoice_approved_at,
+      :is_skip_surcharge
     )
+  end
+
+  def set_pending_po_indices
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
+    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
+                            PendingPoIndex.where(query).joins(vendor: :user)
+                          elsif current_user.warehouse_worker?
+                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
+                          else
+                            current_user.pending_po_indices.where(query).joins(vendor: :user)
+                          end
+    pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
+    return pending_po_indices
+  end
+
+  def all_users_po_stats
+    PoStat.select("sum(order_quantity) as order_quantity,
+                   sum(order_cost) as order_cost,
+                   sum(quantity_on_invoice) as quantity_on_invoice,
+                   sum(cost_on_invoice) as cost_on_invoice,
+                   sum(warehouse_received_quantity) as warehouse_received_quantity,
+                   sum(warehouse_received_cost) as warehouse_received_cost,
+                   sum(shipped_to_amz_quantity) as shipped_to_amz_quantity,
+                   sum(shipped_to_amz_cost) as shipped_to_amz_cost,
+                   sum(warehouse_pending_quantity) as warehouse_pending_quantity,
+                   sum(warehouse_pending_cost) as warehouse_pending_cost,
+                   sum(amz_received_quantity) as amz_received_quantity,
+                   sum(amz_received_cost) as amz_received_cost,
+                   sum(reimbursed_quantity) as reimbursed_quantity,
+                   sum(reimbursed_cost) as reimbursed_cost"
+                  ).first
   end
 
 end

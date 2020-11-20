@@ -416,6 +416,10 @@ class PendingPo < ApplicationRecord
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity")
   end
 
+  def shipped_to_amz_for_recon
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity") / bundle_quantity
+  end
+
   def shipped_to_amz_in_units
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
@@ -437,12 +441,12 @@ class PendingPo < ApplicationRecord
   end
 
   def self.stats(ids)
-    ppos = where(id: ids)
+    ppos = where(id: ids).includes(:work_orders)
     {
       order_quantity: ppos.sum(:order_quantity),
-      order_cost: ppos.sum("order_quantity * cost").to_f,
+      order_cost: ppos.sum("order_quantity * pending_pos.cost").to_f,
       quantity_on_invoice: ppos.sum(:quantity_on_invoice),
-      cost_on_invoice: ppos.sum("quantity_on_invoice * cost").to_f,
+      cost_on_invoice: ppos.sum("quantity_on_invoice * pending_pos.cost").to_f,
       warehouse_received_quantity: ppos.sum(&:warehouse_received_quantity_in_units),
       warehouse_received_cost: ppos.sum(&:warehouse_received_cost_in_units).to_f,
       shipped_to_amz_quantity: ppos.sum(&:shipped_to_amz_in_units),
@@ -452,7 +456,7 @@ class PendingPo < ApplicationRecord
       amz_received_quantity: ppos.sum(&:amz_received_quantity_in_units),
       amz_received_cost: ppos.sum(&:amz_received_cost_in_units).to_f,
       reimbursed_quantity: ppos.sum(:reimbursed),
-      reimbursed_cost: ppos.sum("reimbursed * cost").to_f
+      reimbursed_cost: ppos.sum("reimbursed * pending_pos.cost").to_f
     }
   end
 
@@ -482,7 +486,7 @@ class PendingPo < ApplicationRecord
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * cost,
       "Corrective action" => corrective_action,
       "Total Units shipped to amazon" => shipped_to_amz_in_units,
-      "Bundles shipped to Amazon" => shipped_to_amz,
+      "Bundles shipped to Amazon" => shipped_to_amz_for_recon,
       "Warehouse Missing Units" => warehouse_received_quantity_in_units - shipped_to_amz_in_units,
       "Warehouse Mising Total Price" => (warehouse_received_quantity_in_units - shipped_to_amz_in_units) * cost,
       "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),

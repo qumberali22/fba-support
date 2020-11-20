@@ -34,7 +34,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     @vendor = Vendor.find_by(id: params[:id])
     ((render json: {success: false, message: "Vendor Not found!"}, status: 404);return) if @vendor.blank?
 
-    pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     PoRefreshService.new(@vendor.id).refresh_current_po if params[:fetch_from_api] != "false"
     query = FiltersService.generate_query(params[:filters_hash], "pos")
@@ -161,10 +161,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def skip_gated
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
-    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
     purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
     po_items = Po.where(id: purchase_order_ids)
+    if po_items.blank?
+      render json: {status: 422, message: "There is no po items!"}
+      return
+    end
+    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
     po_items.each do |po_item|
       hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
@@ -176,6 +180,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         }])
       po_item.destroy
     end
+    vendor = Vendor.find_by_id(params[:vendor_id])
+    vendor.feed.destroy if vendor.present? && vendor.feed.present?
     render json: {
       success: true,
       pending_po_index: pending_po_index
