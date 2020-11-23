@@ -411,7 +411,7 @@ Rails.application.routes.draw do
           get :export_for_expiry_dates
           get :combined_data_of_pos
           get :incomplete
-          get :received
+          patch :received
         end
         member do
           post :send_email

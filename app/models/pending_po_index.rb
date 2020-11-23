@@ -27,6 +27,7 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
+#  received_at                :date
 #
 # Indexes
 #
@@ -54,6 +55,8 @@ class PendingPoIndex < ApplicationRecord
   after_update :tracking_attached_notification, if: :tracking_number_changed?
   after_update :invoice_attached_notification, if: :invoice_file_changed?
   after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
+
+  scope :incomplete, ->(address_ids) { where(company_address_id: address_ids).where.not(pending_status: "Completed") }
 
   def tracking_attached_notification
     return if tracking_number.blank?
