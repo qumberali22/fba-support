@@ -4,7 +4,7 @@ class Api::V2::StorageInvoicesController < ActionController::API
   impersonates :user
 
   def index
-    @storage_invoices = StorageInvoice.where(@query)
+    @storage_invoices = StorageInvoice.where(@query).order("created_at desc")
 
     total_records = @storage_invoices.count
     render json: { storage_invoices: @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10), total_records: total_records }, status: 200
