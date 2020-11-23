@@ -260,7 +260,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def received
-    PendingPoIndex.where(id: params[:pending_po_indices_ids]).update_all(received_at: Date.current)
+    PendingPoIndex.where(id: JSON.parse(params[:pending_po_indices_ids])).update_all(received_at: Date.current)
     render json: { status: 200, message: "Successfully Updated!" }
   end
 
