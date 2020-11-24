@@ -7,9 +7,11 @@ class Api::V2::DistroChargesController < ActionController::API
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     begin
-      unless user.distro_stripe_id.present?
+      if user.distro_stripe_id.blank?
         customer = Stripe::Customer.create({email: user.email, source: params[:token]}, distro_stripe_account_creds)
         user.update_attributes(distro_stripe_id: customer.id)
+      else
+        Stripe::Customer.create_source( user.distro_stripe_id, {source: params[:token]}, distro_stripe_account_creds)
       end
       render json: {success: true, message: "Customer and card generated Successfully!", user: user.reload}, status: 200
     rescue => e
@@ -67,7 +69,6 @@ class Api::V2::DistroChargesController < ActionController::API
           name: @pending_po_index.po_code || @pending_po_index.po_name
         }
       }
-
       payloads[:source] = params[:source] if params[:source].present?
       charge = Stripe::Charge.create(payloads, distro_stripe_account_creds)
       @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id, charged_amount: params[:amount].to_f)
