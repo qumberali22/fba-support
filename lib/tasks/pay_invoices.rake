@@ -114,6 +114,7 @@ namespace :pay_invoices do
       users_ids.each do |uid|
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).where('vendors.user_id=?', uid)
         next if wos.blank?
+
         csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos.each do |wo|
           csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendor_name, wo.sellersku, wo.purchase_order_name, wo.warehouse_address]
@@ -168,6 +169,7 @@ namespace :pay_invoices do
         address = Address.find_by(id: warehouse_id).warehouse_address
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(sql).where('pending_po_indices.company_address_id = ?', warehouse_id)
         next if wos.blank?
+
         csv << ["#{address[:name]}- #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
         wos.each do |wo|
           csv << [wo.vendor_owner_name, wo.received_quantity,
