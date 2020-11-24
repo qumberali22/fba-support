@@ -192,14 +192,17 @@ const getMappedInvoiceItems = ({
       title,
       vendorSku: `${vendorSku}\n${upc || '--'}`,
       vendorName,
-      cost: `${formatAmount(cost)}`,
-      orderQuantity: (orderQuantity || 0),
-      orderCost: `${formatAmount(orderCost)}`
+      cost: `${formatAmount(cost)}`
     };
     if (isPdfSimple) {
       extend(tableRow, {
         warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
         warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
+      });
+    } else {
+      extend(tableRow, {
+        orderQuantity: (orderQuantity || 0),
+        orderCost: `${formatAmount(orderCost)}`
       });
     }
     return tableRow;
@@ -444,9 +447,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     { title: 'Description', dataKey: 'title', colSpan: 2 },
     { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
     { title: 'Vendor', dataKey: 'vendorName' },
-    { title: 'Cost/Unit', dataKey: 'cost' },
-    { title: 'Quantity', dataKey: 'orderQuantity' },
-    { title: 'Cost', dataKey: 'orderCost' }
+    { title: 'Cost/Unit', dataKey: 'cost' }
   ];
 
   if (isPdfSimple) {
@@ -455,23 +456,23 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     }, {
       title: 'Cost', dataKey: 'warehouseReceivedCost'
     });
+  } else {
+    columns.push(
+      { title: 'Quantity', dataKey: 'orderQuantity' },
+      { title: 'Cost', dataKey: 'orderCost' }
+    );
   }
 
   const totalDataRows = pendingPos.length;
 
   if (isPdfSimple) {
-    pdfDoc.setFillColor(255, 144, 43);
-    pdfDoc.rect(364, 230, 112, 19, 'F');
-
-    pdfDoc.setFontSize(9);
+    pdfDoc.setFontSize(10);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.setTextColor(255, 255, 255);
-    pdfDoc.text('Order', 368, 242);
 
     pdfDoc.setTextColor(0, 0, 0);
     pdfDoc.setFillColor(255, 255, 15);
-    pdfDoc.rect(476, 230, 112, 19, 'F');
-    pdfDoc.text('Received', 479, 242);
+    pdfDoc.rect(429, 230, 160, 19, 'F');
+    pdfDoc.text('Received', 434, 242);
   } else {
     pdfDoc.setFillColor(255, 144, 43);
     pdfDoc.rect(459, 230, 126, 19, 'F');
@@ -491,19 +492,19 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      title: { cellWidth: isPdfSimple ? 120 : 170 },
-      vendorSku: { cellWidth: isPdfSimple ? 70 : 100 },
+      title: { cellWidth: isPdfSimple ? 140 : 170 },
+      vendorSku: { cellWidth: isPdfSimple ? 95 : 100 },
       vendorName: { cellWidth: 95 },
-      cost: { cellWidth: isPdfSimple ? 50 : 65 },
+      cost: { cellWidth: isPdfSimple ? 70 : 65 },
       orderQuantity: { cellWidth: isPdfSimple ? 50 : 55 },
       orderCost: { cellWidth: isPdfSimple ? 60 : 69 },
-      warehouseReceivedQuantity: { cellWidth: 50 },
-      warehouseReceivedCost: { cellWidth: 60 }
+      warehouseReceivedQuantity: { cellWidth: 78 },
+      warehouseReceivedCost: { cellWidth: 80 }
     },
     startY: 250,
     styles: {
       overflow: 'linebreak',
-      fontSize: isPdfSimple ? 8 : 10,
+      fontSize: 10,
       minCellHeight: 'auto',
       font: 'Times'
     },
