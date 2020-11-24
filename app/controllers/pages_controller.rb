@@ -1,5 +1,5 @@
 class PagesController < ApplicationController
-  skip_before_action :check_mws_keys
+  skip_before_action :check_mws_keys, :check_company
   layout 'contact', only: [:contact_us, :card_information, :terms]
 
   def login
