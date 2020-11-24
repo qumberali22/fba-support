@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Steps, Alert } from 'antd';
-import { round } from 'lodash';
+import { round, isEmpty } from 'lodash';
 import { Elements, StripeProvider } from 'react-stripe-elements';
 
 const { Step } = Steps;
@@ -49,7 +49,10 @@ const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep) => {
                       <Tooltip title='Select Card'>
                         <Button 
                           onClick={() => {
-                            setSelectedCard(id);
+                            setSelectedCard({ 
+                              id,
+                              last4
+                            });
                             setCurrentStep(1);
                           }} 
                           size='small' 
@@ -76,7 +79,7 @@ const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep) => {
   );
 };
 
-const renderPaymentInformation = (props, selectedCardId, setCard, setStep) => {
+const renderPaymentInformation = (props, selectedCard, setCard, setStep) => {
   const {
     drawerExtras,
     fetchingForCharging
@@ -88,6 +91,7 @@ const renderPaymentInformation = (props, selectedCardId, setCard, setStep) => {
   const { credit_amount: creditAmount } = user || {};
   return (
     <div style={{ height: '100%', width: '100%', marginTop: '19px' }}>
+      <p style={{ marginTop: '30px', fontSize: '16px' }}>Selected Card: <b>XXXX XXXX XXXX {selectedCard.last4}</b></p>
       <div style={{ textAlign: 'center' }}>
         <Alert
           style={{ marginBottom: '20px' }}
@@ -101,15 +105,15 @@ const renderPaymentInformation = (props, selectedCardId, setCard, setStep) => {
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
         <Button style={{ marginRight: 5 }} onClick={() => {
           setStep(0);
-          setCard('');
+          setCard({});
         }} icon='left'>Change Card</Button>
-        <Button onClick={() => chargePayment(props, selectedCardId)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
+        <Button onClick={() => chargePayment(props, selectedCard)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
       </div>
     </div>
   );
 };
 
-const chargePayment = (props, selectedCardId) => {
+const chargePayment = (props, selectedCard) => {
   const {
     closeDrawer,
     confirmPaymentForSalesConfirmationInvoice,
@@ -126,7 +130,7 @@ const chargePayment = (props, selectedCardId) => {
   confirmPaymentForSalesConfirmationInvoice({
     amount: round(Number(balanceDue), 2),
     pendingPoIndexId,
-    cardId: selectedCardId
+    cardId: selectedCard.id
   }).then(({ payload }) => {
     const { success, pendingPoIndex } = payload;
     const { charged, vendor } = pendingPoIndex;
@@ -147,7 +151,7 @@ const PaymentModal = (props) => {
     closeModal
   } = props;
   const [currentStep, setCurrentStep] = useState(0);
-  const [selectedCardId, setSelectedCard] = useState('');
+  const [selectedCard, setSelectedCard] = useState({});
   return (
     <div>
       <Modal
@@ -158,7 +162,7 @@ const PaymentModal = (props) => {
         visible={isAddNewCard}
         onCancel={() => {
           closeModal(false);
-          setSelectedCard('');
+          setSelectedCard({});
           setCurrentStep(0);
         }}
       >
@@ -169,7 +173,7 @@ const PaymentModal = (props) => {
               <Step title="Charge Payment" />
             </Steps>
             {currentStep === 0 && renderAddAndViewCards(props, setSelectedCard, setCurrentStep)}
-            {(currentStep === 1 && selectedCardId) && renderPaymentInformation(props, selectedCardId, setSelectedCard, setCurrentStep)}
+            {(currentStep === 1 && (!isEmpty(selectedCard))) && renderPaymentInformation(props, selectedCard, setSelectedCard, setCurrentStep)}
           </div>
         </div>
       </Modal>

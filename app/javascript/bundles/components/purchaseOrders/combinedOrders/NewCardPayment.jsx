@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Card, Button, notification, Alert } from 'antd';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 
+let stripeElement;
+
 const saveCard = (props, stripe, setLoading) => {
   const {
     drawerExtras,
@@ -29,6 +31,7 @@ const saveCard = (props, stripe, setLoading) => {
       userId: user.id,
       token
     }).then(({ payload }) => {
+      stripeElement.clear();
       const { success } = payload;
       if (success) {
         const { user: updatedUser } = payload;
@@ -57,19 +60,10 @@ const saveCard = (props, stripe, setLoading) => {
 const renderAddNewCardView = (props, loading, setLoading) => {
   const {
     drawerExtras,
-    addNewCard,
-    getUserCards,
-    confirmPaymentForSalesConfirmationInvoice,
     fetchingForNewCard,
     fetchingForCharging,
-    stripe,
-    closeModal
+    stripe
   } = props;
-  const {
-    balanceDue: amountToBeCharged,
-    user
-  } = drawerExtras || {};
-  const { credit_amount: creditAmount } = user;
   return (
     <div className="steps-content" style={{ height: '100%', width: '100%', marginTop: 10 }}>
       <div className="example" style={{ height:'100%' }}>
@@ -85,7 +79,9 @@ const renderAddNewCardView = (props, loading, setLoading) => {
             ]}>
             <Card.Grid style={{ 'width': '100%' }}>
               <div className='checkout'>
-                <CardElement />
+                <CardElement 
+                  onReady={e => stripeElement = e}
+                />
               </div>
             </Card.Grid>
         </Card>
