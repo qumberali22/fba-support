@@ -171,7 +171,7 @@ namespace :pay_invoices do
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(sql).where('pending_po_indices.company_address_id = ?', warehouse_id)
         next if wos.blank?
 
-        csv << ["#{address[:name]}- #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
+        csv << ["#{address[:name]} - #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
         wos.each do |wo|
           csv << [wo.vendor_owner_name, wo.received_quantity,
                   wo.bundle_quantity, wo.cost, wo.vendor_name,
