@@ -70,13 +70,8 @@ namespace :pay_invoices do
   def send_stats_to_admin(invoices_hash)
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
-<<<<<<< HEAD
-    units_processed, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
-    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers).deliver_now
-=======
     units_processed, received_units_csv, shipped_units_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
     UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers).deliver_now
->>>>>>> c1cd7a69e29965a7c19a71d2d1ae376e5f937a60
   end
 
   def units_processed_stats(start_date = Date.current, end_date = Date.current)
@@ -97,10 +92,7 @@ namespace :pay_invoices do
     received_units_csv = received_work_order_csv(start_date, end_date)
     shipped_units_csv = shipped_items_csv(start_date, end_date)
     gated_units_csv = gated_items_csv(start_date, end_date)
-<<<<<<< HEAD
-=======
-    warehouse_wise_work_orders_csv =warehouse_work_orders_csv(start_date, end_date)
->>>>>>> c1cd7a69e29965a7c19a71d2d1ae376e5f937a60
+    warehouse_wise_work_orders_csv = warehouse_work_orders_csv(start_date, end_date)
 
     [{
       received_quantity_in_units: received_quantity_in_units,
@@ -111,11 +103,7 @@ namespace :pay_invoices do
       approved_prep_fee: approved_prep_fee,
       shipped_prep_fee: shipped_prep_fee,
       received_prep_fee: received_prep_fee,
-<<<<<<< HEAD
-    }, received_units_csv, shipped_units_csv, gated_items_csv, stats_by_managers]
-=======
     }, received_units_csv, shipped_units_csv, gated_units_csv, warehouse_wise_work_orders_csv, stats_by_managers]
->>>>>>> c1cd7a69e29965a7c19a71d2d1ae376e5f937a60
   end
 
   def received_work_order_csv(start_date = Date.current, end_date = Date.current)
