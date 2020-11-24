@@ -431,8 +431,8 @@ class GenerateFileOutputService
               units_in_a_box: work_order.received_quantity,
               label_number: work_order.box_label_index,
               expiration_date: work_order.expired_date,
-              asin: work_order.asin,
-              sku: work_order.sku
+              sku: work_order.sku,
+              asin: work_order.asin
             }
             sheet.add_row order_row.values
           end
