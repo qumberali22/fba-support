@@ -1145,6 +1145,8 @@ const Grid = (props) => {
           skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
           addNewCard={addNewCard}
           cards={cards}
+          subGridApi={subGridApi}
+          nodeReference={nodeReference}
           getUserCards={getUserCards}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}

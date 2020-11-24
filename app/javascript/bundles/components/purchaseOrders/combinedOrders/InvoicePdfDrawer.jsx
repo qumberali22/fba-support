@@ -9,7 +9,7 @@ import moment from 'moment';
 library.add(faEnvelope);
 const { confirm } = Modal;
 
-import NewCardModal from './NewCardModal.jsx';
+import PaymentModal from './PaymentModal.jsx';
 
 const formatAmount = (amount) => {
   let value = '$0.00';
@@ -19,41 +19,6 @@ const formatAmount = (amount) => {
   }
   return value;
 }
-
-const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confirmPaymentForSalesConfirmationInvoice, distroStripeId, closeDrawer, creditAmount) => {
-  confirm({
-    width: '50%',
-    icon: <Icon style={{ color: '#40A9FF' }} theme='filled' type="exclamation-circle" />,
-    content: <div style={{ textAlign: 'center' }}>
-        <Alert
-          message={`User Credit: ${formatAmount(creditAmount)}`}
-          description='Your credit amount will be given first priority while charging'
-          type='info'
-        />
-        <div style={{ marginTop: '20px' }}>
-          You will be charged total of <b>{formatAmount(amount)}</b>
-        </div>
-    </div>,
-    cancelText: 'Close',
-    okText: 'Confirm',
-    onOk() {
-      confirmPaymentForSalesConfirmationInvoice({
-        amount: round(amount, 2),
-        pendingPoIndexId
-      }).then(({ payload }) => {
-        const { success, pendingPoIndex } = payload;
-        const { charged, vendor } = pendingPoIndex;
-        const { user } = vendor;
-        const { credit_amount: creditAmount } = user;
-        if (success) {
-          savePaymentData(distroStripeId, charged, creditAmount);
-        } else {
-          closeDrawer(false);
-        }
-      });
-    },
-  });
-};
 
 const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras) => {
   const {
@@ -80,12 +45,8 @@ const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoic
 const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount, userId) => {
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
-    // if (distroStripeId) {
-      // confirmInvoicePayment(amount, pendingPoIndexId, savePaymentData, confirmPayment, distroStripeId, closeDrawer, creditAmount);
-    // } else {
       setisAddNewCard(true);
       getUserCards({ userId });
-    // }
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
@@ -143,7 +104,9 @@ const InvoicePdfPreview = (props) => {
     sendEmailForSalesConfirmation,
     skipCreditSubCharge,
     fetchingForUpdate,
-    fetchingForCards
+    fetchingForCards,
+    subGridApi,
+    nodeReference
   } = props;
   const {
     balanceDue,
@@ -246,13 +209,16 @@ const InvoicePdfPreview = (props) => {
               </Button>)
             }
           </div>
-          <NewCardModal
+          <PaymentModal
+            subGridApi={subGridApi}
+            nodeReference={nodeReference}
             cards={cards}
             drawerExtras={drawerExtras}
             fetchingForCharging={fetchingForCharging}
             fetchingForNewCard={fetchingForNewCard}
             fetchingForCards={fetchingForCards}
             getUserCards={getUserCards}
+            savePaymentData={savePaymentData}
             confirmPaymentForSalesConfirmationInvoice={confirmPaymentForSalesConfirmationInvoice}
             addNewCard={addNewCard}
             closeModal={(close, distroStripeId, charged) => {
