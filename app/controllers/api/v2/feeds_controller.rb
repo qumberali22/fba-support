@@ -20,6 +20,7 @@ class Api::V2::FeedsController < ActionController::API
     @feed = Feed.new(name: FeedService.new.feed_name(params[:vendor_id], params[:purchase_order_ids].length),
                      vendor_id: params[:vendor_id], mail_to: params[:mail_to])
     if @feed.save
+      PoRefreshService.new(params[:vendor_id]).refresh_current_po
       Po.where(id: params[:purchase_order_ids]).update_all(feed_id: @feed.id)
       response = {
         status: 200,
