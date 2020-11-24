@@ -393,7 +393,7 @@ class GenerateFileOutputService
     directory_path = "shipment_export_files"
     FileUtils.mkdir_p directory_path
 
-    headers = ["ShipmentID", "Units In A Box", "Label Number", "Expiration Date"]
+    headers = ["ShipmentID", "Units In A Box", "Label Number", "Expiration Date", "Seller Sku", "ASIN"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -430,7 +430,9 @@ class GenerateFileOutputService
               shipment_id: item.inbound_shipment.shipment_id,
               units_in_a_box: work_order.received_quantity,
               label_number: work_order.box_label_index,
-              expiration_date: work_order.expired_date
+              expiration_date: work_order.expired_date,
+              asin: work_order.asin,
+              sku: work_order.sku
             }
             sheet.add_row order_row.values
           end
