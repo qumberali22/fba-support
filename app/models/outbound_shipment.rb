@@ -549,7 +549,7 @@ class OutboundShipment < ApplicationRecord
     workable.pending_po_index.warehouse_address
   end
 
-  def sku_strander_reason
+  def sku_stranded_reason
     return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || !(vendoritem.seller_sku.stranded)
     return "N/A" if vendoritem.seller_sku.stranded_reason.nil?
 

@@ -163,7 +163,7 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, stats_by_managers)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
@@ -172,7 +172,8 @@ class UserMailer < ApplicationMailer
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
     attachments["gated-skus-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: gated_items_csv}
-    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+    attachments["warehouse-workorders-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: warehouse_wise_work_orders_csv}
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "mike@sales.support"]), bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
   def shipment_invoice_approved(user, shipment_invoice, invoice_name)
