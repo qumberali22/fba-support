@@ -10,6 +10,11 @@ class Api::V2::StorageInvoicesController < ActionController::API
     render json: { storage_invoices: @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10).as_json(method_name: "index"), total_records: total_records }, status: 200
   end
 
+  def show
+    @storage_invoice = StorageInvoice.find_by(id: params[:id])
+    render json: { storage_invoice: @storage_invoice }, status: 200
+  end
+
   def approve
     @storage_invoice = StorageInvoice.find_by(id: params[:id])
     @storage_invoice.update(approval_date: params[:approval_date])
