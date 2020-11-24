@@ -56,7 +56,6 @@ class Api::V2::FeedsController < ActionController::API
   def destroy
     feed = Feed.find_by_id(params[:id])
     if feed.present?
-      feed.pos.update_all(feed_id: nil)
       feed.destroy
       response = { status: 200, message: "Feed discarded!" }
     else
