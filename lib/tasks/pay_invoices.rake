@@ -145,6 +145,7 @@ namespace :pay_invoices do
       users_ids.each do |uid|
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).where('vendors.user_id=?', uid)
         next if wos.blank?
+
         csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos.each do |wo|
           csv << ["", wo.purchase_order_name,
