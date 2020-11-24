@@ -38,9 +38,12 @@ class Location < ApplicationRecord
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
       return ["Wrong identifier provided!", 422] if [item[:storeditem_id]].any?(&:blank?)
       location_item = add_location_item(item)
-      if Vendoritem.find_by_id(item[:storeditem_id]).seller_sku.blank?
-        UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
-        location_item.update(relist_status: "Pending")
+      vendoritem = Vendoritem.find_by_id(item[:storeditem_id])
+      if vendoritem.seller_sku.blank?
+        if vendoritem.vendorasin.asin.present?
+          UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
+          location_item.update(relist_status: "Pending")
+        end
       else
         location_item.update(relist_status: "Completed")
       end
@@ -78,9 +81,9 @@ class Location < ApplicationRecord
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
       else
         vendorasin = parse_product_data(item[:item_ref])
+        vendorasin = Vendorasin.where(upc: item[:item_ref]).first_or_create if vendorasin.blank?
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
       end
-      vendoritem = Vendor.find(vendor_id).vendoritems.where(upc: item[:item_ref]).first_or_create if vendoritem.blank?
       [vendoritem&.id, vendorasin&.id]
     else
       [nil, nil]
