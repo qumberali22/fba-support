@@ -459,13 +459,13 @@ class OutboundShipment < ApplicationRecord
     #     }
     # end
 
-    def export_for_xlsx
-      return if workable.vendoritem.blank? || workable.vendoritem.vendorasin.blank?
+  def export_for_xlsx
+    return if workable.vendoritem.blank? || workable.vendoritem.vendorasin.blank?
 
-      vendoritem = workable.vendoritem
-      vendorasin = workable.vendoritem.vendorasin
-      pending_po_index = workable.pending_po_index
-      {
+    vendoritem = workable.vendoritem
+    vendorasin = workable.vendoritem.vendorasin
+    pending_po_index = workable.pending_po_index
+    {
         "SKU Status" => vendoritem.seller_sku.sku_status,
         "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable.credit_charge,
         "Date" => workable.created_at, "PO#" => workable.pending_po_index.po_code,
@@ -499,5 +499,53 @@ class OutboundShipment < ApplicationRecord
         "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
         "Storage total" => workable.quantity_in_storage * workable.cost,
       }
-    end
+  end
+
+  def purchase_order_name
+    return "N/A" if workable.nil? || workable.pending_po_index.nil?
+
+    workable.pending_po_index.po_name
+  end
+
+  def vendor_owner_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendor.blank? || vendoritem.vendor.user.blank?
+
+    vendoritem.vendor.user.full_name
+  end
+
+  def vendor_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendor.blank? || vendoritem.vendor.name.blank?
+
+    vendoritem.vendor.name
+  end
+
+  def asin
+    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.asin.blank?
+
+    vendoritem.vendorasin.asin
+  end
+
+  def sellersku
+    return "N/A" if vendoritem.blank?
+
+    vendoritem.sellersku
+  end
+
+  def sku
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku.blank?
+
+    vendoritem.seller_sku.sku
+  end
+
+  def sku_status
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku_status.blank?
+
+    vendoritem.seller_sku.sku_status
+  end
+
+  def warehouse_address
+    return "N/A" if workable.nil? || workable.pending_po_index.nil?
+
+    workable.pending_po_index.warehouse_address
+  end
 end
