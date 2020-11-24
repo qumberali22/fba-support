@@ -36,7 +36,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    PoRefreshService.new(@vendor.id).refresh_current_po if params[:fetch_from_api] != "false"
+    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true"
+      PoRefreshService.new(@vendor.id).refresh_current_po
+    end
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
