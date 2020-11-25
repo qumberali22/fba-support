@@ -142,6 +142,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           cellRenderer: ({ value }) => value || 'N/A'
         },
         {
+          headerName: 'Distro Cost',
+          field: 'distro_cost',
+          width: 160,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
           headerName: 'Vendor',
           field: 'vendor.name',
           width: 190,
@@ -331,6 +337,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           field: 'charged_quantity',
           width: 150,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Charged Amount',
+          field: 'charged_amount',
+          width: 150,
+          cellRenderer: ({ value }) => formatAmount(value)
         },
         {
           headerName: 'Actions',
@@ -667,7 +679,7 @@ const uploadFileProps = {
   action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
   headers: {
     authorization: "authorization-text",
-  },
+  }
 };
 
 const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) => {
@@ -677,6 +689,12 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
       field: 'order_id',
       width: 160,
       cellRenderer: 'agGroupCellRenderer'
+    },
+    {
+      headerName: 'Distro Cost',
+      field: 'distro_cost',
+      width: 160,
+      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
     },
     {
       headerName: 'Vendor',
@@ -804,6 +822,12 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
           field: 'charged_quantity',
           width: 100,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+        },
+        {
+          headerName: 'Amount',
+          field: 'charged_amount',
+          width: 100,
+          cellRenderer: ({ value }) => formatAmount(value)
         }
       ]
     },

@@ -107,13 +107,13 @@ const renderPaymentInformation = (props, selectedCard, setCard, setStep) => {
           setStep(0);
           setCard({});
         }} icon='left'>Change Card</Button>
-        <Button onClick={() => chargePayment(props, selectedCard)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
+        <Button onClick={() => chargePayment(props, selectedCard, setCard, setStep)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
       </div>
     </div>
   );
 };
 
-const chargePayment = (props, selectedCard) => {
+const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => {
   const {
     closeDrawer,
     confirmPaymentForSalesConfirmationInvoice,
@@ -138,10 +138,10 @@ const chargePayment = (props, selectedCard) => {
     const { credit_amount: creditAmount } = user;
     if (success) {
       savePaymentData(distroStripeId, charged, creditAmount);
-      closeModal(false);
-    } else {
-      closeDrawer(false);
     }
+    closeModal(false);
+    setSelectedCard({});
+    setCurrentStep(0);
   });
 }
 
@@ -156,7 +156,7 @@ const PaymentModal = (props) => {
     <div>
       <Modal
         width='50%'
-        destroyOnClose
+        destroyOnClose={true}
         footer={[]}
         maskClosable={false}
         visible={isAddNewCard}
