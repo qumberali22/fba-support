@@ -403,6 +403,66 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
   });
 };
 
+export const markInvoiceAsCharged = ({
+  amount,
+  pendingPoIndexId
+}) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_INVOICE_CHARGED_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/distro_charges/mark_as_charged',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    data: {
+      amount,
+      pending_po_index_id: pendingPoIndexId
+    }
+  }).then(({ data }) => {
+    const {
+      success,
+      pending_po_index: pendingPoIndex
+    } = data;
+    if (success) {
+      notification.success({
+        message: 'Mark Invoice as Charged',
+        description: 'Invoice Marked as Charged successfully!',
+        top: 65,
+        duration: 4
+      });
+      return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_SUCCESS', payload: { success, pendingPoIndex } });
+    }
+
+    notification.warning({
+      message: 'Mark Invoice as Charged',
+      description: 'Invoice could not be Marked as Charged!',
+      top: 65,
+      duration: 4
+    });
+
+    return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_FAILED', payload: { success } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'Mark Invoice as Charged',
+        description: data.message,
+        top: 65,
+        duration: 4
+      });
+      return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_FAILED', success: false });
+    }
+    notification.error({
+      message: 'Mark Invoice as Charged',
+      description: error.message,
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_FAILED', success: false });
+  });
+};
+
 export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({

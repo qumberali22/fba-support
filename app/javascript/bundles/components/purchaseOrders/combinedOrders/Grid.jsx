@@ -1013,16 +1013,9 @@ const Grid = (props) => {
     total_records,
     combinedOrders,
     asins,
-    cards,
     fetching,
-    fetchingForEmail,
     fetchingUniqueAsins,
     fetchingForAttachingPo,
-    fetchingForNewCard,
-    fetchingForCards,
-    fetchingForCharging,
-    fetchingForApprove,
-    fetchingForUpdate,
     getCombinedOrders,
     updateDistroCost,
     addNewCard,
@@ -1031,8 +1024,7 @@ const Grid = (props) => {
     confirmPayment,
     approveInvoice,
     getStatsByOrderId,
-    updatePendingPoIndices,
-    getUserCards
+    updatePendingPoIndices
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
@@ -1165,26 +1157,20 @@ const Grid = (props) => {
           })}
           confirmCreditPayment={(amount, userId, pendingPoIndexId) => confirmCreditPayment(amount, userId, pendingPoIndexId).then(({ payload }) => {
             saveCreditPaymentData(payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
-          })}                                                                        
+          })}     
+          savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
+          savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}                                                                   
           skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
-          addNewCard={addNewCard}
-          cards={cards}
           subGridApi={subGridApi}
           nodeReference={nodeReference}
-          getUserCards={getUserCards}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
-          savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
-          savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
-          fetchingForCharging={fetchingForCharging}
-          fetchingForNewCard={fetchingForNewCard}
-          fetchingForEmail={fetchingForEmail}
-          fetchingForApprove={fetchingForApprove}
-          fetchingForUpdate={fetchingForUpdate}
-          fetchingForCards={fetchingForCards}
           drawerExtras={drawerExtras}
+          setDrawerExtras={setDrawerExtras}
           invoicePdf={invoicePdf}
           closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 
           isPdfDrawerVisible={isPdfDrawerVisible}
+          addNewCard={addNewCard}
+          {...props}
         />
       </div>
     </div>

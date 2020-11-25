@@ -10,6 +10,7 @@ library.add(faEnvelope);
 const { confirm } = Modal;
 
 import PaymentModal from './PaymentModal.jsx';
+import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
 const formatAmount = (amount) => {
   let value = '$0.00';
@@ -83,6 +84,10 @@ const handleSkipCreditSubCharge = (skipCreditSubCharge, pendingPoIndexId, isChec
   skipCreditSubCharge(isChecked, pendingPoIndexId);
 };
 
+const openMarkAsChargedInvoiceModal = (setMarkAsChargedInvoiceModal) => {
+  setMarkAsChargedInvoiceModal(true);
+};
+
 const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
@@ -94,9 +99,11 @@ const InvoicePdfPreview = (props) => {
     confirmPaymentForSalesConfirmationInvoice,
     confirmCreditPayment,
     drawerExtras,
+    setDrawerExtras,
     fetchingForNewCard,
     fetchingForApprove,
     fetchingForCharging,
+    fetchingForMarkingInvoice,
     fetchingForEmail,
     savePaymentData,
     savePaymentDataForCreditMemo,
@@ -121,6 +128,7 @@ const InvoicePdfPreview = (props) => {
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
+  const [isMarkAsChargedInvoiceModalOpen, setMarkAsChargedInvoiceModal] = useState(false);
   return (
     <div>
       <Drawer
@@ -144,7 +152,7 @@ const InvoicePdfPreview = (props) => {
             </div>
           </div>
         }
-        width='60%'
+        width='70%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
           <div id='mainDivForCombinedOrderInvoicePdfPreview' style={{ height: 'calc(100% - 110px)' }}>
@@ -193,6 +201,15 @@ const InvoicePdfPreview = (props) => {
                   type="primary">
                     {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
                 </Button>
+                <Button
+                  disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
+                  type='primary' 
+                  icon='check-circle'
+                  loading={fetchingForMarkingInvoice}
+                  onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)} 
+                  style={{ marginLeft: 5 }}>
+                    {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
+                </Button>
               </div> : 
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
               <Button
@@ -214,6 +231,7 @@ const InvoicePdfPreview = (props) => {
             nodeReference={nodeReference}
             cards={cards}
             drawerExtras={drawerExtras}
+            setDrawerExtras={setDrawerExtras}
             fetchingForCharging={fetchingForCharging}
             fetchingForNewCard={fetchingForNewCard}
             fetchingForCards={fetchingForCards}
@@ -228,6 +246,13 @@ const InvoicePdfPreview = (props) => {
               setisAddNewCard(false)
             }} 
             isAddNewCard={isAddNewCard}
+          />
+          <MarkAsChargedInvoiceModal 
+            isMarkAsChargedInvoiceModalOpen={isMarkAsChargedInvoiceModalOpen}
+            setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
+            subGridApi={subGridApi}
+            nodeReference={nodeReference}
+            {...props}
           />
         </Drawer>
     </div>

@@ -46,20 +46,18 @@ const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep) => {
                   title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                   extra={[
                     <div key='1' style={{ marginTop: '-7px' }}>
-                      <Tooltip title='Select Card'>
-                        <Button 
-                          onClick={() => {
-                            setSelectedCard({ 
-                              id,
-                              last4
-                            });
-                            setCurrentStep(1);
-                          }} 
-                          size='small' 
-                          type='primary'>
-                          <Icon type="check-circle" theme="filled" />
-                        </Button>
-                      </Tooltip>
+                      <Button 
+                        onClick={() => {
+                          setSelectedCard({ 
+                            id,
+                            last4
+                          });
+                          setCurrentStep(1);
+                        }} 
+                        size='small' 
+                        type='primary'>
+                          Select Card
+                      </Button>
                     </div>
                   ]}
                   >
@@ -157,7 +155,7 @@ const PaymentModal = (props) => {
       <Modal
         width='50%'
         destroyOnClose={true}
-        footer={[]}
+        footer={null}
         maskClosable={false}
         visible={isAddNewCard}
         onCancel={() => {
