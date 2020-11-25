@@ -315,6 +315,7 @@ Rails.application.routes.draw do
           post :add_card
           get :list_cards
           post :create_charge
+          post :mark_as_charged
         end
       end
       resources :companies do

@@ -1,6 +1,6 @@
 class Api::V2::DistroChargesController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_pending_po_index, only: [:create_charge]
+  before_action :set_pending_po_index, only: [:create_charge, :mark_as_charged]
   impersonates :user
 
   def add_card
@@ -79,6 +79,12 @@ class Api::V2::DistroChargesController < ActionController::API
       UserMailer.send_invalid_distro_card_notification(@user).deliver_now
       render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload}, status: 422
     end
+  end
+
+  def mark_as_charged
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].to_f.blank?
+    @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
+    render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
 
   private
