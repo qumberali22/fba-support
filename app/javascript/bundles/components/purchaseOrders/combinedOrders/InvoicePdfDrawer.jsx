@@ -93,14 +93,10 @@ const InvoicePdfPreview = (props) => {
     closeDrawer,
     isPdfDrawerVisible,
     invoicePdf,
-    cards,
-    addNewCard,
     getUserCards,
     confirmPaymentForSalesConfirmationInvoice,
     confirmCreditPayment,
     drawerExtras,
-    setDrawerExtras,
-    fetchingForNewCard,
     fetchingForApprove,
     fetchingForCharging,
     fetchingForMarkingInvoice,
@@ -111,7 +107,6 @@ const InvoicePdfPreview = (props) => {
     sendEmailForSalesConfirmation,
     skipCreditSubCharge,
     fetchingForUpdate,
-    fetchingForCards,
     subGridApi,
     nodeReference
   } = props;
@@ -227,25 +222,14 @@ const InvoicePdfPreview = (props) => {
             }
           </div>
           <PaymentModal
-            subGridApi={subGridApi}
-            nodeReference={nodeReference}
-            cards={cards}
-            drawerExtras={drawerExtras}
-            setDrawerExtras={setDrawerExtras}
-            fetchingForCharging={fetchingForCharging}
-            fetchingForNewCard={fetchingForNewCard}
-            fetchingForCards={fetchingForCards}
-            getUserCards={getUserCards}
-            savePaymentData={savePaymentData}
-            confirmPaymentForSalesConfirmationInvoice={confirmPaymentForSalesConfirmationInvoice}
-            addNewCard={addNewCard}
+            isAddNewCard={isAddNewCard}
+            {...props}
             closeModal={(close, distroStripeId, charged) => {
               if (distroStripeId) {
                 savePaymentData(distroStripeId, charged);
               }
               setisAddNewCard(false)
-            }} 
-            isAddNewCard={isAddNewCard}
+            }}
           />
           <MarkAsChargedInvoiceModal 
             isMarkAsChargedInvoiceModalOpen={isMarkAsChargedInvoiceModalOpen}
