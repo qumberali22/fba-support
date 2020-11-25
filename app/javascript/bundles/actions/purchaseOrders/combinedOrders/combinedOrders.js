@@ -55,6 +55,30 @@ export const getUserCards = ({ userId }) => (dispatch) => {
   });
 };
 
+export const getCreditSummary = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_CREDIT_SUMMARY_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/users/${userId}/credit_summary`
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status) {
+      const { summary_data: creditSummaryData } = data;
+      return dispatch({ type: 'GET_CREDIT_SUMMARY_SUCCESS', payload: creditSummaryData });
+    }
+    return dispatch({ type: 'GET_CREDIT_SUMMARY_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET CREDIT SUMMARY',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_CREDIT_SUMMARY_FAILED' });
+  });
+};
+
 export const UploadInvoice = (invoice, fileName, contentType) => (dispatch) => {
   dispatch({ type: 'UPLOAD_VENDOR_FILE_REQUEST' });
   return axios({
@@ -706,6 +730,10 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageNumber } });
+};
+
+export const resetCreditSummaryData = () => (dispatch) => {
+  dispatch({ type: 'RESET_CREDIT_SUMMARY_DATA' });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
