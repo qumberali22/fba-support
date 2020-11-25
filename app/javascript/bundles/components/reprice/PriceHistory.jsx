@@ -451,7 +451,7 @@ class PriceHistory extends React.Component {
           style={{ height: '54px' }}
           title='Reprice/PriceHistory'
           extra={[
-            <Input key='filter' style={{width: '200px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+            <Input key='filter' style={{width: '250px'}} placeholder='Search by ASIN/Seller Sku' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
         <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>

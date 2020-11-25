@@ -347,4 +347,26 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
   end
 
+  def daily_stats_for_user(user, start_date = Date.today, end_date = Date.today)
+    @user = user
+    @work_orders = @user.work_orders_recieved_between(start_date, end_date)
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
+  end
+
+  def feed_completion(feed)
+    @feed = feed
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "PO Confirmation Completed")
+  end
+
+  def feed_processing_error(feed)
+    @feed = feed
+    @error_message = @feed.error_message
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
+  end
+
+  def enqueued_feeds(feeds)
+    @feeds = feeds
+    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+  end
+
 end

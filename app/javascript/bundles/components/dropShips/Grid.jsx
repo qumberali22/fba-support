@@ -1,8 +1,11 @@
 import React, { useEffect } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip } from 'antd';
+import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+
+const { Option } = Select;
+const { confirm } = Modal;
 
 const sideBar = {
   toolPanels: [{
@@ -61,134 +64,232 @@ const defaultColDef = {
   sortable: false
 }
 
+const dropShipSetter = (params, props) => {
+  const { updateDropShip } = props;
+  let { newValue, oldValue, node, column } = params;
+  let isValueChanged = false;
+  if (newValue) {
+    newValue = parseInt(newValue);
+    oldValue = parseInt(oldValue);
+    if (newValue > 0 && newValue !== oldValue) {
+      confirm({
+        title: 'Are you sure you want to update this Bundle Quantity?',
+        okText: 'Yes',
+        cancelText: 'No',
+        onOk() {
+          isValueChanged = true;
+
+          const { colDef } = column;
+          const { headerName, field } = colDef
+          const { id } = params.data;
+          updateDropShip({
+            id,
+            field,
+            columnName: headerName,
+            value: newValue
+          }).then(({ payload }) => {
+            if (payload) {
+              const { bundle_quantity } = payload
+              node.data.bundle_quantity = bundle_quantity;
+              gridApi.redrawRows({
+                rowNodes: [node]
+              });
+            }
+          });
+        }
+      });
+    }
+  }
+  return isValueChanged;
+}
+
 const gridReady = (params) => {
   window.grid = params;
   gridApi = params.api;
   columnApi = params.columnApi;
 }
 
-const columnDefinitions = [
-  {
-    headerName: '',
-    field: '',
-    menuTabs: [],
-    pinned: true,
-    width: 40,
-    checkboxSelection: true,
-    headerCheckboxSelection: true
-  }, {
-    headerName: 'Site Name',
-    field: 'site_name',
-    width: 140,
-    cellRenderer: ({ value }) => {
-      if (value){
-        return value;
-      }
-      return 'N/A';
-    }
-  }, {
-    headerName: 'Identifier',
-    children: [
-      {
-        headerName: 'Site',
-        field: 'site_identifier',
-        width: 160,
-        cellRenderer: ({ value }) => {
-          if (value){
-            return value;
-          }
-          return 'N/A';
+const handleProcessStatusFilter = (props, status) => {
+  const { setProcessStatusFilter, setPageNumber, getDropShips } = props;
+
+  setProcessStatusFilter(status);
+  setPageNumber(1);
+  getDropShips();
+};
+
+const getColumnDefinitions = (props) => {
+  return [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      headerCheckboxSelection: true
+    }, {
+      headerName: 'Site Name',
+      field: 'site_name',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value){
+          return value;
         }
-      },
-      {
-        headerName: 'Amazon',
-        field: 'amazon_identifier',
-        width: 160,
-        cellRenderer: ({ value }) => {
-          if (value){
-            return value;
-          }
-          return 'N/A';
-        }
+        return 'N/A';
       }
-    ]
-  }, {
-    headerName: 'Process Status',
-    field: 'process_status',
-    width: 130,
-    cellRendererFramework: ({ value }) => {
-      return (
-        <div>
-          {
-            value ? 
-              <Tag color={
-                value === 'Added' ? '#2B3BFF' : 
-                (value === 'Done' ? '#00A32C' : '#EE3E3E')}>
-                {value === 'Added' ? 'Processing' : value}
-              </Tag> : 'N/A'
+    }, {
+      headerName: 'Identifier',
+      children: [
+        {
+          headerName: 'Site',
+          field: 'site_identifier',
+          width: 160,
+          cellRenderer: ({ value }) => {
+            if (value){
+              return value;
+            }
+            return 'N/A';
           }
-        </div>
-      );
-    }
-  }, {
-    headerName: 'Current',
-    children: [
-      {
-        headerName: 'Price',
-        field: 'current_price',
-        width: 90,
-        cellRenderer: ({ value }) => formatAmount(value)
-      },
-      {
-        headerName: 'Bundle Quantity',
-        field: 'bundle_quantity',
-        width: 130
-      },
-      {
-        headerName: 'Quantity',
-        field: 'current_quantity',
-        width: 100,
-        cellRenderer: ({ value }) => {
-          if (value || value === 0) {
-            return value;
+        },
+        {
+          headerName: 'Amazon',
+          field: 'amazon_identifier',
+          width: 160,
+          cellRenderer: ({ value }) => {
+            if (value){
+              return value;
+            }
+            return 'N/A';
           }
-          return 'N/A';
         }
-      }
-    ]
-  },{
-    headerName: 'Error Message',
-    field: 'error_message',
-    width: 180,
-    cellRendererFramework: ({ value }) => {
-      if (value){
+      ]
+    }, {
+      headerName: 'Process Status',
+      field: 'process_status',
+      width: 130,
+      cellRendererFramework: ({ value }) => {
         return (
-          <Tooltip placement="topLeft" title={value}>
-            {value}
-          </Tooltip>
+          <div>
+            {
+              value ? 
+                <Tag color={
+                  value === 'Added' ? '#2B3BFF' : 
+                  (value === 'Done' ? '#00A32C' : '#EE3E3E')}>
+                  {value === 'Added' ? 'Processing' : value}
+                </Tag> : 'N/A'
+            }
+          </div>
         );
       }
-      return <div>N/A</div>;
+    }, {
+      headerName: 'Current',
+      children: [
+        {
+          headerName: 'Price',
+          field: 'current_price',
+          width: 90,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: 'Bundle Quantity',
+          field: 'bundle_quantity',
+          width: 140,
+          editable: true,
+          cellRendererFramework: ({ value }) => {
+            if (value) {
+              value = parseInt(value)
+            }
+            return (
+              <div>
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+                {(value && value > 0) ? value : 'N/A'}
+              </div>
+            );
+          },
+          valueSetter: (params) => dropShipSetter(params, props)
+        },
+        {
+          headerName: 'Quantity',
+          field: 'current_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value === 0) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
+    },{
+      headerName: 'Error Message',
+      field: 'error_message',
+      width: 180,
+      cellRendererFramework: ({ value }) => {
+        if (value){
+          return (
+            <Tooltip placement="topLeft" title={value}>
+              {value}
+            </Tooltip>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    }, {
+      headerName: 'Last Updated At',
+      field: 'last_updated_at',
+      width: 150,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
+      headerName: 'Updated on Amazon At',
+      field: 'updated_on_amazon_at',
+      width: 210,
+      pinned: 'right',
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
+    }, {
+      headerName: 'Website Fetched At',
+      field: 'website_fetched_at',
+      width: 190,
+      pinned: 'right',
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
+    }, {
+      headerName: 'Actions',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        const { id } = data;
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Button onClick={() => handleDeleteDropShip(id, props)} size='small' icon='delete' type='danger'/>
+          </div>
+        );
+      }
     }
-  }, {
-    headerName: 'Last Updated At',
-    field: 'last_updated_at',
-    width: 150,
-    cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-  }, {
-    headerName: 'Updated on Amazon At',
-    field: 'updated_on_amazon_at',
-    width: 210,
-    pinned: 'right',
-    cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
-  }, {
-    headerName: 'Website Fetched At',
-    field: 'website_fetched_at',
-    width: 190,
-    pinned: 'right',
-    cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
-  }
-];
+  ];
+};
+
+const handleDeleteDropShip = (id, props) => {
+  confirm({
+    title: 'Are you sure you want to delete this Drop ship?',
+    okText: 'Yes',
+    okType: 'danger',
+    cancelText: 'No',
+    onOk() {
+      const { deleteDropShip, getDropShips } = props;
+      deleteDropShip(id).then(() => {
+        getDropShips();
+      });
+    }
+  });
+};
+
+const setKeywordFilter = _.debounce(function (event, props) {
+  const { setKeywordFilter, setPageNumber, getDropShips } = props;
+  const keyword = event.target.value;
+
+  setKeywordFilter(keyword);
+  setPageNumber(1);
+  getDropShips();
+}, 500);
 
 const Grid = (props) => {
   const { dropShipGrid, getDropShips } = props;
@@ -202,6 +303,28 @@ const Grid = (props) => {
       <PageHeader
         style={{ height: '54px' }}
         title='Drop Ships'
+        extra={[
+          <Select
+            key='statusFilter'
+            allowClear
+            placeholder='Select Process Status'
+            style={{ marginRight: 5, width: 180 }}
+            onChange={(status) => handleProcessStatusFilter(props, status)}
+          >
+            <Option value='Added'>Added</Option>
+            <Option value='Done'>Done</Option>
+            <Option value='Error'>Error</Option>
+          </Select>,
+          <Input
+            key='keyword' 
+            placeholder='Search by Site/Amazon Identifier' 
+            style={{ width: 232 }}
+            onChange={(e) => { 
+              e.persist(); 
+              setKeywordFilter(e, props); 
+            }}
+          />
+        ]}
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForDropShipsGrid' style={{ height: 'calc(100% - 28px)' }}>
@@ -211,9 +334,9 @@ const Grid = (props) => {
                 reactNext={true}
                 onGridReady={gridReady}
                 rowSelection='multiple'
-                deltaRowDataMode={false}
+                deltaRowDataMode={true}
                 animateRows={true}
-                columnDefs={columnDefinitions}
+                columnDefs={getColumnDefinitions(props)}
                 rowData={dropShips}
                 rowHeight={30}
                 enableCellTextSelection={true}

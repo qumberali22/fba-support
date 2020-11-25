@@ -1,0 +1,29 @@
+<p>Hi <%= @feed.vendor.user.full_name %></p>
+<p> You PO Confirmation for Vendor <strong><%= @feed.vendor.name %></strong> has been processed! </p>
+<p>You can continue from <a href="<%= "#{ENV['DOMAIN']}react/pos/#{@feed.vendor.id}" %>">here</a></p>
+<table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
+  <tbody>
+    <tr>
+      <th>Asin</th>
+      <th>Cost</th>
+      <th>Item Name</th>
+      <th>UPC</th>
+      <th>Profit</th>
+      <th>BuyBox Price</th>
+      <th>Sku Status</th>
+    </tr>
+    <% @feed.pos.joins(vendoritem: :seller_sku).each do |po| %>
+      <tr>
+        <td><%= po.vendoritem.asin %></td>
+        <td><%= po.vendoritem.cost.to_f %></td>
+        <td><%= po.vendoritem.title %></td>
+        <td><%= po.vendoritem.upc || "N/A" %></td>
+        <td><%= po.vendoritem.profit.to_f %></td>
+        <td><%= po.vendoritem.vendorasin&.buyboxprice&.to_f %></td>
+        <td><%= po.vendoritem.seller_sku.sku_status || "N/A" %></td>
+      </tr>
+  <% end %>
+  </tbody>
+</table>
+<p>Regards</p>
+<p>Sales Support</p>

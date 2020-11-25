@@ -112,10 +112,12 @@ namespace :pay_invoices do
     received_units_csv = CSV.generate do |csv|
       csv << ["Vendor Owner", "Quantity Received", "Pack Count/Bundle Quantity", "Cost", "Vendor", "Seller Sku", "PO CODE", "Warehouse"]
       users_ids.each do |uid|
-        csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).where('vendors.user_id=?', uid)
+        next if wos.blank?
+
+        csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos.each do |wo|
-          csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendor_name, wo.sellersku, wo.po_code, wo.warehouse_address]
+          csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendor_name, wo.sellersku, wo.purchase_order_name, wo.warehouse_address]
         end
       end
     end
@@ -141,8 +143,10 @@ namespace :pay_invoices do
     gated_items_csv = CSV.generate do |csv|
       csv << ["Vendor Owner", "PO Name", "Vendor", "ASIN", "SKU", "Gating Reason", "Receiving Quantity", "Warehouse"]
       users_ids.each do |uid|
-        csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).where('vendors.user_id=?', uid)
+        next if wos.blank?
+
+        csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos.each do |wo|
           csv << ["", wo.purchase_order_name,
                       wo.vendor_name,
@@ -164,12 +168,14 @@ namespace :pay_invoices do
       csv << ["Vendor Owner", "Quantity Received", "Pack Count/Bundle Quantity", "Cost", "Vendor", "Seller Sku", "PO CODE"]
       warehouse_ids.each do |warehouse_id|
         address = Address.find_by(id: warehouse_id).warehouse_address
-        csv << ["#{address[:name]}- #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(sql).where('pending_po_indices.company_address_id = ?', warehouse_id)
+        next if wos.blank?
+
+        csv << ["#{address[:name]} - #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
         wos.each do |wo|
           csv << [wo.vendor_owner_name, wo.received_quantity,
                   wo.bundle_quantity, wo.cost, wo.vendor_name,
-                  wo.sellersku, wo.po_code]
+                  wo.sellersku, wo.purchase_order_name]
         end
       end
     end

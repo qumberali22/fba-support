@@ -105,7 +105,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def title
-    title = vendortitle || vendorasin.name || seller_sku&.item_name
+    title = vendortitle || vendorasin&.name || seller_sku&.item_name
     title.presence || "Missing Name"
   end
 

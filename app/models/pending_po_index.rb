@@ -16,9 +16,9 @@
 #  customer_code              :string(255)
 #  po_code                    :string(255)
 #  labels_status              :string(255)
+#  warehouse_id               :integer
 #  labels_error_message       :text(65535)
 #  for_bulk_shipment          :boolean          default(FALSE)
-#  warehouse_id               :integer
 #  order_id                   :string(255)
 #  charged                    :boolean
 #  charged_at                 :datetime
@@ -26,6 +26,7 @@
 #  is_credit_added            :boolean
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
+#  is_skip_surcharge          :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -82,7 +83,7 @@ class PendingPoIndex < ApplicationRecord
 
   def as_json(opt = {})
     super.except("created_at","updated_at").tap do |hash|
-      hash[:vendor] = vendor
+      hash[:vendor] = vendor.as_json
       hash[:company] = company_address.try(:addressable)
       hash[:ship_from] = vendor_address
       hash[:ship_to] = company_address
@@ -272,7 +273,7 @@ class PendingPoIndex < ApplicationRecord
   def warehouse_address
     return "N/A" if company_address.blank?
 
-    "#{company_address.title}- #{company_address.address_line_1}
+    "#{company_address.title} - #{company_address.address_line_1}
     , #{company_address.address_line_2}, #{company_address.state_or_province} #{company_address.zipcode}
     , #{company_address.country}"
   end

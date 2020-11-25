@@ -33,6 +33,111 @@ export const getPurchaseOrderDetails = (fetchFromAmazon) => (dispatch, getState)
   });
 };
 
+export const getFeedJobs = (vendorId) => (dispatch) => {
+  dispatch({ type: 'GET_FEED_JOBS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/feeds/by_vendor',
+    params: {
+      vendor_id: vendorId
+    }
+  }).then(({ data }) => dispatch({ type: 'GET_FEED_JOBS_SUCCESS', payload: data })).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET FEED JOBS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_FEED_JOBS_FAILED' });
+  });
+};
+
+export const createFeedJob = (vendorId, mailTo, purhchaseOrderIds) => (dispatch) => {
+  dispatch({ type: 'CREATE_FEED_JOBS_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/feeds',
+    params: {
+      vendor_id: vendorId,
+      mail_to: mailTo,
+      purchase_order_ids: purhchaseOrderIds
+    }
+  }).then(({ data }) => {
+    const { message, status } = data;
+    notification.success({
+      message: 'CONFIRM PO',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'CREATE_FEED_JOBS_SUCCESS', payload: status });
+  }).catch((error) => {
+    notification.error({
+      message: 'CONFIRM PO',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CREATE_FEED_JOBS_FAILED' });
+  });
+};
+
+export const deleteFeedJob = (feedId) => (dispatch) => {
+  dispatch({ type: 'DELETE_FEED_JOBS_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/feeds/${feedId}`
+  }).then(({ data }) => {
+    const { message } = data;
+    notification.success({
+      message: 'DELETE FEED JOBS',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_FEED_JOBS_SUCCESS' });
+  }).catch((error) => {
+    notification.error({
+      message: 'DELETE FEED JOBS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_FEED_JOBS_FAILED' });
+  });
+};
+
+export const getFeedJobProcessedItems = (feedId) => (dispatch) => {
+  dispatch({ type: 'GET_PROCESSED_FEED_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/feeds/${feedId}/pos`
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status !== 200) {
+      const { message } = data;
+      notification.warning({
+        message: 'GET PROCESSED FEED ITEMS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_PROCESSED_FEED_ITEMS_FAILED' });
+    }
+    const { feed_pos: processedFeedItems } = data;
+    return dispatch({ type: 'GET_PROCESSED_FEED_ITEMS_SUCCESS', payload: processedFeedItems });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET PROCESSED FEED ITEMS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_PROCESSED_FEED_ITEMS_FAILED' });
+  });
+};
+
 export const getBase64Image = (imageUrl) => (dispatch) => {
   dispatch({ type: 'GET_BASE_64_IMAGE_REQUEST' });
   return axios({

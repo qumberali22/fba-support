@@ -140,6 +140,17 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
+      headerName: 'Warehouse',
+      field: 'locations',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value && value.length) {
+          const warehouse = (value[0].warehouse && value[0].warehouse.name || 'N/A')
+          return warehouse;
+        }
+        return 'N/A';
+      }
+    },{
       headerName: 'Locations',
       field: 'locations',
       width: 120,
