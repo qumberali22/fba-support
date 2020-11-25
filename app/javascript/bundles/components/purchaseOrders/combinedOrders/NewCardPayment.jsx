@@ -7,6 +7,7 @@ let stripeElement;
 const saveCard = (props, stripe, setLoading) => {
   const {
     drawerExtras,
+    setDrawerExtras,
     addNewCard,
     getUserCards,
     closeModal,
@@ -40,6 +41,14 @@ const saveCard = (props, stripe, setLoading) => {
         nodeReference.data.user = { 
           ...updatedUser
         };
+
+        setDrawerExtras({
+          ...drawerExtras,
+          user: {
+            ...updatedUser
+          }
+        });
+
         subGridApi.redrawRows({
           rowNodes: [nodeReference]
         });

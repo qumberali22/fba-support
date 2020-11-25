@@ -162,9 +162,9 @@ const getMappedInvoiceItems = ({
       cost,
       order_quantity: orderQuantity,
       order_cost: orderCost,
-      warehouse_received_cost_in_units: warehouseReceivedCost,
       warehouse_received_quantity_in_units: warehouseReceivedQuantity
     } = invoiceItem;
+    const warehouseReceivedCost = (warehouseReceivedQuantity || 0.0) * (cost || 0.0);
     const {
       upc,
       vendorasin,
