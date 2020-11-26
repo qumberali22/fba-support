@@ -293,7 +293,7 @@ export const getUniqueAsinsWithDistroCosts = (orderId) => (dispatch) => {
   });
 };
 
-export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
+export const updatePendingPoIndices = ({ id, updateObj, changeWarehouse = null }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST' });
   const pending_po_index = updateObj;
   return axios({
@@ -301,22 +301,31 @@ export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${id}`,
     params: {
       id,
-      pending_po_index
+      pending_po_index,
+      change_warehouse: changeWarehouse
     }
   }).then(({ data }) => {
     const { success } = data;
     if (success) {
       return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_SUCCESS', payload: data });
     }
+    const { message } = data;
+    notification.warning({
+      message: 'UPDATE PENDING PO INDICES',
+      description: message,
+      top: 65
+    });
     return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
   }).catch((error) => {
+    const errorMessage = error && error.response && error.response.data && error.response.data.message ? error.response.data.message : error.message;
     notification.error({
       message: 'UPDATE PENDING PO FAILED',
-      description: error.message,
+      description: errorMessage,
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
+    dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
+    return Promise.reject();
   });
 };
 
