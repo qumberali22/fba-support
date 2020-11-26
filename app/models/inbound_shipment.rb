@@ -122,7 +122,7 @@ class InboundShipment < ApplicationRecord
         disabled_for_user: disabled_for?(option[:current_user]),
         created_on_fba: created_on_fba,
         total_weight: total_weight,
-        missing_weight_count: missing_weight
+        missing_weight_count: missing_weight_count
       }
   end
 
@@ -130,7 +130,7 @@ class InboundShipment < ApplicationRecord
     inbound_shipment_items.sum{|inbound_shipment_item| inbound_shipment_item.quantity_shipped * inbound_shipment_item.package_weight.to_f}
   end
 
-  def missing_weight
+  def missing_weight_count
     inbound_shipment_items.select{|inbound_shipment_item| inbound_shipment_item.package_weight == nil}.count
   end
 
