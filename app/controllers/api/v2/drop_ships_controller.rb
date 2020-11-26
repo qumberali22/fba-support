@@ -82,6 +82,7 @@ class Api::V2::DropShipsController < ActionController::API
   end
 
   def drop_ship_params
+    params[:drop_ship] = JSON.parse(params[:drop_ship])
     params.require(:drop_ship).permit(
       :bundle_quantity
     )

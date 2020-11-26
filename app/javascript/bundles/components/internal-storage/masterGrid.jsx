@@ -201,6 +201,12 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
+      headerName: "Warehouse",
+      field: "location.warehouse.name",
+      width: 190,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: "Location",
       field: "location",
       width: 130,

@@ -163,7 +163,7 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, stats_by_managers)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
@@ -171,7 +171,9 @@ class UserMailer < ApplicationMailer
     @stats_by_managers = stats_by_managers
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
-    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+    attachments["gated-skus-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: gated_items_csv}
+    attachments["warehouse-workorders-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: warehouse_wise_work_orders_csv}
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "mike@sales.support"]), bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
   def shipment_invoice_approved(user, shipment_invoice, invoice_name)
@@ -343,6 +345,28 @@ class UserMailer < ApplicationMailer
     @ppoi = ppoi
     attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
+  end
+
+  def daily_stats_for_user(user, start_date = Date.today, end_date = Date.today)
+    @user = user
+    @work_orders = @user.work_orders_recieved_between(start_date, end_date)
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
+  end
+
+  def feed_completion(feed)
+    @feed = feed
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "PO Confirmation Completed")
+  end
+
+  def feed_processing_error(feed)
+    @feed = feed
+    @error_message = @feed.error_message
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
+  end
+
+  def enqueued_feeds(feeds)
+    @feeds = feeds
+    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
   end
 
 end

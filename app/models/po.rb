@@ -30,11 +30,13 @@ class Po < ApplicationRecord
   belongs_to :vendoritem
   belongs_to :location_item, optional: true
   belongs_to :vendorasin
+  belongs_to :feed
 
   after_update :update_vendoritem_and_ssku
 
   scope :vendor_pos, -> {where(automatic_generated: false)}
   scope :auto_generated, -> {where(automatic_generated: true)}
+  scope :with_feed, -> {where(feed_id: nil)}
 
   def update_vendoritem_and_ssku
     if vendoritem && !(automatic_generated)
