@@ -199,6 +199,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def package_weight
     return nil if pending_po.nil? || pending_po.vendorasin.nil? || pending_po.vendorasin.packageweight.nil?
+
     pending_po.vendorasin.packageweight
   end
 
