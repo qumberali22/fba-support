@@ -113,11 +113,12 @@ const renderPaymentInformation = (props, selectedCard, setCard, setStep) => {
 
 const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => {
   const {
-    closeDrawer,
     confirmPaymentForSalesConfirmationInvoice,
     drawerExtras,
     closeModal,
-    savePaymentData
+    nodeReference,
+    setDrawerExtras,
+    subGridApi
   } = props;
   const {
     user,
@@ -131,11 +132,29 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
     cardId: selectedCard.id
   }).then(({ payload }) => {
     const { success, pendingPoIndex } = payload;
-    const { charged, vendor } = pendingPoIndex;
-    const { user } = vendor;
-    const { credit_amount: creditAmount } = user;
+    const { vendor, charged_amount, charged_at, charged } = pendingPoIndex;
+    const { user: updatedUser } = vendor;
     if (success) {
-      savePaymentData(distroStripeId, charged, creditAmount);
+      nodeReference.data.user = { 
+        ...updatedUser
+      };
+      nodeReference.data.charged = charged;
+      nodeReference.data.charged_at = charged_at;
+      nodeReference.data.charged_amount = charged_amount;
+
+      setDrawerExtras({
+        ...drawerExtras,
+        charged,
+        charged_at,
+        charged_amount,
+        user: {
+          ...updatedUser
+        }
+      });
+      subGridApi.refreshCells({
+        rowNodes: [nodeReference],
+        force: true
+      });
     }
     closeModal(false);
     setSelectedCard({});

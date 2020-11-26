@@ -48,9 +48,9 @@ const saveCard = (props, stripe, setLoading) => {
             ...updatedUser
           }
         });
-
-        subGridApi.redrawRows({
-          rowNodes: [nodeReference]
+        subGridApi.refreshCells({
+          rowNodes: [nodeReference],
+          force: true
         });
       } else {
         closeModal(false);

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { round } from 'lodash';
-import { Modal, Icon, InputNumber, Button, Form } from 'antd';
+import { Modal, InputNumber, Button, Form } from 'antd';
 
 
 const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
@@ -31,8 +31,9 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
             charged_at
           });
 
-          subGridApi.redrawRows({
-            rowNodes: [nodeReference]
+          subGridApi.refreshCells({
+            rowNodes: [nodeReference],
+            force: true
           });
         }
       });
