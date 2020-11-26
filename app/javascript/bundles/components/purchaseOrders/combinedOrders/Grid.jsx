@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty, extend } from 'lodash';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -15,6 +15,7 @@ import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
 
 const { confirm } = Modal;
+const { Option } = Select;
 
 const sideBar = {
   toolPanels: [{
@@ -127,6 +128,40 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
   getCombinedOrders();
 }, 500)
 
+const onShipToAddressChange = (props, params, id, company_address_id) => {
+  const { updatePendingPoIndices } = props;
+
+  if (company_address_id) {
+    updatePendingPoIndices({
+      id,
+      updateObj: { company_address_id },
+      changeWarehouse: true
+    }).then(({ payload }) => {
+      if (payload && payload.success) {
+        notification.success({
+          message: "Address",
+          description: 'Ship To Address updated successfully.',
+          top: 65,
+        });
+        const { node } = params;
+        node.data.company_address = payload.pending_po_index.company_address;
+        subGridApi.refreshCells({
+          rowNodes: [node],
+          force: true
+        });
+      }
+    }).catch(() => {
+      const { node } = params;
+      node.data.company_address = node.data.company_address;
+      subGridApi.refreshCells({
+        rowNodes: [node],
+        force: true
+      });
+    });
+  }
+};
+
+
 const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible) => {
   return {
     detailGridOptions: {
@@ -159,6 +194,47 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           field: 'user.full_name',
           width: 150,
           cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
+        },
+        {
+          headerName: 'Warehouse',
+          field: 'company_address',
+          width: 215,
+          cellRendererFramework: (params) => {
+            const { value, data } = params;
+            const { id: defaultCompanyAddressId } = value || {};
+            const { 
+              ship_to_addresses, 
+              pending_po_index_id: pendingPoIndexId,
+              warehouse_received_quantity_in_units: warehouseReceivedQuantity
+            } = data;
+    
+            let addressList = [];
+            if (ship_to_addresses && ship_to_addresses.length) {
+              addressList = ship_to_addresses.map(({ id, title }) => {
+                return (
+                  <Option key={id} value={id}>
+                    <div>{title}</div>
+                  </Option>
+                );
+              });
+            }
+    
+            const isWarehouseDropdownDisabled = (!(warehouseReceivedQuantity <= 0 || (!warehouseReceivedQuantity))) ? true : false;
+            return (
+              <Tooltip title={isWarehouseDropdownDisabled ? 'You cant change warehouse as some items already received at current warehouse.' : null}>
+                <Select
+                  disabled={isWarehouseDropdownDisabled}
+                  size='small'
+                  maxTagTextLength={10}
+                  style={{ width: '200px' }}
+                  placeholder='Select Ship To'
+                  defaultValue={defaultCompanyAddressId}
+                  onChange={(company_address_id) => onShipToAddressChange(props, params, pendingPoIndexId, company_address_id)}>
+                    {addressList}
+                </Select>
+              </Tooltip>
+            )
+          }
         },
         {
           headerName: 'Credit Amount',
