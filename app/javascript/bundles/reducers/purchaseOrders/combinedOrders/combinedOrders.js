@@ -4,8 +4,10 @@ const initialState = {
   users: [],
   cards: [],
   asins: [],
+  creditSummaryData: [],
   fetching: false,
   fetchingUsers: false,
+  fetchingForCreditSummary: false,
   fetchingPendingPoIndices: false,
   fetchingForAttachingPo: false,
   fetchingForNewCard: false,
@@ -29,6 +31,31 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingForCards: true
+      };
+    }
+    case 'GET_CREDIT_SUMMARY_REQUEST': {
+      return {
+        ...state,
+        fetchingForCreditSummary: true
+      };
+    }
+    case 'RESET_CREDIT_SUMMARY_DATA': {
+      return {
+        ...state,
+        creditSummaryData: []
+      };
+    }
+    case 'GET_CREDIT_SUMMARY_SUCCESS': {
+      return {
+        ...state,
+        fetchingForCreditSummary: false,
+        creditSummaryData: action.payload
+      };
+    }
+    case 'GET_CREDIT_SUMMARY_FAILED': {
+      return {
+        ...state,
+        fetchingForCreditSummary: false
       };
     }
     case 'GET_USER_CARDS_SUCCESS': {

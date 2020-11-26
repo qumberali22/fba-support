@@ -162,9 +162,9 @@ const getMappedInvoiceItems = ({
       cost,
       order_quantity: orderQuantity,
       order_cost: orderCost,
+      warehouse_received_cost_in_units: warehouseReceivedCost,
       warehouse_received_quantity_in_units: warehouseReceivedQuantity
     } = invoiceItem;
-    const warehouseReceivedCost = (warehouseReceivedQuantity || 0.0) * (cost || 0.0);
     const {
       upc,
       vendorasin,
@@ -245,12 +245,12 @@ const getMappedInvoiceItemsForCreditMemoInvoice = ({
   poData
 }) => {
   let {
-    order_cost: orderCost,
+    charged_amount: chargedAmount,
     warehouse_received_cost_in_units: warehouseReceivedCost
   } = poData;
   const data = [{
-    description: 'Order Cost',
-    amount: formatAmount(orderCost)
+    description: 'Charged Amount',
+    amount: formatAmount(chargedAmount)
   }, {
     description: 'Received Cost',
     amount: `${formatAmount(warehouseReceivedCost)}`
@@ -263,12 +263,12 @@ const getMappedInvoiceItemsForCreditMemoInvoice = ({
     warehouseReceivedCost = 0.0;
   }
 
-  if (!isNaN(Number(orderCost))) {
-    orderCost = round(Number(orderCost), 2);
+  if (!isNaN(Number(chargedAmount))) {
+    chargedAmount = round(Number(chargedAmount), 2);
   } else {
-    orderCost = 0.0;
+    chargedAmount = 0.0;
   }
-  result = orderCost - warehouseReceivedCost;
+  result = chargedAmount - warehouseReceivedCost;
   return [data, result];
 };
 

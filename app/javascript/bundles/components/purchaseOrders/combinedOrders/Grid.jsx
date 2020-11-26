@@ -12,6 +12,7 @@ import { getPreviewForPDF, getPreviewForCreditMemoPDF, updatePdfPreview } from '
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
+import CreditSummayDrawer from './CreditSummayDrawer.jsx';
 
 const { confirm } = Modal;
 
@@ -126,7 +127,7 @@ const onKeywordFilterChange = _.debounce(function (event, props) {
   getCombinedOrders();
 }, 500)
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible) => {
   return {
     detailGridOptions: {
       defaultColDef: {
@@ -348,7 +349,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'Actions',
           field: 'actions',
           pinned: 'right',
-          width: 155,
+          width: 170,
           cellRendererFramework: (params) => {
             const { data, node } = params;
             const { charged, invoice_approved_at } = data;
@@ -357,6 +358,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 {
                   !isEmpty(data) &&
                   <div>
+                    <Tooltip title='View Credit Summary'>
+                      <Button onClick={() => openCreditSummary(props, data, setCreditSummaryDrawerVisible, setDrawerExtras)} style={{ marginRight: 5 }} size='small' icon='unordered-list' />
+                    </Tooltip>
                     <Tooltip title='Sales Confirmation'>
                       <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                         <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
@@ -476,6 +480,19 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
     }
   });
 }
+
+const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
+  const { getCreditSummary } = props;
+  const { user } = data;
+
+  getCreditSummary({
+    userId: user.id
+  });
+  setDrawerExtras({
+    ...data
+  });
+  setCreditSummaryDrawerVisible(true);
+};
 
 const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   const { is_skip_surcharge: isSkipSurcharge } = data;
@@ -1027,6 +1044,7 @@ const Grid = (props) => {
     updatePendingPoIndices
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
+  const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
   const [invoicePdf, setInvoicePDF] = useState('');
@@ -1072,7 +1090,7 @@ const Grid = (props) => {
               <AgGridReact
                 reactNext={true}
                 masterDetail
-                detailCellRendererParams={() => detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference)}
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility)}
                 icons={{
                   groupExpanded: '<i class="fa fa-minus-circle"/>',
                   groupContracted: '<i class="fa fa-plus-circle"/>'
@@ -1147,6 +1165,12 @@ const Grid = (props) => {
           fetchingPendingPoIndices={fetchingUniqueAsins}
           isPendingPoDrawerOpen={isPendingPoDrawerOpen}
           closeDrawer={() => closePendingPoDrawer(props, setIsPendingPoDrawerOpen, setDrawerExtras)}
+        />
+        <CreditSummayDrawer
+          drawerExtras={drawerExtras}
+          closeDrawer={setCreditSummaryDrawerVisibility} 
+          isCreditSummaryDrawerVisible={isCreditSummaryDrawerVisible}
+          {...props}
         />
         <InvoicePdfDrawer
           approveInvoice={(approveSimpleInvoice, pendingPoIndex) => approveInvoice(approveSimpleInvoice, pendingPoIndex).then(({ payload }) => {
