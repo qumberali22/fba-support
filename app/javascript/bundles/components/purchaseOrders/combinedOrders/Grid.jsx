@@ -144,7 +144,7 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
           top: 65,
         });
         const { node } = params;
-        node.data.company_address = payload.pending_po_index.company_address;
+        node.data.ship_to = payload.pending_po_index.ship_to;
         subGridApi.refreshCells({
           rowNodes: [node],
           force: true
@@ -152,7 +152,7 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
       }
     }).catch(() => {
       const { node } = params;
-      node.data.company_address = node.data.company_address;
+      node.data.ship_to = node.data.ship_to;
       subGridApi.refreshCells({
         rowNodes: [node],
         force: true
@@ -197,7 +197,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         },
         {
           headerName: 'Warehouse',
-          field: 'company_address',
+          field: 'ship_to',
           width: 215,
           cellRendererFramework: (params) => {
             const { value, data } = params;
