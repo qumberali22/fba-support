@@ -1,36 +1,40 @@
-<p>Hi <%= @user.full_name %></p>
+<p>Good Morning <strong><%= @user.full_name %></strong>,</p>
 
-<p>Recieved:</p>
-<table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
-  <tbody>
-    <tr>
-      <th>Quantity Received</th>
-      <th>Item</th>
-    </tr>
-    <% @work_orders.each do |wo| %>
-      <tr>
-        <td style="text-align:right"><%= wo.received_quantity %></td>
-        <td style="text-align:left"><%= "-#{wo&.vendoritem&.title}" %></td>
-      </tr>
-  <% end %>
-  </tbody>
-</table>
-<% if @missing_products.count > 0 %>
-  <p>Missing:</p>
-  <table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
+<p>Your products have started to be received in our warehouse!  We received the following this morning:</p>
+<div style="margin-left: 50px; margin-left: 25px">
+  <table style="width:50%; border-collapse: collapse; border-spacing: 0;" border="1">
     <tbody>
       <tr>
         <th>Quantity Received</th>
         <th>Item</th>
       </tr>
-      <% @missing_products.each do |wo| %>
+      <% @work_orders.each do |wo| %>
         <tr>
-          <td style="text-align:right"><%= wo.workable.missing %></td>
-          <td style="text-align:left"><%= "-#{wo&.vendoritem&.title}" %></td>
+          <td style="text-align:right; padding: 5px 7px"><%= wo.received_quantity %></td>
+          <td style="text-align:left; padding: 5px 5px"><%= "-#{wo&.vendoritem&.title}" %></td>
         </tr>
     <% end %>
     </tbody>
   </table>
+</div>
+<% if @missing_products.count > 0 %>
+  <h3>Missing:</h3>
+  <div style="margin-left: 50px; margin-left: 25px">
+    <table style="width:50%; border-collapse: collapse; border-spacing: 0;" border="1">
+      <tbody>
+        <tr>
+          <th>Quantity Received</th>
+          <th>Item</th>
+        </tr>
+        <% @missing_products.each do |wo| %>
+          <tr>
+            <td style="text-align:right; padding: 5px 7px"><%= wo.workable.missing %></td>
+            <td style="text-align:left; padding: 5px 5px"><%= "-#{wo&.vendoritem&.title}" %></td>
+          </tr>
+      <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <p>Regards</p>
