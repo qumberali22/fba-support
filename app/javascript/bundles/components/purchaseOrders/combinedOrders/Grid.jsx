@@ -1052,34 +1052,6 @@ const saveSalesConfirmationEmailData = (payload, drawerExtras, setDrawerExtras, 
   }
 };
 
-const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeReference, mainGridNodeReference) => {
-  const { poData, orderData } = payload;
-  const { invoice_approved_at } = poData;
-  const updatedDrawerExtras = {
-    ...drawerExtras,
-    invoice_approved_at
-  };
-  setDrawerExtras(updatedDrawerExtras);
-
-  const updatedSubGridNodeReference = nodeReference;
-  extend(updatedSubGridNodeReference.data, {
-    ...poData
-  });
-  subGridApi.refreshCells({
-    rowNode: [updatedSubGridNodeReference],
-    force: true
-  });
-
-  const updatedMainGridNodeReference = mainGridNodeReference;
-  extend(updatedMainGridNodeReference.data, {
-    ...orderData
-  });
-  gridApi.refreshCells({
-    rowNode: [updatedMainGridNodeReference],
-    force: true
-  });
-};
-
 const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
@@ -1115,7 +1087,6 @@ const Grid = (props) => {
     sendEmailForSalesConfirmation,
     confirmCreditPayment,
     confirmPayment,
-    approveInvoice,
     getStatsByOrderId,
     updatePendingPoIndices
   } = props;
@@ -1249,9 +1220,6 @@ const Grid = (props) => {
           {...props}
         />
         <InvoicePdfDrawer
-          approveInvoice={(approveSimpleInvoice, pendingPoIndex) => approveInvoice(approveSimpleInvoice, pendingPoIndex).then(({ payload }) => {
-            saveApprovedInvoiceData(payload, drawerExtras, setDrawerExtras, nodeReference, mainGridNodeReference);
-          })}
           sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
             saveSalesConfirmationEmailData(payload, drawerExtras, setDrawerExtras, nodeReference);
           })}
@@ -1262,7 +1230,9 @@ const Grid = (props) => {
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}                                                                   
           skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
           subGridApi={subGridApi}
+          gridApi={gridApi}
           nodeReference={nodeReference}
+          mainGridNodeReference={mainGridNodeReference}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           drawerExtras={drawerExtras}
           setDrawerExtras={setDrawerExtras}

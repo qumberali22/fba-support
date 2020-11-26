@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Checkbox, Drawer, Button, notification, Modal, Alert, Icon } from 'antd';
+import { Checkbox, Drawer, Button, notification, Modal } from 'antd';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import { round } from 'lodash';
+import { round, extend } from 'lodash';
 import moment from 'moment';
 
 library.add(faEnvelope);
@@ -58,8 +58,35 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   }
 };
 
-const handleApproveInvoice = (approveInvoice, pendingPoIndexId) => {
-  approveInvoice(pendingPoIndexId);
+const handleApproveInvoice = (props, pendingPoIndexId) => {
+  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference } = props;
+  approveInvoice(pendingPoIndexId).then(({ payload }) => {
+    const { poData, orderData } = payload;
+    const { invoice_approved_at } = poData;
+    const updatedDrawerExtras = {
+      ...drawerExtras,
+      invoice_approved_at
+    };
+    setDrawerExtras(updatedDrawerExtras);
+
+    const updatedSubGridNodeReference = nodeReference;
+    extend(updatedSubGridNodeReference.data, {
+      ...poData
+    });
+    subGridApi.refreshCells({
+      rowNode: [updatedSubGridNodeReference],
+      force: true
+    });
+
+    const updatedMainGridNodeReference = mainGridNodeReference;
+    extend(updatedMainGridNodeReference.data, {
+      ...orderData
+    });
+    gridApi.refreshCells({
+      rowNode: [updatedMainGridNodeReference],
+      force: true
+    });
+  });
 };
 
 const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
@@ -216,7 +243,7 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit') }
               </Button> : 
               pdfType === 'simple' &&
-              <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(approveInvoice, pendingPoIndexId)} type='primary' icon='check-circle'>
+              <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId)} type='primary' icon='check-circle'>
                 {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve' }
               </Button>)
             }
