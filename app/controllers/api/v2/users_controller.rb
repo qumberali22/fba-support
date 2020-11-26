@@ -74,8 +74,8 @@ class Api::V2::UsersController < ActionController::API
     user = User.find_by_id(params[:id])
     ((render json: {status: false, message: 'Invalid User!'}, status: 422);return) if user.nil?
     summary_data = []
-    user.pending_po_indices.each do |ppoi|
-      summary_data << {po_code: ppoi.po_code || ppoi.po_code, charged: ppoi.charged_amount, chraged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at}
+    user.pending_po_indices.where(charged: true).each do |ppoi|
+      summary_data << {po_code: ppoi.po_code || ppoi.po_code, charged: ppoi.charged, charged_amount: ppoi.charged_amount, chraged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at}
     end
     render json: {status: true, summary_data: summary_data}, status: 200
   end
