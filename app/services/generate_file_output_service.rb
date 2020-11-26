@@ -354,7 +354,7 @@ class GenerateFileOutputService
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["is_credit_added"] = ppoi&.is_credit_added
     data_set["is_skip_surcharge"] = ppoi&.is_skip_surcharge
-    data_set["company_address"] = ppoi&.company_address
+    data_set["ship_to"] = ppoi&.company_address
     data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
     data_set["vendor"] = ppoi&.vendor
     data_set["user"] = ppoi&.vendor&.user
