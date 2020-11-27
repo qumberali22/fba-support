@@ -102,6 +102,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Pending Po Index status #{pending_po_indices_params[:pending_status]} not valid."}, status: 422);return) if (pending_po_indices_params[:pending_status] && !(PendingPoIndex::pending_statuses.keys.include?(pending_po_indices_params[:pending_status])))
 
+    if (pending_po_indices_params[:company_address_id].present?) && params[:change_warehouse]
+      ((render json: {success: false, message: "You can't change warehouse as some items already received at current warehouse."}, status: 422);return) if @pending_po_index.pending_pos.sum(:received_quantity) > 0
+    end
+
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
       order_data = nil
