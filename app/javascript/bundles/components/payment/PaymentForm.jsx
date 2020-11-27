@@ -174,7 +174,7 @@ class PaymentForm extends React.Component {
             }}
             title='Payment:'
             extra={
-              (cards && cards.length)
+              (cards && cards.length > 0)
               &&
               (
                 <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -230,11 +230,16 @@ class PaymentForm extends React.Component {
         </div>
         {this.showCouponTemplate()}
         <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
-          You have currently subscribed <strong>{planName}</strong>
+          {
+            planId ?
+            <div>You have currently subscribed <strong>{planName}</strong></div>
+            :
+            <div>You are not subscribed to any plan!</div>
+          }
           <Button
             type='link'
             onClick={() => this.setState({ isChangePlanOpen: true })}>
-            Change Plan
+            {planId ? 'Change Plan' : 'Subscribe to Plan'}
           </Button>
         </div>
         <div style={{ padding: '10px' }}>

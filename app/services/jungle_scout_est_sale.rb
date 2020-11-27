@@ -13,15 +13,12 @@ class JungleScoutEstSale < BaseService
     @thread_size = @_cached_records.count < 100 ? @_cached_records.count : current_pool_limit
 
     @proxy_usage = proxy_usage
-    @proxy_array = Proxy.order("user DESC, id ASC").all
-    @proxy_count = @proxy_array.count
     @cur_proxy_index = 0
   end
 
   def start()
     return if @file.blank?
     puts "Proxy usage: #{@proxy_usage}"
-    puts "Total proxies: #{@proxy_array.size}"
 
     @threads = []
     @data_set = []

@@ -1,0 +1,22 @@
+<p>Hi,</p>
+<p><%= "There are total #{@feeds.count} Feeds is in queue"%></p>
+<table style="width:60%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody >
+    <tr>
+      <th>Id</th>
+      <th>Name</th>
+      <th>Vendor Name</th>
+      <th>User Name</th>
+    </tr>
+    <% @feeds.each do |feed| %>
+      <tr>
+        <td><%= feed.id %></td>
+        <td><%= feed.name %></td>
+        <td><%= feed.vendor.name %></td>
+        <td><%= feed.vendor.user.full_name %></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
+<p>Regards</p>
+<p>Sales Support</p>

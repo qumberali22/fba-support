@@ -338,6 +338,22 @@ class OutboundShipment < ApplicationRecord
     start_and_end_indexes
   end
 
+  def box_label_index
+    return nil if inbound_shipment_item.blank?
+
+    index_data = if label_index.present?
+                  { start_index: label_index.to_i, end_index: (label_index.to_i + box_qty.to_i) - 1 }
+                else
+                  { start_index: 1, end_index: box_qty }
+                end
+    box_numbers = if index_data.values.uniq.count == 1
+                    "#{index_data[:start_index]}"
+                  else
+                    "#{index_data[:start_index]} - #{index_data[:end_index]}"
+                  end
+    box_numbers
+  end
+
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
   end
@@ -379,6 +395,14 @@ class OutboundShipment < ApplicationRecord
 
   def amazon_recieved
     inbound_shipment_item&.quantity_received.to_i
+  end
+
+  def in_shipment_quantity_for_recon
+    (in_shipment_quantity * ppo_bundle_quantity) / workable&.bundle_quantity.to_i
+  end
+
+  def amazon_recieved_in_units_for_recon
+    amazon_recieved * workable&.bundle_quantity.to_i
   end
 
     # def as_json(options={})
@@ -435,45 +459,100 @@ class OutboundShipment < ApplicationRecord
     #     }
     # end
 
-    def export_for_xlsx
-      return if workable.vendoritem.blank? || workable.vendoritem.vendorasin.blank?
+  def export_for_xlsx
+    return if workable.vendoritem.blank? || workable.vendoritem.vendorasin.blank?
 
-      vendoritem = workable.vendoritem
-      vendorasin = workable.vendoritem.vendorasin
-      pending_po_index = workable.pending_po_index
-      {
-        "SKU Status" => vendoritem.seller_sku.sku_status,
-        "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable.credit_charge,
-        "Date" => workable.created_at, "PO#" => workable.pending_po_index.po_code,
-        "Vendor" => vendoritem.vendor.name, "Item ID" => workable.id,
-        "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
-        "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
-        "Unit Price" => workable.cost, "Bundle" => workable.bundle_quantity,
-        "Total order QTY" => workable.order_quantity,
-        "Total On Invoice QTY" => workable.quantity_on_invoice,
-        "Total Units Received To Warehouse" => received_quantity_in_units.to_f,
-        "Vendor Missing Units" => workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f,
-        "Vendor Missing Total Price" => (workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f) * workable.cost,
-        "Corrective action" => workable.corrective_action,
-        "Total Units shipped to amazon" => shipped_to_amazon_in_units,
-        "Bundles shipped to Amazon" => in_shipment_quantity,
-        "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
-        "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
-        "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
-        "Total Units Received to Amazon" => amazon_recieved_in_units,
-        "Bundles Received to Amazon" => amazon_recieved,
-        "Missing at Amazon " => shipped_to_amazon_in_units - amazon_recieved_in_units,
-        "Amazon Total Price" => (shipped_to_amazon_in_units - amazon_recieved_in_units) * workable.cost,
-        "Corrective action " => workable.amazon_corrective_actions,
-        "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
-        "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
-        "Vendor Credit" => workable.vendor_credit,
-        "Amazon Credit" => workable.amazon_credit,
-        "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
-        "received total" => received_quantity_in_units * workable.cost,
-        "shipped total" => shipped_to_amazon_in_units * workable.cost,
-        "amazon total" => amazon_recieved_in_units * workable.cost,
-        "Storage total" => workable.quantity_in_storage * workable.cost,
-      }
-    end
+    vendoritem = workable.vendoritem
+    vendorasin = workable.vendoritem.vendorasin
+    pending_po_index = workable.pending_po_index
+    {
+      "SKU Status" => vendoritem.seller_sku.sku_status,
+      "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable.credit_charge,
+      "Date" => workable.created_at, "PO#" => workable.pending_po_index.po_code,
+      "Vendor" => vendoritem.vendor.name, "Item ID" => workable.id,
+      "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
+      "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
+      "Unit Price" => workable.cost, "Bundle" => workable.bundle_quantity,
+      "Total order QTY" => workable.order_quantity,
+      "Total On Invoice QTY" => workable.quantity_on_invoice,
+      "Total Units Received To Warehouse" => received_quantity_in_units.to_f,
+      "Vendor Missing Units" => workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f,
+      "Vendor Missing Total Price" => (workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f) * workable.cost,
+      "Corrective action" => workable.corrective_action,
+      "Total Units shipped to amazon" => shipped_to_amazon_in_units,
+      "Bundles shipped to Amazon" => in_shipment_quantity_for_recon,
+      "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
+      "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
+      "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
+      "Total Units Received to Amazon" => amazon_recieved_in_units_for_recon,
+      "Bundles Received to Amazon" => amazon_recieved,
+      "Missing at Amazon " => shipped_to_amazon_in_units - amazon_recieved_in_units_for_recon,
+      "Amazon Total Price" => (shipped_to_amazon_in_units - amazon_recieved_in_units_for_recon) * workable.cost,
+      "Corrective action " => workable.amazon_corrective_actions,
+      "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
+      "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
+      "Vendor Credit" => workable.vendor_credit,
+      "Amazon Credit" => workable.amazon_credit,
+      "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
+      "received total" => received_quantity_in_units * workable.cost,
+      "shipped total" => shipped_to_amazon_in_units * workable.cost,
+      "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
+      "Storage total" => workable.quantity_in_storage * workable.cost,
+    }
+  end
+
+  def purchase_order_name
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
+
+    workable.pending_po_index.po_name
+  end
+
+  def vendor_owner_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendor.blank? || vendoritem.vendor.user.blank?
+
+    vendoritem.vendor.user.full_name
+  end
+
+  def vendor_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendor.blank? || vendoritem.vendor.name.blank?
+
+    vendoritem.vendor.name
+  end
+
+  def asin
+    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.asin.blank?
+
+    vendoritem.vendorasin.asin
+  end
+
+  def sellersku
+    return "N/A" if vendoritem.blank?
+
+    vendoritem.sellersku
+  end
+
+  def sku
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku.blank?
+
+    vendoritem.seller_sku.sku
+  end
+
+  def sku_status
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku_status.blank?
+
+    vendoritem.seller_sku.sku_status
+  end
+
+  def warehouse_address
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
+
+    workable.pending_po_index.warehouse_address
+  end
+
+  def sku_stranded_reason
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || !(vendoritem.seller_sku.stranded)
+    return "N/A" if vendoritem.seller_sku.stranded_reason.nil?
+
+    vendoritem.seller_sku.stranded_reason
+  end
 end
