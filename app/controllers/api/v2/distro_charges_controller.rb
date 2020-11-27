@@ -29,7 +29,7 @@ class Api::V2::DistroChargesController < ActionController::API
       if credit > 0.0
         if credit >= amount
           @user.update(credit_amount: (credit - amount))
-          amount = credit - amount
+          amount = 0
         else
           @user.update(credit_amount: 0.0)
           amount = amount - credit
