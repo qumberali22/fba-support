@@ -347,6 +347,10 @@ class GenerateFileOutputService
     detail_data(pos, data_set)
     data_set["charged"] = ppoi&.charged
     data_set["charged_amount"] = ppoi&.charged_amount
+    data_set["charged_by_card"] = ppoi&.charged_by_card
+    data_set["credit_used"] = ppoi&.credit_used
+    data_set["credit_issued"] = ppoi&.credit_issued
+    data_set["warehouse_received_amount"] = ppoi&.warehouse_received_amount
     data_set["pending_status"] = ppoi&.pending_status
     data_set["charged_at"] = ppoi&.charged_at
     data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at

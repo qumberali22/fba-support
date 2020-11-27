@@ -30,6 +30,9 @@
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
+#  credit_used                :float(24)
+#  charged_by_card            :float(24)
+#  warehouse_received_amount  :float(24)
 #
 # Indexes
 #
