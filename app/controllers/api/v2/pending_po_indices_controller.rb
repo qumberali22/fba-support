@@ -139,6 +139,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def destroy
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "You cannot delete this Pending Po Index because it's already charged!"});return) if @pending_po_index.charged
     if @pending_po_index.pending_pos.where.not(received_quantity: 0).present?
       render json: {
         success: false,

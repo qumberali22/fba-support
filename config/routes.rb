@@ -187,6 +187,14 @@ Rails.application.routes.draw do
     post 'refreshitems' => 'vendoritem#refreshitems'
     get 'send_to_po' => 'vendoritem#send_to_po'
     namespace :v2 do
+      resources :feeds, only: [:create, :destroy] do
+        collection do
+          get :by_vendor
+        end
+        member do
+          get :pos
+        end
+      end
       resources :seller_skus do
         collection do
           get :aggregate_records

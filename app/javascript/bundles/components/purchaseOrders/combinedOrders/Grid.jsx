@@ -144,7 +144,7 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
           top: 65,
         });
         const { node } = params;
-        node.data.company_address = payload.pending_po_index.company_address;
+        node.data.ship_to = payload.pending_po_index.ship_to;
         subGridApi.refreshCells({
           rowNodes: [node],
           force: true
@@ -152,7 +152,7 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
       }
     }).catch(() => {
       const { node } = params;
-      node.data.company_address = node.data.company_address;
+      node.data.ship_to = node.data.ship_to;
       subGridApi.refreshCells({
         rowNodes: [node],
         force: true
@@ -197,7 +197,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         },
         {
           headerName: 'Warehouse',
-          field: 'company_address',
+          field: 'ship_to',
           width: 215,
           cellRendererFramework: (params) => {
             const { value, data } = params;
@@ -213,7 +213,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
               addressList = ship_to_addresses.map(({ id, title }) => {
                 return (
                   <Option key={id} value={id}>
-                    <div>{title}</div>
+                    {title}
                   </Option>
                 );
               });
@@ -225,7 +225,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Select
                   disabled={isWarehouseDropdownDisabled}
                   size='small'
-                  maxTagTextLength={10}
                   style={{ width: '200px' }}
                   placeholder='Select Ship To'
                   defaultValue={defaultCompanyAddressId}
@@ -249,7 +248,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           editable: true,
           cellEditor: 'agSelectCellEditor',
           cellEditorParams: {
-            values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
+            values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Completed'],
           },
           exportRenderer: ({ value }) => value || 'N/A',
           cellRendererFramework: (params) => {
@@ -261,8 +260,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     color={
                       value === "Completed"
                         ? "#23C220"
-                        : value === "Rep Payout"
-                        ? "#EA9604"
                         : value === "Invoice"
                         ? "#3033F7"
                         : value === "Inbound"
@@ -902,27 +899,10 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
       ].reverse()
     },
     {
-      headerName: 'Charged',
-      children: [
-        {
-          headerName: 'Cost',
-          field: 'charged_cost',
-          width: 100,
-          cellRenderer: ({ value }) => formatAmount(value)
-        },
-        {
-          headerName: 'Quantity',
-          field: 'charged_quantity',
-          width: 100,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        },
-        {
-          headerName: 'Amount',
-          field: 'charged_amount',
-          width: 100,
-          cellRenderer: ({ value }) => formatAmount(value)
-        }
-      ]
+      headerName: 'Charged Amount',
+      field: 'charged_amount',
+      width: 160,
+      cellRenderer: ({ value }) => formatAmount(value)
     },
     {
       headerName: 'Actions',
@@ -1052,34 +1032,6 @@ const saveSalesConfirmationEmailData = (payload, drawerExtras, setDrawerExtras, 
   }
 };
 
-const saveApprovedInvoiceData = (payload, drawerExtras, setDrawerExtras, nodeReference, mainGridNodeReference) => {
-  const { poData, orderData } = payload;
-  const { invoice_approved_at } = poData;
-  const updatedDrawerExtras = {
-    ...drawerExtras,
-    invoice_approved_at
-  };
-  setDrawerExtras(updatedDrawerExtras);
-
-  const updatedSubGridNodeReference = nodeReference;
-  extend(updatedSubGridNodeReference.data, {
-    ...poData
-  });
-  subGridApi.refreshCells({
-    rowNode: [updatedSubGridNodeReference],
-    force: true
-  });
-
-  const updatedMainGridNodeReference = mainGridNodeReference;
-  extend(updatedMainGridNodeReference.data, {
-    ...orderData
-  });
-  gridApi.refreshCells({
-    rowNode: [updatedMainGridNodeReference],
-    force: true
-  });
-};
-
 const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference) => {
   const updatedData = { 
     ...drawerExtras
@@ -1115,7 +1067,6 @@ const Grid = (props) => {
     sendEmailForSalesConfirmation,
     confirmCreditPayment,
     confirmPayment,
-    approveInvoice,
     getStatsByOrderId,
     updatePendingPoIndices
   } = props;
@@ -1249,9 +1200,6 @@ const Grid = (props) => {
           {...props}
         />
         <InvoicePdfDrawer
-          approveInvoice={(approveSimpleInvoice, pendingPoIndex) => approveInvoice(approveSimpleInvoice, pendingPoIndex).then(({ payload }) => {
-            saveApprovedInvoiceData(payload, drawerExtras, setDrawerExtras, nodeReference, mainGridNodeReference);
-          })}
           sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
             saveSalesConfirmationEmailData(payload, drawerExtras, setDrawerExtras, nodeReference);
           })}
@@ -1262,7 +1210,9 @@ const Grid = (props) => {
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}                                                                   
           skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
           subGridApi={subGridApi}
+          gridApi={gridApi}
           nodeReference={nodeReference}
+          mainGridNodeReference={mainGridNodeReference}
           confirmPaymentForSalesConfirmationInvoice={confirmPayment}
           drawerExtras={drawerExtras}
           setDrawerExtras={setDrawerExtras}

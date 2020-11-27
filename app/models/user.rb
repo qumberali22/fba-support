@@ -668,4 +668,10 @@ class User < ApplicationRecord
       return true
     end
   end
+
+  def owner_warehouses
+    warehouse = company&.addresses&.find_by(owner_address: true)
+    warehouse = warehouse.present? ? warehouse : company&.addresses&.find_by(default_address: true)
+    warehouse = warehouse&.warehouse_address_for_internal_storage(id)
+  end
 end
