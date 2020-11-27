@@ -213,7 +213,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
               addressList = ship_to_addresses.map(({ id, title }) => {
                 return (
                   <Option key={id} value={id}>
-                    <div>{title}</div>
+                    {title}
                   </Option>
                 );
               });
@@ -225,7 +225,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Select
                   disabled={isWarehouseDropdownDisabled}
                   size='small'
-                  maxTagTextLength={10}
                   style={{ width: '200px' }}
                   placeholder='Select Ship To'
                   defaultValue={defaultCompanyAddressId}

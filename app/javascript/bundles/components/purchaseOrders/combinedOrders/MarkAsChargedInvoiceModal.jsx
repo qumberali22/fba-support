@@ -68,7 +68,7 @@ const InvoiceModal = (props) => {
             <Form.Item style={{ marginBottom: '20px' }} label='Amount' required>
               {getFieldDecorator('amount', {
                 rules: [{ 
-                  required: true, message: 'Please input a valid amount!'
+                  min: 1, type: 'number', required: true, message: 'Please input a valid amount!'
                 }]
               })(
                 <InputNumber

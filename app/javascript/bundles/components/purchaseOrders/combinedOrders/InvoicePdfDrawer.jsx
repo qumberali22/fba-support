@@ -12,15 +12,6 @@ const { confirm } = Modal;
 import PaymentModal from './PaymentModal.jsx';
 import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
-const formatAmount = (amount) => {
-  let value = '$0.00';
-  if (amount || amount === 0) {
-    value = round(amount, 2).toFixed(2);
-    value = `$${value}`;
-  }
-  return value;
-}
-
 const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras) => {
   const {
     order_id: orderId,
@@ -89,13 +80,58 @@ const handleApproveInvoice = (props, pendingPoIndexId) => {
   });
 };
 
-const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
+const handleChargeForCredit = (props) => {
+  const {
+    closeDrawer,
+    confirmCreditPayment,
+    drawerExtras,
+    subGridApi,
+    setDrawerExtras,
+    nodeReference
+  } = props;
+  const {
+    balanceDue,
+    user,
+    pending_po_index_id: pendingPoIndexId
+  } = drawerExtras || {};
+  const { id: userId } = user || {};
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     confirmCreditPayment({
       amount: round(amount, 2),
       userId,
       pendingPoIndexId
+    }).then(({ payload }) => {
+      const { status } = payload;
+      if (status) {
+        const { pendingPoIndex, user: updatedUser } = payload;
+        const { 
+          is_credit_added: isCreditAdded,
+          credit_issued: creditIssued,
+          credit_issued_at: creditIssuedAt
+        } = pendingPoIndex;
+        
+        setDrawerExtras({
+          ...drawerExtras,
+          user: {
+            ...updatedUser
+          },
+          credit_issued: creditIssued,
+          credit_issued_at: creditIssuedAt,
+          is_credit_added: isCreditAdded
+        });
+        nodeReference.data.is_credit_added = isCreditAdded;
+        nodeReference.data.credit_issued_at = creditIssuedAt;
+        nodeReference.data.credit_issued = creditIssued;
+        nodeReference.user = {
+          ...updatedUser
+        };
+        subGridApi.redrawRows({
+          rowNodes: [nodeReference]
+        });
+      } else {
+        closeDrawer();
+      }
     });
   } else {
     notification.warning({
@@ -235,7 +271,7 @@ const InvoicePdfPreview = (props) => {
               </div> : 
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
               <Button
-                onClick={() => handleChargeForCredit(pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
+                onClick={() => handleChargeForCredit(props)} 
                 disabled={fetchingForCharging || isCreditAdded} 
                 icon='dollar' 
                 loading={fetchingForCharging}
