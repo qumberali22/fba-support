@@ -97,6 +97,8 @@ const pendingPoIndices = (state = initialState, action) => {
         purchaseOrders: pending_po_indices
       };
     }
+    case 'DELETE_PENDING_PO_INDICES_FAILED':
+    case 'DELETE_PENDING_PO_INDICES_SUCCESS':
     case 'EXPORT_PO_FOR_EXPIRY_DATES_SUCCESS':
     case 'EXPORT_PO_FOR_EXPIRY_DATES_FAILED':
     case 'GET_RECON_EXCEL_FAILED':
