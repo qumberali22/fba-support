@@ -1,7 +1,6 @@
 import React from 'react';
-import { Drawer, Spin } from 'antd';
+import { Drawer, Spin, Row, Col } from 'antd';
 import { round } from 'lodash';
-import moment from 'moment';
 import { AgGridReact } from 'ag-grid-react';
 
 let gridApi;
@@ -84,6 +83,24 @@ const getColumnDefinitions = (props) => {
   ];
 };
 
+const calculateStats = (creditSummaryData) => {
+  let chargedByCard = 0.0;
+  let warehouseReceivedAmount = 0.0;
+  let currentBalance = 0.0;
+
+  creditSummaryData.map(({ charged_by_card, warehouse_received_amount }) => {
+    chargedByCard += (charged_by_card || 0.0);
+    warehouseReceivedAmount += (warehouse_received_amount || 0.0);
+  });
+
+  currentBalance = (chargedByCard || 0.0) - (warehouseReceivedAmount || 0.0);
+  return {
+    chargedByCard,
+    warehouseReceivedAmount,
+    currentBalance
+  };
+};
+
 const CreditSummayDrawer = (props) => {
   const {
     closeDrawer,
@@ -95,6 +112,11 @@ const CreditSummayDrawer = (props) => {
   } = props;
   const { user } = drawerExtras || {};
   const columnDefinitions = getColumnDefinitions(props);
+  const {
+    chargedByCard,
+    warehouseReceivedAmount,
+    currentBalance
+  } = calculateStats(creditSummaryData);
   return (
     <div>
       <Drawer
@@ -108,7 +130,7 @@ const CreditSummayDrawer = (props) => {
             Credit Summary for <b>{user && user.full_name ? user.full_name : 'N/A'}</b>
           </div>
         }
-        width='70%'
+        width='80%'
         maskClosable={false}
         onClose={() => {
           closeDrawer(false);
@@ -117,7 +139,7 @@ const CreditSummayDrawer = (props) => {
         visible={isCreditSummaryDrawerVisible}>
           <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
             <Spin tip='Loading...' spinning={fetchingForCreditSummary}>
-              <div className='ag-theme-balham' style={{ height: '100%' }}>
+              <div className='ag-theme-balham' style={{ height: 'calc(100% - 24px)' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={gridReady}
@@ -135,6 +157,22 @@ const CreditSummayDrawer = (props) => {
                   sideBar={sideBar}
                   defaultColDef={defaultColDef}
                 />
+              </div>
+              <div style={{ marginTop: '15px', textAlign: 'center' }}>
+                <Row> 
+                  <Col span={8}>
+                    Charges By Credit Card: 
+                    <b> {formatAmount(chargedByCard)}</b>
+                  </Col>
+                  <Col span={8}>
+                    Received Product Cost: 
+                    <b> {formatAmount(warehouseReceivedAmount)}</b>
+                  </Col>
+                  <Col span={8}>
+                    Remaining Balance: 
+                    <b> {formatAmount(currentBalance)}</b>
+                  </Col>
+                </Row>
               </div>
             </Spin>
           </div>
