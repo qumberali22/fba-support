@@ -345,12 +345,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
   end
 
-  def warehouse_wise_receiving_or_missing_products(user, work_orders, warehouse_address)
+  def warehouse_wise_receiving_or_missing_products(user, work_orders)
     @user = user
-    @warehouse_address = warehouse_address
     @work_orders = work_orders
     @missing_products = work_orders.where(workable_type: 'PendingPo').select{ |wo| wo.workable.missing > 0}
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "#{@warehouse_address[:name]} Received Report #{Date.today}")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Received and Missing Report #{Date.today}")
   end
 
   def feed_completion(feed)
