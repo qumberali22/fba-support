@@ -70,8 +70,8 @@ namespace :pay_invoices do
   def send_stats_to_admin(invoices_hash)
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
-    units_processed, received_units_csv, shipped_units_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
-    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, stats_by_managers).deliver_now
+    units_processed, received_units_csv, shipped_units_csv, warehouse_wise_work_orders_csv, stats_by_managers = units_processed_stats(Date.current, Date.current)
+    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv, warehouse_wise_work_orders_csv, stats_by_managers).deliver_now
   end
 
   def units_processed_stats(start_date = Date.current, end_date = Date.current)
@@ -91,6 +91,7 @@ namespace :pay_invoices do
 
     received_units_csv = received_work_order_csv(start_date, end_date)
     shipped_units_csv = shipped_items_csv(start_date, end_date)
+    warehouse_wise_work_orders_csv = warehouse_work_orders_csv(start_date, end_date)
 
     [{
       received_quantity_in_units: received_quantity_in_units,
@@ -101,7 +102,7 @@ namespace :pay_invoices do
       approved_prep_fee: approved_prep_fee,
       shipped_prep_fee: shipped_prep_fee,
       received_prep_fee: received_prep_fee,
-    }, received_units_csv, shipped_units_csv, stats_by_managers]
+    }, received_units_csv, shipped_units_csv, warehouse_wise_work_orders_csv, stats_by_managers]
   end
 
   def received_work_order_csv(start_date = Date.current, end_date = Date.current)
@@ -131,6 +132,27 @@ namespace :pay_invoices do
       end
     end
     shipped_units_csv
+  end
+
+  def warehouse_work_orders_csv(start_date = Date.current, end_date = Date.current)
+    sql = 'INNER JOIN pending_pos ON pending_pos.id = outbound_shipments.workable_id INNER JOIN pending_po_indices ON pending_po_indices.id = pending_pos.pending_po_index_id'
+    warehouse_ids = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(sql).group('pending_po_indices.company_address_id').distinct.pluck('pending_po_indices.company_address_id').reject(&:blank?)
+    warehouse_wise_work_orders_csv = CSV.generate do |csv|
+      csv << ["Vendor Owner", "Quantity Received", "Pack Count/Bundle Quantity", "Cost", "Vendor", "Seller Sku", "PO CODE"]
+      warehouse_ids.each do |warehouse_id|
+        address = Address.find_by(id: warehouse_id).warehouse_address
+        wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(sql).where('pending_po_indices.company_address_id = ?', warehouse_id)
+        next if wos.blank?
+
+        csv << ["#{address[:name]} - #{address[:address_line2]}, #{address[:address_line1]}, #{address[:state_or_province_code]} #{address[:postal_code]}, #{address[:country_code]}"]
+        wos.each do |wo|
+          csv << [wo.vendor_owner_name, wo.received_quantity,
+                  wo.bundle_quantity, wo.cost, wo.vendor_name,
+                  wo.sellersku, wo.po_code]
+        end
+      end
+    end
+    warehouse_wise_work_orders_csv
   end
 
   def managers_wise_stats(work_orders)
