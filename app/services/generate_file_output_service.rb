@@ -327,10 +327,12 @@ class GenerateFileOutputService
   end
 
   def self.single_order_po_information(order_data)
-    ppo_ids = PendingPoIndex.where(order_id: order_data["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
+    pending_po_indices= PendingPoIndex.where(order_id: order_data["order_id"])
+    ppo_ids = pending_po_indices.joins(:pending_pos).pluck("pending_pos.id").uniq
     pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, order_data)
     order_data["invoice_file_url"] = OrderInvoice.find_by_order_id(order_data["order_id"])&.file_url
+    order_data["charged_amount"] = pending_po_indices.map { |ppoi| ppoi.charged_amount.to_f }.sum
     order_data
   end
 
