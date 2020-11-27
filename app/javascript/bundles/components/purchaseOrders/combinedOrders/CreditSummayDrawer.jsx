@@ -52,28 +52,34 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
-      headerName: 'Charged Amount',
-      field: 'charged',
-      width: 175,
+      headerName: 'Total Charged',
+      field: 'charged_amount',
+      width: 170,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Charged At',
-      field: 'chraged_at',
-      width: 210,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
+      headerName: 'Charged by Card',
+      field: 'charged_by_card',
+      width: 170,
+      cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Credit issued',
+      headerName: 'Credit Used',
+      field: 'credit_used',
+      width: 170,
+      cellRenderer: ({ value }) => formatAmount(value)
+    },
+    {
+      headerName: 'Warehouse Received Amount',
+      field: 'warehouse_received_amount',
+      width: 220,
+      cellRenderer: ({ value }) => formatAmount(value)
+    },
+    {
+      headerName: 'Credit Issued',
       field: 'credit_issued',
-      width: 175,
+      width: 170,
       cellRenderer: ({ value }) => formatAmount(value)
-    },
-    {
-      headerName: 'Credit issued At',
-      field: 'credit_issued_at',
-      width: 200,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
     }
   ];
 };

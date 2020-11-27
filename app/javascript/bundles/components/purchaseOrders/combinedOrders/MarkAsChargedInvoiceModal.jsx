@@ -7,7 +7,7 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
   e.preventDefault();
   props.form.validateFields((err, values) => {
     if (!err) {
-      const { markInvoiceAsCharged, drawerExtras, subGridApi, nodeReference, setDrawerExtras } = props;
+      const { markInvoiceAsCharged, drawerExtras, subGridApi, nodeReference, setDrawerExtras, mainGridNodeReference, gridApi } = props;
       const { pending_po_index_id: pendingPoIndexId } = drawerExtras;
       const { amount } = values;
 
@@ -18,8 +18,15 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
       }).then(({ payload }) => {
         const { success } = payload;
         if (success) {
-          const { pendingPoIndex } = payload;
+          const { pendingPoIndex, orderData } = payload;
+          const { charged_amount: amountCharged } = orderData;
           const { charged_amount, charged, charged_at } = pendingPoIndex;
+
+          mainGridNodeReference.data.charged_amount = amountCharged;
+          gridApi.refreshCells({
+            rowNodes: [mainGridNodeReference],
+            force: true
+          });
 
           nodeReference.data.charged = charged;
           nodeReference.data.charged_amount = charged_amount;

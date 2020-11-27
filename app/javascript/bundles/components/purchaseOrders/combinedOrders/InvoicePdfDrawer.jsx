@@ -92,7 +92,8 @@ const handleChargeForCredit = (props) => {
   const {
     balanceDue,
     user,
-    pending_po_index_id: pendingPoIndexId
+    pending_po_index_id: pendingPoIndexId,
+    warehouse_received_cost_in_units: warehouseReceivedCostInUnits
   } = drawerExtras || {};
   const { id: userId } = user || {};
   const amount = Number(balanceDue);
@@ -100,7 +101,8 @@ const handleChargeForCredit = (props) => {
     confirmCreditPayment({
       amount: round(amount, 2),
       userId,
-      pendingPoIndexId
+      pendingPoIndexId,
+      warehouseReceivedCostInUnits
     }).then(({ payload }) => {
       const { status } = payload;
       if (status) {
@@ -110,7 +112,6 @@ const handleChargeForCredit = (props) => {
           credit_issued: creditIssued,
           credit_issued_at: creditIssuedAt
         } = pendingPoIndex;
-        
         setDrawerExtras({
           ...drawerExtras,
           user: {
@@ -123,9 +124,7 @@ const handleChargeForCredit = (props) => {
         nodeReference.data.is_credit_added = isCreditAdded;
         nodeReference.data.credit_issued_at = creditIssuedAt;
         nodeReference.data.credit_issued = creditIssued;
-        nodeReference.user = {
-          ...updatedUser
-        };
+        nodeReference.data.user.credit_amount = updatedUser.credit_amount
         subGridApi.redrawRows({
           rowNodes: [nodeReference]
         });
@@ -158,15 +157,12 @@ const InvoicePdfPreview = (props) => {
     invoicePdf,
     getUserCards,
     confirmPaymentForSalesConfirmationInvoice,
-    confirmCreditPayment,
     drawerExtras,
     fetchingForApprove,
     fetchingForCharging,
     fetchingForMarkingInvoice,
     fetchingForEmail,
     savePaymentData,
-    savePaymentDataForCreditMemo,
-    approveInvoice,
     sendEmailForSalesConfirmation,
     skipCreditSubCharge,
     fetchingForUpdate,

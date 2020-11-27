@@ -198,7 +198,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         {
           headerName: 'Warehouse',
           field: 'ship_to',
-          width: 215,
+          width: 250,
           cellRendererFramework: (params) => {
             const { value, data } = params;
             const { id: defaultCompanyAddressId } = value || {};
@@ -225,7 +225,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Select
                   disabled={isWarehouseDropdownDisabled}
                   size='small'
-                  style={{ width: '200px' }}
+                  style={{ width: '230px' }}
                   placeholder='Select Ship To'
                   defaultValue={defaultCompanyAddressId}
                   onChange={(company_address_id) => onShipToAddressChange(props, params, pendingPoIndexId, company_address_id)}>
@@ -992,32 +992,6 @@ const handleDownload = (uploadedFileUrl) => {
   window.open(uploadedFileUrl);
 }
 
-const saveCreditPaymentData = (payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
-  const { status } = payload;
-  if (status) {
-    const { pendingPoIndex, user: updatedUser } = payload;
-    const { credit_amount: creditAmount } = updatedUser;
-    const { is_credit_added: isCreditAdded } = pendingPoIndex;
-    
-    const updatedData = { 
-      ...drawerExtras
-    };
-    const { user } = updatedData;
-    user.credit_amount = creditAmount;
-    setDrawerExtras({
-      ...updatedData,
-      is_credit_added: isCreditAdded
-    });
-    nodeReference.data.user.credit_amount = creditAmount;
-    nodeReference.data.is_credit_added = isCreditAdded;
-    subGridApi.redrawRows({
-      rowNodes: [nodeReference]
-    });
-  } else {
-    closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
-  }
-};
-
 const saveSalesConfirmationEmailData = (payload, drawerExtras, setDrawerExtras, nodeReference) => {
   if (payload) {
     const { sales_confirmation_sent_at } = payload;
@@ -1065,7 +1039,6 @@ const Grid = (props) => {
     updateDistroCost,
     addNewCard,
     sendEmailForSalesConfirmation,
-    confirmCreditPayment,
     confirmPayment,
     getStatsByOrderId,
     updatePendingPoIndices
@@ -1202,9 +1175,6 @@ const Grid = (props) => {
         <InvoicePdfDrawer
           sendEmailForSalesConfirmation={(pendingPoIndexId, invoicePdf, emailAttachmentName) => sendEmailForSalesConfirmation(pendingPoIndexId, invoicePdf, emailAttachmentName).then(({ payload }) => {
             saveSalesConfirmationEmailData(payload, drawerExtras, setDrawerExtras, nodeReference);
-          })}
-          confirmCreditPayment={(amount, userId, pendingPoIndexId) => confirmCreditPayment(amount, userId, pendingPoIndexId).then(({ payload }) => {
-            saveCreditPaymentData(payload, drawerExtras, nodeReference, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
           })}     
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}                                                                   
