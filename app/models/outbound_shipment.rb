@@ -501,15 +501,58 @@ class OutboundShipment < ApplicationRecord
     }
   end
 
+  def purchase_order_name
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
+
+    workable.pending_po_index.po_name
+  end
+
+  def vendor_owner_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendor.blank? || vendoritem.vendor.user.blank?
+
+    vendoritem.vendor.user.full_name
+  end
+
   def vendor_name
     return "N/A" if vendoritem.blank? || vendoritem.vendor.blank? || vendoritem.vendor.name.blank?
 
     vendoritem.vendor.name
   end
 
+  def asin
+    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.asin.blank?
+
+    vendoritem.vendorasin.asin
+  end
+
   def sellersku
     return "N/A" if vendoritem.blank?
 
     vendoritem.sellersku
+  end
+
+  def sku
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku.blank?
+
+    vendoritem.seller_sku.sku
+  end
+
+  def sku_status
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku_status.blank?
+
+    vendoritem.seller_sku.sku_status
+  end
+
+  def warehouse_address
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
+
+    workable.pending_po_index.warehouse_address
+  end
+
+  def sku_stranded_reason
+    return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || !(vendoritem.seller_sku.stranded)
+    return "N/A" if vendoritem.seller_sku.stranded_reason.nil?
+
+    vendoritem.seller_sku.stranded_reason
   end
 end

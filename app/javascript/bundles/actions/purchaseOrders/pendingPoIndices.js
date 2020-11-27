@@ -82,16 +82,24 @@ export const deletePendingPoIndices = (id) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${id}`
   })
     .then(({ data }) => {
-      notification.success({
-        message: 'DELETE PENDING PO INDICES',
-        description: 'pending po indices deleted successfully',
-        top: 65
-      });
+      const { success, message } = data;
+      if (success) {
+        notification.success({
+          message: 'DELETE PENDING PO INDICES',
+          description: 'Pending PO Index deleted successfully',
+          top: 65
+        });
 
-      dispatch({
-        type: 'DELETE PENDING PO INDICES',
-        payload: data
-      });
+        dispatch({ type: 'DELETE_PENDING_PO_INDICES_SUCCESS' });
+      } else {
+        notification.error({
+          message: 'DELETE PENDING PO INDICES',
+          description: message,
+          top: 65
+        });
+
+        return dispatch({ type: 'DELETE_PENDING_PO_INDICES_FAILED' });
+      }
     })
     .catch((error) => {
       notification.error({
@@ -100,7 +108,7 @@ export const deletePendingPoIndices = (id) => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'DELETE PENDING PO INDICES' });
+      return dispatch({ type: 'DELETE_PENDING_PO_INDICES_FAILED' });
     });
 };
 export const getUsers = () => (dispatch) => {
