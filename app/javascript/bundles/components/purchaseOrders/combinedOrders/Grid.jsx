@@ -248,7 +248,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           editable: true,
           cellEditor: 'agSelectCellEditor',
           cellEditorParams: {
-            values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
+            values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Completed'],
           },
           exportRenderer: ({ value }) => value || 'N/A',
           cellRendererFramework: (params) => {
@@ -260,8 +260,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     color={
                       value === "Completed"
                         ? "#23C220"
-                        : value === "Rep Payout"
-                        ? "#EA9604"
                         : value === "Invoice"
                         ? "#3033F7"
                         : value === "Inbound"
@@ -901,27 +899,10 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
       ].reverse()
     },
     {
-      headerName: 'Charged',
-      children: [
-        {
-          headerName: 'Cost',
-          field: 'charged_cost',
-          width: 100,
-          cellRenderer: ({ value }) => formatAmount(value)
-        },
-        {
-          headerName: 'Quantity',
-          field: 'charged_quantity',
-          width: 100,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        },
-        {
-          headerName: 'Amount',
-          field: 'charged_amount',
-          width: 100,
-          cellRenderer: ({ value }) => formatAmount(value)
-        }
-      ]
+      headerName: 'Charged Amount',
+      field: 'charged_amount',
+      width: 160,
+      cellRenderer: ({ value }) => formatAmount(value)
     },
     {
       headerName: 'Actions',
