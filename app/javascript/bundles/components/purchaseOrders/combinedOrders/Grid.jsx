@@ -1041,7 +1041,8 @@ const Grid = (props) => {
     sendEmailForSalesConfirmation,
     confirmPayment,
     getStatsByOrderId,
-    updatePendingPoIndices
+    updatePendingPoIndices,
+    resetCards
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1187,7 +1188,10 @@ const Grid = (props) => {
           drawerExtras={drawerExtras}
           setDrawerExtras={setDrawerExtras}
           invoicePdf={invoicePdf}
-          closeDrawer={() => closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} 
+          closeDrawer={() => {
+            closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
+            resetCards();
+          }} 
           isPdfDrawerVisible={isPdfDrawerVisible}
           addNewCard={addNewCard}
           {...props}

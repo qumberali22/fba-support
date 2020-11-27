@@ -749,6 +749,10 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageNumber } });
 };
 
+export const resetCards = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'RESET_CARDS', payload: { pageNumber } });
+};
+
 export const resetCreditSummaryData = () => (dispatch) => {
   dispatch({ type: 'RESET_CREDIT_SUMMARY_DATA' });
 };

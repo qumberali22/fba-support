@@ -71,6 +71,12 @@ const combinedOrders = (state = initialState, action) => {
         fetchingForCards: false
       };
     }
+    case 'RESET_CARDS': {
+      return {
+        ...state,
+        cards: []
+      };
+    }
     case 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,
