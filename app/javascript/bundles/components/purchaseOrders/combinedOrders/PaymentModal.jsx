@@ -118,26 +118,32 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
     closeModal,
     nodeReference,
     setDrawerExtras,
-    subGridApi
+    subGridApi,
+    gridApi,
+    mainGridNodeReference
   } = props;
   const {
-    user,
     balanceDue,
     pending_po_index_id: pendingPoIndexId
   } = drawerExtras || {};
-  const { distro_stripe_id: distroStripeId } = user || {};
   confirmPaymentForSalesConfirmationInvoice({
     amount: round(Number(balanceDue), 2),
     pendingPoIndexId,
     cardId: selectedCard.id
   }).then(({ payload }) => {
-    const { success, pendingPoIndex } = payload;
+    const { success, pendingPoIndex, orderData } = payload;
+    const { charged_amount: amountCharged } = orderData;
     const { vendor, charged_amount, charged_at, charged } = pendingPoIndex;
     const { user: updatedUser } = vendor;
     if (success) {
-      nodeReference.data.user = { 
-        ...updatedUser
-      };
+      mainGridNodeReference.data.charged_amount = amountCharged;
+      gridApi.refreshCells({
+        rowNodes: [mainGridNodeReference],
+        force: true
+      });
+
+      nodeReference.data.user.credit_amount = updatedUser.credit_amount;
+
       nodeReference.data.charged = charged;
       nodeReference.data.charged_at = charged_at;
       nodeReference.data.charged_amount = charged_amount;

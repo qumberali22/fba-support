@@ -1,7 +1,6 @@
 import React from 'react';
-import { Drawer, Spin } from 'antd';
+import { Drawer, Spin, Row, Col } from 'antd';
 import { round } from 'lodash';
-import moment from 'moment';
 import { AgGridReact } from 'ag-grid-react';
 
 let gridApi;
@@ -52,30 +51,54 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
-      headerName: 'Charged Amount',
-      field: 'charged',
-      width: 175,
+      headerName: 'Total Charged',
+      field: 'charged_amount',
+      width: 170,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Charged At',
-      field: 'chraged_at',
-      width: 210,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
+      headerName: 'Charged by Card',
+      field: 'charged_by_card',
+      width: 170,
+      cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Credit issued',
+      headerName: 'Credit Used',
+      field: 'credit_used',
+      width: 170,
+      cellRenderer: ({ value }) => formatAmount(value)
+    },
+    {
+      headerName: 'Warehouse Received Amount',
+      field: 'warehouse_received_amount',
+      width: 220,
+      cellRenderer: ({ value }) => formatAmount(value)
+    },
+    {
+      headerName: 'Credit Issued',
       field: 'credit_issued',
-      width: 175,
+      width: 170,
       cellRenderer: ({ value }) => formatAmount(value)
-    },
-    {
-      headerName: 'Credit issued At',
-      field: 'credit_issued_at',
-      width: 200,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
     }
   ];
+};
+
+const calculateStats = (creditSummaryData) => {
+  let chargedByCard = 0.0;
+  let warehouseReceivedAmount = 0.0;
+  let currentBalance = 0.0;
+
+  creditSummaryData.map(({ charged_by_card, warehouse_received_amount }) => {
+    chargedByCard += (charged_by_card || 0.0);
+    warehouseReceivedAmount += (warehouse_received_amount || 0.0);
+  });
+
+  currentBalance = (chargedByCard || 0.0) - (warehouseReceivedAmount || 0.0);
+  return {
+    chargedByCard,
+    warehouseReceivedAmount,
+    currentBalance
+  };
 };
 
 const CreditSummayDrawer = (props) => {
@@ -89,6 +112,11 @@ const CreditSummayDrawer = (props) => {
   } = props;
   const { user } = drawerExtras || {};
   const columnDefinitions = getColumnDefinitions(props);
+  const {
+    chargedByCard,
+    warehouseReceivedAmount,
+    currentBalance
+  } = calculateStats(creditSummaryData);
   return (
     <div>
       <Drawer
@@ -102,7 +130,7 @@ const CreditSummayDrawer = (props) => {
             Credit Summary for <b>{user && user.full_name ? user.full_name : 'N/A'}</b>
           </div>
         }
-        width='70%'
+        width='80%'
         maskClosable={false}
         onClose={() => {
           closeDrawer(false);
@@ -111,7 +139,7 @@ const CreditSummayDrawer = (props) => {
         visible={isCreditSummaryDrawerVisible}>
           <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
             <Spin tip='Loading...' spinning={fetchingForCreditSummary}>
-              <div className='ag-theme-balham' style={{ height: '100%' }}>
+              <div className='ag-theme-balham' style={{ height: 'calc(100% - 24px)' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={gridReady}
@@ -129,6 +157,22 @@ const CreditSummayDrawer = (props) => {
                   sideBar={sideBar}
                   defaultColDef={defaultColDef}
                 />
+              </div>
+              <div style={{ marginTop: '15px', textAlign: 'center' }}>
+                <Row> 
+                  <Col span={8}>
+                    Charges By Credit Card: 
+                    <b> {formatAmount(chargedByCard)}</b>
+                  </Col>
+                  <Col span={8}>
+                    Received Product Cost: 
+                    <b> {formatAmount(warehouseReceivedAmount)}</b>
+                  </Col>
+                  <Col span={8}>
+                    Remaining Balance: 
+                    <b> {formatAmount(currentBalance)}</b>
+                  </Col>
+                </Row>
               </div>
             </Spin>
           </div>

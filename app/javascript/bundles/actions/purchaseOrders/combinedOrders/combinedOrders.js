@@ -389,7 +389,8 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
       success,
       message,
       charge,
-      pending_po_index: pendingPoIndex
+      pending_po_index: pendingPoIndex,
+      order_data: orderData
     } = data;
     if (success) {
       let notiMessage = 'Payment successful !';
@@ -403,7 +404,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { success, pendingPoIndex } });
+      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { success, pendingPoIndex, orderData } });
     }
 
     notification.warning({
@@ -454,7 +455,8 @@ export const markInvoiceAsCharged = ({
   }).then(({ data }) => {
     const {
       success,
-      pending_po_index: pendingPoIndex
+      pending_po_index: pendingPoIndex,
+      order_data: orderData
     } = data;
     if (success) {
       notification.success({
@@ -463,7 +465,7 @@ export const markInvoiceAsCharged = ({
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_SUCCESS', payload: { success, pendingPoIndex } });
+      return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_SUCCESS', payload: { success, pendingPoIndex, orderData } });
     }
 
     notification.warning({
@@ -496,7 +498,12 @@ export const markInvoiceAsCharged = ({
   });
 };
 
-export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (dispatch) => {
+export const confirmCreditPayment = ({
+  amount,
+  userId,
+  pendingPoIndexId,
+  warehouseReceivedCostInUnits
+}) => (dispatch) => {
   dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'put',
@@ -506,7 +513,8 @@ export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (d
     },
     params: {
       credit_amount: amount,
-      pending_po_index_id: pendingPoIndexId
+      pending_po_index_id: pendingPoIndexId,
+      warehouse_received_cost_in_units: warehouseReceivedCostInUnits
     }
   }).then(({ data }) => {
     const {
@@ -739,6 +747,10 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageNumber } });
+};
+
+export const resetCards = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'RESET_CARDS', payload: { pageNumber } });
 };
 
 export const resetCreditSummaryData = () => (dispatch) => {
