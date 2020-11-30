@@ -36,7 +36,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true"
+    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true" && po_refresh_before_an_hour?(@vendor.po_refresh_at)
       PoRefreshService.new(@vendor.id).refresh_current_po
     end
     query = FiltersService.generate_query(params[:filters_hash], "pos")
@@ -296,5 +296,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     rescue Exception => error
       puts"Refresh pos which have no bbp: #{error}"
     end
+  end
+
+  def po_refresh_before_an_hour?(po_refresh_at)
+    return true if po_refresh_at.nil?
+    return true if (po_refresh_at - Time.now).to_i.abs/ 3600 >= 1
+
+    false
   end
 end
