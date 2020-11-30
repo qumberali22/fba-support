@@ -31,7 +31,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def by_vendor
-    byebug
     @vendor = Vendor.find_by(id: params[:id])
     ((render json: {success: false, message: "Vendor Not found!"}, status: 404);return) if @vendor.blank?
 
