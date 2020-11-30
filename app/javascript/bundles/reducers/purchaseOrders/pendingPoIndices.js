@@ -58,7 +58,6 @@ const pendingPoIndices = (state = initialState, action) => {
         fetchingVendors: true
       };
     }
-    case 'EXPORT_PO_FOR_EXPIRY_DATES_REQUEST':
     case 'GET_STATS_FOR_PENDING_PO_INDICES_REQUEST': {
       return {
         ...state,
@@ -78,6 +77,7 @@ const pendingPoIndices = (state = initialState, action) => {
         fetchingStats: false
       };
     }
+    case 'EXPORT_PO_FOR_EXPIRY_DATES_REQUEST':
     case 'GET_RECON_EXCEL_REQUEST':
     case 'GET_EXPORT_PENDING_PO_INDICES_REQUEST':
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
@@ -97,6 +97,8 @@ const pendingPoIndices = (state = initialState, action) => {
         purchaseOrders: pending_po_indices
       };
     }
+    case 'DELETE_PENDING_PO_INDICES_FAILED':
+    case 'DELETE_PENDING_PO_INDICES_SUCCESS':
     case 'EXPORT_PO_FOR_EXPIRY_DATES_SUCCESS':
     case 'EXPORT_PO_FOR_EXPIRY_DATES_FAILED':
     case 'GET_RECON_EXCEL_FAILED':
