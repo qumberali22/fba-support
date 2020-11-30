@@ -1,5 +1,5 @@
 class Users::RegistrationsController < Devise::RegistrationsController
-  skip_before_action :check_mws_keys, :check_basic_plan
+  skip_before_action :check_mws_keys, :check_basic_plan, :check_company
   # layout "users", only: [:new, :create]
   layout :resolve_layout
   # before_action :configure_sign_up_params, only: [:create]
