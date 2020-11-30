@@ -35,7 +35,7 @@ class GenerateReconGrandTotalService
       end
 
       pending_po_indexes.each do |pending_po_index|
-        shipments = pending_po_index.pending_pos.map{ |pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id")}.flatten.uniq
+        shipments = pending_po_index.pending_pos.map{ |pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id")}.flatten.uniq.join(",")
         row = sheet.add_row ({
           "PO date" => pending_po_index.created_at,
           "PO#" => pending_po_index.po_code,
