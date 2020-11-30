@@ -35,6 +35,7 @@
 #  vendor_category_id :integer
 #  inactive           :boolean          default(FALSE)
 #  supplier_prefix    :string(255)      default("")
+#  po_refresh_at      :datetime
 #
 # Indexes
 #
