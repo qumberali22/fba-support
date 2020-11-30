@@ -54,4 +54,96 @@
 <div id="st_code"></div>
 <script>
   gtag('event', 'conversion', {'send_to': 'AW-935748330/FBbgCJTolnwQ6sWZvgM'});
+  function make_base_auth(user, password) {
+    var tok = "ck_909191f3d86170a48e97e0d05e65771c816277d3" + ':' + "cs_5a31b349b85e4006f1b43cbdc2bc5ef7033b6609";
+    var hash = btoa(tok);
+    return "Basic " + hash;
+  }
+
+  $(document).ready(function(){
+    userData = {
+      email: "<%= current_user.email %>",
+      username: "<%= current_user.user_name %>",
+      password: "<%= current_user.generate_temp_password %>",
+      registered_date: "<%= current_user.created_at.strftime("%Y-%m-%d %H:%M:%S") %>",
+      first_name: "<%= current_user.first_name %>",
+      last_name: "<%= current_user.last_name %>",
+      nickname: "<%= current_user.first_name %>",
+      name: "<%= current_user.full_name %>",
+      roles: [
+        "student"
+      ]
+    }
+    generateLMSUser(userData)
+  });
+
+  function getUserData() {
+    $.ajax({
+      url: 'https://thefbamachine.com/wp-json/llms/v1/students/15',
+      type: 'GET',
+      dataType: 'json',
+      beforeSend: function (xhr){
+        xhr.setRequestHeader('Authorization', make_base_auth());
+      },
+      success: function (data) {
+        console.log(data)
+      },
+      error: function(data) {
+        console.log(data)
+      },
+    });
+  }
+
+  function generateLMSUser(userData) {
+    $.ajax({
+      url: 'https://thefbamachine.com/wp-json/llms/v1/students/',
+      type: 'POST',
+      dataType: 'json',
+      data: userData,
+      beforeSend: function (xhr){
+        xhr.setRequestHeader('Authorization', make_base_auth());
+      },
+      success: function (data) {
+        console.log("I am in success")
+        saveLMSIdtoUser(data)
+      },
+      error: function(data) {
+        console.log("I am in error")
+      },
+    });
+  }
+
+  function enrollUserToCourse(lmsStudentId) {
+    $.ajax({
+      url: 'https://thefbamachine.com/wp-json/llms/v1/students/' + lmsStudentId + '/enrollments/1381', // 1381 is hardcoded course ID for the course steve mentioned!
+      type: 'POST',
+      dataType: 'json',
+      beforeSend: function (xhr){
+        xhr.setRequestHeader('Authorization', make_base_auth());
+      },
+      success: function (data) {
+        toastr.success("EVERYTHING DONE")
+      },
+      error: function(data) {
+      },
+    });
+  }
+
+  function saveLMSIdtoUser(userData) {
+    $.ajax({
+      url: '/api/v2/users/add_lms_id',
+      type: 'POST',
+      data: {
+        lms_student_id: userData.id,
+      },
+      dataType: 'json',
+      success: function (data) {
+        console.log("I am in success")
+        enrollUserToCourse(userData.id)
+      },
+      error: function(data) {
+        console.log("I am in error")
+      },
+    });
+  }
 </script>

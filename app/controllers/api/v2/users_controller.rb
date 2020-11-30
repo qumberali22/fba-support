@@ -70,6 +70,11 @@ class Api::V2::UsersController < ActionController::API
     render json: {status: true, message: 'Updated Successfully!', pending_po_index: ppoi.as_json(), user: user}, status: 200
   end
 
+  def add_lms_id
+    current_user.update(lms_student_id: params[:lms_student_id])
+    render json: {status: true, message: 'Success'}, status: 200
+  end
+
   private
 
   def vendor_params

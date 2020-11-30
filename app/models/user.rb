@@ -60,9 +60,12 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  lms_student_id                   :integer
 #
 # Indexes
 #
@@ -675,5 +678,25 @@ class User < ApplicationRecord
     warehouse = company&.addresses&.find_by(owner_address: true)
     warehouse = warehouse.present? ? warehouse : company&.addresses&.find_by(default_address: true)
     warehouse = warehouse&.warehouse_address_for_internal_storage(id)
+  end
+
+  def generate_temp_password
+    id.to_s + created_at.to_i.to_s
+  end
+
+  def generate_lms_request
+    {
+      "email": email + ("dev" if !(Rails.env.production?)),
+      "username": user_name + ("dev" if !(Rails.env.production?)),
+      "password": generate_temp_password,
+      "registered_date": created_at.strftime("%Y-%m-%d %H:%M:%S"),
+      "first_name": first_name,
+      "last_name": last_name,
+      "nickname": first_name,
+      "name": full_name,
+      "roles": [
+        "student"
+      ]
+    }.to_json
   end
 end
