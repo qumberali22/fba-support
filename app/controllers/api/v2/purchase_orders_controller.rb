@@ -31,12 +31,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def by_vendor
+    byebug
     @vendor = Vendor.find_by(id: params[:id])
     ((render json: {success: false, message: "Vendor Not found!"}, status: 404);return) if @vendor.blank?
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true" && po_refresh_before_an_hour?(@vendor.po_refresh_at)
+    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true" && @vendor.po_refresh_before_an_hour?
       @vendor.update(po_refresh_at: Time.now)
       PoRefreshService.new(@vendor.id).refresh_current_po
     end
@@ -299,10 +300,4 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
   end
 
-  def po_refresh_before_an_hour?(po_refresh_at)
-    return true if po_refresh_at.nil?
-    return true if (po_refresh_at - Time.now).to_i.abs/ 3600 >= 1
-
-    false
-  end
 end

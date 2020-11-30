@@ -112,4 +112,11 @@ class Vendor < ApplicationRecord
       end
     end
   end
+
+  def po_refresh_before_an_hour?
+    return true if po_refresh_at.nil?
+    return true if (po_refresh_at - Time.now).to_i.abs/ 3600 >= 1
+
+    false
+  end
 end
