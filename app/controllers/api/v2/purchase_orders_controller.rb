@@ -298,5 +298,4 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       puts"Refresh pos which have no bbp: #{error}"
     end
   end
-
 end
