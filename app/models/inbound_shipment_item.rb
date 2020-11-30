@@ -198,10 +198,10 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def package_weight(user_id)
-    return nil if pending_po.nil? || pending_po.vendorasin.nil?
-
     seller_sku = SellerSku.where(user_id: user_id, sku: seller_sku).last
     return seller_sku.vendorasin.packageweight if seller_sku.present? && seller_sku.vendorasin.present? && seller_sku.vendorasin.packageweight.present?
+
+    return nil if pending_po.nil? || pending_po.vendorasin.nil?
 
     pending_po.vendorasin.packageweight
   end
