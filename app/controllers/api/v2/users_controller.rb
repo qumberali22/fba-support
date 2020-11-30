@@ -66,8 +66,18 @@ class Api::V2::UsersController < ActionController::API
     user = User.find(params[:id])
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:credit_amount].to_f)
     ppoi = PendingPoIndex.find(params[:pending_po_index_id])
-    ppoi.update(is_credit_added: true)
+    ppoi.update(is_credit_added: true, credit_issued: params[:credit_amount].to_f, credit_issued_at: Time.now, warehouse_received_amount: params[:warehouse_received_amount].to_f)
     render json: {status: true, message: 'Updated Successfully!', pending_po_index: ppoi.as_json(), user: user}, status: 200
+  end
+
+  def credit_summary
+    user = User.find_by_id(params[:id])
+    ((render json: {status: false, message: 'Invalid User!'}, status: 422);return) if user.nil?
+    summary_data = []
+    user.pending_po_indices.where(charged: true).order("charged_at asc").each do |ppoi|
+      summary_data << {po_code: ppoi.po_code || ppoi.po_name, charged: ppoi.charged, charged_amount: ppoi.charged_amount, charged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at, charged_by_card: ppoi.charged_by_card, credit_used: ppoi.credit_used, warehouse_received_amount: ppoi.warehouse_received_amount.to_f}
+    end
+    render json: {status: true, summary_data: summary_data}, status: 200
   end
 
   private

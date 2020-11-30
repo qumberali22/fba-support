@@ -92,7 +92,7 @@ namespace :pay_invoices do
     received_units_csv = received_work_order_csv(start_date, end_date)
     shipped_units_csv = shipped_items_csv(start_date, end_date)
     gated_units_csv = gated_items_csv(start_date, end_date)
-    warehouse_wise_work_orders_csv =warehouse_work_orders_csv(start_date, end_date)
+    warehouse_wise_work_orders_csv = warehouse_work_orders_csv(start_date, end_date)
 
     [{
       received_quantity_in_units: received_quantity_in_units,
@@ -141,7 +141,7 @@ namespace :pay_invoices do
     users_ids = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).group('vendors.user_id').distinct.pluck('vendors.user_id')
     file_name = "gated-items-for-#{Date.today.strftime("%B %d, %Y")}"
     gated_items_csv = CSV.generate do |csv|
-      csv << ["Vendor Owner", "PO Name", "Vendor", "ASIN", "SKU", "Gating Reason", "Receiving Quantity", "Warehouse"]
+      csv << ["Vendor Owner", "PO Name", "Vendor", "ASIN", "SKU", "Gating Reason", "Stranded Reason", "Receiving Quantity", "Warehouse"]
       users_ids.each do |uid|
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: [:vendor, :seller_sku]).where.not(seller_skus: {sku_status: "OK"}).where('vendors.user_id=?', uid)
         next if wos.blank?
@@ -153,6 +153,7 @@ namespace :pay_invoices do
                       wo.asin,
                       wo.sku,
                       wo.sku_status,
+                      wo.sku_stranded_reason,
                       wo.received_quantity,
                       wo.warehouse_address]
         end
