@@ -14,15 +14,7 @@ class IncommingPosComponent extends Component {
     getAddresses()
   }
 
-  toggleAffiliate = (showAffiliate) => {
-    if (showAffiliate) {
-      setAffiliateText('Show All');
-    } else {
-      setAffiliateText('Show AffiliateManager')
-    }
-  }
-
-  showRemoveFromAffiliate = (poId, po_code) => {
+  markAsReceiveHandler = (poId, po_code) => {
     const { addPOSIndecies, getAddresses } = this.props;
     confirm({
       okText: 'Yes',
@@ -44,17 +36,10 @@ class IncommingPosComponent extends Component {
     {
       headerName: 'Warehouse Title',
       field: 'ship_to.title',
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        } else {
-          return 'N/A'
-        }
-      }
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'PO #',
-      field: 'po_code||po_name',
       cellRenderer: ({ data }) => {
         const { po_code, po_name } = data;
         return (po_code || po_name || 'N/A');
@@ -63,13 +48,7 @@ class IncommingPosComponent extends Component {
     {
       headerName: 'Username',
       field: 'vendor.user.full_name',
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value
-        } else {
-          return 'N/A';
-        }
-      }
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Email',
@@ -79,13 +58,7 @@ class IncommingPosComponent extends Component {
     {
       headerName: 'Order ID',
       field: 'order_id',
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value
-        } else {
-          return 'N/A'
-        }
-      }
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Actions',
@@ -95,8 +68,7 @@ class IncommingPosComponent extends Component {
       cellRendererFramework: (params) => {
         const { data } = params;
         const { id, received_at, po_code, po_name } = data;
-        let value;
-        po_code ? value = po_code : value = po_name;
+        let value = po_code || po_name;
         return (
           <div>
             {received_at ?
@@ -114,7 +86,7 @@ class IncommingPosComponent extends Component {
                 <Button
                   style={{ width: 40, marginRight: 5 }}
                   size="small"
-                  onClick={() => this.showRemoveFromAffiliate(id, value)}
+                  onClick={() => this.markAsReceiveHandler(id, value)}
                 >
                   <Icon type="check" />
                 </Button>
@@ -128,13 +100,7 @@ class IncommingPosComponent extends Component {
       headerName: 'Received_At',
       width: 170,
       field: 'received_at',
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return moment(value).format('MMM, DD YYYY hh:mm:ss')
-        } else {
-          return null
-        }
-      }
+      cellRenderer: ({ value }) => (moment(value).format('MMM, DD YYYY hh:mm:ss') || 'N/A')
     }
   ]
   gridReady = (params) => {
@@ -154,14 +120,14 @@ class IncommingPosComponent extends Component {
     getAddresses();
   }
   handleRoleFilter = (value) => {
-    const { setRoleFilter, getAddresses } = this.props;
-    setRoleFilter(value);
+    const { setFilter, getAddresses } = this.props;
+    setFilter('address', value);
     getAddresses();
   }
   setKeywordFilter = _.debounce(({ target: { value } }) => {
-    const { setKeywordFilter, getAddresses } = this.props;
+    const { setFilter, getAddresses } = this.props;
     const keyword = value;
-    setKeywordFilter(keyword);
+    setFilter('keyword', keyword);
     getAddresses()
   }, 500);
 
