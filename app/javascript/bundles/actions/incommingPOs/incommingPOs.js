@@ -36,36 +36,6 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: "SET_PAGE_SIZE", payload: { pageSize } });
 };
 
-export const setRoleFilter = (warehouseId) => (dispatch, getState) => {
-  const { filters } = getState().incommingPOs;
-  const filterIndex = findIndex(filters, { field: "address" });
-  if (filterIndex !== -1) {
-    if (!warehouseId) {
-      filters.splice(filterIndex, 1);
-    } else {
-      filters[filterIndex].value = warehouseId;
-    }
-  } else if (warehouseId) {
-    filters.push({ field: "address", value: warehouseId });
-  }
-  dispatch({ type: "SET_WAREHOUSE_ADMIN", payload: { filters } });
-};
-
-export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().incommingPOs;
-  const filterIndex = findIndex(filters, { field: "keyword" });
-  if (filterIndex !== -1) {
-    if (!keyword) {
-      filters.splice(filterIndex, 1);
-    } else {
-      filters[filterIndex].value = keyword;
-    }
-  } else if (keyword) {
-    filters.push({ field: "keyword", value: keyword });
-  }
-  dispatch({ type: "SET_KEYWORD_FILTER", payload: { filters } });
-};
-
 export const setFilter = (field, keyword) => (dispatch, getState) => {
   const {filters} = getState().incommingPOs;
   const filterIndex = findIndex(filters, {field});
@@ -80,9 +50,6 @@ export const setFilter = (field, keyword) => (dispatch, getState) => {
   }
   dispatch({type: 'SET_FILTER'})
 }
-
-
-
 
 export const addPOSIndecies = (poId) => (dispatch) => {
   axios({
