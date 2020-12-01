@@ -258,10 +258,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     filters = params[:filters_hash][:filters] || []
 
     filters.each do |filter|
-      pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" and filter[:value]
-      pending_po_indices = pending_po_indices.by_order_ids(filter[:value]) if filter[:field] == "order_id" and filter[:value]
-      pending_po_indices = pending_po_indices.by_po_name_or_po_code(filter[:value]) if (filter[:field] == "po_code" or filter[:field] == "po_name" ) and filter[:value]
-      pending_po_indices = pending_po_indices.by_customer_name_or_customer_email(filter[:value]) if (filter[:field] == "customer_name" or filter[:field] == "customer_email" ) and filter[:value]
+      pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
+      pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
     end
 
     render json: {
