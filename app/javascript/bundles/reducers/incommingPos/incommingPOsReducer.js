@@ -42,7 +42,8 @@ const incommingPOs = (state = initialState , action) => {
                 fetching : false
             }
         }
-        case 'SET_WAREHOUSE_ADMIN' : {
+        case 'SET_WAREHOUSE_ADMIN' :
+        case 'SET_KEYWORD_FILTER'  : {
             return {
                 ...state,
                 ...action.payload,

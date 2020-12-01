@@ -1,7 +1,7 @@
 import React ,{Component} from 'react';
-import {PageHeader, Select, Pagination, Row, Col , Button , Spin , Tooltip, Icon , Modal} from 'antd';
+import {PageHeader, Select, Pagination, Row, Col , Button , Spin , Tooltip, Icon , Modal, Input} from 'antd';
 import {AgGridReact} from 'ag-grid-react';
-
+import moment from 'moment';
 
 const {Option} = Select;
 const {confirm} =Modal
@@ -22,12 +22,12 @@ class IncommingPosComponent extends Component{
         }
     }
 
-    showRemoveFromAffiliate = (poId) => {
+    showRemoveFromAffiliate = (poId , po_code) => {
         const {addPOSIndecies , getAddresses} = this.props;
         confirm({
             okText : 'Yes',
             cancelText : 'Cancel',
-            title : 'Are you sure you want to remove this user from an Affiliate Manager ?',
+            title : `Are yo sure you want to mark PO (${po_code}) as received ?`,
             onOk() {
                 addPOSIndecies(poId);
                 getAddresses();
@@ -40,7 +40,6 @@ class IncommingPosComponent extends Component{
         {
             width : 35,
             headerCheckboxSelection : false,
-            checkboxSelection : true
         },
         {
             headerName : 'Warehouse Title',
@@ -107,23 +106,27 @@ class IncommingPosComponent extends Component{
             pinned : 'right',
             cellRendererFramework : (params) => {
                 const {data} = params;
-                const {id , received_at} = data;
+                const {id , received_at , po_code , po_name} = data;
+                let value ;
+                po_code ? value=po_code : value = po_name;
                 return (
                     <div>
-                        <Tooltip title="Incomming POs">
-                            <Button
-                                style={{width:40, marginRight:5}}
-                                size="small"
-                            >
-                                <Icon type="user"/>
-                            </Button>
-                        </Tooltip>
-                        {received_at ? null : 
-                            <Tooltip title="Remove from Incomming POs">
+                        {received_at ? 
+                            <Tooltip title="Marked As Received">
+                                <Button
+                                    disabled
+                                    style={{width : 40 , marginRight : 5}}
+                                    size = "small"
+                                >
+                                    <Icon type="check"/>
+                                </Button>
+                            </Tooltip> 
+                            : 
+                            <Tooltip title="Mark As Receive">
                                 <Button
                                     style={{width : 40 , marginRight : 5}}
                                     size = "small"
-                                    onClick={() => this.showRemoveFromAffiliate(id)}
+                                    onClick={() => this.showRemoveFromAffiliate(id , value)}
                                 >
                                     <Icon type="check"/>
                                 </Button>
@@ -135,12 +138,11 @@ class IncommingPosComponent extends Component{
         },
         {
             headerName : 'Received_At',
-            width : 150,
+            width : 170,
             field : 'received_at',
-            pinned : 'right',
             cellRenderer : ({value}) =>{
                 if(value){
-                    return value
+                    return moment(value).format('MMM, DD YYYY hh:mm:ss')
                 }else{
                     return null
                 }
@@ -169,6 +171,15 @@ class IncommingPosComponent extends Component{
         setRoleFilter(value);
         getAddresses();
     }
+    setKeywordFilter = _.debounce(({target : {value}})=>{
+        const {setKeywordFilter , getAddresses} =  this.props;
+
+        const keyword = value;
+
+        setKeywordFilter(keyword);
+        getAddresses()
+
+    } , 500);
 
     render(){
         const {addresses , pending_po_indices , pagination , fetching} = this.props;
@@ -180,21 +191,36 @@ class IncommingPosComponent extends Component{
                     extra ={
                         [
                             <Select 
-                                key='4'
-                                style={{width : '130px' , marginRight : 10}}
-                                placeholder = 'Search Role'
+                                key='1'
+                                style={{width : '180px' , marginRight : 10}}
+                                placeholder = 'Search By Address'
                                 onChange={this.handleRoleFilter}
                                 allowClear
                             >
                                 {
-                                    addresses.map((item , index)=>{
+                                    addresses.map((item )=>{
                                         const {title ,id} = item;
                                         return (
                                             <Option key={id} value={id}>{title}</Option>
                                         );
                                     })
                                 }
-                            </Select>
+                            </Select>,
+                            <Input 
+                                suffix ={
+                                    <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                                        <Icon type="question-circle"/>
+                                    </Tooltip>
+                                }
+                                key = '2'
+                                placeholder = "Search"
+                                style={{width : '180px' , marginRight : 10}}
+                                onChange ={(e)=>{
+                                    e.persist();
+                                    this.setKeywordFilter(e);
+                                }}
+                            />
+
                         ]
                     } 
                 />
@@ -208,7 +234,6 @@ class IncommingPosComponent extends Component{
                             columnDefs={this.columnDefinitions}
                             rowData={pending_po_indices}
                             rowHeight={30}
-                            // rowSelection="multiple"
                             enableCellTextSelection={true}
                             getRowNodeId={({ id }) => id}
                             pagination={false}

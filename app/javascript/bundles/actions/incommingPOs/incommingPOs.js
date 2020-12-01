@@ -15,7 +15,9 @@ export const getAddresses  = () => (dispatch , getState) =>{
         params : {
             page : (page || 1),
             per_page : (per_page || 10),
-            filters : (filters||[])
+            filters_hash : {
+                filters : (filters||[])
+            }
         }
     }).then(({data}) => {
         dispatch({type : 'GOT_ADDRESSES' , payload  :{data}});
@@ -41,7 +43,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const setRoleFilter = (warehouseId) => (dispatch , getState) => {
     const {filters}  = getState().incommingPOs;
 
-    const filterIndex = findIndex(filters , {field : 'warehouse_id'});
+    const filterIndex = findIndex(filters , {field : 'address'});
 
     if(filterIndex !== -1){
         if(!warehouseId){
@@ -50,9 +52,28 @@ export const setRoleFilter = (warehouseId) => (dispatch , getState) => {
             filters[filterIndex].value = warehouseId;
         }
     }else if(warehouseId){
-        filters.push({field : 'warehouse_id' , value : warehouseId})
+        filters.push({field : 'address' , value : warehouseId})
     }
     dispatch({type : 'SET_WAREHOUSE_ADMIN' , payload  :{filters}});
+}
+
+export const setKeywordFilter  = (keyword) => (dispatch , getState) => {
+
+    const {filters} = getState().incommingPOs;
+
+    const filterIndex = findIndex(filters , {field : 'keyword'});
+
+    if(filterIndex !== -1){
+        if(!keyword){
+            filters.splice(filterIndex , 1);
+        }else {
+            filters[filterIndex].value = keyword;
+        }
+    }else if(keyword){
+        filters.push({field : 'keyword' , value : keyword})
+    }
+    dispatch({type : 'SET_KEYWORD_FILTER' , payload : {filters}})
+
 }
 
 
@@ -68,7 +89,7 @@ export const addPOSIndecies = (poId) => (dispatch , getState) => {
     }).then(({data})=>{
         const {message} = data;
         notification.success({
-            message : 'PATCH Request',
+            message : 'Receive Request',
             description : message,
             top : 65
         })
