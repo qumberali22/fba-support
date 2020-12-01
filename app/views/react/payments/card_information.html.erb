@@ -54,8 +54,8 @@
 <div id="st_code"></div>
 <script>
   gtag('event', 'conversion', {'send_to': 'AW-935748330/FBbgCJTolnwQ6sWZvgM'});
-  function make_base_auth(user, password) {
-    var tok = "ck_909191f3d86170a48e97e0d05e65771c816277d3" + ':' + "cs_5a31b349b85e4006f1b43cbdc2bc5ef7033b6609";
+  function make_base_auth() {
+    var tok = "<%= ENV["LMS_LIFTER_KEY"] %>" + ':' + "<%= ENV["LMS_LIFTER_SECRET"] %>";
     var hash = btoa(tok);
     return "Basic " + hash;
   }

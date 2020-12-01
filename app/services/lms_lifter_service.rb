@@ -12,7 +12,6 @@ class LmsLifterService
         "email": @user.email,
         "username": @user.user_name,
         "password": @password_random_str,
-        "description": "something somewhere somewhat super.",
         "registered_date":  @user.created_at.strftime("%Y-%m-%d %H:%M:%S"),
         "first_name": @user.first_name,
         "last_name": @user.last_name,
