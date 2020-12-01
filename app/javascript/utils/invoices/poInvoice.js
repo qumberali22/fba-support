@@ -599,17 +599,17 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
 
     pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
   } else {
-    const formattedBalanceDueForOrder = formatAmount(balanceDueForOrder);
+    // const formattedBalanceDueForOrder = formatAmount(balanceDueForOrder);
     const formattedBalanceDueForReceived = formatAmount(balanceDueForReceived);
-    const formattedTotalDifference = formatAmount(totalDifference);
+    // const formattedTotalDifference = formatAmount(totalDifference);
 
     const aggregateValueList = [
-      formattedBalanceDueForOrder,
+      // formattedBalanceDueForOrder,
       formattedBalanceDueForReceived
     ];
 
     const aggregateColumnList = [
-      'TOTAL (ORDERS)', 'TOTAL (RECEIVED)'
+      'Total Received Amount'
     ];
 
     pdfDoc.setFontSize(13);
@@ -633,14 +633,14 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
       i += 1;
     }
 
-    pdfDoc.line(450, tableHeight, maxY, tableHeight);
+    // pdfDoc.line(450, tableHeight, maxY, tableHeight);
 
-    pdfDoc.setFontSize(15);
-    pdfDoc.setFontStyle('bold');
-    pdfDoc.text('Total', 500, tableHeight + 20, 'right');
-    pdfDoc.text(formattedTotalDifference, 525, tableHeight + 20);
+    // pdfDoc.setFontSize(15);
+    // pdfDoc.setFontStyle('bold');
+    // pdfDoc.text('Total', 500, tableHeight + 20, 'right');
+    // pdfDoc.text(formattedTotalDifference, 525, tableHeight + 20);
 
-    pdfDoc.line(450, (tableHeight + 30), maxY, (tableHeight + 30));
+    // pdfDoc.line(450, (tableHeight + 30), maxY, (tableHeight + 30));
   }
   return {
     pdfDoc,
