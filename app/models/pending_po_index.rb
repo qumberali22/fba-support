@@ -27,7 +27,7 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
-#  received_at                :date
+#  received_at                :datetime
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
@@ -63,6 +63,9 @@ class PendingPoIndex < ApplicationRecord
   after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
 
   scope :incomplete, ->(address_ids) { where(company_address_id: address_ids).where.not(pending_status: "Completed") }
+  scope :by_order_ids, ->(order_ids) { where(order_id: order_ids) }
+  scope :by_po_name_or_po_code, ->(po_name_or_po_code) { where("po_code = ? OR po_name = ?", po_name_or_po_code, po_name_or_po_code) }
+  scope :by_customer_name_or_customer_email, ->(first_name_or_email) { joins(vendor: :user).where("users.first_name = ? OR users.email = ?", first_name_or_email, first_name_or_email) }
 
   def tracking_attached_notification
     return if tracking_number.blank?

@@ -255,7 +255,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
     pending_po_indices = PendingPoIndex.incomplete(address_ids)
-    pending_po_indices = pending_po_indices.incomplete(params[:address_id]) if params[:address_id].present?
+    filters = params[:filters_hash][:filters] || []
+
+    filters.each do |filter|
+      pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" and filter[:value]
+      pending_po_indices = pending_po_indices.by_order_ids(filter[:value]) if filter[:field] == "order_id" and filter[:value]
+      pending_po_indices = pending_po_indices.by_po_name_or_po_code(filter[:value]) if (filter[:field] == "po_code" or filter[:field] == "po_name" ) and filter[:value]
+      pending_po_indices = pending_po_indices.by_customer_name_or_customer_email(filter[:value]) if (filter[:field] == "customer_name" or filter[:field] == "customer_email" ) and filter[:value]
+    end
 
     render json: {
       status: 200,
