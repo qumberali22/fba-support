@@ -14,7 +14,7 @@ class IncommingPosComponent extends Component{
         getAddresses()
     }
 
-    toggleAffiliate = (showAffiliate) =>{
+    toggleAffiliate = (showAffiliate) => {
         if(showAffiliate){
             setAffiliateText('Show All');
         }else {
@@ -56,14 +56,8 @@ class IncommingPosComponent extends Component{
             headerName : 'PO #',
             field : 'po_code||po_name',
             cellRenderer : ({data})=>{
-                const {po_code , po_name} = data;
-                let value;
-                po_code ? value= po_code : value=po_name;
-                if(value){
-                    return value;
-                }else{
-                    return 'N/A'
-                }
+                const {po_code , po_name} = data;                
+                return(po_code || po_name || 'N/A');
             }
         },
         {
@@ -80,13 +74,7 @@ class IncommingPosComponent extends Component{
         {
             headerName : 'Email',
             field : 'vendor.user.email',
-            cellRenderer : ({value}) => {
-                if(value){
-                    return value
-                }else{
-                    return 'N/A';
-                }
-            }
+            cellRenderer : ({value}) => (value || 'N/A')
         },
         {
             headerName : 'Order ID',
@@ -112,7 +100,7 @@ class IncommingPosComponent extends Component{
                 return (
                     <div>
                         {received_at ? 
-                            <Tooltip title="Marked As Received">
+                            <Tooltip title="Already marked as Received">
                                 <Button
                                     disabled
                                     style={{width : 40 , marginRight : 5}}
@@ -166,19 +154,15 @@ class IncommingPosComponent extends Component{
         getAddresses();
     }
     handleRoleFilter = (value) => {
-        console.log(value);
         const {setRoleFilter,getAddresses} = this.props;
         setRoleFilter(value);
         getAddresses();
     }
     setKeywordFilter = _.debounce(({target : {value}})=>{
         const {setKeywordFilter , getAddresses} =  this.props;
-
         const keyword = value;
-
         setKeywordFilter(keyword);
         getAddresses()
-
     } , 500);
 
     render(){
@@ -250,8 +234,8 @@ class IncommingPosComponent extends Component{
                         <Pagination
                             style={{ float: 'right' }}
                             current={pagination.page}
-                            defaultPageSize={pagination.per_page ? pagination.per_page : 5}
-                            pageSizeOptions={['25', '30', '35']}
+                            defaultPageSize={pagination.per_page ? pagination.per_page : 25}
+                            pageSizeOptions={['25', '50', '100']}
                             showSizeChanger
                             onShowSizeChange={this.onPageSizeChange}
                             showQuickJumper

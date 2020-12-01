@@ -1,9 +1,7 @@
-import {connect} from 'react-redux';
-import IncommingPOsComponent from '../../components/incommingPOs/incommingPOs';
-import * as actions from '../../actions/incommingPOs/incommingPOs';
+import { connect } from "react-redux";
+import IncommingPOsComponent from "../../components/incommingPOs/incommingPOs";
+import * as actions from "../../actions/incommingPOs/incommingPOs";
 
-const mapStateToProps = ({incommingPOs}) => {
-    return incommingPOs;
-}
+const mapStateToProps = ({ incommingPOs }) => incommingPOs;
 
-export default connect(mapStateToProps , actions , null ,{forwardRef : true})(IncommingPOsComponent);
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(IncommingPOsComponent);

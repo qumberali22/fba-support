@@ -19,7 +19,6 @@ export const getUsers = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    console.log('data is this : ' , data);
     const { status, message } = data;
     if (status === 404) {
       notification.error({
