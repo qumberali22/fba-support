@@ -1,6 +1,6 @@
 import React from 'react';
 import { Drawer, Spin, Icon } from 'antd';
-import { round } from 'lodash';
+import { round, uniq } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
 
 let gridApi;
@@ -118,7 +118,7 @@ const getColumnDefinitions = (props) => {
       headerName: 'Vendor SKUs',
       field: 'vendorskus',
       width: 220,
-      cellRenderer: ({ value }) => value && value.length ? value.toString() : 'N/A'
+      cellRenderer: ({ value }) => value && value.length ? uniq(value).toString() : 'N/A'
     },
   ];
 };

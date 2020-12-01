@@ -298,6 +298,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           }
         },
         {
+          headerName: 'Charged Amount',
+          field: 'charged_amount',
+          width: 150,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
           headerName: 'Invoice Approved At',
           field: 'invoice_approved_at',
           width: 210,
@@ -399,24 +405,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           field: 'amz_received_quantity_in_units',
           width: 200,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        },
-        {
-          headerName: 'Charged Cost',
-          field: 'charged_cost',
-          width: 140,
-          cellRenderer: ({ value }) => formatAmount(value)
-        },
-        {
-          headerName: 'Charged Quantity',
-          field: 'charged_quantity',
-          width: 150,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        },
-        {
-          headerName: 'Charged Amount',
-          field: 'charged_amount',
-          width: 150,
-          cellRenderer: ({ value }) => formatAmount(value)
         },
         {
           headerName: 'Actions',
@@ -787,6 +775,12 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
       cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
     },
     {
+      headerName: 'Charged Amount',
+      field: 'charged_amount',
+      width: 160,
+      cellRenderer: ({ value }) => formatAmount(value)
+    },
+    {
       headerName: 'Vendor',
       children: [
         {
@@ -897,12 +891,6 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
         }
       ].reverse()
-    },
-    {
-      headerName: 'Charged Amount',
-      field: 'charged_amount',
-      width: 160,
-      cellRenderer: ({ value }) => formatAmount(value)
     },
     {
       headerName: 'Actions',
