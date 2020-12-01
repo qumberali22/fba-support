@@ -40,11 +40,11 @@ class GenerateReconGrandTotalService
           "PO date" => pending_po_index.created_at,
           "PO#" => pending_po_index.po_code,
           "VENDOR" => pending_po_index.vendor.name,
-          "CC CHARGE" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.credit_charge },
+          "CC CHARGE" => pending_po_index.inbound_shipments.sum{ |inbound_shipment| inbound_shipment.shipment_invoice.sub_total },
           "Total SHIPPED" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units },
           "Total RECEIVED @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
           "SHIPMENTS" => shipments.size > 0 ? shipments : "N/A",
-          "CREDIT" => pending_po_index.inbound_shipments.sum{ |inbound_shipment| inbound_shipment.shipment_invoice.sub_total }
+          "CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.credit_charge }
         }.values), types: [nil, :string]
       end
     end
