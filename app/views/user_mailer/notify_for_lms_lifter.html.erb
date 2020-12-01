@@ -1,0 +1,6 @@
+<p>Hey <%= @user.full_name %>,</p>
+<p>You recently signed up with Sales Support. We also enrolled you to a training program for free, in which you can go through videos to quickly understand how Sales Support works.</p>
+<p>Please go to the following link with the credentials provided</p>
+<p><a href="https://thefbamachine.com/dashboard/my-courses/">https://thefbamachine.com/dashboard/my-courses/</a></p>
+<p>Email: <%= @user.email %></p>
+<p>Temporary Password: <%= @user.generate_temp_password %></p> (Please change the password after signing in)

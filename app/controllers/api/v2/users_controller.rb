@@ -72,6 +72,7 @@ class Api::V2::UsersController < ActionController::API
 
   def add_lms_id
     current_user.update(lms_student_id: params[:lms_student_id])
+    UserMailer.notify_for_lms_lifter(current_user).deliver_now
     render json: {status: true, message: 'Success'}, status: 200
   end
 
@@ -81,4 +82,5 @@ class Api::V2::UsersController < ActionController::API
     params[:vendor] = JSON.parse(params[:vendor]);
     params.require(:vendor).permit(:name)
   end
+
 end
