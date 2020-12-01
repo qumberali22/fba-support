@@ -1,59 +1,16 @@
 import React, { useState } from 'react';
-import { Checkbox, Drawer, Button, notification, Modal, Alert, Icon } from 'antd';
+import { Checkbox, Drawer, Button, notification, Modal } from 'antd';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import { round } from 'lodash';
+import { round, extend } from 'lodash';
 import moment from 'moment';
 
 library.add(faEnvelope);
 const { confirm } = Modal;
 
-import NewCardModal from './NewCardModal.jsx';
-
-const formatAmount = (amount) => {
-  let value = '$0.00';
-  if (amount || amount === 0) {
-    value = round(amount, 2).toFixed(2);
-    value = `$${value}`;
-  }
-  return value;
-}
-
-const confirmInvoicePayment = (amount, pendingPoIndexId, savePaymentData, confirmPaymentForSalesConfirmationInvoice, distroStripeId, closeDrawer, creditAmount) => {
-  confirm({
-    width: '50%',
-    icon: <Icon style={{ color: '#40A9FF' }} theme='filled' type="exclamation-circle" />,
-    content: <div style={{ textAlign: 'center' }}>
-        <Alert
-          message={`User Credit: ${formatAmount(creditAmount)}`}
-          description='Your credit amount will be given first priority while charging'
-          type='info'
-        />
-        <div style={{ marginTop: '20px' }}>
-          You will be charged total of <b>{formatAmount(amount)}</b>
-        </div>
-    </div>,
-    cancelText: 'Close',
-    okText: 'Confirm',
-    onOk() {
-      confirmPaymentForSalesConfirmationInvoice({
-        amount: round(amount, 2),
-        pendingPoIndexId
-      }).then(({ payload }) => {
-        const { success, pendingPoIndex } = payload;
-        const { charged, vendor } = pendingPoIndex;
-        const { user } = vendor;
-        const { credit_amount: creditAmount } = user;
-        if (success) {
-          savePaymentData(distroStripeId, charged, creditAmount);
-        } else {
-          closeDrawer(false);
-        }
-      });
-    },
-  });
-};
+import PaymentModal from './PaymentModal.jsx';
+import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
 const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras) => {
   const {
@@ -77,14 +34,11 @@ const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoic
   });
 };
 
-const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount) => {
+const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount, userId) => {
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
-    if (distroStripeId) {
-      confirmInvoicePayment(amount, pendingPoIndexId, savePaymentData, confirmPayment, distroStripeId, closeDrawer, creditAmount);
-    } else {
       setisAddNewCard(true);
-    }
+      getUserCards({ userId });
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
@@ -95,17 +49,88 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, confirm
   }
 };
 
-const handleApproveInvoice = (approveInvoice, pendingPoIndexId) => {
-  approveInvoice(pendingPoIndexId);
+const handleApproveInvoice = (props, pendingPoIndexId) => {
+  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference } = props;
+  approveInvoice(pendingPoIndexId).then(({ payload }) => {
+    const { poData, orderData } = payload;
+    const { invoice_approved_at } = poData;
+    const updatedDrawerExtras = {
+      ...drawerExtras,
+      invoice_approved_at
+    };
+    setDrawerExtras(updatedDrawerExtras);
+
+    const updatedSubGridNodeReference = nodeReference;
+    extend(updatedSubGridNodeReference.data, {
+      ...poData
+    });
+    subGridApi.refreshCells({
+      rowNode: [updatedSubGridNodeReference],
+      force: true
+    });
+
+    const updatedMainGridNodeReference = mainGridNodeReference;
+    extend(updatedMainGridNodeReference.data, {
+      ...orderData
+    });
+    gridApi.refreshCells({
+      rowNode: [updatedMainGridNodeReference],
+      force: true
+    });
+  });
 };
 
-const handleChargeForCredit = (pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue) => {
+const handleChargeForCredit = (props) => {
+  const {
+    closeDrawer,
+    confirmCreditPayment,
+    drawerExtras,
+    subGridApi,
+    setDrawerExtras,
+    nodeReference
+  } = props;
+  const {
+    balanceDue,
+    user,
+    pending_po_index_id: pendingPoIndexId,
+    warehouse_received_cost_in_units: warehouseReceivedCostInUnits
+  } = drawerExtras || {};
+  const { id: userId } = user || {};
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     confirmCreditPayment({
       amount: round(amount, 2),
       userId,
-      pendingPoIndexId
+      pendingPoIndexId,
+      warehouseReceivedCostInUnits
+    }).then(({ payload }) => {
+      const { status } = payload;
+      if (status) {
+        const { pendingPoIndex, user: updatedUser } = payload;
+        const { 
+          is_credit_added: isCreditAdded,
+          credit_issued: creditIssued,
+          credit_issued_at: creditIssuedAt
+        } = pendingPoIndex;
+        setDrawerExtras({
+          ...drawerExtras,
+          user: {
+            ...updatedUser
+          },
+          credit_issued: creditIssued,
+          credit_issued_at: creditIssuedAt,
+          is_credit_added: isCreditAdded
+        });
+        nodeReference.data.is_credit_added = isCreditAdded;
+        nodeReference.data.credit_issued_at = creditIssuedAt;
+        nodeReference.data.credit_issued = creditIssued;
+        nodeReference.data.user.credit_amount = updatedUser.credit_amount
+        subGridApi.redrawRows({
+          rowNodes: [nodeReference]
+        });
+      } else {
+        closeDrawer();
+      }
     });
   } else {
     notification.warning({
@@ -121,25 +146,28 @@ const handleSkipCreditSubCharge = (skipCreditSubCharge, pendingPoIndexId, isChec
   skipCreditSubCharge(isChecked, pendingPoIndexId);
 };
 
+const openMarkAsChargedInvoiceModal = (setMarkAsChargedInvoiceModal) => {
+  setMarkAsChargedInvoiceModal(true);
+};
+
 const InvoicePdfPreview = (props) => {
   const {
     closeDrawer,
     isPdfDrawerVisible,
     invoicePdf,
-    addNewCard,
+    getUserCards,
     confirmPaymentForSalesConfirmationInvoice,
-    confirmCreditPayment,
     drawerExtras,
-    fetchingForNewCard,
     fetchingForApprove,
     fetchingForCharging,
+    fetchingForMarkingInvoice,
     fetchingForEmail,
     savePaymentData,
-    savePaymentDataForCreditMemo,
-    approveInvoice,
     sendEmailForSalesConfirmation,
     skipCreditSubCharge,
-    fetchingForUpdate
+    fetchingForUpdate,
+    subGridApi,
+    nodeReference
   } = props;
   const {
     balanceDue,
@@ -154,6 +182,7 @@ const InvoicePdfPreview = (props) => {
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
+  const [isMarkAsChargedInvoiceModalOpen, setMarkAsChargedInvoiceModal] = useState(false);
   return (
     <div>
       <Drawer
@@ -177,7 +206,7 @@ const InvoicePdfPreview = (props) => {
             </div>
           </div>
         }
-        width='60%'
+        width='70%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
           <div id='mainDivForCombinedOrderInvoicePdfPreview' style={{ height: 'calc(100% - 110px)' }}>
@@ -219,17 +248,26 @@ const InvoicePdfPreview = (props) => {
                 </Button>
                 <Button
                   style={{ marginLeft: 5 }}
-                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount)} 
+                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)} 
                   disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
                   icon='dollar' 
                   loading={fetchingForCharging}
                   type="primary">
                     {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
                 </Button>
+                <Button
+                  disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
+                  type='primary' 
+                  icon='check-circle'
+                  loading={fetchingForMarkingInvoice}
+                  onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)} 
+                  style={{ marginLeft: 5 }}>
+                    {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
+                </Button>
               </div> : 
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
               <Button
-                onClick={() => handleChargeForCredit(pendingPoIndexId, userId, confirmCreditPayment, savePaymentDataForCreditMemo, closeDrawer, balanceDue)} 
+                onClick={() => handleChargeForCredit(props)} 
                 disabled={fetchingForCharging || isCreditAdded} 
                 icon='dollar' 
                 loading={fetchingForCharging}
@@ -237,24 +275,27 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit') }
               </Button> : 
               pdfType === 'simple' &&
-              <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(approveInvoice, pendingPoIndexId)} type='primary' icon='check-circle'>
+              <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId)} type='primary' icon='check-circle'>
                 {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve' }
               </Button>)
             }
           </div>
-          <NewCardModal
-            drawerExtras={drawerExtras}
-            fetchingForCharging={fetchingForCharging}
-            fetchingForNewCard={fetchingForNewCard}
-            confirmPaymentForSalesConfirmationInvoice={confirmPaymentForSalesConfirmationInvoice}
-            addNewCard={addNewCard}
+          <PaymentModal
+            isAddNewCard={isAddNewCard}
+            {...props}
             closeModal={(close, distroStripeId, charged) => {
               if (distroStripeId) {
                 savePaymentData(distroStripeId, charged);
               }
               setisAddNewCard(false)
-            }} 
-            isAddNewCard={isAddNewCard}
+            }}
+          />
+          <MarkAsChargedInvoiceModal 
+            isMarkAsChargedInvoiceModalOpen={isMarkAsChargedInvoiceModalOpen}
+            setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
+            subGridApi={subGridApi}
+            nodeReference={nodeReference}
+            {...props}
           />
         </Drawer>
     </div>

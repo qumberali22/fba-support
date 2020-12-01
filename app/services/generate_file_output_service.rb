@@ -315,19 +315,24 @@ class GenerateFileOutputService
 
   def self.parse_po_information(final_data)
     final_data.each do |data_set|
-      ppo_ids = PendingPoIndex.where(order_id: data_set["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
+      pending_po_indices = PendingPoIndex.where(order_id: data_set["order_id"])
+      ppo_ids = pending_po_indices.joins(:pending_pos).pluck("pending_pos.id").uniq
       pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
+      data_set["distro_cost"] = pending_po_indices.map { |ppoi| catculate_distro_cost(ppoi) }.sum
+      data_set["charged_amount"] = pending_po_indices.map { |ppoi| ppoi.charged_amount.to_f }.sum
       data_set["invoice_file_url"] = OrderInvoice.find_by_order_id(data_set["order_id"])&.file_url
     end
     final_data
   end
 
   def self.single_order_po_information(order_data)
-    ppo_ids = PendingPoIndex.where(order_id: order_data["order_id"]).joins(:pending_pos).pluck("pending_pos.id").uniq
+    pending_po_indices= PendingPoIndex.where(order_id: order_data["order_id"])
+    ppo_ids = pending_po_indices.joins(:pending_pos).pluck("pending_pos.id").uniq
     pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, order_data)
     order_data["invoice_file_url"] = OrderInvoice.find_by_order_id(order_data["order_id"])&.file_url
+    order_data["charged_amount"] = pending_po_indices.map { |ppoi| ppoi.charged_amount.to_f }.sum
     order_data
   end
 
@@ -343,6 +348,11 @@ class GenerateFileOutputService
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
     data_set["charged"] = ppoi&.charged
+    data_set["charged_amount"] = ppoi&.charged_amount
+    data_set["charged_by_card"] = ppoi&.charged_by_card
+    data_set["credit_used"] = ppoi&.credit_used
+    data_set["credit_issued"] = ppoi&.credit_issued
+    data_set["warehouse_received_amount"] = ppoi&.warehouse_received_amount
     data_set["pending_status"] = ppoi&.pending_status
     data_set["charged_at"] = ppoi&.charged_at
     data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
@@ -350,6 +360,8 @@ class GenerateFileOutputService
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["is_credit_added"] = ppoi&.is_credit_added
     data_set["is_skip_surcharge"] = ppoi&.is_skip_surcharge
+    data_set["ship_to"] = ppoi&.company_address
+    data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
     data_set["vendor"] = ppoi&.vendor
     data_set["user"] = ppoi&.vendor&.user
     data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
@@ -380,9 +392,9 @@ class GenerateFileOutputService
     data_set["invoiced_quantity"] = data_set["invoiced_quantity"].to_f
     data_set["invoiced_cost"] = data_set["invoiced_cost"].to_f
     data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
-    data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units)
+    data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units).to_f
     data_set["warehouse_pending_quantity_in_units"] = pos.sum(&:warehouse_pending_quantity_in_units)
-    data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units)
+    data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units).to_f
     data_set["shipped_to_amz_in_units"] = pos.sum(&:shipped_to_amz_in_units)
     data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
     data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)

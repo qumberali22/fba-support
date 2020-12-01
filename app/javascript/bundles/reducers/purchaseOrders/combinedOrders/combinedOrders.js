@@ -2,9 +2,12 @@ const initialState = {
   combinedOrders: [],
   pendingPoStats: [],
   users: [],
+  cards: [],
   asins: [],
+  creditSummaryData: [],
   fetching: false,
   fetchingUsers: false,
+  fetchingForCreditSummary: false,
   fetchingPendingPoIndices: false,
   fetchingForAttachingPo: false,
   fetchingForNewCard: false,
@@ -12,6 +15,8 @@ const initialState = {
   fetchingForEmail: false,
   fetchingForApprove: false,
   fetchingForUpdate: false,
+  fetchingForCards: false,
+  fetchingForMarkingInvoice: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -22,6 +27,56 @@ const initialState = {
 
 const combinedOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USER_CARDS_REQUEST': {
+      return {
+        ...state,
+        fetchingForCards: true
+      };
+    }
+    case 'GET_CREDIT_SUMMARY_REQUEST': {
+      return {
+        ...state,
+        fetchingForCreditSummary: true
+      };
+    }
+    case 'RESET_CREDIT_SUMMARY_DATA': {
+      return {
+        ...state,
+        creditSummaryData: []
+      };
+    }
+    case 'GET_CREDIT_SUMMARY_SUCCESS': {
+      return {
+        ...state,
+        fetchingForCreditSummary: false,
+        creditSummaryData: action.payload
+      };
+    }
+    case 'GET_CREDIT_SUMMARY_FAILED': {
+      return {
+        ...state,
+        fetchingForCreditSummary: false
+      };
+    }
+    case 'GET_USER_CARDS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForCards: false,
+        cards: action.payload
+      };
+    }
+    case 'GET_USER_CARDS_FAILED': {
+      return {
+        ...state,
+        fetchingForCards: false
+      };
+    }
+    case 'RESET_CARDS': {
+      return {
+        ...state,
+        cards: []
+      };
+    }
     case 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,
@@ -84,6 +139,19 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingForEmail: false
+      };
+    }
+    case 'MARK_AS_INVOICE_CHARGED_REQUEST': {
+      return {
+        ...state,
+        fetchingForMarkingInvoice: true
+      };
+    }
+    case 'MARK_AS_INVOICE_CHARGED_FAILED':
+    case 'MARK_AS_INVOICE_CHARGED_SUCCESS': {
+      return {
+        ...state,
+        fetchingForMarkingInvoice: false
       };
     }
     case 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST':

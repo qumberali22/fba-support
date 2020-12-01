@@ -300,6 +300,7 @@ Rails.application.routes.draw do
 
         member do
           put :add_credit
+          get :credit_summary
         end
       end
       resources :charges do
@@ -321,7 +322,9 @@ Rails.application.routes.draw do
       resources :distro_charges do
         collection do
           post :add_card
+          get :list_cards
           post :create_charge
+          post :mark_as_charged
         end
       end
       resources :companies do
