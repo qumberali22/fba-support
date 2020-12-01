@@ -48,7 +48,6 @@
 #  is_invalid                               :boolean          default(FALSE), not null
 #  bagger_number                            :integer          default(0)
 #  sku_status                               :string(255)      default("")
-#  sales_velocity                           :float(24)
 #  expected_fullfillment_fee                :float(24)        default(0.0)
 #  expected_order_handling_fee              :float(24)        default(0.0)
 #  expected_pick_pack_fee                   :float(24)        default(0.0)
@@ -100,6 +99,7 @@
 #  stranded                                 :boolean          default(FALSE)
 #  ship_fee                                 :float(24)        default(0.0)
 #  quanity_to_be_expired_in_month           :integer
+#  stranded_reason                          :string(255)
 #
 # Indexes
 #
@@ -546,7 +546,7 @@ class SellerSku < ApplicationRecord
     current_status = super
     gating_code = current_status.gsub("This operation may be partially successful, Please check the status. ", "").split("with reason").last
     gating_code = "ITEM GATED" if gating_code.blank?
-    
+
     if gating_code.include?("GL_EXCLUDED_FROM_FULFILLMENT")
       gating_code = "Amazon Blocked SKU because ASIN is not medical, household, or high demand "
     elsif gating_code.include?("STRANDED")

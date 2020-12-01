@@ -46,7 +46,6 @@
 #  is_invalid                               :boolean          default(FALSE), not null
 #  bagger_number                            :integer          default(0)
 #  sku_status                               :string(255)      default("")
-#  sales_velocity                           :float(24)
 #  expected_fullfillment_fee                :float(24)        default(0.0)
 #  expected_order_handling_fee              :float(24)        default(0.0)
 #  expected_pick_pack_fee                   :float(24)        default(0.0)
@@ -98,6 +97,7 @@
 #  stranded                                 :boolean          default(FALSE)
 #  ship_fee                                 :float(24)        default(0.0)
 #  quanity_to_be_expired_in_month           :integer
+#  stranded_reason                          :string(255)
 #
 # Indexes
 #

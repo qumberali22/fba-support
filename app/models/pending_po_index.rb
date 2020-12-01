@@ -27,6 +27,13 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
+#  received_at                :datetime
+#  charged_amount             :float(24)
+#  credit_issued              :float(24)
+#  credit_issued_at           :datetime
+#  credit_used                :float(24)
+#  charged_by_card            :float(24)
+#  warehouse_received_amount  :float(24)
 #
 # Indexes
 #
