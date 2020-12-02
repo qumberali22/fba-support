@@ -319,9 +319,11 @@ class GenerateFileOutputService
       ppo_ids = pending_po_indices.joins(:pending_pos).pluck("pending_pos.id").uniq
       pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
       detail_data(pos, data_set)
+      invoice_order = OrderInvoice.find_by_order_id(data_set["order_id"])
       data_set["distro_cost"] = pending_po_indices.map { |ppoi| catculate_distro_cost(ppoi) }.sum
       data_set["charged_amount"] = pending_po_indices.map { |ppoi| ppoi.charged_amount.to_f }.sum
-      data_set["invoice_file_url"] = OrderInvoice.find_by_order_id(data_set["order_id"])&.file_url
+      data_set["invoice_file_url"] = invoice_order&.file_url
+      data_set["invoice_order"] = invoice_order
     end
     final_data
   end
@@ -331,7 +333,9 @@ class GenerateFileOutputService
     ppo_ids = pending_po_indices.joins(:pending_pos).pluck("pending_pos.id").uniq
     pos = PendingPo.where(id: ppo_ids).includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, order_data)
-    order_data["invoice_file_url"] = OrderInvoice.find_by_order_id(order_data["order_id"])&.file_url
+    invoice_order = OrderInvoice.find_by_order_id(order_data["order_id"])
+    order_data["invoice_file_url"] = invoice_order&.file_url
+    order_data["invoice_order"] = invoice_order
     order_data["charged_amount"] = pending_po_indices.map { |ppoi| ppoi.charged_amount.to_f }.sum
     order_data
   end
@@ -510,6 +514,7 @@ class GenerateFileOutputService
     final_data.each do |data_set|
       ppos = PendingPo.joins(:pending_po_index, :vendoritem).where(pending_po_indices: {order_id: order_id}).where(vendoritems: {vendorasin_id: data_set["id"]})
       data_set["vendorskus"] = ppos.pluck("vendoritems.vendorsku").reject(&:blank?)
+      data_set["pending_po_costs"] = ppos.pluck("cost").reject(&:blank?)
       data_set["distro_cost"] = AsinWithCost.find_by(order_id: order_id, vendorasin_id: data_set["id"])
       data_set["received_quantity"] = ppos.sum(:received_quantity)
       data_set["shipped_to_amz_quantity"] = ppos.sum(&:shipped_to_amz_in_units)
