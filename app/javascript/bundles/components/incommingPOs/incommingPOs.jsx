@@ -100,7 +100,7 @@ class IncommingPosComponent extends Component {
       headerName: 'Received_At',
       width: 170,
       field: 'received_at',
-      cellRenderer: ({ value }) => (moment(value).format('MMM, DD YYYY hh:mm:ss') || 'N/A')
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss') : 'N/A')
     }
   ]
   gridReady = (params) => {
@@ -134,6 +134,9 @@ class IncommingPosComponent extends Component {
   refreshGrid = () => {
     const {getAddresses} =this.props;
     getAddresses();
+  }
+  defaultColDef = {
+    resizable: true
   }
 
   render() {
@@ -186,6 +189,7 @@ class IncommingPosComponent extends Component {
               onGridReady={this.gridReady}
               deltaRowDataMode={false}
               animateRows={true}
+              defaultColDef={this.defaultColDef}
               columnDefs={this.columnDefinitions}
               rowData={pending_po_indices}
               rowHeight={30}
