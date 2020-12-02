@@ -686,19 +686,4 @@ class User < ApplicationRecord
     id.to_s + created_at.to_i.to_s
   end
 
-  def generate_lms_request
-    {
-      "email": email + ("dev" if !(Rails.env.production?)),
-      "username": user_name + ("dev" if !(Rails.env.production?)),
-      "password": generate_temp_password,
-      "registered_date": created_at.strftime("%Y-%m-%d %H:%M:%S"),
-      "first_name": first_name,
-      "last_name": last_name,
-      "nickname": first_name,
-      "name": full_name,
-      "roles": [
-        "student"
-      ]
-    }.to_json
-  end
 end
