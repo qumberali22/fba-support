@@ -31,18 +31,17 @@ class GenerateReconGrandTotalService
       end
 
       pending_po_indexes.each do |pending_po_index|
-        puts "pending_po_index_id-------------------------------#{pending_po_index.id}"
         shipments = pending_po_index.pending_pos.map{ |pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id")}.flatten.uniq.join(",")
         row = sheet.add_row ({
           "PO date" => pending_po_index.created_at,
-          "PO#" => pending_po_index.po_code,
+          "PO#" => pending_po_index.po_code || "N/A",
           "VENDOR" => pending_po_index.vendor.name,
           "CC CHARGE" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.credit_charge },
           "Total SHIPPED" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units },
           "Total RECEIVED @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
           "SHIPMENTS" => shipments.size > 0 ? shipments : "N/A",
           "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit }
-        }.values), types: [nil, :string]
+        }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
       end
     end
 
