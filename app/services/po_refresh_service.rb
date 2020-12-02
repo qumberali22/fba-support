@@ -4,7 +4,7 @@ class PoRefreshService
   end
 
   def refresh_current_po
-    return if !@vendor.po_refresh_needed?
+    return unless @vendor.po_refresh_needed?
 
     @vendor.update(po_refresh_at: Time.now)
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
