@@ -30,12 +30,9 @@ class IncommingPosComponent extends Component {
   }
   columnDefinitions = [
     {
-      width: 35,
-      headerCheckboxSelection: false,
-    },
-    {
-      headerName: 'Warehouse Title',
+      headerName: 'Warehouse',
       field: 'ship_to.title',
+      width: 120,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
@@ -48,21 +45,24 @@ class IncommingPosComponent extends Component {
     {
       headerName: 'Username',
       field: 'vendor.user.full_name',
+      width: 120,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Email',
       field: 'vendor.user.email',
+      width: 150,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Order ID',
       field: 'order_id',
+      width: 80,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Actions',
-      width: 150,
+      width: 70,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
