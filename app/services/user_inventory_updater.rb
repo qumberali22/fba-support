@@ -55,33 +55,38 @@ class UserInventoryUpdater < ApplicationService
   end
 
   def update_seller_skus(report)
-    report.each  do |row|
-      seller_sku = user.seller_skus.find_by(sku: row['sku'])
+    inventory_histories = []
+    columns_for_inventory_histories = [:price, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
+    seller_skus = []
+    columns_for_seller_skus = [:unsellable_quantity]
+    report.each do |line|
+      seller_sku = user.seller_skus.find_by(sku: line['sku'])
       next if seller_sku.nil?
 
-      add_inventory_history(seller_sku: seller_sku, report_row: row)
+      inventory_histories << {price: line['your-price'],
+                              fulfillable_quantity: line['afn-fulfillable-quantity'],
+                              unsellable_quantity: line['afn-unsellable-quantity'],
+                              reserved_quantity: line['afn-reserved-quantity'],
+                              total_quantity: line['afn-total-quantity'],
+                              per_unit_volume: line['per-unit-volume'],
+                              inbound_working_quantity: line['afn-inbound-working-quantity'],
+                              inbound_shipped_quantity: line['afn-inbound-shipped-quantity'],
+                              inbound_receiving_quantity: line['afn-inbound-receiving-quantity'],
+                              seller_sku_id: seller_sku.id
+                            }
 
-      inventory_history_stats = seller_sku.inventory_histories.with_stock.select(INVENTORY_HISTORY_STATS_SQL).first
-      seller_sku.memorize_inventory_history_stats(inventory_history_stats)
-
-      seller_sku.update(
-        sales_velocity: seller_sku.formatted_sales_velocity,
-        unsellable_quantity: row['afn-unsellable-quantity']
-      )
+      seller_skus << {id: seller_sku.id,
+                      unsellable_quantity: line['afn-unsellable-quantity']
+                    }
     end
-  end
 
-  def add_inventory_history(seller_sku:, report_row:)
-    seller_sku.inventory_histories.create(
-      price:                      report_row['your-price'],
-      fulfillable_quantity:       report_row['afn-fulfillable-quantity'],
-      unsellable_quantity:        report_row['afn-unsellable-quantity'],
-      reserved_quantity:          report_row['afn-reserved-quantity'],
-      total_quantity:             report_row['afn-total-quantity'],
-      per_unit_volume:            report_row['per-unit-volume'],
-      inbound_working_quantity:   report_row['afn-inbound-working-quantity'],
-      inbound_shipped_quantity:   report_row['afn-inbound-shipped-quantity'],
-      inbound_receiving_quantity: report_row['afn-inbound-receiving-quantity']
-    )
+    inventory_histories.each_slice(400) do |inventory_history_batch|
+      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch)
+    end
+
+    seller_skus.each_slice(400) do |sku_batch|
+      SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity])
+    end
+
   end
 end

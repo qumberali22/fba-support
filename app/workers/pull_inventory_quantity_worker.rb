@@ -39,7 +39,7 @@ class PullInventoryQuantityWorker
       end
 
       Vendorasin.where(asin: asins).update_all(fetched: 0)
-      seller_skus.each_slice(200) do |sku_batch|
+      seller_skus.each_slice(400) do |sku_batch|
         SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity])
       end
       report.report_read_status = "read"
