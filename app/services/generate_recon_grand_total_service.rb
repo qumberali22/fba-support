@@ -9,7 +9,7 @@ class GenerateReconGrandTotalService
     output_file_name = "total_status_by_po_code.xlsx"
     output_file_url = "#{directory_path}/#{output_file_name}"
 
-    headers = headers = ["PO date", "PO#", "VENDOR", "CC CHARGE", "Total SHIPPED", "Total RECEIVED @ AMAZON", "SHIPMENTS", "CREDIT"]
+    headers = headers = ["PO date", "PO#", "VENDOR", "CC CHARGE", "Total SHIPPED", "Total RECEIVED @ AMAZON", "SHIPMENTS", "AMAZON CREDIT"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
