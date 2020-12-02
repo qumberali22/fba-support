@@ -27,6 +27,7 @@ const userStorageInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_STORAGE_INVOICE_REQUEST':
     case 'GET_USER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state,
@@ -61,6 +62,8 @@ const userStorageInvoices = (state = initialState, action) => {
         invoices: storage_invoices
       };
     }
+    case 'GET_STORAGE_INVOICE_SUCCESS':
+    case 'GET_STORAGE_INVOICE_FAILED':
     case 'GET_USER_STORAGE_INVOICES_FAILED': {
       return {
         ...state,
