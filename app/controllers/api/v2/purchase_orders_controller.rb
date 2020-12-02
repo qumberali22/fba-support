@@ -36,7 +36,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true" && @vendor.po_refresh_before_an_hour?
+    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true" && @vendor.po_refresh_needed?
       @vendor.update(po_refresh_at: Time.now)
       PoRefreshService.new(@vendor.id).refresh_current_po
     end
