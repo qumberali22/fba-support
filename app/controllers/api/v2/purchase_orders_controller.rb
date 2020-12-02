@@ -270,6 +270,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       next if ppoi.order_id == params[:order_id]
       ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     end
+    OrderInvoice.where(order_id: params[:order_id]).first_or_create
     pending_po_indices.update_all(order_id: params[:order_id])
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end
