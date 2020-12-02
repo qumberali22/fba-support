@@ -131,6 +131,11 @@ class IncommingPosComponent extends Component {
     getAddresses()
   }, 500);
 
+  refreshGrid = () => {
+    const {getAddresses} =this.props;
+    getAddresses();
+  }
+
   render() {
     const { addresses, pending_po_indices, pagination, fetching } = this.props;
     return (
