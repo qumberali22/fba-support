@@ -161,7 +161,6 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
   }
 };
 
-
 const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible) => {
   return {
     detailGridOptions: {
@@ -179,27 +178,38 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         },
         {
           headerName: 'Distro Cost',
-          field: 'distro_cost',
-          width: 160,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          children: [
+            {
+              headerName: 'Ordered',
+              field: 'distro_cost',
+              width: 90,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            },
+            {
+              headerName: 'Received',
+              field: 'distro_received_cost',
+              width: 100,
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+            }
+          ]
         },
 
         {
           headerName: 'Vendor',
           field: 'vendor.name',
-          width: 190,
+          width: 100,
           cellRenderer: ({ value }) => value || 'N/A'
         },
         {
           headerName: 'User',
           field: 'user.full_name',
-          width: 150,
+          width: 120,
           cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
         },
         {
           headerName: 'Warehouse',
           field: 'ship_to',
-          width: 250,
+          width: 130,
           cellRendererFramework: (params) => {
             const { value, data } = params;
             const { id: defaultCompanyAddressId } = value || {};
@@ -755,12 +765,36 @@ const uploadFileProps = {
   }
 };
 
+const handleVendorInvoiceAmountChange = (params, props) => {
+  const { updateVendorInvoiceAmountForOrder } = props;
+  let { newValue, oldValue } = params;
+  const { invoice_order } = params.data;
+  const { id } = invoice_order;
+
+  let isValueChanged = false;
+  if (newValue) {
+    newValue = parseInt(newValue, 10);
+    oldValue = parseInt(oldValue, 10);
+
+    if (newValue >= 0 && newValue !== oldValue) {
+      params.data.vendor_invoiced_amount = newValue;
+      isValueChanged = true;
+      updateVendorInvoiceAmountForOrder({
+        id,
+        vendor_invoiced_amount: newValue
+      });
+    }
+  }
+
+  return isValueChanged;
+}
+
 const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) => {
   return [
     {
       headerName: 'OrderID',
       field: 'order_id',
-      width: 160,
+      width: 130,
       cellRenderer: 'agGroupCellRenderer'
     },
     {
@@ -774,15 +808,32 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
         },
         {
           headerName: 'Received',
-          field: 'distro_cost',
+          field: 'distro_received_cost',
           width: 100,
           cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
         },
         {
           headerName: 'Vendor Invoiced',
-          field: 'order_quantity',
+          field: 'invoice_order.vendor_invoiced_amount',
           width: 140,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          editable: true,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+
+            if (value || value == 0) {
+              value = formatDefaultCurrency({ value });
+            } else {
+              value = 'N/A';
+            }
+
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          },
+          valueSetter: (params) => handleVendorInvoiceAmountChange(params, props)
         }
       ]
     },
