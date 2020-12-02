@@ -605,6 +605,24 @@ export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
     });
     return dispatch({ type: 'ATTACH_MULTIPLE_POS_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'ATTACH MULTIPLE POS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'ATTACH_MULTIPLE_POS_FAILED' });
+    }
+
+    notification.error({
+      message: 'ATTACH MULTIPLE POS',
+      description: error.message,
+      top: 65
+    });
+
     notification.error({
       message: 'ATTACH MULTIPLE POS',
       description: error.message,
