@@ -73,6 +73,7 @@ class Api::V2::PosController < ActionController::API
       po.case_quantity = case_quantity_data[id].to_i if case_quantity_data[id]
       po.automatic_generated = false
       po.ship_fee = ship_fee_data[id].to_f
+      po.feed_id = nil
       po.save
     end
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}

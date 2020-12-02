@@ -23,7 +23,7 @@ class Feed < ApplicationRecord
 
   validates :mail_to, presence: true
   validates :name, presence: true, uniqueness: true
-
+  before_destroy :discard_pos
   def as_json
     super.except("created_at", "updated_at").tap do |hash|
       hash[:pos] = pos
@@ -32,6 +32,10 @@ class Feed < ApplicationRecord
 
   def errored?
     status == 'errored'
+  end
+
+  def discard_pos
+    pos.update_all(feed_id: nil)
   end
 
 end
