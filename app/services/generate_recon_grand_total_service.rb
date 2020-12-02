@@ -1,10 +1,6 @@
 class GenerateReconGrandTotalService
   require 'axlsx'
 
-  def initialize(file_upload)
-    @file_upload = file_upload
-  end
-
   def self.generate_pending_po_indices_xlsx(pending_po_indexes = [])
     directory_path = "po_export_files"
     FileUtils.mkdir_p directory_path
@@ -35,6 +31,7 @@ class GenerateReconGrandTotalService
       end
 
       pending_po_indexes.each do |pending_po_index|
+        puts "pending_po_index_id-------------------------------#{pending_po_index.id}"
         shipments = pending_po_index.pending_pos.map{ |pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id")}.flatten.uniq.join(",")
         row = sheet.add_row ({
           "PO date" => pending_po_index.created_at,
