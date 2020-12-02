@@ -599,6 +599,8 @@ Rails.application.routes.draw do
         end
       end
       resources :drop_ships,  only: [:index, :create, :update, :destroy]
+
+      resources :order_invoices, only: [:update]
     end
   end
 
