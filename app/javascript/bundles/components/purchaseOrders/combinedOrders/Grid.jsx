@@ -183,6 +183,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           width: 160,
           cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
         },
+
         {
           headerName: 'Vendor',
           field: 'vendor.name',
@@ -321,12 +322,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
               </div>
             );
           }
-        },
-        {
-          headerName: 'Distro Cost',
-          field: 'distro_cost',
-          width: 130,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
         },
         {
           headerName: 'Vendor Order Cost',
@@ -770,14 +765,31 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
     },
     {
       headerName: 'Distro Cost',
-      field: 'distro_cost',
-      width: 160,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+      children: [
+        {
+          headerName: 'Ordered',
+          field: 'distro_cost',
+          width: 90,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Received',
+          field: 'distro_cost',
+          width: 100,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        },
+        {
+          headerName: 'Vendor Invoiced',
+          field: 'order_quantity',
+          width: 140,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+        }
+      ]
     },
     {
       headerName: 'Charged Amount',
       field: 'charged_amount',
-      width: 160,
+      width: 150,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
