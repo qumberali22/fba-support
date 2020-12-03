@@ -347,10 +347,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
   end
 
-  def warehouse_wise_receiving_or_missing_products(user, work_orders)
+  def warehouse_wise_receiving_or_missing_products(user, work_orders, received_and_missing_report)
     @user = user
     @work_orders = work_orders
-    @missing_products = work_orders.where(workable_type: 'PendingPo').select{ |wo| wo.workable.missing > 0}
+    @missing_products = work_orders.select{ |wo| wo.workable.missing > 0}
+    attachments["received_and_missing_report.xlsx"] = { mime_type: Mime::XLSX, content: received_and_missing_report }
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Received and Missing Report #{Date.today}")
   end
 

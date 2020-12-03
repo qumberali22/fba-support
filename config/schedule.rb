@@ -181,7 +181,7 @@ when 'production'
     rake "drop_ship:fill_sqs_queue", :environment => :production
   end
 
-  every 1.day, at: '10:00 pm' do
+  every 1.day, at: '11:00 pm' do
     runner "WorkOrderStatsService.new.send_emails", :environment => :production
   end
 
