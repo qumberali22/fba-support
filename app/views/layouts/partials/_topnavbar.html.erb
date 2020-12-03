@@ -47,13 +47,15 @@
                <li class="hidden-xs"><%= link_to('Report', owner_steven_path) %></li>
             <% end %>
           <% end %>
-          <li class="hidden-xs"><%= link_to "Click to access our FREE training course for Sales.Support", "https://thefbamachine.com/dashboard/my-courses/", target: "_blank", class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin-top: 7px; border-radius: 19px;" %> </li>
-          <li class="hidden-xs">
-            <a href="<%= current_user.generate_temp_password %>" class="copy-text" title="Click to COPY">View Password</a>
-          </li>
-          <li class="hidden-xs">
-            <a class="click-to-copy hidden btn-success" style="padding: 10px 16px; margin-top: 7px; border-radius: 19px;">Click to Copy</a>
-          </li>
+          <% if current_user.lms_student_id.present? %>
+            <li class="hidden-xs"><%= link_to "Click to access our FREE training course for Sales.Support", "https://thefbamachine.com/dashboard/my-courses/", target: "_blank", class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin-top: 7px; border-radius: 19px;" %> </li>
+            <li class="hidden-xs">
+              <a href="<%= current_user.generate_temp_password %>" class="copy-text" title="Click to COPY">View Password</a>
+            </li>
+            <li class="hidden-xs">
+              <a class="click-to-copy hidden btn-success" style="padding: 10px 16px; margin-top: 7px; border-radius: 19px;">Click to Copy</a>
+            </li>
+          <% end %>
 
          <!-- END lock screen-->
       </ul>
