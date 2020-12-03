@@ -266,6 +266,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {
       status: 200,
       addresses: addresses,
+      total: pending_po_indices.count,
       pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
     }
   end
