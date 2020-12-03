@@ -37,7 +37,11 @@ class Grid extends React.Component {
     exportYear: moment().subtract(1, 'month').year()
   }
   componentDidMount() {
-    const { getUsers, currentUser, setAffiliateManagerId } = this.props;
+    const { getUsers, currentUser, setMonthFilter, setYearFilter, setAffiliateManagerId } = this.props;
+    const { exportMonth, exportYear } = this.state;
+
+    setMonthFilter(exportMonth);
+    setYearFilter(exportYear);
     
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
