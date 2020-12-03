@@ -5,6 +5,7 @@ import { isEmpty } from 'lodash';
 
 import AddToWorkOrderModal from './AddToWorkOrderModal';
 import RelabelModal from './RelabelModal';
+import {exportAsXlsx} from '../../actions/utils/export';
 
 const { confirm } = Modal;
 const { Group } = Input;
@@ -345,6 +346,26 @@ class Grid extends React.Component {
     getCurrentUserLocationsItems();
   }
 
+  handleExportAsXslx = () => {
+    const {getExportProducts} = this.props;
+    getExportProducts({withoutPagination: true , inventryOf: null}).then(({products})=>{
+      console.log('Products are as follow : ' , products);
+      if(!products || !products.length) return ;
+      
+      const columns = this.columnApi
+        .getAllDisplayedColumns()
+        .map(({ colDef }) => colDef)
+        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: products,
+          columns,
+          sheetName: 'Products',
+          fileName: `Products_${Date.now()}`,
+        })
+    })
+  }
+
   render() {
     const { currentUserInternalStorage } = this.props;
     const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[] } = currentUserInternalStorage;
@@ -385,6 +406,14 @@ class Grid extends React.Component {
                 {locationsList}
             </Select>,
             <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <Tooltip title="Export as xlsx">
+              <Button
+                style={{marginLeft: '3px'}}
+                type="primary"
+                icon="export"
+                onClick={this.handleExportAsXslx}
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
