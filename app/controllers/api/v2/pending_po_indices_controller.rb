@@ -251,6 +251,30 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: response
   end
 
+  def incomplete
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids)
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || []
+
+    filters.each do |filter|
+      pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
+      pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
+    end
+
+    render json: {
+      status: 200,
+      addresses: addresses,
+      pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
+    }
+  end
+
+  def received
+    PendingPoIndex.where(id: JSON.parse(params[:pending_po_indices_ids])).update_all(received_at: Date.current)
+    render json: { status: 200, message: "Successfully Updated!" }
+  end
+
   private
 
   def pending_po_indices_params

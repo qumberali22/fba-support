@@ -1,0 +1,239 @@
+import React, { Component } from 'react';
+import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import moment from 'moment';
+
+const { Option } = Select;
+const { confirm } = Modal
+
+
+class IncommingPosComponent extends Component {
+
+  componentDidMount() {
+    const { getAddresses } = this.props;
+    getAddresses()
+  }
+
+  markAsReceiveHandler = (poId, po_code) => {
+    const { addPOSIndecies, getAddresses } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'Cancel',
+      title: `Are yo sure you want to mark PO (${po_code}) as received ?`,
+      onOk() {
+        addPOSIndecies(poId);
+        getAddresses();
+      },
+      onCancel() {
+      }
+    });
+  }
+  columnDefinitions = [
+    {
+      headerName: 'Warehouse',
+      field: 'ship_to.title',
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'PO #',
+      cellRenderer: ({ data }) => {
+        const { po_code, po_name } = data;
+        return (po_code || po_name || 'N/A');
+      }
+    },
+    {
+      headerName: 'Username',
+      field: 'vendor.user.full_name',
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'Email',
+      field: 'vendor.user.email',
+      width: 150,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'Order ID',
+      field: 'order_id',
+      width: 80,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'Actions',
+      width: 70,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { id, received_at, po_code, po_name } = data;
+        let value = po_code || po_name;
+        return (
+          <div>
+            {received_at ?
+              <Tooltip title="Already marked as Received">
+                <Button
+                  disabled
+                  style={{ width: 40, marginRight: 5 }}
+                  size="small"
+                >
+                  <Icon type="check" />
+                </Button>
+              </Tooltip>
+              :
+              <Tooltip title="Mark As Receive">
+                <Button
+                  style={{ width: 40, marginRight: 5 }}
+                  size="small"
+                  onClick={() => this.markAsReceiveHandler(id, value)}
+                >
+                  <Icon type="check" />
+                </Button>
+              </Tooltip>
+            }
+          </div>
+        )
+      }
+    },
+    {
+      headerName: 'Received At',
+      width: 170,
+      field: 'received_at',
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss') : 'N/A')
+    }
+  ]
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+  onPageSizeChange = (current, per_page) => {
+    const { setPageNumber, setPageSize, getAddresses } = this.props;
+    setPageNumber(1);
+    setPageSize(per_page);
+    getAddresses();
+  }
+  onPageChange = (pageNumber) => {
+    const { setPageNumber, getAddresses } = this.props;
+    setPageNumber(pageNumber);
+    getAddresses();
+  }
+  handleRoleFilter = (value) => {
+    const { setFilter, getAddresses } = this.props;
+    setFilter('address', value);
+    getAddresses();
+  }
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
+    const { setFilter, getAddresses } = this.props;
+    const keyword = value;
+    setFilter('keyword', keyword);
+    getAddresses()
+  }, 500);
+
+  refreshGrid = () => {
+    const {getAddresses} =this.props;
+    getAddresses();
+  }
+  defaultColDef = {
+    resizable: true
+  }
+
+  render() {
+    const { addresses, pending_po_indices, pagination, fetching } = this.props;
+    return (
+      <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '90px' }}
+          title="Incomming POS"
+          extra={
+            [
+              <Select
+                key='1'
+                style={{ width: '95%', marginRight: 5  }}
+                placeholder='Search By Address'
+                onChange={this.handleRoleFilter}
+                allowClear
+              >
+                {
+                  addresses.map((item) => {
+                    const { title, id } = item;
+                    return (
+                      <Option key={id} value={id}>{title}</Option>
+                    );
+                  })
+                }
+              </Select>,
+              <div style={{ marginTop : '5px' }}>
+                <div style={{ float : 'right' }}>
+                  <Input
+                      suffix={
+                        <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                          <Icon type="question-circle" />
+                        </Tooltip>
+                      }
+                      key='2'
+                      placeholder="Search"
+                      style={{ width: '95%', marginRight: 5 }}
+                      onChange={(e) => {
+                        e.persist();
+                        this.setKeywordFilter(e);
+                      }}
+                    />
+                </div>
+              </div>
+            ]
+          }
+        />
+        <div style={{ height: 'calc(100% - 90px)' }}>
+          <Spin tip="Loading ....." spinning={fetching} size="large">
+            <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                deltaRowDataMode={false}
+                animateRows={true}
+                defaultColDef={this.defaultColDef}
+                columnDefs={this.columnDefinitions}
+                rowData={pending_po_indices}
+                rowHeight={30}
+                enableCellTextSelection={true}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+              />
+            </div>
+          </Spin>
+
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.page}
+                  defaultPageSize={pagination.per_page ? pagination.per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={20}
+                  onChange={this.onPageChange}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </div>
+      </div>
+    )
+  }
+};
+
+
+export default IncommingPosComponent;
