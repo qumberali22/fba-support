@@ -60,9 +60,14 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  lms_student_id                   :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -667,9 +672,18 @@ class User < ApplicationRecord
     end
   end
 
+  def user_name
+    "#{first_name.downcase}#{last_name.downcase}-#{id}".strip
+  end
+
   def owner_warehouses
     warehouse = company&.addresses&.find_by(owner_address: true)
     warehouse = warehouse.present? ? warehouse : company&.addresses&.find_by(default_address: true)
     warehouse = warehouse&.warehouse_address_for_internal_storage(id)
   end
+
+  def generate_temp_password
+    id.to_s + created_at.to_i.to_s
+  end
+
 end

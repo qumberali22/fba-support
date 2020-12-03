@@ -295,6 +295,7 @@ Rails.application.routes.draw do
           post :add_vendor
           delete :remove_account
           get :all_users
+          post :add_lms_id
         end
 
         member do
