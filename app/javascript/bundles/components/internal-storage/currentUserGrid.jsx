@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification, Checkbox } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 
@@ -383,6 +383,12 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
+            <Checkbox
+              style={{marginRight: '3px'}}
+              key="checkbox"
+            >
+              Gated
+            </Checkbox>,
             <Select
               key='dropdowm-warehouse'
               maxTagTextLength={10}
@@ -404,6 +410,14 @@ class Grid extends React.Component {
               placeholder='Search by Locations'
               onChange={this.selectLocation}>
                 {locationsList}
+            </Select>,
+            <Select
+              key='3'
+              placeholder='Search by vendors'
+              allowClear
+              style={{ width: '200px', marginRight: 5}}
+            >
+              <Option key="something" value={'something'}>{'somwthing'}</Option>
             </Select>,
             <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
             <Tooltip title="Export as xlsx">
