@@ -227,6 +227,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def download_recon_total_stat_file
+    pending_po_indices = PendingPoIndex.where(id: params[:ids])
+    file_url = GenerateReconGrandTotalService.generate_pending_po_indices_xlsx(pending_po_indices)
+    render json: {
+      file_url: file_url
+    }
+  end
+
   def export_for_expiry_dates
     pending_po_index = PendingPoIndex.find_by(id: params[:id])
     shipment_ids = pending_po_index.pending_pos.map{|po| po.work_orders.map{|wo| wo.inbound_shipment_item&.inbound_shipment&.id}}.flatten.reject(&:blank?).uniq
