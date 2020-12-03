@@ -391,3 +391,30 @@ export const getReconExcel = ({ ids }) => (dispatch) => {
       return { error };
     });
 };
+
+
+export const getExtraReconExel = ({ids}) => (dispatch) => {
+  dispatch({type: 'GET_GRAND_TOTAL_EXCEL_REQUEST'});
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/download_recon_total_stat_file',
+    params: {ids }
+  }).then(({data})=> {
+    const { file_url } = data || {};
+    dispatch({type: 'GET_GRAND_TOTAL_EXCEL_REQUEST_SUCCESS'});
+    return { link: file_url}
+  }).catch((error)=>{
+    if(axios.isCancel(error)) return;
+    const {response} = error || {};
+    const {data} = response || {};
+    const {message} = data || {};
+    notification.error({
+      message: 'GET PENDING PO INDICES',
+      description: message || error.message,
+      top: 65
+    });
+    dispatch({type: 'GET_GRAND_TOTAL_EXCEL_REQUEST_FAILED'});
+    return {error}
+  })
+}

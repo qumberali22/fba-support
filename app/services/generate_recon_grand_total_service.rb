@@ -48,9 +48,9 @@ class GenerateReconGrandTotalService
     File.write(output_file_url, xlsx_package.to_stream.read)
 
     file_name = if pending_po_indexes.count > 1
-                  "Total-Stats-by-pocode-#{pending_po_indexes.count}.xlsx"
+                  "Grand-Total-Report-#{pending_po_indexes.count}.xlsx"
                 else
-                  "#{pending_po_indexes.first.formatted_po_name}-Recon.xlsx"
+                  "#{pending_po_indexes.first.formatted_po_name}-Grand-Total-Report.xlsx"
                 end
     s3_object = S3_BUCKET.put_object({ key: file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url

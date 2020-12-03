@@ -907,6 +907,21 @@ class Grid extends React.Component {
     });
   }
 
+  handleGrandTotalExportAsXslx = () => {
+    const {getExtraReconExel} = this.props;
+    const {selectedRows} = this.state;
+    const ids = selectedRows.map(({id}) => id); 
+
+    getExtraReconExel({ ids }).then(({link})=>{
+      if(!link) return;
+
+      const anchor = document.createElement('a');
+      anchor.href = link;
+      anchor.setAttribute('download', `RECON._GRAND_EXCEL_${Date.now()}.xlsx`);
+      anchor.click();
+    });
+  }
+
   render() {
     const {
       pendingPoIndices,
@@ -953,7 +968,7 @@ class Grid extends React.Component {
         </div>
         <div style={{ height: 'calc(100% - 130px)' }}>
           <PageHeader
-            style={{ height: "54px" }}
+            style={{ height: "90px" }}
             title="Confirmed Purchase Orders"
             extra={[
               isAdmin && 
@@ -1010,24 +1025,40 @@ class Grid extends React.Component {
                 placeholder="Search ..."
                 style={{ width: 200, marginRight: '-5px' }}
               />,
-              <Button
-                style={{ marginRight: '-5px' }}
-                key='export-sale-data'
-                onClick={this.handleExportAsXslx}
-                type='primary'>
-                Export
-              </Button>,
-              <Button
-                disabled={!selectedRows || !selectedRows.length}
-                key='export-recon-data'
-                onClick={this.handleReconExcel}
-                icon='file-excel'
-                type='primary'>
-                Recon. Excel
-              </Button>
+              <div style={{marginTop : '5px'}}>
+                <div style={{float : 'right'}}>
+                  <Button
+                    style={{ marginRight: '2px' }}
+                    key='export-sale-data'
+                    onClick={this.handleExportAsXslx}
+                    type='primary'
+                  >
+                    Export
+                  </Button>
+                  <Button
+                    disabled={!selectedRows || !selectedRows.length}
+                    key='export-recon-data'
+                    onClick={this.handleReconExcel}
+                    icon='file-excel'
+                    type='primary'
+                    style={{ marginRight: '2px' }}
+                  >
+                    Recon. Excel
+                  </Button>
+                  <Button
+                    disabled={!selectedRows || !selectedRows.length}
+                    key="grand-export-recon-data"
+                    icon="file-excel"
+                    type="primary"
+                    onClick={this.handleGrandTotalExportAsXslx}
+                  >
+                    Grand Total Report
+                  </Button>
+                </div>
+              </div>
             ]}
           />
-          <div style={{ height: 'calc(100% - 54px)' }}>
+          <div style={{ height: 'calc(100% - 90px)' }}>
             <Spin tip="Loading..." spinning={fetching}>
               <div
                 className="ag-theme-balham"
