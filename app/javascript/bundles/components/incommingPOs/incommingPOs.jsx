@@ -140,7 +140,7 @@ class IncommingPosComponent extends Component {
   }
 
   render() {
-    const { addresses, pending_po_indices, pagination, fetching } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -218,8 +218,9 @@ class IncommingPosComponent extends Component {
                   showSizeChanger
                   onShowSizeChange={this.onPageSizeChange}
                   showQuickJumper
-                  total={20}
+                  total={total}
                   onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
                 />
               </Col>
               <Col span={1}>

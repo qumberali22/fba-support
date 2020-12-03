@@ -9,6 +9,7 @@ const initialState = {
   addresses: [],
   pending_po_indices: [],
   filters: [],
+  total: 0,
 };
 
 const incommingPOs = (state = initialState, action) => {
@@ -22,12 +23,13 @@ const incommingPOs = (state = initialState, action) => {
     };
   }
   case "GOT_ADDRESSES": {
-    const { addresses, pending_po_indices } = action.payload.data;
+    const { addresses, pending_po_indices, total } = action.payload.data;
     return {
       ...state,
       addresses,
       pending_po_indices,
       fetching: false,
+      total
     };
   }
   case "SET_PAGE_NUMBER":

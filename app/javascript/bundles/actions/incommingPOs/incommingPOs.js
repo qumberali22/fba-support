@@ -32,8 +32,8 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: "SET_PAGE_NUMBER", payload: { page } });
 };
 
-export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: "SET_PAGE_SIZE", payload: { pageSize } });
+export const setPageSize = (perPage) => (dispatch) => {
+  dispatch({ type: "SET_PAGE_SIZE", payload: { perPage } });
 };
 
 export const setFilter = (field, keyword) => (dispatch, getState) => {
