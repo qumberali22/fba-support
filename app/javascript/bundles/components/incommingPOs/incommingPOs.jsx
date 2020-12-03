@@ -97,7 +97,7 @@ class IncommingPosComponent extends Component {
       }
     },
     {
-      headerName: 'Received_At',
+      headerName: 'Received At',
       width: 170,
       field: 'received_at',
       cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss') : 'N/A')
@@ -144,13 +144,13 @@ class IncommingPosComponent extends Component {
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '90px' }}
           title="Incomming POS"
           extra={
             [
               <Select
                 key='1'
-                style={{ width: '180px', marginRight: 10 }}
+                style={{ width: '95%', marginRight: 5  }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
@@ -164,66 +164,71 @@ class IncommingPosComponent extends Component {
                   })
                 }
               </Select>,
-              <Input
-                suffix={
-                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
-                    <Icon type="question-circle" />
-                  </Tooltip>
-                }
-                key='2'
-                placeholder="Search"
-                style={{ width: '180px', marginRight: 10 }}
-                onChange={(e) => {
-                  e.persist();
-                  this.setKeywordFilter(e);
-                }}
-              />
-
+              <div style={{ marginTop : '5px' }}>
+                <div style={{ float : 'right' }}>
+                  <Input
+                      suffix={
+                        <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                          <Icon type="question-circle" />
+                        </Tooltip>
+                      }
+                      key='2'
+                      placeholder="Search"
+                      style={{ width: '95%', marginRight: 5 }}
+                      onChange={(e) => {
+                        e.persist();
+                        this.setKeywordFilter(e);
+                      }}
+                    />
+                </div>
+              </div>
             ]
           }
         />
-        <Spin tip="Loading ....." spinning={fetching} size="large">
-          <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              deltaRowDataMode={false}
-              animateRows={true}
-              defaultColDef={this.defaultColDef}
-              columnDefs={this.columnDefinitions}
-              rowData={pending_po_indices}
-              rowHeight={30}
-              enableCellTextSelection={true}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-            />
-          </div>
-        </Spin>
-
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.page}
-                defaultPageSize={pagination.per_page ? pagination.per_page : 25}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={20}
-                onChange={this.onPageChange}
+        <div style={{ height: 'calc(100% - 90px)' }}>
+          <Spin tip="Loading ....." spinning={fetching} size="large">
+            <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                deltaRowDataMode={false}
+                animateRows={true}
+                defaultColDef={this.defaultColDef}
+                columnDefs={this.columnDefinitions}
+                rowData={pending_po_indices}
+                rowHeight={30}
+                enableCellTextSelection={true}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
               />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
-              </div>
-            </Col>
-          </Row>
+            </div>
+          </Spin>
+
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.page}
+                  defaultPageSize={pagination.per_page ? pagination.per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={20}
+                  onChange={this.onPageChange}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
         </div>
       </div>
     )

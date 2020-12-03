@@ -1,3 +1,4 @@
+
 class React::IncommingPosController < ApplicationController
     before_action :authenticate_user!
   
