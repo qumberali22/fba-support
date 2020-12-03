@@ -120,8 +120,18 @@ class InboundShipment < ApplicationRecord
         locations: end_user(option[:current_user]).present? ? shipment_locations.where(user_id: end_user(option[:current_user]).id) : nil,
         generated_by: generated_by,
         disabled_for_user: disabled_for?(option[:current_user]),
-        created_on_fba: created_on_fba
+        created_on_fba: created_on_fba,
+        total_weight: total_weight,
+        missing_weight_count: missing_weight_count
       }
+  end
+
+  def total_weight
+    inbound_shipment_items.sum{|inbound_shipment_item| inbound_shipment_item.quantity_shipped * inbound_shipment_item.package_weight(user_id).to_f}
+  end
+
+  def missing_weight_count
+    inbound_shipment_items.select{|inbound_shipment_item| inbound_shipment_item.package_weight(user_id) == nil}.count
   end
 
   def end_user(current_user)
