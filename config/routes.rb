@@ -733,9 +733,8 @@ Rails.application.routes.draw do
   get '/react/staging-inventories' => 'react/staging_inventories#index'
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
-  # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
-  get '/react/incomming_pos' => 'react/incomming_pos#index'                                   #sdnkjfdhfgobjfn
+  get '/react/incomming_pos' => 'react/incomming_pos#index'
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
