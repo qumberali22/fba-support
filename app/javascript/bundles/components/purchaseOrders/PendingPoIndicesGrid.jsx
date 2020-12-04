@@ -266,6 +266,16 @@ class Grid extends React.Component {
     });
   };
 
+  handleDownloadVendorInvoice = (invoice_file) => {
+    if (invoice_file && invoice_file.url) {
+      const anchor = document.createElement('a');
+      anchor.href = invoice_file.url;
+      const file_name = invoice_file.url.split('/').pop();
+      anchor.setAttribute('download', file_name);
+      anchor.click();
+    }
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -752,7 +762,11 @@ class Grid extends React.Component {
                 style={{ width: 35, marginRight: "5px" }}
                 size="small"
                 onClick={() => {
-                  this.handleDownloadPurchaseOrderPDF(data);
+                  if (invoice_file && invoice_file.url) {
+                    this.handleDownloadVendorInvoice(invoice_file);
+                  } else {
+                    this.handleDownloadPurchaseOrderPDF(data);
+                  }
                 }}
               >
                 <Icon type='download' />
