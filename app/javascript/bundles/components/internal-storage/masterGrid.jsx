@@ -563,9 +563,7 @@ class Grid extends React.Component {
 
   handleExportExcel =() => {
     const {getExportProducts} = this.props;
-    console.log('In the master grid the export button is called ');
     getExportProducts({pagination: false , inventryOf: null}).then(({products})=>{
-      console.log('Products are as follow : ' , products);
       if(!products || !products.length) return ;
       
       const columns = this.columnApi
@@ -583,11 +581,9 @@ class Grid extends React.Component {
   }
 
   selectVendorFilter = (val) =>{
-    console.log('value in vendor search is this : ', val);
     const {setVendorFilter, getStorageLocationsItems} = this.props;
     setVendorFilter(val);
     getStorageLocationsItems();
-
   }
 
   render() {

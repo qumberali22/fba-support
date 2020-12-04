@@ -960,7 +960,6 @@ class Grid extends React.Component {
   }
 
   selectVendorFilter = (vendorIds) => {
-    console.log('vendors id is this in product list : ', vendorIds);
     const { setVendorNameFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     const { allInventory } = this.state;
     vendorIds = vendorIds.map((vendorId) => Number(vendorId));

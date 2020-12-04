@@ -145,7 +145,6 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const setFilter = ({ field, operator, value }) => (dispatch, getState) => {
   const { filters } = getState().currentUserInternalStorage;
-  console.log('Filters are these in setFilters : ', field,operator,value);
 
   const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
@@ -329,7 +328,6 @@ export const getWarehouses = () => (dispatch) => {
 };
 
 export const getExportProducts = () => (dispatch, getState) => {
-  console.log('In the actions this function is called ');
   const {filters} = getState().products;
   dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST'});
 
@@ -345,7 +343,6 @@ export const getExportProducts = () => (dispatch, getState) => {
       }
     }
   }).then(({data})=>{
-    console.log('data in current is this : ', data)
     const {locations} = data || {};
     dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS'})
 

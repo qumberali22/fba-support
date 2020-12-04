@@ -44,7 +44,6 @@ const masterInternalStorage = (state = initialState, action) => {
       };
     }
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS': {
-      console.log('payload is this : ', action.payload);
       const { totalRecords, locations, vendors } = action.payload;
       return {
         ...state,

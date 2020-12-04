@@ -351,7 +351,6 @@ class Grid extends React.Component {
   handleExportAsXslx = () => {
     const {getExportProducts} = this.props;
     getExportProducts().then(({products})=>{
-      console.log('Products are as follow : ' , products);
       if(!products || !products.length) return ;
       
       const columns = this.columnApi
@@ -369,7 +368,6 @@ class Grid extends React.Component {
   }
 
   selectVendorFilter = (vendorId) => {
-    console.log('this is the vendorID : ' ,vendorId);
     const {setFilter, getCurrentUserLocationsItems} =this.props;
     setFilter({field: 'vendor_id', operator: '=', value: vendorId});
     getCurrentUserLocationsItems();

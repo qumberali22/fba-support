@@ -4,9 +4,8 @@ import { notification } from 'antd';
 
 export const getStorageLocationsItems = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
-  console.log("pagnumber and pagesize is this : ",pageNumber, pageSize);
   const { filters, sortOptions } = getState().masterInternalStorage;
-  console.log('filters are these : ', filters);
+
   const filters_hash = {
     filters: (filters || []),
     sortOptions: (sortOptions || {})
@@ -20,10 +19,7 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash
     }
-  }).then(({ data }) => {
-    console.log('data is this : ', data);
-    return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data });
-  })
+  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }))
     .catch((error) => {
       if (axios.isCancel(error)) return;
       const { response } = error || {};
@@ -556,9 +552,8 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
 };
 
 export const setVendorFilter = (vendorId) => (dispatch , getState) => {
-  // console.log('Vendor id for filter is this : ', vendorId);
   const {filters} =getState().masterInternalStorage;
-  console.log('filters are these .......' , filters);
+
   const filterIndex = findIndex(filters, {field: 'vendor_id'});
 
   if (filterIndex === -1) {
@@ -578,9 +573,8 @@ export const setVendorFilter = (vendorId) => (dispatch , getState) => {
 }
 
 export const getExportProducts = ({pagination, inventryOf}) => (dispatch, getState) => {
-  // console.log('In the actions of master the getExportProduct function is called ');
   const {filters} = getState().products;
-  // console.log('The filters in the master grid includes this : ' ,filters);
+
   dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER'}); 
 
   return axios({
@@ -592,10 +586,8 @@ export const getExportProducts = ({pagination, inventryOf}) => (dispatch, getSta
       }
     }
   }).then(({data})=>{
-    console.log('data in the master grid is this : ' , data);
     const {locations} = data || {};
-    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS'})
-    // console.log(items);
+    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS'});
 
     return({products: locations})
   }).catch((error) => {

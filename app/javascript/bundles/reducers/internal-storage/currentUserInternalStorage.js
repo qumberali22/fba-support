@@ -54,7 +54,6 @@ export const currentUserInternalStorage = (state = initialState, action) => {
       };
     }
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS': {
-      console.log('this payload is comming : ', action.payload)
       const { totalRecords, locations, vendors } = action.payload;
       return {
         ...state,
