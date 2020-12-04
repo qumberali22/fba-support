@@ -313,7 +313,7 @@ class User < ApplicationRecord
         hash[:active_inventory] = seller_skus.where(status: "Active").count
         hash[:total_pos] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).count
         hash[:total_po_units] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum(:order_quantity)
-        hash[:total_recieved_units] = outbound_shipments.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum("box_qty * case_qty")
+        hash[:total_recieved_units] = work_orders_recieved_between(start_date, end_date).sum("box_qty * case_qty")
         hash[:total_sales] = sales_data[:total_sale_amount]
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:prep_fee] = sales_data[:prep_fee]
@@ -670,6 +670,10 @@ class User < ApplicationRecord
     else
       return true
     end
+  end
+
+  def work_orders_recieved_between(start_date, end_date)
+    work_orders.where(created_at: (start_date.beginning_of_day)..(end_date.end_of_day))
   end
 
   def user_name
