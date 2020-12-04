@@ -66,8 +66,8 @@ class GlobalReadReportWorker
         quantity = line["quantity"].to_i
         seller_sku_data['item_quantity'] = line["quantity"].to_i
 
-        open_date = Time.parse(line["open-date"])
-        seller_sku_data['open_date'] = Time.parse(line["open-date"])
+        open_date = Time.parse(line["open-date"]) if line["open-date"]
+        seller_sku_data['open_date'] = open_date
 
         image_url = line["image-url"].to_s
         seller_sku_data['image_url'] = line["image-url"].to_s
