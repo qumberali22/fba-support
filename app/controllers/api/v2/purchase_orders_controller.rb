@@ -163,6 +163,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def skip_gated
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
+    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
+    pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
     purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
     po_items = Po.where(id: purchase_order_ids)
     if po_items.blank?
@@ -263,10 +266,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:order_id], params[:po_names]].any?(&:blank?)
     pending_po_indices = PendingPoIndex.where(po_code: params[:po_names]).or(PendingPoIndex.where(po_name: params[:po_names]))
+    ((render json: {success: false, message: 'PO Not Found !'}, status: 404);return) if pending_po_indices.blank?
     pending_po_indices.each do |ppoi|
       next if ppoi.order_id == params[:order_id]
       ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     end
+    OrderInvoice.where(order_id: params[:order_id]).first_or_create
     pending_po_indices.update_all(order_id: params[:order_id])
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end

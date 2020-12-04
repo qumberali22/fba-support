@@ -265,3 +265,25 @@ export const confirmPayment = ({ invoiceId, amount, userId, current_default_sour
     return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED', success: false });
   });
 };
+
+export const getStorageInvoice = (invoiceId) => (dispatch, getState) => {
+  dispatch({ type: 'GET_STORAGE_INVOICE_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/storage_invoices/${invoiceId}`
+  }).then(({ data }) => {
+    const { storage_invoice } = data;
+
+    return dispatch({ type: 'GET_STORAGE_INVOICE_SUCCESS', payload: { storage_invoice } });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Get Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_STORAGE_INVOICE_FAILED' });
+  });
+};

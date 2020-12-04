@@ -371,4 +371,14 @@ class UserMailer < ApplicationMailer
     mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
   end
 
+  def notify_for_lms_lifter(user)
+    @user = user
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+  end
+
+  def notify_missing_lms_accounts(users)
+    @users = users
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+  end
+
 end
