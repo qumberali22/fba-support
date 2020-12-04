@@ -48,7 +48,7 @@ class Api::V2::LocationsController < ActionController::API
     location_items = location_items.where("seller_skus.vendor_id = ?", @vendor_id) if @vendor_id.present?
     location_items = location_items.gated_skus if @gated
     totalRecords = location_items.count
-    location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if @pagination
+    location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if params[:page_num] && params[:per_page]
     render json: {locations: location_items, totalRecords: totalRecords }, status: 200
   end
 
@@ -62,7 +62,7 @@ class Api::V2::LocationsController < ActionController::API
     location_items = location_items.where("seller_skus.vendor_id = ?", @vendor_id) if @vendor_id.present?
     location_items = location_items.gated_skus if @gated
     totalRecords = location_items.count
-    location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if @pagination
+    location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if params[:page_num] && params[:per_page]
     render json: {locations: location_items, totalRecords: totalRecords }, status: 200
   end
 
@@ -224,8 +224,6 @@ class Api::V2::LocationsController < ActionController::API
         @vendor_id = filter[:value]
       when "gated"
         @gated = filter[:value]
-      when "pagination"
-        @pagination = filter[:value]
       end
     end
   end
