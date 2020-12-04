@@ -56,7 +56,7 @@ class LocationItem < ApplicationRecord
       outbound_shipment_id: outbound_shipment_id,
       location: location,
       stored_item: storeditem,
-      vendor: stored_item&.vendor,
+      vendor: storeditem&.vendor,
       user: user,
       exist_in_work_order: work_orders.present?,
       created_at: created_at,
