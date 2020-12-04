@@ -299,6 +299,7 @@ Rails.application.routes.draw do
 
         member do
           put :add_credit
+          get :credit_summary
         end
       end
       resources :charges do
@@ -320,7 +321,9 @@ Rails.application.routes.draw do
       resources :distro_charges do
         collection do
           post :add_card
+          get :list_cards
           post :create_charge
+          post :mark_as_charged
         end
       end
       resources :companies do
@@ -410,6 +413,8 @@ Rails.application.routes.draw do
           get :download_recon_file
           get :export_for_expiry_dates
           get :combined_data_of_pos
+          get :incomplete
+          patch :received
         end
         member do
           post :send_email
@@ -596,6 +601,8 @@ Rails.application.routes.draw do
         end
       end
       resources :drop_ships,  only: [:index, :create, :update, :destroy]
+
+      resources :order_invoices, only: [:update]
     end
   end
 
@@ -728,8 +735,8 @@ Rails.application.routes.draw do
   get '/react/staging-inventories' => 'react/staging_inventories#index'
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
-  # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
+  get '/react/incomming_pos' => 'react/incomming_pos#index'
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'

@@ -31,6 +31,12 @@ const COMBINED_ORDER_PO_COLUMNS = [
     field: 'distro_cost',
     width: 100,
     exportRenderer: ({ value }) => ((value && (value.cost || value.cost === 0)) ? formatDefaultCurrency({ value: value.cost }) : 'N/A')
+  },
+  {
+    headerName: 'Per Item Cost',
+    field: 'pending_po_costs',
+    width: 100,
+    exportRenderer: ({ value }) => (value && value.length ? uniq(value).toString() : 'N/A')
   }
 ];
 

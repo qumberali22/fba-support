@@ -100,6 +100,7 @@
 #  stranded                                 :boolean          default(FALSE)
 #  ship_fee                                 :float(24)        default(0.0)
 #  quanity_to_be_expired_in_month           :integer
+#  stranded_reason                          :string(255)
 #
 # Indexes
 #
@@ -376,7 +377,7 @@ class SellerSku < ApplicationRecord
   end
 
   def sellable_cost
-    quantity_for_restocking * cost
+    quantity_for_restocking * cost.to_f
   end
 
   def update_filterable_data

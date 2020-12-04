@@ -102,6 +102,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Pending Po Index status #{pending_po_indices_params[:pending_status]} not valid."}, status: 422);return) if (pending_po_indices_params[:pending_status] && !(PendingPoIndex::pending_statuses.keys.include?(pending_po_indices_params[:pending_status])))
 
+    if (pending_po_indices_params[:company_address_id].present?) && params[:change_warehouse]
+      ((render json: {success: false, message: "You can't change warehouse as some items already received at current warehouse."}, status: 422);return) if @pending_po_index.pending_pos.sum(:received_quantity) > 0
+    end
+
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
       order_data = nil
@@ -135,6 +139,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def destroy
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "You cannot delete this Pending Po Index because it's already charged!"});return) if @pending_po_index.charged
     if @pending_po_index.pending_pos.where.not(received_quantity: 0).present?
       render json: {
         success: false,
@@ -244,6 +249,31 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       response =  { po_stat: current_user.po_stat }
     end
     render json: response
+  end
+
+  def incomplete
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids)
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || []
+
+    filters.each do |filter|
+      pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
+      pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
+    end
+
+    render json: {
+      status: 200,
+      addresses: addresses,
+      total: pending_po_indices.count,
+      pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
+    }
+  end
+
+  def received
+    PendingPoIndex.where(id: JSON.parse(params[:pending_po_indices_ids])).update_all(received_at: Date.current)
+    render json: { status: 200, message: "Successfully Updated!" }
   end
 
   private

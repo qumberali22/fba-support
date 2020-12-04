@@ -326,3 +326,43 @@ export const getWarehouses = () => (dispatch) => {
       dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_FAILED' });
     });
 };
+
+
+export const getExportProducts = ({withoutPagination, inventryOf}) => (dispatch, getState) => {
+  console.log('In the actions this function is called ');
+  const {filters} = getState().products;
+  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST'});
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus',
+    params:{
+      without_pagination: withoutPagination,
+      inventory_of : inventryOf,
+      filters_hash:{
+        filters: (filters || [])
+      }
+    }
+  }).then(({data})=>{
+    const {items} = data || {};
+    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS'})
+    console.log(items);
+
+    return({products: items})
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS' });
+    return { error };
+  })
+}

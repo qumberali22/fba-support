@@ -31,6 +31,54 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
+export const getUserCards = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_USER_CARDS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { cards } = data;
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards.data });
+    }
+    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET USER CARDS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+  });
+};
+
+export const getCreditSummary = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_CREDIT_SUMMARY_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/users/${userId}/credit_summary`
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status) {
+      const { summary_data: creditSummaryData } = data;
+      return dispatch({ type: 'GET_CREDIT_SUMMARY_SUCCESS', payload: creditSummaryData });
+    }
+    return dispatch({ type: 'GET_CREDIT_SUMMARY_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET CREDIT SUMMARY',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_CREDIT_SUMMARY_FAILED' });
+  });
+};
+
 export const UploadInvoice = (invoice, fileName, contentType) => (dispatch) => {
   dispatch({ type: 'UPLOAD_VENDOR_FILE_REQUEST' });
   return axios({
@@ -245,7 +293,7 @@ export const getUniqueAsinsWithDistroCosts = (orderId) => (dispatch) => {
   });
 };
 
-export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
+export const updatePendingPoIndices = ({ id, updateObj, changeWarehouse = null }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_REQUEST' });
   const pending_po_index = updateObj;
   return axios({
@@ -253,22 +301,31 @@ export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${id}`,
     params: {
       id,
-      pending_po_index
+      pending_po_index,
+      change_warehouse: changeWarehouse
     }
   }).then(({ data }) => {
     const { success } = data;
     if (success) {
       return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_SUCCESS', payload: data });
     }
+    const { message } = data;
+    notification.warning({
+      message: 'UPDATE PENDING PO INDICES',
+      description: message,
+      top: 65
+    });
     return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
   }).catch((error) => {
+    const errorMessage = error && error.response && error.response.data && error.response.data.message ? error.response.data.message : error.message;
     notification.error({
       message: 'UPDATE PENDING PO FAILED',
-      description: error.message,
+      description: errorMessage,
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
+    dispatch({ type: 'UPDATE_PENDING_PO_INDICES_COMBINED_ORDERS_FAILED' });
+    return Promise.reject();
   });
 };
 
@@ -314,7 +371,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
   });
 };
 
-export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
+export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'post',
@@ -324,14 +381,16 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
     },
     params: {
       amount,
-      pending_po_index_id: pendingPoIndexId
+      pending_po_index_id: pendingPoIndexId,
+      source: cardId
     }
   }).then(({ data }) => {
     const {
       success,
       message,
       charge,
-      pending_po_index: pendingPoIndex
+      pending_po_index: pendingPoIndex,
+      order_data: orderData
     } = data;
     if (success) {
       let notiMessage = 'Payment successful !';
@@ -345,7 +404,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { success, pendingPoIndex } });
+      return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_SUCCESS', payload: { success, pendingPoIndex, orderData } });
     }
 
     notification.warning({
@@ -378,7 +437,73 @@ export const confirmPayment = ({ amount, pendingPoIndexId }) => (dispatch) => {
   });
 };
 
-export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (dispatch) => {
+export const markInvoiceAsCharged = ({
+  amount,
+  pendingPoIndexId
+}) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_INVOICE_CHARGED_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/distro_charges/mark_as_charged',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    data: {
+      amount,
+      pending_po_index_id: pendingPoIndexId
+    }
+  }).then(({ data }) => {
+    const {
+      success,
+      pending_po_index: pendingPoIndex,
+      order_data: orderData
+    } = data;
+    if (success) {
+      notification.success({
+        message: 'Mark Invoice as Charged',
+        description: 'Invoice Marked as Charged successfully!',
+        top: 65,
+        duration: 4
+      });
+      return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_SUCCESS', payload: { success, pendingPoIndex, orderData } });
+    }
+
+    notification.warning({
+      message: 'Mark Invoice as Charged',
+      description: 'Invoice could not be Marked as Charged!',
+      top: 65,
+      duration: 4
+    });
+
+    return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_FAILED', payload: { success } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'Mark Invoice as Charged',
+        description: data.message,
+        top: 65,
+        duration: 4
+      });
+      return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_FAILED', success: false });
+    }
+    notification.error({
+      message: 'Mark Invoice as Charged',
+      description: error.message,
+      top: 65,
+      duration: 4
+    });
+    return dispatch({ type: 'MARK_AS_INVOICE_CHARGED_FAILED', success: false });
+  });
+};
+
+export const confirmCreditPayment = ({
+  amount,
+  userId,
+  pendingPoIndexId,
+  warehouseReceivedCostInUnits
+}) => (dispatch) => {
   dispatch({ type: 'CONFIRM_CREDIT_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'put',
@@ -388,7 +513,8 @@ export const confirmCreditPayment = ({ amount, userId, pendingPoIndexId }) => (d
     },
     params: {
       credit_amount: amount,
-      pending_po_index_id: pendingPoIndexId
+      pending_po_index_id: pendingPoIndexId,
+      warehouse_received_cost_in_units: warehouseReceivedCostInUnits
     }
   }).then(({ data }) => {
     const {
@@ -479,6 +605,24 @@ export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
     });
     return dispatch({ type: 'ATTACH_MULTIPLE_POS_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'ATTACH MULTIPLE POS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'ATTACH_MULTIPLE_POS_FAILED' });
+    }
+
+    notification.error({
+      message: 'ATTACH MULTIPLE POS',
+      description: error.message,
+      top: 65
+    });
+
     notification.error({
       message: 'ATTACH MULTIPLE POS',
       description: error.message,
@@ -623,10 +767,54 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageNumber } });
 };
 
+export const resetCards = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'RESET_CARDS', payload: { pageNumber } });
+};
+
+export const resetCreditSummaryData = () => (dispatch) => {
+  dispatch({ type: 'RESET_CREDIT_SUMMARY_DATA' });
+};
+
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageSize } });
 };
 
 export const resetPendingPoAsins = () => (dispatch) => {
   dispatch({ type: 'RESET_UNIQUE_ASINS' });
+};
+
+export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/order_invoices/${id}`,
+    params: {
+      order_invoice: {
+        vendor_invoiced_amount
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'UPDATE VENDOR INVOICE AMOUNT',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_SUCCESS' });
+    }
+    notification.warning({
+      message: 'UPDATE VENDOR INVOICE AMOUNT',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE VENDOR INVOICE AMOUNT',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
+  });
 };
