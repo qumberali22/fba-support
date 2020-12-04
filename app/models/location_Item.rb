@@ -39,6 +39,7 @@ class LocationItem < ApplicationRecord
   has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
 
   scope :without_work_order, -> {where(outbound_shipment_id: nil)}
+  scope :gated_skus, -> { where.not("seller_skus.sku_status = 'OK'").where("seller_skus.stranded = true") }
 
   def as_json(attrs = {})
     {
@@ -55,6 +56,7 @@ class LocationItem < ApplicationRecord
       outbound_shipment_id: outbound_shipment_id,
       location: location,
       stored_item: storeditem,
+      vendor: stored_item&.seller_sku&.recent_vendor,
       user: user,
       exist_in_work_order: work_orders.present?,
       created_at: created_at,
