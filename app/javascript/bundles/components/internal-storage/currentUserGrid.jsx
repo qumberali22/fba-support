@@ -6,6 +6,7 @@ import { isEmpty } from 'lodash';
 import AddToWorkOrderModal from './AddToWorkOrderModal';
 import RelabelModal from './RelabelModal';
 import {exportAsXlsx} from '../../actions/utils/export';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { confirm } = Modal;
 const { Group } = Input;
@@ -39,7 +40,8 @@ class Grid extends React.Component {
   state = {
     quantityForPO: -1,
     selectedRow: {},
-    isModalForReListVisible: false
+    isModalForReListVisible: false,
+    check: false
   }
 
   componentDidMount() {
@@ -348,7 +350,7 @@ class Grid extends React.Component {
 
   handleExportAsXslx = () => {
     const {getExportProducts} = this.props;
-    getExportProducts({withoutPagination: true , inventryOf: null}).then(({products})=>{
+    getExportProducts().then(({products})=>{
       console.log('Products are as follow : ' , products);
       if(!products || !products.length) return ;
       
@@ -366,14 +368,28 @@ class Grid extends React.Component {
     })
   }
 
+  selectVendorFilter = (vendorId) => {
+    console.log('this is the vendorID : ' ,vendorId);
+    const {setFilter, getCurrentUserLocationsItems} =this.props;
+    setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+    getCurrentUserLocationsItems();
+  }
+
   render() {
     const { currentUserInternalStorage } = this.props;
-    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[] } = currentUserInternalStorage;
+    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[],vendors } = currentUserInternalStorage;
     let locationsList = [];
+    let vendorNameList=[];
     if (locations && locations.length) {
       locationsList = locations.map(({id, pallet, row}) => {
         return <Option key={id}>{`${row}${pallet}`}</Option>;
       });
+    }
+
+    if(vendors && vendors.length){
+      vendorNameList = vendors.map(({id, name})=>{
+        return <Option key={id}>{`${name}`}</Option>
+      })
     }
 
     const warehousesOptions = warehouses.map(({ warehouse_id, name }) => <Option key={warehouse_id}>{name}</Option>);
@@ -386,6 +402,7 @@ class Grid extends React.Component {
             <Checkbox
               style={{marginRight: '3px'}}
               key="checkbox"
+              // checked={this.state.check}
             >
               Gated
             </Checkbox>,
@@ -411,14 +428,26 @@ class Grid extends React.Component {
               onChange={this.selectLocation}>
                 {locationsList}
             </Select>,
-            <Select
-              key='3'
-              placeholder='Search by vendors'
-              allowClear
-              style={{ width: '200px', marginRight: 5}}
+            <SuperSelect
+              key="super select"
+              loading={fetching}
+              showSearch
+              optionFilterProp='children'
+              maxTagCount={1}
+              maxTagTextLength={6}
+              showSearch
+              optionFilterProp='children'
+              style={{width: '200px', marginRight: 3}}
+              placeholder="Search by Vendors"
+              onChange={this.selectVendorFilter}
+              notFoundContent={
+                <div style={{ textAlign: 'center' }}>
+                  Not Found
+                </div>
+              }
             >
-              <Option key="something" value={'something'}>{'somwthing'}</Option>
-            </Select>,
+              {vendorNameList}
+            </SuperSelect>,
             <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
             <Tooltip title="Export as xlsx">
               <Button

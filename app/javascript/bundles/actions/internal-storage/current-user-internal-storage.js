@@ -145,6 +145,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const setFilter = ({ field, operator, value }) => (dispatch, getState) => {
   const { filters } = getState().currentUserInternalStorage;
+  console.log('Filters are these in setFilters : ', field,operator,value);
 
   const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
@@ -327,28 +328,28 @@ export const getWarehouses = () => (dispatch) => {
     });
 };
 
-
-export const getExportProducts = ({withoutPagination, inventryOf}) => (dispatch, getState) => {
+export const getExportProducts = () => (dispatch, getState) => {
   console.log('In the actions this function is called ');
   const {filters} = getState().products;
   dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST'});
 
   return axios({
     method: 'get',
-    url: '/api/v2/seller_skus',
+    // url: '/api/v2/seller_skus',
+    url: '/api/v2/locations/stored_items_by_user',
     params:{
-      without_pagination: withoutPagination,
-      inventory_of : inventryOf,
+      // without_pagination: withoutPagination,
+      // inventory_of : inventryOf,
       filters_hash:{
         filters: (filters || [])
       }
     }
   }).then(({data})=>{
-    const {items} = data || {};
+    console.log('data in current is this : ', data)
+    const {locations} = data || {};
     dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS'})
-    console.log(items);
 
-    return({products: items})
+    return({products: locations})
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     

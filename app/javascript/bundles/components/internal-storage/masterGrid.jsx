@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification, Checkbox } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,6 +7,8 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
+import {exportAsXlsx} from '../../actions/utils/export';
+import SuperSelect from '../customComponents/SuperSelect';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -559,6 +561,35 @@ class Grid extends React.Component {
     getStorageLocationsItems();
   }, 500)
 
+  handleExportExcel =() => {
+    const {getExportProducts} = this.props;
+    console.log('In the master grid the export button is called ');
+    getExportProducts({pagination: false , inventryOf: null}).then(({products})=>{
+      console.log('Products are as follow : ' , products);
+      if(!products || !products.length) return ;
+      
+      const columns = this.columnApi
+        .getAllDisplayedColumns()
+        .map(({ colDef }) => colDef)
+        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: products,
+          columns,
+          sheetName: 'Products',
+          fileName: `Products_${Date.now()}`,
+        })
+    })
+  }
+
+  selectVendorFilter = (val) =>{
+    console.log('value in vendor search is this : ', val);
+    const {setVendorFilter, getStorageLocationsItems} = this.props;
+    setVendorFilter(val);
+    getStorageLocationsItems();
+
+  }
+
   render() {
     const {
       totalRecords,
@@ -580,6 +611,7 @@ class Grid extends React.Component {
 
     let locationsList = [];
     let usersList = [];
+    let vendorNameList =[];
 
     if (locations && locations.length) {
       locationsList = locations.map(({id, pallet, row}) => {
@@ -605,12 +637,23 @@ class Grid extends React.Component {
         );
       });
     }
+    if(vendors && vendors.length){
+      vendorNameList = vendors.map(({id, name})=>{
+        return <Option key={id}>{`${name}`}</Option>
+      })
+    }
     return (
       <div id='mainDivForMastersInternalStorage' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
+            <Checkbox 
+              style={{marginRight: '3px'}}
+              key="checkbox"
+            >
+              Gated
+            </Checkbox>,
             <Tooltip
               title='Add to Internal Storage'
               key='1'>
@@ -645,7 +688,34 @@ class Grid extends React.Component {
               onChange={this.selectUserFilter}>
                 {usersList}
             </Select>,
+            <SuperSelect
+              key="super select"
+              loading={fetching}
+              showSearch
+              optionFilterProp='children'
+              maxTagCount={1}
+              maxTagTextLength={6}
+              showSearch
+              optionFilterProp='children'
+              style={{width: '200px', marginRight: 3}}
+              placeholder="Search by Vendors"
+              onChange={this.selectVendorFilter}
+              notFoundContent={
+                <div style={{ textAlign: 'center' }}>
+                  Not Found
+                </div>
+              }
+            >
+              {vendorNameList}
+            </SuperSelect>,
             <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <Tooltip title="Export as xlsx">
+              <Button 
+                type="primary" 
+                icon="export" 
+                onClick={this.handleExportExcel}
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

@@ -36,22 +36,27 @@ const masterInternalStorage = (state = initialState, action) => {
     case 'UPDATE_LOCATION_ITEM_REQUEST':
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'REMOVE_STORED_ITEM_REQUEST':
-    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST': {
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST':
+    case 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER': {
       return {
         ...state,
         fetching: true
       };
     }
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS': {
-      const { totalRecords, locations } = action.payload;
+      console.log('payload is this : ', action.payload);
+      const { totalRecords, locations, vendors } = action.payload;
       return {
         ...state,
         locationsItems: locations,
         totalRecords,
+        vendors,
         fetching: false
       };
     }
-    case 'SAVE_ITEM_FOR_STORAGE_SUCCESS': {
+    case 'SAVE_ITEM_FOR_STORAGE_SUCCESS':
+    case 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS':
+    case 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_FAILED': {
       return {
         ...state,
         fetching: false
@@ -128,7 +133,8 @@ const masterInternalStorage = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_FILTERS_MASTER_LOCATIONS': {
+    case 'SET_FILTERS_MASTER_LOCATIONS':
+    case 'SET_FILTERS_MASTER_VENDORS': {
       return {
         ...state,
         ...action.payload

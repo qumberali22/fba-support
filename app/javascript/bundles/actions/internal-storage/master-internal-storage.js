@@ -4,7 +4,9 @@ import { notification } from 'antd';
 
 export const getStorageLocationsItems = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
+  console.log("pagnumber and pagesize is this : ",pageNumber, pageSize);
   const { filters, sortOptions } = getState().masterInternalStorage;
+  console.log('filters are these : ', filters);
   const filters_hash = {
     filters: (filters || []),
     sortOptions: (sortOptions || {})
@@ -18,7 +20,10 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash
     }
-  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }))
+  }).then(({ data }) => {
+    console.log('data is this : ', data);
+    return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data });
+  })
     .catch((error) => {
       if (axios.isCancel(error)) return;
       const { response } = error || {};
@@ -549,3 +554,64 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const setVendorFilter = (vendorId) => (dispatch , getState) => {
+  // console.log('Vendor id for filter is this : ', vendorId);
+  const {filters} =getState().masterInternalStorage;
+  console.log('filters are these .......' , filters);
+  const filterIndex = findIndex(filters, {field: 'vendor_id'});
+
+  if (filterIndex === -1) {
+    if (vendorId) {
+      filters.push({
+        field: 'vendor_id',
+        operator: '=',
+        value: vendorId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_MASTER_VENDORS', payload: { filters } });
+}
+
+export const getExportProducts = ({pagination, inventryOf}) => (dispatch, getState) => {
+  // console.log('In the actions of master the getExportProduct function is called ');
+  const {filters} = getState().products;
+  // console.log('The filters in the master grid includes this : ' ,filters);
+  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER'}); 
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/stored_items',
+    params:{
+      filters_hash:{
+        filters: (filters || [])
+      }
+    }
+  }).then(({data})=>{
+    console.log('data in the master grid is this : ' , data);
+    const {locations} = data || {};
+    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS'})
+    // console.log(items);
+
+    return({products: locations})
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_FAILED' });
+    return { error };
+  })
+}
