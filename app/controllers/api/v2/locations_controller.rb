@@ -63,7 +63,7 @@ class Api::V2::LocationsController < ActionController::API
     location_items = location_items.gated_skus if @gated
     totalRecords = location_items.count
     location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if params[:page_num] && params[:per_page]
-    render json: {locations: location_items, totalRecords: totalRecords }, status: 200
+    render json: {locations: location_items, vendors: Vendor.joins(vendoritems: :location_items).distinct, totalRecords: totalRecords }, status: 200
   end
 
   def create
