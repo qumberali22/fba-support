@@ -60,9 +60,12 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  lms_student_id                   :integer
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  users_data                       :text(65535)
 #
@@ -310,7 +313,7 @@ class User < ApplicationRecord
         hash[:active_inventory] = seller_skus.where(status: "Active").count
         hash[:total_pos] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).count
         hash[:total_po_units] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum(:order_quantity)
-        hash[:total_recieved_units] = outbound_shipments.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum("box_qty * case_qty")
+        hash[:total_recieved_units] = work_orders_recieved_between(start_date, end_date).sum("box_qty * case_qty")
         hash[:total_sales] = sales_data[:total_sale_amount]
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:prep_fee] = sales_data[:prep_fee]
@@ -669,9 +672,22 @@ class User < ApplicationRecord
     end
   end
 
+  def work_orders_recieved_between(start_date, end_date)
+    work_orders.where(created_at: (start_date.beginning_of_day)..(end_date.end_of_day))
+  end
+
+  def user_name
+    "#{first_name.downcase}#{last_name.downcase}-#{id}".strip
+  end
+
   def owner_warehouses
     warehouse = company&.addresses&.find_by(owner_address: true)
     warehouse = warehouse.present? ? warehouse : company&.addresses&.find_by(default_address: true)
     warehouse = warehouse&.warehouse_address_for_internal_storage(id)
   end
+
+  def generate_temp_password
+    id.to_s + created_at.to_i.to_s
+  end
+
 end

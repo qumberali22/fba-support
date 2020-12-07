@@ -197,6 +197,15 @@ class InboundShipmentItem < ApplicationRecord
     item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
   end
 
+  def package_weight(user_id)
+    if pending_po.present? && pending_po.vendorasin.present? && pending_po.vendorasin.packageweight.present?
+      pending_po.vendorasin.packageweight
+    else
+      sku = SellerSku.where(user_id: user_id, sku: seller_sku).last
+      sku&.vendorasin&.packageweight
+    end
+  end
+
   private
 
   def number_to_currency(str)

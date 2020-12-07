@@ -267,6 +267,7 @@ class PendingPo < ApplicationRecord
       hash["shipped_to_amz_in_units"] = shipped_to_amz_in_units
       hash["warehouse_received_quantity"] = warehouse_received_quantity
       hash["warehouse_received_quantity_in_units"] = warehouse_received_quantity_in_units
+      hash["warehouse_received_cost_in_units"] = warehouse_received_cost_in_units
       hash["warehouse_pending_quantity"] = warehouse_pending_quantity
       hash["warehouse_pending_quantity_in_units"] = warehouse_pending_quantity_in_units
       hash["amz_received_quantity"] = amz_received_quantity

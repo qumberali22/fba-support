@@ -176,7 +176,7 @@ namespace :pay_invoices do
         wos.each do |wo|
           csv << [wo.vendor_owner_name, wo.received_quantity,
                   wo.bundle_quantity, wo.cost, wo.vendor_name,
-                  wo.sellersku, wo.purchase_order_name]
+                  wo.sellersku, wo.po_code]
         end
       end
     end
