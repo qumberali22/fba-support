@@ -15,7 +15,7 @@ const initialState = {
   addToWorkOrder: {
     fetching: false,
     locationItem: {}
-  }
+  },
 };
 
 export const currentUserInternalStorage = (state = initialState, action) => {

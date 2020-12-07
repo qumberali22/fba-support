@@ -551,26 +551,23 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
     });
 };
 
-export const setVendorFilter = (vendorId) => (dispatch , getState) => {
-  const {filters} =getState().masterInternalStorage;
+export const setFilter = ({ field, operator, value }) => (dispatch, getState) => {
+  const { filters } = getState().masterInternalStorage;
 
-  const filterIndex = findIndex(filters, {field: 'vendor_id'});
-
+  const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
-    if (vendorId) {
-      filters.push({
-        field: 'vendor_id',
-        operator: '=',
-        value: vendorId
-      });
+    if (value) {
+      filters.push({ field, operator, value });
     }
-  } else if (userId) {
-    filters[filterIndex].value = userId;
-  } else if (!userId) {
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else {
     filters.splice(filterIndex, 1);
   }
+  console.log('Filters in the actions of current-user-local-storage is this: ', filters);
+
   dispatch({ type: 'SET_FILTERS_MASTER_VENDORS', payload: { filters } });
-}
+};
 
 export const getExportProducts = ({pagination, inventryOf}) => (dispatch, getState) => {
   const {filters} = getState().products;

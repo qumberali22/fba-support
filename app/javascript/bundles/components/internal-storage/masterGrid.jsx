@@ -580,9 +580,17 @@ class Grid extends React.Component {
     })
   }
 
-  selectVendorFilter = (val) =>{
-    const {setVendorFilter, getStorageLocationsItems} = this.props;
-    setVendorFilter(val);
+  selectVendorFilter = (vendorId) =>{
+    const {setFilter, getStorageLocationsItems} = this.props;
+  
+    setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+    getStorageLocationsItems();
+  }
+
+  checkStateHandler = ({target: {checked}}) => {
+    const {setFilter, getStorageLocationsItems} = this.props;
+    
+    setFilter({field: 'gated', operator: '=', value: checked});
     getStorageLocationsItems();
   }
 
@@ -647,6 +655,7 @@ class Grid extends React.Component {
             <Checkbox 
               style={{marginRight: '3px'}}
               key="checkbox"
+              onClick={this.checkStateHandler}
             >
               Gated
             </Checkbox>,
@@ -692,6 +701,7 @@ class Grid extends React.Component {
               maxTagCount={1}
               maxTagTextLength={6}
               showSearch
+              allowClear
               optionFilterProp='children'
               style={{width: '200px', marginRight: 3}}
               placeholder="Search by Vendors"

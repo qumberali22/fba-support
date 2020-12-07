@@ -801,6 +801,7 @@ class Grid extends React.Component {
 
   createSalesListFromData = (aggregate_data) => {
     const salesList = [];
+    console.log('this is aggregate_data in sale report grid: ', aggregate_data);
     Object.entries(aggregate_data).forEach(([key, value]) => {
       if (key.includes('orders')){
         salesList.push({key: 'Orders', value, color: '#E9AD02'});
@@ -905,6 +906,7 @@ class Grid extends React.Component {
     let salesList = [];
     let vendorNamesList = [];
     if (aggregate_data && (!isEmpty(aggregate_data))){
+      console.log('Aggregate data is this: ', aggregate_data);
       salesList = this.createSalesListFromData(aggregate_data);
     }
     if (vendors && vendors.length) {
@@ -1034,7 +1036,7 @@ class Grid extends React.Component {
                 <HighchartsReact
                   highcharts={Highcharts}
                   options={chartOptions}
-                  constructorType='stockChart'
+                  constructorType='`stockChart`'
                 />
               </Col>
             </Spin>

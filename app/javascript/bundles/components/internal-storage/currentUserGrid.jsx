@@ -41,7 +41,6 @@ class Grid extends React.Component {
     quantityForPO: -1,
     selectedRow: {},
     isModalForReListVisible: false,
-    check: false
   }
 
   componentDidMount() {
@@ -369,7 +368,15 @@ class Grid extends React.Component {
 
   selectVendorFilter = (vendorId) => {
     const {setFilter, getCurrentUserLocationsItems} =this.props;
+    
     setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+    getCurrentUserLocationsItems();
+  }
+
+  checkStateHandler = ({target: {checked}}) =>{
+    const {setFilter, getCurrentUserLocationsItems} = this.props;
+
+    setFilter({field: 'gated', operator: '=', value: checked});
     getCurrentUserLocationsItems();
   }
 
@@ -400,7 +407,7 @@ class Grid extends React.Component {
             <Checkbox
               style={{marginRight: '3px'}}
               key="checkbox"
-              // checked={this.state.check}
+              onClick={this.checkStateHandler}
             >
               Gated
             </Checkbox>,
@@ -434,6 +441,7 @@ class Grid extends React.Component {
               maxTagCount={1}
               maxTagTextLength={6}
               showSearch
+              allowClear
               optionFilterProp='children'
               style={{width: '200px', marginRight: 3}}
               placeholder="Search by Vendors"
