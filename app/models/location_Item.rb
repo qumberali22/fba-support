@@ -89,12 +89,10 @@ class LocationItem < ApplicationRecord
 
   def assign_same_shipments
     return if relist_sku.blank? || relist_asin.blank?
-    related_location_items = LocationItem.without_work_order.where(seller_sku_id: storeditem.seller_sku_id, user_id: user_id, relist_sku: nil, relist_asin: nil)
+    related_location_items = LocationItem.joins(:storeditem).without_work_order.where("vendoritems.seller_sku_id = ?", storeditem.seller_sku_id).where(user_id: user_id, relist_sku: nil, relist_asin: nil, warehouse_id: warehouse_id)
     related_location_items.update_all(
       relist_status: 'Completed',
-      relist_message: 'Completed Successfully!',
-      relist_sku: relist_sku,
-      relist_asin: relist_asin,
+      relist_message: 'Completed Successfully!'
     )
   end
 

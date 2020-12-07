@@ -38,15 +38,15 @@ class Location < ApplicationRecord
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
       return ["Wrong identifier provided!", 422] if [item[:storeditem_id]].any?(&:blank?)
       location_item = add_location_item(item)
-      vendoritem = Vendoritem.find_by_id(item[:storeditem_id])
-      if vendoritem.seller_sku.blank?
-        if vendoritem.vendorasin.asin.present?
-          UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
-          location_item.update(relist_status: "Pending")
-        end
-      else
-        location_item.update(relist_status: "Completed")
-      end
+      # vendoritem = Vendoritem.find_by_id(item[:storeditem_id])
+      # if vendoritem.seller_sku.blank?
+      #   if vendoritem.vendorasin.asin.present?
+          # UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
+          # location_item.update(relist_status: "Pending")
+        # end
+      # else
+        # location_item.update(relist_status: "Completed")
+      # end
     end
 
     ['Items Added/Updated successfully!', 200]

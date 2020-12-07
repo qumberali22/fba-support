@@ -98,11 +98,24 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def relist
-    vendoritem = @location_item.storeditem
+    storeditem = @location_item.storeditem
+    vendor = storeditem.vendor
     @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
+    if @seller_sku.present? && (@vendorasin.seller_skus.find_by_sku(params[:new_sku]).present?)
+      vendor_name = (vendor.name.include? "ReLabel") ? vendor.name : vendor.name + " ReLabel"
+      vendor = storeditem.user.vendors.where(name: vendor_name).first_or_create
+      vendoritem = vendor.vendoritems.find_by(vendorasin_id: vendorasin.id, seller_sku_id: @seller_sku.id)
+      unless vendoritem
+        vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+        vendoritem.update(seller_sku_id: @seller_sku.id)
+      end
+      @location_item.update(storeditem_id: vendoritem.id, relist_status: 'Completed', relist_asin: nil, relist_sku: nil)
+      ((render json: {success: false, message: "Existing Sku has attached successfully!"}, status: 200);return)
+    end
+
     @location_item.update(relist_status: 'Pending', relist_message: nil)
     if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku], true)
+      ReLableSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendor.id, params[:new_sku])
     end
 
     render json: {location_item: @location_item, success: true, message: "ReList Job Added Successfully!"}, status: 200
@@ -272,8 +285,12 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def validate_new_sku
-    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
-    ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
+    @vendorasin = Vendorasin.find_by(asin: params[:new_asin])
+    @seller_sku = current_user.seller_skus.find_by_sku(params[:new_sku])
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate!"}, status: 422);return) if (@seller_sku.present?) && (@vendorasin.blank?)
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate!"}, status: 422);return) if (@seller_sku.present?) && (@vendorasin.seller_skus.find_by_sku(params[:new_sku]).blank?)
+
+  ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
   end
 
   def validate_asin
