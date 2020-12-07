@@ -8,7 +8,6 @@ class ReLableSkuWorker < BaseWorker
       vendor = Vendor.find_by(id: vendor_id)
       fill_vendorasin([vendorasin_id])
       vendoritem = vendor.vendoritems.new(vendorasin_id: vendorasin_id)
-      binding.pry
       result = create_sku_from_vendor(vendoritem, new_sku)
       if result[:error_message].present?
         result[:error_message] = result[:error_message][0..240]
@@ -21,6 +20,7 @@ class ReLableSkuWorker < BaseWorker
       else
         relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!", relist_sku: nil, relist_asin: nil)
       end
+      relist_object.update(storeditem_id: vendoritem.id, relist_status: 'Completed', relist_asin: nil, relist_sku: nil)
     rescue Exception => e
       vendoritem.update(seller_sku_id: seller_sku_id)
       relist_object.update(relist_status: 'Error', relist_message: e.message[0..240])
