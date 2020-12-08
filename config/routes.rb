@@ -453,6 +453,7 @@ Rails.application.routes.draw do
           get :reset_work_order
           put :remove_from_belt
           get :check_sku
+          post :put_to_storage
         end
       end
       resources :pending_pos do
