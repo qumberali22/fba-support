@@ -18,7 +18,6 @@ class GenerateReconGrandTotalService
     work_book.add_worksheet(name: "Purchase Orders Recon Details") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
-      custom_format = sheet.styles.add_style(:format_code => "#.00  &quot;Dr&quot;")
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
         header_cell.style = header_style
