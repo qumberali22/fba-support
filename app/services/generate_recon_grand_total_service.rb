@@ -9,7 +9,7 @@ class GenerateReconGrandTotalService
     output_file_name = "total_status_by_po_code.xlsx"
     output_file_url = "#{directory_path}/#{output_file_name}"
 
-    headers = headers = ["PO date", "PO#", "VENDOR", "CC CHARGE", "Total SHIPPED", "Total RECEIVED @ AMAZON", "SHIPMENTS", "AMAZON CREDIT"]
+    headers = headers = ["PO date", "PO#", "VENDOR", "CC CHARGE", "Total SHIPPED Units", "Shipped Total", "Total RECEIVED Units @ AMAZON", "Amazon Total", "SHIPMENTS", "AMAZON CREDIT"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -37,11 +37,13 @@ class GenerateReconGrandTotalService
           "PO#" => pending_po_index.po_code || "N/A",
           "VENDOR" => pending_po_index.vendor.name,
           "CC CHARGE" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.credit_charge },
-          "Total SHIPPED" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units },
-          "Total RECEIVED @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
+          "Total SHIPPED Units" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units },
+          "Shipped Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units * pending_po.cost}}",
+          "Total RECEIVED Units @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
+          "Amazon Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}}",
           "SHIPMENTS" => shipments.size > 0 ? shipments : "N/A",
           "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit }
-        }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
+        }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
       end
     end
 
