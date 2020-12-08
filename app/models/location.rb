@@ -73,6 +73,7 @@ class Location < ApplicationRecord
     if item[:item_ref].length == 10
       vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
       vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]
     elsif item[:item_ref].length == 12
       vendorasin = Vendorasin.where(upc: item[:item_ref]).first
@@ -84,10 +85,18 @@ class Location < ApplicationRecord
         vendorasin = Vendorasin.where(upc: item[:item_ref]).first_or_create if vendorasin.blank?
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
       end
+      auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]
     else
       [nil, nil]
     end
+  end
+
+  def auto_attach_sku(vendorasin, vendoritem)
+    seller_sku = vendoritem.seller_sku
+    seller_skus = vendorasin.seller_skus.valid
+    return if seller_sku && (seller_skus.ids.include? seller_sku.id)
+    vendoritem.update(seller_sku_id: seller_skus.first.id) if (seller_sku.blank?) && (seller_skus.present?)
   end
 
   def parse_product_data upc
