@@ -562,7 +562,6 @@ class Grid extends React.Component {
   }, 500)
 
   handleExportExcel =() => {
-    console.log('this is happening int export as xlxs');
     const {getExportProducts} = this.props;
     getExportProducts().then(({products})=>{
       if(!products || !products.length) return ;

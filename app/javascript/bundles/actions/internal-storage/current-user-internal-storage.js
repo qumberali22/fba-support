@@ -19,7 +19,6 @@ export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
       filters_hash
     }
   }).then(({ data }) => {
-    console.log('data is this: ',data);
     return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS', payload: data });
   })
     .catch((error) => {
@@ -159,7 +158,6 @@ export const setFilter = ({ field, operator, value }) => (dispatch, getState) =>
   } else {
     filters.splice(filterIndex, 1);
   }
-  console.log('Filters in the actions of current-user-local-storage is this: ', filters);
 
   dispatch({ type: 'SET_FILTERS_CURRENT_USER_LOCATIONS', payload: { filters } });
 };
