@@ -417,7 +417,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: '5px' }}
+              style={{ width: '180px', marginRight: '5px' }}
               placeholder='Search by Warehouse'
               onChange={this.setWarehouseFilter}>
               {warehousesOptions}
@@ -428,7 +428,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: 5 }}
+              style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Locations'
               onChange={this.selectLocation}>
                 {locationsList}
@@ -443,7 +443,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{width: '200px', marginRight: 3}}
+              style={{width: '170px', marginRight: 3}}
               placeholder="Search by Vendors"
               onChange={this.selectVendorFilter}
               notFoundContent={
@@ -454,7 +454,17 @@ class Grid extends React.Component {
             >
               {vendorNameList}
             </SuperSelect>,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <Input 
+              suffix={
+                <Tooltip title="ASIN/SKU/TITLE">
+                  <Icon type="question-circle"/>
+                </Tooltip>
+              }
+              key='2' 
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search" 
+              style={{ width: 160 }} 
+            />,
             <Tooltip title="Export as xlsx">
               <Button
                 style={{marginLeft: '3px'}}

@@ -333,16 +333,13 @@ export const getWarehouses = () => (dispatch) => {
 };
 
 export const getExportProducts = () => (dispatch, getState) => {
-  const {filters} = getState().products;
+  const {filters} = getState().currentUserInternalStorage;
   dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST'});
 
   return axios({
     method: 'get',
-    // url: '/api/v2/seller_skus',
     url: '/api/v2/locations/stored_items_by_user',
     params:{
-      // without_pagination: withoutPagination,
-      // inventory_of : inventryOf,
       filters_hash:{
         filters: (filters || [])
       }

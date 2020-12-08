@@ -6,10 +6,15 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
   const { filters, sortOptions } = getState().masterInternalStorage;
 
+  console.log('these are the filters in the getStorageLocationsItems: ', filters );
+
   const filters_hash = {
     filters: (filters || []),
     sortOptions: (sortOptions || {})
   };
+
+  console.log('these are the filters hash that goes in the params of getStorageLocationsItems: ', filters_hash);
+
   dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST' });
   axios({
     method: 'get',
@@ -569,8 +574,9 @@ export const setFilter = ({ field, operator, value }) => (dispatch, getState) =>
   dispatch({ type: 'SET_FILTERS_MASTER_VENDORS', payload: { filters } });
 };
 
-export const getExportProducts = ({pagination, inventryOf}) => (dispatch, getState) => {
-  const {filters} = getState().products;
+export const getExportProducts = () => (dispatch, getState) => {
+  const {filters} = getState().masterInternalStorage;
+  console.log('filters are these: ', filters);
 
   dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER'}); 
 

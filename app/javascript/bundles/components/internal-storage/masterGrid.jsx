@@ -562,8 +562,9 @@ class Grid extends React.Component {
   }, 500)
 
   handleExportExcel =() => {
+    console.log('this is happening int export as xlxs');
     const {getExportProducts} = this.props;
-    getExportProducts({pagination: false , inventryOf: null}).then(({products})=>{
+    getExportProducts().then(({products})=>{
       if(!products || !products.length) return ;
       
       const columns = this.columnApi
@@ -677,8 +678,8 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: '5px' }}
-              placeholder='Search by Locations'
+              style={{ width: '150px', marginRight: '5px' }}
+              placeholder='Search Locations'
               onChange={this.selectLocation}>
                 {locationsList}
             </Select>,
@@ -688,7 +689,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='label'
-              style={{ width: '200px', marginRight: 5 }}
+              style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
                 {usersList}
@@ -703,7 +704,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{width: '200px', marginRight: 3}}
+              style={{width: '160px', marginRight: 3}}
               placeholder="Search by Vendors"
               onChange={this.selectVendorFilter}
               notFoundContent={
@@ -714,7 +715,16 @@ class Grid extends React.Component {
             >
               {vendorNameList}
             </SuperSelect>,
-            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <Input 
+              suffix={
+                <Tooltip title="ASIN/SKU/TITLE">
+                  <Icon type="question-circle"/>
+                </Tooltip>
+              }
+              key='4'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search"
+              style={{ width: 150 }} />,
             <Tooltip title="Export as xlsx">
               <Button 
                 type="primary" 
