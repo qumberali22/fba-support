@@ -41,7 +41,7 @@ class WorkOrderStatsService
           row = sheet.add_row ({
               "PO #" => work_order.po_code,
               "Vendor" => work_order.vendor_name,
-              "Quantity" => work_order.received_quantity,
+              "Received Quantity" => work_order.received_quantity,
               "Item" => work_order&.vendoritem&.title
             }.values), types: [nil, :string]
         end
@@ -67,7 +67,7 @@ class WorkOrderStatsService
           row = sheet.add_row ({
             "PO #" => work_order.po_code,
             "Vendor" => work_order.vendor_name,
-            "Quantity" => work_order.workable.missing,
+            "Missing Quantity" => work_order.workable.missing,
             "Item" => work_order&.vendoritem&.title
           }.values), types: [nil, :string]
         end
