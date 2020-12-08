@@ -9,7 +9,7 @@ class GenerateReconGrandTotalService
     output_file_name = "total_status_by_po_code.xlsx"
     output_file_url = "#{directory_path}/#{output_file_name}"
 
-    headers = headers = ["PO date", "PO#", "VENDOR", "CC CHARGE", "Total SHIPPED", "Bundles shipped to Amazon", "Total RECEIVED @ AMAZON", "Bundles Received to Amazon", "SHIPMENTS", "AMAZON CREDIT"]
+    headers = headers = ["PO date", "PO#", "VENDOR", "CC CHARGE", "Total SHIPPED", "Shipped Total", "Total RECEIVED @ AMAZON", "Amazon Total", "SHIPMENTS", "AMAZON CREDIT"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -18,6 +18,7 @@ class GenerateReconGrandTotalService
     work_book.add_worksheet(name: "Purchase Orders Recon Details") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+      custom_format = sheet.styles.add_style(:format_code => "#.00  &quot;Dr&quot;")
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
         header_cell.style = header_style
@@ -38,12 +39,12 @@ class GenerateReconGrandTotalService
           "VENDOR" => pending_po_index.vendor.name,
           "CC CHARGE" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.credit_charge },
           "Total SHIPPED" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units },
-          "Bundles shipped to Amazon" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_for_recon},
+          "Shipped Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units * pending_po.cost}}",
           "Total RECEIVED @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
-          "Bundles Received to Amazon" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity},
+          "Amazon Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}}",
           "SHIPMENTS" => shipments.size > 0 ? shipments : "N/A",
           "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit }
-        }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
+        }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
       end
     end
 
