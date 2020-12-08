@@ -357,7 +357,7 @@ class UserMailer < ApplicationMailer
 
   def feed_completion(feed)
     @feed = feed
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "PO Confirmation Completed")
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Your Listing has been created")
   end
 
   def feed_processing_error(feed)
