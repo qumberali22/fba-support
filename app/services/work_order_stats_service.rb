@@ -42,7 +42,7 @@ class WorkOrderStatsService
               "PO #" => work_order.po_code,
               "Vendor" => work_order.vendor_name,
               "Received Quantity In Unit" => work_order.received_quantity,
-              "Received Quantity In Bundle" => work_order.ppo_bundle_quantity,
+              "Received Quantity In Bundle" => work_order.received_quantity / work_order.ppo_bundle_quantity,
               "Item" => work_order&.vendoritem&.title
             }.values), types: [nil, :string]
         end
@@ -69,7 +69,7 @@ class WorkOrderStatsService
             "PO #" => work_order.po_code,
             "Vendor" => work_order.vendor_name,
             "Missing Quantity in Unit" => work_order.workable.missing,
-            "Missing Quantity in Bundle" => work_order.workable.bundle_quantity,
+            "Missing Quantity in Bundle" => work_order.workable.missing / work_order.workable.bundle_quantity,
             "Item" => work_order&.vendoritem&.title
           }.values), types: [nil, :string]
         end
