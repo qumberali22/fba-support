@@ -7,7 +7,8 @@
       <tr>
         <th>PO #</th>
         <th>Vendor</th>
-        <th>Quantity Received</th>
+        <th>Received Quantity in Unit</th>
+        <th>Received Quantity in Bundle</th>
         <th>Item</th>
       </tr>
       <% @work_orders.each do |wo| %>
@@ -15,6 +16,7 @@
           <td style="text-align:left; padding: 5px 7px"><%= wo.po_code %></td>
           <td style="text-align:left; padding: 5px 5px"><%= wo.vendor_name %></td>
           <td style="text-align:right; padding: 5px 7px"><%= wo.received_quantity %></td>
+          <td style="text-align:right; padding: 5px 7px"><%= wo.ppo_bundle_quantity %></td>
           <td style="text-align:left; padding: 5px 5px"><%= wo&.vendoritem&.title %></td>
         </tr>
     <% end %>
@@ -29,7 +31,8 @@
         <tr>
           <th>PO #</th>
           <th>Vendor</th>
-          <th>Quantity Missing</th>
+          <th>Missing Quantity in Units</th>
+          <th>Missing Quantity in Bundle</th>
           <th>Item</th>
         </tr>
         <% @missing_products.each do |wo| %>
@@ -37,6 +40,7 @@
             <td style="text-align:left; padding: 5px 7px"><%= wo.po_code %></td>
             <td style="text-align:left; padding: 5px 5px"><%= wo.vendor_name %></td>
             <td style="text-align:right; padding: 5px 7px"><%= wo.workable.missing %></td>
+            <td style="text-align:right; padding: 5px 7px"><%= wo.workable.bundle_quantity %></td>
             <td style="text-align:left; padding: 5px 5px"><%= wo&.vendoritem&.title %></td>
           </tr>
       <% end %>

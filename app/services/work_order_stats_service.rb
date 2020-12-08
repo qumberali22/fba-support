@@ -22,7 +22,7 @@ class WorkOrderStatsService
       header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
       work_book.add_worksheet(name: "Received  Details") do |sheet|
-        headers = ["PO #", "Vendor", "Received Quantity", "Item"]
+        headers = ["PO #", "Vendor", "Received Quantity In Unit", "Received Quantity In Bundles", "Item"]
         work_book.styles.fonts.first.name = 'Calibri'
         header_row = sheet.add_row headers, height: 34, b: true, sz: 12, a: true
 
@@ -41,14 +41,15 @@ class WorkOrderStatsService
           row = sheet.add_row ({
               "PO #" => work_order.po_code,
               "Vendor" => work_order.vendor_name,
-              "Received Quantity" => work_order.received_quantity,
+              "Received Quantity In Unit" => work_order.received_quantity,
+              "Received Quantity In Bundle" => work_order.ppo_bundle_quantity,
               "Item" => work_order&.vendoritem&.title
             }.values), types: [nil, :string]
         end
       end
 
       work_book.add_worksheet(name: "Missing  Details") do |sheet|
-        headers = ["PO #", "Vendor", "Missing Quantity", "Item"]
+        headers = ["PO #", "Vendor", "Missing Quantity in Unit", "Missing Quantity in Bundle", "Item"]
         work_book.styles.fonts.first.name = 'Calibri'
         header_row = sheet.add_row headers, height: 34, b: true, sz: 12, a: true
 
@@ -67,7 +68,8 @@ class WorkOrderStatsService
           row = sheet.add_row ({
             "PO #" => work_order.po_code,
             "Vendor" => work_order.vendor_name,
-            "Missing Quantity" => work_order.workable.missing,
+            "Missing Quantity in Unit" => work_order.workable.missing,
+            "Missing Quantity in Bundle" => work_order.workable.bundle_quantity,
             "Item" => work_order&.vendoritem&.title
           }.values), types: [nil, :string]
         end
