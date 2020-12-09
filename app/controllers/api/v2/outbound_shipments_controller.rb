@@ -577,7 +577,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true})) if @pending_gated == "only_gated"
-    total_work_orders = work_orders.count
+    total_work_orders = work_orders.size
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
     {
