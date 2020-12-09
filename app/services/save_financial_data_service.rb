@@ -29,6 +29,7 @@ class SaveFinancialDataService < BaseService
       message = "Financial of #{financial_type} is fetched succesfully.Total records in table #{@total_records}."
       duration = Time.now - @temp_time
       duration = Time.at(duration).utc.strftime("%H:%M:%S")
+      @user.report_logs.create(report_type: "FinancialEvent", status: "Done", message: "Completed Successfully!", start_time: options[:posted_after], end_time: options[:posted_before], total_records: @total_count, last_ran_at: @datetime) if financial_type == "list_financial_events"
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
       error_mail(error_details, @user)
