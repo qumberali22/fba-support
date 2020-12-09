@@ -6,7 +6,9 @@ const { Group } = Input;
 export default ({
   onClickUpload,
   onClickRecheckSKU,
-  recheckingSKU
+  recheckingSKU,
+  onClickModal,
+  allowDisable
 }) => {
   return (
     <Group compact>
@@ -15,16 +17,24 @@ export default ({
           style={{ width: 35 }}
           icon='upload'
           size='small'
-          onClick={onClickUpload}
+          onClick={ onClickUpload }
         />
       </Tooltip>
-
-      <Tooltip title={recheckingSKU ? 'Checking...' : 'ReCheck SKU'}>
+      <Tooltip title={ recheckingSKU ? 'Checking...' : 'ReCheck SKU' }>
         <Button
           style={{ width: 35 }}
-          icon={recheckingSKU ? 'loading' : 'sync'}
+          icon={ recheckingSKU ? 'loading' : 'sync' }
           size='small'
-          onClick={onClickRecheckSKU}
+          onClick={ onClickRecheckSKU }
+        />
+      </Tooltip>
+      <Tooltip title="Add to Storage">
+        <Button 
+          disabled={ allowDisable }
+          style={{ width: 35 }}
+          icon="inbox"
+          size="small"
+          onClick={ onClickModal }
         />
       </Tooltip>
     </Group>

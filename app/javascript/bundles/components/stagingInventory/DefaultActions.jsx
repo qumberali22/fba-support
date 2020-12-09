@@ -33,7 +33,7 @@ export default ({
       content={
         <div>
           <Checkbox
-            defaultChecked={printLocation}
+            defaultChecked={ printLocation }
             onChange={({ target: { checked } }) => printLocation = checked}
             style={{ marginBottom: '5px', fontWeight: 'normal' }}>
             Print Location on Label
@@ -52,17 +52,17 @@ export default ({
             <div>
               <Group compact>
                 <InputNumber
-                  autoFocus={true}
-                  min={1}
-                  max={maxLabels}
+                  autoFocus={ true }
+                  min={ 1 }
+                  max={ maxLabels }
                   onChange={(qty) => userBoxQty = qty}
-                  defaultValue={maxLabels}
+                  defaultValue={ maxLabels }
                   size="small"
                   style={{ width: '60px' }}
                 />
                 <Button
                   type='primary'
-                  disabled={printed_labels_count == box_qty}
+                  disabled={ printed_labels_count == box_qty }
                   onClick={() => onClickGet2D({ userBoxQty, printLocation })}
                   size="small">
                   Get
@@ -82,7 +82,7 @@ export default ({
       }>
       <Tooltip title='2D Label'>
         <Button
-          disabled={!shipmentId || looseBox}
+          disabled={ !shipmentId || looseBox }
           style={{ width: 35 }}
           size='small'>
           2D
@@ -92,20 +92,20 @@ export default ({
   );
 
   return (
-    <Group compact={true}>
+    <Group compact={ true }>
       <Popconfirm
-        disabled={true}
+        disabled={ true }
         placement="left"
         title="Please select the type of shipment you want to create?"
-        onCancel={onClickLoosePackShipment}
-        onConfirm={onClickCasePackShipment}
-        icon={<Icon type="question-circle" />}
+        onCancel={ onClickLoosePackShipment }
+        onConfirm={ onClickCasePackShipment }
+        icon={ <Icon type="question-circle" /> }
         okText="Case Pack"
         cancelText="Loose Pack">
         <Tooltip title='Add to Shipment'>
           <Button
-            disabled={shipmentId}
-            onClick={onClickLoosePackShipment}
+            disabled={ shipmentId }
+            onClick={ onClickLoosePackShipment }
             style={{ width: 35 }}
             icon='car'
             size='small'>
@@ -118,7 +118,7 @@ export default ({
           ? (
             <Tooltip title='2D Label'>
               <Button
-                disabled={!shipmentId || looseBox}
+                disabled={ !shipmentId || looseBox }
                 style={{ width: 35 }}
                 size='small'>
                 2D
@@ -130,8 +130,8 @@ export default ({
 
       <Tooltip title='Mix 2D Label'>
         <Button
-          disabled={!shipmentId || !looseBox}
-          onClick={onClickMix2DLabel}
+          disabled={ !shipmentId || !looseBox     }
+          onClick={ onClickMix2DLabel }
           style={{ width: 35 }}
           size='small'>
           <Icon type='barcode' />
@@ -140,9 +140,9 @@ export default ({
 
       <Popconfirm
         placement="left"
-        disabled={!shipmentId}
+        disabled={ !shipmentId }
         title="This product is already added to a shipment. Are you sure you want to remove it from the shipment?"
-        onConfirm={onClickDelete}
+        onConfirm={ onClickDelete }
         okText='Delete'
         okButtonProps={{
           type: 'danger',
