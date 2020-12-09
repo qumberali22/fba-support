@@ -568,7 +568,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     total_orders = total_orders.where(workable_type: @workable_type) if @workable_type.present?
     total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
 
-    work_orders = total_orders.where(workable_id: warehouse_po_ids).or(total_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']))
+    work_orders = total_orders.where(workable_id: warehouse_po_ids)
 
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
