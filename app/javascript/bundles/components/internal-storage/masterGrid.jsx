@@ -205,13 +205,13 @@ class Grid extends React.Component {
     {
       headerName: "Warehouse",
       field: "location.warehouse.name",
-      width: 190,
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: "Location",
       field: "location",
-      width: 130,
+      width: 100,
       cellRenderer: ({ value }) => {
         const { pallet, row } = value || {};
         if (pallet && row) {
@@ -223,24 +223,14 @@ class Grid extends React.Component {
     {
       headerName: 'User',
       field: 'user.full_name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Vendor',
       field: 'stored_item.vendor_obj.name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Stored Item',
@@ -248,43 +238,38 @@ class Grid extends React.Component {
         {
           headerName: 'Asin',
           field: 'stored_item.asin',
+          width: 110,
+          cellRenderer: ({ value }) => (value || 'N/A')
+        }, {
+          headerName: 'UPC',
+          field: 'stored_item.vendorasin.upc',
           width: 120,
-          cellRenderer: ({ value }) => {
-            if (value) {
-              return value;
-            }
-            return 'N/A';
-          }
+          cellRenderer: ({ value }) => (value || 'N/A')
         }
       ]
     },
     {
       headerName: 'Title',
       field: 'stored_item.seller_sku.item_name',
-      width: 250,
+      width: 200,
       cellRenderer: ({ value, data }) => {
         const { stored_item } = data || {};
         const { vendorasin, vendortitle } = stored_item || {};
         const { name } = vendorasin || {};
-        return name || value || vendortitle;
+        return name || value || vendortitle || 'N/A';
       }
     },
     {
       headerName: 'SKU',
       field: 'stored_item.seller_sku.sku',
       width: 170,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Gated Status',
       field: 'stored_item.seller_sku.sku_status',
       width: 170,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Quantity',
@@ -380,6 +365,13 @@ class Grid extends React.Component {
       ]
     },
     {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL HH:mm') : 'N/A')
+    },
+    {
       headerName: 'Actions',
       field: 'actions',
       width: 90,
@@ -392,11 +384,22 @@ class Grid extends React.Component {
         const { id: userId } = user || {};;
         const { id: storedItemId } = stored_item || {};
         const showRemoveButton = () => {
+
+          if (outbound_shipment_id) {
+            return (
+              <Tooltip title={`You can't as relative Work Order Exist`}>
+                <Button
+                  disabled={outbound_shipment_id}
+                  size='small'>
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            );
+          }
+
           return (
-            
             <Tooltip title='Remove Item'>
               <Button
-                disabled={outbound_shipment_id}
                 size='small'
                 onClick={() => {
                   this.showDeleteConfirm(userId, locationId, storedItemId);

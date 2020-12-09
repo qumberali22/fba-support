@@ -158,13 +158,29 @@ class Grid extends React.Component {
           field: 'location_item.location.row',
           width: 90,
           sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            const { workable_type, workable } = data;
+            if (workable_type === 'LocationItem') {
+              const { location } = workable || {};
+              return location.row;
+            }
+
+            return (value || 'N/A');
+          }
         }, {
           headerName: 'Pallet',
           field: 'location_item.location.pallet',
           width: 90,
           sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            const { workable_type, workable } = data;
+            if (workable_type === 'LocationItem') {
+              const { location } = workable || {};
+              return location.pallet;
+            }
+
+            return (value || 'N/A');
+          }
         }
       ]
     }, {

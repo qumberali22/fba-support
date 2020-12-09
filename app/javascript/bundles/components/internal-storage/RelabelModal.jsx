@@ -38,9 +38,12 @@ class RelabelModal extends Component {
     }
   }
 
-  modelContent = (seller_sku) => {
+  modelContent = () => {
     const { isAsinVefired } = this.state;
-    const { relist_sku, fetching } = this.props;
+    const { relist_sku, fetching, selectedRow } = this.props;
+
+    const { stored_item } = selectedRow || {};
+    const { vendorasin } = stored_item || {};
 
     const showSKUField = () => {
       if (isAsinVefired) {
@@ -54,11 +57,13 @@ class RelabelModal extends Component {
       return (<div> Please enter valid ASIN !</div>);
     }
 
+    const oldValue = (vendorasin && vendorasin.asin) || (vendorasin && vendorasin.upc) || 'N/A';
+
     return (
       <div>
         <Spin tip='Loading...' spinning={fetching}>
           <p>
-            Use this form if you want to relabel the <b>{seller_sku ? seller_sku : 'N/A'}</b> with a different ASIN.
+            Use this form if you want to relabel the <b>{oldValue}</b> with a different ASIN.
           </p>
           <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={this.lookupListing}></Input>
           <div style={{ textAlign: 'center' }}>
@@ -72,8 +77,6 @@ class RelabelModal extends Component {
   render() {
     const { isAsinVefired } = this.state;
     const { fetching, isModalForReListVisible, selectedRow, onClose } = this.props;
-    const { stored_item } = selectedRow || {};
-    const { asin } = stored_item || {};
     return (
       <div>
         <Modal
@@ -96,7 +99,7 @@ class RelabelModal extends Component {
               </Button>
           ]}
         >
-          {this.modelContent(asin)}
+          {this.modelContent()}
         </Modal>
       </div>
     );
