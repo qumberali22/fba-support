@@ -448,7 +448,7 @@ class InboundShipmentsController < ApplicationController
 
   def sync_missing_weights
     @inbound_shipment = InboundShipment.find_by(id: params[:id])
-    SyncMissingWeightsService.new.sync_weights(@inbound_shipment)
+    SyncMissingWeightsService.new((@inbound_shipment)).sync_weights
 
     redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Weight Synced Successfully!"}
   end
