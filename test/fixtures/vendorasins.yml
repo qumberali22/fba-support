@@ -75,9 +75,6 @@
 #  availability_amazon      :string(25)       default("")
 #  isbn                     :string(255)
 #  prep_instructions        :string(255)
-#  is_category_scraped      :boolean          default(FALSE)
-#  main_category            :string(255)
-#  sub_category             :string(255)
 #
 # Indexes
 #

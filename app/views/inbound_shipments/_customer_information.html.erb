@@ -30,6 +30,19 @@
     <h4><u>Total Quantity In Case</u>: <%= @inbound_shipment.inbound_shipment_items.sum(:quantity_in_case) %></h4>
   </div>
   <div class="clear20"></div>
+  <div class="col-md-3">
+    <h4><u>Total Weight</u>: <%= @inbound_shipment.total_weight %></h4>
+  </div>
+  <div class="col-md-3">
+    <h4><u>Missing Weight Count</u>: <%= @inbound_shipment.missing_weight_count%></h4>
+  </div>
+   <div class="col-md-3">
+    <%= button_to "Sync Weight", sync_missing_weights_inbound_shipment_path, :method => "get", class: "btn btn-success" %>
+  </div>
+
+
+
+  <div class="clear20"></div>
   <hr>
   <div class="col-md-12">
     <table class="display">

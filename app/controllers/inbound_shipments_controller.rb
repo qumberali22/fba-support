@@ -446,6 +446,13 @@ class InboundShipmentsController < ApplicationController
     redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Shipment Invoice Generated successfully!"}
   end
 
+  def sync_missing_weights
+    @inbound_shipment = InboundShipment.find_by(id: params[:id])
+    SyncMissingWeightsService.new.sync_weights(@inbound_shipment)
+
+    redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Weight Synced Successfully!"}
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_inbound_shipment
