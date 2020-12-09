@@ -46,8 +46,11 @@ class Api::V2::LocationsController < ActionController::API
     location_items = location_items.where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%") if @search.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
     location_items = location_items.where(warehouse_id: @warehouse_id) if @warehouse_id.present?
+    location_items = location_items.where("vendoritems.vendor_id = ?", @vendor_id) if @vendor_id.present?
+    location_items = location_items.gated_skus if @gated
     totalRecords = location_items.count
-    render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
+    location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if params[:page_num] && params[:per_page]
+    render json: {locations: location_items, vendors: Vendor.joins(vendoritems: :location_items).distinct, totalRecords: totalRecords }, status: 200
   end
 
   def stored_items
@@ -58,8 +61,11 @@ class Api::V2::LocationsController < ActionController::API
     location_items = location_items.where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%") if @search.present?
     location_items = location_items.where(user_id: @user_id) if @user_id.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
+    location_items = location_items.where("vendoritems.vendor_id = ?", @vendor_id) if @vendor_id.present?
+    location_items = location_items.gated_skus if @gated
     totalRecords = location_items.count
-    render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
+    location_items = location_items.page(params[:page_num] || 1).per(params[:per_page] || 10) if params[:page_num] && params[:per_page]
+    render json: {locations: location_items, vendors: Vendor.joins(vendoritems: :location_items).distinct, totalRecords: totalRecords }, status: 200
   end
 
   def create
@@ -228,6 +234,10 @@ class Api::V2::LocationsController < ActionController::API
         @location_id = filter[:value]
       when "warehouse_id"
         @warehouse_id = filter[:value]
+      when "vendor_id"
+        @vendor_id = filter[:value]
+      when "gated"
+        @gated = filter[:value]
       end
     end
   end

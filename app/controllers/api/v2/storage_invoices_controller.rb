@@ -7,7 +7,12 @@ class Api::V2::StorageInvoicesController < ActionController::API
     @storage_invoices = StorageInvoice.where(@query).order("created_at desc")
 
     total_records = @storage_invoices.count
-    render json: { storage_invoices: @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10), total_records: total_records }, status: 200
+    render json: { storage_invoices: @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10).as_json(skip_stripe_details: true), total_records: total_records }, status: 200
+  end
+
+  def show
+    @storage_invoice = StorageInvoice.find_by(id: params[:id])
+    render json: { storage_invoice: @storage_invoice }, status: 200
   end
 
   def approve
@@ -31,7 +36,7 @@ class Api::V2::StorageInvoicesController < ActionController::API
     @storage_invoices = user.storage_invoices.where(@query)
     total_invoices = @storage_invoices.count
     @storage_invoices = @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
-    render json: { storage_invoices: @storage_invoices, total_records: total_invoices }, status: 200
+    render json: { storage_invoices: @storage_invoices.as_json(skip_stripe_details: true), total_records: total_invoices }, status: 200
   end
 
   def users

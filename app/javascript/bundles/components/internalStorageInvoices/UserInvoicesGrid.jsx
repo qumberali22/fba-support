@@ -164,8 +164,8 @@ class Grid extends React.Component {
                 style={{marginRight:5}}
                 size='small'
                 onClick={() => {
-                  if (id){
-                    this.handleDownloadInvoice(data);
+                  if (id) {
+                    this.handleDownloadInvoice(id);
                   } else {
                     notification.error({
                       message: 'DOWNLOAD INVOICE',
@@ -181,11 +181,17 @@ class Grid extends React.Component {
           );
         }
 
-        const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getStorageInvoicePDF(data);
+        const previewPDF = (invoiceId) => {
+          const { getStorageInvoice } = this.props;
+          getStorageInvoice(invoiceId).then((data) => {
+            const { payload } = data || {};
+            const { storage_invoice } = payload || {};
 
-          this.setState({ previewPDF });
-          this.pdfDoc = pdfDoc;
+            const [pdfDoc, previewPDF] = getStorageInvoicePDF(storage_invoice);
+
+            this.setState({ previewPDF, isDrawerVisible: true });
+            this.pdfDoc = pdfDoc;
+          });
         }
 
         const viewInvoicePDF = () => {
@@ -195,11 +201,8 @@ class Grid extends React.Component {
                 style={{marginRight:5}}
                 size='small'
                 onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
+                    if (id) {
+                      previewPDF(id);
                     } else {
                       notification.error({
                         message: 'DOWNLOAD INVOICE',
@@ -224,8 +227,14 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (invoice) => {
-    downloadStorageInvoice(invoice);
+  handleDownloadInvoice = (invoiceId) => {
+    const { getStorageInvoice } = this.props;
+    getStorageInvoice(invoiceId).then((data) => {
+      const { payload } = data || {};
+      const { storage_invoice } = payload || {};
+
+      downloadStorageInvoice(storage_invoice);
+    });
   }
 
   onPageSizeChange = (current, pageSize) => {

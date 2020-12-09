@@ -82,16 +82,24 @@ export const deletePendingPoIndices = (id) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${id}`
   })
     .then(({ data }) => {
-      notification.success({
-        message: 'DELETE PENDING PO INDICES',
-        description: 'pending po indices deleted successfully',
-        top: 65
-      });
+      const { success, message } = data;
+      if (success) {
+        notification.success({
+          message: 'DELETE PENDING PO INDICES',
+          description: 'Pending PO Index deleted successfully',
+          top: 65
+        });
 
-      dispatch({
-        type: 'DELETE PENDING PO INDICES',
-        payload: data
-      });
+        dispatch({ type: 'DELETE_PENDING_PO_INDICES_SUCCESS' });
+      } else {
+        notification.error({
+          message: 'DELETE PENDING PO INDICES',
+          description: message,
+          top: 65
+        });
+
+        return dispatch({ type: 'DELETE_PENDING_PO_INDICES_FAILED' });
+      }
     })
     .catch((error) => {
       notification.error({
@@ -100,7 +108,7 @@ export const deletePendingPoIndices = (id) => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'DELETE PENDING PO INDICES' });
+      return dispatch({ type: 'DELETE_PENDING_PO_INDICES_FAILED' });
     });
 };
 export const getUsers = () => (dispatch) => {
@@ -341,7 +349,7 @@ export const getExportPendingPoIndices = ({ withoutPagination }) => (dispatch, g
     .then(({ data }) => {
       const { pending_po_indices } = data || {};
       dispatch({ type: 'GET_EXPORT_PENDING_PO_INDICES_SUCCESS' });
-      
+
       return { pendingPoIndices: pending_po_indices };
     })
     .catch((error) => {
@@ -391,3 +399,36 @@ export const getReconExcel = ({ ids }) => (dispatch) => {
       return { error };
     });
 };
+
+
+export const getExtraReconExel = ({ ids }) => (dispatch) => {
+  dispatch({ type: 'GET_GRAND_TOTAL_EXCEL_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/download_recon_total_stat_file',
+    params: { ids }
+  })
+    .then(({ data }) => {
+      const { file_url } = data || {};
+      dispatch({ type: 'GET_GRAND_TOTAL_EXCEL_REQUEST_SUCCESS' });
+
+      return { link: file_url }
+    })
+    .catch((error) => {
+      if (axios.isCancel(error)) return;
+
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET PENDING PO INDICES',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_GRAND_TOTAL_EXCEL_REQUEST_FAILED' });
+      return { error }
+    });
+}

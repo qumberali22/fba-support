@@ -5,10 +5,12 @@ import { notification } from 'antd';
 export const getStorageLocationsItems = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
   const { filters, sortOptions } = getState().masterInternalStorage;
+
   const filters_hash = {
     filters: (filters || []),
     sortOptions: (sortOptions || {})
   };
+
   dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST' });
   axios({
     method: 'get',
@@ -549,3 +551,56 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const setFilter = ({ field, operator, value }) => (dispatch, getState) => {
+  const { filters } = getState().masterInternalStorage;
+
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({ field, operator, value });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_MASTER_VENDORS', payload: { filters } });
+};
+
+export const getExportProducts = () => (dispatch, getState) => {
+  const {filters} = getState().masterInternalStorage;
+
+  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER'}); 
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/stored_items',
+    params:{
+      filters_hash:{
+        filters: (filters || [])
+      }
+    }
+  }).then(({data})=>{
+    const {locations} = data || {};
+    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS'});
+
+    return({products: locations})
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_FAILED' });
+    return { error };
+  })
+}

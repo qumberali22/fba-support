@@ -51,14 +51,30 @@ class Grid extends React.Component {
     width: 150,
     sortable: true,
   }, {
+    headerName: 'Destination',
+    field: 'destination_fulfillment_center_id',
+    width: 100,
+    cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+  }, {
     headerName: `SKU's`,
     field: 'sku_count',
     width: 90
   }, {
-    headerName: 'Destination',
-    field: 'destination_fulfillment_center_id',
+    headerName: 'Total Weight',
+    field: 'total_weight',
     width: 120,
-    cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+    cellRenderer: ({ value }) => {
+      if (value) {
+        value = round(value, 2);
+        value = value.toFixed(2);
+        return `${value} lb`;
+      }
+      return 'N/A';
+    }
+  }, {
+    headerName: 'Missing Weight Products',
+    field: 'missing_weight_count',
+    width: 180
   }, {
     headerName: 'Location',
     width: 120,
