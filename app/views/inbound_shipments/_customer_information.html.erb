@@ -31,7 +31,7 @@
   </div>
   <div class="clear20"></div>
   <div class="col-md-3">
-    <h4><u>Total Weight</u>: <%= @inbound_shipment.total_weight %></h4>
+    <h4><u>Total Weight</u>: <%= @inbound_shipment.total_weight.round(2) %></h4>
   </div>
   <div class="col-md-3">
     <h4><u>Missing Weight Count</u>: <%= @inbound_shipment.missing_weight_count%></h4>
