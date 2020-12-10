@@ -53,7 +53,7 @@ class Api::V2::InvoicesController < ActionController::API
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
       @invoices = @invoices.where('shipment_invoices.approval_date > ? AND shipment_invoices.approval_date < ?', filter[:value].to_date.beginning_of_day, filter[:value].to_date.end_of_day) if filter[:field] == "approval_date" and filter[:value]
-      # Shipped Date Filter
+      @invoices = @invoices.where('shipment_invoices.shipped_at > ? AND shipment_invoices.shipped_at < ?', filter[:value].to_date.beginning_of_day, filter[:value].to_date.end_of_day) if filter[:field] == "shipped_date" and filter[:value]
     end
   end
 
