@@ -39,19 +39,18 @@ class UserInventoryUpdater < ApplicationService
   end
 
   def update_inventory
-    report_requests = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_')
-    report_requests.each do |report_request|
-      begin
-        report = client.get_report(report_request.report_id)&.parse
-        next if report.blank?
+    reports = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_')
+    report_request = reports.last
+    return if report_request.blank?
 
-        update_seller_skus(report)
+    begin
+      report = @client.get_report(report_request.report_id)&.parse
 
-        report_request.update(report_read_status: 'read')
-      rescue StandardError => e
-        puts e
-      end
+      update_seller_skus(report)
+    rescue StandardError => e
+      puts e
     end
+    reports.update_all(report_read_status: 'read')
   end
 
   def update_seller_skus(report)
