@@ -220,6 +220,7 @@ class Api::V2::InvoicesController < ActionController::API
       response = {status: 200, message: "Bol Date updated successfully!"}
     else
       response = {status: 400, message: "Please enter the Date!"}
+    end
   end
 
   private
