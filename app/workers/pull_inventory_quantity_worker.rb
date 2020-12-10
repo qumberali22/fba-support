@@ -6,11 +6,11 @@ class PullInventoryQuantityWorker
 
   def perform(user_id = nil)
     return if user_id.nil?
+
     user = User.find_by(id: user_id)
     report = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_ALL_INVENTORY_DATA_').last
-    if report.nil?
-      return
-    end
+    return if report.nil?
+
     begin
       client = MWS.reports(marketplace: user.mws_market_place_id,
         merchant_id: user.seller_id,
@@ -23,10 +23,8 @@ class PullInventoryQuantityWorker
       columns_for_seller_skus = [:user_id, :sku, :fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity]
       seller_skus = []
       response.each do |line|
-        asin =  Vendorasin.where(asin: line["asin"].to_s).first_or_create
-        if asin.name.nil? || asin.name.empty?
-          asins << asin.asin
-        end
+        asin =  Vendorasin.find_or_create_by(asin: line["asin"].to_s)
+        asins << asin.asin if asin.name.nil? || asin.name.empty?
         seller_skus << {user_id: user.id,
                         sku: line["sku"].to_s,
                         fnsku: line["fnsku"].to_s,
@@ -38,12 +36,10 @@ class PullInventoryQuantityWorker
                       }
       end
 
-      Vendorasin.where(asin: asins).update_all(fetched: 0)
       seller_skus.each_slice(400) do |sku_batch|
-        SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:fnsku, :vendorasin_id, :price, :reserved_quantity, :item_quantity, :inbound_quantity])
+        SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: columns_for_seller_skus - [:user_id, :sku])
       end
-      report.report_read_status = "read"
-      report.save
+      report.update(report_read_status: "read")
     rescue Exception => error
       puts "_GET_FBA_MYI_ALL_INVENTORY_DATA_: #{report.id}"
       puts "pull inventory quantity"
