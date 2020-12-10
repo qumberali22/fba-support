@@ -36,7 +36,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    PoRefreshService.new(@vendor.id).refresh_current_po if params[:fetch_from_api] != "false"
+    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true"
+      PoRefreshService.new(@vendor.id).refresh_current_po
+    end
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
@@ -161,6 +163,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def skip_gated
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
+    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
+    pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
     purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
     po_items = Po.where(id: purchase_order_ids)
     if po_items.blank?

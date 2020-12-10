@@ -57,7 +57,7 @@ class UserInventoryUpdater < ApplicationService
     inventory_histories = []
     columns_for_inventory_histories = [:price, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
     seller_skus = []
-    columns_for_seller_skus = [:unsellable_quantity]
+    columns_for_seller_skus = [:id, :unsellable_quantity]
     report.each do |line|
       seller_sku = user.seller_skus.find_by(sku: line['sku'])
       next if seller_sku.nil?

@@ -80,6 +80,7 @@ class Location < ApplicationRecord
         vendorasin = parse_product_data(item[:item_ref])
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
       end
+      vendoritem = Vendor.find(vendor_id).vendoritems.where(upc: item[:item_ref]).first_or_create if vendoritem.blank?
       [vendoritem&.id, vendorasin&.id]
     else
       [nil, nil]

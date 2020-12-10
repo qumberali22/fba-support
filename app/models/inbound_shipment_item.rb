@@ -180,13 +180,34 @@ class InboundShipmentItem < ApplicationRecord
     end
   end
 
+  def warehouse_address
+    wo = outbound_shipments.where(workable_type: 'PendingPo').last
+    return "N/A" if wo.nil?
 
+    wo.workable.pending_po_index.warehouse_address
+  end
+
+  def bundle_quantity
+    return 0 if outbound_shipments.blank?
+
+    outbound_shipments.last.bundle_quantity
+  end
 
   def prep_instructions
     item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
   end
 
+  def package_weight(user_id)
+    if pending_po.present? && pending_po.vendorasin.present? && pending_po.vendorasin.packageweight.present?
+      pending_po.vendorasin.packageweight
+    else
+      sku = SellerSku.where(user_id: user_id, sku: seller_sku).last
+      sku&.vendorasin&.packageweight
+    end
+  end
+
   private
+
   def number_to_currency(str)
     ActionController::Base.helpers.number_to_currency(str, delimiter: "", unit: "").to_f
   end

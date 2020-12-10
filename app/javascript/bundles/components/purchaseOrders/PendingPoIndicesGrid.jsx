@@ -382,7 +382,7 @@ class Grid extends React.Component {
       editable: true,
       cellEditor: 'agSelectCellEditor',
       cellEditorParams: {
-        values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
+        values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Completed'],
       },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
@@ -394,8 +394,6 @@ class Grid extends React.Component {
                 color={
                   value === "Completed"
                     ? "#23C220"
-                    : value === "Rep Payout"
-                    ? "#EA9604"
                     : value === "Invoice"
                     ? "#3033F7"
                     : value === "Inbound"
@@ -409,6 +407,7 @@ class Grid extends React.Component {
               >
                 {value}
               </Tag>
+              <Icon type="edit" />
             </div>
           );
         }

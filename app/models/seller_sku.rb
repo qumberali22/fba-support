@@ -376,7 +376,7 @@ class SellerSku < ApplicationRecord
   end
 
   def sellable_cost
-    quantity_for_restocking * cost
+    quantity_for_restocking * cost.to_f
   end
 
   def update_filterable_data
