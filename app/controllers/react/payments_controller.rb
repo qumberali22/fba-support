@@ -7,6 +7,6 @@ class React::PaymentsController < ApplicationController
   end
 
   def card_information
-
+    LmsLifterManagementWorker.perform_async(current_user.id)
   end
 end

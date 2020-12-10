@@ -446,7 +446,7 @@ class Grid extends React.Component {
 
     setUserDateRangeFilter(startDate, endDate);
     setPageNumber(1);
-    getUsers();
+    getUsers(); 
   };
 
   render() {

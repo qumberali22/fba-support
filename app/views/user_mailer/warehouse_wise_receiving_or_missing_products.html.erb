@@ -1,0 +1,54 @@
+<p>Hey <strong><%= @user.full_name %></strong>,</p>
+
+<p>Your products have started to be received in our warehouse!  We received the following this morning:</p>
+<div style="margin-left: 50px; margin-left: 25px">
+  <table style="border-collapse: collapse; border-spacing: 0;" border="1">
+    <tbody>
+      <tr>
+        <th>PO #</th>
+        <th>Vendor</th>
+        <th>Received Quantity in Unit</th>
+        <th>Received Quantity in Bundle</th>
+        <th>Item</th>
+      </tr>
+      <% @work_orders.each do |wo| %>
+        <tr>
+          <td style="text-align:left; padding: 5px 7px"><%= wo.po_code %></td>
+          <td style="text-align:left; padding: 5px 5px"><%= wo.vendor_name %></td>
+          <td style="text-align:right; padding: 5px 7px"><%= wo.received_quantity %></td>
+          <td style="text-align:right; padding: 5px 7px"><%= wo.ppo_bundle_quantity %></td>
+          <td style="text-align:left; padding: 5px 5px"><%= wo&.vendoritem&.title %></td>
+        </tr>
+    <% end %>
+    </tbody>
+  </table>
+</div>
+<% if @missing_products.count > 0 %>
+  <h3>Missing:</h3>
+  <div style="margin-left: 50px; margin-left: 25px">
+    <table style="border-collapse: collapse; border-spacing: 0;" border="1">
+      <tbody>
+        <tr>
+          <th>PO #</th>
+          <th>Vendor</th>
+          <th>Missing Quantity in Units</th>
+          <th>Missing Quantity in Bundle</th>
+          <th>Item</th>
+        </tr>
+        <% @missing_products.each do |wo| %>
+          <tr>
+            <td style="text-align:left; padding: 5px 7px"><%= wo.po_code %></td>
+            <td style="text-align:left; padding: 5px 5px"><%= wo.vendor_name %></td>
+            <td style="text-align:right; padding: 5px 7px"><%= wo.workable.missing %></td>
+            <td style="text-align:right; padding: 5px 7px"><%= wo.workable.bundle_quantity %></td>
+            <td style="text-align:left; padding: 5px 5px"><%= wo&.vendoritem&.title %></td>
+          </tr>
+      <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<p>Regards</p>
+<p><strong>Sale Support</strong></p>
+<a href="https://www.sales.support/">https://www.sales.support</a>

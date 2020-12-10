@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification, Checkbox } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,6 +7,8 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
+import {exportAsXlsx} from '../../actions/utils/export';
+import SuperSelect from '../customComponents/SuperSelect';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -559,6 +561,39 @@ class Grid extends React.Component {
     getStorageLocationsItems();
   }, 500)
 
+  handleExportExcel =() => {
+    const {getExportProducts} = this.props;
+    getExportProducts().then(({products})=>{
+      if(!products || !products.length) return ;
+      
+      const columns = this.columnApi
+        .getAllDisplayedColumns()
+        .map(({ colDef }) => colDef)
+        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: products,
+          columns,
+          sheetName: 'Products',
+          fileName: `Products_${Date.now()}`,
+        })
+    })
+  }
+
+  selectVendorFilter = (vendorId) =>{
+    const {setFilter, getStorageLocationsItems} = this.props;
+  
+    setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+    getStorageLocationsItems();
+  }
+
+  checkStateHandler = ({target: {checked}}) => {
+    const {setFilter, getStorageLocationsItems} = this.props;
+    
+    setFilter({field: 'gated', operator: '=', value: checked});
+    getStorageLocationsItems();
+  }
+
   render() {
     const {
       totalRecords,
@@ -580,6 +615,7 @@ class Grid extends React.Component {
 
     let locationsList = [];
     let usersList = [];
+    let vendorNameList =[];
 
     if (locations && locations.length) {
       locationsList = locations.map(({id, pallet, row}) => {
@@ -605,12 +641,24 @@ class Grid extends React.Component {
         );
       });
     }
+    if(vendors && vendors.length){
+      vendorNameList = vendors.map(({id, name})=>{
+        return <Option key={id}>{`${name}`}</Option>
+      })
+    }
     return (
       <div id='mainDivForMastersInternalStorage' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
+            <Checkbox 
+              style={{marginRight: '3px'}}
+              key="checkbox"
+              onClick={this.checkStateHandler}
+            >
+              Gated
+            </Checkbox>,
             <Tooltip
               title='Add to Internal Storage'
               key='1'>
@@ -629,8 +677,8 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: '5px' }}
-              placeholder='Search by Locations'
+              style={{ width: '150px', marginRight: '5px' }}
+              placeholder='Search Locations'
               onChange={this.selectLocation}>
                 {locationsList}
             </Select>,
@@ -640,12 +688,49 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='label'
-              style={{ width: '200px', marginRight: 5 }}
+              style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
                 {usersList}
             </Select>,
-            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <SuperSelect
+              key="super select"
+              loading={fetching}
+              showSearch
+              optionFilterProp='children'
+              maxTagCount={1}
+              maxTagTextLength={6}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{width: '160px', marginRight: 3}}
+              placeholder="Search by Vendors"
+              onChange={this.selectVendorFilter}
+              notFoundContent={
+                <div style={{ textAlign: 'center' }}>
+                  Not Found
+                </div>
+              }
+            >
+              {vendorNameList}
+            </SuperSelect>,
+            <Input 
+              suffix={
+                <Tooltip title="ASIN/SKU/TITLE">
+                  <Icon type="question-circle"/>
+                </Tooltip>
+              }
+              key='4'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search"
+              style={{ width: 150 }} />,
+            <Tooltip title="Export as xlsx">
+              <Button 
+                type="primary" 
+                icon="export" 
+                onClick={this.handleExportExcel}
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

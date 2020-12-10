@@ -62,6 +62,16 @@ class PendingPoIndex < ApplicationRecord
   after_update :invoice_attached_notification, if: :invoice_file_changed?
   after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
 
+  scope :incomplete, ->(address_ids) { where(company_address_id: address_ids).where.not(pending_status: "Completed") }
+  scope :by_keyword, ->(keyword) { joins(vendor: :user)
+                                    .where("lower(order_id) LIKE lower(:search)
+                                            OR lower(po_code) LIKE lower(:search)
+                                            OR lower(po_name) LIKE lower(:search)
+                                            OR lower(users.first_name) LIKE lower(:search)
+                                            OR lower(users.email) LIKE lower(:search)",
+                                            search: "%#{keyword}%")
+                                  }
+
   def tracking_attached_notification
     return if tracking_number.blank?
     # return UserMailer.tracking_number_notification(vendor, self, "Tracking Number has been removed").deliver_now if tracking_number.blank?

@@ -1,10 +1,12 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification, Checkbox } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 
 import AddToWorkOrderModal from './AddToWorkOrderModal';
 import RelabelModal from './RelabelModal';
+import {exportAsXlsx} from '../../actions/utils/export';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { confirm } = Modal;
 const { Group } = Input;
@@ -38,7 +40,7 @@ class Grid extends React.Component {
   state = {
     quantityForPO: -1,
     selectedRow: {},
-    isModalForReListVisible: false
+    isModalForReListVisible: false,
   }
 
   componentDidMount() {
@@ -345,14 +347,54 @@ class Grid extends React.Component {
     getCurrentUserLocationsItems();
   }
 
+  handleExportAsXslx = () => {
+    const {getExportProducts} = this.props;
+    getExportProducts().then(({products})=>{
+      if(!products || !products.length) return ;
+      
+      const columns = this.columnApi
+        .getAllDisplayedColumns()
+        .map(({ colDef }) => colDef)
+        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+        exportAsXlsx({
+          gridData: products,
+          columns,
+          sheetName: 'Products',
+          fileName: `Products_${Date.now()}`,
+        })
+    })
+  }
+
+  selectVendorFilter = (vendorId) => {
+    const {setFilter, getCurrentUserLocationsItems} =this.props;
+    
+    setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+    getCurrentUserLocationsItems();
+  }
+
+  checkStateHandler = ({target: {checked}}) =>{
+    const {setFilter, getCurrentUserLocationsItems} = this.props;
+
+    setFilter({field: 'gated', operator: '=', value: checked});
+    getCurrentUserLocationsItems();
+  }
+
   render() {
     const { currentUserInternalStorage } = this.props;
-    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[] } = currentUserInternalStorage;
+    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[],vendors } = currentUserInternalStorage;
     let locationsList = [];
+    let vendorNameList=[];
     if (locations && locations.length) {
       locationsList = locations.map(({id, pallet, row}) => {
         return <Option key={id}>{`${row}${pallet}`}</Option>;
       });
+    }
+
+    if(vendors && vendors.length){
+      vendorNameList = vendors.map(({id, name})=>{
+        return <Option key={id}>{`${name}`}</Option>
+      })
     }
 
     const warehousesOptions = warehouses.map(({ warehouse_id, name }) => <Option key={warehouse_id}>{name}</Option>);
@@ -362,13 +404,20 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
+            <Checkbox
+              style={{marginRight: '3px'}}
+              key="checkbox"
+              onClick={this.checkStateHandler}
+            >
+              Gated
+            </Checkbox>,
             <Select
               key='dropdowm-warehouse'
               maxTagTextLength={10}
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: '5px' }}
+              style={{ width: '180px', marginRight: '5px' }}
               placeholder='Search by Warehouse'
               onChange={this.setWarehouseFilter}>
               {warehousesOptions}
@@ -379,12 +428,51 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: 5 }}
+              style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Locations'
               onChange={this.selectLocation}>
                 {locationsList}
             </Select>,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <SuperSelect
+              key="super select"
+              loading={fetching}
+              showSearch
+              optionFilterProp='children'
+              maxTagCount={1}
+              maxTagTextLength={6}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{width: '170px', marginRight: 3}}
+              placeholder="Search by Vendors"
+              onChange={this.selectVendorFilter}
+              notFoundContent={
+                <div style={{ textAlign: 'center' }}>
+                  Not Found
+                </div>
+              }
+            >
+              {vendorNameList}
+            </SuperSelect>,
+            <Input 
+              suffix={
+                <Tooltip title="ASIN/SKU/TITLE">
+                  <Icon type="question-circle"/>
+                </Tooltip>
+              }
+              key='2' 
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search" 
+              style={{ width: 160 }} 
+            />,
+            <Tooltip title="Export as xlsx">
+              <Button
+                style={{marginLeft: '3px'}}
+                type="primary"
+                icon="export"
+                onClick={this.handleExportAsXslx}
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

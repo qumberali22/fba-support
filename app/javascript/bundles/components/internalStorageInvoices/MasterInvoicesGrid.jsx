@@ -90,18 +90,37 @@ class Grid extends React.Component {
     return value;
   }
 
-  calculateTotalInvoiceBalance = (invoice) => {
-    const { locations, current_default_source_bank } = invoice;
+  calculateTotalInvoiceBalance = (invoiceId) => {
+    const { getStorageInvoice } = this.props;
 
-    const totalAmount = ((locations && locations.length) || 0) * 35;
+    getStorageInvoice(invoiceId).then((data) => {
+      const { payload } = data || {};
+      const { storage_invoice } = payload || {};
 
-    let balanceDue = totalAmount;
-    if (!current_default_source_bank) {
-      const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-      balanceDue = totalAmount + creditCardSurcharge;
-    }
+      const { locations, current_default_source_bank } = storage_invoice;
 
-    return balanceDue;
+      const totalAmount = ((locations && locations.length) || 0) * 35;
+
+      let balanceDue = totalAmount;
+      if (!current_default_source_bank) {
+        const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+        balanceDue = totalAmount + creditCardSurcharge;
+      }
+
+      if (balanceDue < 0) {
+        notification.error({
+          message: 'CHARGE INVOICE',
+          description: `Unable to calculate balance for invoiceID ${invoiceId} !`,
+          top: 60
+        });
+      }
+
+      this.setState({
+        openModalForAmountCharge: true,
+        selectedRow: storage_invoice,
+        totalBalanceToCharge: balanceDue
+      })
+    })
   }
 
   columnDefinitions = [
@@ -207,8 +226,8 @@ class Grid extends React.Component {
                 style={{marginRight:5}}
                 size='small'
                 onClick={() => {
-                  if (id){
-                    this.handleDownloadInvoice(data);
+                  if (id) {
+                    this.handleDownloadInvoice(id);
                   } else {
                     notification.error({
                       message: 'DOWNLOAD INVOICE',
@@ -224,11 +243,17 @@ class Grid extends React.Component {
           );
         }
 
-        const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getStorageInvoicePDF(data);
+        const previewPDF = (invoiceId) => {
+          const { getStorageInvoice } = this.props;
+          getStorageInvoice(invoiceId).then((data) => {
+            const { payload } = data || {};
+            const { storage_invoice } = payload || {};
 
-          this.setState({ previewPDF });
-          this.pdfDoc = pdfDoc;
+            const [pdfDoc, previewPDF] = getStorageInvoicePDF(storage_invoice);
+
+            this.setState({ previewPDF, isDrawerVisible: true });
+            this.pdfDoc = pdfDoc;
+          });
         }
 
         const viewInvoicePDF = () => {
@@ -238,11 +263,8 @@ class Grid extends React.Component {
                 style={{marginRight:5}}
                 size='small'
                 onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
+                    if (id) {
+                      previewPDF(id);
                     } else {
                       notification.error({
                         message: 'DOWNLOAD INVOICE',
@@ -261,7 +283,7 @@ class Grid extends React.Component {
           if ((status === 'Closed') && (!paid_at)) {
             if( payment_requested_at ){
               return (
-                <Tooltip title='Charge Amount'>
+                <Tooltip title='You already requested charge for this invoice.'>
                   <Button
                     size='small'
                     disabled>
@@ -276,21 +298,8 @@ class Grid extends React.Component {
                   <Button
                     size='small'
                     onClick={() => {
-                      if (id){
-                        const totalAmount = this.calculateTotalInvoiceBalance(data);
-                        if (totalAmount !== -1){
-                          this.setState({
-                            openModalForAmountCharge: true,
-                            selectedRow: node,
-                            totalBalanceToCharge: totalAmount
-                          });
-                        } else {
-                          notification.error({
-                            message: 'CHARGE INVOICE',
-                            description: `Unable to calculate balance for invoiceID ${id} !`,
-                            top: 60
-                          });
-                        }
+                      if (id) {
+                        this.calculateTotalInvoiceBalance(id);
                       } else {
                         notification.warning({
                           message: 'CHARGE INVOICE',
@@ -319,8 +328,14 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (invoice) => {
-    downloadStorageInvoice(invoice);
+  handleDownloadInvoice = (invoiceId) => {
+    const { getStorageInvoice } = this.props;
+    getStorageInvoice(invoiceId).then((data) => {
+      const { payload } = data || {};
+      const { storage_invoice } = payload || {};
+
+      downloadStorageInvoice(storage_invoice);
+    });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -466,8 +481,7 @@ class Grid extends React.Component {
     const { confirmPayment, getMasterStorageInvoices } = this.props;
     const { totalBalanceToCharge, selectedRow } = this.state;
 
-    const { data } = selectedRow;
-    const { id, user_id, current_default_source_bank } = data || {};
+    const { id, user_id, current_default_source_bank } = selectedRow;
 
     confirmPayment({
       amount: totalBalanceToCharge,
@@ -483,8 +497,7 @@ class Grid extends React.Component {
   viewModalForChargeAmount = () => {
     const { openModalForAmountCharge, selectedRow, totalBalanceToCharge } = this.state;
     const { fetching } = this.props;
-    const { data } = selectedRow || {};
-    const { user_name } = data || {};
+    const { user_name } = selectedRow || {};
     return (
       <div>
         <Modal
