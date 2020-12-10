@@ -221,6 +221,7 @@ class Api::V2::InvoicesController < ActionController::API
     else
       response = {status: 400, message: "Please enter the Date!"}
     end
+    render json: response
   end
 
   private
