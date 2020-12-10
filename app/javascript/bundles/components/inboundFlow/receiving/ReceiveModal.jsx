@@ -396,9 +396,9 @@ class ReceiveModal extends Component {
 
   render() {
     const { isLocationPanelOpen } = this.state
-    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props; //
+    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props; 
 
-    const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);     //
+    const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po }                                            = selectedReceiving || {};
     const { id, vendoritem, bundle_quantity = 1 }                   = pending_po || {};
     const { vendorasin, asin, seller_sku }                          = vendoritem || {};

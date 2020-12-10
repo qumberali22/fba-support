@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { Form, Modal, Divider, Icon, Avatar, Input, Button, InputNumber, Select, Tooltip, Switch } from 'antd';
 import NewLocation from './NewLocationForm';
+import getProductInfoLabel from '../../actions/utils/ProductInfoLabelPdf';
 
 const { Group } =Input;
 const { Option } = Select;
@@ -25,7 +26,6 @@ const formItemStyle = {
 class AddtoStorageModal extends Component{
   state = {
     isLooseQty: false,
-    noOfStecker: 1,
     packcount: '',
     expiryDate: '',
     isLooseQty: false,
@@ -68,21 +68,13 @@ class AddtoStorageModal extends Component{
       return <React.Fragment>
         <Form.Item label="No. of Bundles" { ...formItemStyle }>
         {
-          getFieldDecorator('boxInQty', {
-            rules: [
-              { required: true, message: 'Enter Quantity in a box' },
-              // { validator: this.validatePositiveQty },
-              // { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packcount) },
-            ],
-            initialValue: received_quantity
-          })
-            (
-              <InputNumber
-                disabled
-                style={{ width: '100%' }}
-                placeholder="Bundles in a Box"
-              />
-            )
+          getFieldDecorator('boxInQty', { initialValue: received_quantity })
+          (
+            <InputNumber
+              disabled
+              style={{ width: '100%' }}
+            />
+          )
         }
       </Form.Item>
       </React.Fragment>
@@ -90,39 +82,24 @@ class AddtoStorageModal extends Component{
       return <React.Fragment>
         <Form.Item label="Number of Boxes" { ...formItemStyle }>
         {
-          getFieldDecorator('boxQty', {
-            rules: [
-              { required: true, message: 'Enter Box Quantity' },
-              // { validator: this.validatePositiveQty }
-            ],
-            initialValue: box_qty
-          })
-            (
-              <InputNumber
-                style={{ width: '100%' }}
-                placeholder="How many Boxes?"
-                disabled
-              />
-            )
+          getFieldDecorator('boxQty', { initialValue: box_qty})
+          (
+            <InputNumber
+              style={{ width: '100%' }}
+              disabled
+            />
+          )
         }
       </Form.Item>
       <Form.Item label="Bundles in a Box" { ...formItemStyle }>
         {
-          getFieldDecorator('boxInQty', {
-            rules: [
-              { required: true, message: 'Enter Quantity in a box' },
-              // { validator: this.validatePositiveQty },
-              // { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packcount) },
-            ],
-            initialValue: case_qty
-          })
-            (
-              <InputNumber
-                disabled
-                style={{ width: '100%' }}
-                placeholder="How many in a Box?"
-              />
-            )
+          getFieldDecorator('boxInQty', { initialValue: case_qty })
+          (
+            <InputNumber
+              disabled
+              style={{ width: '100%' }}
+            />
+          )
         }
       </Form.Item>
       </React.Fragment>
@@ -160,13 +137,7 @@ class AddtoStorageModal extends Component{
   looseQtyFormItems = (getFieldDecorator, packcount) => (
     <Form.Item label="How many Quantity?" { ...formItemStyle }>
       {
-        getFieldDecorator('looseQty', {
-          rules: [
-            { required: true, message: 'Enter loose quantitiy' },
-            { validator: this.validatePositiveQty },
-            { validator: (rule, value, callback) =>  this.validateDivisible(rule, value, callback, packcount) }
-          ]
-        })
+        getFieldDecorator('looseQty')
           (
             <InputNumber
               style={{ width: '100%' }}
@@ -218,7 +189,6 @@ class AddtoStorageModal extends Component{
     onClose();
 
     this.setState({
-      // noOfStecker: 1,
       isLooseQty: false,
       isLocationPanelOpen: false
     });
@@ -278,7 +248,10 @@ class AddtoStorageModal extends Component{
 
     const { form, workOrders, selectedId, putToStorage, onClose, getStagingInventory } = this.props;
     const storage_workOrder_item  = workOrders.find(({ id }) => id === selectedId) || {};
-    const { id } = storage_workOrder_item || {};
+    const { id, vendoritem } = storage_workOrder_item || {};
+    const { seller_sku, vendortitle } = vendoritem || {};
+    const { sku_status, user, fnsku } = seller_sku || {};
+    const { full_name } = user || {};
 
     form.validateFields(); 
     form.validateFieldsAndScroll((err, values) => {
@@ -286,7 +259,23 @@ class AddtoStorageModal extends Component{
         const { location } = values;
 
         putToStorage({ location_id: location, id })
-        .then(()=>{
+        .then(({ work_order })=>{
+          const { location_item } = work_order;
+          const { location, sellable_quantity, updated_at } = location_item || {};
+          const { row, pallet} = location || {}
+
+          if(sku_status !== 'OK'){
+            getProductInfoLabel({
+              userName: full_name,
+              qty: sellable_quantity,
+              fnsku,
+              productName: vendortitle,
+              row,
+              pallet,
+              dateCreated: moment(updated_at).format('MM/DD/YYYY'),
+              skuStatus: `Reason: ${sku_status}`
+            });
+          }
           onClose();
           getStagingInventory();
         })
