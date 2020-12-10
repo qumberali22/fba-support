@@ -45,7 +45,7 @@ const stagingInventory = (state = initialState, action) => {
   switch (action.type) {
     case 'REMOVE_WORKORDER_FROM_BELT_REQUEST':
     case 'GET_STAGING_INVENTORY_REQUEST':
-    case 'SUBMIT_WORK_ORDER_REQUEST': {
+    case 'PUT_TO_STORAGE_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -59,7 +59,7 @@ const stagingInventory = (state = initialState, action) => {
     }
     case 'REMOVE_WORKORDER_FROM_BELT_SUCCESS':
     case 'GET_STAGING_INVENTORY_SUCCESS':
-    case 'SUBMIT_WORK_ORDER_SUCCESS': {
+    case 'PUT_TO_STORAGE_SUCCESS': {
       return {
         ...state,
         fetching: false,
@@ -68,7 +68,7 @@ const stagingInventory = (state = initialState, action) => {
     }
     case 'REMOVE_WORKORDER_FROM_BELT_FAILED':
     case 'GET_STAGING_INVENTORY_FAILED':
-    case 'SUBMIT_WORK_ORDER_FAILED': {
+    case 'PUT_TO_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false

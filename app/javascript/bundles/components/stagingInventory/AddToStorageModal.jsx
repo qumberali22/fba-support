@@ -46,23 +46,6 @@ class AddtoStorageModal extends Component{
     </div>
   );
 
-
-  validatePositiveQty = (rule, value, callback) => {
-    if (value && value < 1) {
-      callback('Quantity must be positive number.');
-    } else {
-      callback();
-    }
-  }
-
-  validateDivisible = (rule, value, callback, packcount) => {
-    if (value % packcount) {
-      callback(`Quantity must be divisible by ${ packcount }.`);
-    } else {
-      callback();
-    }
-  }
-
   fixQtyFormItems = (getFieldDecorator, packcount, box_qty, case_qty, loose_box, received_quantity) => {
     if(loose_box){
       return <React.Fragment>
@@ -222,7 +205,7 @@ class AddtoStorageModal extends Component{
             type="primary"
             onClick={ this.handleReceivingSubmit }
           >
-            {sku_status == 'OK' ? 'Receive' : 'Put to Storage'}
+            Put to Storage
           </Button>
           {
             (sku_status == 'OK')

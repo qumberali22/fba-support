@@ -947,7 +947,7 @@ export const saveNewLocation = ({ row, pallet, userId }) => ( dispatch ) => {
 
 
 export const putToStorage = ({location_id, id}) => ( dispatch ) => {
-  dispatch({ type: 'SUBMIT_WORK_ORDER_REQUEST' });
+  dispatch({ type: 'PUT_TO_STORAGE_REQUEST' });
 
   return axios({
     method: 'POST',
@@ -962,7 +962,7 @@ export const putToStorage = ({location_id, id}) => ( dispatch ) => {
       description: data.message,
       top:65
     });
-    dispatch({ type: 'SUBMIT_WORK_ORDER_SUCCESS' });
+    dispatch({ type: 'PUT_TO_STORAGE_SUCCESS' });
     return { work_order: data.work_order }
   }).catch((error)=>{
     const { response } = error || {};
@@ -975,7 +975,7 @@ export const putToStorage = ({location_id, id}) => ( dispatch ) => {
       top: 65
     })
     
-    dispatch({ type: 'SUBMIT_WORK_ORDER_FAILED' })
+    dispatch({ type: 'PUT_TO_STORAGE_FAILED' })
     return { error };
   })
 }
