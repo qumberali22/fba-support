@@ -402,7 +402,9 @@ class Grid extends React.Component {
           images,
           isCheckSKULoading,
           expired_date,
-          location_item
+          location_item,
+          workable,
+          workable_type
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
@@ -427,6 +429,12 @@ class Grid extends React.Component {
         const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
 
         if (stranded || sku_status != 'OK') {
+          let disable = false;
+          if (workable_type === 'LocationItem' && workable && workable.location) {
+            disable = true;
+          } else if (location_item) {
+            disable = true;
+          }
           return (
             <GatedActions
               recheckingSKU={isCheckSKULoading}
@@ -437,7 +445,7 @@ class Grid extends React.Component {
                 setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
               }}
               onClickModal={() => this.modalHandler({node})}
-              allowDisable = {location_item ? true : false}
+              allowDisable = { disable }
             />
           );
         }
