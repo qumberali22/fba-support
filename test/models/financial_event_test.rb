@@ -24,7 +24,6 @@
 #  index_financial_events_on_seller_sku_id     (seller_sku_id)
 #  index_financial_events_on_transaction_type  (transaction_type)
 #  index_financial_events_on_user_id           (user_id)
-#  user_financial_event                        (user_id,posted_date,amazon_order_id,seller_sku_id,amount_type,transaction_type) UNIQUE
 #
 
 require 'test_helper'
