@@ -52,7 +52,8 @@ class Api::V2::InvoicesController < ActionController::API
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
-      @invoices = @invoices.where(inbound_shipments: {city: filter[:value]}) if filter[:field] == "city" and filter[:value].present?
+      @invoices = @invoices.where('shipment_invoices.approval_date > ? AND shipment_invoices.approval_date < ?', filter[:value].to_date.beginning_of_day, filter[:value].to_date.end_of_day) if filter[:field] == "approval_date" and filter[:value]
+      # Shipped Date Filter
     end
   end
 
