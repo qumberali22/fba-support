@@ -568,7 +568,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     total_orders = total_orders.where(workable_type: @workable_type) if @workable_type.present?
     total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
 
-    work_orders = total_orders.where(workable_id: warehouse_po_ids).or(total_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']))
+    work_orders = total_orders.where(workable_id: warehouse_po_ids)
 
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
@@ -577,7 +577,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true})) if @pending_gated == "only_gated"
-    total_work_orders = work_orders.count
+    total_work_orders = work_orders.size
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
     {
