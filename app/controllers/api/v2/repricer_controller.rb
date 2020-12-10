@@ -518,7 +518,6 @@ class Api::V2::RepricerController < ActionController::API
     query_params = request_url.split('?')[1]
 
   url = action_url + "product/user/" + params[:user_id] + "/seller-sku/" + params[:seller_sku] + "?" + query_params;
-  puts(url)
 
     begin
       response = HTTParty.get(url)
