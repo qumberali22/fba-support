@@ -590,7 +590,16 @@ class allOrdersGrid extends React.Component {
           const message = charged ? 'it is charged' : 'some quantity has already been recieved';
           if(received_quantity > 0 || charged){
             return (
+<<<<<<< Updated upstream
               <Tooltip title = {`You cannot delete as ${ message }`}>
+=======
+<<<<<<< HEAD
+
+              <Tooltip title="You cannot delete as some quantity has already been recieved">
+=======
+              <Tooltip title = {`You cannot delete as ${ message }`}>
+>>>>>>> 439dd76e5c8637a5fbd76626225231a727222b60
+>>>>>>> Stashed changes
               <Button style={{ width: 35, marginRight: 5 }} size="small" disabled>
                 <Icon type="delete" />
               </Button>
