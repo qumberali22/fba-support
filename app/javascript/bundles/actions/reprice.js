@@ -758,3 +758,46 @@ export const setPriceHistoryKeywordFilter = (key) => (dispatch) => {
 export const setStrategyKeywordFilter = (key) => (dispatch) => {
   dispatch({ type: 'SET_KEYWORD_FILTER_FOR_STRATEGIES', payload: { key } });
 };
+
+export const getProductDetail = ({ userId, sellerSku }) => (dispatch, getState) => {
+  const { graphFilter } = getState().Products
+  dispatch({ type: 'GET_PRODUCT_DETAILS_GRAPH_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/repricer/product/user/${userId}/seller-sku/${sellerSku}`,
+    params: {
+      filter: { ...graphFilter }
+    }
+  })
+    .then(({ data }) => {
+      const { error, priceHistories } = data
+      if (error) throw error;
+
+      dispatch({
+        type: 'GET_PRODUCT_DETAILS_GRAPH_SUCCESS',
+        payload: { productDetails: priceHistories }
+      })
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'Repricer Mode',
+        description: error.message,
+        top: 65
+      });
+      
+      return dispatch({ type: 'GET_PRODUCT_DETAILS_GRAPH_ERROR' });
+    });
+}
+
+export const setGraphFilter = ({ key, value }) => (dispatch, getState) => {
+  const { graphFilter } = getState().Products
+  
+  if (!value) delete graphFilter[key];
+  else graphFilter[key] = value;
+
+  dispatch({
+    type: 'SET_PRODUCT_GRAPH_FILTER',
+    payload: { graphFilter }
+  })
+}

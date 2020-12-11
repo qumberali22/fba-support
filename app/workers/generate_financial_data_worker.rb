@@ -18,7 +18,6 @@ class GenerateFinancialDataWorker
         SaveFinancialDataWorker.perform_async(user.id, start_time, end_time)
         start_time += 1.hour
       end
-      user.report_logs.create(report_type: "FinancialEvent", last_ran_at: start_time)
     end
   end
 end
