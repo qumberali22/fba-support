@@ -1,3 +1,5 @@
+import moment from 'moment';
+
 const initialState = {
   fetching: false,
   products: [],
@@ -11,7 +13,11 @@ const initialState = {
     pageSize: 25
   },
   totalProducts: 0,
-  allExistingProducts: null
+  allExistingProducts: null,
+  productDetails: [],
+  graphFilter: {
+    startDate: moment().subtract(1, 'day')
+  }
 };
 
 const Products = (state = initialState, action) => {
@@ -56,6 +62,7 @@ const Products = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_PRODUCT_DETAILS_GRAPH_REQUEST':
     case 'UPDATE_PRODUCT_REQUEST': {
       return {
         ...state,
@@ -117,6 +124,20 @@ const Products = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'GET_PRODUCT_DETAILS_GRAPH_ERROR':
+    case 'GET_PRODUCT_DETAILS_GRAPH_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'SET_PRODUCT_GRAPH_FILTER': {
+      return {
+        ...state,
+        ...action.payload
+      }
     }
 
     default:

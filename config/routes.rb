@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       get :removeitem
     end
     member do
+      get :sync_missing_weights
       get :reset_transport_plan
       get :sync_transport_plan
       get :void_transport_plan
@@ -742,6 +743,7 @@ Rails.application.routes.draw do
   get '/react/incomming_pos' => 'react/incomming_pos#index'
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
+  get '/api/v2/repricer/product/user/:user_id/seller-sku/:seller_sku' => 'api/v2/repricer#product_details_graph'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'

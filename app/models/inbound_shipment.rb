@@ -127,11 +127,11 @@ class InboundShipment < ApplicationRecord
   end
 
   def total_weight
-    inbound_shipment_items.sum{|inbound_shipment_item| inbound_shipment_item.quantity_shipped * inbound_shipment_item.package_weight(user_id).to_f}
+    inbound_shipment_items.sum{|inbound_shipment_item| inbound_shipment_item.quantity_shipped * inbound_shipment_item.package_weight.to_f}
   end
 
   def missing_weight_count
-    inbound_shipment_items.select{|inbound_shipment_item| inbound_shipment_item.package_weight(user_id) == nil}.count
+    inbound_shipment_items.select{|inbound_shipment_item| inbound_shipment_item.package_weight == nil}.count
   end
 
   def end_user(current_user)
