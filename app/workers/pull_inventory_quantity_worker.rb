@@ -2,7 +2,7 @@ class PullInventoryQuantityWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options :retry => false, :backtrace => true, :queue => :default
+  sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(user_id = nil)
     return if user_id.nil?
