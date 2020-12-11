@@ -1,10 +1,8 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import datePicker from '../ag-grid/datePicker';
 import ShipmentInovicesState from './Stats';
 
 const { confirm } = Modal;
@@ -49,7 +47,7 @@ class Grid extends React.Component {
   state = {
     invoiceStatus: 'All Invoices',
     selectedRow: {},
-    openModalForAmountCharge: false
+    openModalForAmountCharge: false,
   }
 
   formatAmount = (amount) => {
@@ -191,7 +189,43 @@ class Grid extends React.Component {
     }
   }
 
+  selectDate = (updatedDate, shipment_id) => {
+    const {setUpdatedDate, getCustomerInvoices, fetchCityNames, getUsers } = this.props;
+    const date = moment(updatedDate).format('YYYY-MM-DD');
+    setUpdatedDate(date, shipment_id).then(() => {
+      getCustomerInvoices().then(() => {
+        fetchCityNames();
+        getUsers();
+      });
+    })
+  }
+
   columnDefinitions = [
+    {
+      headerName: 'BOL Date',
+      field: 'bol_date',
+      width: 150,
+      editable: true,
+      cellRendererFramework: ({ value, data }) => {
+        const { id } = data;
+        return ( value ?
+          <DatePicker
+            style={{ width: 120 }}
+            size="small"
+            allowClear={ true }
+            defaultValue={moment(value, 'YYYY-MM-DD')}
+            onChange={(value) => this.selectDate(value,id)}
+          />
+          :
+          <DatePicker
+            style={{ width: 120 }}
+            size="small"
+            allowClear={ true }
+            onChange={(value) => this.selectDate(value,id)}
+          />
+        )
+      }
+    },
     {
       headerName: 'Invoice',
       field: 'name',

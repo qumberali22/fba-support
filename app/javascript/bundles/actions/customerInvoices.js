@@ -503,3 +503,39 @@ export const getShipmentInvoiceStats = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_SHIPMENT_INVOICES_STATS_FAILED', success: false });
     });
 };
+
+
+export const setUpdatedDate = (updatedDate, shipment_id) => ( dispatch ) => {
+  dispatch({type: 'SET_UPDATE_DATE_REQUEST'})
+
+  return axios({
+    method: 'PATCH',
+    url: `/api/v2/invoices/${shipment_id}/update_bol_date`,
+    params: {
+      bol_date: updatedDate
+    }
+  })
+  .then(({data}) => {
+    const {message} = data;
+
+    notification.success({
+      message: 'UPDATE DATE SUCCESSFUL',
+      description: message,
+      top: 65
+    });
+    return dispatch({type: 'SET_UPDATE_DATE_SUCCESS'});
+  })
+  .catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE DATE FAILED',
+      description: message || error.message,
+      top: 65
+    });
+
+    return dispatch({type: 'SET_UPDATE_DATE_FAILED'})
+  });
+}
