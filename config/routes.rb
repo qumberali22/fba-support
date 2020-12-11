@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       get :removeitem
     end
     member do
+      get :sync_missing_weights
       get :reset_transport_plan
       get :sync_transport_plan
       get :void_transport_plan
@@ -288,6 +289,7 @@ Rails.application.routes.draw do
           post :manage_prep_fee
           post :email_invoice
           post :approve
+          patch :update_bol_date
         end
       end
       resources :users do

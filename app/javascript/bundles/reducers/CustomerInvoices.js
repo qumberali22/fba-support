@@ -26,7 +26,8 @@ const customerInvoices = (state = initialState, action) => {
     case 'CALCULATE_TOTAL_BALANCE_REQUEST':
     case 'APPROVE_INVOICE_REQUEST':
     case 'UNAPPROVE_INVOICE_REQUEST':
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST':
+    case 'SET_UPDATE_DATE_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -58,7 +59,9 @@ const customerInvoices = (state = initialState, action) => {
         cities: [...action.payload]
       };
     }
-    case 'GET_CITY_NAMES_FAILED': {
+    case 'GET_CITY_NAMES_FAILED':
+    case 'SET_UPDATE_DATE_SUCCESS':
+    case 'SET_UPDATE_DATE_SUCCESS': {
       return {
         ...state,
         fetching: false

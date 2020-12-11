@@ -214,6 +214,17 @@ class Api::V2::InvoicesController < ActionController::API
     }, status: 200
   end
 
+  def update_bol_date
+    @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    if params[:bol_date]
+      @shipment_invoice.update(bol_date: params[:bol_date])
+      response = {status: 200, message: "Bol Date updated successfully!"}
+    else
+      response = {status: 400, message: "Please enter the Date!"}
+    end
+    render json: response
+  end
+
   private
 
   def format_filters
