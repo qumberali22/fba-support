@@ -66,7 +66,7 @@ class Api::V2::UsersController < ActionController::API
     user = User.find(params[:id])
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:credit_amount].to_f)
     ppoi = PendingPoIndex.find(params[:pending_po_index_id])
-    ppoi.update(is_credit_added: true, credit_issued: params[:credit_amount].to_f, credit_issued_at: Time.now, warehouse_received_amount: params[:warehouse_received_amount].to_f)
+    ppoi.update(is_credit_added: true, credit_issued: params[:credit_amount].to_f, credit_issued_at: Time.now, warehouse_received_amount: params[:warehouse_received_cost_in_units].to_f)
     render json: {status: true, message: 'Updated Successfully!', pending_po_index: ppoi.as_json(), user: user}, status: 200
   end
 
