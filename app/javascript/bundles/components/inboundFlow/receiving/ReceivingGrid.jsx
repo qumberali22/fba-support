@@ -233,7 +233,7 @@ class Grid extends React.Component {
     pinned: 'right',
     width: 160,
     cellRendererFramework: ({ node, data }) => {
-      const { complete, recreateSku } = this.props;
+      const { checkSku } = this.props;
       const { pending_po } = data;
       const { id, vendoritem, bundle_quantity } = pending_po || {};
       const { seller_sku } = vendoritem || {};
@@ -254,12 +254,12 @@ class Grid extends React.Component {
               </Button>
             </Tooltip>
 
-            <Tooltip title='Re-Create SKU'>
+            <Tooltip title='Verify Gated'>
               <Button
                 style={{ width: 35 }}
-                onClick={() => recreateSku({ id })}
+                onClick={() => checkSku({ id })}
                 size='small'>
-                <Icon type='rollback' />
+                <Icon type="sync" />
               </Button>
             </Tooltip>
 

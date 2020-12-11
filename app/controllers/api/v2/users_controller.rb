@@ -70,6 +70,12 @@ class Api::V2::UsersController < ActionController::API
     render json: {status: true, message: 'Updated Successfully!', pending_po_index: ppoi.as_json(), user: user}, status: 200
   end
 
+  def add_lms_id
+    current_user.update(lms_student_id: params[:lms_student_id])
+    UserMailer.notify_for_lms_lifter(current_user).deliver_now
+    render json: {status: true, message: 'Success'}, status: 200
+  end
+
   def credit_summary
     user = User.find_by_id(params[:id])
     ((render json: {status: false, message: 'Invalid User!'}, status: 422);return) if user.nil?
@@ -86,4 +92,5 @@ class Api::V2::UsersController < ActionController::API
     params[:vendor] = JSON.parse(params[:vendor]);
     params.require(:vendor).permit(:name)
   end
+
 end

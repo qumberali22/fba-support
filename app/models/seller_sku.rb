@@ -568,6 +568,8 @@ class SellerSku < ApplicationRecord
     elsif gating_code.include?("AndonCordManager")
       gating_code = "Your shipping capabilities have been blocked from within SellerCentral. Please login to sellercentral.amazon.com and go to inbound performance notifications to acknowledge and remove the block."
     end
+    gating_code = stranded_reason if stranded
+
     gating_code
   end
 

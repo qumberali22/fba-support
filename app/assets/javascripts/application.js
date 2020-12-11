@@ -75,3 +75,22 @@ $('.copy-link-btn').on("click", function(){
   $(this).text("COPIED");
   $(this).addClass("btn-warning");
 })
+
+$('.copy-text').click(function (e) {
+   e.preventDefault();
+   $(".click-to-copy").removeClass("hidden")
+   $(this).text($(this).attr('href'))
+ });
+
+$('.click-to-copy').click(function (e) {
+  e.preventDefault();
+  var copyText = $(".copy-text").attr('href');
+
+   document.addEventListener('copy', function(e) {
+      e.clipboardData.setData('text/plain', copyText);
+      e.preventDefault();
+   }, true);
+
+   document.execCommand('copy');
+   alert("Copied")
+});

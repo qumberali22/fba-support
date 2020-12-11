@@ -18,7 +18,9 @@ export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash
     }
-  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS', payload: data }))
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS', payload: data });
+  })
     .catch((error) => {
       if (axios.isCancel(error)) return;
       notification.error({
@@ -129,7 +131,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
-      filters.push({
+      filters.push({ 
         field: 'keyword',
         operator: 'like',
         value: keyword
@@ -156,6 +158,7 @@ export const setFilter = ({ field, operator, value }) => (dispatch, getState) =>
   } else {
     filters.splice(filterIndex, 1);
   }
+
   dispatch({ type: 'SET_FILTERS_CURRENT_USER_LOCATIONS', payload: { filters } });
 };
 
@@ -326,3 +329,38 @@ export const getWarehouses = () => (dispatch) => {
       dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_FAILED' });
     });
 };
+
+export const getExportProducts = () => (dispatch, getState) => {
+  const {filters} = getState().currentUserInternalStorage;
+  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST'});
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/stored_items_by_user',
+    params:{
+      filters_hash:{
+        filters: (filters || [])
+      }
+    }
+  }).then(({data})=>{
+    const {locations} = data || {};
+    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS'})
+
+    return({products: locations})
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS' });
+    return { error };
+  })
+}

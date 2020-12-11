@@ -295,6 +295,7 @@ Rails.application.routes.draw do
           post :add_vendor
           delete :remove_account
           get :all_users
+          post :add_lms_id
         end
 
         member do
@@ -411,8 +412,11 @@ Rails.application.routes.draw do
           get :vendors
           post :upload_invoice
           get :download_recon_file
+          get :download_recon_total_stat_file
           get :export_for_expiry_dates
           get :combined_data_of_pos
+          get :incomplete
+          patch :received
         end
         member do
           post :send_email
@@ -599,6 +603,8 @@ Rails.application.routes.draw do
         end
       end
       resources :drop_ships,  only: [:index, :create, :update, :destroy]
+
+      resources :order_invoices, only: [:update]
     end
   end
 
@@ -731,10 +737,11 @@ Rails.application.routes.draw do
   get '/react/staging-inventories' => 'react/staging_inventories#index'
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
-  # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
+  get '/react/incomming_pos' => 'react/incomming_pos#index'
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
+  get '/api/v2/repricer/product/user/:user_id/seller-sku/:seller_sku' => 'api/v2/repricer#product_details_graph'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
