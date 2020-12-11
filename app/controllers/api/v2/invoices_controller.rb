@@ -12,7 +12,7 @@ class Api::V2::InvoicesController < ActionController::API
     total_invoices = @invoices.count
     @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
     render json: {
-      invoices: @invoices,
+      invoices: @invoices.as_json(methods: %i[shipped total_boxes credit_card_surcharge pallet_cost tax]),
       total_records: total_invoices
     }
   end
