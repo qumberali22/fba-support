@@ -907,7 +907,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     rescue Exception => error
       UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
-
+      ship_plan.destroy if (parse_exception_message(error).to_s.include? "Please provide the same PrepInstruction")
       return {status: false, message: parse_exception_message(error), code: 422}
     end
     @shipment.generate_transport_content(by_ppo)
