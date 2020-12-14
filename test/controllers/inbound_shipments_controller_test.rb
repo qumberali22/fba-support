@@ -39,10 +39,12 @@
 #  sid_label_count                   :integer          default(0)
 #  pending_po_index_id               :integer
 #  generated_by_id                   :integer
+#  shipped_at                        :datetime
 #
 # Indexes
 #
 #  index_inbound_shipments_on_shipment_id  (shipment_id) UNIQUE
+#  index_inbound_shipments_on_shipped_at   (shipped_at)
 #  index_inbound_shipments_on_user_id      (user_id)
 #
 
