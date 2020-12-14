@@ -563,6 +563,6 @@ export const setRangeDate = (range, mode) => (dispatch , getState) => {
       filters.splice(filterIndex, 1);
     }
   }
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
 
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
 }
