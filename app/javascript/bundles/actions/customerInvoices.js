@@ -539,3 +539,30 @@ export const setUpdatedDate = (updatedDate, shipment_id) => ( dispatch ) => {
     return dispatch({type: 'SET_UPDATE_DATE_FAILED'})
   });
 }
+
+export const setRangeDate = (range, mode) => (dispatch , getState) => {
+  const {filters} = getState().customerInvoices;
+
+  const filterIndex = findIndex(filters, { field: mode });
+  if (filterIndex === -1) {
+    if (range && range.length > 0) {
+      filters.push({
+        field: mode,
+        operator: 'in',
+        value: {
+          from: range[0],
+          to: range[1]
+        }
+      });
+    }
+  } else {
+    if (range && range.length > 1) {
+      filters[filterIndex].value.from = range[0];
+      filters[filterIndex].value.to = range[1];
+    } else if (!range || !range.length < 2) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+
+}

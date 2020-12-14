@@ -8,6 +8,7 @@ import ShipmentInovicesState from './Stats';
 const { confirm } = Modal;
 const { Option } = Select;
 const { Text } = Typography;
+const {RangePicker} =DatePicker;
 
 const sideBar = {
   toolPanels: [{
@@ -621,13 +622,14 @@ class Grid extends React.Component {
       showSearch
       allowClear
       optionFilterProp="label" 
-      style={{ width: '200px', marginRight: 10 }}
+      style={{ width: '160px', marginRight: 10 }}
       placeholder='Search by Users'
       onChange={this.selectUserFilter}>
       {usersList && usersList}
     </Select>
     );
   }
+
   closeModalForChargeAmount = () => {
     this.setState({
       openModalForAmountCharge: false,
@@ -637,6 +639,15 @@ class Grid extends React.Component {
     const { clearChargingAmount } = this.props;
     clearChargingAmount();
   }
+
+  handleRangeValue = (value, mode) => {
+    const date = value.map((item) => moment(item).format('YYYY-MM-DD'));
+    const {setRangeDate, getCustomerInvoices} =this.props;
+    setRangeDate(date, mode);
+    getCustomerInvoices();
+  }
+
+
   render() {
     const { customerInvoices } = this.props;
     const { pagination, total_records, invoices, fetching, totalBalanceToCharge, cities } = customerInvoices;
@@ -656,7 +667,7 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '91px' }}
           title='Shipment Invoices'
           extra={[
             <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
@@ -670,13 +681,40 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              style={{ width: '150px', marginRight: 10 }}
               placeholder='Search by City'
               onChange={this.selectCityFilter}>
               {cityNamesList && cityNamesList}
             </Select>,
             this.showShipmentUsersDropdown(),
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+            <Input
+              suffix={
+                <Tooltip title="Invoice/ShipmentID/Shipment Name">
+                  <Icon type="question-circle"/>
+                </Tooltip>
+              }
+              key='5'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search"
+              style={{ width: 150 }}
+            />,
+            <div style={{marginTop: '10px'}} key="6">
+              <div style={{float: 'right'}}>
+                <RangePicker
+                  style={{ marginRight: '3px', width: 300 }}
+                  placeholder={["Shipped Start Date", "End Date"]}
+                  onChange={(val) => this.handleRangeValue(val, 'shipped_date')}
+                  format={'YYYY MM DD'}
+                />
+                <RangePicker
+                  style={{ marginRight: '3px', width: 300 }}
+                  placeholder={["Approval Start Date", "End Date"]}
+                  onChange={(val) => this.handleRangeValue(val, 'approval_date')}
+                  format={'YYYY MM DD'}
+                />
+
+              </div>
+            </div>,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
