@@ -260,6 +260,7 @@ class Api::V2::InvoicesController < ActionController::API
       :shipment_name,
       :approval_date,
       :archived,
+      :notes,
       shipment_invoice_items_attributes: [:id,
                                         :title,
                                         :vendor_sku,
