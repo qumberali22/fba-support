@@ -92,7 +92,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def pallet_cost
-    preparation_charges.pallets.sum{|prep_charge|  prep_charge.units * prep_charge.unit_price}
+    preparation_charges.pallets.sum{|prep_charge|  prep_charge.units * prep_charge.unit_price}.round(2)
   end
 
   def tax
