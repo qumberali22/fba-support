@@ -515,15 +515,15 @@ export const setUpdatedDate = (updatedDate, shipment_id) => ( dispatch ) => {
       bol_date: updatedDate
     }
   })
-  .then(({data}) => {
-    const {message} = data;
+  .then(({ data }) => {
+    const { message } = data;
 
     notification.success({
       message: 'UPDATE DATE SUCCESSFUL',
       description: message,
       top: 65
     });
-    return dispatch({type: 'SET_UPDATE_DATE_SUCCESS'});
+    return dispatch({ type: 'SET_UPDATE_DATE_SUCCESS' });
   })
   .catch((error) => {
     const { response } = error || {};
@@ -536,12 +536,12 @@ export const setUpdatedDate = (updatedDate, shipment_id) => ( dispatch ) => {
       top: 65
     });
 
-    return dispatch({type: 'SET_UPDATE_DATE_FAILED'})
+    return dispatch({ type: 'SET_UPDATE_DATE_FAILED' })
   });
 }
 
 export const setRangeDate = (range, mode) => (dispatch , getState) => {
-  const {filters} = getState().customerInvoices;
+  const { filters } = getState().customerInvoices;
 
   const filterIndex = findIndex(filters, { field: mode });
   if (filterIndex === -1) {
