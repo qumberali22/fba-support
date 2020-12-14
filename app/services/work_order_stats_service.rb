@@ -41,8 +41,8 @@ class WorkOrderStatsService
           row = sheet.add_row ({
               "PO #" => work_order.po_code,
               "Vendor" => work_order.vendor_name,
-              "Received Quantity In Unit" => work_order.received_quantity,
-              "Received Quantity In Bundle" => work_order.received_quantity / work_order.ppo_bundle_quantity,
+              "Received Quantity In Unit" => work_order.received_quantity_in_units,
+              "Received Quantity In Bundle" => work_order.received_quantity ,
               "Item" => work_order&.vendoritem&.title
             }.values), types: [nil, :string]
         end
