@@ -76,7 +76,7 @@ class ShipmentInvoice < ApplicationRecord
     end
   end
 
-  def shipped
+  def shipped_at
     inbound_shipment&.shipped_at
   end
 
