@@ -95,11 +95,17 @@ export default class AddToNewShipmentDrawer extends Component {
     const { choosePlan, selectedWorkOrder, isCasePack } = this.props;
     const { transportContent } = this.state;
     const { id } = selectedWorkOrder || {};
+    const { CREATE_PLAN } = stepTypes;
     choosePlan({
       stageId: id,
       isCasePack,
       transportContent
-    });
+    })
+      .then(({ payload }) => {
+        if (payload && payload.goToBackStep) {
+          this.setState({ current: CREATE_PLAN })
+        }
+      })
   }
 
   handleNext = (e) => {

@@ -277,7 +277,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL OR seller_skus.sku_status LIKE ? OR seller_skus.sku_status LIKE ?", "%UNKNOWN_SKU%", "%NOT_IN_PRODUCT_CATALOG%")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -305,7 +305,7 @@ module SellerSkusHelper
 
     vendoritems.each do |vendoritem|
       if vendoritem.seller_sku.present?
-        sku_title = vendoritem.seller_sku.sku
+        sku_title = vendoritem.seller_sku.sku.strip
       else
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
         sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?

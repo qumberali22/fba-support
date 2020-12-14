@@ -135,7 +135,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     user = sku.user
     ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
 
-    update_prepinstructions(sku.id) if sku.needed_refresh_prep
+    update_prepinstructions(sku.id)
 
     sku.reload
     ((render json: {status: false, message: "Selected SKU is not valid on Marketplaces"}, status: 422);return) if sku.is_invalid? || sku.prepinstruction.nil?
