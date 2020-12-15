@@ -139,7 +139,6 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def total
-    surcharge = user.surcharge_according_to_total grand_total
     (grand_total + surcharge(grand_total)).round(2)
   end
 
