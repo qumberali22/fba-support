@@ -12,7 +12,7 @@ class Api::V2::InvoicesController < ActionController::API
     total_invoices = @invoices.count
     @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
     render json: {
-      invoices: @invoices,
+      invoices: @invoices.as_json(methods: [:shipped_at, :total_boxes, :credit_card_surcharge, :pallet_cost, :tax]),
       total_records: total_invoices
     }
   end
@@ -52,7 +52,8 @@ class Api::V2::InvoicesController < ActionController::API
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
-      @invoices = @invoices.where(inbound_shipments: {city: filter[:value]}) if filter[:field] == "city" and filter[:value].present?
+      @invoices = @invoices.where(approval_date: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day) if filter[:field] == "approval_date" and filter[:value]
+      @invoices = @invoices.where(inbound_shipments: {shipped_at: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day}) if filter[:field] == "shipped_date" and filter[:value]
     end
   end
 
@@ -213,6 +214,17 @@ class Api::V2::InvoicesController < ActionController::API
     }, status: 200
   end
 
+  def update_bol_date
+    @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    if params[:bol_date]
+      @shipment_invoice.update(bol_date: params[:bol_date])
+      response = {status: 200, message: "Bol Date updated successfully!"}
+    else
+      response = {status: 400, message: "Please enter the Date!"}
+    end
+    render json: response
+  end
+
   private
 
   def format_filters
@@ -260,6 +272,7 @@ class Api::V2::InvoicesController < ActionController::API
       :shipment_name,
       :approval_date,
       :archived,
+      :notes,
       shipment_invoice_items_attributes: [:id,
                                         :title,
                                         :vendor_sku,

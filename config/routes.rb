@@ -289,6 +289,7 @@ Rails.application.routes.draw do
           post :manage_prep_fee
           post :email_invoice
           post :approve
+          patch :update_bol_date
         end
       end
       resources :users do
