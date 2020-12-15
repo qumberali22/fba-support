@@ -8,7 +8,8 @@ import ShipmentInovicesState from './Stats';
 const { confirm } = Modal;
 const { Option } = Select;
 const { Text } = Typography;
-const {RangePicker} =DatePicker;
+const { RangePicker } =DatePicker;
+const { TextArea } = Input;
 
 const sideBar = {
   toolPanels: [{
@@ -201,6 +202,18 @@ class Grid extends React.Component {
     })
   }
 
+  textboxChangeHandler = (params) => {
+    let canNotesChange = false;
+    if(params.newValue !== params.oldValue){
+      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { id } = params.data;
+      updateInvoice(id, 'notes', params.newValue);
+      params.data.notes = params.newValue;
+      canNotesChange = true;
+    }
+    return canNotesChange;
+  }
+
   columnDefinitions = [
     {
       headerName: 'BOL Date',
@@ -228,6 +241,12 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Shipping Date',
+      field: 'shipped_at',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Invoice',
       field: 'name',
       width: 150,
@@ -239,7 +258,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'User',
+      headerName: 'Client Name',
       field: 'bill_to',
       width: 150,
       cellRenderer: ({ value }) => {
@@ -256,7 +275,6 @@ class Grid extends React.Component {
         if (value) {
           return 'Yes';
         }
-
         return 'No';
       }
     }, {
@@ -284,7 +302,7 @@ class Grid extends React.Component {
       }
     ]
     }, {
-      headerName: 'Shipment ID',
+      headerName: 'FBA Shipment',
       field: 'shipment_id',
       width: 150,
       cellRenderer: ({ value }) => {
@@ -314,55 +332,112 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Units',
+      headerName: 'Total Units',
       field: 'inbound_shipment.ship_qty',
-      width: 80,
+      width: 105,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Total Product Cost',
-      field: 'ship_cost',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
-    }, {
-      headerName: 'Total Prep Cost',
-      field: 'prep_total',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
-    }, {
+    },
+    {
+      headerName: 'Total Boxes',
+      field: 'total_boxes',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Total Invoice',
       field: 'total',
       width: 120,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
+    },
+    {
+      headerName: 'Credit',
+      field: 'discount',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Product Total',
+      field: 'ship_cost',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
     }, {
-      headerName: 'Created At',
-      field: 'created_at',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
-      headerName: 'Paid Date',
-      field: 'paid_date',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+      headerName: 'Prep Total',
+      field: 'prep_total',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
+    },
+    {
+      headerName: 'Pallet Cost',
+      fiekd: 'pallet_cost',
+      width: 150,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) 
+    },
+    {
+      headerName: 'Tax',
+      field: 'tax',
+      width: 80,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) // ? value : 'N/A'
+    },
+    {
+      headerName: 'Shipping Cost',
+      field: 'shipping_handle_fee',
+      width: 130,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) //? value : 'N/A'
+    },
+    {
+      headerName: 'Credit Card Surcharge',
+      field: 'credit_card_surcharge',
+      width: 170,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) // ? value : 'N/A'
+    },
+    {
       headerName: 'Approval Date',
       field: 'approval_date',
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    },
+    {
+      headerName: 'Charge Date',
+      field: 'paid_date',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },
+    {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },
+    {
+      headerName: 'Notes',
+      field: 'notes',
+      width: 180,
+      editable: true,
+      valueSetter: this.textboxChangeHandler,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            { value }
+            <Icon type="edit" style={{ float: 'left', fontSize: '12px', marginTop: '5px', paddingRight: '4px' }} />
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Actions',
       width: 220,
       sortable: false,
@@ -723,7 +798,7 @@ class Grid extends React.Component {
               reactNext={true}
               onGridReady={this.gridReady}
               rowSelection='multiple'
-              deltaRowDataMode={false}
+              deltaRowDataMode={true}
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={invoices}

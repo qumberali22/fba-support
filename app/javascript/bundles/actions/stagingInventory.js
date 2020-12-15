@@ -353,15 +353,15 @@ export const choosePlan = ({ stageId, isCasePack, transportContent }) => (dispat
     .then(({ data }) => {
       const { work_orders: workOrders } = data || {};
 
-      dispatch({
-        type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
-        payload: { workOrders }
-      });
-
       notification.success({
         message: 'NEW SHIPMENT',
         description: 'Shipment has been created successfully',
         top: 65
+      });
+
+      return dispatch({
+        type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { workOrders }
       });
     })
     .catch((error) => {
@@ -371,11 +371,25 @@ export const choosePlan = ({ stageId, isCasePack, transportContent }) => (dispat
 
       const { message: shipmentMessage } = work_orders.find(({ status }) => !status) || {};
 
+      if (shipmentMessage && shipmentMessage.includes('Please provide the same PrepInstruction')) {
+        notification.warning({
+          message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+          description: `Previous plan wasn't created with correct prep instructions. Please create again.`,
+          top: 65
+        });
+
+        return dispatch({
+          type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED',
+          payload: { goToBackStep: true }
+        });
+      }
+
       notification.error({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
         description: shipmentMessage || message || error.message,
         top: 65
       });
+
       return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
     });
 };
