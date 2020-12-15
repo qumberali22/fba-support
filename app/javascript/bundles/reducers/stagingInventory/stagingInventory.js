@@ -35,13 +35,17 @@ const initialState = {
   },
   gatedActions: {
     fetching: false
-  }
+  },
+  fetchingLocations: false,
+  locations: [],
+  fetchingNewLocations: false,
 };
 
 const stagingInventory = (state = initialState, action) => {
   switch (action.type) {
     case 'REMOVE_WORKORDER_FROM_BELT_REQUEST':
-    case 'GET_STAGING_INVENTORY_REQUEST': {
+    case 'GET_STAGING_INVENTORY_REQUEST':
+    case 'PUT_TO_STORAGE_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -54,7 +58,8 @@ const stagingInventory = (state = initialState, action) => {
       };
     }
     case 'REMOVE_WORKORDER_FROM_BELT_SUCCESS':
-    case 'GET_STAGING_INVENTORY_SUCCESS': {
+    case 'GET_STAGING_INVENTORY_SUCCESS':
+    case 'PUT_TO_STORAGE_SUCCESS': {
       return {
         ...state,
         fetching: false,
@@ -62,7 +67,8 @@ const stagingInventory = (state = initialState, action) => {
       };
     }
     case 'REMOVE_WORKORDER_FROM_BELT_FAILED':
-    case 'GET_STAGING_INVENTORY_FAILED': {
+    case 'GET_STAGING_INVENTORY_FAILED':
+    case 'PUT_TO_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -88,6 +94,32 @@ const stagingInventory = (state = initialState, action) => {
         ...state,
         fetchingUsers: true
       };
+    }
+    case 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_REQUEST': {
+      return {
+        ...state,
+        fetchingLocations: true
+      }
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_REQUEST': {
+      return {
+        ...state,
+        fetchingNewLocations: true
+      }
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_SUCCESS':
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_SUCCESS': {
+      return {
+        ...state,
+        fetchingNewLocations: false,
+      }
+    }
+    case 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_SUCCESS': {
+      return {
+        ...state,
+        fetchingLocations: false,
+        locations: action.payload
+      }
     }
     case 'GET_FILTER_USERS_FOR_WORK_ORDER_SUCCESS': {
       return {

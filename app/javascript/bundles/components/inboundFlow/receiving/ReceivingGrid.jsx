@@ -233,7 +233,7 @@ class Grid extends React.Component {
     pinned: 'right',
     width: 160,
     cellRendererFramework: ({ node, data }) => {
-      const { complete, recreateSku } = this.props;
+      const { checkSku } = this.props;
       const { pending_po } = data;
       const { id, vendoritem, bundle_quantity } = pending_po || {};
       const { seller_sku } = vendoritem || {};
@@ -254,12 +254,12 @@ class Grid extends React.Component {
               </Button>
             </Tooltip>
 
-            <Tooltip title='Re-Create SKU'>
+            <Tooltip title='Verify Gated'>
               <Button
                 style={{ width: 35 }}
-                onClick={() => recreateSku({ id })}
+                onClick={() => checkSku({ id })}
                 size='small'>
-                <Icon type='rollback' />
+                <Icon type="sync" />
               </Button>
             </Tooltip>
 
@@ -685,6 +685,7 @@ class Grid extends React.Component {
   render() {
     const {
       users,
+      fetchingUsers,
       pagination,
       total,
       receiving,
@@ -744,6 +745,7 @@ class Grid extends React.Component {
                 && (
                   <Select
                     key='1'
+                    loading={fetchingCompanies}
                     maxTagTextLength={10}
                     showSearch
                     loading={fetchingCompanies}
@@ -855,6 +857,7 @@ class Grid extends React.Component {
           }}>
           <div>
             <Pagination
+              disabled={fetching}
               style={{ float: 'right', marginRight: '20px' }}
               current={pagination.pageNumber}
               disabled={fetching}
