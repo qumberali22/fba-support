@@ -234,7 +234,12 @@ class Grid extends React.Component {
       headerName: 'Shipping Date',
       field: 'shipped_at',
       width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return moment().format('LL HH:mm');
+        }
+        return 'N/A';
+      }
     },
     {
       headerName: 'Invoice',
