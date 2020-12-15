@@ -559,7 +559,7 @@ export const setRangeDate = (range, mode) => (dispatch , getState) => {
     if (range && range.length > 1) {
       filters[filterIndex].value.from = range[0];
       filters[filterIndex].value.to = range[1];
-    } else if (!range || !range.length < 2) {
+    } else if (!range || range.length === 0 ) {
       filters.splice(filterIndex, 1);
     }
   }

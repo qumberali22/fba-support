@@ -195,10 +195,7 @@ class Grid extends React.Component {
     const {setUpdatedDate, getCustomerInvoices, fetchCityNames, getUsers } = this.props;
     const date = moment(updatedDate).format('YYYY-MM-DD');
     setUpdatedDate(date, shipment_id).then(() => {
-      getCustomerInvoices().then(() => {
-        fetchCityNames();
-        getUsers();
-      });
+      getCustomerInvoices();
     })
   }
 
@@ -219,22 +216,15 @@ class Grid extends React.Component {
       headerName: 'BOL Date',
       field: 'bol_date',
       width: 150,
-      editable: true,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data;
-        return ( value ?
+        return( 
           <DatePicker
             style={{ width: 120 }}
             size="small"
             allowClear={ true }
-            defaultValue={moment(value, 'YYYY-MM-DD')}
-            onChange={(value) => this.selectDate(value,id)}
-          />
-          :
-          <DatePicker
-            style={{ width: 120 }}
-            size="small"
-            allowClear={ true }
+            value={value ? moment(value, 'YYYY-MM-DD') : ""}
+            defaultValue={value ? moment(value, 'YYYY-MM-DD') : ""}
             onChange={(value) => this.selectDate(value,id)}
           />
         )
