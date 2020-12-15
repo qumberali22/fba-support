@@ -90,7 +90,6 @@ class ShipmentInvoice < ApplicationRecord
     return nil if default_source_bank || paid_date.blank?
 
     surcharge(grand_total).round(2)
-    return
   end
 
   def pallet_cost
