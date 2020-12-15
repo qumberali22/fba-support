@@ -31,6 +31,8 @@
 #  chargeable_total      :float(24)
 #  declined              :boolean          default(FALSE)
 #  archived              :boolean          default(FALSE)
+#  bol_date              :date
+#  notes                 :string(255)
 #
 
 require 'test_helper'

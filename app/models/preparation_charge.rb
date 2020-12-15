@@ -13,4 +13,6 @@
 
 class PreparationCharge < ApplicationRecord
   belongs_to :shipment_invoice
+
+  scope :pallets, -> { where(charge_type: "Pallets") }
 end

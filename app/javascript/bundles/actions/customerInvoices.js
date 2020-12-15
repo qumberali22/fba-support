@@ -503,3 +503,66 @@ export const getShipmentInvoiceStats = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_SHIPMENT_INVOICES_STATS_FAILED', success: false });
     });
 };
+
+
+export const setUpdatedDate = (updatedDate, shipment_id) => ( dispatch ) => {
+  dispatch({type: 'SET_UPDATE_DATE_REQUEST'})
+
+  return axios({
+    method: 'PATCH',
+    url: `/api/v2/invoices/${shipment_id}/update_bol_date`,
+    params: {
+      bol_date: updatedDate
+    }
+  })
+  .then(({ data }) => {
+    const { message } = data;
+
+    notification.success({
+      message: 'UPDATE DATE SUCCESSFUL',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'SET_UPDATE_DATE_SUCCESS' });
+  })
+  .catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE DATE FAILED',
+      description: message || error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SET_UPDATE_DATE_FAILED' })
+  });
+}
+
+export const setRangeDate = (range, mode) => (dispatch , getState) => {
+  const { filters } = getState().customerInvoices;
+
+  const filterIndex = findIndex(filters, { field: mode });
+  if (filterIndex === -1) {
+    if (range && range.length > 0) {
+      filters.push({
+        field: mode,
+        operator: 'in',
+        value: {
+          from: range[0],
+          to: range[1]
+        }
+      });
+    }
+  } else {
+    if (range && range.length > 1) {
+      filters[filterIndex].value.from = range[0];
+      filters[filterIndex].value.to = range[1];
+    } else if (!range || range.length === 0 ) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+}

@@ -187,7 +187,6 @@ export const submitAddToWorkOrder = ({
       const { success, message, location_item } = data || {};
 
       if (success === false) {
-        console.log('Data    ;a', data);
         notification.error({
           message: 'ADD TO WORK ORDER',
           description: message,
