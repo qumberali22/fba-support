@@ -206,21 +206,21 @@ export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch)
   });
 };
 
-export const lookupExistingListing = (asin) => (dispatch) => {
+export const lookupExistingListing = (asin , id) => (dispatch) => {
   dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/fba_removal_shipments/check_valid_asin',
     params: {
-      asin
+      asin,
+      user_id: id
     }
   }).then(({ data }) => {
     const { found } = data;
 
     if (found) {
       const { sku } = data.item;
-
       notification.success({
         message: 'RE LABEL',
         description: 'We found an existing listing against this ASIN !',
@@ -233,6 +233,7 @@ export const lookupExistingListing = (asin) => (dispatch) => {
     return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } });
   }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
 };
+
 
 export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
   dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
@@ -604,3 +605,33 @@ export const getExportProducts = () => (dispatch, getState) => {
     return { error };
   })
 }
+
+export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
+  const { filters, sortOptions } = getState().masterInternalStorage;
+  const filters_hash = {
+    filters: (filters || []),
+    sortOptions: (sortOptions || {})
+  };
+  dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_REQUEST' });
+  axios({
+    method: 'get',
+    url: '/api/v2/locations/stored_items',
+    params: {
+      page_num: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters_hash
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_SUCCESS', payload: data });
+  })
+    .catch((error) => {
+      if (axios.isCancel(error)) return;
+      notification.error({
+        top: 80,
+        message: 'Error in getCurrentUserLocationsItems',
+        description: error.message
+      });
+      return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_FAILED' });
+    });
+};

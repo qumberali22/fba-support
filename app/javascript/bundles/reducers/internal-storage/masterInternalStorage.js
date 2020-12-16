@@ -21,7 +21,9 @@ const initialState = {
 
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST': {
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_REQUEST':
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST': {
       return {
         ...state,
         fetchingUser: true
@@ -37,13 +39,15 @@ const masterInternalStorage = (state = initialState, action) => {
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'REMOVE_STORED_ITEM_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST':
-    case 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER': {
+    case 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER':
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_FAILED': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS': {
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS':
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_SUCCESS': {
       const { totalRecords, locations, vendors } = action.payload;
       return {
         ...state,
@@ -61,7 +65,8 @@ const masterInternalStorage = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS': {
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS':
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
       return {
         ...state,
         ...action.payload,

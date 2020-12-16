@@ -9,9 +9,11 @@ import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
 import {exportAsXlsx} from '../../actions/utils/export';
 import SuperSelect from '../customComponents/SuperSelect';
+import RelabelModal from './RelabelModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
+const {Group} = Input;
 library.add(faWarehouse);
 
 const sideBar = {
@@ -201,6 +203,13 @@ class Grid extends React.Component {
     return false;
   }
 
+  showModalForReList = (selectedRow) => {
+    this.setState({
+      isModalForReListVisible: true,
+      selectedRow
+    });
+  };
+
   columnDefinitions = [
     {
       headerName: "Warehouse",
@@ -374,12 +383,12 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 90,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id } = data || {};
+        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id, relist_status } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
         const { id: storedItemId } = stored_item || {};
@@ -430,10 +439,49 @@ class Grid extends React.Component {
           );
         }
 
+
+        const showRelabelButton = () => {
+          if (['Pending', 'Completed'].includes(relist_status) || outbound_shipment_id) {
+            let tooltip = 'Re labeling is still in progress';
+            if (outbound_shipment_id) {
+              tooltip = `You can't as it exist over Work Order`;
+            } else if (relist_status === 'Completed') {
+              tooltip = 'You already relabelled the product.';
+            }
+
+            return (
+              <Tooltip title={tooltip}>
+                <Button
+                  disabled={true}
+                  size='small'
+                  icon='retweet'>
+                  Relabel
+                </Button>
+              </Tooltip>
+            );
+          }
+
+          return (
+            <Button
+              size='small'
+              onClick={() => {
+                nodeToBeUpdated = node;
+                this.showModalForReList(data)
+              }}
+              icon='retweet'>
+              Relabel
+            </Button>
+          );
+        }
+
         return (
-          <div style={{textAlign:'center'}}>
+          <Group>
             {showRemoveButton()}
-          </div>
+            {showRelabelButton()}
+          </Group>
+          // <div style={{textAlign:'center'}}>
+          //   {showRemoveButton()}
+          // </div>
         );
       }
     }
@@ -597,6 +645,17 @@ class Grid extends React.Component {
     getStorageLocationsItems();
   }
 
+  clearLocal = () => {
+    const { getStorageLocationsItems } = this.props;
+    getStorageLocationsItems();
+    
+    this.setState({
+      quantityForPO: -1,
+      selectedRow: {},
+      isModalForReListVisible: false
+    });
+  }
+
   render() {
     const {
       totalRecords,
@@ -612,7 +671,8 @@ class Grid extends React.Component {
       saveItemForStorage,
       saveNewLocation,
       fetchingNewLocation,
-      getStorageLocationsItems
+      getStorageLocationsItems,
+      masterInternalStorage
     } = this.props;
     const { isNewItemModalOpen } = this.state;
 
@@ -821,6 +881,12 @@ class Grid extends React.Component {
               getStorageLocationsItems();
             });
           }}
+        />
+        <RelabelModal
+          {...this.state}
+          {...this.props}
+          {...masterInternalStorage}
+          onClose={this.clearLocal}
         />
       </div>
     );
