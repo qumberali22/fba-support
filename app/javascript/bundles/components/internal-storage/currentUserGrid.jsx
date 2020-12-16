@@ -234,10 +234,13 @@ class Grid extends React.Component {
         const { relist_status, outbound_shipment_id, stored_item } = data || {};
 
         const showAddToWorkOrderButton = () => {
-          if (relist_status == 'Pending' || outbound_shipment_id || !stored_item.seller_sku) {
+          if (['Pending'].includes(relist_status) || outbound_shipment_id || !stored_item.seller_sku) {
             let tooltip = 'Re labeling is still in progress';
-            if (outbound_shipment_id) tooltip = 'It is already exist in Work Order';
-            if (!stored_item.seller_sku) tooltip = 'Relabel first as no SKU attached';
+            if (outbound_shipment_id) {
+              tooltip = 'It is already exist in Work Order';
+            } else if (!stored_item.seller_sku) {
+              tooltip = 'Relabel first as no SKU attached';
+            }
 
             return (
               <Tooltip title={tooltip}>
@@ -268,9 +271,13 @@ class Grid extends React.Component {
         }
 
         const showRelabelButton = () => {
-          if (['Pending'].includes(relist_status) || outbound_shipment_id) {
+          if (['Pending', 'Completed'].includes(relist_status) || outbound_shipment_id) {
             let tooltip = 'Re labeling is still in progress';
-            if (outbound_shipment_id) tooltip = `You can't as it exist over Work Order`;
+            if (outbound_shipment_id) {
+              tooltip = `You can't as it exist over Work Order`;
+            } else if (relist_status === 'Completed') {
+              tooltip = 'You already relabelled the product.';
+            }
 
             return (
               <Tooltip title={tooltip}>
@@ -344,8 +351,9 @@ class Grid extends React.Component {
   }
 
   clearLocalState = () => {
-    const { getCurrentUserLocationsItems } = this.props;
+    const { getCurrentUserLocationsItems, clearRelistSKU } = this.props;
     getCurrentUserLocationsItems();
+    // clearRelistSKU();
     
     this.setState({
       quantityForPO: -1,
