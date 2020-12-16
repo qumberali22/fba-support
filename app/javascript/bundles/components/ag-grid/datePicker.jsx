@@ -13,11 +13,11 @@ class AntDatePicker extends React.Component {
     }
 
     render() {
-      const { value } = this.props;
+      const { value, width } = this.props;
       return (
         <div>
           <DatePicker
-            style={{width:180}} 
+            style={{ width: 180 }} 
             size='small' 
             allowClear={false} 
             value={value ? moment(value) : null} 

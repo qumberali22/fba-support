@@ -73,13 +73,13 @@ class Grid extends React.Component {
     {
       headerName: "Warehouse",
       field: "location.warehouse.name",
-      width: 190,
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: "Location",
       field: "location",
-      width: 190,
+      width: 100,
       cellRenderer: ({ value }) => {
         const { pallet, row } = value || {};
         if (pallet && row) {
@@ -89,42 +89,43 @@ class Grid extends React.Component {
       }
     },
     {
+      headerName: 'Vendor',
+      field: 'stored_item.vendor_obj.name',
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
       headerName: 'Stored Item',
       children: [
         {
           headerName: 'Asin',
           field: 'stored_item.asin',
+          width: 110,
+          cellRenderer: ({ value }) => (value || 'N/A')
+        }, {
+          headerName: 'UPC',
+          field: 'stored_item.vendorasin.upc',
           width: 120,
-          cellRenderer: ({ value }) => {
-            if (value) {
-              return value;
-            }
-            return 'N/A';
-          }
+          cellRenderer: ({ value }) => (value || 'N/A')
         }
       ]
     },
     {
       headerName: 'Title',
       field: 'stored_item.seller_sku.item_name',
-      width: 250,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      width: 200,
+      cellRenderer: ({ value, data }) => {
+        const { stored_item } = data || {};
+        const { vendorasin, vendortitle } = stored_item || {};
+        const { name } = vendorasin || {};
+        return name || value || vendortitle || 'N/A';
       }
     },
     {
       headerName: 'SKU',
       field: 'stored_item.seller_sku.sku',
       width: 170,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Gated Status',
@@ -216,6 +217,13 @@ class Grid extends React.Component {
       ]
     },
     {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL HH:mm') : 'N/A')
+    },
+    {
       headerName: 'Actions',
       field: 'actions',
       width: 140,
@@ -223,37 +231,77 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { node, data } = params;
-        const { relist_status, exist_in_work_order, outbound_shipment_id } = data || {};
+        const { relist_status, outbound_shipment_id, stored_item } = data || {};
+
+        const showAddToWorkOrderButton = () => {
+          if (relist_status == 'Pending' || outbound_shipment_id || !stored_item.seller_sku) {
+            let tooltip = 'Re labeling is still in progress';
+            if (outbound_shipment_id) tooltip = 'It is already exist in Work Order';
+            if (!stored_item.seller_sku) tooltip = 'Relabel first as no SKU attached';
+
+            return (
+              <Tooltip title={tooltip}>
+                <Button
+                  disabled={true}
+                  size='small'
+                  icon='inbox'>
+                </Button>
+              </Tooltip>
+            );
+          }
+
+          return (
+            <Tooltip title='Add to Work Order'>
+              <Button
+                size='small'
+                icon='inbox'
+                onClick={() => {
+                  nodeToBeUpdated = node;
+                  this.setState({
+                    isAddToWorkOrderOpen: true,
+                    selectedRow: data
+                  });
+                }}>
+              </Button>
+            </Tooltip>
+          );
+        }
+
+        const showRelabelButton = () => {
+          if (['Pending'].includes(relist_status) || outbound_shipment_id) {
+            let tooltip = 'Re labeling is still in progress';
+            if (outbound_shipment_id) tooltip = `You can't as it exist over Work Order`;
+
+            return (
+              <Tooltip title={tooltip}>
+                <Button
+                  disabled={true}
+                  size='small'
+                  icon='retweet'>
+                  Relabel
+                </Button>
+              </Tooltip>
+            );
+          }
+
+          return (
+            <Button
+              size='small'
+              onClick={() => {
+                nodeToBeUpdated = node;
+                this.showModalForReList(data)
+              }}
+              icon='retweet'>
+              Relabel
+            </Button>
+          );
+        }
+
         return (
           <div>
             <Group compact>
-              <Tooltip title='Add to Work Order'>
-                <Button
-                  disabled={relist_status == 'Pending' || outbound_shipment_id}
-                  size='small'
-                  icon='inbox'
-                  onClick={() => {
-                    nodeToBeUpdated = node;
-                    this.setState({
-                      isAddToWorkOrderOpen: true,
-                      selectedRow: data
-                    });
-                  }}>
-                </Button>
-              </Tooltip>
-
-              <Button
-                disabled={
-                  ['Completed', 'Pending', 'Error'].includes(relist_status) || exist_in_work_order || outbound_shipment_id
-                }
-                size='small'
-                onClick={() => {
-                  nodeToBeUpdated = node;
-                  this.showModalForReList(data)
-                }}
-                icon='retweet'>
-                Relabel
-            </Button>
+              {showAddToWorkOrderButton()}
+              {showRelabelButton()}
             </Group>
           </div>
         );

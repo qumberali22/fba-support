@@ -31,6 +31,8 @@
 #  chargeable_total      :float(24)
 #  declined              :boolean          default(FALSE)
 #  archived              :boolean          default(FALSE)
+#  bol_date              :date
+#  notes                 :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -76,6 +78,28 @@ class ShipmentInvoice < ApplicationRecord
     end
   end
 
+  def shipped_at
+    inbound_shipment&.shipped_at
+  end
+
+  def total_boxes
+    inbound_shipment&.total_box_count
+  end
+
+  def credit_card_surcharge
+    return nil if default_source_bank || paid_date.blank?
+
+    surcharge(grand_total).round(2)
+  end
+
+  def pallet_cost
+    preparation_charges.pallets.sum{|prep_charge|  prep_charge.units * prep_charge.unit_price}.round(2)
+  end
+
+  def tax
+    (prep_total * tax_rate.to_f * 0.01).round(2)
+  end
+
   def current_default_source_bank
     (user.default_source_bank? == default_source_bank) ? default_source_bank : user.default_source_bank?
   end
@@ -115,8 +139,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def total
-    surcharge = user.surcharge_according_to_total grand_total
-    (grand_total + surcharge).round(2)
+    (grand_total + surcharge(grand_total)).round(2)
   end
 
   def surcharge total

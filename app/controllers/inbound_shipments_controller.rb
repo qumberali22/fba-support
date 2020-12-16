@@ -385,6 +385,7 @@ class InboundShipmentsController < ApplicationController
     end
     response = TransportContentService.new(nil, inbound_shipment.shipment_id).mark_as_shipped
     if response[:success]
+      inbound_shipment.update(shipped_at: Time.now)
       inbound_shipment.generate_invoice
       inbound_shipment.generate_shipment_invoice
       redirect_to inbound_shipment_path(inbound_shipment), notice: "Successfully marked as shipped!"
@@ -444,6 +445,13 @@ class InboundShipmentsController < ApplicationController
     InvoiceGenerationService.new(@inbound_shipment).generate_shipment_invoice if @inbound_shipment.shipment_invoice.blank?
 
     redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Shipment Invoice Generated successfully!"}
+  end
+
+  def sync_missing_weights
+    @inbound_shipment = InboundShipment.find_by(id: params[:id])
+    SyncMissingWeightsService.new((@inbound_shipment)).sync_weights
+
+    redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Weight Synced Successfully!"}
   end
 
   private

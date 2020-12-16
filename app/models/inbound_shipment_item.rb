@@ -197,12 +197,21 @@ class InboundShipmentItem < ApplicationRecord
     item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
   end
 
-  def package_weight(user_id)
-    if pending_po.present? && pending_po.vendorasin.present? && pending_po.vendorasin.packageweight.present?
+  def package_weight
+    if pending_po && pending_po.vendorasin && pending_po.vendorasin.packageweight
       pending_po.vendorasin.packageweight
     else
-      sku = SellerSku.where(user_id: user_id, sku: seller_sku).last
+      sku = SellerSku.find_by(user_id: inbound_shipment.user_id, sku: seller_sku)
       sku&.vendorasin&.packageweight
+    end
+  end
+
+  def asin
+    if pending_po && pending_po.vendorasin && pending_po.vendorasin.asin
+      pending_po&.vendorasin&.asin
+    else
+      sku = SellerSku.find_by(user_id: inbound_shipment.user_id, sku: seller_sku)
+      sku&.vendorasin&.asin
     end
   end
 

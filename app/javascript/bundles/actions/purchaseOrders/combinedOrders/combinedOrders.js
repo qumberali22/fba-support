@@ -394,7 +394,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
     } = data;
     if (success) {
       let notiMessage = 'Payment successful !';
-      if (charge.status === 'pending') {
+      if (charge && charge.status === 'pending') {
         notiMessage = 'Payment requested successfully !!';
       }
 

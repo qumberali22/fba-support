@@ -3,6 +3,8 @@ import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, B
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
 
+import ProductDetailModal from './ProductListing/ProductDetailModal';
+
 const { Option } = Select;
 const { confirm } = Modal;
 let rowNodeToBeRemembered;
@@ -31,7 +33,9 @@ const sideBar = {
 class Products extends React.Component {
   state = {
     showSyncSpin: false,
-    strategyToBeAssigned: null
+    strategyToBeAssigned: null,
+    isProductDetailModalOpen: false,
+    selectedData: {}
   }
 
   componentDidMount() {
@@ -55,7 +59,7 @@ class Products extends React.Component {
       if (newValue >= 0 && newValue !== oldValue) {
         // save node
         rowNodeToBeRemembered = params.node;
-        
+
         params.data.costPrice = newValue;
         isValueChanged = true;
         this.props.updateProduct({ _id, costPrice: newValue })
@@ -147,7 +151,7 @@ class Products extends React.Component {
 
     this.props.updateProduct({ _id, active: newValue })
       .then(() => {
-        const product = find(this.props.Products.products, { _id });        
+        const product = find(this.props.Products.products, { _id });
         rowNodeToBeRemembered.data = product;
         this.gridApi.redrawRows({
           rowNodes: [rowNodeToBeRemembered]
@@ -182,22 +186,30 @@ class Products extends React.Component {
     return false;
   }
 
+  handeGetProductDetails = ({ data }) => {
+    const { sellerSku, userId } = data;
+    const { getProductDetail } = this.props;
+
+    getProductDetail({ userId, sellerSku });
+    this.setState({ isProductDetailModalOpen: true, selectedData: data });
+  }
+
   columnDefinitions = [
     {
-    //   headerName: '',
-    //   field: '',
-    //   menuTabs: [],
-    //   pinned: 'left',
-    //   width: 40,
-    //   checkboxSelection: true,
-    //   headerCheckboxSelection: true,
-    //   sortable: false,
-    //   cellRenderer: (params) => {
-    //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-    //       params.node.setSelected(true);
-    //     }
-    //   }
-    // }, {
+      //   headerName: '',
+      //   field: '',
+      //   menuTabs: [],
+      //   pinned: 'left',
+      //   width: 40,
+      //   checkboxSelection: true,
+      //   headerCheckboxSelection: true,
+      //   sortable: false,
+      //   cellRenderer: (params) => {
+      //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
+      //       params.node.setSelected(true);
+      //     }
+      //   }
+      // }, {
       headerName: 'Title',
       field: 'title',
       width: 230,
@@ -337,14 +349,14 @@ class Products extends React.Component {
         field: 'reprice.minimumSellPrice',
         width: 100,
         filter: false,
-        pinned:'right',
+        pinned: 'right',
         editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
         valueSetter: this.minimumSellPriceSetter,
         cellRendererFramework: (params) => {
           return (
-            <div style={{ float: 'right'}}>
+            <div style={{ float: 'right' }}>
               {this.formatAmount(params.value)}
-              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null }
+              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null}
             </div>
           );
         }
@@ -354,14 +366,14 @@ class Products extends React.Component {
         width: 100,
         filter: false,
         // sortable: true,
-        pinned:'right',
+        pinned: 'right',
         editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
         valueSetter: this.maximumSellPriceSetter,
         cellRendererFramework: (params) => {
           return (
-            <div style={{ float: 'right'}}>
+            <div style={{ float: 'right' }}>
               {this.formatAmount(params.value)}
-              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null }
+              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null}
             </div>
           );
         }
@@ -377,14 +389,14 @@ class Products extends React.Component {
         newRowsAction: 'keep'
       },
       sortable: false,
-      pinned:'right',
+      pinned: 'right',
       cellRendererFramework: (params) => {
         const { _id, reprice } = params.data;
         return (
           <Select
             key='1'
             defaultValue={(reprice && reprice.strategyId) ? reprice.strategyId : 'N/A'}
-            style={{width: '100%'}}
+            style={{ width: '100%' }}
             bordered={false}
             onChange={(value) => this.strategySetter(_id, value, params)}
           >
@@ -402,15 +414,15 @@ class Products extends React.Component {
         newRowsAction: 'keep'
       },
       sortable: false,
-      pinned:'right',
+      pinned: 'right',
       cellRendererFramework: (params) => {
         const { reprice } = params.data;
-        if(reprice && reprice.minimumSellPrice && reprice.maximumSellPrice && reprice.strategyId && reprice.strategyId !== 'N/A') {
+        if (reprice && reprice.minimumSellPrice && reprice.maximumSellPrice && reprice.strategyId && reprice.strategyId !== 'N/A') {
           return (
             <Select
               key='1'
               defaultValue={(reprice && reprice.active) ? reprice.active.toString() : 'false'}
-              style={{width: '100%'}}
+              style={{ width: '100%' }}
               bordered={false}
               onChange={(value) => this.repriceStatusSetter(value, params)}
             >
@@ -433,7 +445,7 @@ class Products extends React.Component {
                 key='1'
                 disabled={true}
                 defaultValue='false'
-                style={{width: '100%'}}
+                style={{ width: '100%' }}
                 bordered={false}
               >
                 <Option value='false'>Disabled</Option>
@@ -442,19 +454,37 @@ class Products extends React.Component {
           );
         }
       }
+    },
+    {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        return (
+          <div>
+            <Tooltip title='View Details'>
+              <Button
+                size='small'
+                icon='unordered-list'
+                onClick={() => this.handeGetProductDetails({ data })}
+              />
+            </Tooltip>
+          </div>
+        );
+      }
     }
   ];
 
   getOptions = () => {
     const { strategies } = this.props.Products;
-      if (strategies && strategies.length > 0) {
-        const options = strategies.map(strg => (
-          <Option key={strg._id} value={strg._id}>{strg.name}</Option>
-        ));
-        options.push(<Option key='N/A' value='N/A'>Not Attached</Option>);
-        return options;
-      }
-      return (<Option key='N/A' value='N/A'>Not Attached</Option>);
+    if (strategies && strategies.length > 0) {
+      const options = strategies.map(strg => (
+        <Option key={strg._id} value={strg._id}>{strg.name}</Option>
+      ));
+      options.push(<Option key='N/A' value='N/A'>Not Attached</Option>);
+      return options;
+    }
+    return (<Option key='N/A' value='N/A'>Not Attached</Option>);
   }
 
   gridReady = (params) => {
@@ -473,7 +503,7 @@ class Products extends React.Component {
     setProductsPageNumber(pageNumber);
     this.props.getProducts();
   }
-  
+
   handleSelectionChange = () => {
     if (this.gridApi) {
       const selectedItemsThisPage = this.gridApi.getSelectedNodes().map((row) => {
@@ -515,7 +545,7 @@ class Products extends React.Component {
     const ref = this;
     confirm({
       title: 'Please select a strategy you want to assign to selected Products.',
-      content: 
+      content:
         (<Select
           key='strategyAssign'
           style={{ width: '300px', padding: '0px 8px' }}
@@ -554,131 +584,136 @@ class Products extends React.Component {
     const { showSyncSpin } = this.state;
     return (
       <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
-      <Spin
-        style={{ color: 'red', fontSize: 16 }}
-        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={showSyncSpin}
-        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
-      >
-        {allExistingProducts === 0 ?
-          <div>
-            <Alert
-              message='Please wait! While we are setting up repricer, which may take upto 30 minutes.'
-              type='info'
-              showIcon
-              closable
-            />
-          </div> : null
-        }
-        <PageHeader
-          style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
-          title='Repricer/Products'
-          extra={[
-            <Row>
-              <Col key='col1'>
-                <Select
-                  key='strategy'
-                  style={{ width: '200px', padding: '0px 8px' }}
-                  placeholder='Select Strategy'
-                  bordered={false}
-                  allowClear={true}
-                  onChange={(value) => this.handleStrategyFilter(value)}
+        <Spin
+          style={{ color: 'red', fontSize: 16 }}
+          tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+          spinning={showSyncSpin}
+          indicator={<div style={{ margin: '-60px' }} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+        >
+          {allExistingProducts === 0 ?
+            <div>
+              <Alert
+                message='Please wait! While we are setting up repricer, which may take upto 30 minutes.'
+                type='info'
+                showIcon
+                closable
+              />
+            </div> : null
+          }
+          <PageHeader
+            style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
+            title='Repricer/Products'
+            extra={[
+              <Row>
+                <Col key='col1'>
+                  <Select
+                    key='strategy'
+                    style={{ width: '200px', padding: '0px 8px' }}
+                    placeholder='Select Strategy'
+                    bordered={false}
+                    allowClear={true}
+                    onChange={(value) => this.handleStrategyFilter(value)}
                   >
-                  {this.getOptions()}
-                </Select>
-                <Select
-                  key='reprice1'
-                  style={{ width: '200px', padding: '0px 8px' }}
-                  placeholder='Repricer Filter'
-                  bordered={false}
-                  allowClear={true}
-                  onChange={(value) => this.handleRepriceFilter(value)}
+                    {this.getOptions()}
+                  </Select>
+                  <Select
+                    key='reprice1'
+                    style={{ width: '200px', padding: '0px 8px' }}
+                    placeholder='Repricer Filter'
+                    bordered={false}
+                    allowClear={true}
+                    onChange={(value) => this.handleRepriceFilter(value)}
                   >
-                  <Option key='enable' value='true'>Enabled</Option>
-                  <Option key='disable' value='false'>Disabled</Option>
-                </Select>
-                <Select
-                  key='reprice2'
-                  style={{ width: '200px', padding: '0px 8px' }}
-                  placeholder='Product Status'
-                  bordered={false}
-                  allowClear={true}
-                  onChange={(value) => this.handleStatusFilter(value)}
+                    <Option key='enable' value='true'>Enabled</Option>
+                    <Option key='disable' value='false'>Disabled</Option>
+                  </Select>
+                  <Select
+                    key='reprice2'
+                    style={{ width: '200px', padding: '0px 8px' }}
+                    placeholder='Product Status'
+                    bordered={false}
+                    allowClear={true}
+                    onChange={(value) => this.handleStatusFilter(value)}
                   >
-                  <Option key='active' value='Active'>Active</Option>
-                  <Option key='inactive' value='Inactive'>InActive</Option>
-                </Select>
-                <Input
-                  suffix={
-                    <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU">
-                      <Icon type="question-circle" />
-                    </Tooltip>
-                  }
-                  key='filter'
-                  style={{ borderRadius: '8px'}}
-                  placeholder='Search'
-                  style={{width: '200px'}}
-                  onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
+                    <Option key='active' value='Active'>Active</Option>
+                    <Option key='inactive' value='Inactive'>InActive</Option>
+                  </Select>
+                  <Input
+                    suffix={
+                      <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU">
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    }
+                    key='filter'
+                    style={{ borderRadius: '8px' }}
+                    placeholder='Search'
+                    style={{ width: '200px' }}
+                    onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
+                  />
+                </Col>
+                <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right' } : { display: 'none' }}>
+                  <Button key='btn1' onClick={() => this.assignStrategyToSelectedProducts()}>
+                    Assign Strategy
+                </Button>
+                </Col>
+              </Row>
+            ]}
+          />
+          <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
+            <Spin tip='Loading...' spinning={fetching}>
+              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection='multiple'
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  enableCellTextSelection={true}
+                  rowData={products}
+                  rowHeight={30}
+                  getRowNodeId={({ _id }) => _id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                  singleClickEdit={true}
+                  onSelectionChanged={this.handleSelectionChange}
+                  defaultColDef={this.defaultColDef}
+                />
+              </div>
+            </Spin>
+          </div>
+          <div style={{ marginTop: '5px', height: '20px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.pageNumber}
+                  defaultPageSize={pagination.pageSize}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={totalProducts}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Products`}
                 />
               </Col>
-              <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right'} : { display: 'none' }}>
-                <Button key='btn1' onClick={() => this.assignStrategyToSelectedProducts()}>
-                  Assign Strategy
-                </Button>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                </div>
               </Col>
             </Row>
-          ]}
+          </div>
+        </Spin>
+        <ProductDetailModal
+          {...this.state}
+          {...this.props}
+          onClose={() => this.setState({ isProductDetailModalOpen: false })}
         />
-        <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
-          <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                rowSelection='multiple'
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                enableCellTextSelection={true}
-                rowData={products}
-                rowHeight={30}
-                getRowNodeId={({ _id }) => _id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                sideBar={sideBar}
-                singleClickEdit={true}
-                onSelectionChanged={this.handleSelectionChange}
-                defaultColDef={this.defaultColDef}
-              />
-            </div>
-          </Spin>
-        </div>
-        <div style={{ marginTop: '5px', height: '20px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={totalProducts}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Products`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-              </div>
-            </Col>
-          </Row>
-        </div>
-      </Spin>
       </div>
     )
   }

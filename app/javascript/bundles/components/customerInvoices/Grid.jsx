@@ -1,15 +1,15 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import datePicker from '../ag-grid/datePicker';
 import ShipmentInovicesState from './Stats';
 
 const { confirm } = Modal;
 const { Option } = Select;
 const { Text } = Typography;
+const { RangePicker } =DatePicker;
+const { TextArea } = Input;
 
 const sideBar = {
   toolPanels: [{
@@ -49,7 +49,7 @@ class Grid extends React.Component {
   state = {
     invoiceStatus: 'All Invoices',
     selectedRow: {},
-    openModalForAmountCharge: false
+    openModalForAmountCharge: false,
   }
 
   formatAmount = (amount) => {
@@ -191,7 +191,56 @@ class Grid extends React.Component {
     }
   }
 
+  selectDate = (updatedDate, shipment_id) => {
+    const {setUpdatedDate, getCustomerInvoices, fetchCityNames, getUsers } = this.props;
+    const date = moment(updatedDate).format('YYYY-MM-DD');
+    setUpdatedDate(date, shipment_id).then(() => {
+      getCustomerInvoices();
+    })
+  }
+
+  textboxChangeHandler = (params) => {
+    let canNotesChange = false;
+    if(params.newValue !== params.oldValue){
+      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { id } = params.data;
+      updateInvoice(id, 'notes', params.newValue);
+      params.data.notes = params.newValue;
+      canNotesChange = true;
+    }
+    return canNotesChange;
+  }
+
   columnDefinitions = [
+    {
+      headerName: 'BOL Date',
+      field: 'bol_date',
+      width: 150,
+      cellRendererFramework: ({ value, data }) => {
+        const { id } = data;
+        return( 
+          <DatePicker
+            style={{ width: 120 }}
+            size="small"
+            allowClear={ true }
+            value={value ? moment(value, 'YYYY-MM-DD') : ""}
+            defaultValue={value ? moment(value, 'YYYY-MM-DD') : ""}
+            onChange={(value) => this.selectDate(value,id)}
+          />
+        )
+      }
+    },
+    {
+      headerName: 'Shipping Date',
+      field: 'shipped_at',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return moment().format('LL HH:mm');
+        }
+        return 'N/A';
+      }
+    },
     {
       headerName: 'Invoice',
       field: 'name',
@@ -204,7 +253,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'User',
+      headerName: 'Client Name',
       field: 'bill_to',
       width: 150,
       cellRenderer: ({ value }) => {
@@ -221,7 +270,6 @@ class Grid extends React.Component {
         if (value) {
           return 'Yes';
         }
-
         return 'No';
       }
     }, {
@@ -249,7 +297,7 @@ class Grid extends React.Component {
       }
     ]
     }, {
-      headerName: 'Shipment ID',
+      headerName: 'FBA Shipment',
       field: 'shipment_id',
       width: 150,
       cellRenderer: ({ value }) => {
@@ -279,55 +327,112 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Units',
+      headerName: 'Total Units',
       field: 'inbound_shipment.ship_qty',
-      width: 80,
+      width: 105,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Total Product Cost',
-      field: 'ship_cost',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
-    }, {
-      headerName: 'Total Prep Cost',
-      field: 'prep_total',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
-    }, {
+    },
+    {
+      headerName: 'Total Boxes',
+      field: 'total_boxes',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Total Invoice',
       field: 'total',
       width: 120,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
+    },
+    {
+      headerName: 'Credit',
+      field: 'discount',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Product Total',
+      field: 'ship_cost',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
     }, {
-      headerName: 'Created At',
-      field: 'created_at',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
-      headerName: 'Paid Date',
-      field: 'paid_date',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+      headerName: 'Prep Total',
+      field: 'prep_total',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
+    },
+    {
+      headerName: 'Pallet Cost',
+      fiekd: 'pallet_cost',
+      width: 150,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) 
+    },
+    {
+      headerName: 'Tax',
+      field: 'tax',
+      width: 80,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) // ? value : 'N/A'
+    },
+    {
+      headerName: 'Shipping Cost',
+      field: 'shipping_handle_fee',
+      width: 130,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) //? value : 'N/A'
+    },
+    {
+      headerName: 'Credit Card Surcharge',
+      field: 'credit_card_surcharge',
+      width: 170,
+      cellRenderer: ({ value }) => (this.formatAmount(value)) // ? value : 'N/A'
+    },
+    {
       headerName: 'Approval Date',
       field: 'approval_date',
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    },
+    {
+      headerName: 'Charge Date',
+      field: 'paid_date',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },
+    {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },
+    {
+      headerName: 'Notes',
+      field: 'notes',
+      width: 180,
+      editable: true,
+      valueSetter: this.textboxChangeHandler,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            { value }
+            <Icon type="edit" style={{ float: 'left', fontSize: '12px', marginTop: '5px', paddingRight: '4px' }} />
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Actions',
       width: 220,
       sortable: false,
@@ -587,13 +692,14 @@ class Grid extends React.Component {
       showSearch
       allowClear
       optionFilterProp="label" 
-      style={{ width: '200px', marginRight: 10 }}
+      style={{ width: '160px', marginRight: 10 }}
       placeholder='Search by Users'
       onChange={this.selectUserFilter}>
       {usersList && usersList}
     </Select>
     );
   }
+
   closeModalForChargeAmount = () => {
     this.setState({
       openModalForAmountCharge: false,
@@ -603,6 +709,15 @@ class Grid extends React.Component {
     const { clearChargingAmount } = this.props;
     clearChargingAmount();
   }
+
+  handleRangeValue = (value, mode) => {
+    const date = value.map((item) => moment(item).format('YYYY-MM-DD'));
+    const {setRangeDate, getCustomerInvoices} =this.props;
+    setRangeDate(date, mode);
+    getCustomerInvoices();
+  }
+
+
   render() {
     const { customerInvoices } = this.props;
     const { pagination, total_records, invoices, fetching, totalBalanceToCharge, cities } = customerInvoices;
@@ -622,7 +737,7 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '91px' }}
           title='Shipment Invoices'
           extra={[
             <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
@@ -636,13 +751,40 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              style={{ width: '150px', marginRight: 10 }}
               placeholder='Search by City'
               onChange={this.selectCityFilter}>
               {cityNamesList && cityNamesList}
             </Select>,
             this.showShipmentUsersDropdown(),
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+            <Input
+              suffix={
+                <Tooltip title="Invoice/ShipmentID/Shipment Name">
+                  <Icon type="question-circle"/>
+                </Tooltip>
+              }
+              key='5'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search"
+              style={{ width: 150 }}
+            />,
+            <div style={{marginTop: '10px'}} key="6">
+              <div style={{float: 'right'}}>
+                <RangePicker
+                  style={{ marginRight: '3px', width: 300 }}
+                  placeholder={["Shipped Start Date", "End Date"]}
+                  onChange={(val) => this.handleRangeValue(val, 'shipped_date')}
+                  format={'YYYY MM DD'}
+                />
+                <RangePicker
+                  style={{ marginRight: '3px', width: 300 }}
+                  placeholder={["Approval Start Date", "End Date"]}
+                  onChange={(val) => this.handleRangeValue(val, 'approval_date')}
+                  format={'YYYY MM DD'}
+                />
+
+              </div>
+            </div>,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -651,7 +793,7 @@ class Grid extends React.Component {
               reactNext={true}
               onGridReady={this.gridReady}
               rowSelection='multiple'
-              deltaRowDataMode={false}
+              deltaRowDataMode={true}
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={invoices}

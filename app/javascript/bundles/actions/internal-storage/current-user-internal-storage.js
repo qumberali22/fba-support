@@ -184,7 +184,17 @@ export const submitAddToWorkOrder = ({
     }
   })
     .then(({ data }) => {
-      const { location_item } = data || {};
+      const { success, message, location_item } = data || {};
+
+      if (success === false) {
+        notification.error({
+          message: 'ADD TO WORK ORDER',
+          description: message,
+          top: 65
+        });
+
+        return dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+      }
 
       const { currentUserInternalStorage } = getState();
       const { locationsItems = [], addToWorkOrder } = currentUserInternalStorage || {};
@@ -215,11 +225,11 @@ export const submitAddToWorkOrder = ({
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      const { msg } = data || {};
+      const { message } = data || {};
 
       notification.error({
-        message: 'ADD TO WORK ORDER FOR',
-        description: msg || error.message,
+        message: 'ADD TO WORK ORDER',
+        description: message || error.message,
         top: 65
       });
 
