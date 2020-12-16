@@ -115,6 +115,7 @@ export const currentUserInternalStorage = (state = initialState, action) => {
         }
       };
     }
+    case 'RESET_RELIST_SKU':
     case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED':
     case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
       return {

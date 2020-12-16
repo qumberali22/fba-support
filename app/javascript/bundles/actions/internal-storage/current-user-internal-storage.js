@@ -265,6 +265,10 @@ export const lookupExistingListing = (asin) => (dispatch) => {
   }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
 };
 
+export const clearRelistSKU = () => (dispatch) => {
+  return dispatch({ type: 'RESET_RELIST_SKU', payload: { relist_sku: sku } });
+}
+
 export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
   dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
   return axios({
