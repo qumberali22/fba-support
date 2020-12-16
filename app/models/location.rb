@@ -94,7 +94,7 @@ class Location < ApplicationRecord
 
   def auto_attach_sku(vendorasin, vendoritem)
     seller_sku = vendoritem.seller_sku
-    seller_skus = vendorasin.seller_skus.valid
+    seller_skus = vendorasin.seller_skus.where(user_id: user_id).valid
     return if seller_sku && (seller_skus.ids.include? seller_sku.id)
     vendoritem.update(seller_sku_id: seller_skus.first.id) if (seller_sku.blank?) && (seller_skus.present?)
   end
