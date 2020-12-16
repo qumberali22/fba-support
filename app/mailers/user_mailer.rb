@@ -307,12 +307,13 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
-  def item_added_to_work_order_by_is(sku, asin, quantity, location)
+  def item_added_to_work_order_by_is(user, sku, asin, quantity, location)
+    @user = user
     @sku = sku
     @asin = asin
     @quantity = quantity
     @location = location
-    mail(to: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
   end
 
   def affiliates_performance_report(manager_email, file_path)

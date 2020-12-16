@@ -159,6 +159,8 @@ class Api::V2::LocationsController < ActionController::API
     ppo_bundle_quantity = (params[:bundle_quantity].to_i < 1) ? 1 : params[:bundle_quantity].to_i
 
     seller_sku = @location_item.try(:storeditem).try(:seller_sku)
+    warehouse_id = (current_user.id == @location_item.warehouse_id) ? @location_item.user_id : @location_item.warehouse_id
+    warehouse = User.find_by_id(warehouse_id)
     if seller_sku.nil?
       render json: {success: false,msg: 'SellerSku is not created yet.'}, status: 422
       return
@@ -186,14 +188,14 @@ class Api::V2::LocationsController < ActionController::API
       stag_qty = quantity * ppo_bundle_quantity
       ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
       work_order = @location_item.work_orders.create({working_quantity: quantity, vendoritem_id: @location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * @location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
-      UserMailer.item_added_to_work_order_by_is(seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
+      UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
       render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
       return
     else
       stag_qty = (box_qty * case_qty) * ppo_bundle_quantity
       ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
       work_order = @location_item.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: @location_item.storeditem_id, by_new_flow: true, cost: ((box_qty * case_qty) * @location_item.storeditem.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity}])
-      UserMailer.item_added_to_work_order_by_is(seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
+      UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
       render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
       return
     end
