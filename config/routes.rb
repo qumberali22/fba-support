@@ -742,6 +742,7 @@ Rails.application.routes.draw do
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
   get '/api/v2/repricer/product/user/:user_id/seller-sku/:seller_sku' => 'api/v2/repricer#product_details_graph'
+  get '/api/v2/repricer/product/user/:user_id/stats' => 'api/v2/repricer#all_product_stats'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'

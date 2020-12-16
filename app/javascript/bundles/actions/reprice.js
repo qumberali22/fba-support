@@ -790,6 +790,32 @@ export const getProductDetail = ({ userId, sellerSku }) => (dispatch, getState) 
     });
 }
 
+export const getAllProductStats = ({ userId }) => (dispatch, getState) => {
+  dispatch({ type: 'GET_ALL_PRODUCT_STATS_GRAPH_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/repricer/product/user/${userId}/stats`
+  })
+    .then(({ data }) => {
+      const { error, success, ...rest } = data
+      if (error) throw error;
+      dispatch({
+        type: 'GET_ALL_PRODUCT_STATS_GRAPH_SUCCESS',
+        payload: { allProductStat: rest }
+      })
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'Repricer Mode',
+        description: error.message,
+        top: 65
+      });
+      
+      return dispatch({ type: 'GET_ALL_PRODUCT_STATS_GRAPH_ERROR' });
+    });
+}
+
 export const setGraphFilter = ({ key, value }) => (dispatch, getState) => {
   const { graphFilter } = getState().Products
   
