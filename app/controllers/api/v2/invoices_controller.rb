@@ -10,7 +10,7 @@ class Api::V2::InvoicesController < ActionController::API
     sort_records
 
     total_invoices = @invoices.count
-    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10) if params[:page_num] && params[:per_page]
     render json: {
       invoices: @invoices.as_json(methods: [:shipped_at, :total_boxes, :credit_card_surcharge, :pallet_cost, :tax]),
       total_records: total_invoices
