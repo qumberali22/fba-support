@@ -3,6 +3,7 @@ import { Icon, DatePicker, Spin, Row, Col, List, Card } from 'antd';
 import moment from 'moment';
 import { PieChart, Pie, Sector, Cell, ResponsiveContainer, Legend, Tooltip, ComposedChart, Area, Bar, Line, XAxis, YAxis } from 'recharts';
 import { round } from 'lodash';
+import { formatDefaultCurrency } from '../../../utils/format';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#58508d'];
 const NAME_MAPING = [
@@ -12,27 +13,6 @@ const NAME_MAPING = [
   { name: 'Need Min/Max', key: 'minMaxRequired' },
   { name: 'At Best', key: 'atBest' },
 ]
-
-const a = [
-  {
-    name: 'Page A', uv: 590, pv: 800, amt: 1400, cnt: 490,
-  },
-  {
-    name: 'Page B', uv: 868, pv: 967, amt: 1506, cnt: 590,
-  },
-  {
-    name: 'Page C', uv: 1397, pv: 1098, amt: 989, cnt: 350,
-  },
-  {
-    name: 'Page D', uv: 1480, pv: 1200, amt: 1228, cnt: 480,
-  },
-  {
-    name: 'Page E', uv: 1520, pv: 1108, amt: 1100, cnt: 460,
-  },
-  {
-    name: 'Page F', uv: 1400, pv: 680, amt: 1700, cnt: 380,
-  },
-];
 
 const { RangePicker } = DatePicker;
 
@@ -87,7 +67,8 @@ class Settings extends React.Component {
       .then(() => {
         if (this.props.Setting.dataSynced === true) {
           this.getGraphData();
-          this.props.getAllProductStats({ userId: this.props.currentUser.id})
+          this.props.getAllProductStats({ userId: this.props.currentUser.id});
+          this.props.getSaleStats();
         } else if (this.props.Setting.dataSynced === false) {
           this.setState({ showSyncSpin: true });
         }
@@ -106,7 +87,7 @@ class Settings extends React.Component {
     const { aggregateStatList } = this.state;
     const { showSyncSpin } = this.state;
     const { allProductStat } = this.props.Products;
-    const { graphData } = this.props.Dashboard;
+    const { graphData, saleStats } = this.props.Dashboard;
     const { graphResult } = graphData || {};
     const { totalSkusReprice, ...rest }  = allProductStat || {};
 
@@ -152,7 +133,7 @@ class Settings extends React.Component {
                         <Legend />
                         <Bar stackId='1' name='BuyBox Winner < 6h/d' dataKey='lessThan6BuyBoxWinner' barSize={40} fill='#2196F3' />
                         <Bar stackId='1' name='BuyBox Winner 6-15/d' dataKey='between6And15BuyBoxWinner' barSize={40} fill='#009688' />
-                        <Bar stackId='1' name='BuyBox Winner > 15/d' dataKey='between15And24BuyBoxWinner' barSize={40} fill='#E91E63 ' />
+                        <Bar stackId='1' name='BuyBox Winner > 15/d' dataKey='between15And24BuyBoxWinner' barSize={40} fill='#E91E63' />
                         <Line dot={false} strokeWidth='2' name='Total Repriced Products' dataKey='repricedProducts' stroke='#444e86' />
                         <Line dot={false} strokeWidth='2' name='Eligible for BuyBox' dataKey='totalEligibleBuyBox' stroke='#955196' />
                         <Line dot={false} strokeWidth='2' name='BuyBox Winners' dataKey='totalBuyBoxWinner' stroke='#ffa600' />
@@ -223,14 +204,26 @@ class Settings extends React.Component {
                   <Card id='reprice-dashboard-sale-chart' style={{ height: '100%' }}>
                     <ResponsiveContainer width='100%' height='100%'>
                       <ComposedChart
-                        data={a}>
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip />
+                        margin={{ left: 20 }}
+                        data={saleStats}>
+                        <XAxis
+                          dataKey='date'
+                          tickFormatter={(date) => moment(date, 'YYYY-MM-DD').format('MMM DD')}
+                        />
+                        <YAxis
+                          yAxisId='amount'
+                          tickFormatter={(price) => formatDefaultCurrency({ value: price })}
+                        />
+                        <YAxis
+                          yAxisId='percentage'
+                          orientation='right'
+                          tickFormatter={(percentage) => `${percentage}%`}
+                        />
+                        <Tooltip formatter={(value, name) => [name == 'Profit Margin' ? `${Math.round(value)}%` : formatDefaultCurrency({ value }), name]} />
                         <Legend />
-                        <Area type="monotone" dataKey="uv" stackId="1" stroke="#8884d8" fill="#8884d8" />
-                        <Area type="monotone" dataKey="amt" stackId="1" stroke="#ffc658" fill="#ffc658" />
-                        <Line dot={false} strokeWidth='2' type="monotone" dataKey="pv" stroke="#ff7300" />
+                        <Area yAxisId='amount' name='Total Net Profit' dataKey='total_net_profit' stackId='1' stroke='#8884d8' fill='#8884d8' />
+                        <Line yAxisId='amount' name='Total Sale Amount' dot={false} strokeWidth='2' dataKey='total_sale_amount' stroke='#ff7300' />
+                        <Line yAxisId='percentage' name='Profit Margin' dot={false} strokeWidth='2' dataKey='percentage_profit' stroke='#E91E63' />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </Card>
