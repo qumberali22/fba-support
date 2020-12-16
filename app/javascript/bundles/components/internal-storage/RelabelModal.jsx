@@ -11,6 +11,7 @@ class RelabelModal extends Component {
   lookupListing = (e, id) => {
     const { lookupExistingListing } = this.props;
     const asin = e.target.value;
+    console.log('this is the asin: ', asin, id);
 
     if (asin && asin.length === 10) {
       lookupExistingListing(asin , id).then(() => {
