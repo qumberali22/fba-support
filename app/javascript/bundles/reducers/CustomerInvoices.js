@@ -18,7 +18,7 @@ const initialState = {
   invoiceStats: {
     fetching: false,
     stats: {}
-  }
+  },
 };
 
 const customerInvoices = (state = initialState, action) => {
