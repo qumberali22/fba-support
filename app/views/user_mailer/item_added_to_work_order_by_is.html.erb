@@ -1,9 +1,9 @@
 <p>Hi <%= @user.full_name %></p>
 <p>An item has been added to work order from internal storage with of following details:</p>
 <p>Location: row: <%= @location.row %>, pallet: <%= @location.pallet %> </p>
-<p>Sku: <%= @sku %></p>
+<p>Sku: <%= @seller_sku.sku %></p>
 <p>Asin: <%= @asin %></p>
 <p>Quantity: <%= @quantity %></p>
-<p>User Name: <%= @sku.user.full_name %></p>
+<p>User Name: <%= @seller_sku.user.full_name %></p>
 <p>Regards</p>
 <p>Sales Support!</p>
