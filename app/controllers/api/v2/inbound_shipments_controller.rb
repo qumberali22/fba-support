@@ -591,8 +591,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
         inbound_shipment_item = {
           seller_sku: pending_po.vendoritem.sellersku,
-          quantity_shipped: shipping_quantity,
-          prep_details_list: prep_details
+          quantity_shipped: shipping_quantity
         }
         pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id, available_quantity: pending_po.quantity_available_for_shipment}
         inbound_shipment_items << inbound_shipment_item
@@ -751,8 +750,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     inbound_shipment_item = {
       :seller_sku => work_order.vendoritem.sellersku,
-      :quantity_shipped => qty,
-      :prep_details_list => prep_details
+      :quantity_shipped => qty
     }
     inbound_shipment_item[:quantity_in_case] = work_order.case_qty if (by_ppo == false) && (shipment.are_cases_required)
     inbound_shipment_items << inbound_shipment_item
