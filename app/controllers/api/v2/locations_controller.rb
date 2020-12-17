@@ -6,7 +6,7 @@ class Api::V2::LocationsController < ActionController::API
   before_action :setup_user, only: [:add_items_to_storage]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
-  before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
+  before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order, :check_sku]
   before_action :validate_quantity, only: [:relist, :add_to_po, :generate_work_order]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
@@ -220,6 +220,17 @@ class Api::V2::LocationsController < ActionController::API
 
   def request_location_un_assign
 
+  end
+
+  def check_sku
+    seller_sku = @location_item.storeditem.seller_sku
+    user = @location_item.storeditem.seller_sku.user
+    sku = GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    if sku.try(:sku_status)&.include?("GetPrepInstructionsForSKU")
+      update_prepinstructions(sku.id)
+      GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    end
+    render json: {success: true, message: "Sku Status refreshed Successfully!", location_item: @location_item.reload}, status: 200
   end
 
   private

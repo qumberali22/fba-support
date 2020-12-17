@@ -164,13 +164,24 @@ export const deletePendingPO = (id) => (dispatch) => {
     method: 'delete',
     url: `/api/v2/pending_pos/${id}`
   }).then(({ data }) => {
+    const { success, message} = data;
+
+    if (success === false) {
+      notification.error({
+        message: 'DELETE PENDING PO',
+        description: message,
+        top: 65
+      });
+
+      return dispatch({ type: 'DELETE_PENDING_POS_FAILED' });
+    }
+
     notification.success({
       message: 'DELETE PENDING PO',
       description: 'pending po deleted successfully',
-      top: 65
     });
 
-    dispatch({
+    return dispatch({
       type: 'DELETE_PENDING_POS_SUCCESS',
       payload: data
     });

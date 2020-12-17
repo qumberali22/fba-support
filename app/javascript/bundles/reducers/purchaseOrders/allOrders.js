@@ -25,7 +25,8 @@ const allOrders = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_PENDING_POS_DETAILS_REQUEST': {
+    case 'GET_PENDING_POS_DETAILS_REQUEST':
+    case 'DELETE_PENDING_POS_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -56,7 +57,9 @@ const allOrders = (state = initialState, action) => {
         fetchingVendor: true,
       };
     }
-    case 'GET_VENDORS_FOR_PENDING_POS_FAILED': {
+    case 'GET_VENDORS_FOR_PENDING_POS_FAILED':
+    case 'DELETE_PENDING_POS_SUCCESS':
+    case 'DELETE_PENDING_POS_FAILED': {
       return {
         ...state,
         fetchingVendor: false,
