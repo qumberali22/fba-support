@@ -556,6 +556,7 @@ class Api::V2::RepricerController < ActionController::API
       else
         render json: {
           success: true,
+          totalProducts:    response['totalProducts'],
           totalSkusReprice: response['totalSkusReprice'],
           minMaxRequired:   response['minMaxRequired'],
           atMin:            response['atMin'],

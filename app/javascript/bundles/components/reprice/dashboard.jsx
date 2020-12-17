@@ -14,6 +14,11 @@ const NAME_MAPING = [
   { name: 'At Best', key: 'atBest' },
 ]
 
+const EXTRA_DATA = [
+  { name: 'Need Min/Max', key: 'minMaxRequired' },
+  { name: 'Total SKU Repriced', key: 'totalSkusReprice' },
+]
+
 const { RangePicker } = DatePicker;
 
 class Settings extends React.Component {
@@ -89,11 +94,17 @@ class Settings extends React.Component {
     const { allProductStat } = this.props.Products;
     const { graphData, saleStats } = this.props.Dashboard;
     const { graphResult } = graphData || {};
-    const { totalSkusReprice, ...rest }  = allProductStat || {};
+    const { totalSkusReprice, totalProducts, minMaxRequired, ...rest }  = allProductStat || {};
 
     const data = Object.keys(rest).map((key) => ({
       key,
       value: allProductStat[key]
+    }));
+
+    const extra = { totalSkusReprice, minMaxRequired };
+    const extraData = Object.keys(extra).map((key) => ({
+      key,
+      value: extra[key]
     }));
 
     return (
@@ -165,13 +176,13 @@ class Settings extends React.Component {
                       <div style={{ display: 'flex', height: '100%' }}>
                         <div style={{ width: '50%' }}>
                           <List
-                            dataSource={data}
+                            dataSource={[...data, ...extraData]}
                             renderItem={({ key, value }) => (
                               <List.Item>
                                 <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between' }}>
-                                  <div>{NAME_MAPING.find(x => x.key == key).name}</div>
+                                  <div>{data.some(x => x.key == key) ? NAME_MAPING.find(x => x.key == key).name : EXTRA_DATA.find(x => x.key == key).name}</div>
                                   <div>
-                                    <strong style={{ fontSize: '14px', color: '#2fb4de' }}> {value} ({round((value / totalSkusReprice) * 100, 2)}%) </strong>
+                                    <strong style={{ fontSize: '14px', color: '#2fb4de' }}> {value} {data.some(x => x.key == key) ? `(${round((value / totalSkusReprice) * 100, 2)}%)` : '' } </strong>
                                   </div>
                                 </div>
                               </List.Item>

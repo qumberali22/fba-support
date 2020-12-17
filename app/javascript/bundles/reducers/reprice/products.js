@@ -19,6 +19,7 @@ const initialState = {
     startDate: moment().subtract(1, 'day')
   },
   allProductStat: {
+    totalProducts: 0,
     totalSkusReprice: 0,
     minMaxRequired: 0,
     atMin: 0,
