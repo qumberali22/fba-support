@@ -8,12 +8,13 @@ class RelabelModal extends Component {
     isAsinVefired: false
   }
 
-  lookupListing = (e) => {
+  lookupListing = (e, id) => {
     const { lookupExistingListing } = this.props;
     const asin = e.target.value;
+    console.log('this is the asin: ', asin, id);
 
     if (asin && asin.length === 10) {
-      lookupExistingListing(asin).then(() => {
+      lookupExistingListing(asin , id).then(() => {
         this.setState({ isAsinVefired: true });
         this.setState({ asin });
       });
@@ -42,9 +43,8 @@ class RelabelModal extends Component {
     const { isAsinVefired } = this.state;
     const { relist_sku, fetching, selectedRow } = this.props;
 
-    const { stored_item } = selectedRow || {};
+    const { stored_item, user } = selectedRow || {};
     const { vendorasin } = stored_item || {};
-
     const showSKUField = () => {
       if (isAsinVefired) {
         if (relist_sku) {
@@ -65,7 +65,7 @@ class RelabelModal extends Component {
           <p>
             Use this form if you want to relabel the <b>{oldValue}</b> with a different ASIN.
           </p>
-          <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={this.lookupListing}></Input>
+          <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={(e) => this.lookupListing(e,user.id)}></Input>
           <div style={{ textAlign: 'center' }}>
             {showSKUField()}
           </div>
