@@ -266,7 +266,7 @@ export const lookupExistingListing = (asin) => (dispatch) => {
 };
 
 export const clearRelistSKU = () => (dispatch) => {
-  return dispatch({ type: 'RESET_RELIST_SKU', payload: { relist_sku: sku } });
+  return dispatch({ type: 'RESET_RELIST_SKU', payload: { relist_sku: null } });
 }
 
 export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {

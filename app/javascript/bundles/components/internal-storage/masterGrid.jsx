@@ -307,7 +307,7 @@ class Grid extends React.Component {
           }
         },
         {
-          headerName: 'Staging',
+          headerName: 'Pending',
           field: 'staging_quantity',
           width: 100,
           cellRenderer: ({ value }) => {

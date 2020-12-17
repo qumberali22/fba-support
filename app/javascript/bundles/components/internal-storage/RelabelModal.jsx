@@ -24,17 +24,17 @@ class RelabelModal extends Component {
   }
 
   saveForRelisting = () => {
-    const { saveReListing, relist_sku, selectedRow, onClose } = this.props;
+    const { saveReListing, relist_sku, selectedRow } = this.props;
     const { asin, sku } = this.state;
     const { id } = selectedRow || {};
     if ((!sku) && relist_sku && relist_sku.length) {
       saveReListing(id, asin, relist_sku)
-        .then(onClose)
-        .catch(onClose);
+        .then(this.onCloseHandler)
+        .catch(this.onCloseHandler);
     } else {
       saveReListing(id, asin, sku)
-        .then(onClose)
-        .catch(onClose);
+        .then(this.onCloseHandler)
+        .catch(this.onCloseHandler);
     }
   }
 
@@ -74,9 +74,15 @@ class RelabelModal extends Component {
     );
   }
 
+  onCloseHandler = () => {
+    const { onClose } = this.props;
+    this.setState({ isAsinVefired: false});
+    onClose();
+  }
+
   render() {
     const { isAsinVefired } = this.state;
-    const { fetching, isModalForReListVisible, selectedRow, onClose } = this.props;
+    const { fetching, isModalForReListVisible, selectedRow } = this.props;
     return (
       <div>
         <Modal
@@ -86,7 +92,7 @@ class RelabelModal extends Component {
           destroyOnClose={true}
           maskClosable={false}
           footer={[
-            <Button key='cancel' onClick={onClose} style={{ marginRight: '5px' }}>
+            <Button key='cancel' onClick={this.onCloseHandler} style={{ marginRight: '5px' }}>
               CANCEL
             </Button>,
             isAsinVefired ?
