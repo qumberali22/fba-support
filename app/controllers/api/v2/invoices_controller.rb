@@ -56,7 +56,7 @@ class Api::V2::InvoicesController < ActionController::API
       shipped_cost_records: @invoices.sum{|invoice| invoice.shipping_handling_fee.to_f}.round(2),
       credit_card_surcharge_records: @invoices.sum{|invoice| invoice.credit_card_surcharge.to_f}.round(2)
     }
-    render json: { aggregated_record: aggregated_record }
+    render json: {status: 200, aggregated_record: aggregated_record}
   end
 
   def filter_records
