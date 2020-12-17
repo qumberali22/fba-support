@@ -14,6 +14,7 @@ import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
+import AddToStorageModal from './AddToStorageModal';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -29,7 +30,10 @@ class Grid extends React.Component {
     isAddToNewShipmentDrawerOpen: false,
     isBoxContentModelOpen: false,
     isUploadPuctureDrawerOpen: false,
-    isBeltMode: false
+    isBeltMode: false,
+    isModalOpen: false,
+    selectedId: '',
+    selectedNode: ''
   }
 
   formatAmount = (amount) => {
@@ -48,6 +52,52 @@ class Grid extends React.Component {
       value = `${value}%`;
     }
     return value;
+  }
+
+  modalHandler = ({ node }) =>{
+    const { data } = node;
+    const { id } = data;
+    const { checkSKU, getLocations } = this.props;
+    checkSKU({ id }).then(({ workOrder }) => {
+      if(!workOrder) return;
+
+      node.data = workOrder
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true,
+        suppressFlash: true
+      });
+
+      const { vendoritem } = workOrder;
+      const { seller_sku } = vendoritem || {};
+      const { user_id } = seller_sku || {};
+
+      getLocations({ userId: user_id });
+
+      this.setState({
+        isModalOpen: true,
+        selectedId: id,
+        selectedNode: node
+      });
+    });
+  }
+
+  handleChildInstance = ({ instance }) => {
+    this.addToStorageModal = instance;
+  }
+
+  onSubmitNewLocation = ({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
+    const { saveNewLocation, getLocations } = this.props;
+    saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+      if (!isAdded) return;
+
+      const { row, pallet } = rest;
+      getLocations({ userId }).then(({ locations }) => {
+        const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+        setParentFields({ location: id });
+      });
+      setIsLocationPanelOpen(false);
+    });
   }
 
   columnDefinitions = [
@@ -367,7 +417,10 @@ class Grid extends React.Component {
           inbound_shipment_item,
           images,
           isCheckSKULoading,
-          expired_date
+          expired_date,
+          location_item,
+          workable,
+          workable_type
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
@@ -392,6 +445,12 @@ class Grid extends React.Component {
         const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
 
         if (stranded || sku_status != 'OK') {
+          let disable = false;
+          if (workable_type === 'LocationItem' && workable && workable.location) {
+            disable = true;
+          } else if (location_item) {
+            disable = true;
+          }
           return (
             <GatedActions
               recheckingSKU={isCheckSKULoading}
@@ -401,6 +460,8 @@ class Grid extends React.Component {
                 this.UploadPictureDrawer.setState({ urls: images });
                 setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
               }}
+              onClickModal={() => this.modalHandler({node})}
+              allowDisable = { disable }
             />
           );
         }
@@ -600,7 +661,6 @@ class Grid extends React.Component {
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
     const {
       getShipmentsForWorkOrder,
-      setCasePackFilter,
       resetWorkOrder,
       openAddToShipmentModal,
       setSelectedValuesForAddToShipment,
@@ -611,13 +671,11 @@ class Grid extends React.Component {
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {
-          // setCasePackFilter({ isCasePack });
           getShipmentsForWorkOrder({ stageId: id });
           openAddToShipmentModal();
           setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
         });
     } else {
-      // setCasePackFilter({ isCasePack });
       getShipmentsForWorkOrder({ stageId: id });
       openAddToShipmentModal();
       setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
@@ -1049,6 +1107,13 @@ class Grid extends React.Component {
               showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
             />
           </div>
+          <AddToStorageModal
+            {...this.props}
+            {...this.state}
+            onClose={() => this.setState({isModalOpen: false, selectedNode: ''})}
+            handleChildInstance={this.handleChildInstance}
+            onSubmitNewLocation={this.onSubmitNewLocation}
+          />
           <div>
             <Button
               onClick={this.refreshGrid}

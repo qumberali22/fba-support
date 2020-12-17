@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku, :put_to_storage]
   impersonates :user
 
   def update
@@ -528,6 +528,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
     end
     render json: {success: true, message: "Sku Status refreshed Successfully!", work_order: @work_order.reload}, status: 200
+  end
+
+  def put_to_storage
+    location = Location.find_by_id(params[:location_id])
+    ((render json: {success: true, message: "Location is not valid!"}, status: 422);return) if location.blank?
+    seller_sku = @work_order.try(:vendoritem).try(:seller_sku)
+    ((render json: {success: true, message: "You can't add valid item into storage from this grid!"}, status: 422);return) if (seller_sku.sku_status == "OK") || seller_sku.stranded
+    units = @work_order.loose_box ? (@work_order.working_quantity * @work_order.ppo_bundle_quantity.to_i) : ((@work_order.box_qty * @work_order.case_qty) * @work_order.ppo_bundle_quantity.to_i)
+    location.add_items_by_work_order(@work_order, units)
+    render json: {success: true, message: "Product added to internal storage!", work_order: @work_order.reload}, status: 200
   end
 
   private
