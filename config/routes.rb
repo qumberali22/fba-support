@@ -604,7 +604,11 @@ Rails.application.routes.draw do
           get :users
         end
       end
-      resources :drop_ships,  only: [:index, :create, :update, :destroy]
+      resources :drop_ships,  only: [:index, :create, :update, :destroy] do
+        collection do
+          get :orders
+        end
+      end
 
       resources :order_invoices, only: [:update]
     end

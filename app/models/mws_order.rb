@@ -35,4 +35,11 @@ class MwsOrder < ApplicationRecord
 
     scope :valid, -> { where(order_status: ["Shipped", "Pending"]) }
 
+    def as_json(options = {})
+      super.except("created_at, updated_at").tap do |hash|
+        hash[:mws_order_items] = mws_order_items
+      end
+    end
+
+
 end

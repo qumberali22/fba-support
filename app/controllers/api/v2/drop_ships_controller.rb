@@ -81,6 +81,16 @@ class Api::V2::DropShipsController < ActionController::API
     end
   end
 
+  def orders
+    per_page   = params[:per_page] || 10
+    page_no   = params[:page_no] || 1
+
+    skus = current_user.drop_ship_mappings.pluck(:amazon_identifier)
+    orders = current_user.mws_orders.joins(:mws_order_items).where({mws_order_items: {sku: skus}})
+    total_records = orders.count
+    render json: {success: true, orders: orders.page(page_no.to_i).per(per_page.to_i).as_json, total_records: total_records}, status: 200
+  end
+
   def drop_ship_params
     params[:drop_ship] = JSON.parse(params[:drop_ship])
     params.require(:drop_ship).permit(
