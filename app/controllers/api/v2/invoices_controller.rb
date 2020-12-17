@@ -41,6 +41,24 @@ class Api::V2::InvoicesController < ActionController::API
     render json: response
   end
 
+  def aggregate_records
+    @invoices = ShipmentInvoice.all
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    filter_records
+
+    aggregated_record = {
+      total_invoices_records: @invoices.sum{|invoice| invoice.total_with_surcharge}.round(2),
+      credit_records: @invoices.sum{|invoice| invoice.discount.to_f}.round(2),
+      product_total_records: @invoices.sum{|invoice| invoice.product_cost}.round(2),
+      prep_total_records: @invoices.sum{|invoice| invoice.prep_total}.round(2),
+      pallet_cost_records: @invoices.sum{|invoice| invoice.pallet_cost}.round(2),
+      tax_records: @invoices.sum{|invoice| invoice.tax}.round(2),
+      shipped_cost_records: @invoices.sum{|invoice| invoice.shipping_handling_fee.to_f}.round(2),
+      credit_card_surcharge_records: @invoices.sum{|invoice| invoice.credit_card_surcharge.to_f}.round(2)
+    }
+    render json: { aggregated_record: aggregated_record }
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
