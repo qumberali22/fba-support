@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tooltip, Button, Input } from 'antd';
+import { Tooltip, Button, Input, Icon } from 'antd';
 
 const { Group } = Input;
 
@@ -8,7 +8,8 @@ export default ({
   onClickRecheckSKU,
   recheckingSKU,
   onClickModal,
-  allowDisable
+  allowDisable,
+  onClickDownload
 }) => {
   return (
     <Group compact>
@@ -36,6 +37,18 @@ export default ({
           size="small"
           onClick={ onClickModal }
         />
+      </Tooltip>
+      <Tooltip
+        title="Print Additional Units"
+      >
+        <Button
+          style={{ width: 35 }}
+          size="small"
+          onClick= { onClickDownload }
+        >
+          <Icon type="barcode" />
+        </Button>
+
       </Tooltip>
     </Group>
   )

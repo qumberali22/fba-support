@@ -635,3 +635,78 @@ export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_FAILED' });
     });
 };
+
+export const submitAddToWorkOrder = ({
+  id,
+  isLooseQty,
+  looseQty,
+  boxQty,
+  boxInQty,
+  bundleQuantity
+}) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/location_items/${id}/generate_work_order`,
+    data: {
+      quantity: looseQty,
+      bundle_quantity: bundleQuantity,
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      loose_box: isLooseQty
+    }
+  })
+    .then(({ data }) => {
+      const { success, message, location_item } = data || {};
+
+      if (success === false) {
+        notification.error({
+          message: 'ADD TO WORK ORDER',
+          description: message,
+          top: 65
+        });
+
+        return dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+      }
+
+      const { masterInternalStorage } = getState();
+      const { locationsItems = [], addToWorkOrder } = masterInternalStorage || {};
+      const index = findIndex(locationsItems, ({ id: locationId }) => locationId === id);
+      locationsItems[index] = location_item;
+
+      dispatch({
+        type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS',
+        payload: {
+          ...masterInternalStorage,
+          locationsItems,
+          addToWorkOrder: {
+            ...addToWorkOrder,
+            fetching: false,
+            locationItem: location_item
+          }
+        }
+      });
+
+      notification.success({
+        message: 'ADD TO WORK ORDER',
+        description: 'Item has been added successfully into work order',
+        top: 65
+      });
+
+      return { locationItem: location_item };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD TO WORK ORDER',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+    });
+};

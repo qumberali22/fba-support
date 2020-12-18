@@ -9,7 +9,8 @@ export default ({
   onClickCasePackShipment,
   onClickLoosePackShipment,
   onClickMix2DLabel,
-  onClickDelete
+  onClickDelete,
+  onClickDownload
 }) => {
   const {
     loose_box: looseBox,
@@ -162,6 +163,18 @@ export default ({
           />
         </Tooltip>
       </Popconfirm>
+      <Tooltip
+        title="Print Additional Units"
+      >
+        <Button
+          style={{ width: 35 }}
+          size="small"
+          onClick= {onClickDownload}
+        >
+          <Icon type="barcode" />
+        </Button>
+
+      </Tooltip>
     </Group>
   );
 }

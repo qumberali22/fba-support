@@ -232,15 +232,18 @@ class Grid extends React.Component {
       cellRendererFramework: (params) => {
         const { node, data } = params;
         const { relist_status, outbound_shipment_id, stored_item } = data || {};
-        console.log('this is the data: ', data)
+        const { seller_sku } = stored_item || {};
+        const { sku_status, stranded } = seller_sku || {};
 
         const showAddToWorkOrderButton = () => {
-          if (['Pending'].includes(relist_status) || outbound_shipment_id || !(stored_item && stored_item.seller_sku) ) {
+          if (['Pending'].includes(relist_status) || outbound_shipment_id || !(seller_sku) || sku_status !== 'OK' || stranded === true) {
             let tooltip = 'Re labeling is still in progress';
             if (outbound_shipment_id) {
               tooltip = 'It is already exist in Work Order';
             } else if (!(stored_item && stored_item.seller_sku)) {
               tooltip = 'Relabel first as no SKU attached';
+            } else if (sku_status !== 'OK' || stranded === true){
+              tooltip = 'Product is still Gated';
             }
 
             return (

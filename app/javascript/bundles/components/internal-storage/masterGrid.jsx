@@ -7,9 +7,10 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
-import {exportAsXlsx} from '../../actions/utils/export';
+import { exportAsXlsx } from '../../actions/utils/export';
 import SuperSelect from '../customComponents/SuperSelect';
 import RelabelModal from './RelabelModal';
+import AddToWorkOrderModal from './AddToWorkOrderModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -383,7 +384,7 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 140,
+      width: 170,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -398,7 +399,7 @@ class Grid extends React.Component {
             return (
               <Tooltip title={`You can't as relative Work Order Exist`}>
                 <Button
-                  disabled={outbound_shipment_id}
+                  disabled={ outbound_shipment_id }
                   size='small'>
                   <Icon type='delete' />
                 </Button>
@@ -423,7 +424,7 @@ class Grid extends React.Component {
           return (
             <Tooltip title='Add to PO'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight:5 }}
                 size='small'
                 onClick={() => {
                   nodeToBeUpdated = node;
@@ -438,6 +439,44 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
+
+        const showAddToWorkOrderButton = () => {
+          if (['Pending'].includes(relist_status) || outbound_shipment_id || !(stored_item && stored_item.seller_sku) ) {
+            let tooltip = 'Re labeling is still in progress';
+            if (outbound_shipment_id) {
+              tooltip = 'It is already exist in Work Order';
+            } else if (!(stored_item && stored_item.seller_sku)) {
+              tooltip = 'Relabel first as no SKU attached';
+            }
+
+            return (
+              <Tooltip title={ tooltip }>
+                <Button
+                  disabled={ true }
+                  size='small'
+                  icon='inbox'>
+                </Button>
+              </Tooltip>
+            );
+          }
+
+          return (
+            <Tooltip title='Add to Work Order'>
+              <Button
+                size='small'
+                icon='inbox'
+                onClick={() => {
+                  nodeToBeUpdated = node;
+                  this.setState({
+                    isAddToWorkOrderOpen: true,
+                    selectedRow: data
+                  });
+                }}>
+              </Button>
+            </Tooltip>
+          );
+        }
+
 
 
         const showRelabelButton = () => {
@@ -477,6 +516,7 @@ class Grid extends React.Component {
         return (
           <Group>
             {showRemoveButton()}
+            {showAddToWorkOrderButton()}
             {showRelabelButton()}
           </Group>
           // <div style={{textAlign:'center'}}>
@@ -654,6 +694,19 @@ class Grid extends React.Component {
       selectedRow: {},
       isModalForReListVisible: false
     });
+  }
+
+  handleCloseAddToWorkOrder = () => {
+    this.setState({ isAddToWorkOrderOpen: false });
+  }
+
+  onAddToWorkOrder = ({ locationItem }) => {
+    if (nodeToBeUpdated) {
+      nodeToBeUpdated.data = locationItem;
+      this.gridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
   }
 
   render() {
@@ -882,6 +935,15 @@ class Grid extends React.Component {
             });
           }}
         />
+
+        <AddToWorkOrderModal
+          {...this.state }
+          {...this.props }
+          {...masterInternalStorage}
+          onClose={this.handleCloseAddToWorkOrder}
+          onAddToWorkOrder={this.onAddToWorkOrder}
+        />
+
         <RelabelModal
           {...this.state}
           {...this.props}

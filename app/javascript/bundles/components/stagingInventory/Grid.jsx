@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, findIndex } from 'lodash';
+import { round, findIndex, findKey } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
@@ -15,6 +15,8 @@ import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
 import AddToStorageModal from './AddToStorageModal';
+import { CONDITION_TYPE } from '../../constants/products';
+import generateFnskuLabels from '../../../utils/utils';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -420,7 +422,9 @@ class Grid extends React.Component {
           expired_date,
           location_item,
           workable,
-          workable_type
+          workable_type,
+          loose_box,
+          received_quantity,
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
@@ -462,6 +466,11 @@ class Grid extends React.Component {
               }}
               onClickModal={() => this.modalHandler({node})}
               allowDisable = { disable }
+              onClickDownload = {() => {
+                let qty;
+                loose_box ? qty = received_quantity : qty = ( box_qty * case_qty );
+                return this.handleGetSticker(id, qty, expired_date);
+              }}
             />
           );
         }
@@ -526,6 +535,12 @@ class Grid extends React.Component {
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
+            onClickDownload = {() => {
+              let qty;
+              loose_box ? qty = received_quantity : qty = ( box_qty * case_qty ) ;
+              return this.handleGetSticker(id, qty , expired_date);
+            }
+            }
           />
         );
       }
@@ -585,6 +600,36 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleGetSticker = (id, stickerCount, expiryDate ) => {
+    const { workOrders } = this.props;
+    const workOrder = workOrders.find(( pending_po ) => pending_po.id === id) || {};
+    if (!workOrder) return;
+
+    const { vendoritem, bundle_quantity } = workOrder;
+    const { seller_sku, vendortitle } = vendoritem || {};
+    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
+    const { full_name, company } = user || {};
+    const { name: companyName } = company || {};
+
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition);
+    const { label } = CONDITION_TYPE[conditationKey] || {};
+
+    if (!fnsku) return;
+
+    generateFnskuLabels({
+      fnsku: fnsku,
+      title: vendortitle,
+      condition: label,
+      expiryDate: expiryDate ? expiryDate : 'N/A',
+      packageQuantity: bundle_quantity,
+      numberOfLabels: (stickerCount || 1) / bundle_quantity,
+      username: full_name,
+      companyName,
+      prepInstruction: prepinstruction
+    });
+  }
+
 
   handleCheckSku = ({ node }) => {
     const { data } = node;
