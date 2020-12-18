@@ -1,5 +1,6 @@
 const initialState = {
   fetching: false,
+  fetchingSaleGraph: false,
   dailyHistory: [],
   filters: [],
   sortOptions: [],
@@ -14,14 +15,12 @@ const initialState = {
 
 const Dashboard = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_REQUEST':
     case 'GET_DAILY_HISTORY_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_SUCCESS':
     case 'GET_DAILY_HISTORY_SUCCESS': {
       return {
         ...state,
@@ -29,7 +28,6 @@ const Dashboard = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_ERROR':
     case 'GET_DAILY_HISTORY_FAILED': {
       return {
         ...state,
@@ -53,6 +51,20 @@ const Dashboard = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_REQUEST': {
+      return {
+        ...state,
+        fetchingSaleGraph: true
+      }
+    }
+    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_ERROR':
+    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_SUCCESS': {
+      return {
+        ...state,
+        fetchingSaleGraph: false,
+        ...action.payload
+      }
     }
 
     default:

@@ -91,8 +91,8 @@ class Settings extends React.Component {
   render() {
     const { aggregateStatList } = this.state;
     const { showSyncSpin } = this.state;
-    const { allProductStat } = this.props.Products;
-    const { graphData, saleStats } = this.props.Dashboard;
+    const { allProductStat, fetching } = this.props.Products;
+    const { graphData, saleStats, fetchingSaleGraph } = this.props.Dashboard;
     const { graphResult } = graphData || {};
     const { totalSkusReprice, totalProducts, minMaxRequired, ...rest }  = allProductStat || {};
 
@@ -115,7 +115,7 @@ class Settings extends React.Component {
           spinning={showSyncSpin}
           indicator={<div style={{ margin: '-60px' }} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}>
 
-          <Spin spinning={this.props.Dashboard.fetching} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+          <Spin spinning={this.props.Dashboard.fetching || fetching || fetchingSaleGraph} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
             <div style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
               <Row style={{ marginTop: 5, backgroundColor: '#f5f7fa', height: '50%' }}>
                 <Col span={17} style={{ height: '100%', paddingRight: '10px' }}>
