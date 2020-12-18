@@ -151,7 +151,8 @@ const masterInternalStorage = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES': {
+    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES':
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS': {
       return {
         ...state,
         ...action.payload
@@ -185,6 +186,15 @@ const masterInternalStorage = (state = initialState, action) => {
         addToWorkOrder: {
           ...state.addToWorkOrder,
           fetching: true
+        }
+      }
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: false
         }
       }
     }

@@ -606,36 +606,6 @@ export const getExportProducts = () => (dispatch, getState) => {
   })
 }
 
-export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
-  const { filters, sortOptions } = getState().masterInternalStorage;
-  const filters_hash = {
-    filters: (filters || []),
-    sortOptions: (sortOptions || {})
-  };
-  dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_REQUEST' });
-  axios({
-    method: 'get',
-    url: '/api/v2/locations/stored_items',
-    params: {
-      page_num: (pageNumber || 1),
-      per_page: (pageSize || 25),
-      filters_hash
-    }
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_SUCCESS', payload: data });
-  })
-    .catch((error) => {
-      if (axios.isCancel(error)) return;
-      notification.error({
-        top: 80,
-        message: 'Error in getCurrentUserLocationsItems',
-        description: error.message
-      });
-      return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_FAILED' });
-    });
-};
-
 export const submitAddToWorkOrder = ({
   id,
   isLooseQty,

@@ -408,7 +408,7 @@ class Grid extends React.Component {
       colId: 'workorderModeActions',
       headerName: 'Actions',
       pinned: 'right',
-      width: 170,
+      width: 180,
       cellRendererFramework: ({ data, node }) => {
         const {
           id,

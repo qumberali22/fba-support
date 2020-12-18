@@ -482,8 +482,6 @@ class Grid extends React.Component {
           );
         }
 
-
-
         const showRelabelButton = () => {
           if (['Pending', 'Completed'].includes(relist_status) || outbound_shipment_id) {
             let tooltip = 'Re labeling is still in progress';
