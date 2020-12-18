@@ -517,7 +517,7 @@ class Api::V2::RepricerController < ActionController::API
     request_url = request.original_fullpath
     query_params = request_url.split('?')[1]
 
-    url = action_url + "product/user/" + params[:user_id] + "/seller-sku/" + params[:seller_sku] + "?" + query_params;
+  url = action_url + "product/user/" + params[:user_id] + "/seller-sku/" + params[:seller_sku] + "?" + query_params;
 
     begin
       response = HTTParty.get(url)
@@ -531,38 +531,6 @@ class Api::V2::RepricerController < ActionController::API
         render json: {
           success: true,
           priceHistories: response['priceHistories']
-        }
-      end
-    rescue => e
-      render json: {
-        success: false,
-        error: e.to_s
-      }
-    end
-  end
-
-  def all_product_stats
-    request_url = request.original_fullpath
-    url = action_url + "product/user/" + params[:user_id] + "/stats"
-
-    begin
-      response = HTTParty.get(url)
-
-      if response['error']
-        render json: {
-          success: false,
-          error: response['error']
-        }
-      else
-        render json: {
-          success: true,
-          totalProducts:    response['totalProducts'],
-          totalSkusReprice: response['totalSkusReprice'],
-          minMaxRequired:   response['minMaxRequired'],
-          atMin:            response['atMin'],
-          atMax:            response['atMax'],
-          atLowest:         response['atLowest'],
-          atBest:           response['atBest']
         }
       end
     rescue => e

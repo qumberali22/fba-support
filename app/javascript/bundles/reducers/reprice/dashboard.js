@@ -1,6 +1,5 @@
 const initialState = {
   fetching: false,
-  fetchingSaleGraph: false,
   dailyHistory: [],
   filters: [],
   sortOptions: [],
@@ -9,8 +8,7 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  totalItems: 0,
-  saleStats: []
+  totalItems: 0
 };
 
 const Dashboard = (state = initialState, action) => {
@@ -51,20 +49,6 @@ const Dashboard = (state = initialState, action) => {
         ...state,
         fetching: false
       };
-    }
-    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_REQUEST': {
-      return {
-        ...state,
-        fetchingSaleGraph: true
-      }
-    }
-    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_ERROR':
-    case 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_SUCCESS': {
-      return {
-        ...state,
-        fetchingSaleGraph: false,
-        ...action.payload
-      }
     }
 
     default:
