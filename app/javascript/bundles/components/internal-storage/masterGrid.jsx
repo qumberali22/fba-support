@@ -523,7 +523,7 @@ class Grid extends React.Component {
             <Tooltip
               title={!seller_sku ? "Can't Re-verify Gated" : "Re-verify Gated"}
             >
-              <Button 
+              <Button
                 disabled={!seller_sku}
                 size="small"
                 onClick={() => {

@@ -728,16 +728,18 @@ export const reverifyGated = (locationItemId) => (dispatch) => {
         message: 'RE-VERIFY GATED SUCCESS',
         description: message,
         top: 65
-      })
+      });
+      return dispatch({ type: 'RE-VERIFY_GATED_SUCCESS', payload: data });
+
     } else {
       notification.error({
         message: 'RE-VERIFY GATED FAILED',
         description: message ,
         top: 65
-      })
+      });
+      return dispatch({ type: 'RE-VERIFY_GATED_FAILED' });
     }
 
-    return dispatch({ type: 'RE-VERIFY_GATED_SUCCESS', payload: data })
   })
   .catch((error) => {
     const { response } = error || {};
