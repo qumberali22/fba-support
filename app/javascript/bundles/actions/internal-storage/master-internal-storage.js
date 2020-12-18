@@ -710,3 +710,46 @@ export const submitAddToWorkOrder = ({
       dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
     });
 };
+
+
+export const reverifyGated = (locationItemId) => (dispatch) => {
+
+  dispatch({ type: 'RE-VERIFY_GATED_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/location_items/${locationItemId}/check_sku`
+  })
+  .then(({ data }) => {
+    const { message, success } = data;
+
+    if(success === true) {
+      notification.success({
+        message: 'RE-VERIFY GATED SUCCESS',
+        description: message,
+        top: 65
+      })
+    } else {
+      notification.error({
+        message: 'RE-VERIFY GATED FAILED',
+        description: message ,
+        top: 65
+      })
+    }
+
+    return dispatch({ type: 'RE-VERIFY_GATED_SUCCESS', payload: data })
+  })
+  .catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data;
+
+    notification.error({
+      message: 'RE-VERIFY GATED FAILED',
+      description: message || error.message,
+      top: 65
+    })
+    return dispatch({ type: 'RE-VERIFY_GATED_FAILED' })
+  })
+
+}

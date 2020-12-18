@@ -384,15 +384,18 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 170,
+      width: 190,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id, relist_status } = data || {};
+        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id, relist_status, id } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
-        const { id: storedItemId } = stored_item || {};
+        const { id: storedItemId, seller_sku } = stored_item || {};
+        const { sku_status, stranded } = seller_sku || {};
+
+
         const showRemoveButton = () => {
 
           if (outbound_shipment_id) {
@@ -441,12 +444,14 @@ class Grid extends React.Component {
         }
 
         const showAddToWorkOrderButton = () => {
-          if (['Pending'].includes(relist_status) || outbound_shipment_id || !(stored_item && stored_item.seller_sku) ) {
+          if (['Pending'].includes(relist_status) || outbound_shipment_id || !(seller_sku) || sku_status !== 'OK' || stranded === true ) {
             let tooltip = 'Re labeling is still in progress';
             if (outbound_shipment_id) {
               tooltip = 'It is already exist in Work Order';
             } else if (!(stored_item && stored_item.seller_sku)) {
               tooltip = 'Relabel first as no SKU attached';
+            } else if (sku_status !== 'OK' || stranded === true) {
+              tooltip = 'Product is still Gated';
             }
 
             return (
@@ -515,13 +520,25 @@ class Grid extends React.Component {
 
         return (
           <Group>
-            {showRemoveButton()}
+            <Tooltip
+              title={!seller_sku ? "Can't Re-verify Gated" : "Re-verify Gated"}
+            >
+              <Button 
+                disabled={!seller_sku}
+                size="small"
+                onClick={() => {
+                  nodeToBeUpdated = node
+                  return this.handleReverifyButton(id)
+                }}
+              >
+                <Icon type="sync" />
+              </Button>
+
+            </Tooltip>
             {showAddToWorkOrderButton()}
             {showRelabelButton()}
+            {showRemoveButton()}
           </Group>
-          // <div style={{textAlign:'center'}}>
-          //   {showRemoveButton()}
-          // </div>
         );
       }
     }
@@ -533,6 +550,19 @@ class Grid extends React.Component {
       selectedRow
     });
   };
+
+  handleReverifyButton = (id , node) => {
+    const { reverifyGated } = this.props;
+    reverifyGated(id).then((data) => {
+      const { payload } = data;
+      if(nodeToBeUpdated){
+        nodeToBeUpdated.data = payload.location_item;
+        this.gridApi.redrawRows({
+          rowNodes: [nodeToBeUpdated]
+        })
+      }
+    })
+  }
 
   verifyAsin = (e) => {
     const asin = e.target.value;

@@ -27,7 +27,8 @@ const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_REQUEST':
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST': {
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
+    case 'RE-VERIFY_GATED_REQUEST': {
       return {
         ...state,
         fetchingUser: true
@@ -63,7 +64,9 @@ const masterInternalStorage = (state = initialState, action) => {
     }
     case 'SAVE_ITEM_FOR_STORAGE_SUCCESS':
     case 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS':
-    case 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_FAILED': {
+    case 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_FAILED':
+    case 'RE-VERIFY_GATED_FAILED':
+    case 'RE-VERIFY_GATED_SUCCESS': {
       return {
         ...state,
         fetching: false
