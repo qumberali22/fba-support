@@ -43,24 +43,6 @@ class GraphDataService
     data_hash
   end
 
-  def self.generate_repricer_graph(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
-    @data_array = []
-    return @data_array if financial_data.count.zero?
-
-    financials = financial_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_with_sku_stats = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
-
-    (start_date..end_date).each do |date|
-      financial_with_sku_stats = financials_with_sku_stats.find { |stats| stats.purchase_date.to_date == date }
-      if financial_with_sku_stats
-        total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
-        percentage_profit = (total_net_profit/financial_with_sku_stats.total_income_sum) * 100
-        @data_array << {date: date, total_sale_amount: financial_with_sku_stats.total_income_sum, total_gross_profit: (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price), total_net_profit: total_net_profit, percentage_profit: (total_net_profit/financial_with_sku_stats.total_income_sum) * 100}
-      end
-    end
-    @data_array
-  end
-
   def self.create_data_hash
     {
       total_orders: [],

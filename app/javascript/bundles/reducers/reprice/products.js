@@ -17,14 +17,6 @@ const initialState = {
   productDetails: [],
   graphFilter: {
     startDate: moment().subtract(1, 'day')
-  },
-  allProductStat: {
-    totalProducts: 0,
-    totalSkusReprice: 0,
-    minMaxRequired: 0,
-    atMin: 0,
-    atMax: 0,
-    atLowest: 0
   }
 };
 
@@ -70,7 +62,6 @@ const Products = (state = initialState, action) => {
         }
       };
     }
-    case 'GET_ALL_PRODUCT_STATS_GRAPH_REQUEST':
     case 'GET_PRODUCT_DETAILS_GRAPH_REQUEST':
     case 'UPDATE_PRODUCT_REQUEST': {
       return {
@@ -134,8 +125,6 @@ const Products = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_ALL_PRODUCT_STATS_GRAPH_ERROR':
-    case 'GET_ALL_PRODUCT_STATS_GRAPH_SUCCESS':
     case 'GET_PRODUCT_DETAILS_GRAPH_ERROR':
     case 'GET_PRODUCT_DETAILS_GRAPH_SUCCESS': {
       return {

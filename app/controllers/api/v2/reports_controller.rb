@@ -46,21 +46,6 @@ class Api::V2::ReportsController < ApplicationController
     render json: { status: 404, error: "Unexpected Error, Please try again! #{e}" }
   end
 
-  def sales_data
-    start_date = Date.strptime(params[:start_date], '%d/%m/%Y')
-    end_date = Date.strptime(params[:end_date], '%d/%m/%Y')
-    financial_data = current_user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-
-    graph_data = GraphDataService.generate_repricer_graph(financial_data, start_date, end_date)
-    render json: {
-      success: true,
-      graph_data: graph_data
-    }, status: 200
-  rescue => e
-    render json: { success: false, error: "Unexpected Error, Please try again! #{e}" }, status: 422
-  end
-
-
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
