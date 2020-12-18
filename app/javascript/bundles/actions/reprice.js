@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
+import moment from 'moment';
 
 export const getStrategies = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Strategies.pagination;
@@ -790,6 +791,32 @@ export const getProductDetail = ({ userId, sellerSku }) => (dispatch, getState) 
     });
 }
 
+export const getAllProductStats = ({ userId }) => (dispatch, getState) => {
+  dispatch({ type: 'GET_ALL_PRODUCT_STATS_GRAPH_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/repricer/product/user/${userId}/stats`
+  })
+    .then(({ data }) => {
+      const { error, success, ...rest } = data
+      if (error) throw error;
+      dispatch({
+        type: 'GET_ALL_PRODUCT_STATS_GRAPH_SUCCESS',
+        payload: { allProductStat: rest }
+      })
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'Repricer Mode',
+        description: error.message,
+        top: 65
+      });
+      
+      return dispatch({ type: 'GET_ALL_PRODUCT_STATS_GRAPH_ERROR' });
+    });
+}
+
 export const setGraphFilter = ({ key, value }) => (dispatch, getState) => {
   const { graphFilter } = getState().Products
   
@@ -800,4 +827,29 @@ export const setGraphFilter = ({ key, value }) => (dispatch, getState) => {
     type: 'SET_PRODUCT_GRAPH_FILTER',
     payload: { graphFilter }
   })
+}
+
+export const getSaleStats = () => (dispatch) => {
+  dispatch({ type: 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/reports/sales_data?start_date=${moment().subtract(1, 'week').format('DD/MM/YYYY')}&end_date=${moment().format('DD/MM/YYYY')}`
+  })
+    .then(({ data }) => {
+      const { graph_data } = data;
+      dispatch({
+        type: 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_SUCCESS',
+        payload: { saleStats: graph_data }
+      })
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'SALE STAT',
+        description: error.message,
+        top: 65
+      });
+      
+      return dispatch({ type: 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_ERROR' });
+    });
 }
