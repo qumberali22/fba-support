@@ -61,4 +61,10 @@ class MwsOrderItem < ApplicationRecord
         self.seller_sku.save
       end
     end
+
+    def as_json(options = {})
+      super.except("created_at, updated_at").tap do |hash|
+        hash[:mws_order] = mws_order
+      end
+    end
 end
