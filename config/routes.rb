@@ -610,6 +610,7 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :mws_order_items,  only: [:update]
       resources :order_invoices, only: [:update]
     end
   end
