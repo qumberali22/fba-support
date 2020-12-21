@@ -152,8 +152,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
-      quantity: qty,
-      prep_details_list: prep_details, #need to check
+      quantity: qty
     }
     inbound_shipment_plan_request_item[:quantity_in_case] = work_order.case_qty if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
