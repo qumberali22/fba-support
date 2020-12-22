@@ -116,7 +116,7 @@ class Api::V2::LocationsController < ActionController::API
         vendoritem.update(seller_sku_id: @seller_sku.id)
       end
       @location_item.update(storeditem_id: vendoritem.id, relist_status: 'Completed', relist_asin: nil, relist_sku: nil)
-      ((render json: {success: false, message: "Existing Sku has attached successfully!"}, status: 200);return)
+      ((render json: {success: true, message: "Existing Sku has attached successfully!", location_item: @location_item}, status: 200);return)
     end
     @location_item.update(relist_status: 'Pending', relist_message: nil)
     if Rails.env.production? || Rails.env.staging?

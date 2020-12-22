@@ -408,7 +408,7 @@ class Grid extends React.Component {
       colId: 'workorderModeActions',
       headerName: 'Actions',
       pinned: 'right',
-      width: 180,
+      width: 200,
       cellRendererFramework: ({ data, node }) => {
         const {
           id,
@@ -548,7 +548,7 @@ class Grid extends React.Component {
       colId: 'beltModeActions',
       headerName: 'Actions',
       pinned: 'right',
-      width: 85,
+      width: 100,
       cellRendererFramework: ({ data }) => {
         const { removeFromBelt, getStagingInventory } = this.props;
         const { id, inbound_shipment_item } = data;

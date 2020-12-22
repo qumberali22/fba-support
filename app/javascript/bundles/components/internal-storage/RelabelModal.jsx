@@ -82,6 +82,7 @@ class RelabelModal extends Component {
   render() {
     const { isAsinVefired } = this.state;
     const { fetching, isModalForReListVisible, selectedRow } = this.props;
+
     return (
       <div>
         <Modal
@@ -99,7 +100,7 @@ class RelabelModal extends Component {
                 {fetching ? 'RELABELING' : 'RELABEL'}
               </Button>
               :
-              <Button key='disabled' style={{ marginRight: '5px' }} disabled>
+              <Button key='disabled' loading={fetching}  style={{ marginRight: '5px' }} disabled>
                 RELABEL
               </Button>
           ]}
