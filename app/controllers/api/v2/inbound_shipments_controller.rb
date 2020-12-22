@@ -697,17 +697,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
     }
   end
 
-  def reset_transport_plan
-    inbound_shipment = InboundShipment.find_by(id: params[:id])
-    ((render json: {success: true, message: 'Invalid Shipment ID!'}, status: 200);return) if inbound_shipment.blank?
-    if (inbound_shipment.latest_transport_plan.status == "CONFIRMED" or inbound_shipment.shipment_status == "CLOSED")
-      render json: { success: false, inbound_shipment: inbound_shipment, message:  "Cannot reset transport plan."}, status: 422
-    else
-      inbound_shipment.transport_contents.destroy_all
-      render json: { success: true, inbound_shipment: inbound_shipment, message: "Transport Plan has been reset. Please add details again!"}, status: 200
-    end
-  end
-
   private
 
   def extract_string(string, start_f, end_t)
