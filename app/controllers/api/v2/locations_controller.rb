@@ -308,11 +308,12 @@ class Api::V2::LocationsController < ActionController::API
 
   def validate_new_sku
     @vendorasin = Vendorasin.find_by(asin: params[:new_asin])
-    @seller_sku = current_user.seller_skus.find_by_sku(params[:new_sku])
+    user = @location_item.user
+    @seller_sku = user.seller_skus.find_by_sku(params[:new_sku])
     ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate!"}, status: 422);return) if (@seller_sku.present?) && (@vendorasin.blank?)
     ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate!"}, status: 422);return) if (@seller_sku.present?) && (@vendorasin.seller_skus.find_by_sku(params[:new_sku]).blank?)
 
-  ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if params[:new_sku].present? && current_user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
+  ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if params[:new_sku].present? && user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
   end
 
   def validate_asin
