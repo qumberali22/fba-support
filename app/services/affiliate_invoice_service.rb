@@ -55,24 +55,26 @@ class AffiliateInvoiceService
       total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
       total_stats_fulfilled_by_amazon = user_skus.select {|sku| sku[:fulfillment_channel] == 'AMAZON_NA'}.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
       total_stats_fulfilled_by_merchant = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
+      skus_for_merchant = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.map{ |sku| sku[:sku] }
+      total_pack_cost_for_merchant = MwsOrderItem.where(sku: skus_for_merchant).sum{|item| item.retailer_purchase_cost.to_f}.round(2)
 
       sheet.add_row ["Total Sales", total_stats[0].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales by fba", total_stats_fulfilled_by_amazon[0].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales by fbm", total_stats_fulfilled_by_merchant[0].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Product Cost", (total_stats[1].to_f  * -1)], b: true, sz: 15, a: true
       sheet.add_row ["Product Cost by fba", (total_stats_fulfilled_by_amazon[1].to_f  * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Product Cost by fbm", (total_stats_fulfilled_by_merchant[1].to_f  * -1)], b: true, sz: 15, a: true
+      sheet.add_row ["Product Cost by fbm", (total_pack_cost_for_merchant * -1)], b: true, sz: 15, a: tru
       sheet.add_row ["Total Amazon Fee", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fee by fba", total_stats_fulfilled_by_amazon[2].to_f + total_stats_fulfilled_by_amazon[3].to_f + total_stats_fulfilled_by_amazon[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fee by fbm", total_stats_fulfilled_by_merchant[2].to_f + total_stats_fulfilled_by_merchant[3].to_f + total_stats_fulfilled_by_merchant[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Shipping Fee", (pallet_charges + shipping_handling_charges) * -1], b: true, sz: 15, a: true
       sheet.add_row ["Prep and Pack Fee", (total_stats[7].to_f * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit", (total_stats[8].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f))], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit by fba", (total_stats_fulfilled_by_amazon[8].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f))], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit by fbm", total_stats_fulfilled_by_merchant[8].to_f], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share", (total_stats[8].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share by fba", (total_stats_fulfilled_by_amazon[8].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share by fbm", total_stats_fulfilled_by_merchant[8].to_f * 0.3], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit", (total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit by fba", (total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit by fbm", total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchan], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share", ((total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share by fba", ((total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share by fbm", (total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant) * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
       headers = ["Order Id", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
@@ -116,7 +118,7 @@ class AffiliateInvoiceService
         prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
         beta_prep_fee, beta_work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, beta_work_orders_quantity, seller_sku.prep_fee)
         sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - prep_fee)
-        beta_sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - beta_prep_fee)
+        beta_sales_price_profit = (e[:principal_amount_sum].to_f + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - beta_prep_fee)
         sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, beta_prep_fee: beta_prep_fee, beta_sales_price_profit: beta_sales_price_profit, work_orders_quantity: work_orders_quantity}
       end
       skus << sku_data

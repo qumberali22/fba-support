@@ -60,9 +60,7 @@ class FinancialStatsGenerator < ApplicationService
 
     if @for_invoices
       missing_cost_skus = financials_with_skus.where.not("cost > 0").pluck(:sku).uniq
-      financials_with_skus_fulfilled_by_merchant = financials_with_skus.fulfilled_by_merchant
-      financials_with_skus_fulfilled_by_amazon = financials_with_skus.fulfilled_by_amazon
-      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, financials_with_skus_fulfilled_by_merchant.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, financials_with_skus_fulfilled_by_amazon.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee, beta_prep_fee, missing_cost_skus)
+      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, financials_with_skus.fulfilled_by_merchant, financials_with_skus.fulfilled_by_amazon, prep_fee, beta_prep_fee, missing_cost_skus)
     else
       aggregate_data_hash(
         financials_stats: financial_data.select(FINANCIALS_STATS_SQL).first,
@@ -71,7 +69,9 @@ class FinancialStatsGenerator < ApplicationService
     end
   end
 
-  def aggregate_data_hash_for_invoices(financials_with_sku_stats, financials_with_sku_stats_fulfilled_by_merchant, financials_with_sku_stats_fulfilled_by_amazon, prep_fee, beta_prep_fee, missing_cost_skus)
+  def aggregate_data_hash_for_invoices(financials_with_sku_stats, financials_with_skus_fulfilled_by_merchant, financials_with_skus_fulfilled_by_amazon, prep_fee, beta_prep_fee, missing_cost_skus)
+    financials_with_sku_stats_fulfilled_by_merchant = financials_with_skus_fulfilled_by_merchant.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first
+    financials_with_sku_stats_fulfilled_by_amazon = financials_with_skus_fulfilled_by_amazon.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
@@ -84,7 +84,7 @@ class FinancialStatsGenerator < ApplicationService
       total_sale_amount_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f,
       total_sale_amount_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f,
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
-      total_sale_cost_price_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_sale_cost_price.to_f,
+      total_sale_cost_price_fulfilled_by_merchant: MwsOrderItem.where(sku: financials_with_skus_fulfilled_by_merchant.map(&:sku)).sum{|item| item.retailer_purchase_cost.to_f},
       total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
       total_amazon_fee_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_amazon_fee_sum.to_f,
