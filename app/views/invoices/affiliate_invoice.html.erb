@@ -152,7 +152,7 @@
 
               <tr class="item">
                   <td>
-                      Sales Units
+                      Sales Units (total)
                   </td>
 
                   <td>
@@ -162,11 +162,51 @@
 
               <tr class="item">
                   <td>
-                      Sales Amount
+                      Sales Units (by fba)
+                  </td>
+
+                  <td>
+                      <%= sales_data[:sales_unit_fulfilled_by_amazon].round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Sales Units (by fbm)
+                  </td>
+
+                  <td>
+                      <%= sales_data[:sales_unit_fulfilled_by_merchant].round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Sales Amount (total)
                   </td>
 
                   <td>
                       $<%= sales_data[:sales_cost].round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Sales Amount (by fba)
+                  </td>
+
+                  <td>
+                      $<%= sales_data[:sales_cost_fulfilled_by_amazon].round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Sales Amount (by fbm)
+                  </td>
+
+                  <td>
+                      $<%= sales_data[:sales_cost_fulfilled_by_merchant].round(2) %>
                   </td>
               </tr>
 
@@ -177,6 +217,26 @@
 
                   <td>
                       $<%= (sales_data[:cost]).round(2) %>
+                  </td>
+              </tr>
+
+               <tr class="item">
+                  <td>
+                      Pack Cost (by fba)
+                  </td>
+
+                  <td>
+                      $<%= (sales_data[:cost_fulfilled_by_amazon]).round(2) %>
+                  </td>
+              </tr>
+
+               <tr class="item">
+                  <td>
+                      Pack Cost (by fba)
+                  </td>
+
+                  <td>
+                      $<%= (sales_data[:cost_fulfilled_by_merchant]).round(2) %>
                   </td>
               </tr>
 
@@ -202,21 +262,41 @@
 
               <tr class="item">
                   <td>
-                      Profit
+                      Profit (by fba)
                   </td>
 
                   <td>
-                      $<%= (sales_data[:profit_with_cost] - sales_support_charges.to_f).round(2) %>
+                      $<%= (sales_data[:profit_with_cost_fulfilled_by_amazon] - sales_support_charges.to_f).round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Profit (by fbm)
+                  </td>
+
+                  <td>
+                      $<%= sales_data[:profit_with_cost_fulfilled_by_merchant] %>
                   </td>
               </tr>
 
               <tr class="item last">
                   <td>
-                      30% profit of included SKUs
+                      30% profit of included SKUs (by fba)
                   </td>
 
                   <td>
                       $<%= ((sales_data[:profit_with_cost] - sales_support_charges.to_f) * 0.3).round(2) %>
+                  </td>
+              </tr>
+
+               <tr class="item last">
+                  <td>
+                      30% profit of included SKUs (by fbm)
+                  </td>
+
+                  <td>
+                      $<%= (sales_data[:profit_with_cost] * 0.3).round(2) %>
                   </td>
               </tr>
           </table>
