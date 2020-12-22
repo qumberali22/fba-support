@@ -71,7 +71,7 @@ class AffiliateInvoiceService
       sheet.add_row ["Prep and Pack Fee", (total_stats[7].to_f * -1)], b: true, sz: 15, a: true
       sheet.add_row ["Total Profit", (total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Total Profit by fba", (total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit by fbm", total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchan], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit by fbm", total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant], b: true, sz: 15, a: true
       sheet.add_row ["Valiant Share", ((total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Valiant Share by fba", ((total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Valiant Share by fbm", (total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant) * 0.3], b: true, sz: 15, a: true
