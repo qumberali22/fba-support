@@ -21,8 +21,9 @@ const initialState = {
 export const currentUserInternalStorage = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_WAREHOUSES_FOR_MASTER_STORAGE_REQUEST':
+    case 'GET_WAREHOUSES_FOR_USER_STORAGE_REQUEST':
     case 'GET_CURRENT_USER_LOCATIONS_REQUEST':
-    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
+    case 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_REQUEST':
     case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_REQUEST':
     case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_REQUEST':
@@ -32,7 +33,8 @@ export const currentUserInternalStorage = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_SUCCESS': {
+    case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_SUCCESS':
+    case 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_SUCCESS': {
       return {
         ...state,
         fetching: false,
@@ -43,7 +45,9 @@ export const currentUserInternalStorage = (state = initialState, action) => {
     case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_FAILED':
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_FAILED':
     case 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS':
-    case 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS': {
+    case 'GET_INTERNAL_EXPORT_PRODUCTS_FAILED':
+    case 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_FAILED':
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false

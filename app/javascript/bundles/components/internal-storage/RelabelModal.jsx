@@ -13,7 +13,7 @@ class RelabelModal extends Component {
     const asin = e.target.value;
 
     if (asin && asin.length === 10) {
-      lookupExistingListing(asin , id).then(() => {
+      lookupExistingListing(asin, id).then(() => {
         this.setState({ isAsinVefired: true });
         this.setState({ asin });
       });
@@ -50,7 +50,7 @@ class RelabelModal extends Component {
           return (<Input key='existingSKU' disabled value={relist_sku} addonBefore='Existing SKU'></Input>)
         }
 
-        return (<Input key='newSKU' addonBefore='New SKU' onChange={({ target: { value }}) => this.setState({ sku: value })}></Input>)
+        return (<Input key='newSKU' addonBefore='New SKU' onChange={({ target: { value } }) => this.setState({ sku: value })}></Input>)
       }
 
       return (<div> Please enter valid ASIN !</div>);
@@ -64,7 +64,7 @@ class RelabelModal extends Component {
           <p>
             Use this form if you want to relabel the <b>{oldValue}</b> with a different ASIN.
           </p>
-          <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={(e) => this.lookupListing(e,user.id)}></Input>
+          <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={(e) => this.lookupListing(e, user.id)}></Input>
           <div style={{ textAlign: 'center' }}>
             {showSKUField()}
           </div>
@@ -75,7 +75,7 @@ class RelabelModal extends Component {
 
   onCloseHandler = () => {
     const { onClose } = this.props;
-    this.setState({ isAsinVefired: false});
+    this.setState({ isAsinVefired: false });
     onClose();
   }
 
@@ -100,7 +100,7 @@ class RelabelModal extends Component {
                 {fetching ? 'RELABELING' : 'RELABEL'}
               </Button>
               :
-              <Button key='disabled' loading={fetching}  style={{ marginRight: '5px' }} disabled>
+              <Button key='disabled' loading={fetching} style={{ marginRight: '5px' }} disabled>
                 RELABEL
               </Button>
           ]}
