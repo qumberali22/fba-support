@@ -259,6 +259,9 @@
 					<li class="<%= 'active' if controller?('react/drop_ships') && action?('drop_ships_grid')%>">
 						<%= link_to 'Products', react_drop_ships_path %>
 					</li>
+					<li class="<%= 'active' if controller?('react/drop_ships') && action?('index')%>">
+						<%= link_to 'Orders', react_drop_ships_orders_path %>
+					</li>
 				</ul>
 			</li>
 

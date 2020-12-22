@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201202084348) do
+ActiveRecord::Schema.define(version: 20201221073038) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -667,6 +667,7 @@ ActiveRecord::Schema.define(version: 20201202084348) do
     t.datetime "updated_at",                                                     null: false
     t.integer  "mws_order_id"
     t.integer  "seller_sku_id"
+    t.float    "retailer_purchase_cost",  limit: 24
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
     t.index ["seller_sku_id", "mws_order_id"], name: "index_mws_order_items_on_seller_sku_id_and_mws_order_id", unique: true, using: :btree

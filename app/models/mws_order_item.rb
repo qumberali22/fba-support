@@ -26,6 +26,7 @@
 #  updated_at              :datetime         not null
 #  mws_order_id            :integer
 #  seller_sku_id           :integer
+#  retailer_purchase_cost  :float(24)
 #
 # Indexes
 #
@@ -58,6 +59,12 @@ class MwsOrderItem < ApplicationRecord
         self.seller_sku.last360daysales = sales.one_year
 
         self.seller_sku.save
+      end
+    end
+
+    def as_json(options = {})
+      super.except("created_at, updated_at").tap do |hash|
+        hash[:mws_order] = mws_order
       end
     end
 end
