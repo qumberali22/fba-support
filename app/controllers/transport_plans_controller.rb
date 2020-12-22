@@ -38,6 +38,7 @@ class TransportPlansController < ApplicationController
     if @transport_content.save and error_message.nil?
       response = TransportContentService.new(@transport_content.id).upload_to_amazon
       if response[:success]
+        inbound_shipment.update(delete_plan_by_ss: false)
         redirect_to request.referer, notice: 'Shipment was successfully uploaded to Amazon.'
       else
         redirect_to request.referer, notice: response[:error].to_s
