@@ -403,12 +403,12 @@ module SellerSkusHelper
                               item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
                               error_message = "#{error_message}#{sku}: #{error_msg}\n"
                               puts "sku_feed#{error_message}"
+                              error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
                             else
                               item.po.update(sku_status: "OK") if item && item.po
                               item.seller_sku.update(sku_status: "OK") if item.seller_sku.present?
                             end
                           end
-                          error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
                       end
                   end
 
