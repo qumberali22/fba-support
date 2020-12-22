@@ -63,7 +63,7 @@ class AffiliateInvoiceService
       sheet.add_row ["Total Sales by fbm", total_stats_fulfilled_by_merchant[0].to_f], b: true, sz: 15, a: true
       sheet.add_row ["Product Cost", (total_stats[1].to_f  * -1)], b: true, sz: 15, a: true
       sheet.add_row ["Product Cost by fba", (total_stats_fulfilled_by_amazon[1].to_f  * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Product Cost by fbm", (total_pack_cost_for_merchant * -1)], b: true, sz: 15, a: tru
+      sheet.add_row ["Product Cost by fbm", (total_pack_cost_for_merchant * -1)], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fee", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fee by fba", total_stats_fulfilled_by_amazon[2].to_f + total_stats_fulfilled_by_amazon[3].to_f + total_stats_fulfilled_by_amazon[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Amazon Fee by fbm", total_stats_fulfilled_by_merchant[2].to_f + total_stats_fulfilled_by_merchant[3].to_f + total_stats_fulfilled_by_merchant[4].to_f ], b: true, sz: 15, a: true
