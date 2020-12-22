@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201202084348) do
+ActiveRecord::Schema.define(version: 20201222130112) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -448,6 +448,7 @@ ActiveRecord::Schema.define(version: 20201202084348) do
     t.text     "tranport_content_tmp",              limit: 65535
     t.integer  "sid_label_count",                                                          default: 0
     t.integer  "pending_po_index_id"
+    t.boolean  "delete_plan_by_ss",                                                        default: false
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end

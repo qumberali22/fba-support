@@ -40,6 +40,7 @@
 #  pending_po_index_id               :integer
 #  generated_by_id                   :integer
 #  shipped_at                        :datetime
+#  delete_plan_by_ss                 :boolean          default(FALSE)
 #
 # Indexes
 #
