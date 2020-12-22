@@ -317,7 +317,8 @@ class Api::V2::LocationsController < ActionController::API
 
   def validate_asin
     ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) if params[:new_asin].blank?
-    response = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
+    user = @location_item.user
+    response = user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
     ((render json: {success: false, message: response["Error"]["Message"]}, status: 422);return) if response && (response["Error"]) && (response["Error"]["Message"].include? 'Invalid ASIN')
   end
 
