@@ -58,23 +58,23 @@ class AffiliateInvoiceService
       skus_for_merchant = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.map{ |sku| sku[:sku] }
       total_pack_cost_for_merchant = MwsOrderItem.where(sku: skus_for_merchant).sum{|item| item.retailer_purchase_cost.to_f}.round(2)
 
-      sheet.add_row ["Total Sales", total_stats[0].to_f], b: true, sz: 15, a: true
-      sheet.add_row ["Total Sales by fba", total_stats_fulfilled_by_amazon[0].to_f], b: true, sz: 15, a: true
-      sheet.add_row ["Total Sales by fbm", total_stats_fulfilled_by_merchant[0].to_f], b: true, sz: 15, a: true
-      sheet.add_row ["Product Cost", (total_stats[1].to_f  * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Product Cost by fba", (total_stats_fulfilled_by_amazon[1].to_f  * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Product Cost by fbm", (total_pack_cost_for_merchant * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Total Amazon Fee", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
-      sheet.add_row ["Total Amazon Fee by fba", total_stats_fulfilled_by_amazon[2].to_f + total_stats_fulfilled_by_amazon[3].to_f + total_stats_fulfilled_by_amazon[4].to_f ], b: true, sz: 15, a: true
-      sheet.add_row ["Total Amazon Fee by fbm", total_stats_fulfilled_by_merchant[2].to_f + total_stats_fulfilled_by_merchant[3].to_f + total_stats_fulfilled_by_merchant[4].to_f ], b: true, sz: 15, a: true
+      #sheet.add_row ["Total Sales", total_stats[0].to_f], b: true, sz: 15, a: true
+      sheet.add_row ["Total Sales by FBA", total_stats_fulfilled_by_amazon[0].to_f], b: true, sz: 15, a: true
+      sheet.add_row ["Total Sales by FBM", total_stats_fulfilled_by_merchant[0].to_f], b: true, sz: 15, a: true
+      #sheet.add_row ["Product Cost", (total_stats[1].to_f  * -1)], b: true, sz: 15, a: true
+      sheet.add_row ["Product Cost by FBA", (total_stats_fulfilled_by_amazon[1].to_f  * -1)], b: true, sz: 15, a: true
+      sheet.add_row ["Product Cost by FBM", (total_pack_cost_for_merchant * -1)], b: true, sz: 15, a: true
+      #sheet.add_row ["Total Amazon Fee", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
+      sheet.add_row ["Total Amazon Fee by FBA", total_stats_fulfilled_by_amazon[2].to_f + total_stats_fulfilled_by_amazon[3].to_f + total_stats_fulfilled_by_amazon[4].to_f ], b: true, sz: 15, a: true
+      sheet.add_row ["Total Amazon Fee by FBM", total_stats_fulfilled_by_merchant[2].to_f + total_stats_fulfilled_by_merchant[3].to_f + total_stats_fulfilled_by_merchant[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Shipping Fee", (pallet_charges + shipping_handling_charges) * -1], b: true, sz: 15, a: true
       sheet.add_row ["Prep and Pack Fee", (total_stats[7].to_f * -1)], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit", (total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit by fba", (total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit by fbm", total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share", ((total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share by fba", ((total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share by fbm", (total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant) * 0.3], b: true, sz: 15, a: true
+      #sheet.add_row ["Total Profit", (total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit by FBA", (total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit by FBM", total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant], b: true, sz: 15, a: true
+      #sheet.add_row ["Valiant Share", ((total_stats[8].to_f - total_stats[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share by FBA", ((total_stats_fulfilled_by_amazon[8].to_f - total_stats_fulfilled_by_amazon[1].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share by FBM", (total_stats_fulfilled_by_merchant[8].to_f - total_pack_cost_for_merchant) * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
       headers = ["Order Id", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
