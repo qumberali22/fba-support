@@ -150,7 +150,9 @@
                   </td>
               </tr>
 
-              <tr class="item">
+              <%
+=begin%>
+ <tr class="item">
                   <td>
                       Sales Units (total)
                   </td>
@@ -159,10 +161,12 @@
                       <%= sales_data[:sales_unit].round(2) %>
                   </td>
               </tr>
+<%
+=end%>
 
               <tr class="item">
                   <td>
-                      Sales Units (by fba)
+                      Sales Units by FBA
                   </td>
 
                   <td>
@@ -172,13 +176,15 @@
 
               <tr class="item">
                   <td>
-                      Sales Units (by fbm)
+                      Sales Units by FBM
                   </td>
 
                   <td>
                       <%= sales_data[:sales_unit_fulfilled_by_merchant].round(2) %>
                   </td>
               </tr>
+<%
+=begin%>
 
               <tr class="item">
                   <td>
@@ -189,10 +195,12 @@
                       $<%= sales_data[:sales_cost].round(2) %>
                   </td>
               </tr>
+<%
+=end%>
 
               <tr class="item">
                   <td>
-                      Sales Amount (by fba)
+                      Sales Amount by FBA
                   </td>
 
                   <td>
@@ -202,7 +210,7 @@
 
               <tr class="item">
                   <td>
-                      Sales Amount (by fbm)
+                      Sales Amount by FBM
                   </td>
 
                   <td>
@@ -210,7 +218,9 @@
                   </td>
               </tr>
 
-              <tr class="item">
+              <%
+=begin%>
+ <tr class="item">
                   <td>
                       Total Pack Cost
                   </td>
@@ -219,10 +229,12 @@
                       $<%= (sales_data[:cost]).round(2) %>
                   </td>
               </tr>
+<%
+=end%>
 
                <tr class="item">
                   <td>
-                      Pack Cost (by fba)
+                      Pack Cost by FBA
                   </td>
 
                   <td>
@@ -232,7 +244,7 @@
 
                <tr class="item">
                   <td>
-                      Pack Cost (by fba)
+                      Pack Cost by FBA
                   </td>
 
                   <td>
@@ -262,7 +274,7 @@
 
               <tr class="item">
                   <td>
-                      Profit (by fba)
+                      Profit by FBA
                   </td>
 
                   <td>
@@ -272,7 +284,7 @@
 
               <tr class="item">
                   <td>
-                      Profit (by fbm)
+                      Profit by FBM
                   </td>
 
                   <td>
@@ -282,7 +294,7 @@
 
               <tr class="item last">
                   <td>
-                      30% profit of included SKUs (by fba)
+                      30% profit of included SKUs by FBA
                   </td>
 
                   <td>
@@ -292,7 +304,7 @@
 
                <tr class="item last">
                   <td>
-                      30% profit of included SKUs (by fbm)
+                      30% profit of included SKUs by FBM
                   </td>
 
                   <td>
