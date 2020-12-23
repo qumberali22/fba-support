@@ -46,6 +46,7 @@ const masterInternalStorage = (state = initialState, action) => {
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'GET_ALL_LOCATIONS_FOR_USER_REQUEST':
     case 'REMOVE_STORED_ITEM_REQUEST':
+    case 'SAVE_ITEM_FOR_STORAGE_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST':
     case 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_FAILED':
@@ -79,6 +80,7 @@ const masterInternalStorage = (state = initialState, action) => {
       };
     }
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS':
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED':
     case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
       return {
         ...state,
@@ -140,6 +142,7 @@ const masterInternalStorage = (state = initialState, action) => {
         fetchingLocation: false
       }
     }
+    case 'GET_ALL_LOCATIONS_FOR_USER_FAILED':
     case 'UPDATE_LOCATION_ITEM_FAILED':
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED':
     case 'REMOVE_STORED_ITEM_SUCCESS':
