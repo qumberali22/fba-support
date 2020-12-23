@@ -15,7 +15,7 @@
 #  updated_at       :datetime         not null
 #  vendorsku        :string(120)      default("")
 #  packcount        :integer          default(1)
-#  seller_sku_id    :integer
+#  seller_sku_id    :bigint
 #  pre_defined_sku  :string(255)
 #  min_price        :decimal(10, 2)   default(0.0)
 #  max_price        :decimal(10, 2)   default(0.0)

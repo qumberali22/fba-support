@@ -12,7 +12,7 @@
 #  inbound_working_quantity   :integer
 #  inbound_shipped_quantity   :integer
 #  inbound_receiving_quantity :integer
-#  seller_sku_id              :integer
+#  seller_sku_id              :bigint
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #

@@ -20,7 +20,7 @@
 #  total_taxes                 :float(24)        default(0.0)
 #  total_promotions            :float(24)        default(0.0)
 #  user_id                     :integer
-#  seller_sku_id               :integer
+#  seller_sku_id               :bigint
 #  total_quantity              :integer
 #  refund_units                :integer
 #  refund_cost                 :float(24)
