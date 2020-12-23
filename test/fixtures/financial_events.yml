@@ -6,7 +6,7 @@
 #  amazon_order_id  :string(255)
 #  amount_type      :string(255)
 #  posted_date      :datetime
-#  seller_sku_id    :integer
+#  seller_sku_id    :bigint
 #  transaction_type :string(255)
 #  quantity         :integer
 #  amount           :float(24)
