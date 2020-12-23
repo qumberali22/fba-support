@@ -15,14 +15,12 @@ class ReLableSkuWorker < BaseWorker
           relist_object.update(relist_status: 'Completed', relist_message: result[:error_message], relist_sku: nil, relist_asin: nil)
         else
           relist_object.update(relist_status: 'Error', relist_message: result[:error_message])
-          vendoritem.update(seller_sku_id: seller_sku_id)
         end
       else
         relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!", relist_sku: nil, relist_asin: nil)
       end
       relist_object.update(storeditem_id: vendoritem.id, relist_status: 'Completed', relist_asin: nil, relist_sku: nil)
     rescue Exception => e
-      vendoritem.update(seller_sku_id: seller_sku_id)
       relist_object.update(relist_status: 'Error', relist_message: e.message[0..240])
     end
   end
