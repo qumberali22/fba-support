@@ -12,8 +12,8 @@ const formatAmount = (amount) => {
 
 const columns = [
   {
-    title: 'Credit Card Surcharge Record',
-    dataIndex: 'credit_card_surcharge_records',
+    title: 'Total Invoices',
+    dataIndex: 'total_invoices_records',
     render: (text) => formatAmount(text)
   },
   {
@@ -22,8 +22,8 @@ const columns = [
     render: (text) => formatAmount(text)
   },
   {
-    title: 'Pallet Cost',
-    dataIndex: 'pallet_cost_records',
+    title: 'Product Total',
+    dataIndex: 'product_total_records',
     render: (text) => formatAmount(text)
   },
   {
@@ -32,13 +32,8 @@ const columns = [
     render: (text) => formatAmount(text)
   },
   {
-    title: 'Product Total',
-    dataIndex: 'product_total_records',
-    render: (text) => formatAmount(text)
-  },
-  {
-    title: 'Shipped Cost',
-    dataIndex: 'shipped_cost_records',
+    title: 'Pallet Cost',
+    dataIndex: 'pallet_cost_records',
     render: (text) => formatAmount(text)
   },
   {
@@ -47,11 +42,15 @@ const columns = [
     render: (text) => formatAmount(text)
   },
   {
-    title: 'Total Invoices',
-    dataIndex: 'total_invoices_records',
+    title: 'Shipped Cost',
+    dataIndex: 'shipped_cost_records',
     render: (text) => formatAmount(text)
   },
-
+  {
+    title: 'Credit Card Surcharge Record',
+    dataIndex: 'credit_card_surcharge_records',
+    render: (text) => formatAmount(text)
+  },
 ]
 
 
