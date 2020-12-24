@@ -68,6 +68,7 @@ class Api::V2::InvoicesController < ActionController::API
     shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
     filters.each do |filter|
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
+      @invoices = @invoices.where(inbound_shipments: {city: filter[:value]}) if filter[:field] == "city" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
       @invoices = @invoices.where(approval_date: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day) if filter[:field] == "approval_date" and filter[:value]
