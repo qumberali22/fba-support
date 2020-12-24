@@ -580,7 +580,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     wo_po_ids = work_orders.where(workable_id: warehouse_po_ids).ids
     wo_li_ids = work_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']).ids
-    work_orders = OutboundShipment.where(id: (wo_po_ids + wo_li_ids).uniq)
+    work_orders = OutboundShipment.where(id: (wo_po_ids + wo_li_ids).uniq).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
 
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
