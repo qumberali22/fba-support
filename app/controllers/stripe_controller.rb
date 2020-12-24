@@ -4,6 +4,7 @@ class StripeController < ApplicationController
   protect_from_forgery with: :null_session
   before_action :authenticate_user!, except: [:webhooks, :check_valid_coupon]
   skip_before_action :check_mws_keys, :check_basic_plan
+  skip_before_action :check_company, only: [:get_subscription]
 
   def webhooks
     begin
@@ -19,7 +20,11 @@ class StripeController < ApplicationController
 
   def get_subscription
     current_subscription = SubscriptionPlansManagementService.new(current_user).get_subscription
-    render json: current_subscription
+    if current_user.company
+      render json: current_subscription
+    else
+      render json: {status: 400, error: "Company is missing!"}
+    end
   end
 
   def resubscribe
