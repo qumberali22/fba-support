@@ -4,6 +4,7 @@ class StripeController < ApplicationController
   protect_from_forgery with: :null_session
   before_action :authenticate_user!, except: [:webhooks, :check_valid_coupon]
   skip_before_action :check_mws_keys, :check_basic_plan
+  skip_before_action :check_company, only: [:get_subscription]
 
   def webhooks
     begin
