@@ -113,7 +113,7 @@ export const getCustomerInvoices = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/invoices',
     params: {
-      page_num: (pageNumber || 1),
+      page: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
