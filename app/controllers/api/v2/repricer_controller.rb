@@ -562,7 +562,8 @@ class Api::V2::RepricerController < ActionController::API
           atMin:            response['atMin'],
           atMax:            response['atMax'],
           atLowest:         response['atLowest'],
-          atBest:           response['atBest']
+          atBest:           response['atBest'],
+          errors:           response['errors'],
         }
       end
     rescue => e
@@ -580,7 +581,7 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def action_url
-    Rails.env.development? ? "http://localhost:3300/local/" : "https://0i0xs9l037.execute-api.us-west-2.amazonaws.com/prod/"
+    Rails.env.development? ? "http://localhost:3300/prod/" : "https://0i0xs9l037.execute-api.us-west-2.amazonaws.com/prod/"
   end
 
   def formatted_params

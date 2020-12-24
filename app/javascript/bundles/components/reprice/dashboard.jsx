@@ -1,22 +1,29 @@
 import React from 'react';
-import { Icon, DatePicker, Spin, Row, Col, List, Card } from 'antd';
+import { Icon, DatePicker, Spin, Row, Col, List, Card, Tooltip as AntTooltip } from 'antd';
 import moment from 'moment';
 import { PieChart, Pie, Sector, Cell, ResponsiveContainer, Legend, Tooltip, ComposedChart, Area, Bar, Line, XAxis, YAxis } from 'recharts';
 import { round } from 'lodash';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
+
 import { formatDefaultCurrency } from '../../../utils/format';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#58508d'];
+library.add(faExternalLinkAlt);
+
+const COLORS = ['#003f5c', '#0088FE', '#FF8042', '#00C49F', '#f5222d'];
 const NAME_MAPING = [
   { name: 'At Min', key: 'atMin' },
   { name: 'At Lowest', key: 'atLowest' },
   { name: 'At Max', key: 'atMax' },
   { name: 'Need Min/Max', key: 'minMaxRequired' },
   { name: 'At Best', key: 'atBest' },
+  { name: 'Errors', key: 'errors' },
 ]
 
 const EXTRA_DATA = [
   { name: 'Need Min/Max', key: 'minMaxRequired' },
-  { name: 'Total SKU Repriced', key: 'totalSkusReprice' },
+  { name: 'Total Repriced', key: 'totalSkusReprice' },
 ]
 
 const { RangePicker } = DatePicker;
@@ -176,13 +183,30 @@ class Settings extends React.Component {
                       <div style={{ display: 'flex', height: '100%' }}>
                         <div style={{ width: '50%' }}>
                           <List
-                            dataSource={[...data, ...extraData]}
+                            dataSource={[...extraData, ...data]}
                             renderItem={({ key, value }) => (
                               <List.Item>
-                                <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between' }}>
-                                  <div>{data.some(x => x.key == key) ? NAME_MAPING.find(x => x.key == key).name : EXTRA_DATA.find(x => x.key == key).name}</div>
+                                <div
+                                  onClick={() => (key == 'errors' && window.open('/react/reprice/products?error=true'))}
+                                  style={{
+                                    display: 'flex',
+                                    width: '100%',
+                                    justifyContent: 'space-between',
+                                    cursor: key == 'errors' && 'pointer'
+                                  }}>
                                   <div>
-                                    <strong style={{ fontSize: '14px', color: '#2fb4de' }}> {value} {data.some(x => x.key == key) ? `(${round((value / totalSkusReprice) * 100, 2)}%)` : '' } </strong>
+                                    {data.some(x => x.key == key) ? NAME_MAPING.find(x => x.key == key).name : EXTRA_DATA.find(x => x.key == key).name}
+                                    {' '}
+                                    {key == 'errors'
+                                      && (
+                                        <AntTooltip title='Go to error Products'>
+                                          <FontAwesomeIcon icon='external-link-alt' />
+                                        </AntTooltip>
+                                      )
+                                    }
+                                  </div>
+                                  <div>
+                                    <strong style={{ fontSize: '14px', color: '#2fb4de' }}> {value} {data.some(x => x.key == key) ? `(${round((value / totalSkusReprice) * 100, 2)}%)` : ''} </strong>
                                   </div>
                                 </div>
                               </List.Item>
@@ -200,6 +224,7 @@ class Settings extends React.Component {
                             />
                             <Pie
                               data={data}
+                              onClick={({ key }) => (key == 'errors' && window.open('/react/reprice/products?error=true'))}
                               fill="#8884d8"
                               dataKey="value">
                               {data.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} label />)}
@@ -234,7 +259,7 @@ class Settings extends React.Component {
                         <Legend />
                         <Area yAxisId='amount' name='Total Net Profit' dataKey='total_net_profit' stackId='1' stroke='#8884d8' fill='#8884d8' />
                         <Line yAxisId='amount' name='Total Sale Amount' dot={false} strokeWidth='2' dataKey='total_sale_amount' stroke='#ff7300' />
-                        <Line yAxisId='percentage' name='Profit Margin' dot={false} strokeWidth='2' dataKey='percentage_profit' stroke='#E91E63' />
+                        <Line yAxisId='percentage' name='Profit Margin' dot={false} strokeWidth='2' dataKey='percentage_profit' stroke='#00C49F' />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </Card>

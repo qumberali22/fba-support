@@ -1,12 +1,18 @@
 import React from 'react';
-import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert } from 'antd';
+import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
+import queryString from 'query-string';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faArrowCircleUp, faCaretSquareDown, faTimesCircle, faCaretSquareUp, faDollarSign, faTrophy } from "@fortawesome/free-solid-svg-icons";
 
 import ProductDetailModal from './ProductListing/ProductDetailModal';
 
 const { Option } = Select;
 const { confirm } = Modal;
+library.add(faArrowCircleUp, faCaretSquareDown, faTimesCircle, faCaretSquareUp, faDollarSign, faTrophy);
+
 let rowNodeToBeRemembered;
 const sideBar = {
   toolPanels: [{
@@ -39,14 +45,23 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    this.props.isDataSynced()
-      .then(() => {
-        if (this.props.Setting.dataSynced === true) {
-          this.props.getProducts();
-        } else if (this.props.Setting.dataSynced === false) {
-          this.setState({ showSyncSpin: true });
-        }
-      });
+    const { isDataSynced, getProducts, location, setFilter } = this.props;
+    const { error } = queryString.parse(location.search);
+
+    setFilter({
+      field: 'error',
+      value: (error && error == 'true'),
+      operator: 'boolen'
+    });
+
+    isDataSynced().then(() => {
+      const { dataSynced } = this.props.Setting;
+      if (dataSynced === true) {
+        getProducts();
+      } else if (dataSynced === false) {
+        this.setState({ showSyncSpin: true });
+      }
+    });
   }
 
   costPriceSetter = (params) => {
@@ -194,6 +209,18 @@ class Products extends React.Component {
     this.setState({ isProductDetailModalOpen: true, selectedData: data });
   }
 
+  setErrorFilter = ({ target: { checked }}) => {
+    const { setFilter, getProducts } = this.props;
+
+    setFilter({
+      field: 'error',
+      value: checked,
+      operator: 'boolen'
+    });
+
+    getProducts();
+  }
+
   columnDefinitions = [
     {
       //   headerName: '',
@@ -212,11 +239,90 @@ class Products extends React.Component {
       // }, {
       headerName: 'Title',
       field: 'title',
-      width: 230,
+      width: 270,
       sortable: false,
       cellRenderer: ({ data, value }) => {
         const { imageUrl } = data;
         return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/assets/no-image.png'}' />${value}`;
+      }
+    },
+    {
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        const { listPrice, reprice, errors, isBuyBoxWinner } = data || {};
+        const { maximumSellPrice, minimumSellPrice, active } = reprice || {};
+
+        const icons = [];
+        const style = { fontSize: 'initial' };
+
+        if (active) {
+          icons.push(
+            <Tooltip title='Repricer is Active' key='dollar-sign'>
+              <Icon
+                type="dollar-circle"
+                theme="filled"
+                style={{ ...style, color: 'green' }}
+              />
+            </Tooltip>
+          );
+        }
+        else {
+          icons.push(
+            <Tooltip title='Repricer is Disabled' key='dollar-sign'>
+              <Icon
+                type="dollar-circle"
+                theme="filled"
+                style={{ ...style, color: 'gray' }}
+              />
+            </Tooltip>
+          );
+        }
+
+        if (listPrice == maximumSellPrice) {
+          icons.push(
+            <Tooltip title='At Maximum sell price' key='faCaretSquareUp'>
+              <FontAwesomeIcon
+                style={{ ...style, color: 'green' }}
+                icon='dollar-sign'
+              />
+            </Tooltip>
+          );
+        }
+
+        if (errors) {
+          icons.push(
+            <Tooltip title={errors} key='times-circle'>
+              <FontAwesomeIcon
+                style={{ ...style, color: 'red' }}
+                icon='times-circle'
+              />
+            </Tooltip>
+          );
+        }
+
+        if (listPrice == minimumSellPrice) {
+          icons.push(
+            <Tooltip title='At Minimum Sell price.' key='caret-square-down'>
+              <FontAwesomeIcon
+                style={{ ...style, color: 'orange' }}
+                icon='caret-square-down'
+              />
+            </Tooltip>
+          );
+        }
+
+        if (isBuyBoxWinner) {
+          icons.push(
+            <Tooltip title='Buybox Winner' key='trophy'>
+              <FontAwesomeIcon
+                style={{ ...style, color: '#996515' }}
+                icon='trophy'
+              />
+            </Tooltip>
+          );
+        }
+
+        return icons.map((icon) => <span style={{ marginLeft: '5px' }}>{icon}</span>);
       }
     }, {
       headerName: 'ASIN',
@@ -580,7 +686,7 @@ class Products extends React.Component {
   }
 
   render() {
-    const { pagination, fetching, products, totalProducts, strategies, allExistingProducts } = this.props.Products;
+    const { pagination, fetching, products, totalProducts, strategies, allExistingProducts, filters } = this.props.Products;
     const { showSyncSpin } = this.state;
     return (
       <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
@@ -606,6 +712,11 @@ class Products extends React.Component {
             extra={[
               <Row>
                 <Col key='col1'>
+                  <Checkbox
+                    checked={filters.some(({ field }) => field === 'error')}
+                    onChange={this.setErrorFilter}>
+                    Only Errors
+                  </Checkbox>
                   <Select
                     key='strategy'
                     style={{ width: '200px', padding: '0px 8px' }}
@@ -618,7 +729,7 @@ class Products extends React.Component {
                   </Select>
                   <Select
                     key='reprice1'
-                    style={{ width: '200px', padding: '0px 8px' }}
+                    style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Repricer Filter'
                     bordered={false}
                     allowClear={true}
