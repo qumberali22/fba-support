@@ -33,7 +33,7 @@ export default ({
         <Button 
           disabled={ allowDisable }
           style={{ width: 35 }}
-          icon="inbox"
+          icon={ recheckingSKU ? 'loading' : 'inbox' }
           size="small"
           onClick={ onClickModal }
         />
