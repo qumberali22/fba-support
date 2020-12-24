@@ -285,6 +285,7 @@ Rails.application.routes.draw do
           get :user_invoices
           get :cities
           get :stats
+          get :aggregate_records
         end
         member do
           post :manage_prep_fee

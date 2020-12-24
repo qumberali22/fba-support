@@ -10,7 +10,7 @@ class Api::V2::InvoicesController < ActionController::API
     sort_records
 
     total_invoices = @invoices.count
-    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10) if params[:page] && params[:per_page]
     render json: {
       invoices: @invoices.as_json(methods: [:shipped_at, :total_boxes, :credit_card_surcharge, :pallet_cost, :tax]),
       total_records: total_invoices
@@ -41,6 +41,24 @@ class Api::V2::InvoicesController < ActionController::API
     render json: response
   end
 
+  def aggregate_records
+    @invoices = ShipmentInvoice.all
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    filter_records
+
+    aggregated_record = {
+      total_invoices_records: @invoices.sum{|invoice| invoice.total_with_surcharge}.round(2),
+      credit_records: @invoices.sum{|invoice| invoice.discount.to_f}.round(2),
+      product_total_records: @invoices.sum{|invoice| invoice.product_cost}.round(2),
+      prep_total_records: @invoices.sum{|invoice| invoice.prep_total}.round(2),
+      pallet_cost_records: @invoices.sum{|invoice| invoice.pallet_cost}.round(2),
+      tax_records: @invoices.sum{|invoice| invoice.tax}.round(2),
+      shipped_cost_records: @invoices.sum{|invoice| invoice.shipping_handling_fee.to_f}.round(2),
+      credit_card_surcharge_records: @invoices.sum{|invoice| invoice.credit_card_surcharge.to_f}.round(2)
+    }
+    render json: {status: 200, aggregated_record: aggregated_record}
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
@@ -50,6 +68,7 @@ class Api::V2::InvoicesController < ActionController::API
     shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
     filters.each do |filter|
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
+      @invoices = @invoices.where(inbound_shipments: {city: filter[:value]}) if filter[:field] == "city" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
       @invoices = @invoices.where(approval_date: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day) if filter[:field] == "approval_date" and filter[:value]
