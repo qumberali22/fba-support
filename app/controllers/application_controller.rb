@@ -16,7 +16,7 @@ class ApplicationController < ActionController::Base
     if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?) || current_user.warehouse_worker?
       # DO NOTHING
     elsif !(current_user.valid_subscription) || current_user.stripe_subscription_id.blank?
-      redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"}
+      redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"} if current_user.is_not_special_user?
       return
     elsif !(current_user.mws_key_valid)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
@@ -27,8 +27,8 @@ class ApplicationController < ActionController::Base
   def check_basic_plan
     return unless current_user
     return if (true_user != current_user)
-    
-    if (current_user.normal_user? and current_user.with_basic_plan?)
+
+    if (current_user.normal_user? and current_user.with_basic_plan? and current_user.is_not_special_user?)
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
       return
     end
@@ -146,7 +146,7 @@ class ApplicationController < ActionController::Base
 
   def check_company
     return unless current_user
-    redirect_to react_companies_path if current_user.company_id.nil?
+    redirect_to react_companies_path if current_user.company_id.nil? and current_user.is_not_special_user?
   end
 
 end
