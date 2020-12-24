@@ -688,4 +688,8 @@ class User < ApplicationRecord
     id.to_s + created_at.to_i.to_s
   end
 
+  def is_not_special_user?
+    email != "test@sales.support.com"
+  end
+
 end
