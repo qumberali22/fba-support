@@ -386,16 +386,23 @@ class BaseWorker
     return bbp
   end
 
-  def create_skus_from_vendor(ids, relist_object, vendoritem, sku_title=nil, recreate=false)
+  def create_skus_from_vendor(ids, relist_object, sku_title=nil, recreate=false)
     success = true
     result = {
       :status => 200,
       :error_message => "",
       :msg => "OK"
     }
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null")
+
+    if vendoritems.count  == 0
+      result[:status] = 200
+      result[:error_message] = "Please select the valid items."
+      return result
+    end
     feed = ""
 
-    user = vendoritem.vendor.user
+    user = vendoritems.first.vendor.user
 
     unless user.mws_key_valid
       result[:status] = 400
@@ -414,51 +421,53 @@ class BaseWorker
     creating_list = []
     sku_titles = []
 
-    if sku_title.blank?
-      sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
-      sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
+    vendoritems.each do |vendoritem|
+      if sku_title.blank?
+        sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
+        sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
-      sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-      count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
-      sku_titles << sku_title
+        sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+        count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
+        sku_titles << sku_title
 
-      if count > 0
-        sku_title = "#{sku_title}-#{count}" + "-#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
-        unless SellerSku.find_by(sku: sku_title).nil?
-          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        if count > 0
+          sku_title = "#{sku_title}-#{count}" + "-#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+          unless SellerSku.find_by(sku: sku_title).nil?
+            sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+          end
         end
+        relist_object.update(relist_sku: sku_title)
       end
-      relist_object.update(relist_sku: sku_title)
-    end
-    sku = user.seller_skus.find_by(vendorasin_id: vendoritem.vendorasin.id, sku: sku_title)
+      sku = user.seller_skus.find_by(vendorasin_id: vendoritem.vendorasin.id, sku: sku_title)
 
-    creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
+      creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
-    bbp = vendoritem.vendorasin.buyboxprice.to_f
-    bbp = sku.price if bbp == 0 and sku.present?
-    bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
-    bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
-    bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
-    bbp = 9999 if bbp == 0
-    weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
-    asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
-    values = {
-      "sku" => sku_title,
-      "product-id" => asin,
-      "product-id-type" => id_type,
-      "price" => bbp,
-      "item-condition" => 11,
-      "add-delete" => 'a',
-      "fulfillment-center-id" => "AMAZON_NA",
-      "batteries_required" => "FALSE",
-      "supplier_declared_dg_hz_regulation1" => "unknown",
-      "item_weight" => weight,
-      "item_weight_unit_of_measure" => "KG"
-    }
-    header.each_with_index do |head, index|
-      feed = (index == 0) ? "#{feed}#{values[head]}" : "#{feed}\t#{values[head]}"
+      bbp = vendoritem.vendorasin.buyboxprice.to_f
+      bbp = sku.price if bbp == 0 and sku.present?
+      bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = 9999 if bbp == 0
+      weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
+      asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
+      values = {
+        "sku" => sku_title,
+        "product-id" => asin,
+        "product-id-type" => id_type,
+        "price" => bbp,
+        "item-condition" => 11,
+        "add-delete" => 'a',
+        "fulfillment-center-id" => "AMAZON_NA",
+        "batteries_required" => "FALSE",
+        "supplier_declared_dg_hz_regulation1" => "unknown",
+        "item_weight" => weight,
+        "item_weight_unit_of_measure" => "KG"
+      }
+      header.each_with_index do |head, index|
+        feed = (index == 0) ? "#{feed}#{values[head]}" : "#{feed}\t#{values[head]}"
+      end
+      feed = "#{feed}\n"
     end
-    feed = "#{feed}\n"
 
     if creating_list.count == 0
         result[:status] = 200
