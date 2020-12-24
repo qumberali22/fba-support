@@ -192,11 +192,10 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def check_valid_asin
-
     vendor_asin = Vendorasin.find_by(asin: params[:asin])
     ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
-
-    item = current_user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id)
+    user = (params[:user_id].present?) ? User.find_by_id(params[:user_id]) : current_user
+    item = user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id)
     ((render json: {found: item.present?, message: "The provided ASIN is already attached with other sku by removal vendor.", item: item}, status: 200))
   end
 

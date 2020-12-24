@@ -54,6 +54,7 @@ class Api::V2::PendingPosController < ActionController::API
     ((render json: {success: false, message: "Can't remove this Pending Po,it is attached to a shipment."}, status: 422);return) if pending_po.inbound_shipment_items.present?
     ((render json: {success: false, message: "You cannot delete this pending po as some quantity already received against it."}, status: 422);return) if pending_po.received_quantity > 0
     pending_po_index = pending_po.pending_po_index
+    ((render json: {success: false, message: "You cannot delete this Pending Po because it's already charged!"});return) if pending_po_index.charged
     pending_po.destroy
     pending_po_index.destroy unless pending_po_index.pending_pos.exists?
     render json: {success: true, message: 'Deleted successfully.'}, status: 200

@@ -131,7 +131,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
-      filters.push({ 
+      filters.push({
         field: 'keyword',
         operator: 'like',
         value: keyword
@@ -213,7 +213,7 @@ export const submitAddToWorkOrder = ({
           }
         }
       });
-      
+
       notification.success({
         message: 'ADD TO WORK ORDER',
         description: 'Item has been added successfully into work order',
@@ -225,11 +225,11 @@ export const submitAddToWorkOrder = ({
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      const { msg } = data || {};
+      const { message } = data || {};
 
       notification.error({
-        message: 'ADD TO WORK ORDER FOR',
-        description: msg || error.message,
+        message: 'ADD TO WORK ORDER',
+        description: message || error.message,
         top: 65
       });
 
@@ -265,8 +265,12 @@ export const lookupExistingListing = (asin) => (dispatch) => {
   }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
 };
 
+export const clearRelistSKU = () => (dispatch) => {
+  return dispatch({ type: 'RESET_RELIST_SKU', payload: { relist_sku: null } });
+}
+
 export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
-  dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
+  dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_REQUEST' });
   return axios({
     method: 'post',
     url: `/api/v2/location_items/${id}/relist`,
@@ -283,7 +287,7 @@ export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
         description: message,
         top: 65
       });
-      return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS', payload: updatedLocationItem });
+      return dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_SUCCESS', payload: updatedLocationItem });
     }
     notification.warning({
       message: 'RE LISTING',
@@ -307,7 +311,7 @@ export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+    return dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_FAILED' });
   });
 };
 
@@ -341,25 +345,25 @@ export const getWarehouses = () => (dispatch) => {
 };
 
 export const getExportProducts = () => (dispatch, getState) => {
-  const {filters} = getState().currentUserInternalStorage;
-  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST'});
+  const { filters } = getState().currentUserInternalStorage;
+  dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/locations/stored_items_by_user',
-    params:{
-      filters_hash:{
+    params: {
+      filters_hash: {
         filters: (filters || [])
       }
     }
-  }).then(({data})=>{
-    const {locations} = data || {};
-    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS'})
+  }).then(({ data }) => {
+    const { locations } = data || {};
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS' })
 
-    return({products: locations})
+    return ({ products: locations })
   }).catch((error) => {
     if (axios.isCancel(error)) return;
-    
+
     const { response } = error || {};
     const { data } = response || {};
     const { message } = data || {};
@@ -370,7 +374,7 @@ export const getExportProducts = () => (dispatch, getState) => {
       top: 65
     });
 
-    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS' });
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_FAILED' });
     return { error };
   })
 }

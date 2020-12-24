@@ -274,7 +274,7 @@ class User < ApplicationRecord
   end
 
   def is_warehouse_owner_admin?
-    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).ids
+    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).joins(:role).where(roles: {name: "Manager"}).ids
     user = self.worker? ? warehouse_manager : self
     if user.is_owner?
       true
