@@ -20,7 +20,11 @@ class StripeController < ApplicationController
 
   def get_subscription
     current_subscription = SubscriptionPlansManagementService.new(current_user).get_subscription
-    render json: current_subscription
+    if current_user.company
+      render json: current_subscription
+    else
+      render json: {status: 400, error: "Company is missing!"}
+    end
   end
 
   def resubscribe
