@@ -283,7 +283,7 @@ class Products extends React.Component {
             <Tooltip title='At Maximum sell price' key='faCaretSquareUp'>
               <FontAwesomeIcon
                 style={{ ...style, color: 'green' }}
-                icon='dollar-sign'
+                icon='caret-square-up'
               />
             </Tooltip>
           );
@@ -448,6 +448,13 @@ class Products extends React.Component {
       cellRenderer: ({ value }) => {
         return value ? value : 'N/A';
       }
+    }, {
+      headerName: 'Error',
+      field: 'errors',
+      width: 130,
+      filter: false,
+      sortable: false,
+      cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Price',
       children: [{

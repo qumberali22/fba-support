@@ -24,6 +24,7 @@ const NAME_MAPING = [
 const EXTRA_DATA = [
   { name: 'Need Min/Max', key: 'minMaxRequired' },
   { name: 'Total Repriced', key: 'totalSkusReprice' },
+  { name: 'Total Products', key: 'totalProducts' },
 ]
 
 const { RangePicker } = DatePicker;
@@ -108,7 +109,7 @@ class Settings extends React.Component {
       value: allProductStat[key]
     }));
 
-    const extra = { totalSkusReprice, minMaxRequired };
+    const extra = { totalProducts,  minMaxRequired, totalSkusReprice };
     const extraData = Object.keys(extra).map((key) => ({
       key,
       value: extra[key]
