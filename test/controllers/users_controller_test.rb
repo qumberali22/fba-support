@@ -63,6 +63,9 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  users_data                       :text(65535)
+#  lms_student_id                   :integer
 #
 # Indexes
 #

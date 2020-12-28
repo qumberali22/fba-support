@@ -20,7 +20,7 @@ class Grid extends React.Component {
     isDrawerVisible: false,
     selectedPackQuantity: null,
     prepChecked: false,
-    outboundShipments: []
+    outboundShipments: [],
   }
   formatAmount = (amount) => {
     let value = 'N/A';
@@ -895,13 +895,22 @@ class Grid extends React.Component {
     );
   }
 
+  setVal = () => {
+    const { invoiceItems } = this.props;
+
+    let estimatedShipping = invoiceItems.reduce((a, b) => (a + b.pack_quantity) , 0)
+    estimatedShipping = ( estimatedShipping * 0.3 );
+    estimatedShipping = round(estimatedShipping, 2).toFixed(2);
+    return estimatedShipping;
+  }
+
   showInputs = () => {
     const { invoice } = this.props;
 
     if (invoice && invoice.id) {
       const discount = ((invoice.discount === 0) ? '0.00' : invoice.discount);
       const tax_rate = ((invoice.tax_rate === 0) ? '0.00' : invoice.tax_rate);
-      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? '0.00' : invoice.shipping_handling_fee);
+      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? this.setVal() : invoice.shipping_handling_fee);
 
       return (
         <Row gutter={16}>

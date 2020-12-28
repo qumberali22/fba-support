@@ -394,7 +394,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
     } = data;
     if (success) {
       let notiMessage = 'Payment successful !';
-      if (charge.status === 'pending') {
+      if (charge && charge.status === 'pending') {
         notiMessage = 'Payment requested successfully !!';
       }
 
@@ -605,6 +605,24 @@ export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
     });
     return dispatch({ type: 'ATTACH_MULTIPLE_POS_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'ATTACH MULTIPLE POS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'ATTACH_MULTIPLE_POS_FAILED' });
+    }
+
+    notification.error({
+      message: 'ATTACH MULTIPLE POS',
+      description: error.message,
+      top: 65
+    });
+
     notification.error({
       message: 'ATTACH MULTIPLE POS',
       description: error.message,
@@ -763,4 +781,40 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const resetPendingPoAsins = () => (dispatch) => {
   dispatch({ type: 'RESET_UNIQUE_ASINS' });
+};
+
+export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/order_invoices/${id}`,
+    params: {
+      order_invoice: {
+        vendor_invoiced_amount
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'UPDATE VENDOR INVOICE AMOUNT',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_SUCCESS' });
+    }
+    notification.warning({
+      message: 'UPDATE VENDOR INVOICE AMOUNT',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE VENDOR INVOICE AMOUNT',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
+  });
 };

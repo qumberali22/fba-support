@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201127110539) do
+ActiveRecord::Schema.define(version: 20201223071330) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -223,7 +223,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.float    "removal_fee",         limit: 24
     t.string   "currency"
     t.integer  "user_id"
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.string   "inventory_action"
     t.boolean  "fulfilled",                         default: false
     t.string   "relist_status"
@@ -242,7 +242,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.integer  "shipped_quantity",                         default: 0
     t.text     "carrier",                    limit: 65535
     t.text     "tracking_number",            limit: 65535
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.integer  "user_id"
     t.datetime "created_at",                                               null: false
     t.datetime "updated_at",                                               null: false
@@ -314,7 +314,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.string   "amazon_order_id"
     t.string   "amount_type"
     t.datetime "posted_date"
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.string   "transaction_type"
     t.integer  "quantity"
     t.float    "amount",           limit: 24
@@ -349,7 +349,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.float    "total_taxes",                 limit: 24, default: 0.0
     t.float    "total_promotions",            limit: 24, default: 0.0
     t.integer  "user_id"
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.integer  "total_quantity"
     t.integer  "refund_units"
     t.float    "refund_cost",                 limit: 24
@@ -448,6 +448,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.text     "tranport_content_tmp",              limit: 65535
     t.integer  "sid_label_count",                                                          default: 0
     t.integer  "pending_po_index_id"
+    t.boolean  "delete_plan_by_ss",                                                        default: false
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -504,7 +505,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.integer  "inbound_working_quantity"
     t.integer  "inbound_shipped_quantity"
     t.integer  "inbound_receiving_quantity"
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
@@ -666,7 +667,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.datetime "created_at",                                                     null: false
     t.datetime "updated_at",                                                     null: false
     t.integer  "mws_order_id"
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
     t.index ["seller_sku_id", "mws_order_id"], name: "index_mws_order_items_on_seller_sku_id_and_mws_order_id", unique: true, using: :btree
@@ -719,6 +720,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.text     "file_url",   limit: 65535
     t.datetime "created_at",               null: false
     t.datetime "updated_at",               null: false
+    t.float    "vendor_invoiced_amount", limit: 24
   end
 
   create_table "out_stages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -1047,7 +1049,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.index ["fba_removal_shipment_id"], name: "index_rs_images_on_fba_removal_shipment_id", using: :btree
   end
 
-  create_table "seller_skus", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "seller_skus", id: :bigint, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "sku"
     t.decimal  "price",                                                  precision: 64, scale: 2, default: "0.0"
     t.string   "fnsku"
@@ -1572,7 +1574,7 @@ ActiveRecord::Schema.define(version: 20201127110539) do
     t.datetime "updated_at",                                                                 null: false
     t.string   "vendorsku",        limit: 120,                               default: ""
     t.integer  "packcount",                                                  default: 1
-    t.integer  "seller_sku_id"
+    t.bigint   "seller_sku_id"
     t.string   "pre_defined_sku"
     t.decimal  "min_price",                         precision: 10, scale: 2, default: "0.0"
     t.decimal  "max_price",                         precision: 10, scale: 2, default: "0.0"

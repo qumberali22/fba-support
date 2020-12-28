@@ -39,10 +39,13 @@
 #  sid_label_count                   :integer          default(0)
 #  pending_po_index_id               :integer
 #  generated_by_id                   :integer
+#  shipped_at                        :datetime
+#  delete_plan_by_ss                 :boolean          default(FALSE)
 #
 # Indexes
 #
 #  index_inbound_shipments_on_shipment_id  (shipment_id) UNIQUE
+#  index_inbound_shipments_on_shipped_at   (shipped_at)
 #  index_inbound_shipments_on_user_id      (user_id)
 #
 
@@ -127,11 +130,11 @@ class InboundShipment < ApplicationRecord
   end
 
   def total_weight
-    inbound_shipment_items.sum{|inbound_shipment_item| inbound_shipment_item.quantity_shipped * inbound_shipment_item.package_weight(user_id).to_f}
+    inbound_shipment_items.sum{|inbound_shipment_item| inbound_shipment_item.quantity_shipped * inbound_shipment_item.package_weight.to_f}
   end
 
   def missing_weight_count
-    inbound_shipment_items.select{|inbound_shipment_item| inbound_shipment_item.package_weight(user_id) == nil}.count
+    inbound_shipment_items.select{|inbound_shipment_item| inbound_shipment_item.package_weight == nil}.count
   end
 
   def end_user(current_user)

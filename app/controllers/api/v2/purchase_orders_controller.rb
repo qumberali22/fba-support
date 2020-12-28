@@ -36,9 +36,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    if params[:fetch_from_api] != "false" && params[:hide_auto_generated] != "true"
-      PoRefreshService.new(@vendor.id).refresh_current_po
-    end
+    PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
@@ -98,6 +96,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       base_worker.refresh_fee_by_asin(vendorasin_ids)
       base_worker.refresh_asin_product_adv(vendorasin_ids)
       base_worker.refres_estimated_sales(vendorasin_ids)
+      purchase_orders.each do |po_item|
+        next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
+
+        user = po_item.vendoritem.vendor.user
+        sku = po_item.vendoritem.seller_sku
+
+        GenerateTestShipmentPlanService.new(user, sku, po_item.order_bundles).generate_shipment_plan
+      end
     rescue Exception => error
       message = if error.to_s.downcase.include?("valid marketplace")
                   "Please click on settings and authorize your marketplace to begin."
@@ -266,10 +272,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:order_id], params[:po_names]].any?(&:blank?)
     pending_po_indices = PendingPoIndex.where(po_code: params[:po_names]).or(PendingPoIndex.where(po_name: params[:po_names]))
+    ((render json: {success: false, message: 'PO Not Found !'}, status: 404);return) if pending_po_indices.blank?
     pending_po_indices.each do |ppoi|
       next if ppoi.order_id == params[:order_id]
       ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     end
+    OrderInvoice.where(order_id: params[:order_id]).first_or_create
     pending_po_indices.update_all(order_id: params[:order_id])
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end

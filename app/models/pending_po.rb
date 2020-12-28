@@ -158,7 +158,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_available_for_shipment
-    (order_quantity/bundle_quantity).to_i - in_shipment_quantity
+    (order_quantity / ( bundle_quantity || vendoritem.packcount)).to_i - in_shipment_quantity
   end
 
   def fee_per_label(box_label)
@@ -267,6 +267,7 @@ class PendingPo < ApplicationRecord
       hash["shipped_to_amz_in_units"] = shipped_to_amz_in_units
       hash["warehouse_received_quantity"] = warehouse_received_quantity
       hash["warehouse_received_quantity_in_units"] = warehouse_received_quantity_in_units
+      hash["warehouse_received_cost_in_units"] = warehouse_received_cost_in_units
       hash["warehouse_pending_quantity"] = warehouse_pending_quantity
       hash["warehouse_pending_quantity_in_units"] = warehouse_pending_quantity_in_units
       hash["amz_received_quantity"] = amz_received_quantity

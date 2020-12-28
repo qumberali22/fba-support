@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       get :removeitem
     end
     member do
+      get :sync_missing_weights
       get :reset_transport_plan
       get :sync_transport_plan
       get :void_transport_plan
@@ -244,6 +245,7 @@ Rails.application.routes.draw do
           get :sales
           get :products
           get :sales_stats
+          get :sales_data
           get :pending_pos_stats
           get :inbound_shipments_stats
         end
@@ -283,11 +285,13 @@ Rails.application.routes.draw do
           get :user_invoices
           get :cities
           get :stats
+          get :aggregate_records
         end
         member do
           post :manage_prep_fee
           post :email_invoice
           post :approve
+          patch :update_bol_date
         end
       end
       resources :users do
@@ -295,6 +299,7 @@ Rails.application.routes.draw do
           post :add_vendor
           delete :remove_account
           get :all_users
+          post :add_lms_id
         end
 
         member do
@@ -343,6 +348,7 @@ Rails.application.routes.draw do
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
       put '/location_items/:id/update_storeditem_quantity' => 'locations#update_storeditem_quantity'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
+      get '/location_items/:id/check_sku' => 'locations#check_sku'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
@@ -411,8 +417,11 @@ Rails.application.routes.draw do
           get :vendors
           post :upload_invoice
           get :download_recon_file
+          get :download_recon_total_stat_file
           get :export_for_expiry_dates
           get :combined_data_of_pos
+          get :incomplete
+          patch :received
         end
         member do
           post :send_email
@@ -449,6 +458,7 @@ Rails.application.routes.draw do
           get :reset_work_order
           put :remove_from_belt
           get :check_sku
+          post :put_to_storage
         end
       end
       resources :pending_pos do
@@ -599,6 +609,8 @@ Rails.application.routes.draw do
         end
       end
       resources :drop_ships,  only: [:index, :create, :update, :destroy]
+
+      resources :order_invoices, only: [:update]
     end
   end
 
@@ -731,10 +743,12 @@ Rails.application.routes.draw do
   get '/react/staging-inventories' => 'react/staging_inventories#index'
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
-  # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
+  get '/react/incomming_pos' => 'react/incomming_pos#index'
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
+  get '/api/v2/repricer/product/user/:user_id/seller-sku/:seller_sku' => 'api/v2/repricer#product_details_graph'
+  get '/api/v2/repricer/product/user/:user_id/stats' => 'api/v2/repricer#all_product_stats'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'

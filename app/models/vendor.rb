@@ -35,6 +35,7 @@
 #  vendor_category_id :integer
 #  inactive           :boolean          default(FALSE)
 #  supplier_prefix    :string(255)      default("")
+#  po_refresh_at      :datetime
 #
 # Indexes
 #
@@ -110,5 +111,9 @@ class Vendor < ApplicationRecord
         hash[:warehouse_vendor] = warehouse_vendor
       end
     end
+  end
+
+  def po_refresh_needed?
+    po_refresh_at.nil? || po_refresh_at < Time.now - 30.minutes
   end
 end

@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, findIndex } from 'lodash';
+import { round, findIndex, findKey } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
@@ -14,6 +14,9 @@ import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
+import AddToStorageModal from './AddToStorageModal';
+import { CONDITION_TYPE } from '../../constants/products';
+import generateFnskuLabels from '../../../utils/utils';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -29,7 +32,10 @@ class Grid extends React.Component {
     isAddToNewShipmentDrawerOpen: false,
     isBoxContentModelOpen: false,
     isUploadPuctureDrawerOpen: false,
-    isBeltMode: false
+    isBeltMode: false,
+    isModalOpen: false,
+    selectedId: '',
+    selectedNode: ''
   }
 
   formatAmount = (amount) => {
@@ -48,6 +54,52 @@ class Grid extends React.Component {
       value = `${value}%`;
     }
     return value;
+  }
+
+  modalHandler = ({ node }) =>{
+    const { data } = node;
+    const { id } = data;
+    const { checkSKU, getLocations } = this.props;
+    checkSKU({ id }).then(({ workOrder }) => {
+      if(!workOrder) return;
+
+      node.data = workOrder
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true,
+        suppressFlash: true
+      });
+
+      const { vendoritem } = workOrder;
+      const { seller_sku } = vendoritem || {};
+      const { user_id } = seller_sku || {};
+
+      getLocations({ userId: user_id });
+
+      this.setState({
+        isModalOpen: true,
+        selectedId: id,
+        selectedNode: node
+      });
+    });
+  }
+
+  handleChildInstance = ({ instance }) => {
+    this.addToStorageModal = instance;
+  }
+
+  onSubmitNewLocation = ({ userId, setIsLocationPanelOpen, getParentFields, setParentFields, ...rest }) => {
+    const { saveNewLocation, getLocations } = this.props;
+    saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+      if (!isAdded) return;
+
+      const { row, pallet } = rest;
+      getLocations({ userId }).then(({ locations }) => {
+        const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
+        setParentFields({ location: id });
+      });
+      setIsLocationPanelOpen(false);
+    });
   }
 
   columnDefinitions = [
@@ -158,13 +210,29 @@ class Grid extends React.Component {
           field: 'location_item.location.row',
           width: 90,
           sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            const { workable_type, workable } = data;
+            if (workable_type === 'LocationItem') {
+              const { location } = workable || {};
+              return location.row;
+            }
+
+            return (value || 'N/A');
+          }
         }, {
           headerName: 'Pallet',
           field: 'location_item.location.pallet',
           width: 90,
           sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            const { workable_type, workable } = data;
+            if (workable_type === 'LocationItem') {
+              const { location } = workable || {};
+              return location.pallet;
+            }
+
+            return (value || 'N/A');
+          }
         }
       ]
     }, {
@@ -340,7 +408,7 @@ class Grid extends React.Component {
       colId: 'workorderModeActions',
       headerName: 'Actions',
       pinned: 'right',
-      width: 170,
+      width: 200,
       cellRendererFramework: ({ data, node }) => {
         const {
           id,
@@ -351,7 +419,12 @@ class Grid extends React.Component {
           inbound_shipment_item,
           images,
           isCheckSKULoading,
-          expired_date
+          expired_date,
+          location_item,
+          workable,
+          workable_type,
+          loose_box,
+          received_quantity,
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
@@ -376,6 +449,12 @@ class Grid extends React.Component {
         const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
 
         if (stranded || sku_status != 'OK') {
+          let disable = false;
+          if (workable_type === 'LocationItem' && workable && workable.location) {
+            disable = true;
+          } else if (location_item) {
+            disable = true;
+          }
           return (
             <GatedActions
               recheckingSKU={isCheckSKULoading}
@@ -384,6 +463,13 @@ class Grid extends React.Component {
                 this.setState({ isUploadPuctureDrawerOpen: true });
                 this.UploadPictureDrawer.setState({ urls: images });
                 setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
+              }}
+              onClickModal={() => this.modalHandler({node})}
+              allowDisable = { disable }
+              onClickDownload = {() => {
+                let qty;
+                loose_box ? qty = received_quantity : qty = ( box_qty * case_qty );
+                return this.handleGetSticker(id, qty, expired_date);
               }}
             />
           );
@@ -449,6 +535,12 @@ class Grid extends React.Component {
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
+            onClickDownload = {() => {
+              let qty;
+              loose_box ? qty = received_quantity : qty = ( box_qty * case_qty ) ;
+              return this.handleGetSticker(id, qty , expired_date);
+            }
+            }
           />
         );
       }
@@ -456,7 +548,7 @@ class Grid extends React.Component {
       colId: 'beltModeActions',
       headerName: 'Actions',
       pinned: 'right',
-      width: 85,
+      width: 100,
       cellRendererFramework: ({ data }) => {
         const { removeFromBelt, getStagingInventory } = this.props;
         const { id, inbound_shipment_item } = data;
@@ -508,6 +600,36 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleGetSticker = (id, stickerCount, expiryDate ) => {
+    const { workOrders } = this.props;
+    const workOrder = workOrders.find(( pending_po ) => pending_po.id === id) || {};
+    if (!workOrder) return;
+
+    const { vendoritem, bundle_quantity } = workOrder;
+    const { seller_sku, vendortitle } = vendoritem || {};
+    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
+    const { full_name, company } = user || {};
+    const { name: companyName } = company || {};
+
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition);
+    const { label } = CONDITION_TYPE[conditationKey] || {};
+
+    if (!fnsku) return;
+
+    generateFnskuLabels({
+      fnsku: fnsku,
+      title: vendortitle,
+      condition: label,
+      expiryDate: expiryDate ? expiryDate : 'N/A',
+      packageQuantity: bundle_quantity,
+      numberOfLabels: (stickerCount || 1) / bundle_quantity,
+      username: full_name,
+      companyName,
+      prepInstruction: prepinstruction
+    });
+  }
+
 
   handleCheckSku = ({ node }) => {
     const { data } = node;
@@ -584,7 +706,6 @@ class Grid extends React.Component {
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
     const {
       getShipmentsForWorkOrder,
-      setCasePackFilter,
       resetWorkOrder,
       openAddToShipmentModal,
       setSelectedValuesForAddToShipment,
@@ -595,13 +716,11 @@ class Grid extends React.Component {
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {
-          // setCasePackFilter({ isCasePack });
           getShipmentsForWorkOrder({ stageId: id });
           openAddToShipmentModal();
           setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
         });
     } else {
-      // setCasePackFilter({ isCasePack });
       getShipmentsForWorkOrder({ stageId: id });
       openAddToShipmentModal();
       setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
@@ -1033,6 +1152,13 @@ class Grid extends React.Component {
               showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
             />
           </div>
+          <AddToStorageModal
+            {...this.props}
+            {...this.state}
+            onClose={() => this.setState({isModalOpen: false, selectedNode: ''})}
+            handleChildInstance={this.handleChildInstance}
+            onSubmitNewLocation={this.onSubmitNewLocation}
+          />
           <div>
             <Button
               onClick={this.refreshGrid}

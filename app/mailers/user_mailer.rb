@@ -184,7 +184,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    Rails.env == 'staging' ? ['usama.nasir@qbatch.com', 'nayab.tahir@qbatch.com', 'qumber.ali@qbatch.com'] : emails
+    Rails.env == 'staging' ? ['usama.nasir@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -280,7 +280,7 @@ class UserMailer < ApplicationMailer
 
   def financials_daily_log(file_path)
     mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
-    mail(to: ['usama.nasir@qbatch.com', 'nayab.tahir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
+    mail(to: ['usama.nasir@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
   def high_packcount_skus_notification(skus_csv)
@@ -307,12 +307,13 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
-  def item_added_to_work_order_by_is(sku, asin, quantity, location)
-    @sku = sku
+  def item_added_to_work_order_by_is(user, seller_sku, asin, quantity, location)
+    @user = user
+    @seller_sku = seller_sku
     @asin = asin
     @quantity = quantity
     @location = location
-    mail(to: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "#{Date.current.to_s} Item added to work order")
   end
 
   def affiliates_performance_report(manager_email, file_path)
@@ -347,15 +348,17 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Sales Confirmation On PO#!")
   end
 
-  def daily_stats_for_user(user, start_date = Date.today, end_date = Date.today)
+  def warehouse_wise_receiving_or_missing_products(user, work_orders, received_and_missing_report)
     @user = user
-    @work_orders = @user.work_orders_recieved_between(start_date, end_date)
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Product Received in Sales Support Warehouse")
+    @work_orders = work_orders
+    @missing_products = work_orders.select{ |wo| wo.workable.missing > 0}
+    attachments["received_and_missing_report.xlsx"] = { mime_type: Mime::XLSX, content: received_and_missing_report }
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Received and Missing Report #{Date.today}")
   end
 
   def feed_completion(feed)
     @feed = feed
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "PO Confirmation Completed")
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Your Listing has been created")
   end
 
   def feed_processing_error(feed)
@@ -367,6 +370,16 @@ class UserMailer < ApplicationMailer
   def enqueued_feeds(feeds)
     @feeds = feeds
     mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+  end
+
+  def notify_for_lms_lifter(user)
+    @user = user
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+  end
+
+  def notify_missing_lms_accounts(users)
+    @users = users
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
   end
 
 end

@@ -544,6 +544,12 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
       const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
       receiving[index].pending_po = pendingPo;
 
+      notification.success({
+        message: 'GATED STATUS REFRESHED',
+        description: 'Gated Status has been refreshed',
+        top: 65
+      });
+
       dispatch({
         type: 'CHECK_SKU_RECEIVING_SUCCESS',
         payload: { receiving }
@@ -557,7 +563,7 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'SAVE STORAGE',
+        message: 'VERIFY GATED',
         description: message || error.message,
         top: 65
       });

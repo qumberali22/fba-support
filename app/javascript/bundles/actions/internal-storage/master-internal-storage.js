@@ -5,10 +5,12 @@ import { notification } from 'antd';
 export const getStorageLocationsItems = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
   const { filters, sortOptions } = getState().masterInternalStorage;
+
   const filters_hash = {
     filters: (filters || []),
     sortOptions: (sortOptions || {})
   };
+
   dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST' });
   axios({
     method: 'get',
@@ -204,21 +206,21 @@ export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch)
   });
 };
 
-export const lookupExistingListing = (asin) => (dispatch) => {
+export const lookupExistingListing = (asin , id) => (dispatch) => {
   dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/fba_removal_shipments/check_valid_asin',
     params: {
-      asin
+      asin,
+      user_id: id
     }
   }).then(({ data }) => {
     const { found } = data;
 
     if (found) {
       const { sku } = data.item;
-
       notification.success({
         message: 'RE LABEL',
         description: 'We found an existing listing against this ASIN !',
@@ -231,6 +233,7 @@ export const lookupExistingListing = (asin) => (dispatch) => {
     return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } });
   }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
 };
+
 
 export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
   dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
@@ -549,3 +552,176 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const setFilter = ({ field, operator, value }) => (dispatch, getState) => {
+  const { filters } = getState().masterInternalStorage;
+
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({ field, operator, value });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_MASTER_VENDORS', payload: { filters } });
+};
+
+export const getExportProducts = () => (dispatch, getState) => {
+  const {filters} = getState().masterInternalStorage;
+
+  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER'}); 
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/stored_items',
+    params:{
+      filters_hash:{
+        filters: (filters || [])
+      }
+    }
+  }).then(({data})=>{
+    const {locations} = data || {};
+    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS'});
+
+    return({products: locations})
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_FAILED' });
+    return { error };
+  })
+}
+
+export const submitAddToWorkOrder = ({
+  id,
+  isLooseQty,
+  looseQty,
+  boxQty,
+  boxInQty,
+  bundleQuantity
+}) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/location_items/${id}/generate_work_order`,
+    data: {
+      quantity: looseQty,
+      bundle_quantity: bundleQuantity,
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      loose_box: isLooseQty
+    }
+  })
+    .then(({ data }) => {
+      const { success, message, location_item } = data || {};
+
+      if (success === false) {
+        notification.error({
+          message: 'ADD TO WORK ORDER',
+          description: message,
+          top: 65
+        });
+
+        return dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+      }
+
+      const { masterInternalStorage } = getState();
+      const { locationsItems = [], addToWorkOrder } = masterInternalStorage || {};
+      const index = findIndex(locationsItems, ({ id: locationId }) => locationId === id);
+      locationsItems[index] = location_item;
+
+      dispatch({
+        type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS',
+        payload: {
+          ...masterInternalStorage,
+          locationsItems,
+          addToWorkOrder: {
+            ...addToWorkOrder,
+            fetching: false,
+            locationItem: location_item
+          }
+        }
+      });
+
+      notification.success({
+        message: 'ADD TO WORK ORDER',
+        description: 'Item has been added successfully into work order',
+        top: 65
+      });
+
+      return { locationItem: location_item };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD TO WORK ORDER',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+    });
+};
+
+
+export const reverifyGated = (locationItemId) => (dispatch) => {
+
+  dispatch({ type: 'RE-VERIFY_GATED_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/location_items/${locationItemId}/check_sku`
+  })
+  .then(({ data }) => {
+    const { message, success } = data;
+
+    if(success === true) {
+      notification.success({
+        message: 'RE-VERIFY GATED SUCCESS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'RE-VERIFY_GATED_SUCCESS', payload: data });
+
+    } else {
+      notification.error({
+        message: 'RE-VERIFY GATED FAILED',
+        description: message ,
+        top: 65
+      });
+      return dispatch({ type: 'RE-VERIFY_GATED_FAILED' });
+    }
+
+  })
+  .catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data;
+
+    notification.error({
+      message: 'RE-VERIFY GATED FAILED',
+      description: message || error.message,
+      top: 65
+    })
+    return dispatch({ type: 'RE-VERIFY_GATED_FAILED' })
+  })
+
+}

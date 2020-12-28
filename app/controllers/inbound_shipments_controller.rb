@@ -83,7 +83,7 @@ class InboundShipmentsController < ApplicationController
   def show
     respond_to do |format|
       format.html do
-        response = TransportContentService.new(nil, @inbound_shipment.shipment_id).sync_transport_with_amazon
+        response = TransportContentService.new(nil, @inbound_shipment.shipment_id).sync_transport_with_amazon unless @inbound_shipment.delete_plan_by_ss
         @transport_plan = @inbound_shipment.latest_transport_plan
         @transport_content = @inbound_shipment.transport_contents.new
       end
@@ -346,6 +346,7 @@ class InboundShipmentsController < ApplicationController
       redirect_to inbound_shipment_path(inbound_shipment), notice: "Cannot reset transport plan. "
     else
       inbound_shipment.transport_contents.destroy_all
+      inbound_shipment.update(delete_plan_by_ss: true)
       redirect_to inbound_shipment_path(inbound_shipment), notice: "Transport Plan has been reset. Please add details again!"
     end
   end
@@ -355,6 +356,7 @@ class InboundShipmentsController < ApplicationController
     PullInboundShipmentWorker.new.parse_user_shipments inbound_shipment.user, inbound_shipment
     response = TransportContentService.new(nil, inbound_shipment.shipment_id).sync_transport_with_amazon
     if response[:success]
+      inbound_shipment.update(delete_plan_by_ss: false)
       notice = "Plan has been synced with amazon!"
     else
       notice = "There was a problem while syncing transport plan, please try again! #{response[:error]}"
@@ -385,6 +387,7 @@ class InboundShipmentsController < ApplicationController
     end
     response = TransportContentService.new(nil, inbound_shipment.shipment_id).mark_as_shipped
     if response[:success]
+      inbound_shipment.update(shipped_at: Time.now)
       inbound_shipment.generate_invoice
       inbound_shipment.generate_shipment_invoice
       redirect_to inbound_shipment_path(inbound_shipment), notice: "Successfully marked as shipped!"
@@ -444,6 +447,13 @@ class InboundShipmentsController < ApplicationController
     InvoiceGenerationService.new(@inbound_shipment).generate_shipment_invoice if @inbound_shipment.shipment_invoice.blank?
 
     redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Shipment Invoice Generated successfully!"}
+  end
+
+  def sync_missing_weights
+    @inbound_shipment = InboundShipment.find_by(id: params[:id])
+    SyncMissingWeightsService.new((@inbound_shipment)).sync_weights
+
+    redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Weight Synced Successfully!"}
   end
 
   private

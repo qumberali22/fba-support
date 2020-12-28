@@ -10,7 +10,7 @@
 #  shipped_quantity           :integer          default(0)
 #  carrier                    :text(65535)
 #  tracking_number            :text(65535)
-#  seller_sku_id              :integer
+#  seller_sku_id              :bigint
 #  user_id                    :integer
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null

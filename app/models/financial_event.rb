@@ -6,7 +6,7 @@
 #  amazon_order_id  :string(255)
 #  amount_type      :string(255)
 #  posted_date      :datetime
-#  seller_sku_id    :integer
+#  seller_sku_id    :bigint
 #  transaction_type :string(255)
 #  quantity         :integer
 #  amount           :float(24)
@@ -24,6 +24,7 @@
 #  index_financial_events_on_seller_sku_id     (seller_sku_id)
 #  index_financial_events_on_transaction_type  (transaction_type)
 #  index_financial_events_on_user_id           (user_id)
+#  user_financial_event                        (user_id,posted_date,amazon_order_id,seller_sku_id,amount_type,transaction_type) UNIQUE
 #
 
 class FinancialEvent < ApplicationRecord

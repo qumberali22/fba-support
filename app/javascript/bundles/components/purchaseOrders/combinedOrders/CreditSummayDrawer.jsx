@@ -47,32 +47,46 @@ const getColumnDefinitions = (props) => {
     {
       headerName: 'PO #',
       field: 'po_code',
-      width: 170,
+      width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
-      headerName: 'Total Charged',
-      field: 'charged_amount',
-      width: 170,
-      cellRenderer: ({ value }) => formatAmount(value)
+      headerName: 'Charged',
+      children: [
+        {
+          headerName: 'Total',
+          field: 'charged_amount',
+          width: 100,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: 'By Card',
+          field: 'charged_by_card',
+          width: 100,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: 'Credit Used',
+          field: 'credit_used',
+          width: 120,
+          cellRenderer: ({ value }) => formatAmount(value)
+        }
+      ]
     },
     {
-      headerName: 'Charged by Card',
-      field: 'charged_by_card',
-      width: 170,
-      cellRenderer: ({ value }) => formatAmount(value)
-    },
-    {
-      headerName: 'Credit Used',
-      field: 'credit_used',
-      width: 170,
-      cellRenderer: ({ value }) => formatAmount(value)
-    },
-    {
-      headerName: 'Warehouse Received Amount',
+      headerName: 'Invoice Amount',
       field: 'warehouse_received_amount',
       width: 220,
       cellRenderer: ({ value }) => formatAmount(value)
+    },
+    {
+      headerName: 'Credit',
+      width: 170,
+      cellRenderer: ({ data }) => {
+        const { charged_amount, warehouse_received_amount } = data;
+        const remaining = ((charged_amount || 0) - (warehouse_received_amount || 0));
+        return formatAmount(remaining);
+      }
     },
     {
       headerName: 'Credit Issued',

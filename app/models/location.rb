@@ -36,14 +36,17 @@ class Location < ApplicationRecord
     lh.update(end_time: nil) if lh.present? && location_items.without_work_order.sum(:quantity) < 1
     items.to_a.each do |item|
       item[:storeditem_id], vendorasin_id = get_storeditem_id(item, vendor_id)
-      return ["Item doesn't exist!", 422] if [item[:storeditem_id]].any?(&:blank?)
+      return ["Wrong identifier provided!", 422] if [item[:storeditem_id]].any?(&:blank?)
       location_item = add_location_item(item)
-      if Vendoritem.find_by_id(item[:storeditem_id]).seller_sku.blank?
-        UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
-        location_item.update(relist_status: "Pending")
-      else
-        location_item.update(relist_status: "Completed")
-      end
+      # vendoritem = Vendoritem.find_by_id(item[:storeditem_id])
+      # if vendoritem.seller_sku.blank?
+      #   if vendoritem.vendorasin.asin.present?
+          # UpdateItemByReference.perform_async(vendorasin_id, item[:storeditem_id], location_item.id, user_id)
+          # location_item.update(relist_status: "Pending")
+        # end
+      # else
+        # location_item.update(relist_status: "Completed")
+      # end
     end
 
     ['Items Added/Updated successfully!', 200]
@@ -70,6 +73,7 @@ class Location < ApplicationRecord
     if item[:item_ref].length == 10
       vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
       vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]
     elsif item[:item_ref].length == 12
       vendorasin = Vendorasin.where(upc: item[:item_ref]).first
@@ -78,13 +82,21 @@ class Location < ApplicationRecord
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
       else
         vendorasin = parse_product_data(item[:item_ref])
+        vendorasin = Vendorasin.where(upc: item[:item_ref]).first_or_create if vendorasin.blank?
         vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
       end
-      vendoritem = Vendor.find(vendor_id).vendoritems.where(upc: item[:item_ref]).first_or_create if vendoritem.blank?
+      auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]
     else
       [nil, nil]
     end
+  end
+
+  def auto_attach_sku(vendorasin, vendoritem)
+    seller_sku = vendoritem.seller_sku
+    seller_skus = vendorasin.seller_skus.where(user_id: user_id).valid
+    return if seller_sku && (seller_skus.ids.include? seller_sku.id)
+    vendoritem.update(seller_sku_id: seller_skus.first.id) if (seller_sku.blank?) && (seller_skus.present?)
   end
 
   def parse_product_data upc
@@ -137,7 +149,7 @@ class Location < ApplicationRecord
 
   def as_json(options = {})
     super.tap do |hash|
-      hash["warehouse"] = User.find_by_id(warehouse_id).owner_warehouses
+      hash["warehouse"] = User.find_by_id(warehouse_id).owner_warehouses if warehouse_id
     end
   end
 

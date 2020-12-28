@@ -277,7 +277,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL OR seller_skus.sku_status LIKE ? OR seller_skus.sku_status LIKE ?", "%UNKNOWN_SKU%", "%NOT_IN_PRODUCT_CATALOG%")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -305,7 +305,7 @@ module SellerSkusHelper
 
     vendoritems.each do |vendoritem|
       if vendoritem.seller_sku.present?
-        sku_title = vendoritem.seller_sku.sku
+        sku_title = vendoritem.seller_sku.sku.strip
       else
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
         sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
@@ -398,12 +398,17 @@ module SellerSkusHelper
                           if error_type == "Error"
                             error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
-                            item.po.update(sku_status: error_msg) if item && item.po
-                            item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
-                            error_message = "#{error_message}#{sku}: #{error_msg}\n" unless ((error_msg.include? 'seller account is not approved to offer seller-fulfilled') || (error_message.include? 'seller account is not approved to offer seller-fulfilled'))
-                            puts "sku_feed#{error_message}"
+                            unless (error_msg.include? 'seller account is not approved to offer seller-fulfilled')
+                              item.po.update(sku_status: error_msg) if item && item.po
+                              item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
+                              error_message = "#{error_message}#{sku}: #{error_msg}\n"
+                              puts "sku_feed#{error_message}"
+                              error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
+                            else
+                              item.po.update(sku_status: "OK") if item && item.po
+                              item.seller_sku.update(sku_status: "OK") if item.seller_sku.present?
+                            end
                           end
-                          error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
                       end
                   end
 

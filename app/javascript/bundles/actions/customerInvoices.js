@@ -11,7 +11,7 @@ export const clearUpdatedRow = () => (dispatch) => {
 export const updateInvoice = (id, field, value) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
   const shipment_invoice = {
-      [field] : value
+    [field]: value
   };
   return axios({
     method: 'patch',
@@ -20,8 +20,8 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
       shipment_invoice
     }
   }).then(({ data }) => {
-    const { status,shipment_invoice } = data;
-    if (status === 200){
+    const { status, shipment_invoice } = data;
+    if (status === 200) {
       return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
     notification.error({
@@ -164,7 +164,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().customerInvoices;
 
-  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
@@ -186,7 +186,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
   const { filters } = getState().customerInvoices;
-  const filterIndex = findIndex(filters, { field: 'pending_approval'  });
+  const filterIndex = findIndex(filters, { field: 'pending_approval' });
   if (filterIndex === -1) {
     if (status === true || status === false) {
       filters.push({
@@ -359,7 +359,7 @@ export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { status } = data;
 
-    if (status === 200){
+    if (status === 200) {
       const { shipment_invoice, shipment_invoice_items } = data;
       const { current_default_source_bank } = shipment_invoice;
 
@@ -370,10 +370,12 @@ export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
       });
 
       if (totalBalanceToCharge || totalBalanceToCharge >= 0) {
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: {
-          totalBalanceToCharge,
-          current_default_source_bank
-        } });
+        return dispatch({
+          type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: {
+            totalBalanceToCharge,
+            current_default_source_bank
+          }
+        });
       } else {
         notification.warning({
           message: 'Create Charge',
@@ -486,7 +488,7 @@ export const getShipmentInvoiceStats = () => (dispatch, getState) => {
     .then(({ data }) => {
       dispatch({
         type: 'GET_SHIPMENT_INVOICES_STATS_SUCCESS',
-        payload: { stats: data}
+        payload: { stats: data }
       });
     })
     .catch((error) => {
@@ -503,3 +505,149 @@ export const getShipmentInvoiceStats = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_SHIPMENT_INVOICES_STATS_FAILED', success: false });
     });
 };
+
+
+export const setUpdatedDate = (updatedDate, shipment_id) => (dispatch) => {
+  dispatch({ type: 'SET_UPDATE_DATE_REQUEST' })
+
+  return axios({
+    method: 'PATCH',
+    url: `/api/v2/invoices/${shipment_id}/update_bol_date`,
+    params: {
+      bol_date: updatedDate
+    }
+  })
+    .then(({ data }) => {
+      const { message } = data;
+
+      notification.success({
+        message: 'UPDATE DATE SUCCESSFUL',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SET_UPDATE_DATE_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE DATE FAILED',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'SET_UPDATE_DATE_FAILED' })
+    });
+}
+
+export const setRangeDate = (range, mode) => (dispatch, getState) => {
+  const { filters } = getState().customerInvoices;
+
+  const filterIndex = findIndex(filters, { field: mode });
+  if (filterIndex === -1) {
+    if (range && range.length > 0) {
+      filters.push({
+        field: mode,
+        operator: 'in',
+        value: {
+          from: range[0],
+          to: range[1]
+        }
+      });
+    }
+  } else {
+    if (range && range.length > 1) {
+      filters[filterIndex].value.from = range[0];
+      filters[filterIndex].value.to = range[1];
+    } else if (!range || range.length === 0) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+}
+
+export const getExcelRecord = () => (dispatch, getState) => {
+  const { filters, sortOptions } = getState().customerInvoices;
+
+  dispatch({ type: 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/invoices',
+    params: {
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
+  }).then(({ data }) => {
+    const { invoices } = data || {};
+    dispatch({ type: 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST_SUCCESS' });
+    return ({ invoices: invoices })
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST_FAILED' });
+    return { error };
+  })
+}
+
+export const getAggregatedColumns = () => (dispatch, getState) => {
+  const { filters, sortOptions } = getState().customerInvoices;
+  dispatch({ type: "GET_AGGREGATE_RECORD_REQUEST" });
+  return axios({
+    method: 'GET',
+    url: "/api/v2/invoices/aggregate_records",
+    params: {
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { aggregated_record, status } = data;
+
+      if (status !== 200) {
+        notification.error({
+          message: 'COMBINED STATS FAILED',
+          description: 'Cannot fetch Combined Stats',
+          top: 65
+        })
+        return dispatch({ type: "GET_AGGREGATE_RECORD_FAILED" });
+      }
+      notification.success({
+        message: 'COMBINED STATS SUCCESSFULL',
+        description: 'Combined Stats are successfully fetched',
+        top: 65
+      })
+      return dispatch({ type: "GET_AGGREGATE_RECORD_SUCCESS", payload: { aggregated_record } });
+
+    })
+    .catch((error) => {
+      if (axios.isCancel(error)) return;
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: "GET AGGREGATE RECORDS FAILED",
+        description: message || error.message,
+        top: 65
+      })
+      dispatch({ type: "GET_AGGREGATE_RECORD_FAILED" })
+    });
+}

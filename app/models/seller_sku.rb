@@ -4,7 +4,7 @@
 #
 # Table name: seller_skus
 #
-#  id                                       :integer          not null, primary key
+#  id                                       :bigint           not null, primary key
 #  sku                                      :string(255)
 #  price                                    :decimal(64, 2)   default(0.0)
 #  fnsku                                    :string(255)
@@ -569,6 +569,8 @@ class SellerSku < ApplicationRecord
     elsif gating_code.include?("AndonCordManager")
       gating_code = "Your shipping capabilities have been blocked from within SellerCentral. Please login to sellercentral.amazon.com and go to inbound performance notifications to acknowledge and remove the block."
     end
+    gating_code = stranded_reason if stranded
+
     gating_code
   end
 

@@ -121,6 +121,10 @@ when 'production'
     rake "generate_invoices:storage_invoices", :environment => :production
   end
 
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:removal_invoices", :environment => :production
+  end
+
   every 1.day, at: '11:00 pm' do
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
@@ -181,6 +185,10 @@ when 'production'
     rake "drop_ship:fill_sqs_queue", :environment => :production
   end
 
+  every 1.day, at: '11:00 pm' do
+    runner "WorkOrderStatsService.new.send_emails", environment: :production
+  end
+
 when 'staging'
 
   every 6.hours do
@@ -222,6 +230,10 @@ when 'staging'
 
   every 1.month, at: '12:00 am' do
     rake "generate_invoices:storage_invoices", :environment => :staging
+  end
+
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:removal_invoices", :environment => :staging
   end
 
 when 'development'

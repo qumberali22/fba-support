@@ -18,7 +18,9 @@ export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash
     }
-  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS', payload: data }))
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS', payload: data });
+  })
     .catch((error) => {
       if (axios.isCancel(error)) return;
       notification.error({
@@ -156,6 +158,7 @@ export const setFilter = ({ field, operator, value }) => (dispatch, getState) =>
   } else {
     filters.splice(filterIndex, 1);
   }
+
   dispatch({ type: 'SET_FILTERS_CURRENT_USER_LOCATIONS', payload: { filters } });
 };
 
@@ -181,7 +184,17 @@ export const submitAddToWorkOrder = ({
     }
   })
     .then(({ data }) => {
-      const { location_item } = data || {};
+      const { success, message, location_item } = data || {};
+
+      if (success === false) {
+        notification.error({
+          message: 'ADD TO WORK ORDER',
+          description: message,
+          top: 65
+        });
+
+        return dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+      }
 
       const { currentUserInternalStorage } = getState();
       const { locationsItems = [], addToWorkOrder } = currentUserInternalStorage || {};
@@ -200,7 +213,7 @@ export const submitAddToWorkOrder = ({
           }
         }
       });
-      
+
       notification.success({
         message: 'ADD TO WORK ORDER',
         description: 'Item has been added successfully into work order',
@@ -212,11 +225,11 @@ export const submitAddToWorkOrder = ({
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      const { msg } = data || {};
+      const { message } = data || {};
 
       notification.error({
-        message: 'ADD TO WORK ORDER FOR',
-        description: msg || error.message,
+        message: 'ADD TO WORK ORDER',
+        description: message || error.message,
         top: 65
       });
 
@@ -252,8 +265,12 @@ export const lookupExistingListing = (asin) => (dispatch) => {
   }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
 };
 
+export const clearRelistSKU = () => (dispatch) => {
+  return dispatch({ type: 'RESET_RELIST_SKU', payload: { relist_sku: null } });
+}
+
 export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
-  dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
+  dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_REQUEST' });
   return axios({
     method: 'post',
     url: `/api/v2/location_items/${id}/relist`,
@@ -270,7 +287,7 @@ export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
         description: message,
         top: 65
       });
-      return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS', payload: updatedLocationItem });
+      return dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_SUCCESS', payload: updatedLocationItem });
     }
     notification.warning({
       message: 'RE LISTING',
@@ -294,7 +311,7 @@ export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+    return dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_FAILED' });
   });
 };
 
@@ -326,3 +343,38 @@ export const getWarehouses = () => (dispatch) => {
       dispatch({ type: 'GET_WAREHOUSES_FOR_USER_STORAGE_FAILED' });
     });
 };
+
+export const getExportProducts = () => (dispatch, getState) => {
+  const { filters } = getState().currentUserInternalStorage;
+  dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/stored_items_by_user',
+    params: {
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  }).then(({ data }) => {
+    const { locations } = data || {};
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS' })
+
+    return ({ products: locations })
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Get Products',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_FAILED' });
+    return { error };
+  })
+}
