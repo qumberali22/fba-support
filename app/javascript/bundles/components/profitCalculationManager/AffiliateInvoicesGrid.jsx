@@ -95,13 +95,13 @@ class Grid extends React.Component {
       headerName: 'Sales',
       children: [
         {
-          headerName: 'Sales By FBM',
+          headerName: 'FBM',
           field: "sales_by_fbm",
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
-          headerName: 'Sales By FBA',
+          headerName: 'FBA',
           field: "sales_by_fba",
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
@@ -111,13 +111,13 @@ class Grid extends React.Component {
       headerName: 'Profit with cost',
       children: [
         {
-          headerName: 'Profit with cost by FBM',
+          headerName: 'FBM',
           field: 'profit_with_cost_by_fbm',
           width: 180,
           cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
-          headerName: 'Profit with cost by FBA',
+          headerName: 'FBA',
           field: 'profit_with_cost_by_fba',
           width: 180,
           cellRenderer: ({ value }) => this.formatAmount(value)
@@ -127,13 +127,13 @@ class Grid extends React.Component {
       headerName: 'Cost',
       children: [
         {
-          headerName: 'Cost By FBM',
+          headerName: 'FBM',
           field: 'cost_by_fbm',
           width: 120,
           cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
-          headerName: 'Cost By FBA',
+          headerName: 'FBA',
           field: 'cost_by_fba',
           width: 120,
           cellRenderer: ({ value }) => this.formatAmount(value)
@@ -143,13 +143,13 @@ class Grid extends React.Component {
       headerName: '30% Profit with cost',
       children: [
         {
-          headerName: '30% Profit with cost by FBM',
+          headerName: 'FBM',
           field: 'tirty_percent_profit_with_cost_by_fbm',
           width: 200,
           cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
-          headerName: '30% Profit with cost by FBA',
+          headerName: 'FBA',
           field: 'tirty_percent_profit_with_cost_by_fba',
           width: 200,
           cellRenderer: ({ value }) => this.formatAmount(value)
