@@ -96,13 +96,13 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Sales By FBM',
-          field: "sales_vy_fbm",
+          field: "sales_by_fbm",
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
           headerName: 'Sales By FBA',
-          field: "sales_vy_fba",
+          field: "sales_by_fba",
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         }
