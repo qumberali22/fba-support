@@ -105,7 +105,7 @@
                   <img src="<%=Rails.root%>/app/assets/images/logo-scroll.png" style="max-width:100%;">
                 </td>
 
-                <td style="padding-top: 140px; text-align:right;">
+                <td style="text-align:right;">
                   Invoice: <%= invoice.invoice_number %><br>
                   Date: <%= invoice.month %>, <%= invoice.year %>
                 </td>
@@ -198,7 +198,7 @@
             </td>
 
             <td class = "centered_text set_width">
-              $0
+              $0.0
             </td>
 
             <td class = "centered_text set_width">
@@ -226,7 +226,7 @@
             </td>
 
             <td class = "centered_text set_width">
-              $<%= sales_data[:profit_with_cost_fulfilled_by_merchant] %>
+              $<%= sales_data[:profit_with_cost_fulfilled_by_merchant].round(2) %>
             </td>
 
             <td class = "centered_text set_width">
