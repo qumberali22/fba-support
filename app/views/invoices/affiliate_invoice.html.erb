@@ -96,41 +96,17 @@
 
   <body>
     <div class="invoice-box">
-      <table cellpadding="0" cellspacing="0" style="width: 80%; margin: 0 auto; margin-bottom:20px">
-        <tr>
-          <td colspan="2">
-            <table >
-              <tr>
-                <td>
-                  <img src="<%=Rails.root%>/app/assets/images/sales_supports_logo.png" style="max-width:25%;">
-                </td>
-
-                <td style="text-align:right;">
-                  Invoice: <%= invoice.invoice_number %><br>
-                  Date: <%= invoice.month %>, <%= invoice.year %>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-
-        <tr>
-          <td colspan="2">
-            <table>
-              <tr>
-                <td>
-
-                </td>
-
-                <td class="right_text">
-                  <%= affiliate.full_name %><br>
-                  <%= affiliate.email %>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
+      <div class="d-flex">
+        <div class="p-2 flex-fill">
+          <img src="<%=Rails.root%>/app/assets/images/sales_supports_logo.png" style="max-width:55%;">
+        </div>
+        <div class="p-2 flex-fill" style="text-align:right;">
+          Invoice: <%= invoice.invoice_number %><br>
+          Date: <%= invoice.month %>, <%= invoice.year %><br><br>
+          <%= affiliate.full_name %><br>
+          <%= affiliate.email %><br><br>
+        </div>
+      </div>
 
       <table>
         <thead>
