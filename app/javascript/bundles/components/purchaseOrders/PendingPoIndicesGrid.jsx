@@ -110,8 +110,8 @@ class Grid extends React.Component {
     let { newValue, oldValue, colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
-    if(newValue == 'N/A'){
-      newValue= '';
+    if (newValue == 'N/A') {
+      newValue = '';
     }
     const pending_po_index = {};
     pending_po_index[field] = newValue;
@@ -140,10 +140,10 @@ class Grid extends React.Component {
           }
         });
       }
-      else{
+      else {
         newValue = parseInt(newValue, 10);
         oldValue = parseInt(oldValue, 10);
-  
+
         if (newValue >= 0 && newValue !== oldValue) {
           params.data[field] = newValue;
           isValueChanged = true;
@@ -294,7 +294,7 @@ class Grid extends React.Component {
       filter: false,
       exportRenderer: ({ value, data }) => {
         const { po_name } = data;
-        return  value || po_name || "N/A";
+        return value || po_name || "N/A";
       },
       cellRendererFramework: ({ value, data }) => {
         const { id, po_name } = data;
@@ -385,14 +385,14 @@ class Grid extends React.Component {
         }
         return "N/A";
       },
-    },{
+    }, {
       headerName: "PO Status",
       field: "pending_status",
       width: 120,
       editable: true,
       cellEditor: 'agSelectCellEditor',
       cellEditorParams: {
-        values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Completed'],
+        values: ['N/A', 'Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Completed'],
       },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
@@ -405,14 +405,14 @@ class Grid extends React.Component {
                   value === "Completed"
                     ? "#23C220"
                     : value === "Invoice"
-                    ? "#3033F7"
-                    : value === "Inbound"
-                    ? "#E53838"
-                    : value === "Payment"
-                    ? "#9A34EA"
-                    : value === "Confirmed"
-                    ? "#EF62DE"
-                    : "#40A2FF"
+                      ? "#3033F7"
+                      : value === "Inbound"
+                        ? "#E53838"
+                        : value === "Payment"
+                          ? "#9A34EA"
+                          : value === "Confirmed"
+                            ? "#EF62DE"
+                            : "#40A2FF"
                 }
               >
                 {value}
@@ -432,7 +432,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value, data }) => {
         if (value || value >= 0) {
           const { first_received_48_hours_ago } = data;
-          if(first_received_48_hours_ago === false){
+          if (first_received_48_hours_ago === false) {
             return 0;
           }
           return value;
@@ -446,7 +446,7 @@ class Grid extends React.Component {
         field: 'order_qty',
         width: 100,
         cellRenderer: ({ value }) => {
-          if (value || value >= 0){
+          if (value || value >= 0) {
             return value;
           }
           return 'N/A';
@@ -457,7 +457,7 @@ class Grid extends React.Component {
         width: 100,
 
         cellRenderer: ({ value }) => {
-          if (value || value >= 0){
+          if (value || value >= 0) {
             return value;
           }
           return 'N/A';
@@ -472,29 +472,28 @@ class Grid extends React.Component {
         cellStyle: (params) => {
           const { data, value } = params;
           const { paid_qty } = data;
-         if(value && value == paid_qty)
-         {
-           return {
-             "background-color": "green",
-             color: "white"
-           }
-         }
-         else{
-           return null;
-         }
-       },
+          if (value && value == paid_qty) {
+            return {
+              "background-color": "green",
+              color: "white"
+            }
+          }
+          else {
+            return null;
+          }
+        },
         cellRenderer: ({ value }) => {
-          if (value || value >= 0){
+          if (value || value >= 0) {
             return value;
           }
           return 'N/A';
         },
-      },{
+      }, {
         headerName: 'Pending',
         field: 'total_warehouse_pending_quantity_in_units',
         width: 100,
         cellRenderer: ({ value }) => {
-          if (value || value >= 0){
+          if (value || value >= 0) {
             return value;
           }
           return 'N/A';
@@ -506,23 +505,22 @@ class Grid extends React.Component {
         cellStyle: (params) => {
           const { data, value } = params;
           const { total_warehouse_received_quantity } = data;
-          if(value && value == total_warehouse_received_quantity)
-          {
+          if (value && value == total_warehouse_received_quantity) {
             return {
               "background-color": "green",
               color: "white"
             }
           }
-          else{
+          else {
             return null;
           }
         },
-       cellRenderer: ({ value }) => {
-         if (value || value >= 0){
-           return value;
-         }
-         return 'N/A';
-       },
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0) {
+            return value;
+          }
+          return 'N/A';
+        },
       }]
     }, {
       headerName: '@Amazon',
@@ -533,29 +531,28 @@ class Grid extends React.Component {
         cellStyle: (params) => {
           const { data, value } = params;
           const { total_shipped_pack_to_amz } = data;
-          if(value && value == total_shipped_pack_to_amz)
-          {
+          if (value && value == total_shipped_pack_to_amz) {
             return {
               "background-color": "green",
               color: "white"
             }
           }
-          else{
+          else {
             return null;
           }
         },
-       cellRenderer: ({ value }) => {
-         if (value || value >= 0){
-           return value;
-         }
-         return 'N/A';
-       },
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0) {
+            return value;
+          }
+          return 'N/A';
+        },
       }, {
         headerName: 'Reimbursed',
         field: 'total_reimbursed',
         width: 100,
         cellRenderer: ({ value }) => {
-          if (value || value >= 0){
+          if (value || value >= 0) {
             return value;
           }
           return 'N/A';
@@ -565,7 +562,7 @@ class Grid extends React.Component {
         field: 'missing_quantity',
         width: 100,
         cellRenderer: ({ value }) => {
-          if (value || value >= 0){
+          if (value || value >= 0) {
             return value;
           }
           return 'N/A';
@@ -594,15 +591,15 @@ class Grid extends React.Component {
       cellStyle: ({ value }) =>
         !value || value.length === 0
           ? {
-              "background-color": "red",
-              color: "black",
-              "text-align": "center",
-            }
+            "background-color": "red",
+            color: "black",
+            "text-align": "center",
+          }
           : {
-              "background-color": "#54FF48",
-              "text-align": "center",
-              color: "black",
-            },
+            "background-color": "#54FF48",
+            "text-align": "center",
+            color: "black",
+          },
       editable: true,
       filter: false,
       exportRenderer: ({ value }) => value || 'N/A',
@@ -690,25 +687,25 @@ class Grid extends React.Component {
         const { invoice_file, received_quantity, id: pendingPoIndexId } = data;
         const { fileList } = this.state;
         const disableUploadInvoicePdf = () => {
-            return (
-              <Upload
-                fileList={fileList}
-                onChange={(file) => this.uploadFile(file, data.id, params)}
-                beforeUpload={() => {
-                  return false;
-                }}
-                {...this.uploadFileProps}
-              >
-                <Tooltip title="Upload/Replace Vendor Invoice">
-                  <Button
-                    style={{ width: 35, marginRight: "5px" }}
-                    size="small"
-                  >
-                    <Icon type="upload" />
-                  </Button>
-                </Tooltip>
-              </Upload>
-            );
+          return (
+            <Upload
+              fileList={fileList}
+              onChange={(file) => this.uploadFile(file, data.id, params)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...this.uploadFileProps}
+            >
+              <Tooltip title="Upload/Replace Vendor Invoice">
+                <Button
+                  style={{ width: 35, marginRight: "5px" }}
+                  size="small"
+                >
+                  <Icon type="upload" />
+                </Button>
+              </Tooltip>
+            </Upload>
+          );
         };
 
         const showDeleteButton = () => {
@@ -809,7 +806,7 @@ class Grid extends React.Component {
 
   refreshGrid = () => {
     const { getPendingPoIndices, getVendors, getStatsForPendingPoIndices } = this.props;
-    
+
     getPendingPoIndices();
     getVendors();
     getStatsForPendingPoIndices();
@@ -914,19 +911,20 @@ class Grid extends React.Component {
       if (!link) return;
 
       const anchor = document.createElement('a');
-      anchor.href = link;
-      anchor.setAttribute('download', `RECON._EXCEL_${Date.now()}.xlsx`);
+      // anchor.href = link;
+      anchor.href = 'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'
+      anchor.setAttribute('download', `RECON._EXCEL_${Date.now()}.pdf`);
       anchor.click();
     });
   }
 
   handleGrandTotalExportAsXslx = () => {
-    const {getExtraReconExel} = this.props;
-    const {selectedRows} = this.state;
-    const ids = selectedRows.map(({id}) => id); 
+    const { getExtraReconExel } = this.props;
+    const { selectedRows } = this.state;
+    const ids = selectedRows.map(({ id }) => id);
 
-    getExtraReconExel({ ids }).then(({link})=>{
-      if(!link) return;
+    getExtraReconExel({ ids }).then(({ link }) => {
+      if (!link) return;
 
       const anchor = document.createElement('a');
       anchor.href = link;
@@ -940,7 +938,7 @@ class Grid extends React.Component {
       pendingPoIndices,
       currentUser
     } = this.props;
-    const { 
+    const {
       pagination,
       vendors,
       stats,
@@ -974,7 +972,7 @@ class Grid extends React.Component {
       >
         <div style={{ padding: '10px', borderBottom: '1px solid' }}>
           <Spin tip="Loading..." spinning={fetchingStats}>
-            <Stats 
+            <Stats
               {...stats}
             />
           </Spin>
@@ -984,7 +982,7 @@ class Grid extends React.Component {
             style={{ height: "90px" }}
             title="Confirmed Purchase Orders"
             extra={[
-              isAdmin && 
+              isAdmin &&
               <SuperSelect
                 key="1"
                 showSearch
@@ -999,7 +997,7 @@ class Grid extends React.Component {
                     Not Found
                   </div>
                 }>
-                  {usersList}
+                {usersList}
               </SuperSelect>,
               <Select
                 key="2"
@@ -1038,8 +1036,8 @@ class Grid extends React.Component {
                 placeholder="Search ..."
                 style={{ width: 200, marginRight: '-5px' }}
               />,
-              <div style={{marginTop : '5px'}}>
-                <div style={{float : 'right'}}>
+              <div style={{ marginTop: '5px' }}>
+                <div style={{ float: 'right' }}>
                   <Button
                     style={{ marginRight: '2px' }}
                     key='export-sale-data'

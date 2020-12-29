@@ -762,6 +762,7 @@ Rails.application.routes.draw do
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
   get '/react/combined-orders' => 'react/purchase_orders#combined_orders'
   get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
+  get '/react/journal' => 'react/purchase_orders#journal'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
   get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'

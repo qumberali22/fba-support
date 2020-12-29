@@ -8,8 +8,10 @@ import purchaseOrderDetails from './newPurchaseOrders/purchaseOrderDetails';
 import pendingPos from './newPurchaseOrders/pendingPos';
 import combinedOrders from './combinedOrders/combinedOrders';
 import poInvoices from './newPurchaseOrders/poInvoices';
+import journal from './journal';
 
 export default combineReducers({
+  journal,
   pendingPoIndices,
   uploadPurchaseOrder,
   currentUser,

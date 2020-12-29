@@ -3,6 +3,7 @@ import ReactOnRails from 'react-on-rails';
 import moment from 'moment';
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
+import FileSaver from 'file-saver';
 
 export const getCombinedOrders = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().combinedOrders.pagination;
@@ -62,6 +63,7 @@ export const getCreditSummary = ({ userId }) => (dispatch) => {
     method: 'GET',
     url: `/api/v2/users/${userId}/credit_summary`
   }).then(({ data }) => {
+    console.log('this is the data comming from the request: ', data);
     const { status } = data;
     if (status) {
       const { summary_data: creditSummaryData } = data;
@@ -818,3 +820,22 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
     return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
   });
 };
+
+export const downloadFile = (url) => (dispatch, getState) => {
+
+  axios({
+    method: 'GET',
+    url,
+    responseType: 'arraybuffer',
+    headers: {
+      'Accept': 'application/pdf'
+    }
+  }).then(({ data }) => {
+    const blob = new Blob([data], {
+      type: 'application/pdf'
+    });
+    FileSaver.saveAs(blob, 'download.pdf')
+  }).catch((error) => {
+    console.log(error);
+  })
+}
