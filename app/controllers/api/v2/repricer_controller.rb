@@ -267,7 +267,7 @@ class Api::V2::RepricerController < ActionController::API
   def update_product
     url = action_url  + "products/" + params[:id]
     begin
-      response = HTTParty.patch(url, body: params[:product])
+      response = HTTParty.patch(url, body: params[:product].to_json)
 
       if response['error']
         render json: {
