@@ -80,6 +80,15 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
+      headerName: 'Credit',
+      width: 170,
+      cellRenderer: ({ data }) => {
+        const { charged_amount, warehouse_received_amount } = data;
+        const remaining = ((charged_amount || 0) - (warehouse_received_amount || 0));
+        return formatAmount(remaining);
+      }
+    },
+    {
       headerName: 'Credit Issued',
       field: 'credit_issued',
       width: 170,

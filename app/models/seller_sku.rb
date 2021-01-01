@@ -4,7 +4,7 @@
 #
 # Table name: seller_skus
 #
-#  id                                       :integer          not null, primary key
+#  id                                       :bigint           not null, primary key
 #  sku                                      :string(255)
 #  price                                    :decimal(64, 2)   default(0.0)
 #  fnsku                                    :string(255)

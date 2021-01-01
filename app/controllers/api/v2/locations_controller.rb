@@ -6,7 +6,7 @@ class Api::V2::LocationsController < ActionController::API
   before_action :setup_user, only: [:add_items_to_storage]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
-  before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
+  before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order, :check_sku]
   before_action :validate_quantity, only: [:relist, :add_to_po, :generate_work_order]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
@@ -42,7 +42,8 @@ class Api::V2::LocationsController < ActionController::API
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
-    location_items = current_user.location_items.left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    location_items = current_user.location_items.left_outer_joins(storeditem: [:seller_sku, :vendorasin])
+    location_items = location_items.where(':search OR seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%") if @search.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
     location_items = location_items.where(warehouse_id: @warehouse_id) if @warehouse_id.present?
     location_items = location_items.where("vendoritems.vendor_id = ?", @vendor_id) if @vendor_id.present?
@@ -56,7 +57,8 @@ class Api::V2::LocationsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
     warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    location_items = LocationItem.where(warehouse_id: warehouse.id).left_outer_joins(storeditem: [:seller_sku, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%")
+    location_items = LocationItem.where(warehouse_id: warehouse.id).left_outer_joins(storeditem: [:seller_sku, :vendorasin])
+    location_items = location_items.where('seller_skus.item_name LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendorasins.asin LIKE :search', search: "%#{@search}%") if @search.present?
     location_items = location_items.where(user_id: @user_id) if @user_id.present?
     location_items = location_items.where(location_id: @location_id) if @location_id.present?
     location_items = location_items.where("vendoritems.vendor_id = ?", @vendor_id) if @vendor_id.present?
@@ -102,11 +104,23 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def relist
-    vendoritem = @location_item.storeditem
+    storeditem = @location_item.storeditem
+    vendor = storeditem.vendor
     @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
+    if @seller_sku.present? && (@vendorasin.seller_skus.find_by_sku(params[:new_sku]).present?)
+      vendor_name = (vendor.name.include? "ReLabel") ? vendor.name : vendor.name + " ReLabel"
+      vendor = @location_item.user.vendors.where(name: vendor_name).first_or_create
+      vendoritem = vendor.vendoritems.find_by(vendorasin_id: vendorasin.id, seller_sku_id: @seller_sku.id)
+      unless vendoritem
+        vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+        vendoritem.update(seller_sku_id: @seller_sku.id)
+      end
+      @location_item.update(storeditem_id: vendoritem.id, relist_status: 'Completed', relist_asin: nil, relist_sku: nil)
+      ((render json: {success: true, message: "Existing Sku has attached successfully!", location_item: @location_item}, status: 200);return)
+    end
     @location_item.update(relist_status: 'Pending', relist_message: nil)
     if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku], true)
+      ReLableSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendor.id, params[:new_sku])
     end
 
     render json: {location_item: @location_item, success: true, message: "ReList Job Added Successfully!"}, status: 200
@@ -145,6 +159,8 @@ class Api::V2::LocationsController < ActionController::API
     ppo_bundle_quantity = (params[:bundle_quantity].to_i < 1) ? 1 : params[:bundle_quantity].to_i
 
     seller_sku = @location_item.try(:storeditem).try(:seller_sku)
+    warehouse_id = (current_user.id == @location_item.warehouse_id) ? @location_item.user_id : @location_item.warehouse_id
+    warehouse = User.find_by_id(warehouse_id)
     if seller_sku.nil?
       render json: {success: false,msg: 'SellerSku is not created yet.'}, status: 422
       return
@@ -172,14 +188,14 @@ class Api::V2::LocationsController < ActionController::API
       stag_qty = quantity * ppo_bundle_quantity
       ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
       work_order = @location_item.work_orders.create({working_quantity: quantity, vendoritem_id: @location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * @location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
-      UserMailer.item_added_to_work_order_by_is(seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
+      UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
       render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
       return
     else
       stag_qty = (box_qty * case_qty) * ppo_bundle_quantity
       ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
       work_order = @location_item.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: @location_item.storeditem_id, by_new_flow: true, cost: ((box_qty * case_qty) * @location_item.storeditem.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity}])
-      UserMailer.item_added_to_work_order_by_is(seller_sku.sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
+      UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
       render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
       return
     end
@@ -204,6 +220,17 @@ class Api::V2::LocationsController < ActionController::API
 
   def request_location_un_assign
 
+  end
+
+  def check_sku
+    seller_sku = @location_item.storeditem.seller_sku
+    user = @location_item.storeditem.seller_sku.user
+    sku = GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    if sku.try(:sku_status)&.include?("GetPrepInstructionsForSKU")
+      update_prepinstructions(sku.id)
+      GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    end
+    render json: {success: true, message: "Sku Status refreshed Successfully!", location_item: @location_item.reload}, status: 200
   end
 
   private
@@ -280,13 +307,19 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def validate_new_sku
-    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
-    ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
+    @vendorasin = Vendorasin.find_by(asin: params[:new_asin])
+    user = @location_item.user
+    @seller_sku = user.seller_skus.find_by_sku(params[:new_sku])
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate!"}, status: 422);return) if (@seller_sku.present?) && (@vendorasin.blank?)
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate!"}, status: 422);return) if (@seller_sku.present?) && (@vendorasin.seller_skus.find_by_sku(params[:new_sku]).blank?)
+
+  ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if params[:new_sku].present? && user.location_items.without_work_order.where(relist_sku: params[:new_sku]).present?
   end
 
   def validate_asin
     ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) if params[:new_asin].blank?
-    response = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
+    user = @location_item.user
+    response = user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
     ((render json: {success: false, message: response["Error"]["Message"]}, status: 422);return) if response && (response["Error"]) && (response["Error"]["Message"].include? 'Invalid ASIN')
   end
 

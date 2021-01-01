@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
+  fetchingAggregateStats: false,
   invoices: [],
   cities: [],
   total_records: 0,
@@ -18,6 +19,16 @@ const initialState = {
   invoiceStats: {
     fetching: false,
     stats: {}
+  },
+  aggregated_record: {
+    credit_card_surcharge_records: 0.00,
+    credit_records: 0.00,
+    pallet_cost_records: 0.00,
+    prep_total_records: 0.00,
+    product_total_records: 0.00,
+    shipped_cost_records: 0.00,
+    tax_records: 0.00,
+    total_invoices_records: 0.00
   }
 };
 
@@ -26,11 +37,27 @@ const customerInvoices = (state = initialState, action) => {
     case 'CALCULATE_TOTAL_BALANCE_REQUEST':
     case 'APPROVE_INVOICE_REQUEST':
     case 'UNAPPROVE_INVOICE_REQUEST':
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST':
+    case 'SET_UPDATE_DATE_REQUEST':
+    case 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
+    }
+    case 'GET_AGGREGATE_RECORD_REQUEST': {
+      return {
+        ...state,
+        fetchingAggregateStats: true
+      }
+    }
+    case 'GET_AGGREGATE_RECORD_SUCCESS':
+    case 'GET_AGGREGATE_RECORD_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingAggregateStats: false
+      }
     }
     case 'CALCULATE_TOTAL_BALANCE_SUCCESS':
     case 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS': {
@@ -58,7 +85,11 @@ const customerInvoices = (state = initialState, action) => {
         cities: [...action.payload]
       };
     }
-    case 'GET_CITY_NAMES_FAILED': {
+    case 'GET_CITY_NAMES_FAILED':
+    case 'SET_UPDATE_DATE_SUCCESS':
+    case 'SET_UPDATE_DATE_SUCCESS':
+    case 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST_SUCCESS':
+    case 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST_FAILED': {
       return {
         ...state,
         fetching: false

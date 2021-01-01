@@ -582,14 +582,15 @@ class allOrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: ({
         data: {
-          id, received_quantity
+          id, received_quantity, pending_po_index
         }
       }) => {
         const showDeleteButton = () => {
-          if(received_quantity > 0){
+          const { charged } = pending_po_index;
+          if(received_quantity > 0 || charged){
+            const message = charged ? 'it is charged' : 'some quantity has already been recieved';
             return (
-              
-              <Tooltip title="You cannot delete as some quantity has already been recieved">
+              <Tooltip title = {`You cannot delete as ${ message }`}>
               <Button style={{ width: 35, marginRight: 5 }} size="small" disabled>
                 <Icon type="delete" />
               </Button>

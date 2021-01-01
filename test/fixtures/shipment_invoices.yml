@@ -31,6 +31,8 @@
 #  chargeable_total      :float(24)
 #  declined              :boolean          default(FALSE)
 #  archived              :boolean          default(FALSE)
+#  bol_date              :date
+#  notes                 :string(255)
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html

@@ -305,8 +305,7 @@ class OutboundShipment < ApplicationRecord
 
     wo_detail.in_shipment_quantity += is_item.quantity_shipped
     wo_detail.save
-
-    new_wo.update_box_status(self, is_item.quantity_shipped) if (shipments_count == 1) && is_item.quantity_shipped == received_quantity
+    # new_wo.update_box_status(self, is_item.quantity_shipped) if (shipments_count == 1) && is_item.quantity_shipped == received_quantity
     loose_box ? self.working_quantity -= is_item.quantity_shipped : self.box_qty -= new_box_qty
     save
   end

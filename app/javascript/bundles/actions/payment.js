@@ -212,7 +212,7 @@ export const getSubscription = () => (dispatch) => {
     method: 'get',
     url: '/stripe/get_subscription'
   }).then(({ data }) => {
-    const { status } = data;
+    const { status, error } = data;
 
     if (status === 200) {
       const {
@@ -246,6 +246,12 @@ export const getSubscription = () => (dispatch) => {
     }
 
     if (status === 401) {
+      notification.error({
+        message: 'GET SUBSCRIPTION',
+        description: error,
+        top: 65
+      });
+
       return dispatch({
         type: 'GET_SUBSCRIPTION_FAILED_WITH_401'
       });
@@ -253,7 +259,7 @@ export const getSubscription = () => (dispatch) => {
 
     notification.error({
       message: 'GET SUBSCRIPTION',
-      description: 'Something went wrong',
+      description: error,
       top: 65
     });
 

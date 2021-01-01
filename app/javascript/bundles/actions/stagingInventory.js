@@ -353,15 +353,15 @@ export const choosePlan = ({ stageId, isCasePack, transportContent }) => (dispat
     .then(({ data }) => {
       const { work_orders: workOrders } = data || {};
 
-      dispatch({
-        type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
-        payload: { workOrders }
-      });
-
       notification.success({
         message: 'NEW SHIPMENT',
         description: 'Shipment has been created successfully',
         top: 65
+      });
+
+      return dispatch({
+        type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { workOrders }
       });
     })
     .catch((error) => {
@@ -371,11 +371,25 @@ export const choosePlan = ({ stageId, isCasePack, transportContent }) => (dispat
 
       const { message: shipmentMessage } = work_orders.find(({ status }) => !status) || {};
 
+      if (shipmentMessage && shipmentMessage.includes('Please provide the same PrepInstruction')) {
+        notification.warning({
+          message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+          description: `Previous plan wasn't created with correct prep instructions. Please create again.`,
+          top: 65
+        });
+
+        return dispatch({
+          type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED',
+          payload: { goToBackStep: true }
+        });
+      }
+
       notification.error({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
         description: shipmentMessage || message || error.message,
         top: 65
       });
+
       return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
     });
 };
@@ -871,3 +885,111 @@ export const setFilter = ({ field, value, operator }) => (dispatch, getState) =>
 
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
+
+export const getLocations = ({ userId }) => ( dispatch ) => {
+  dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_REQUEST' });
+  
+  return axios({
+    method: 'GET',
+    url: '/api/v2/locations/get',
+    params: {
+      user_id: userId
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_SUCCESS',
+        payload: data
+      });
+      return { locations: data };
+    })
+    .catch(( error ) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET LOCATIONS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_FAILED' });
+    });
+};
+
+
+export const saveNewLocation = ({ row, pallet, userId }) => ( dispatch ) => {
+  dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/locations',
+    params: {
+      location: {
+        pallet,
+        row,
+        user_id: userId
+      }
+    }
+  })
+    .then(({ data }) => {
+      notification.success({
+        message: 'SAVE NEW LOCATION',
+        description: 'New location has been added successfully',
+        top: 65
+      });
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_FAILED' });
+      return { error };
+    });
+};
+
+
+
+export const putToStorage = ({location_id, id}) => ( dispatch ) => {
+  dispatch({ type: 'PUT_TO_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/outbound_shipments/${id}/put_to_storage`,
+    params: {
+      location_id: location_id
+    }
+  }).then(({ data })=>{
+
+    notification.success({
+      message: 'PUT TO STORAGE SUCCEED',
+      description: data.message,
+      top:65
+    });
+    dispatch({ type: 'PUT_TO_STORAGE_SUCCESS' });
+    return { work_order: data.work_order }
+  }).catch((error)=>{
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'PUT TO STORAGE FAILED',
+      description: message || error.message,
+      top: 65
+    })
+    
+    dispatch({ type: 'PUT_TO_STORAGE_FAILED' })
+    return { error };
+  })
+}

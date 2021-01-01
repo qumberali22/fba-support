@@ -396,7 +396,7 @@ class ReceiveModal extends Component {
 
   render() {
     const { isLocationPanelOpen } = this.state
-    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props;
+    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props; 
 
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po }                                            = selectedReceiving || {};
@@ -470,8 +470,7 @@ class ReceiveModal extends Component {
               {...rest}
               getParentFields={this.handleGetFieldValue}
               setParentFields={setFieldsValue}
-              setIsLocationPanelOpen={(flag) => 
-                this.setState({ isLocationPanelOpen: flag })}
+              setIsLocationPanelOpen={(flag) => this.setState({ isLocationPanelOpen: flag })}
             />
           )}
       </Modal>

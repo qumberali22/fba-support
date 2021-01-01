@@ -25,7 +25,8 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  mws_order_id            :integer
-#  seller_sku_id           :integer
+#  seller_sku_id           :bigint
+#  retailer_purchase_cost  :float(24)
 #
 # Indexes
 #
