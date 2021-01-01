@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku, :put_to_storage]
   impersonates :user
 
   def update
@@ -529,6 +529,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Sku Status refreshed Successfully!", work_order: @work_order.reload}, status: 200
   end
 
+  def put_to_storage
+    location = Location.find_by_id(params[:location_id])
+    ((render json: {success: true, message: "Location is not valid!"}, status: 422);return) if location.blank?
+    seller_sku = @work_order.try(:vendoritem).try(:seller_sku)
+    ((render json: {success: true, message: "You can't add valid item into storage from this grid!"}, status: 422);return) if (seller_sku.sku_status == "OK") || seller_sku.stranded == false
+    units = @work_order.loose_box ? (@work_order.working_quantity * @work_order.ppo_bundle_quantity.to_i) : ((@work_order.box_qty * @work_order.case_qty) * @work_order.ppo_bundle_quantity.to_i)
+    location.add_items_by_work_order(@work_order, units)
+    render json: {success: true, message: "Product added to internal storage!", work_order: @work_order.reload}, status: 200
+  end
+
   private
 
   def outbound_shipment_params
@@ -563,11 +573,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     work_orders = OutboundShipment.where(id: orders_with_pendings.ids + work_orders.ids).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]) if orders_with_pendings.present?
 
-    total_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search)', search: "%#{search}%")
-    total_orders = total_orders.where(workable_type: @workable_type) if @workable_type.present?
-    total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
+    work_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search)', search: "%#{search}%") if search.present?
+    work_orders = work_orders.where(workable_type: @workable_type) if @workable_type.present?
+    work_orders = work_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
 
-    work_orders = total_orders.where(workable_id: warehouse_po_ids)
+    wo_po_ids = work_orders.where(workable_id: warehouse_po_ids).ids
+    wo_li_ids = work_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']).ids
+    work_orders = OutboundShipment.where(id: (wo_po_ids + wo_li_ids).uniq).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
 
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?

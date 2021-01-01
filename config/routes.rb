@@ -245,6 +245,7 @@ Rails.application.routes.draw do
           get :sales
           get :products
           get :sales_stats
+          get :sales_data
           get :pending_pos_stats
           get :inbound_shipments_stats
         end
@@ -284,6 +285,7 @@ Rails.application.routes.draw do
           get :user_invoices
           get :cities
           get :stats
+          get :aggregate_records
         end
         member do
           post :manage_prep_fee
@@ -346,6 +348,7 @@ Rails.application.routes.draw do
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
       put '/location_items/:id/update_storeditem_quantity' => 'locations#update_storeditem_quantity'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
+      get '/location_items/:id/check_sku' => 'locations#check_sku'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
@@ -455,6 +458,7 @@ Rails.application.routes.draw do
           get :reset_work_order
           put :remove_from_belt
           get :check_sku
+          post :put_to_storage
         end
       end
       resources :pending_pos do
@@ -749,6 +753,7 @@ Rails.application.routes.draw do
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
   get '/api/v2/repricer/product/user/:user_id/seller-sku/:seller_sku' => 'api/v2/repricer#product_details_graph'
+  get '/api/v2/repricer/product/user/:user_id/stats' => 'api/v2/repricer#all_product_stats'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'

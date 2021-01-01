@@ -4,7 +4,7 @@
 #
 #  id            :integer          not null, primary key
 #  order_id      :string(255)
-#  vendorasin_id :integer
+#  vendorasin_id :bigint
 #  cost          :float(24)
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null

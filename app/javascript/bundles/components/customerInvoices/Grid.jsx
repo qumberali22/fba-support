@@ -1,14 +1,17 @@
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag } from 'antd';
+import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag, Drawer } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+
 import ShipmentInovicesState from './Stats';
+import AggregateStats from './Aggregated_Stats';
+import { exportAsXlsx } from '../../actions/utils/export';
 
 const { confirm } = Modal;
 const { Option } = Select;
 const { Text } = Typography;
-const { RangePicker } =DatePicker;
+const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 
 const sideBar = {
@@ -37,7 +40,7 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices,getUsers, setApprovalStatusFilter, fetchCityNames, getShipmentInvoiceStats} = this.props;
+    const { getCustomerInvoices, getUsers, setApprovalStatusFilter, fetchCityNames, getShipmentInvoiceStats } = this.props;
     setApprovalStatusFilter(false);
     getShipmentInvoiceStats();
     getCustomerInvoices().then(() => {
@@ -50,6 +53,7 @@ class Grid extends React.Component {
     invoiceStatus: 'All Invoices',
     selectedRow: {},
     openModalForAmountCharge: false,
+    openDrawer: false
   }
 
   formatAmount = (amount) => {
@@ -99,7 +103,7 @@ class Grid extends React.Component {
 
       nodeToBeUpdated = node;
       const { updateInvoice } = this.props;
-      updateInvoice(id,field,newUpdatedDate);
+      updateInvoice(id, field, newUpdatedDate);
       return true;
     }
 
@@ -141,8 +145,8 @@ class Grid extends React.Component {
     }
   }
 
-  showApproveConfirm = (invoiceId,node) => {
-    if (invoiceId){
+  showApproveConfirm = (invoiceId, node) => {
+    if (invoiceId) {
       const { approveInvoice, getCustomerInvoices } = this.props;
       confirm({
         okText: 'Yes',
@@ -167,7 +171,7 @@ class Grid extends React.Component {
   }
 
   showUnApproveConfirm = (invoiceId, node) => {
-    if (invoiceId){
+    if (invoiceId) {
       const { unapproveInvoice, getCustomerInvoices } = this.props;
       confirm({
         okText: 'Yes',
@@ -192,7 +196,7 @@ class Grid extends React.Component {
   }
 
   selectDate = (updatedDate, shipment_id) => {
-    const {setUpdatedDate, getCustomerInvoices, fetchCityNames, getUsers } = this.props;
+    const { setUpdatedDate, getCustomerInvoices, fetchCityNames, getUsers } = this.props;
     const date = moment(updatedDate).format('YYYY-MM-DD');
     setUpdatedDate(date, shipment_id).then(() => {
       getCustomerInvoices();
@@ -201,7 +205,7 @@ class Grid extends React.Component {
 
   textboxChangeHandler = (params) => {
     let canNotesChange = false;
-    if(params.newValue !== params.oldValue){
+    if (params.newValue !== params.oldValue) {
       const { updateInvoice, getCustomerInvoices } = this.props;
       const { id } = params.data;
       updateInvoice(id, 'notes', params.newValue);
@@ -218,14 +222,14 @@ class Grid extends React.Component {
       width: 150,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data;
-        return( 
+        return (
           <DatePicker
             style={{ width: 120 }}
             size="small"
-            allowClear={ true }
+            allowClear={true}
             value={value ? moment(value, 'YYYY-MM-DD') : ""}
             defaultValue={value ? moment(value, 'YYYY-MM-DD') : ""}
-            onChange={(value) => this.selectDate(value,id)}
+            onChange={(value) => this.selectDate(value, id)}
           />
         )
       }
@@ -295,7 +299,7 @@ class Grid extends React.Component {
         field: 'inbound_shipment.postal_code',
         width: 100
       }
-    ]
+      ]
     }, {
       headerName: 'FBA Shipment',
       field: 'shipment_id',
@@ -376,7 +380,7 @@ class Grid extends React.Component {
       headerName: 'Pallet Cost',
       fiekd: 'pallet_cost',
       width: 150,
-      cellRenderer: ({ value }) => (this.formatAmount(value)) 
+      cellRenderer: ({ value }) => (this.formatAmount(value))
     },
     {
       headerName: 'Tax',
@@ -426,7 +430,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ value }) => {
         return (
           <div>
-            { value }
+            { value}
             <Icon type="edit" style={{ float: 'left', fontSize: '12px', marginTop: '5px', paddingRight: '4px' }} />
           </div>
         )
@@ -447,21 +451,21 @@ class Grid extends React.Component {
             return (
               <Tooltip title='Approve Invoice'>
                 <Button
-                  style={{width:35}}
+                  style={{ width: 35 }}
                   size='small'
-                  onClick={() => this.showApproveConfirm(id,node)}>
-                  <Icon type='check-circle'/>
+                  onClick={() => this.showApproveConfirm(id, node)}>
+                  <Icon type='check-circle' />
                 </Button>
               </Tooltip>
             )
           }
-          if (!paid_date && !payment_requested_at){
+          if (!paid_date && !payment_requested_at) {
             return (
               <Tooltip title='Unapprove Invoice'>
                 <Button
-                  style={{width:35,marginRight:5}}
+                  style={{ width: 35, marginRight: 5 }}
                   size='small'
-                  onClick={() => this.showUnApproveConfirm(id,node)}>
+                  onClick={() => this.showUnApproveConfirm(id, node)}>
                   <Icon type="close-square" />
                 </Button>
               </Tooltip>
@@ -474,7 +478,7 @@ class Grid extends React.Component {
             return (
               <Tooltip title='Edit invoice'>
                 <Button
-                  style={{width:35, marginRight:5}}
+                  style={{ width: 35, marginRight: 5 }}
                   size='small'
                   onClick={() => {
                     this.openInvoiceEditor(id);
@@ -489,11 +493,11 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if (approval_date && (!paid_date)) {
-            if(payment_requested_at){
+            if (payment_requested_at) {
               return (
                 <Tooltip title='You already requested charge for this invoice.'>
                   <Button
-                    style={{ width:35 }}
+                    style={{ width: 35 }}
                     size='small'
                     disabled>
                     <Icon type='dollar' />
@@ -501,14 +505,14 @@ class Grid extends React.Component {
                 </Tooltip>
               );
             }
-            else{
+            else {
               return (
                 <Tooltip title='Charge Amount'>
                   <Button
-                    style={{ width:35 }}
+                    style={{ width: 35 }}
                     size='small'
                     onClick={() => this.calculateTotalBalance(node)}>
-                    <Icon type='dollar'/>
+                    <Icon type='dollar' />
                   </Button>
                 </Tooltip>
               );
@@ -533,7 +537,7 @@ class Grid extends React.Component {
 
             <Tooltip title='Download invoice'>
               <Button
-                style={{width:35,marginRight:5}}
+                style={{ width: 35, marginRight: 5 }}
                 size='small'
                 icon='download'
                 onClick={() => this.handleDownloadInvoice(id)}
@@ -559,7 +563,7 @@ class Grid extends React.Component {
     }
   ];
 
-  handleAchive = ({id, archived, node }) => {
+  handleAchive = ({ id, archived, node }) => {
     const { updateInvoice, getCustomerInvoices } = this.props;
     updateInvoice(id, 'archived', !archived).then(() => {
       getCustomerInvoices();
@@ -575,7 +579,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getCustomerInvoices,setPageNumber } = this.props;
+    const { getCustomerInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getCustomerInvoices();
   }
@@ -638,12 +642,12 @@ class Grid extends React.Component {
   toggleInvoiceStatus = (isStatusForInvoiceWaiting) => {
     const { setApprovalStatusFilter, getCustomerInvoices } = this.props;
 
-    if (isStatusForInvoiceWaiting){
-      this.setState({invoiceStatus:'Waiting for Approval'});
+    if (isStatusForInvoiceWaiting) {
+      this.setState({ invoiceStatus: 'Waiting for Approval' });
       setApprovalStatusFilter(true);
       getCustomerInvoices();
     } else {
-      this.setState({invoiceStatus:'All Invoices'});
+      this.setState({ invoiceStatus: 'All Invoices' });
       setApprovalStatusFilter(false);
       getCustomerInvoices();
     }
@@ -673,9 +677,9 @@ class Grid extends React.Component {
     const { users } = customerInvoices;
     let usersList = [];
     if (users && users.length) {
-      usersList = users.map(({id, full_name, email}) => {
+      usersList = users.map(({ id, full_name, email }) => {
         let user_name;
-        if (full_name){
+        if (full_name) {
           user_name = full_name.trim();
         } else {
           user_name = 'N/A';
@@ -687,16 +691,16 @@ class Grid extends React.Component {
     }
     return (
       <Select
-      key='4'
-      maxTagTextLength={10}
-      showSearch
-      allowClear
-      optionFilterProp="label" 
-      style={{ width: '160px', marginRight: 10 }}
-      placeholder='Search by Users'
-      onChange={this.selectUserFilter}>
-      {usersList && usersList}
-    </Select>
+        key='4'
+        maxTagTextLength={10}
+        showSearch
+        allowClear
+        optionFilterProp="label"
+        style={{ width: '160px', marginRight: 10 }}
+        placeholder='Search by Users'
+        onChange={this.selectUserFilter}>
+        {usersList && usersList}
+      </Select>
     );
   }
 
@@ -712,9 +716,38 @@ class Grid extends React.Component {
 
   handleRangeValue = (value, mode) => {
     const date = value.map((item) => moment(item).format('YYYY-MM-DD'));
-    const {setRangeDate, getCustomerInvoices} =this.props;
+    const { setRangeDate, getCustomerInvoices } = this.props;
     setRangeDate(date, mode);
     getCustomerInvoices();
+  }
+
+  handleExportButton = () => {
+    const { getExcelRecord } = this.props;
+    getExcelRecord().then((data) => {
+      const { invoices } = data;
+      if (!invoices || !invoices.length) return;
+
+      const columns = this.columnApi
+        .getAllDisplayedColumns()
+        .map(({ colDef }) => colDef)
+        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+      exportAsXlsx({
+        gridData: invoices,
+        columns,
+        sheetName: 'Invoices',
+        fileName: `Invoices_${Date.now()}`,
+      })
+    })
+  }
+
+  openDrawer = () => {
+    this.setState({ openDrawer: true });
+    const { getAggregatedColumns } = this.props;
+    getAggregatedColumns();
+  }
+  closeDrawer = () => {
+    this.setState({ openDrawer: false })
   }
 
 
@@ -740,8 +773,8 @@ class Grid extends React.Component {
           style={{ height: '91px' }}
           title='Shipment Invoices'
           extra={[
-            <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
-            <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,
+            <Text key='1' strong style={{ marginRight: 10 }}>{invoiceStatus}</Text>,
+            <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleInvoiceStatus} />,
             <Select
               key='3'
               showSearch
@@ -760,7 +793,7 @@ class Grid extends React.Component {
             <Input
               suffix={
                 <Tooltip title="Invoice/ShipmentID/Shipment Name">
-                  <Icon type="question-circle"/>
+                  <Icon type="question-circle" />
                 </Tooltip>
               }
               key='5'
@@ -768,8 +801,16 @@ class Grid extends React.Component {
               placeholder="Search"
               style={{ width: 150 }}
             />,
-            <div style={{marginTop: '10px'}} key="6">
-              <div style={{float: 'right'}}>
+            <Tooltip title="Export as xlsx">
+              <Button
+                style={{ marginRight: '3px' }}
+                type="primary"
+                icon="export"
+                onClick={this.handleExportButton}
+              />
+            </Tooltip>,
+            <div style={{ marginTop: '10px' }} key="6">
+              <div style={{ float: 'right' }}>
                 <RangePicker
                   style={{ marginRight: '3px', width: 300 }}
                   placeholder={["Shipped Start Date", "End Date"]}
@@ -813,7 +854,12 @@ class Grid extends React.Component {
         </Spin>
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
           <Row gutter={24}>
-            <Col span={22}>
+            <Col span={3}>
+              <div style={{ marginLeft: '5px' }}>
+                <Button key="3" type="primary" onClick={this.openDrawer}>Show Combined Stats</Button>
+              </div>
+            </Col>
+            <Col span={20}>
               <Pagination
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
@@ -829,13 +875,13 @@ class Grid extends React.Component {
             </Col>
             <Col span={1}>
               <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload" />
               </div>
             </Col>
           </Row>
         </div>
         <div style={{ height: '80px', marginTop: '14px' }}>
-          <ShipmentInovicesState {...this.props}/>
+          <ShipmentInovicesState {...this.props} />
         </div>
         <Modal
           width='50%'
@@ -849,13 +895,23 @@ class Grid extends React.Component {
           okButtonProps={fetching && { disabled: true, loading: true }}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
-            <div>
-              <p> <strong> User: </strong> {full_name || 'N/A'}</p>
-              <p> <strong> Email: </strong> {email}</p>
-              <Divider />
-              <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
-            </div>
+          <div>
+            <p> <strong> User: </strong> {full_name || 'N/A'}</p>
+            <p> <strong> Email: </strong> {email}</p>
+            <Divider />
+            <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
+          </div>
         </Modal>
+        <Drawer
+          title="Aggregated Records"
+          placement="bottom"
+          closable={true}
+          onClose={this.closeDrawer}
+          visible={this.state.openDrawer}
+          key="Drawer"
+        >
+          <AggregateStats {...this.props} />
+        </Drawer>
       </div>
     );
   }

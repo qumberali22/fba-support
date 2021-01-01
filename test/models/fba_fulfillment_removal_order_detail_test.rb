@@ -19,8 +19,8 @@
 #  removal_fee         :float(24)
 #  currency            :string(255)
 #  user_id             :integer
+#  seller_sku_id       :bigint
 #  inventory_action    :string(255)
-#  seller_sku_id       :integer
 #  fulfilled           :boolean          default(FALSE)
 #  relist_status       :string(255)
 #  relist_message      :text(65535)

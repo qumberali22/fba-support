@@ -272,7 +272,7 @@ class User < ApplicationRecord
   end
 
   def is_warehouse_owner_admin?
-    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).ids
+    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).joins(:role).where(roles: {name: "Manager"}).ids
     user = self.worker? ? warehouse_manager : self
     if user.is_owner?
       true
@@ -692,6 +692,10 @@ class User < ApplicationRecord
 
   def generate_temp_password
     id.to_s + created_at.to_i.to_s
+  end
+
+  def is_not_special_user?
+    email != "test@sales.support.com"
   end
 
 end
