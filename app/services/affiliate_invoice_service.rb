@@ -118,8 +118,9 @@ class AffiliateInvoiceService
   end
 
   def fulfillment_channel(user_sku)
-    "FBA" if user_sku[:fulfillment_channel] == "AMAZON_NA"
-    "FBM" if user_sku[:fulfillment_channel] != "AMAZON_NA"
+    return "FBA" if user_sku[:fulfillment_channel] == "AMAZON_NA"
+
+    return "FBM" if user_sku[:fulfillment_channel] != "AMAZON_NA"
   end
 
   def order_prep_fee(amz_order_quantity, work_orders_quantity, sku_prep_fee)
