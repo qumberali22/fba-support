@@ -678,10 +678,14 @@ class Grid extends React.Component {
           
           updateStrategy(hashForBackend)
             .then((move) => {
-              if (move) {
+              if (move.type != 'UPDATE_STRATEGY_FAILED') {
                 window.location.assign('/react/reprice/strategies');
                 // form.resetFields();
                 // this.resetFormState();
+              }
+              else {
+                loading = false;
+                this.setState((state) => ({ ...state }));
               }
             });
         }
@@ -1095,7 +1099,7 @@ class Grid extends React.Component {
                   <div className="let-thumbnail">
                     <div className="box-section">
                       <div className="wrap ML">
-                        <div className="top-title" style={{ color: 'black' }}>Best Choice</div>
+                        <div className="top-title" style={{ color: 'black' }}>OUR RECOMENDATION</div>
                         <div className="box" onClick={() => this.setState({ strategyType: 'binarySearch' })} style={(strategyType === 'binarySearch') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/ML.svg")}/></div>
                           <div className="text-wrapper" style={{ opacity: 1 }}>
@@ -1105,7 +1109,7 @@ class Grid extends React.Component {
                         </div>
                       </div>
                       <div className="wrap FV">
-                        <div className="top-title">CUSTOMERS SELECTION</div>
+                        <div className="top-title" style={{ color: 'black' }}>Best Choice</div>
                         <div className="box" onClick={() => this.setState({ strategyType: 'algVersionII' })} style={(strategyType === 'algVersionII') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/FV.svg")}/></div>
                           <div className="text-wrapper">
@@ -1115,7 +1119,7 @@ class Grid extends React.Component {
                         </div>
                       </div>
                       <div className="wrap BB">
-                        <div className="top-title">OUR RECOMENDATION</div>
+                        <div className="top-title">CUSTOMERS SELECTION</div>
                         <div className="box" onClick={() => this.setState({ strategyType: 'onlyBuyBox' })} style={(strategyType === 'onlyBuyBox') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/BB.svg")}/></div>
                           <div className="text-wrapper">
@@ -1125,6 +1129,7 @@ class Grid extends React.Component {
                         </div>
                       </div>
                       <div className="wrap LP">
+                        <div className="top-title">CUSTOMERS SELECTION</div>
                         <div className="top-title d-none d-lg-block"></div>
                         <div className="box" onClick={() => this.setState({ strategyType: 'onlyLowest' })} style={(strategyType === 'onlyLowest') ? activeBoxStyle : {}}>
                           <div className="icon"><img src={require("../../../../assets/images/repricer/LP.svg")}/></div>

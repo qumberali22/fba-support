@@ -86,24 +86,16 @@ export const addStrategy = (strategy) => (dispatch, getState) => {
       strategy
     }
   }).then(({ data }) => {
-    const { success, error, strategy } = data;
-    if (success) {
-      notification.success({
-        message: 'Create Strategy',
-        description: 'Strategy has been Created Successfully.',
-        top: 65
-      });
+    const { error, strategy } = data;
+    if (error) throw new Error(error);
 
-      return dispatch({ type: 'ADD_STRATEGY_SUCCESS', payload: { strategy } });
-    }
-
-    notification.error({
+    notification.success({
       message: 'Create Strategy',
-      description: error,
+      description: 'Strategy has been Created Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'ADD_STRATEGY_FAILED' });
+    return dispatch({ type: 'ADD_STRATEGY_SUCCESS', payload: { strategy } });
   }).catch((error) => {
     notification.error({
       message: 'Create Strategy',
@@ -124,24 +116,17 @@ export const updateStrategy = (strategy) => (dispatch, getState) => {
       strategy
     }
   }).then(({ data }) => {
-    const { success, strategy, error } = data;
-    if (success) {
-      notification.success({
-        message: 'Update Strategy',
-        description: 'Strategy has been updated Successfully.',
-        top: 65
-      });
-
-      return dispatch({ type: 'UPDATE_STRATEGY_SUCCESS', payload: { strategy } });
-    }
-
-    notification.error({
+    const { strategy, error } = data;
+    if (error) throw new Error(error);
+    
+    notification.success({
       message: 'Update Strategy',
-      description: error,
+      description: 'Strategy has been updated Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_STRATEGY_FAILED' });
+    return dispatch({ type: 'UPDATE_STRATEGY_SUCCESS', payload: { strategy } });
+
   }).catch((error) => {
     notification.error({
       message: 'Update Strategy',
