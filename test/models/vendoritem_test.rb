@@ -5,7 +5,7 @@
 #  id               :integer          not null, primary key
 #  cost             :decimal(64, 2)   default(0.0), not null
 #  vendortitle      :text(16777215)
-#  vendorasin_id    :integer
+#  vendorasin_id    :bigint
 #  vendor_id        :integer
 #  asin             :string(11)
 #  upc              :string(20)

@@ -30,7 +30,7 @@
 #  instock_date                             :date
 #  outstock_date                            :date
 #  days_instock                             :integer
-#  vendorasin_id                            :integer
+#  vendorasin_id                            :bigint
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null
@@ -46,7 +46,6 @@
 #  is_invalid                               :boolean          default(FALSE), not null
 #  bagger_number                            :integer          default(0)
 #  sku_status                               :string(255)      default("")
-#  sales_velocity                           :float(24)
 #  expected_fullfillment_fee                :float(24)        default(0.0)
 #  expected_order_handling_fee              :float(24)        default(0.0)
 #  expected_pick_pack_fee                   :float(24)        default(0.0)
