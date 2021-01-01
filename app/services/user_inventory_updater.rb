@@ -58,10 +58,12 @@ class UserInventoryUpdater < ApplicationService
     columns_for_inventory_histories = [:price, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
     seller_skus = []
     columns_for_seller_skus = [:id, :unsellable_quantity]
+    seller_skus_ids_in_report = []
     report.each do |line|
       seller_sku = user.seller_skus.find_by(sku: line['sku'])
       next if seller_sku.nil?
 
+      seller_skus_ids_in_report << seller_sku.id
       inventory_histories << {price: line['your-price'],
                               fulfillable_quantity: line['afn-fulfillable-quantity'],
                               unsellable_quantity: line['afn-unsellable-quantity'],
@@ -87,5 +89,24 @@ class UserInventoryUpdater < ApplicationService
       SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity])
     end
 
+    leatest_inventory_history_of_skus_not_in_report = user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).map {|seller_sku| seller_sku.inventory_histories.last}
+    columns_for_inventory_histories_records = [:id, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity]
+    inventory_histories_records = []
+    leatest_inventory_history_of_skus_not_in_report.each do |inventory_history|
+      inventory_histories_records << {id: inventory_history.id,
+        fulfillable_quantity: 0,
+        unsellable_quantity: 0,
+        reserved_quantity: 0,
+        total_quantity: 0,
+        inbound_working_quantity: 0,
+        inbound_shipped_quantity: 0,
+        inbound_receiving_quantity: 0
+      }
+    end
+
+    inventory_histories_records.each_slice(400) do |inventory_histories_record_batch|
+      InventoryHistory.import(columns_for_inventory_histories_records, inventory_histories_record_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
+    end
   end
+
 end
