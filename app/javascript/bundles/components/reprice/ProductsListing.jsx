@@ -474,7 +474,7 @@ class Products extends React.Component {
             <Select
               size='small'
               style={{ width: '100%' }}
-              value={value}
+              value={value || false}
               disabled={isActive}
               onChange={(newValue) => this.handleOnChangedCell({ colDef, newValue, node, oldValue: value })}>
               <Option value={true}>Enable</Option>
