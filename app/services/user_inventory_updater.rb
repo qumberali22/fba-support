@@ -81,6 +81,14 @@ class UserInventoryUpdater < ApplicationService
                     }
     end
 
+    inventory_histories.each_slice(400) do |inventory_history_batch|
+      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch)
+    end
+
+    seller_skus.each_slice(400) do |sku_batch|
+      SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity])
+    end
+    user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).update_all(unsellable_quantity: 0)
     leatest_inventory_history_of_skus_not_in_report = user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).map {|seller_sku| seller_sku.inventory_histories.last}
     columns_for_inventory_histories_records = [:id, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity]
     inventory_histories_records = []
@@ -94,17 +102,6 @@ class UserInventoryUpdater < ApplicationService
         inbound_shipped_quantity: 0,
         inbound_receiving_quantity: 0
       }
-      seller_skus << {id: inventory_history.seller_sku.id,
-        unsellable_quantity: 0
-      }
-    end
-
-    inventory_histories.each_slice(400) do |inventory_history_batch|
-      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch)
-    end
-
-    seller_skus.each_slice(400) do |sku_batch|
-      SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity])
     end
 
     inventory_histories_records.each_slice(400) do |inventory_histories_record_batch|
