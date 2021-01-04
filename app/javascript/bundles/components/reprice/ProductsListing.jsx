@@ -263,12 +263,15 @@ class Products extends React.Component {
       sortable: false
     }, {
       headerName: 'Quantity',
-      field: 'afnFulfillableQuantity',
       width: 100,
       filter: false,
       sortable: false,
-      cellRenderer: ({ value }) => {
-        return value ? value : 'N/A';
+      cellRenderer: ({ data }) => {
+        const { fulfilmentType, afnFulfillableQuantity, mfnFulfillableQuantity } = data;
+        let quatity = 0;
+        if (fulfilmentType === 'AFN') quatity = afnFulfillableQuantity;
+        if (fulfilmentType === 'MFN') quatity = mfnFulfillableQuantity;
+        return quatity || 'N/A';
       }
     }, {
       headerName: 'Price',
