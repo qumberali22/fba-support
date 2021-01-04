@@ -608,8 +608,13 @@ Rails.application.routes.draw do
           get :users
         end
       end
-      resources :drop_ships,  only: [:index, :create, :update, :destroy]
+      resources :drop_ships,  only: [:index, :create, :update, :destroy] do
+        collection do
+          get :orders
+        end
+      end
 
+      resources :mws_order_items,  only: [:update]
       resources :order_invoices, only: [:update]
     end
   end
@@ -772,6 +777,7 @@ Rails.application.routes.draw do
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
   get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
+  get '/react/drop-ships/orders' => 'react/drop_ships#index'
 
   namespace :react do
     resources :seller_skus do

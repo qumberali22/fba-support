@@ -16,8 +16,22 @@ class GenerateAffiliateInvoicesWorker
         s3_pdf = AffiliateInvoiceService.new.create_pdf(month, year, affiliate, sales_data, affiliate_invoice, pallet_charges + shipping_handling_charges)
         s3_csv = AffiliateInvoiceService.new.create_csv(date, month, year, affiliate)
         final_sales_price_profit = sales_data[:profit_with_cost] - (pallet_charges + shipping_handling_charges)
-        affiliate_invoice.update(name: affiliate_invoice.generate_affiliate_invoice_name, sales: sales_data[:sales_unit], cost: sales_data[:cost], profit_with_cost: final_sales_price_profit,
-                                tirty_percent_profit_with_cost: final_sales_price_profit * 0.3, pdf_url: s3_pdf.try(:public_url), csv_url: s3_csv.try(:public_url), updated_at: Time.now)
+        final_sales_price_profit_fulfilled_by_amazon = sales_data[:profit_with_cost_fulfilled_by_amazon] - (pallet_charges + shipping_handling_charges)
+        affiliate_invoice.update(name: affiliate_invoice.generate_affiliate_invoice_name,
+                                 sales: sales_data[:sales_unit],
+                                 sales_by_fbm: sales_data[:sales_unit_fulfilled_by_merchant],
+                                 sales_by_fba: sales_data[:sales_unit_fulfilled_by_amazon],
+                                 cost: sales_data[:cost],
+                                 cost_by_fbm: sales_data[:sales_cost_fulfilled_by_merchant],
+                                 cost_by_fba: sales_data[:sales_cost_fulfilled_by_amazon],
+                                 profit_with_cost: final_sales_price_profit,
+                                 profit_with_cost_by_fbm: sales_data[:profit_with_cost_fulfilled_by_merchant],
+                                 profit_with_cost_by_fba: final_sales_price_profit_fulfilled_by_amazon,
+                                 tirty_percent_profit_with_cost: final_sales_price_profit * 0.3,
+                                 tirty_percent_profit_with_cost_by_fbm: sales_data[:profit_with_cost_fulfilled_by_merchant] * 0.3,
+                                 tirty_percent_profit_with_cost_by_fma: final_sales_price_profit_fulfilled_by_amazon * 0.3,
+                                 pdf_url: s3_pdf.try(:public_url),
+                                 csv_url: s3_csv.try(:public_url))
       end
       AffiliateInvoiceService.new.upload_zip(month, year, manager)
     end
