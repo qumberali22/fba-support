@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
+import { round } from 'lodash';
 
 class Orders extends Component {
 
@@ -48,7 +49,8 @@ class Orders extends Component {
 
   formatAmount = (amount) => {
     let value = 'N/A';
-    if (amount) {
+    if ((amount || amount === 0) && (amount !== 'N/A')) {
+      value = round(amount, 2).toFixed(2);
       value = `$${value}`;
     }
     return value;
