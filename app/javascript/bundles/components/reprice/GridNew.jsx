@@ -284,7 +284,7 @@ class Grid extends React.Component {
       if(hashFromBackend.minMaxPricing.profitType !== 'manualPricing') {
         fieldsData.minimumProfit = hashFromBackend.minMaxPricing.minimumProfit;
         fieldsData.maximumProfit = hashFromBackend.minMaxPricing.maximumProfit;
-        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee ? hashFromBackend.minMaxPricing.fixedFee : '';
+        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee;
       }
     } else {
       this.setState({ profitType: null });
