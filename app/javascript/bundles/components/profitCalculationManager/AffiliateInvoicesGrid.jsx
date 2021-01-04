@@ -150,7 +150,7 @@ class Grid extends React.Component {
         },
         {
           headerName: 'FBA',
-          field: 'tirty_percent_profit_with_cost_by_fba',
+          field: 'tirty_percent_profit_with_cost_by_fma',
           width: 200,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
