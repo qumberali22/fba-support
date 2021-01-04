@@ -96,7 +96,7 @@ class Orders extends Component {
       headerName: 'Sale Price',
       field: 'item_price',
       width: 140,
-      cellRenderer: ({ value }) => formatAmount(value)
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Purchase Date',
