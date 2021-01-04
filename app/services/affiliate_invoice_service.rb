@@ -28,7 +28,7 @@ class AffiliateInvoiceService
     save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf")
     File.open(save_path, 'wb') do |file|
       file << pdf
-      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf", body: open(file, 'rb'), acl: 'public-read'})
+      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new.pdf", body: open(file, 'rb'), acl: 'public-read'})
     end
     s3_pdf_object
   end
