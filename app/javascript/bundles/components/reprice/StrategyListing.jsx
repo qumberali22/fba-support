@@ -48,8 +48,10 @@ class Listing extends React.Component {
   }
 
   getCompetitionTypeText = (value) => {
-    if (value === 'onlyLowest') return 'Only Lowest'
-    if (value === 'onlyBuyBox') return 'Only Buy Box'
+    if (value === 'onlyLowest')   return 'Only Lowest';
+    if (value === 'onlyBuyBox')   return 'Only Buy Box';
+    if (value === 'binarySearch') return 'Machine Learning I';
+    if (value === 'algVersionII') return 'Machine Learning II';
   }
 
   columnDefinitions = [

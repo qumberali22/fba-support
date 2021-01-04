@@ -2,7 +2,8 @@
   "scripts": {
     "start": "concurrently --kill-others \"yarn back-end\" \"yarn front-end\"",
     "front-end": "ruby ./bin/webpack-dev-server",
-    "back-end": "rails s"
+    "back-end": "rails s",
+    "migrate": "bundle exec rake db:migrate"
   },
   "dependencies": {
     "@babel/core": "^7.5.4",
