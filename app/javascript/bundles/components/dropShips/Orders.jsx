@@ -46,6 +46,14 @@ class Orders extends Component {
     return true;
   }
 
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount) {
+      value = `$${value}`;
+    }
+    return value;
+  }
+
   columnDefinition = [
     {
       headerName: 'Order Id',
@@ -85,10 +93,10 @@ class Orders extends Component {
       }
     },
     {
-      headerName: 'Purchase Price',
-      field: 'currency',
+      headerName: 'Sale Price',
+      field: 'item_price',
       width: 140,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => formatAmount(value)
     },
     {
       headerName: 'Purchase Date',
