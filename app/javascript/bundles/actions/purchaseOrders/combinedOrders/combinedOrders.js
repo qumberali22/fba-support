@@ -675,6 +675,7 @@ export const getStatsByOrderId = (orderId) => (dispatch) => {
       order_id: orderId
     }
   }).then(({ data }) => {
+    console.log('this is the data comming from ppoi_based api: ', data);
     return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -765,6 +766,25 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_FOR_COMBINED_ORDERS', payload: { filters } });
 };
 
+export const setReAprovedFilterAction = (bool) => (dispatch, getState) => {
+  const { filters } = getState().combinedOrders;
+  const filterIndex = findIndex(filters, { field: 're_approved_invoices' });
+  if (filterIndex === -1) {
+    if (bool) {
+      filters.push({
+        field: 're_approved_invoices',
+        operator: '=',
+        value: bool
+      });
+    }
+  } else if (bool) {
+    filters[filterIndex].value = bool;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_FOR_COMBINED_ORDERS', payload: { filters } })
+}
+
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageNumber } });
 };
@@ -821,21 +841,50 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
   });
 };
 
-export const downloadFile = (url) => (dispatch, getState) => {
+export const downloadFile = (urls) => (dispatch, getState) => {
 
-  axios({
-    method: 'GET',
-    url,
-    responseType: 'arraybuffer',
-    headers: {
-      'Accept': 'application/pdf'
-    }
-  }).then(({ data }) => {
-    const blob = new Blob([data], {
-      type: 'application/pdf'
+  const promises = urls.map((url) =>
+    axios({
+      method: 'GET',
+      url: url,
+      responseType: 'blob'
+    })
+  )
+
+  console.log('these are the promises: ', promises)
+
+  Promise.all(promises).then((reponses) => {
+    reponses.forEach(({ data }, index) => {
+      const blob = new Blob([data], { type: 'arraybuffer' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `invoice_${index}.pdf`);
+      link.click();
     });
-    FileSaver.saveAs(blob, 'download.pdf')
-  }).catch((error) => {
-    console.log(error);
   })
+
+}
+
+export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
+  console.log('these are the po_code and userId: ', po_code, userId);
+
+
+  // axios({
+  //   method: 'GET',
+  //   // url: '',
+  //   params: {
+  //     po_code,
+  //     user_id: userId
+  //   }
+  // })
+  //   .then(({ data }) => {
+
+  //   })
+  //   .catch((error) => {
+  //     notification.error({
+  //       message: 'UPDATE VENDOR INVOICE AMOUNT',
+  //       description: error.message,
+  //       top: 65
+  //     });
+  //   })
 }

@@ -76,9 +76,16 @@ class JournalGrid extends Component {
     }
   ]
 
+  onKeywordFilterChange = _.debounce(({ target: { value } }) => {
+    console.log('this is the value witten for keyword: ', value);
+    const { searchByKeyword } = this.props;
+    searchByKeyword(value);
+  }, 500)
+
   defaultColDef = {
     resizable: true
   }
+
 
   render() {
     const { fetchJournals, pagination, total } = this.props;
@@ -101,9 +108,16 @@ class JournalGrid extends Component {
             >
               {/* {usersList && usersList} */}
             </Select>,
-            <Input key='2' placeholder="Search" style={{ marginRight: '5px', width: '200px' }}
+            <Input
+              key='2'
+              placeholder="Search"
+              style={{ marginRight: '5px', width: '200px' }}
+              onChange={(e) => {
+                e.persist();
+                this.onKeywordFilterChange(e);
+              }}
               suffix={
-                <Tooltip title="Order ID">
+                <Tooltip title="Order ID/PO #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

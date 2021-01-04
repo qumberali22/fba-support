@@ -37,8 +37,8 @@ const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoic
 const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPayment, savePaymentData, closeDrawer, balanceDue, creditAmount, userId) => {
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
-      setisAddNewCard(true);
-      getUserCards({ userId });
+    setisAddNewCard(true);
+    getUserCards({ userId });
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
@@ -49,35 +49,119 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   }
 };
 
-const handleApproveInvoice = (props, pendingPoIndexId) => {
-  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference } = props;
-  approveInvoice(pendingPoIndexId).then(({ payload }) => {
-    const { poData, orderData } = payload;
-    const { invoice_approved_at } = poData;
-    const updatedDrawerExtras = {
-      ...drawerExtras,
-      invoice_approved_at
-    };
-    setDrawerExtras(updatedDrawerExtras);
+const getPreSignedUrl = (invoice_name, invoice_type) => {
+  console.log('the name and type of invoice is this : ', invoice_name, invoice_type);
+  return null;
 
-    const updatedSubGridNodeReference = nodeReference;
-    extend(updatedSubGridNodeReference.data, {
-      ...poData
-    });
-    subGridApi.refreshCells({
-      rowNode: [updatedSubGridNodeReference],
-      force: true
-    });
+  // return axios({
+  //   method: 'POST',
+  //   // url: `/api/v2/outbound_shipments/presigned_urls`,
+  //   data: {
+  //     file_list: JSON.stringify([
+  //       {
+  //         file_name: name,
+  //         content_type: type
+  //       }
+  //     ])
+  //   }
+  //     .then(({ data }) => {
+  //       const { urls } = data || {};
 
-    const updatedMainGridNodeReference = mainGridNodeReference;
-    extend(updatedMainGridNodeReference.data, {
-      ...orderData
-    });
-    gridApi.refreshCells({
-      rowNode: [updatedMainGridNodeReference],
-      force: true
-    });
+  //       if (!urls || !urls.length) {
+  //         throw new Error('Presigned URL not found');
+  //       }
+  //       return { presignedUrl: urls[0] };
+  //     })
+  // })
+}
+
+const handleFileObjectToBuffer = (invoicePdf) => {
+  const lts = invoicePdf.split(',');
+
+  const blob = new Blob([lts], {
+    type: 'application/pdf'
   });
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsArrayBuffer(blob);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  });
+}
+
+const uploadToS3 = ({ url, buffer, type, name }) => {
+  return axios({
+    method: 'PUT',
+    url,
+    data: buffer,
+    headers: { 'Content-Type': type },
+    // onUploadProgress: ({ loaded, total }) => onProgress({ percent: (loaded / total) * 100 })
+  }).then(() => {
+
+  })
+    .catch((error) => {
+
+    })
+  // .then(() => onSuccess({
+  //   url: url.split(/[?#]/)[0],
+  //   name
+  // }))
+  // .catch((error) => onError(error));
+};
+
+const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name) => {
+  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
+  let name = `${userId}_${po_name}_1.pdf`;
+  let type = 'application/pdf';
+
+  // approveInvoice(pendingPoIndexId).then(({ payload }) => {
+  //   const { poData, orderData } = payload;
+  //   const { invoice_approved_at } = poData;
+  //   const updatedDrawerExtras = {
+  //     ...drawerExtras,
+  //     invoice_approved_at
+  //   };
+
+  Promise.all([
+    getPreSignedUrl(`${userId}_${po_name}_1.pdf`, 'application/pdf'),
+    handleFileObjectToBuffer(invoicePdf)
+  ]).then(([url, buffer]) => {
+    console.log('this is the buffer: ', buffer);
+
+    this.uploadToS3({
+      url,
+      buffer,
+      type,
+      // onProgress,
+      // onError,
+      // onSuccess,
+      name
+    });
+  })
+
+
+  //   setDrawerExtras(updatedDrawerExtras);
+
+  //   const updatedSubGridNodeReference = nodeReference;
+  //   extend(updatedSubGridNodeReference.data, {
+  //     ...poData
+  //   });
+  //   subGridApi.refreshCells({
+  //     rowNode: [updatedSubGridNodeReference],
+  //     force: true
+  //   });
+
+  //   const updatedMainGridNodeReference = mainGridNodeReference;
+  //   extend(updatedMainGridNodeReference.data, {
+  //     ...orderData
+  //   });
+  //   gridApi.refreshCells({
+  //     rowNode: [updatedMainGridNodeReference],
+  //     force: true
+  //   });
+  // });
+
 };
 
 const handleChargeForCredit = (props) => {
@@ -107,7 +191,7 @@ const handleChargeForCredit = (props) => {
       const { status } = payload;
       if (status) {
         const { pendingPoIndex, user: updatedUser } = payload;
-        const { 
+        const {
           is_credit_added: isCreditAdded,
           credit_issued: creditIssued,
           credit_issued_at: creditIssuedAt
@@ -167,9 +251,10 @@ const InvoicePdfPreview = (props) => {
     skipCreditSubCharge,
     fetchingForUpdate,
     subGridApi,
-    nodeReference
+    nodeReference,
   } = props;
   const {
+    po_name,
     balanceDue,
     charged: isInvoiceAlreadyCharged,
     user,
@@ -209,31 +294,31 @@ const InvoicePdfPreview = (props) => {
         width='70%'
         onClose={closeDrawer}
         visible={isPdfDrawerVisible}>
-          <div id='mainDivForCombinedOrderInvoicePdfPreview' style={{ height: 'calc(100% - 110px)' }}>
-            <iframe src={ invoicePdf } type='application/pdf' style={{
-                overflow: 'auto',
-                width: '100%',
-                height: '100%'
-              }} internalinstanceid='30' >
-            </iframe>
-          </div>
-          <div
-            style={{
-              height: '110px',
-              position: 'absolute',
-              right: 0,
-              bottom: 0,
-              width: '100%',
-              borderTop: '1px solid #e9e9e9',
-              padding: '10px 16px',
-              background: '#fff',
-              textAlign: 'right',
-            }}>
-            {
-              (pdfType === 'salesOrder' && Number(balanceDue) > 0) ?
+        <div id='mainDivForCombinedOrderInvoicePdfPreview' style={{ height: 'calc(100% - 110px)' }}>
+          <iframe src={invoicePdf} type='application/pdf' style={{
+            overflow: 'auto',
+            width: '100%',
+            height: '100%'
+          }} internalinstanceid='30' >
+          </iframe>
+        </div>
+        <div
+          style={{
+            height: '110px',
+            position: 'absolute',
+            right: 0,
+            bottom: 0,
+            width: '100%',
+            borderTop: '1px solid #e9e9e9',
+            padding: '10px 16px',
+            background: '#fff',
+            textAlign: 'right',
+          }}>
+          {
+            (pdfType === 'salesOrder' && Number(balanceDue) > 0) ?
               <div>
                 {
-                  salesConfirmationEmailSentAt && 
+                  salesConfirmationEmailSentAt &&
                   <p style={{ float: 'left', marginTop: '8px' }}>
                     <b>Last Email Sent At: </b>
                     {moment(salesConfirmationEmailSentAt).format('LL - hh:mm A')}
@@ -244,60 +329,60 @@ const InvoicePdfPreview = (props) => {
                     style={{ marginLeft: 7, marginRight: 5 }}
                     icon='envelope'
                   />
-                  {fetchingForEmail ? 'Sending Email' : 'Send Email' }
+                  {fetchingForEmail ? 'Sending Email' : 'Send Email'}
                 </Button>
                 <Button
                   style={{ marginLeft: 5 }}
-                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)} 
-                  disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
-                  icon='dollar' 
+                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)}
+                  disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
+                  icon='dollar'
                   loading={fetchingForCharging}
                   type="primary">
-                    {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged'  : 'Charge') }
+                  {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge')}
                 </Button>
                 <Button
-                  disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
-                  type='primary' 
+                  disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
+                  type='primary'
                   icon='check-circle'
                   loading={fetchingForMarkingInvoice}
-                  onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)} 
+                  onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)}
                   style={{ marginLeft: 5 }}>
-                    {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
+                  {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
                 </Button>
-              </div> : 
+              </div> :
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
-              <Button
-                onClick={() => handleChargeForCredit(props)} 
-                disabled={fetchingForCharging || isCreditAdded} 
-                icon='dollar' 
-                loading={fetchingForCharging}
-                type="primary">
-                  {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit') }
-              </Button> : 
-              pdfType === 'simple' &&
-              <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId)} type='primary' icon='check-circle'>
-                {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve' }
-              </Button>)
+                <Button
+                  onClick={() => handleChargeForCredit(props)}
+                  disabled={fetchingForCharging || isCreditAdded}
+                  icon='dollar'
+                  loading={fetchingForCharging}
+                  type="primary">
+                  {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
+                </Button> :
+                pdfType === 'simple' &&
+                <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name)} type='primary' icon='check-circle'>
+                  {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
+                </Button>)
+          }
+        </div>
+        <PaymentModal
+          isAddNewCard={isAddNewCard}
+          {...props}
+          closeModal={(close, distroStripeId, charged) => {
+            if (distroStripeId) {
+              savePaymentData(distroStripeId, charged);
             }
-          </div>
-          <PaymentModal
-            isAddNewCard={isAddNewCard}
-            {...props}
-            closeModal={(close, distroStripeId, charged) => {
-              if (distroStripeId) {
-                savePaymentData(distroStripeId, charged);
-              }
-              setisAddNewCard(false)
-            }}
-          />
-          <MarkAsChargedInvoiceModal 
-            isMarkAsChargedInvoiceModalOpen={isMarkAsChargedInvoiceModalOpen}
-            setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
-            subGridApi={subGridApi}
-            nodeReference={nodeReference}
-            {...props}
-          />
-        </Drawer>
+            setisAddNewCard(false)
+          }}
+        />
+        <MarkAsChargedInvoiceModal
+          isMarkAsChargedInvoiceModalOpen={isMarkAsChargedInvoiceModalOpen}
+          setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
+          subGridApi={subGridApi}
+          nodeReference={nodeReference}
+          {...props}
+        />
+      </Drawer>
     </div>
   );
 };

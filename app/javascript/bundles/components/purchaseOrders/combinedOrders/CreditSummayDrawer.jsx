@@ -130,7 +130,6 @@ const CreditSummayDrawer = (props) => {
     creditSummaryData,
     resetCreditSummaryData
   } = props;
-  console.log('Credit Summary is this: ', creditSummaryData);
   const { user } = drawerExtras || {};
   const columnDefinitions = getColumnDefinitions(props);
   const {

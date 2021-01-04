@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch } from 'antd';
 import FileSaver from 'file-saver'
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
@@ -421,7 +421,11 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           cellRendererFramework: (params) => {
             console.log('these are the parmas: ', params);
             const { data, node } = params;
-            const { charged, invoice_approved_at } = data;
+            const { charged, invoice_approved_at, user, po_name } = data;
+            const { id } = user;
+            console.log('po_code', po_name + 'userId', id);
+            const { getApprovedData } = props;
+            let pdfData = data;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -439,8 +443,11 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       <Button
                         style={{ marginLeft: 5 }}
                         onClick={() => {
+                          if (invoice_approved_at !== null) {
+                            getApprovedData(po_name, id);
+                          }
                           setNodeReference(node);
-                          handleViewSimplePdf(data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)
+                          handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)
                         }}
                         size='small'>
                         <Icon theme='filled' style={{ color: '#959598' }} type='file' />
@@ -503,7 +510,8 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
 
 };
 const handleClicked = (downloadFile) => {
-  downloadFile('https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf');
+  const b = ['https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'];
+  downloadFile(b);
 }
 // const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
 //   const pdfType = 'credit'
@@ -633,8 +641,11 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   setDrawerExtras({
     ...data,
     pdfType,
-    balanceDue
+    balanceDue,
   });
+  console.log('this is the pdfPreveiw: ', previewPDF);
+  // const some = previewPDF.split('/');
+  // console.log('pdf preveiw splitting: ', some[]);
   setInvoicePDF(previewPDF);
   setIsPdfDrawerVisible(true);
 }
@@ -970,7 +981,6 @@ const getColumnDefinitions = (props, setIsPendingPoDrawerOpen, setDrawerExtras) 
       pinned: 'right',
       width: 190,
       cellRendererFramework: (params) => {
-        console.log('these are the params', params);
         const { data } = params;
         const { order_id: orderId, invoice_file_url } = data;
         const isDownloadButtonDisabled = invoice_file_url ? false : true;
@@ -1088,6 +1098,11 @@ const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, se
   });
 };
 
+
+const setReAprovedFilter = (val, setReAprovedFilterAction) => {
+  setReAprovedFilterAction(val);
+}
+
 const Grid = (props) => {
   const {
     pagination,
@@ -1104,7 +1119,8 @@ const Grid = (props) => {
     confirmPayment,
     getStatsByOrderId,
     updatePendingPoIndices,
-    resetCards
+    resetCards,
+    setReAprovedFilterAction
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1125,6 +1141,7 @@ const Grid = (props) => {
         style={{ height: '54px' }}
         title='Combined Orders'
         extra={[
+          <Switch key="switch" checkedChildren="Re-Aproved Invoices" unCheckedChildren="Re-Aproved Invoices" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction)} />,
           <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);
@@ -1262,6 +1279,7 @@ const Grid = (props) => {
           }}
           isPdfDrawerVisible={isPdfDrawerVisible}
           addNewCard={addNewCard}
+          invoicePdf={invoicePdf}
           {...props}
         />
       </div>

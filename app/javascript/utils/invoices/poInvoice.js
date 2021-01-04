@@ -132,8 +132,8 @@ const generateSubscriptionInvoicePDF = ({
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
 
@@ -342,8 +342,8 @@ const generateCreditMemoPDF = (poData) => {
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
 
@@ -510,8 +510,8 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
       if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
@@ -638,6 +638,8 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
 
 export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge }) => {
   const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
+  // const re = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
+  // console.log('this is ...........: ', re);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };
