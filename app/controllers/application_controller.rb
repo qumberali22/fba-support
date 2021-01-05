@@ -147,7 +147,7 @@ class ApplicationController < ActionController::Base
   def check_company
     return unless current_user
 
-    redirect_to react_companies_path if current_user.company_id.nil? and current_user.is_not_special_user?
+    redirect_to react_companies_path if current_user.company.blank? and current_user.is_not_special_user?
   end
 
 end
