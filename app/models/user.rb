@@ -272,7 +272,7 @@ class User < ApplicationRecord
   end
 
   def is_warehouse_owner_admin?
-    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).ids
+    owner_warehouses = User.where(company_id: Address.owner_addresses.map(&:addressable_id)).joins(:role).where(roles: {name: "Manager"}).ids
     user = self.worker? ? warehouse_manager : self
     if user.is_owner?
       true
@@ -314,9 +314,9 @@ class User < ApplicationRecord
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:prep_fee] = sales_data[:prep_fee]
         hash[:beta_prep_fee] = sales_data[:beta_prep_fee]
-        hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee]
-        hash[:beta_sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:beta_prep_fee]
-        hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs - sales_data_without_cost[:prep_fee]
+        hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee]
+        hash[:beta_sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:beta_prep_fee]
+        hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:total_other_finances].to_f.abs - sales_data_without_cost[:prep_fee]
       end
     end
   end
@@ -324,11 +324,19 @@ class User < ApplicationRecord
   def sales_data(start_date, end_date)
     sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true)
     {
-      sales_unit: sales_data[:total_units_sold],
-      sales_cost: sales_data[:total_sale_amount],
-      cost: sales_data[:total_sale_cost_price],
-      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee],
-      prep_fee: sales_data[:prep_fee]
+      sales_unit:                             sales_data[:total_units_sold],
+      sales_unit_fulfilled_by_merchant:       sales_data[:total_units_sold_fulfilled_by_merchant],
+      sales_unit_fulfilled_by_amazon:         sales_data[:total_units_sold_fulfilled_by_amazon],
+      sales_cost:                             sales_data[:total_sale_amount],
+      sales_cost_fulfilled_by_merchant:       sales_data[:total_sale_amount_fulfilled_by_merchant],
+      sales_cost_fulfilled_by_amazon:         sales_data[:total_sale_amount_fulfilled_by_amazon],
+      cost:                                   sales_data[:total_sale_cost_price],
+      cost_fulfilled_by_merchant:             sales_data[:total_sale_cost_price_fulfilled_by_merchant],
+      cost_fulfilled_by_amazon:               sales_data[:total_sale_cost_price_fulfilled_by_amazon],
+      profit_with_cost:                       sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] - sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f.abs - sales_data[:total_promotions_fulfilled_by_merchant].to_f.abs - sales_data[:total_other_finances_fulfilled_by_merchant].to_f.abs,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] - sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f.abs - sales_data[:total_promotions_fulfilled_by_amazon].to_f.abs - sales_data[:total_other_finances_fulfilled_by_amazon].to_f.abs - sales_data[:prep_fee],
+      prep_fee:                               sales_data[:prep_fee]
     }
   end
 
@@ -684,6 +692,10 @@ class User < ApplicationRecord
 
   def generate_temp_password
     id.to_s + created_at.to_i.to_s
+  end
+
+  def is_not_special_user?
+    email != "test@sales.support.com"
   end
 
 end

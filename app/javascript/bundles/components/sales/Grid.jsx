@@ -681,32 +681,32 @@ class Grid extends React.Component {
   createSalesListFromData = (aggregate_data) => {
     const salesList = [];
     Object.entries(aggregate_data).forEach(([key, value]) => {
-      if (key.includes('orders')){
+      if (key === 'total_orders'){
         salesList.push({key: 'Orders', value, color: '#E9AD02'});
-      } else if (key.includes('units')) {
+      } else if (key === 'total_units_sold') {
         salesList.push({ key: 'Units Sold', value, color: '#27292A' });
-      } else if (key.includes('amount')) {
+      } else if (key === 'total_sale_amount') {
         const sales = this.formatAmount(value);
         salesList.push({ key: 'Sale', value: sales, color: '#DEDEDE' });
-      } else if (key.includes('total_sale_cost_price')) {
+      } else if (key === 'total_sale_cost_price') {
         const costPrice = this.formatAmount(value);
         salesList.push({ key: 'Cost Price', value: costPrice, color: '#1679C1' });
-      } else if (key.includes('amazon')) {
+      } else if (key === 'total_amazon_fee') {
         const amazonFees = this.formatAmount(value);
         salesList.push({ key: 'Amazon Fees', value: amazonFees, color: '#CF191A' });
-      } else if (key.includes('taxes')) {
+      } else if (key === 'total_taxes') {
         const taxes = this.formatAmount(value);
         salesList.push({ key: 'Taxes', value: taxes, color: '#D837FF' });
-      } else if (key.includes('promotions')) {
+      } else if (key === 'total_promotions') {
         const promotions = this.formatAmount(value);
         salesList.push({ key: 'Promotions', value: promotions, color: 'orange' });
-      } else if (key.includes('finances')) {
+      } else if (key === 'total_other_finances') {
         const finances = this.formatAmount(value);
         salesList.push({ key: 'Others', value: finances, color: '#965B33' });
-      } else if (key.includes('gross')) {
+      } else if (key === 'total_gross_profit') {
         const grossProfit = this.formatAmount(value);
         salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
-      } else if (key.includes('net')) {
+      } else if (key === 'total_net_profit') {
         const netProfit = this.formatAmount(value);
         salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
       }

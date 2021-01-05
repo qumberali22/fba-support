@@ -7,11 +7,14 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
-import {exportAsXlsx} from '../../actions/utils/export';
+import { exportAsXlsx } from '../../actions/utils/export';
 import SuperSelect from '../customComponents/SuperSelect';
+import RelabelModal from './RelabelModal';
+import AddToWorkOrderModal from './AddToWorkOrderModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
+const { Group } = Input;
 library.add(faWarehouse);
 
 const sideBar = {
@@ -83,7 +86,7 @@ class Grid extends React.Component {
     const { addItemForPO } = this.props;
     const { selectedRow, quantityForPO } = this.state;
     const { sellable_quantity } = selectedRow;
-    if (locationItemId){
+    if (locationItemId) {
       if (quantityForPO <= sellable_quantity) {
         addItemForPO(locationItemId, quantity).then(() => {
           this.clearLocalState();
@@ -114,7 +117,7 @@ class Grid extends React.Component {
       okType: 'danger',
       cancelText: 'No',
       onOk() {
-        if (userId && locationId && storedItemId){
+        if (userId && locationId && storedItemId) {
           removeStoredItem(userId, locationId, storedItemId).then(() => {
             getStorageLocationsItems();
           });
@@ -131,9 +134,9 @@ class Grid extends React.Component {
 
   updateUnSellableQuantity = (params) => {
     if (params.newValue != params.oldValue) {
-      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))) {
         const quantity = Number(params.newValue);
-        if (quantity > 0){
+        if (quantity > 0) {
           const { data, node } = params;
           const { location, user, stored_item } = data
           const { id: locationId } = location || {};;
@@ -154,22 +157,22 @@ class Grid extends React.Component {
         }
 
       } else {
-          notification.warning({
-            message: 'Please enter a valid quantity!',
-            duration: 3,
-            top: 60
-          });
+        notification.warning({
+          message: 'Please enter a valid quantity!',
+          duration: 3,
+          top: 60
+        });
       }
     }
-    
+
     return false;
   }
 
   updateSellableQuantity = (params) => {
     if (params.newValue != params.oldValue) {
-      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))) {
         const quantity = Number(params.newValue);
-        if (quantity > 0){
+        if (quantity > 0) {
           const { data, node } = params;
           const { location, user, stored_item } = data
           const { id: locationId } = location || {};;
@@ -190,28 +193,35 @@ class Grid extends React.Component {
         }
 
       } else {
-          notification.warning({
-            message: 'Please enter a valid quantity!',
-            duration: 3,
-            top: 60
-          });
+        notification.warning({
+          message: 'Please enter a valid quantity!',
+          duration: 3,
+          top: 60
+        });
       }
     }
-    
+
     return false;
   }
+
+  showModalForReList = (selectedRow) => {
+    this.setState({
+      isModalForReListVisible: true,
+      selectedRow
+    });
+  };
 
   columnDefinitions = [
     {
       headerName: "Warehouse",
       field: "location.warehouse.name",
-      width: 190,
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: "Location",
       field: "location",
-      width: 130,
+      width: 100,
       cellRenderer: ({ value }) => {
         const { pallet, row } = value || {};
         if (pallet && row) {
@@ -223,24 +233,14 @@ class Grid extends React.Component {
     {
       headerName: 'User',
       field: 'user.full_name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Vendor',
       field: 'stored_item.vendor_obj.name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      width: 120,
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Stored Item',
@@ -248,43 +248,38 @@ class Grid extends React.Component {
         {
           headerName: 'Asin',
           field: 'stored_item.asin',
+          width: 110,
+          cellRenderer: ({ value }) => (value || 'N/A')
+        }, {
+          headerName: 'UPC',
+          field: 'stored_item.vendorasin.upc',
           width: 120,
-          cellRenderer: ({ value }) => {
-            if (value) {
-              return value;
-            }
-            return 'N/A';
-          }
+          cellRenderer: ({ value }) => (value || 'N/A')
         }
       ]
     },
     {
       headerName: 'Title',
       field: 'stored_item.seller_sku.item_name',
-      width: 250,
+      width: 200,
       cellRenderer: ({ value, data }) => {
         const { stored_item } = data || {};
         const { vendorasin, vendortitle } = stored_item || {};
         const { name } = vendorasin || {};
-        return name || value || vendortitle;
+        return name || value || vendortitle || 'N/A';
       }
     },
     {
       headerName: 'SKU',
       field: 'stored_item.seller_sku.sku',
       width: 170,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Gated Status',
       field: 'stored_item.seller_sku.sku_status',
       width: 170,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Quantity',
@@ -311,7 +306,7 @@ class Grid extends React.Component {
           width: 100,
           editable: ({ data }) => !data.outbound_shipment_id,
           valueSetter: this.updateUnSellableQuantity,
-          cellRendererFramework: ({ value, data}) => {
+          cellRendererFramework: ({ value, data }) => {
             const { outbound_shipment_id } = data || {};
             return (
               <div>
@@ -322,7 +317,7 @@ class Grid extends React.Component {
           }
         },
         {
-          headerName: 'Staging',
+          headerName: 'Pending',
           field: 'staging_quantity',
           width: 100,
           cellRenderer: ({ value }) => {
@@ -359,8 +354,8 @@ class Grid extends React.Component {
           cellRendererFramework: ({ value }) => {
             return (
               <div>
-                {value ? 
-                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+                {value ?
+                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300' : '#FF5555')}>{value}</Tag>
                   : 'N/A'
                 }
               </div>
@@ -380,23 +375,44 @@ class Grid extends React.Component {
       ]
     },
     {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL HH:mm') : 'N/A')
+    },
+    {
       headerName: 'Actions',
       field: 'actions',
-      width: 90,
+      width: 190,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id } = data || {};
+        const { location, user, stored_item, sellable_quantity, staging_quantity, outbound_shipment_id, relist_status, id } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
-        const { id: storedItemId } = stored_item || {};
+        const { id: storedItemId, seller_sku } = stored_item || {};
+        const { sku_status, stranded } = seller_sku || {};
+
+
         const showRemoveButton = () => {
+
+          if (outbound_shipment_id) {
+            return (
+              <Tooltip title={`You can't as relative Work Order Exist`}>
+                <Button
+                  disabled={outbound_shipment_id}
+                  size='small'>
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            );
+          }
+
           return (
-            
             <Tooltip title='Remove Item'>
               <Button
-                disabled={outbound_shipment_id}
                 size='small'
                 onClick={() => {
                   this.showDeleteConfirm(userId, locationId, storedItemId);
@@ -411,7 +427,7 @@ class Grid extends React.Component {
           return (
             <Tooltip title='Add to PO'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
                   nodeToBeUpdated = node;
@@ -427,10 +443,100 @@ class Grid extends React.Component {
           );
         }
 
+        const showAddToWorkOrderButton = () => {
+          if (['Pending'].includes(relist_status) || outbound_shipment_id || !(seller_sku) || sku_status !== 'OK' || stranded === true) {
+            let tooltip = 'Re labeling is still in progress';
+            if (outbound_shipment_id) {
+              tooltip = 'It is already exist in Work Order';
+            } else if (!(stored_item && stored_item.seller_sku)) {
+              tooltip = 'Relabel first as no SKU attached';
+            } else if (sku_status !== 'OK' || stranded === true) {
+              tooltip = 'Product is still Gated';
+            }
+
+            return (
+              <Tooltip title={tooltip}>
+                <Button
+                  disabled={true}
+                  size='small'
+                  icon='inbox'>
+                </Button>
+              </Tooltip>
+            );
+          }
+
+          return (
+            <Tooltip title='Add to Work Order'>
+              <Button
+                size='small'
+                icon='inbox'
+                onClick={() => {
+                  nodeToBeUpdated = node;
+                  this.setState({
+                    isAddToWorkOrderOpen: true,
+                    selectedRow: data
+                  });
+                }}>
+              </Button>
+            </Tooltip>
+          );
+        }
+
+        const showRelabelButton = () => {
+          if (['Pending', 'Completed'].includes(relist_status) || outbound_shipment_id) {
+            let tooltip = 'Re labeling is still in progress';
+            if (outbound_shipment_id) {
+              tooltip = `You can't as it exist over Work Order`;
+            } else if (relist_status === 'Completed') {
+              tooltip = 'You already relabelled the product.';
+            }
+
+            return (
+              <Tooltip title={tooltip}>
+                <Button
+                  disabled={true}
+                  size='small'
+                  icon='retweet'>
+                  Relabel
+                </Button>
+              </Tooltip>
+            );
+          }
+
+          return (
+            <Button
+              size='small'
+              onClick={() => {
+                nodeToBeUpdated = node;
+                this.showModalForReList(data)
+              }}
+              icon='retweet'>
+              Relabel
+            </Button>
+          );
+        }
+
         return (
-          <div style={{textAlign:'center'}}>
+          <Group>
+            <Tooltip
+              title={!seller_sku ? "Can't Re-verify Gated" : "Re-verify Gated"}
+            >
+              <Button
+                disabled={!seller_sku}
+                size="small"
+                onClick={() => {
+                  nodeToBeUpdated = node
+                  return this.handleReverifyButton(id)
+                }}
+              >
+                <Icon type="sync" />
+              </Button>
+
+            </Tooltip>
+            {showAddToWorkOrderButton()}
+            {showRelabelButton()}
             {showRemoveButton()}
-          </div>
+          </Group>
         );
       }
     }
@@ -442,6 +548,19 @@ class Grid extends React.Component {
       selectedRow
     });
   };
+
+  handleReverifyButton = (id, node) => {
+    const { reverifyGated } = this.props;
+    reverifyGated(id).then((data) => {
+      const { payload } = data;
+      if (nodeToBeUpdated) {
+        nodeToBeUpdated.data = payload.location_item;
+        this.gridApi.redrawRows({
+          rowNodes: [nodeToBeUpdated]
+        })
+      }
+    })
+  }
 
   verifyAsin = (e) => {
     const asin = e.target.value;
@@ -479,13 +598,13 @@ class Grid extends React.Component {
           destroyOnClose={true}
           onOk={() => this.addItemToPo(id, quantityForPO)}
           okText={fetching ? 'Adding item for PO' : 'Add'}
-          okButtonProps={(quantityForPO > 0 && quantityForPO.toString().length) ? { loading: fetching, disabled: false } : {disabled: true}}
+          okButtonProps={(quantityForPO > 0 && quantityForPO.toString().length) ? { loading: fetching, disabled: false } : { disabled: true }}
           onCancel={() => this.clearLocalState()}
           maskClosable={false}>
-            <Input 
+          <Input
             addonBefore='Quantity'
             value={quantityForPO}
-            onChange={({target}) => this.setState({quantityForPO: target.value.trim()})}/>
+            onChange={({ target }) => this.setState({ quantityForPO: target.value.trim() })} />
         </Modal>
       </div>
     );
@@ -500,7 +619,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getStorageLocationsItems,setPageNumber } = this.props;
+    const { getStorageLocationsItems, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getStorageLocationsItems();
   }
@@ -561,37 +680,61 @@ class Grid extends React.Component {
     getStorageLocationsItems();
   }, 500)
 
-  handleExportExcel =() => {
-    const {getExportProducts} = this.props;
-    getExportProducts().then(({products})=>{
-      if(!products || !products.length) return ;
-      
+  handleExportExcel = () => {
+    const { getExportProducts } = this.props;
+    getExportProducts().then(({ products }) => {
+      if (!products || !products.length) return;
+
       const columns = this.columnApi
         .getAllDisplayedColumns()
         .map(({ colDef }) => colDef)
         .filter(({ headerName }) => headerName && headerName !== 'Actions');
 
-        exportAsXlsx({
-          gridData: products,
-          columns,
-          sheetName: 'Products',
-          fileName: `Products_${Date.now()}`,
-        })
+      exportAsXlsx({
+        gridData: products,
+        columns,
+        sheetName: 'Products',
+        fileName: `Products_${Date.now()}`,
+      })
     })
   }
 
-  selectVendorFilter = (vendorId) =>{
-    const {setFilter, getStorageLocationsItems} = this.props;
-  
-    setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+  selectVendorFilter = (vendorId) => {
+    const { setFilter, getStorageLocationsItems } = this.props;
+
+    setFilter({ field: 'vendor_id', operator: '=', value: vendorId });
     getStorageLocationsItems();
   }
 
-  checkStateHandler = ({target: {checked}}) => {
-    const {setFilter, getStorageLocationsItems} = this.props;
-    
-    setFilter({field: 'gated', operator: '=', value: checked});
+  checkStateHandler = ({ target: { checked } }) => {
+    const { setFilter, getStorageLocationsItems } = this.props;
+
+    setFilter({ field: 'gated', operator: '=', value: checked });
     getStorageLocationsItems();
+  }
+
+  clearLocal = () => {
+    const { getStorageLocationsItems } = this.props;
+    getStorageLocationsItems();
+
+    this.setState({
+      quantityForPO: -1,
+      selectedRow: {},
+      isModalForReListVisible: false
+    });
+  }
+
+  handleCloseAddToWorkOrder = () => {
+    this.setState({ isAddToWorkOrderOpen: false });
+  }
+
+  onAddToWorkOrder = ({ locationItem }) => {
+    if (nodeToBeUpdated) {
+      nodeToBeUpdated.data = locationItem;
+      this.gridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
   }
 
   render() {
@@ -609,16 +752,17 @@ class Grid extends React.Component {
       saveItemForStorage,
       saveNewLocation,
       fetchingNewLocation,
-      getStorageLocationsItems
+      getStorageLocationsItems,
+      masterInternalStorage
     } = this.props;
     const { isNewItemModalOpen } = this.state;
 
     let locationsList = [];
     let usersList = [];
-    let vendorNameList =[];
+    let vendorNameList = [];
 
     if (locations && locations.length) {
-      locationsList = locations.map(({id, pallet, row}) => {
+      locationsList = locations.map(({ id, pallet, row }) => {
         return <Option key={id}>{`${row}${pallet}`}</Option>;
       });
     }
@@ -627,7 +771,7 @@ class Grid extends React.Component {
         full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
         let label = email;
         let user_name;
-        if (full_name){
+        if (full_name) {
           user_name = full_name.trim();
           label = `${user_name}${email}`;
         } else {
@@ -641,8 +785,8 @@ class Grid extends React.Component {
         );
       });
     }
-    if(vendors && vendors.length){
-      vendorNameList = vendors.map(({id, name})=>{
+    if (vendors && vendors.length) {
+      vendorNameList = vendors.map(({ id, name }) => {
         return <Option key={id}>{`${name}`}</Option>
       })
     }
@@ -652,8 +796,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
-            <Checkbox 
-              style={{marginRight: '3px'}}
+            <Checkbox
+              style={{ marginRight: '3px' }}
               key="checkbox"
               onClick={this.checkStateHandler}
             >
@@ -680,7 +824,7 @@ class Grid extends React.Component {
               style={{ width: '150px', marginRight: '5px' }}
               placeholder='Search Locations'
               onChange={this.selectLocation}>
-                {locationsList}
+              {locationsList}
             </Select>,
             <Select
               key='3'
@@ -691,7 +835,7 @@ class Grid extends React.Component {
               style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
-                {usersList}
+              {usersList}
             </Select>,
             <SuperSelect
               key="super select"
@@ -703,7 +847,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{width: '160px', marginRight: 3}}
+              style={{ width: '160px', marginRight: 3 }}
               placeholder="Search by Vendors"
               onChange={this.selectVendorFilter}
               notFoundContent={
@@ -714,10 +858,10 @@ class Grid extends React.Component {
             >
               {vendorNameList}
             </SuperSelect>,
-            <Input 
+            <Input
               suffix={
                 <Tooltip title="ASIN/SKU/TITLE">
-                  <Icon type="question-circle"/>
+                  <Icon type="question-circle" />
                 </Tooltip>
               }
               key='4'
@@ -725,9 +869,9 @@ class Grid extends React.Component {
               placeholder="Search"
               style={{ width: 150 }} />,
             <Tooltip title="Export as xlsx">
-              <Button 
-                type="primary" 
-                icon="export" 
+              <Button
+                type="primary"
+                icon="export"
                 onClick={this.handleExportExcel}
               />
             </Tooltip>
@@ -797,7 +941,7 @@ class Grid extends React.Component {
           onSubmitNewLocation={({ userId, setIsLocationPanelOpen, setParentFields, ...rest }) => {
             saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
               if (!isAdded) return;
-              
+
               const { row, pallet } = rest;
               getAllLocationsForUser(userId, false).then(({ locations }) => {
                 const { id } = locations.find((location) => row == location.row && pallet == location.pallet) || {};
@@ -818,6 +962,21 @@ class Grid extends React.Component {
               getStorageLocationsItems();
             });
           }}
+        />
+
+        <AddToWorkOrderModal
+          {...this.state}
+          {...this.props}
+          {...masterInternalStorage}
+          onClose={this.handleCloseAddToWorkOrder}
+          onAddToWorkOrder={this.onAddToWorkOrder}
+        />
+
+        <RelabelModal
+          {...this.state}
+          {...this.props}
+          {...masterInternalStorage}
+          onClose={this.clearLocal}
         />
       </div>
     );

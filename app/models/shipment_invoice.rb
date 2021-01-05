@@ -72,10 +72,14 @@ class ShipmentInvoice < ApplicationRecord
       hash["inbound_shipment"] = inbound_shipment.as_json
       hash["preparation_charges"] = preparation_charges.as_json
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
-      hash["ship_cost"] = shipment_invoice_items.where(include_cost: true).map{|item| item.single * item.cost.to_f}.sum
+      hash["ship_cost"] = product_cost
       hash["total"] = total_with_surcharge
       hash["prep_total"] = prep_total
     end
+  end
+
+  def product_cost
+    shipment_invoice_items.where(include_cost: true).map{|item| item.single * item.cost.to_f}.sum
   end
 
   def shipped_at

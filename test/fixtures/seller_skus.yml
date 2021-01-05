@@ -2,7 +2,7 @@
 #
 # Table name: seller_skus
 #
-#  id                                       :integer          not null, primary key
+#  id                                       :bigint           not null, primary key
 #  sku                                      :string(255)
 #  price                                    :decimal(64, 2)   default(0.0)
 #  fnsku                                    :string(255)
@@ -30,7 +30,7 @@
 #  instock_date                             :date
 #  outstock_date                            :date
 #  days_instock                             :integer
-#  vendorasin_id                            :integer
+#  vendorasin_id                            :bigint
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null

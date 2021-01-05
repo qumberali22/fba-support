@@ -7,7 +7,7 @@
 #  id_value         :string(20)
 #  title            :string(255)
 #  description      :string(255)
-#  vendorasin_id    :integer
+#  vendorasin_id    :bigint
 #  status           :string(20)       default("processing")
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null

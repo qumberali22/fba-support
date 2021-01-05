@@ -8,12 +8,12 @@ class RelabelModal extends Component {
     isAsinVefired: false
   }
 
-  lookupListing = (e) => {
+  lookupListing = (e, id) => {
     const { lookupExistingListing } = this.props;
     const asin = e.target.value;
 
     if (asin && asin.length === 10) {
-      lookupExistingListing(asin).then(() => {
+      lookupExistingListing(asin, id).then(() => {
         this.setState({ isAsinVefired: true });
         this.setState({ asin });
       });
@@ -24,43 +24,47 @@ class RelabelModal extends Component {
   }
 
   saveForRelisting = () => {
-    const { saveReListing, relist_sku, selectedRow, onClose } = this.props;
+    const { saveReListing, relist_sku, selectedRow } = this.props;
     const { asin, sku } = this.state;
     const { id } = selectedRow || {};
     if ((!sku) && relist_sku && relist_sku.length) {
       saveReListing(id, asin, relist_sku)
-        .then(onClose)
-        .catch(onClose);
+        .then(this.onCloseHandler)
+        .catch(this.onCloseHandler);
     } else {
       saveReListing(id, asin, sku)
-        .then(onClose)
-        .catch(onClose);
+        .then(this.onCloseHandler)
+        .catch(this.onCloseHandler);
     }
   }
 
-  modelContent = (seller_sku) => {
+  modelContent = () => {
     const { isAsinVefired } = this.state;
-    const { relist_sku, fetching } = this.props;
+    const { relist_sku, fetching, selectedRow } = this.props;
 
+    const { stored_item, user } = selectedRow || {};
+    const { vendorasin } = stored_item || {};
     const showSKUField = () => {
       if (isAsinVefired) {
         if (relist_sku) {
           return (<Input key='existingSKU' disabled value={relist_sku} addonBefore='Existing SKU'></Input>)
         }
 
-        return (<Input key='newSKU' addonBefore='New SKU' onChange={({ target: { value }}) => this.setState({ sku: value })}></Input>)
+        return (<Input key='newSKU' addonBefore='New SKU' onChange={({ target: { value } }) => this.setState({ sku: value })}></Input>)
       }
 
       return (<div> Please enter valid ASIN !</div>);
     }
 
+    const oldValue = (vendorasin && vendorasin.asin) || (vendorasin && vendorasin.upc) || 'N/A';
+
     return (
       <div>
         <Spin tip='Loading...' spinning={fetching}>
           <p>
-            Use this form if you want to relabel the <b>{seller_sku ? seller_sku : 'N/A'}</b> with a different ASIN.
+            Use this form if you want to relabel the <b>{oldValue}</b> with a different ASIN.
           </p>
-          <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={this.lookupListing}></Input>
+          <Input addonBefore='New ASIN' style={{ marginBottom: 10 }} onChange={(e) => this.lookupListing(e, user.id)}></Input>
           <div style={{ textAlign: 'center' }}>
             {showSKUField()}
           </div>
@@ -69,11 +73,16 @@ class RelabelModal extends Component {
     );
   }
 
+  onCloseHandler = () => {
+    const { onClose } = this.props;
+    this.setState({ isAsinVefired: false });
+    onClose();
+  }
+
   render() {
     const { isAsinVefired } = this.state;
-    const { fetching, isModalForReListVisible, selectedRow, onClose } = this.props;
-    const { stored_item } = selectedRow || {};
-    const { asin } = stored_item || {};
+    const { fetching, isModalForReListVisible, selectedRow } = this.props;
+
     return (
       <div>
         <Modal
@@ -83,7 +92,7 @@ class RelabelModal extends Component {
           destroyOnClose={true}
           maskClosable={false}
           footer={[
-            <Button key='cancel' onClick={onClose} style={{ marginRight: '5px' }}>
+            <Button key='cancel' onClick={this.onCloseHandler} style={{ marginRight: '5px' }}>
               CANCEL
             </Button>,
             isAsinVefired ?
@@ -91,12 +100,12 @@ class RelabelModal extends Component {
                 {fetching ? 'RELABELING' : 'RELABEL'}
               </Button>
               :
-              <Button key='disabled' style={{ marginRight: '5px' }} disabled>
+              <Button key='disabled' loading={fetching} style={{ marginRight: '5px' }} disabled>
                 RELABEL
               </Button>
           ]}
         >
-          {this.modelContent(asin)}
+          {this.modelContent()}
         </Modal>
       </div>
     );

@@ -20,7 +20,7 @@
 #  total_taxes                 :float(24)        default(0.0)
 #  total_promotions            :float(24)        default(0.0)
 #  user_id                     :integer
-#  seller_sku_id               :integer
+#  seller_sku_id               :bigint
 #  total_quantity              :integer
 #  refund_units                :integer
 #  refund_cost                 :float(24)
@@ -52,6 +52,9 @@
 class FinancialsDatum < ApplicationRecord
   belongs_to :user
   belongs_to :seller_sku
+
+  scope :fulfilled_by_merchant, -> { where.not(seller_skus: {fulfillment_channel: "AMAZON_NA"}) }
+  scope :fulfilled_by_amazon, -> { where(seller_skus: {fulfillment_channel: "AMAZON_NA"}) }
 
   def as_json(*)
     super.tap do |hash|

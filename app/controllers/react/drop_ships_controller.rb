@@ -6,4 +6,7 @@ class React::DropShipsController < ApplicationController
 
   def drop_ships_grid
   end
+
+  def index
+  end
 end

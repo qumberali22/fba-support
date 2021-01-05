@@ -2,7 +2,7 @@
 #
 # Table name: vendorasins
 #
-#  id                       :integer          not null, primary key
+#  id                       :bigint           not null, primary key
 #  asin                     :string(255)
 #  brand_id                 :integer
 #  name                     :text(16777215)

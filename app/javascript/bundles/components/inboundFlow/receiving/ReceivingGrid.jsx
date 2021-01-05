@@ -685,6 +685,7 @@ class Grid extends React.Component {
   render() {
     const {
       users,
+      fetchingUsers,
       pagination,
       total,
       receiving,
@@ -744,6 +745,7 @@ class Grid extends React.Component {
                 && (
                   <Select
                     key='1'
+                    loading={fetchingCompanies}
                     maxTagTextLength={10}
                     showSearch
                     loading={fetchingCompanies}
@@ -855,6 +857,7 @@ class Grid extends React.Component {
           }}>
           <div>
             <Pagination
+              disabled={fetching}
               style={{ float: 'right', marginRight: '20px' }}
               current={pagination.pageNumber}
               disabled={fetching}

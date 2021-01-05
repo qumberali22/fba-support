@@ -90,7 +90,6 @@ export default ({ customerInvoices }) => {
       bordered={true}
       size='small'
       pagination={false}
-      pagination={false}
       columns={columns}
       dataSource={data}
     />

@@ -367,7 +367,7 @@ a:hover, a:focus, input:hover, input:focus, button:hover, button:focus {
   gap: 16px;
 }
 #page-content-wrapper .main-content .let-thumbnail {
-  max-width: 908px;
+  max-width: 1100px;
   width: 100%;
   margin: 0 auto;
 }
