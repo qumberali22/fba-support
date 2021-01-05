@@ -166,7 +166,7 @@ class Grid extends React.Component {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const additionalCost = Number(params.newValue);
-        if (additionalCost > 0){
+        if (additionalCost > 0 || (columnName === 'ship_fee' && additionalCost >= 0)){
           const { data, node } = params;
           const { id } = data;
           const { updatePOItem, clearSelectedItems } = this.props;

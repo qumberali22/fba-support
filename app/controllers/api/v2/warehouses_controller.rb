@@ -74,7 +74,7 @@ class Api::V2::WarehousesController < ActionController::API
     user = User.new(user_params)
     if user.save
       role = Role.find_or_create_by(name: "Worker")
-      user.update(role_id: role.id, warehouse_manager_id: current_user.id)
+      user.update(role_id: role.id, warehouse_manager_id: current_user.id, company_id: current_user.company_id)
       response = {
         success: true,
         user: user
