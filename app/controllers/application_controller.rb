@@ -28,11 +28,7 @@ class ApplicationController < ActionController::Base
     return unless current_user
     return if (true_user != current_user)
 
-<<<<<<< HEAD
-    if (current_user.normal_user? and current_user.with_basic_plan?)
-=======
     if (current_user.normal_user? and current_user.with_basic_plan? and current_user.is_not_special_user?)
->>>>>>> 5c8ffedebb3b0057c0793d151bff52e0094de869
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
       return
     end
