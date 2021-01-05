@@ -4,6 +4,7 @@ class React::PaymentsController < ApplicationController
   layout 'contact', only: [:card_information]
 
   def index
+    redirect_to react_catalog_jobs_path if current_user.worker?
   end
 
   def card_information
