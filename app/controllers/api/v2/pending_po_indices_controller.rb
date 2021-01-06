@@ -288,9 +288,21 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = set_pending_po_indices
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
-    ppoies = []
     pending_po_indices = pending_po_indices.map { |ppoi| {username: ppoi.vendor.user.user_name, email: ppoi.vendor.user.email, order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name, charged_amount: ppoi.charged_amount.to_f, warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f, credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f)  } }
     render json: { total_records: total_records, pending_po_indices: pending_po_indices}, status: 200
+  end
+
+  def items_after_approval
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:user_id], params[:po_code]].any?(&:blank?)
+    ppoi = PendingPoIndex.where(po_code: params[:po_code]).joins(vendor: :user).where(users: {id: params[:user_id]}).last
+    ((render json: {success: false, message: 'Po is not approved yet!'}, status: 422);return) if ppoi.invoice_approved_at.blank?
+    items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at > ?", ppoi.invoice_approved_at)
+    pending_pos = []
+    items.each do |item|
+      received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
+      pending_pos << {item_name: item.vendoritem.seller_sku.item_name, vendor_sku: item.vendoritem.vendor_sku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, received_quantity: received_quantity, received_cost: (item.cost * received_quantity) }
+    end
+    render json: { success: true, items: pending_pos}, status: 200
   end
 
   private

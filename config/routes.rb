@@ -423,6 +423,7 @@ Rails.application.routes.draw do
           get :incomplete
           patch :received
           get :pos
+          get :items_after_approval
         end
         member do
           post :send_email
