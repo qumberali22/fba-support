@@ -105,9 +105,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     if (pending_po_indices_params[:company_address_id].present?) && params[:change_warehouse]
       ((render json: {success: false, message: "You can't change warehouse as some items already received at current warehouse."}, status: 422);return) if @pending_po_index.pending_pos.sum(:received_quantity) > 0
     end
+    approved_once = @pending_po_index.invoice_approved_at.blank?
 
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
+      user = @pending_po_index.vendor.user
       order_data = nil
       ppoi_data = nil
       if pending_po_indices_params[:invoice_approved_at].present?
@@ -119,6 +121,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         filtered_records_by_ppoi = filtered_records.where(pending_po_indices: {id: @pending_po_index.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
         ppoi_data = filtered_records_by_ppoi.map(&:attributes).first
         ppoi_data = GenerateFileOutputService.ppoi_detail_data(@pending_po_index, ppoi_data)
+        if approved_once
+          credit = @pending_po_index.charged_amount.to_f - params[:new_received_amount].to_f
+          user.update_attributes(credit_amount: credit)
+        else
+          user.update_attributes(credit_amount: user.credit_amount.to_f + params[:new_received_amount].to_f)
+        end
       end
 
       response = {

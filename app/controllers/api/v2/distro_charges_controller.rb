@@ -50,6 +50,10 @@ class Api::V2::DistroChargesController < ActionController::API
           amount = amount - credit
           credit_used = credit
         end
+
+      else
+        @user.update(credit_amount: 0.0)
+        amount = amount + credit.abs
       end
       if amount <= 0
         @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
