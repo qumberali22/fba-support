@@ -424,6 +424,7 @@ Rails.application.routes.draw do
           patch :received
           get :pos
           get :items_after_approval
+          get :presiged_url
         end
         member do
           post :send_email

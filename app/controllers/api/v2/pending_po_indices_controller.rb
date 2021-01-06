@@ -313,6 +313,29 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: { success: true, items: pending_pos}, status: 200
   end
 
+  def presiged_url
+    Aws.config[:s3] = {
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_DISTRO_INVOICES"],
+      key: params[:file_name],
+      content_type: 'application/json',
+      acl: 'public-read',
+      expires_in: 86400,
+    }
+    puts amz_params
+    url = presigner.presigned_url(:put_object, amz_params)
+    render json: {
+      url: url,
+    }
+  end
+
   private
 
   def pending_po_indices_params
