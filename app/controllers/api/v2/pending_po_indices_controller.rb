@@ -313,7 +313,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: { success: true, items: pending_pos}, status: 200
   end
 
-  def presiged_url
+  def presigned_url
     Aws.config[:s3] = {
       region: 'us-west-1',
       credentials: Aws::Credentials.new(
