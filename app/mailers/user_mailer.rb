@@ -367,6 +367,13 @@ class UserMailer < ApplicationMailer
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
   end
 
+  def feed_error_to_developers(feed, error_sku_create, result)
+    @feed = feed
+    @error_sku_create = error_sku_create
+    @errored_skus = result[:error_skus] unless result.nil?
+    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
+  end
+
   def enqueued_feeds(feeds)
     @feeds = feeds
     mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")

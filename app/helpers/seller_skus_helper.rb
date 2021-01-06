@@ -345,6 +345,7 @@ module SellerSkusHelper
         result[:msg] = "There is no  new SellerSku."
         return result
     end
+
     if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
@@ -374,7 +375,10 @@ module SellerSkusHelper
       success = false
       loop do
           begin
-              break if tried > 7 || success
+              if tried > 7 || success
+                error_message = "\nYour SKU's can't be created right now because of delay from amazon, we waited 30 minutes for response of listing creation from amazon. Please try later on."
+                break
+              end
               feed_result = client.get_feed_submission_result(feed_submission_id)
               if feed_result.valid?
                   success = true
@@ -414,14 +418,14 @@ module SellerSkusHelper
 
                   break
               else
-                  sleep(tried * 30)
+                  sleep(tried * 60)
                   tried = tried + 1
               end
           rescue => error
             tried += 1
             if tried < retries
               puts tried
-              sleep(tried * 30)
+              sleep(tried * 60)
               retry
             end
             result[:status] = 500;
