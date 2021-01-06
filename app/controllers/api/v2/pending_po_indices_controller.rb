@@ -106,7 +106,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       ((render json: {success: false, message: "You can't change warehouse as some items already received at current warehouse."}, status: 422);return) if @pending_po_index.pending_pos.sum(:received_quantity) > 0
     end
     approved_once = @pending_po_index.invoice_approved_at.blank?
-
     @pending_po_index.update(pending_po_indices_params)
     if @pending_po_index.save
       user = @pending_po_index.vendor.user
@@ -329,7 +328,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       acl: 'public-read',
       expires_in: 86400,
     }
-    puts amz_params
     url = presigner.presigned_url(:put_object, amz_params)
     render json: {
       url: url,
@@ -348,7 +346,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :pending_status,
       :is_credit_added,
       :invoice_approved_at,
-      :is_skip_surcharge
+      :is_skip_surcharge,
+      :invoice_urls => []
     )
   end
 

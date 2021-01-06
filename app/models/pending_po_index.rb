@@ -27,13 +27,14 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
-#  received_at                :datetime
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
 #  credit_used                :float(24)
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
+#  received_at                :datetime
+#  invoice_urls               :text(65535)
 #
 # Indexes
 #
@@ -43,6 +44,8 @@
 #
 
 class PendingPoIndex < ApplicationRecord
+  serialize :invoice_urls, Array
+
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
   has_many    :vendorasins, through: :pending_pos
