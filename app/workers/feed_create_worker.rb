@@ -26,16 +26,17 @@ class FeedCreateWorker
     error_sku_create = nil
     errored_skus = result[:error_skus] || []
     if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
-      error_sku_create = "Seller SKU is not created."
+      error_sku_create = "Seller SKUs is not created."
       error_sku_create += result[:error_message]
     end
     po_errors = po_items.map(&:sku_status).uniq.reject(&:blank?)&.first&.first(100)
     po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is null").update_all(feed_id: nil)
     po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
     if po_items.count == 0
-      feed.update(error_message: error_sku_create.to_s.first(100).presence || po_errors, status: "errored")
+      feed.update(error_message: error_sku_create.to_s.first(250).presence || po_errors, status: "errored")
       po_items.update_all(feed_id: nil)
       UserMailer.feed_processing_error(feed).deliver_now
+      UserMailer.feed_error_to_developers(feed, error_sku_create, result).deliver_now
       return
     end
     vendor_id = po_items.first.vendoritem.vendor_id
