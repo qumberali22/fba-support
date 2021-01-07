@@ -422,6 +422,9 @@ Rails.application.routes.draw do
           get :combined_data_of_pos
           get :incomplete
           patch :received
+          get :pos
+          get :items_after_approval
+          get :presigned_url
         end
         member do
           post :send_email
