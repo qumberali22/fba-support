@@ -139,16 +139,16 @@ class Grid extends React.Component {
       headerName: 'Status',
       field: 'status',
       width: 80,
-      cellRendererFramework: ({value}) => {
+      cellRendererFramework: ({ value }) => {
         return (
           <div>
             {value ?
-              <Tag color={value === 'Closed' ? '#FF4A4A':'#516AE8'}>{value}</Tag> : 'N/A'
+              <Tag color={value === 'Closed' ? '#FF4A4A' : '#516AE8'}>{value}</Tag> : 'N/A'
             }
           </div>
         );
       }
-    },{
+    }, {
       headerName: 'User',
       field: 'user_name',
       width: 150,
@@ -158,7 +158,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Warehouse',
       field: 'locations',
       width: 150,
@@ -169,13 +169,13 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Locations',
       field: 'locations',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value && value.length) {
-          const locationsList = value.map(({pallet, row}) => {
+          const locationsList = value.map(({ pallet, row }) => {
             return `${row}${pallet}`;
           });
           return locationsList.toString();
@@ -212,7 +212,7 @@ class Grid extends React.Component {
       sortable: true,
       width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    }, {
       headerName: 'Actions',
       width: 155,
       pinned: 'right',
@@ -223,7 +223,7 @@ class Grid extends React.Component {
           return (
             <Tooltip title='Download invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
                   if (id) {
@@ -236,7 +236,7 @@ class Grid extends React.Component {
                     });
                   }
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
@@ -260,20 +260,20 @@ class Grid extends React.Component {
           return (
             <Tooltip title='View invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                    if (id) {
-                      previewPDF(id);
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
+                  if (id) {
+                    previewPDF(id);
+                  } else {
+                    notification.error({
+                      message: 'DOWNLOAD INVOICE',
+                      description: 'InvoiceID does not exist !',
+                      top: 60
+                    });
+                  }
+                }}>
+                <Icon type='file-text' />
               </Button>
             </Tooltip>
           );
@@ -281,7 +281,7 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if ((status === 'Closed') && (!paid_at)) {
-            if( payment_requested_at ){
+            if (payment_requested_at) {
               return (
                 <Tooltip title='You already requested charge for this invoice.'>
                   <Button
@@ -292,26 +292,27 @@ class Grid extends React.Component {
                 </Tooltip>
               );
             }
-            else{
-              return (
-                <Tooltip title='Charge Amount'>
-                  <Button
-                    size='small'
-                    onClick={() => {
-                      if (id) {
-                        this.calculateTotalInvoiceBalance(id);
-                      } else {
-                        notification.warning({
-                          message: 'CHARGE INVOICE',
-                          description: 'InvoiceID does not exist !',
-                          top: 60
-                        });
-                      }
-                    }}>
-                    <Icon type='dollar' />
-                  </Button>
-                </Tooltip>
-              );
+            else {
+              return;
+              // return (
+              //   <Tooltip title='Charge Amount'>
+              //     <Button
+              //       size='small'
+              //       onClick={() => {
+              //         if (id) {
+              //           this.calculateTotalInvoiceBalance(id);
+              //         } else {
+              //           notification.warning({
+              //             message: 'CHARGE INVOICE',
+              //             description: 'InvoiceID does not exist !',
+              //             top: 60
+              //           });
+              //         }
+              //       }}>
+              //       <Icon type='dollar' />
+              //     </Button>
+              //   </Tooltip>
+              // );
             }
           }
           return null;
@@ -347,7 +348,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getMasterStorageInvoices,setPageNumber } = this.props;
+    const { getMasterStorageInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getMasterStorageInvoices();
   }
@@ -397,8 +398,8 @@ class Grid extends React.Component {
         <Drawer
           title='Invoice'
           width='50%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
-          style={{marginTop:'55px'}}
+          bodyStyle={{ height: 'calc(100% - 56px - 110px)' }}
+          style={{ marginTop: '55px' }}
           placement='right'
           closable={true}
           mask={false}
@@ -406,34 +407,34 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
-            <div style={{height:'100%'}}>
-              <iframe src={ previewPDF } type='application/pdf' style={{
-                  overflow: 'auto',
-                  width: '100%',
-                  height: '100%'
-                }} internalinstanceid='30' >
-              </iframe>
-            </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                onClick={this.clearLocalState}>
-                Close
+          <div style={{ height: '100%' }}>
+            <iframe src={previewPDF} type='application/pdf' style={{
+              overflow: 'auto',
+              width: '100%',
+              height: '100%'
+            }} internalinstanceid='30' >
+            </iframe>
+          </div>
+          <div
+            style={{
+              height: '110px',
+              position: 'absolute',
+              bottom: 0,
+              width: '100%',
+              borderTop: '1px solid #e8e8e8',
+              padding: '10px 16px',
+              textAlign: 'right',
+              left: 0,
+              background: '#fff',
+              borderRadius: '0 0 4px 4px',
+            }}>
+            <Button
+              style={{ marginRight: '20px' }}
+              type='primary'
+              onClick={this.clearLocalState}>
+              Close
               </Button>
-            </div>
+          </div>
         </Drawer>
       </div>
     );
@@ -458,7 +459,7 @@ class Grid extends React.Component {
 
   onMonthChange = (date) => {
     const { setMonthFilter, setYearFilter, setPageNumber, getMasterStorageInvoices } = this.props;
-    if (date){
+    if (date) {
       setMonthFilter(moment(date).format('MMMM'));
       setYearFilter(moment(date).year());
     } else {
@@ -512,12 +513,12 @@ class Grid extends React.Component {
           okButtonProps={fetching && { loading: true, disabled: true }}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
-            <div>	
-              <p> <strong> User: </strong> {user_name || 'N/A'}</p>	
-              {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
-              <Divider />
-              <p> <strong> Amount to be Charged: </strong> {this.formatAmount(totalBalanceToCharge)}</p>
-            </div>
+          <div>
+            <p> <strong> User: </strong> {user_name || 'N/A'}</p>
+            {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
+            <Divider />
+            <p> <strong> Amount to be Charged: </strong> {this.formatAmount(totalBalanceToCharge)}</p>
+          </div>
         </Modal>
       </div>
     );
@@ -540,7 +541,7 @@ class Grid extends React.Component {
         );
       });
     }
-    
+
 
     return (
       <div id='mainDivForMasterStorageInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -554,8 +555,8 @@ class Grid extends React.Component {
               style={{ width: '125px', marginRight: 5 }}
               placeholder='Select Status'
               onChange={this.changeInvoiceStatus}>
-                <Option value='Open'>Open</Option>
-                <Option value='Closed'>Closed</Option>
+              <Option value='Open'>Open</Option>
+              <Option value='Closed'>Closed</Option>
             </Select>,
             <Select
               key='2'
@@ -568,7 +569,7 @@ class Grid extends React.Component {
               onChange={this.selectUserFilter}>
               {usersList && usersList}
             </Select>,
-            <MonthPicker key='3' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:160, marginRight:5}} placeholder='Select month' />,
+            <MonthPicker key='3' format='MMMM/YYYY' onChange={this.onMonthChange} style={{ width: 160, marginRight: 5 }} placeholder='Select month' />,
             <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />

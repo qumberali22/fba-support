@@ -506,16 +506,17 @@ class Grid extends React.Component {
               );
             }
             else {
-              return (
-                <Tooltip title='Charge Amount'>
-                  <Button
-                    style={{ width: 35 }}
-                    size='small'
-                    onClick={() => this.calculateTotalBalance(node)}>
-                    <Icon type='dollar' />
-                  </Button>
-                </Tooltip>
-              );
+              return;
+              // return (
+              //   <Tooltip title='Charge Amount'>
+              //     <Button
+              //       style={{ width: 35 }}
+              //       size='small'
+              //       onClick={() => this.calculateTotalBalance(node)}>
+              //       <Icon type='dollar' />
+              //     </Button>
+              //   </Tooltip>
+              // );
             }
           }
           return null;
