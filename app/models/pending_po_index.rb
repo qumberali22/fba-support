@@ -35,6 +35,7 @@
 #  warehouse_received_amount  :float(24)
 #  received_at                :datetime
 #  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
 #
 # Indexes
 #

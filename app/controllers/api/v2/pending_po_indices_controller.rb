@@ -112,6 +112,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       order_data = nil
       ppoi_data = nil
       if pending_po_indices_params[:invoice_approved_at].present?
+        @pending_po_index.update(received_after_approval: false)
         filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user])
         filtered_records_by_order = filtered_records.where(pending_po_indices: {order_id: @pending_po_index.order_id}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
         order_data = filtered_records_by_order.map(&:attributes).first
