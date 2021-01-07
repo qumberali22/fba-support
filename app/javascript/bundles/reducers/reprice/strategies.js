@@ -167,6 +167,19 @@ export const Strategies = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'ASSIGN_TO_DEFAULT_STRATEGY_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'ASSIGN_TO_DEFAULT_STRATEGY_ERROR':
+    case 'ASSIGN_TO_DEFAULT_STRATEGY_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
 
     default:
       return state;
