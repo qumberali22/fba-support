@@ -234,7 +234,17 @@ class PaymentForm extends React.Component {
             planId ?
               <div>You have currently subscribed <strong>{planName}</strong></div>
               :
-              <div>You are not subscribed to any plan!</div>
+              <div>
+                You are not subscribed to any plan!
+                <div>
+                  <Button
+                    type='link'
+                    onClick={() => this.setState({ isChangePlanOpen: true })}>
+                    Subscribe to Plan
+                  </Button>
+
+                </div>
+              </div>
           }
           {/* <Button
             type='link'
