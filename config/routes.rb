@@ -425,6 +425,7 @@ Rails.application.routes.draw do
           get :pos
           get :items_after_approval
           get :presigned_url
+          get :users
         end
         member do
           post :send_email
