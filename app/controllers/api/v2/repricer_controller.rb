@@ -543,7 +543,8 @@ class Api::V2::RepricerController < ActionController::API
 
   def assign_default_strategy
     request_url = request.original_fullpath
-    url = action_url + "default-strategy/" + params[:strategy_id] + "/user/" + params[:user_id]
+    query_params = request_url.split('?')[1]
+    url = action_url + "default-strategy/" + params[:strategy_id] + "/user/" + params[:user_id] + "?" + query_params
 
     begin
       response = HTTParty.put(url)

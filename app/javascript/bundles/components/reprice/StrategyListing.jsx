@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card, Row, Col, Icon } from 'antd';
+import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card, Row, Col, Icon, Tag, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { confirm } = Modal;
@@ -40,41 +40,40 @@ class Listing extends React.Component {
         }
       });
   }
-  
+
   gridReady = (params) => {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
   }
 
   getCompetitionTypeText = (value) => {
-    if (value === 'onlyLowest')   return 'Only Lowest';
-    if (value === 'onlyBuyBox')   return 'Only Buy Box';
+    if (value === 'onlyLowest') return 'Only Lowest';
+    if (value === 'onlyBuyBox') return 'Only Buy Box';
     if (value === 'binarySearch') return 'Machine Learning I';
     if (value === 'algVersionII') return 'Machine Learning II';
   }
 
   columnDefinitions = [
     {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      sortable: false,
-    }, {
       headerName: 'Name',
       field: 'name',
       filter: true,
       width: 250,
       cellRenderer: ({ value }) => value
-    }, {
+    },
+    {
       headerName: 'Competition Type',
       field: 'competitionType',
       filter: true,
-      width: 200,
+      width: 170,
       cellRenderer: ({ value }) => this.getCompetitionTypeText(value)
+    },
+    {
+      headerName: 'Type',
+      width: 150,
+      cellRendererFramework: ({ data }) => {
+        return <Tag color={data.userId ? 'red' : 'blue'}>{!data.userId ? 'Built in Strategy' : 'User Strategy'}</Tag>
+      }
     },
     {
       headerName: 'No of Assigned Products',
@@ -100,35 +99,51 @@ class Listing extends React.Component {
         {
           headerName: 'Min.',
           field: 'minMaxPricing.minimumProfit',
-          width: 100,
+          width: 90,
           cellRenderer: ({ value, data }) => `${value || 'N/A'}${data?.minMaxPricing?.operator ?? ''}`
         },
         {
           headerName: 'Max.',
           field: 'minMaxPricing.maximumProfit',
-          width: 100,
+          width: 90,
           cellRenderer: ({ value, data }) => `${value || 'N/A'}${data?.minMaxPricing?.operator ?? ''}`
         },
+        {
+          headerName: 'Fixed Fee',
+          field: 'minMaxPricing.fixedFee',
+          width: 100,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }
       ]
     },
     {
       headerName: "Actions",
-      width: 200,
+      width: 170,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const { _id, userId } = data;
+        const { _id, userId, commonStrategy } = data;
         const { assignToDefault, currentUser, getStrategies } = this.props;
 
         return (
           <div style={{ textAlign: 'center' }}>
-            <Tooltip title='Assign to all Products'>
-              <Button
-                onClick={() => assignToDefault({ strategyId: _id, userId: currentUser.id }).then(getStrategies)}
-                style={{ marginRight: 5 }}
-                size='small'
-                icon='check-circle'
-              />
-            </Tooltip>
+            <Popconfirm
+              title={`Do you want to ${commonStrategy ? 'deselect' : 'assign'} all products?`}
+              placement='left'
+              onConfirm={() =>
+                assignToDefault({
+                  strategyId: _id,
+                  userId: currentUser.id,
+                  assignToAllProducts: !commonStrategy
+                })
+                  .then(() => setTimeout(() => getStrategies(), 100))}>
+              <Tooltip title={commonStrategy ? 'Remove from all Products' : 'Assign to all Products'}>
+                <Button
+                  style={{ marginRight: 5 }}
+                  size='small'
+                  icon={commonStrategy ? 'close-circle' : 'check-circle'}
+                />
+              </Tooltip>
+            </Popconfirm>
             {userId && (
               <>
                 <Tooltip placement='right' title='Edit Strategy'>
@@ -157,7 +172,7 @@ class Listing extends React.Component {
     }
   ];
 
-  handleViewStrategy = (hash) => {    
+  handleViewStrategy = (hash) => {
     this.props.setViewingFlag(true);
     this.props.loadHashToAddStrategyForm(hash);
     window.open('/react/reprice/strategy/+', '_self');
@@ -166,7 +181,7 @@ class Listing extends React.Component {
   handleEditStrategy = (id) => {
     window.open(`/react/reprice/strategy/${id}`, '_self');
   }
-  
+
   handleDeleteStrategy = (data) => {
     const { name, _id } = data;
     confirm({
@@ -206,65 +221,74 @@ class Listing extends React.Component {
 
     return (
       <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
-      <Spin
-        style={{ color: 'red', fontSize: 16 }}
-        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={showSyncSpin}
-        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Strategies'
-          extra={[
-            <Input key='filter' placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>,
-            <Button type='primary' key='update' onClick={() => window.open('/react/reprice/strategy/+', '_self')}>Add New Strategy</Button>
-          ]}
-        />
-        <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
-          <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                rowSelection='multiple'
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                rowData={strategies}
-                rowHeight={30}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                sideBar={sideBar}
-              />
-            </div>
-          </Spin>
-        </div>
-        <div style={{ marginTop: '5px', height: '20px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={totalStartegies}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+        <Spin
+          style={{ color: 'red', fontSize: 16 }}
+          tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+          spinning={showSyncSpin}
+          indicator={<div style={{ margin: '-60px' }} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}>
+          <PageHeader
+            style={{ height: '54px' }}
+            title='Strategies'
+            extra={[
+              <Input key='filter' placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value)} />,
+              <Button type='primary' key='update' onClick={() => window.open('/react/reprice/strategy/+', '_self')}>Add New Strategy</Button>
+            ]}
+          />
+          <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
+            <Spin tip='Loading...' spinning={fetching}>
+              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection='multiple'
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={strategies}
+                  getRowStyle={({ data }) => {
+                    if (data.commonStrategy) {
+                      return {
+                        background: '#2BAE66FF',
+                        border: '#2BAE66FF 1px solid',
+                        color: '#fff'
+                      }
+                    }
+                  }}
+                  rowHeight={30}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                />
               </div>
-            </Col>
-          </Row>
-        </div>
-      </Spin>
+            </Spin>
+          </div>
+          <div style={{ marginTop: '5px', height: '20px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.pageNumber}
+                  defaultPageSize={pagination.pageSize}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={totalStartegies}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </Spin>
       </div>
     )
   }

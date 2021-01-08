@@ -822,12 +822,13 @@ export const getSaleStats = () => (dispatch) => {
     });
 }
 
-export const assignToDefault = ({ strategyId, userId }) => (dispatch) => {
+export const assignToDefault = ({ strategyId, userId, assignToAllProducts }) => (dispatch) => {
   dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_REQUEST' });
 
   return axios({
     method: 'PUT',
-    url: `/api/v2/repricer/strategy/${strategyId}/user/${userId}`
+    url: `/api/v2/repricer/strategy/${strategyId}/user/${userId}`,
+    params: { assignToAllProducts }
   })
     .then(({ data }) => {
       notification.success({
