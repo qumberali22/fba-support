@@ -109,6 +109,7 @@ class IncommingPosComponent extends Component {
     this.columnApi = params.columnApi;
   }
   onPageSizeChange = (current, per_page) => {
+    console.log('this is the size: ', per_page);
     const { setPageNumber, setPageSize, getAddresses } = this.props;
     setPageNumber(1);
     setPageSize(per_page);
@@ -132,7 +133,7 @@ class IncommingPosComponent extends Component {
   }, 500);
 
   refreshGrid = () => {
-    const {getAddresses} =this.props;
+    const { getAddresses } = this.props;
     getAddresses();
   }
   defaultColDef = {
@@ -150,7 +151,7 @@ class IncommingPosComponent extends Component {
             [
               <Select
                 key='1'
-                style={{ width: '95%', marginRight: 5  }}
+                style={{ width: '95%', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
@@ -164,22 +165,22 @@ class IncommingPosComponent extends Component {
                   })
                 }
               </Select>,
-              <div style={{ marginTop : '5px' }}>
-                <div style={{ float : 'right' }}>
+              <div style={{ marginTop: '5px' }}>
+                <div style={{ float: 'right' }}>
                   <Input
-                      suffix={
-                        <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
-                          <Icon type="question-circle" />
-                        </Tooltip>
-                      }
-                      key='2'
-                      placeholder="Search"
-                      style={{ width: '95%', marginRight: 5 }}
-                      onChange={(e) => {
-                        e.persist();
-                        this.setKeywordFilter(e);
-                      }}
-                    />
+                    suffix={
+                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    }
+                    key='2'
+                    placeholder="Search"
+                    style={{ width: '95%', marginRight: 5 }}
+                    onChange={(e) => {
+                      e.persist();
+                      this.setKeywordFilter(e);
+                    }}
+                  />
                 </div>
               </div>
             ]

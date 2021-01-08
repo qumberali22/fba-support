@@ -1,13 +1,43 @@
-
+import axios from 'axios';
 import { findIndex } from 'lodash';
+import { notification } from 'antd';
 
 export const getJournals = () => (dispatch, getState) => {
-  const journal = getState().journal;
+  const { pagination, user_id, filters } = getState().journal;
+  const { page_num, per_page } = pagination;
   dispatch({ type: 'FETCH_JOURNAL_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/pos',
+    params: {
+      page_num: page_num || 1,
+      per_page: per_page || 25,
+      user_id: user_id || null,
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  }).then(({ data }) => {
 
-  console.log('this is going to happen and this is the state: ', journal);
+    console.log('this is the response comming from the fetch Journals: ', data);
+    return dispatch({ type: 'FETCH_JOURNAL_SUCCESS', payload: data })
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET COMBINED ORDERS',
+      description: error.message,
+      top: 65
+    });
+  });
 }
 
+export const setPage = (page_num) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } });
+}
+
+export const setPerPage = (per_page) => (dispatch) => {
+  dispatch({ type: 'SET_PER_PAGE', payload: { per_page } });
+}
 
 
 export const searchByKeyword = (keyword) => (dispatch, getState) => {
@@ -17,7 +47,6 @@ export const searchByKeyword = (keyword) => (dispatch, getState) => {
     if (keyword) {
       filters.push({
         field: 'keyword',
-        operator: 'like',
         value: keyword
       });
     }
