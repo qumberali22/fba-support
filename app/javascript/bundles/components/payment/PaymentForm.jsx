@@ -120,13 +120,13 @@ class PaymentForm extends React.Component {
           <Row gutter={24} style={{ marginBottom: '10px' }}>
             <Col span={6}>
             </Col>
-            <Col span={12}>
+            {/* <Col span={12}>
               {
                 coupon_code
                   ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
                   : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
               }
-            </Col>
+            </Col> */}
             <Col span={6}>
             </Col>
           </Row>
