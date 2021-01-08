@@ -541,6 +541,35 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def assign_default_strategy
+    request_url = request.original_fullpath
+    query_params = request_url.split('?')[1]
+    url = action_url + "default-strategy/" + params[:strategy_id] + "/user/" + params[:user_id] + "?" + query_params
+
+    begin
+      response = HTTParty.put(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          message: response['error']
+        },
+        :status => 400
+      else
+        render json: {
+          success: true,
+          message: response['message']
+        },
+        :status => 200
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def all_product_stats
     request_url = request.original_fullpath
     url = action_url + "product/user/" + params[:user_id] + "/stats"

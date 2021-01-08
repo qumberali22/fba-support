@@ -821,3 +821,31 @@ export const getSaleStats = () => (dispatch) => {
       return dispatch({ type: 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_ERROR' });
     });
 }
+
+export const assignToDefault = ({ strategyId, userId, assignToAllProducts }) => (dispatch) => {
+  dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_REQUEST' });
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/repricer/strategy/${strategyId}/user/${userId}`,
+    params: { assignToAllProducts }
+  })
+    .then(({ data }) => {
+      notification.success({
+        message: 'ASSIGN TO DEFAULT',
+        description: data.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'ASSIGN TO DEFAULT',
+        description: error?.response?.data?.message ?? error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_ERROR' });
+    });
+}
