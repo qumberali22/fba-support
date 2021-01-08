@@ -86,35 +86,31 @@ class StripeController < ApplicationController
   end
 
   def check_valid_coupon
-    render json: { success: true }
-
-    # coupon_code = params[:coupon_code]
-    # begin
-    #   stripe_coupon = Stripe::Coupon.retrieve(coupon_code)
-    #   if stripe_coupon.valid
-    #     render json: {
-    #       success: true,
-    #       coupon: stripe_coupon
-    #     }
-    #   else
-    #     render json: {
-    #       success: false,
-    #       message: "Coupon not valid!"
-    #     }
-    #   end
-    # rescue => e
-    #   render json: {
-    #     success: false,
-    #     message: "Coupon not found!"
-    #   }
-    # end
+    coupon_code = params[:coupon_code]
+    begin
+      stripe_coupon = Stripe::Coupon.retrieve(coupon_code)
+      if stripe_coupon.valid
+        render json: {
+          success: true,
+          coupon: stripe_coupon
+        }
+      else
+        render json: {
+          success: false,
+          message: "Coupon not valid!"
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        message: "Coupon not found!"
+      }
+    end
   end
 
   def check_valid_coupon_for_user
-    render json: { success: true }
-
-    # ((render json: { success: false, message: "Coupon is empty!"}, status: 422);return) unless params[:coupon_code].present?
-    # response = CouponCodeService.new.apply_copen_code(current_user, params[:coupon_code])
-    # render json: response, status: response[:success] ? 200 : 422
+    ((render json: { success: false, message: "Coupon is empty!"}, status: 422);return) unless params[:coupon_code].present?
+    response = CouponCodeService.new.apply_copen_code(current_user, params[:coupon_code])
+    render json: response, status: response[:success] ? 200 : 422
   end
 end
