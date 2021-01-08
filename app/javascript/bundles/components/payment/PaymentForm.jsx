@@ -152,7 +152,7 @@ class PaymentForm extends React.Component {
     const { loading, cards, default_card, plans = [], subscription } = payment;
     const { email, name } = current_user;
 
-    const  { planId } = subscription || {};
+    const { planId } = subscription || {};
 
     const { product } = plans.find(({ plan_id }) => plan_id == planId) || {};
     const { name: planName } = product || {};
@@ -232,15 +232,15 @@ class PaymentForm extends React.Component {
         <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
           {
             planId ?
-            <div>You have currently subscribed <strong>{planName}</strong></div>
-            :
-            <div>You are not subscribed to any plan!</div>
+              <div>You have currently subscribed <strong>{planName}</strong></div>
+              :
+              <div>You are not subscribed to any plan!</div>
           }
-          <Button
+          {/* <Button
             type='link'
             onClick={() => this.setState({ isChangePlanOpen: true })}>
             {planId ? 'Change Plan' : 'Subscribe to Plan'}
-          </Button>
+          </Button> */}
         </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />
@@ -345,7 +345,7 @@ class PaymentForm extends React.Component {
                             </div>
                           }>
                           <Button
-                            style={{ width: '100%'}}
+                            style={{ width: '100%' }}
                             icon='bank'>
                             Add Bank Account
                           </Button>
