@@ -31,52 +31,54 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def create_charge
-    begin
-      unless @user.distro_stripe_id.present?
-        UserMailer.send_invalid_distro_card_notification(@user).deliver_now
-        ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
-      end
+    render json: { success: true }
 
-      credit = @user.credit_amount.to_f
-      amount = params[:amount].to_f
+    # begin
+    #   unless @user.distro_stripe_id.present?
+    #     UserMailer.send_invalid_distro_card_notification(@user).deliver_now
+    #     ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
+    #   end
 
-      if credit > 0.0
-        if credit >= amount
-          @user.update(credit_amount: (credit - amount))
-          credit_used = amount
-          amount = 0
-        else
-          @user.update(credit_amount: 0.0)
-          amount = amount - credit
-          credit_used = credit
-        end
-      end
-      if amount <= 0
-        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
-        ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
-      end
+    #   credit = @user.credit_amount.to_f
+    #   amount = params[:amount].to_f
 
-      payloads = {customer: @user.distro_stripe_id,
-        amount: (amount * 100).to_i,
-        currency: "usd",
-        description: "Pending Po Index Payment: #{@pending_po_index.po_code || @pending_po_index.po_name}",
-        metadata: {
-          type: "Pending Po Index",
-          id: @pending_po_index.id,
-          total: amount,
-          name: @pending_po_index.po_code || @pending_po_index.po_name
-        }
-      }
-      payloads[:source] = params[:source] if params[:source].present?
-      charge = Stripe::Charge.create(payloads, distro_stripe_account_creds)
-      @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+    #   if credit > 0.0
+    #     if credit >= amount
+    #       @user.update(credit_amount: (credit - amount))
+    #       credit_used = amount
+    #       amount = 0
+    #     else
+    #       @user.update(credit_amount: 0.0)
+    #       amount = amount - credit
+    #       credit_used = credit
+    #     end
+    #   end
+    #   if amount <= 0
+    #     @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+    #     ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
+    #   end
 
-      render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
-    rescue => e
-      @pending_po_index.update(charged: false)
-      UserMailer.send_invalid_distro_card_notification(@user).deliver_now
-      render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 422
-    end
+    #   payloads = {customer: @user.distro_stripe_id,
+    #     amount: (amount * 100).to_i,
+    #     currency: "usd",
+    #     description: "Pending Po Index Payment: #{@pending_po_index.po_code || @pending_po_index.po_name}",
+    #     metadata: {
+    #       type: "Pending Po Index",
+    #       id: @pending_po_index.id,
+    #       total: amount,
+    #       name: @pending_po_index.po_code || @pending_po_index.po_name
+    #     }
+    #   }
+    #   payloads[:source] = params[:source] if params[:source].present?
+    #   charge = Stripe::Charge.create(payloads, distro_stripe_account_creds)
+    #   @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+
+    #   render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
+    # rescue => e
+    #   @pending_po_index.update(charged: false)
+    #   UserMailer.send_invalid_distro_card_notification(@user).deliver_now
+    #   render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 422
+    # end
   end
 
   def mark_as_charged

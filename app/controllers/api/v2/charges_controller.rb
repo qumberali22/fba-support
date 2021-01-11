@@ -19,24 +19,26 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def by_user
-    user = User.find_by(id: params[:id])
-    if user.stripe_id.present?
-      customer = Stripe::Customer.retrieve(user.stripe_id)
-      updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
-      user.update(coupon_code: updated_coupone)
-      render json: {
-        customer: customer,
-        cards: customer.sources,
-        coupon_code: updated_coupone,
-        success: true
-      }
-    else
-      render json: {
-        customer: {},
-        cards: [],
-        success: false
-      }
-    end
+    render json: { success: true }
+
+    # user = User.find_by(id: params[:id])
+    # if user.stripe_id.present?
+    #   customer = Stripe::Customer.retrieve(user.stripe_id)
+    #   updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
+    #   user.update(coupon_code: updated_coupone)
+    #   render json: {
+    #     customer: customer,
+    #     cards: customer.sources,
+    #     coupon_code: updated_coupone,
+    #     success: true
+    #   }
+    # else
+    #   render json: {
+    #     customer: {},
+    #     cards: [],
+    #     success: false
+    #   }
+    # end
   end
 
   def create_customer
@@ -125,105 +127,107 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_charge
-    begin
-      user = User.find_by(id: params[:id])
-      if user.stripe_id.present?
-        customer = Stripe::Customer.retrieve(user.stripe_id)
-      else
-        render json: {
-          success: false,
-          message: 'User has not added the valid payment details!'
-        }
-        UserMailer.send_invalid_card_notification(user).deliver_now
-        return
-      end
+    render json: { success: true }
 
-      invoice_model = params[:invoice_type].constantize
-      invoice_object = invoice_model.find_by(id: params[:invoice_id])
+    # begin
+    #   user = User.find_by(id: params[:id])
+    #   if user.stripe_id.present?
+    #     customer = Stripe::Customer.retrieve(user.stripe_id)
+    #   else
+    #     render json: {
+    #       success: false,
+    #       message: 'User has not added the valid payment details!'
+    #     }
+    #     UserMailer.send_invalid_card_notification(user).deliver_now
+    #     return
+    #   end
 
-      if invoice_object.user != user
-        response = {
-          success: false,
-          message: "User you are trying to charge does not belong to this invoice!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
+    #   invoice_model = params[:invoice_type].constantize
+    #   invoice_object = invoice_model.find_by(id: params[:invoice_id])
 
-      if invoice_object.try(:archived)
-        response = {
-          success: false,
-          message: "Cannot charge archived invoices!",
-          invoice: invoice_object
-        }
-        render json: response, status: 422
-        return
-      end
+    #   if invoice_object.user != user
+    #     response = {
+    #       success: false,
+    #       message: "User you are trying to charge does not belong to this invoice!",
+    #       invoice: invoice_object
+    #     }
+    #     render json: response
+    #     return
+    #   end
 
-      if (!invoice_object.approved?)
-        response = {
-          success: false,
-          message: "Please approve the invoice first!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
+    #   if invoice_object.try(:archived)
+    #     response = {
+    #       success: false,
+    #       message: "Cannot charge archived invoices!",
+    #       invoice: invoice_object
+    #     }
+    #     render json: response, status: 422
+    #     return
+    #   end
 
-      if invoice_object.paid?
-        response = {
-          success: false,
-          message: "Invoice has already been paid!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
+    #   if (!invoice_object.approved?)
+    #     response = {
+    #       success: false,
+    #       message: "Please approve the invoice first!",
+    #       invoice: invoice_object
+    #     }
+    #     render json: response
+    #     return
+    #   end
 
-      if invoice_object.payment_requested_at.present?
-        response = {
-          success: false,
-          message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
+    #   if invoice_object.paid?
+    #     response = {
+    #       success: false,
+    #       message: "Invoice has already been paid!",
+    #       invoice: invoice_object
+    #     }
+    #     render json: response
+    #     return
+    #   end
 
-      if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
-        UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
-      end
-      charge = Stripe::Charge.create(customer: user.stripe_id,
-        amount: (invoice_object.total * 100).to_i,
-        currency: "usd",
-        description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
-        metadata: {
-          type: invoice_model,
-          id: invoice_object.id,
-          total: invoice_object.total,
-          name: invoice_object.name
-        }
-      )
-      if charge.status == "pending"
-        invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
-                       default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
-      else
-        invoice_object.set_charge(charge.id)
-      end
-      response = {
-        success: true,
-        charge: charge
-      }
-    rescue => e
-      response = {
-        success: false,
-        message: e.to_s
-      }
-      invoice_object.update(declined: true)
-      UserMailer.send_invalid_card_notification(user).deliver_now
-    end
-    render json: response
+    #   if invoice_object.payment_requested_at.present?
+    #     response = {
+    #       success: false,
+    #       message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
+    #       invoice: invoice_object
+    #     }
+    #     render json: response
+    #     return
+    #   end
+
+    #   if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
+    #     UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
+    #   end
+    #   charge = Stripe::Charge.create(customer: user.stripe_id,
+    #     amount: (invoice_object.total * 100).to_i,
+    #     currency: "usd",
+    #     description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
+    #     metadata: {
+    #       type: invoice_model,
+    #       id: invoice_object.id,
+    #       total: invoice_object.total,
+    #       name: invoice_object.name
+    #     }
+    #   )
+    #   if charge.status == "pending"
+    #     invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
+    #                    default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+    #   else
+    #     invoice_object.set_charge(charge.id)
+    #   end
+    #   response = {
+    #     success: true,
+    #     charge: charge
+    #   }
+    # rescue => e
+    #   response = {
+    #     success: false,
+    #     message: e.to_s
+    #   }
+    #   invoice_object.update(declined: true)
+    #   UserMailer.send_invalid_card_notification(user).deliver_now
+    # end
+    # render json: response
   end
 
   def update_default_card
@@ -284,11 +288,16 @@ class Api::V2::ChargesController < ActionController::API
       return
     end
 
-    if current_user.stripe_subscription_id.present?
-      response = SubscriptionPlansManagementService.new(current_user).update_subscription(plan[:plan_id])
-    else
+    unless current_user.stripe_subscription_id.present?
       response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
     end
+
+    # Comment For the time being
+    # if current_user.stripe_subscription_id.present?
+    #   response = SubscriptionPlansManagementService.new(current_user).update_subscription(plan[:plan_id])
+    # else
+    #   response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
+    # end
 
     if response[:success] || response[:status] == 200
       render json: {

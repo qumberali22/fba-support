@@ -120,13 +120,13 @@ class PaymentForm extends React.Component {
           <Row gutter={24} style={{ marginBottom: '10px' }}>
             <Col span={6}>
             </Col>
-            <Col span={12}>
+            {/* <Col span={12}>
               {
                 coupon_code
                   ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
                   : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
               }
-            </Col>
+            </Col> */}
             <Col span={6}>
             </Col>
           </Row>
@@ -152,7 +152,7 @@ class PaymentForm extends React.Component {
     const { loading, cards, default_card, plans = [], subscription } = payment;
     const { email, name } = current_user;
 
-    const  { planId } = subscription || {};
+    const { planId } = subscription || {};
 
     const { product } = plans.find(({ plan_id }) => plan_id == planId) || {};
     const { name: planName } = product || {};
@@ -232,15 +232,25 @@ class PaymentForm extends React.Component {
         <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
           {
             planId ?
-            <div>You have currently subscribed <strong>{planName}</strong></div>
-            :
-            <div>You are not subscribed to any plan!</div>
+              <div>You have currently subscribed <strong>{planName}</strong></div>
+              :
+              <div>
+                You are not subscribed to any plan!
+                <div>
+                  <Button
+                    type='link'
+                    onClick={() => this.setState({ isChangePlanOpen: true })}>
+                    Subscribe to Plan
+                  </Button>
+
+                </div>
+              </div>
           }
-          <Button
+          {/* <Button
             type='link'
             onClick={() => this.setState({ isChangePlanOpen: true })}>
             {planId ? 'Change Plan' : 'Subscribe to Plan'}
-          </Button>
+          </Button> */}
         </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />
@@ -345,7 +355,7 @@ class PaymentForm extends React.Component {
                             </div>
                           }>
                           <Button
-                            style={{ width: '100%'}}
+                            style={{ width: '100%' }}
                             icon='bank'>
                             Add Bank Account
                           </Button>

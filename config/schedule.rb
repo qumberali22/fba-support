@@ -125,9 +125,9 @@ when 'production'
     rake "generate_invoices:removal_invoices", :environment => :production
   end
 
-  every 1.day, at: '11:00 pm' do
-    rake "pay_invoices:shipment_invoices", :environment => :production
-  end
+  # every 1.day, at: '11:00 pm' do
+  #   rake "pay_invoices:shipment_invoices", :environment => :production
+  # end
 
   # every 1.day, at: '10:00 am' do
   #   rake "reports:affiliates_stats_to_manager", :environment => :production
@@ -145,17 +145,17 @@ when 'production'
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
 
-  every '0 0 5 * *' do
-    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
-  end
+  # every '0 0 5 * *' do
+  #   rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  # end
 
   every 1.day, at: '05:00 am' do
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
   end
 
-  every 1.day, at: '09:00 am' do
-    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
-  end
+  # every 1.day, at: '09:00 am' do
+  #   runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+  # end
 
   every 1.day, at: '12:00 pm' do
    runner "UserStatWorker.perform_async", :environment => :production

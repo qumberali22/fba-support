@@ -111,6 +111,14 @@ class SubscriptionPlansManagementService
                               coupon: coupon_code
                             })
     @user.update(stripe_subscription_id: current_subscription.id)
+    current_subscription = Stripe::Subscription.update(
+      @user.stripe_subscription_id,
+      {
+        pause_collection: {
+          behavior: 'keep_as_draft',
+        },
+      }
+    )
     current_subscription
   end
 

@@ -40,7 +40,7 @@ class Subscription extends React.Component {
         </Col>
         {
           !cancelAt
-          ? (
+            ? (
               <Col span={8}>
                 <div style={{ textAlign: "center" }}>
                   <Statistic
@@ -86,23 +86,23 @@ class Subscription extends React.Component {
     </Col>
   )
 
-  resubscribeButton = (cards) => (
-    <Button
-      onClick={() => {
-        if(!cards || !cards.length) {
-          return notification.warn({
-            message: 'CARD',
-            description: 'Please add a valid card to Re-Subscribe',
-            top: 65
-          });
-        }
-        const { origin } = window.location;
-        window.location = `${origin}/stripe/resubscribe`
-      }}
-      type="primary">
-      Re-Subscribe
-    </Button>
-  )
+  // resubscribeButton = (cards) => (
+  //   <Button
+  //     onClick={() => {
+  //       if(!cards || !cards.length) {
+  //         return notification.warn({
+  //           message: 'CARD',
+  //           description: 'Please add a valid card to Re-Subscribe',
+  //           top: 65
+  //         });
+  //       }
+  //       const { origin } = window.location;
+  //       window.location = `${origin}/stripe/resubscribe`
+  //     }}
+  //     type="primary">
+  //     Re-Subscribe
+  //   </Button>
+  // )
 
   retryInvoice = (
     <Button
@@ -118,29 +118,29 @@ class Subscription extends React.Component {
       }}
       type="primary"
     >
-      <Icon type='reload'/>
+      <Icon type='reload' />
       <span> Retry Invoice</span>
     </Button>
   )
 
-  btnCancelSubscription = (
-    <Button
-      style={{
-        hight: '40px',
-        marginTop: '20px',
-        backgroundColor: '#f5222d',
-        color: '#fff'
-      }}
-      type="danger"
-      icon='close'
-      onClick={() => {
-        const { origin } = window.location;
-        window.location = `${origin}/stripe/cancel_subscription`
-      }}
-    >
-      Cancel Subscription
-    </Button>
-  )
+  // btnCancelSubscription = (
+  //   <Button
+  //     style={{
+  //       hight: '40px',
+  //       marginTop: '20px',
+  //       backgroundColor: '#f5222d',
+  //       color: '#fff'
+  //     }}
+  //     type="danger"
+  //     icon='close'
+  //     onClick={() => {
+  //       const { origin } = window.location;
+  //       window.location = `${origin}/stripe/cancel_subscription`
+  //     }}
+  //   >
+  //     Cancel Subscription
+  //   </Button>
+  // )
 
   render() {
     const { subscriptionProps } = this.props;
@@ -156,13 +156,13 @@ class Subscription extends React.Component {
     if (validSubscription === false || status === 401) {
       return (
         <div style={{ textAlign: 'center' }}>
-          {this.resubscribeButton(cards)}
+          {/* {this.resubscribeButton(cards)} */}
           {
             payableInvoice
             && (
               <React.Fragment>
                 {this.retryInvoice}
-                {this.btnCancelSubscription}
+                {/* {this.btnCancelSubscription} */}
               </React.Fragment>
             )
           }
@@ -178,7 +178,7 @@ class Subscription extends React.Component {
               ? (
                 <React.Fragment>
                   {this.cancelledTag()}
-                  {this.resubscribeButton(cards)}
+                  {/* {this.resubscribeButton(cards)} */}
                 </React.Fragment>
               )
               : (
@@ -196,12 +196,12 @@ class Subscription extends React.Component {
                     <div style={{ textAlign: "center" }}>
                       {
                         cancelAt
-                          ? this.resubscribeButton(cards)
-                          : this.btnCancelSubscription
+                        // ? this.resubscribeButton(cards)
+                        // : this.btnCancelSubscription
                       }
                       {
                         payableInvoice
-                          && this.retryInvoice
+                        && this.retryInvoice
                       }
                     </div>
                   </Col>
