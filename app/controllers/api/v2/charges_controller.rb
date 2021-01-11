@@ -19,26 +19,24 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def by_user
-    render json: { success: true }
-
-    # user = User.find_by(id: params[:id])
-    # if user.stripe_id.present?
-    #   customer = Stripe::Customer.retrieve(user.stripe_id)
-    #   updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
-    #   user.update(coupon_code: updated_coupone)
-    #   render json: {
-    #     customer: customer,
-    #     cards: customer.sources,
-    #     coupon_code: updated_coupone,
-    #     success: true
-    #   }
-    # else
-    #   render json: {
-    #     customer: {},
-    #     cards: [],
-    #     success: false
-    #   }
-    # end
+    user = User.find_by(id: params[:id])
+    if user.stripe_id.present?
+      customer = Stripe::Customer.retrieve(user.stripe_id)
+      updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
+      user.update(coupon_code: updated_coupone)
+      render json: {
+        customer: customer,
+        cards: customer.sources,
+        coupon_code: updated_coupone,
+        success: true
+      }
+    else
+      render json: {
+        customer: {},
+        cards: [],
+        success: false
+      }
+    end
   end
 
   def create_customer
