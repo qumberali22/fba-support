@@ -424,7 +424,8 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
             const { charged, invoice_approved_at, user, po_name } = data;
             const { id } = user;
             console.log('po_code', po_name + 'userId', id);
-            const { getApprovedData } = props;
+            console.log('this is the data: ', data);
+            const { getApprovedData, fetchingApprovedInvoices } = props;
             let pdfData = data;
             return (
               <div style={{ textAlign: 'center' }}>
@@ -441,13 +442,23 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     </Tooltip>
                     <Tooltip title={invoice_approved_at === null ? 'Invoice' : 'Continuous Invoice'}>
                       <Button
+                        loading={fetchingApprovedInvoices}
                         style={{ marginLeft: 5 }}
                         onClick={() => {
                           if (invoice_approved_at !== null) {
-                            getApprovedData(po_name, id);
+                            getApprovedData(po_name, id).then(({ payload }) => {
+                              const { items } = payload;
+                              // pdfData = { items };
+                              pdfData.pending_pos = items;
+                              console.log('these are the payloads: ', payload);
+                              setNodeReference(node);
+                              console.log('this is the pdfData: ', pdfData);
+                              handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras);
+                            })
+                          } else {
+                            setNodeReference(node);
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras);
                           }
-                          setNodeReference(node);
-                          handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras)
                         }}
                         size='small'>
                         <Icon theme='filled' style={{ color: '#959598' }} type='file' />
@@ -509,6 +520,8 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
   };
 
 };
+
+
 const handleClicked = (downloadFile) => {
   const b = ['https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'];
   downloadFile(b);
@@ -629,6 +642,7 @@ const handleDeleteOrder = (data, props) => {
 };
 
 const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
+  console.log('data in pdf: ', data);
   const pdfType = 'simple'
   const pendingPoData = {
     ...data,
@@ -643,7 +657,7 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     pdfType,
     balanceDue,
   });
-  console.log('this is the pdfPreveiw: ', previewPDF);
+  // console.log('this is the pdfPreveiw: ', previewPDF);
   // const some = previewPDF.split('/');
   // console.log('pdf preveiw splitting: ', some[]);
   setInvoicePDF(previewPDF);

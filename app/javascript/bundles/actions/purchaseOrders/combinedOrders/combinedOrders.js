@@ -866,25 +866,26 @@ export const downloadFile = (urls) => (dispatch, getState) => {
 }
 
 export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
-  console.log('these are the po_code and userId: ', po_code, userId);
 
-
-  // axios({
-  //   method: 'GET',
-  //   // url: '',
-  //   params: {
-  //     po_code,
-  //     user_id: userId
-  //   }
-  // })
-  //   .then(({ data }) => {
-
-  //   })
-  //   .catch((error) => {
-  //     notification.error({
-  //       message: 'UPDATE VENDOR INVOICE AMOUNT',
-  //       description: error.message,
-  //       top: 65
-  //     });
-  //   })
+  dispatch({ type: 'GET_APPROVED_INVOICE_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/items_after_approval',
+    params: {
+      po_code,
+      user_id: userId
+    }
+  })
+    .then(({ data }) => {
+      console.log('this is the data comming from the api for pdf preveiw: ', data);
+      return dispatch({ type: 'GET_APPROVED_INVOICE_SUCCESS', payload: data })
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'UPDATE VENDOR INVOICE AMOUNT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_APPROVED_INVOICE_FAILED' })
+    })
 }

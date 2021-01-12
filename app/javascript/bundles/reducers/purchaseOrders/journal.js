@@ -13,14 +13,17 @@ const initialState = {
 
 const journal = (state = initialState, action) => {
   switch (action.type) {
-    case 'FETCH_JOURNAL_REQUEST': {
+    case 'FETCH_JOURNAL_REQUEST':
+    case 'FETCH_USERS_LIST_REQUEST': {
       return {
         ...state,
         fetchJournals: true
       }
     }
     case 'SET_FILTERS_FOR_JOURNALS_PAGE':
-    case 'FETCH_JOURNAL_SUCCESS': {
+    case 'FETCH_JOURNAL_SUCCESS':
+    case 'FETCH_USERS_LIST_SUCCESS':
+    case 'FETCH_USERS_LIST_FAILED': {
       return {
         ...state,
         ...action.payload,
@@ -35,6 +38,12 @@ const journal = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
+      }
+    }
+    case 'SET_USER_ID': {
+      return {
+        ...state,
+        ...action.payload
       }
     }
     default: {

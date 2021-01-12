@@ -17,6 +17,7 @@ const initialState = {
   fetchingForUpdate: false,
   fetchingForCards: false,
   fetchingForMarkingInvoice: false,
+  fetchingApprovedInvoices: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -32,6 +33,20 @@ const combinedOrders = (state = initialState, action) => {
         ...state,
         fetchingForCards: true
       };
+    }
+    case 'GET_APPROVED_INVOICE_REQUEST': {
+      return {
+        ...state,
+        fetchingApprovedInvoices: true
+      }
+    }
+    case 'GET_APPROVED_INVOICE_SUCCESS':
+    case 'GET_APPROVED_INVOICE_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingApprovedInvoices: false
+      }
     }
     case 'GET_CREDIT_SUMMARY_REQUEST': {
       return {

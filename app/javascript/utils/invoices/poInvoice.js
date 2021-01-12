@@ -156,7 +156,9 @@ const getMappedInvoiceItems = ({
   isPdfSimple,
   isSubChargeSkipped
 }) => {
+  console.log('these are the pending pos: ', pendingPos);
   const mappedData = pendingPos.map((invoiceItem) => {
+    console.log('in this');
     const {
       vendoritem,
       cost,
@@ -486,55 +488,58 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   let tableHeight;
   let balanceDueForOrder;
   let balanceDueForReceived;
-  pdfDoc.autoTable(columns, mappedData, {
-    headStyles: {
-      fillColor: [69, 194, 233]
-    },
-    margin: { left: 25, right: 25 },
-    columnStyles: {
-      title: { cellWidth: isPdfSimple ? 140 : 170 },
-      vendorSku: { cellWidth: isPdfSimple ? 95 : 100 },
-      vendorName: { cellWidth: 95 },
-      cost: { cellWidth: isPdfSimple ? 70 : 65 },
-      orderQuantity: { cellWidth: isPdfSimple ? 50 : 55 },
-      orderCost: { cellWidth: isPdfSimple ? 60 : 69 },
-      warehouseReceivedQuantity: { cellWidth: 78 },
-      warehouseReceivedCost: { cellWidth: 80 }
-    },
-    startY: 250,
-    styles: {
-      overflow: 'linebreak',
-      fontSize: 10,
-      minCellHeight: 'auto',
-      font: 'Times'
-    },
-    didParseCell(data) {
-      if ((data.section === 'body')
-        && (data.row.index >= totalDataRows)
-        && (data.column.index === 0)) {
-        data.cell.colSpan = 2;
-      }
-      if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
-        data.cell.styles.halign = 'center';
-        data.cell.text = ['--'];
-      }
-      const { cell, column, section } = data;
-      if (section === 'head') {
-        if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
-          cell.styles.fillColor = [255, 144, 43];
-        } else if (column.dataKey === 'warehouseReceivedQuantity' || column.dataKey === 'warehouseReceivedCost') {
-          cell.styles.fillColor = [255, 255, 0];
-          cell.styles.textColor = [0, 0, 0];
-        } else {
-          // cell.styles.textColor = [0, 0, 0];
+
+  if (mappedData.length > 0) {
+    pdfDoc.autoTable(columns, mappedData, {
+      headStyles: {
+        fillColor: [69, 194, 233]
+      },
+      margin: { left: 25, right: 25 },
+      columnStyles: {
+        title: { cellWidth: isPdfSimple ? 140 : 170 },
+        vendorSku: { cellWidth: isPdfSimple ? 95 : 100 },
+        vendorName: { cellWidth: 95 },
+        cost: { cellWidth: isPdfSimple ? 70 : 65 },
+        orderQuantity: { cellWidth: isPdfSimple ? 50 : 55 },
+        orderCost: { cellWidth: isPdfSimple ? 60 : 69 },
+        warehouseReceivedQuantity: { cellWidth: 78 },
+        warehouseReceivedCost: { cellWidth: 80 }
+      },
+      startY: 250,
+      styles: {
+        overflow: 'linebreak',
+        fontSize: 10,
+        minCellHeight: 'auto',
+        font: 'Times'
+      },
+      didParseCell(data) {
+        if ((data.section === 'body')
+          && (data.row.index >= totalDataRows)
+          && (data.column.index === 0)) {
+          data.cell.colSpan = 2;
         }
+        if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
+          data.cell.styles.halign = 'center';
+          data.cell.text = ['--'];
+        }
+        const { cell, column, section } = data;
+        if (section === 'head') {
+          if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
+            cell.styles.fillColor = [255, 144, 43];
+          } else if (column.dataKey === 'warehouseReceivedQuantity' || column.dataKey === 'warehouseReceivedCost') {
+            cell.styles.fillColor = [255, 255, 0];
+            cell.styles.textColor = [0, 0, 0];
+          } else {
+            // cell.styles.textColor = [0, 0, 0];
+          }
+        }
+      },
+      didDrawCell(hookData) {
+        const { row } = hookData;
+        tableHeight = (row.y + row.height);
       }
-    },
-    didDrawCell(hookData) {
-      const { row } = hookData;
-      tableHeight = (row.y + row.height);
-    }
-  });
+    });
+  }
 
   if (isPdfSimple) {
     balanceDueForOrder = subTotalOrder || 0.0;

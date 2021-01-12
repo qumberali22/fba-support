@@ -18,7 +18,6 @@ export const getJournals = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-
     console.log('this is the response comming from the fetch Journals: ', data);
     return dispatch({ type: 'FETCH_JOURNAL_SUCCESS', payload: data })
   }).catch((error) => {
@@ -31,12 +30,38 @@ export const getJournals = () => (dispatch, getState) => {
   });
 }
 
+export const getUserList = () => (dispatch, getState) => {
+  dispatch({ type: 'FETCH_USERS_LIST_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/users'
+  })
+    .then(({ data }) => {
+      return dispatch({ type: 'FETCH_USERS_LIST_SUCCESS', payload: data })
+    })
+    .catch((error) => {
+      if (axios.isCancel(error)) return;
+
+      notification.error({
+        message: 'GET COMBINED ORDERS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'FETCH_USERS_LIST_FAILED' })
+    })
+}
+
 export const setPage = (page_num) => (dispatch) => {
   dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } });
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
   dispatch({ type: 'SET_PER_PAGE', payload: { per_page } });
+}
+export const setUserIdFilter = (user_id) => (dispatch) => {
+  dispatch({ type: 'SET_USER_ID', payload: { user_id } })
 }
 
 

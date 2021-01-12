@@ -7,8 +7,10 @@ const { Option } = Select;
 
 class JournalGrid extends Component {
   componentDidMount() {
-    const { getJournals } = this.props;
-    getJournals();
+    const { getJournals, getUserList } = this.props;
+    getJournals().then(() => {
+      getUserList();
+    });
   }
 
   gridReady = (params) => {
@@ -83,8 +85,10 @@ class JournalGrid extends Component {
   }
 
   selectUserFilter = (params) => {
-    const { } = this.props
-    console.log('these are the params when changed: ', params);
+    const { setUserIdFilter, getJournals, setPage } = this.props
+    setUserIdFilter(params);
+    getJournals();
+    setPage(1);
   }
 
   refreshGrid = () => {
@@ -102,17 +106,11 @@ class JournalGrid extends Component {
     const { setPage, getJournals } = this.props;
     setPage(pageNumber);
     getJournals()
-
   }
 
 
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices } = this.props || {};
-    console.log('this is the pagination: ', pagination, total_records);
-
-
-
-
+    const { fetchJournals, pagination, total_records, pending_po_indices, users } = this.props || {};
 
     return (
       <div id="journals" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -131,12 +129,11 @@ class JournalGrid extends Component {
               onChange={this.selectUserFilter}
             >
               {
-                pending_po_indices && pending_po_indices.map((s, i) => {
-                  // console.log('index is this : ', i);
-                  return <Option key={i} value={i}>
+                users && users.map((s) => {
+                  return <Option key={s.id} value={s.id}>
                     <div>
                       <div>
-                        {s.username}
+                        {s.full_name}
                       </div>
                       {s.email}
                     </div>
