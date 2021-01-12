@@ -97,7 +97,7 @@ export const terminateLoading = () => (dispatch) => {
 export const removeCardFromCustomer = (cardId, object) => (dispatch) => {
   dispatch({ type: 'DELETE_CARD_REQUEST' });
 
-  const text = ((object === 'card' )? 'Credit Card' : 'Account');
+  const text = ((object === 'card') ? 'Credit Card' : 'Account');
 
   return axios({
     method: 'delete',
@@ -638,3 +638,46 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const something = (cardNumber, expiryMonth, expiryYear, cardCvc) => (dispatch, getState) => {
+  // const splitCardDate = cardDate.split('/');
+
+  return axios({
+    method: 'POST',
+    url: 'https://api.intuit.com/quickbooks/v4/payments/tokens',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: {
+      card: {
+        // name: this.state.name,
+        number: cardNumber,
+        expMonth: expiryMonth,
+        // address: {
+        //   postalCode: this.state.address.postalCode,
+        //   country: this.state.address.country,
+        //   region: this.state.address.region,
+        //   streetAddress: this.state.address.streetAddress,
+        //   city: this.state.address.city
+        // }, 
+        expYear: expiryYear,
+        cvc: cardCvc
+      }
+    }
+  }).then(({ data }) => {
+    console.log('this is the data comming from the response: ', data);
+    notification.success({
+      message: 'GETTING TOKEN SUCCESS',
+      description: 'Access token has been successfully fetched',
+      top: 65
+    })
+    // return dispatch({})
+  }).catch((error) => {
+    console.log('this is the error: ', error);
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: error.message,
+      top: 65
+    })
+  })
+}

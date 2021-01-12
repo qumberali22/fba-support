@@ -139,19 +139,38 @@ const BankAccountModal = ({
             </Form.Item>
           </div>
         </div>
-        <Form.Item style={formItemStyle}>
-          {getFieldDecorator('accountNo', {
-            rules: [
-              { required: true, message: 'Please Enter You Bank Account Number' }
-            ]
-          })(
-            <Input
-              addonBefore='Account Number'
-              style={{ width: '100%' }}
-              placeholder='e.g 000123456789'
-            />
-          )}
-        </Form.Item>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ width: '48%' }}>
+            <Form.Item style={formItemStyle}>
+              {getFieldDecorator('accountNo', {
+                rules: [
+                  { required: true, message: 'Please Enter You Bank Account Number' }
+                ]
+              })(
+                <Input
+                  addonBefore='Account Number'
+                  style={{ width: '100%' }}
+                  placeholder='e.g 000123456789'
+                />
+              )}
+            </Form.Item>
+          </div>
+          <div style={{ width: '48%' }}>
+            <Form.Item style={formItemStyle}>
+              {getFieldDecorator('phoneNo', {
+                rules: [
+                  { required: true, message: 'Please Enter Your Phone Number associated with Bank Account' }
+                ]
+              })(
+                <Input
+                  addonBefore='Phone Number'
+                  style={{ width: '100%' }}
+                  placeholder='e.g 000123456789'
+                />
+              )}
+            </Form.Item>
+          </div>
+        </div>
       </Form>
     </Modal>
   )
