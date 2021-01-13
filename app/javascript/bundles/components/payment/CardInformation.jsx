@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Card, Button, Icon, notification, PageHeader, Input, Row, Col, Popover } from 'antd';
+import { Card, Button, Icon, notification, PageHeader, Input, Row, Col, Popover, Form } from 'antd';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
 import BankAccountModal from './BankAccountModal';
@@ -15,47 +15,53 @@ class CardInformation extends React.Component {
 
   submit = (e) => {
     const { selectedPlan } = this.state;
-    const { stripe, cardInformationProps } = this.props;
-    const { createUserSubscription, initializeLoading, terminateLoading, subscribeToPlan } = cardInformationProps;
+    const { stripe, cardInformationProps, form } = this.props;
+    const { createUserSubscription, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
+    const { validateFieldsAndScroll, resetFields } = form;
 
-    initializeLoading();
+    validateFieldsAndScroll((err, values) => {
+      if (err) return;
+      initializeLoading();
+      getAccessToken(values);
+      terminateLoading();
+    })
 
-    // VALIDATING CARD WITH STRIPE
-    stripe.createToken()
-      .then((response) => {
-        terminateLoading();
+    // // VALIDATING CARD WITH STRIPE
+    // stripe.createToken()
+    //   .then((response) => {
+    //     terminateLoading();
 
-        // NOTIFY... IF CARD IS INVALID
-        if (!response || !response.token) {
-          return notification.error({
-            message: 'Subscription',
-            top: 65,
-            description: 'Invalid Card. Please try different card !',
-          });
-        }
+    //     // NOTIFY... IF CARD IS INVALID
+    //     if (!response || !response.token) {
+    //       return notification.error({
+    //         message: 'Subscription',
+    //         top: 65,
+    //         description: 'Invalid Card. Please try different card !',
+    //       });
+    //     }
 
-        const token = response.token.id;
-        // SAVING USER CARD INFORMATION
-        createUserSubscription({ token }).then(({ success }) => {
-          if (!success) return
+    //     const token = response.token.id;
+    //     // SAVING USER CARD INFORMATION
+    //     createUserSubscription({ token }).then(({ success }) => {
+    //       if (!success) return
 
-          // CREATING SUBSCRIPTION OF SELECTED PLAN
-          subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
-            if (!isSuccess) return;
+    //       // CREATING SUBSCRIPTION OF SELECTED PLAN
+    //       subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
+    //         if (!isSuccess) return;
 
-            const { origin } = window.location;
-            window.location = `${origin}/stripe/manage_subscription`;
-          });
-        });
-      })
-      .catch((err) => {
-        terminateLoading();
-        notification.error({
-          message: 'Subscription',
-          description: err.message,
-          top: 65
-        });
-      })
+    //         const { origin } = window.location;
+    //         window.location = `${origin}/stripe/manage_subscription`;
+    //       });
+    //     });
+    //   })
+    //   .catch((err) => {
+    //     terminateLoading();
+    //     notification.error({
+    //       message: 'Subscription',
+    //       description: err.message,
+    //       top: 65
+    //     });
+    //   })
   }
 
   handleOnSuccess = (public_token, metadata) => {
@@ -98,10 +104,11 @@ class CardInformation extends React.Component {
 
   render() {
     const { selectedPlan } = this.state;
-    const { cardInformationProps } = this.props;
+    const { cardInformationProps, form } = this.props;
     const { current_user, payment } = cardInformationProps;
     const { loading } = payment;
     const { email, name } = current_user;
+    const { getFieldDecorator } = form;
 
     return (
       <div>
@@ -149,43 +156,48 @@ class CardInformation extends React.Component {
                 extra={[
                   selectedPlan
                     ? (
-                      <Popover
-                        key='2'
-                        title='How would you like to add your Bank Account using with...?'
-                        trigger='click'
-                        placement='bottomLeft'
-                        ref={(ref) => this.BankPopoverBody = ref}
-                        content={
-                          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <PlaidLink
-                              key='1'
-                              style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                              clientName="Sales.Support"
-                              env={process.env.PLAID_ENV}
-                              selectAccount
-                              product={[process.env.PLAID_PRODUCTS]}
-                              publicKey={process.env.PLAID_PUBLIC_KEY}
-                              onExit={this.handleOnExit}
-                              onSuccess={this.handleOnSuccess}>
-                              Plaid
-                            </PlaidLink>
-                            <Button
-                              key='4'
-                              onClick={() => {
-                                this.setState({ isAddBankModalOpen: true });
-                                this.BankPopoverBody.tooltip.state.visible = false;
-                              }}
-                              style={{ marginLeft: '10px' }}>
-                              Manual
-                            </Button>
-                          </div>
-                        }>
-                        <Button
-                          style={{ width: '100%' }}
-                          icon='bank'>
-                          Add Bank Account
-                        </Button>
-                      </Popover>
+                      // <Popover
+                      //   key='2'
+                      //   title='How would you like to add your Bank Account using with...?'
+                      //   trigger='click'
+                      //   placement='bottomLeft'
+                      //   ref={(ref) => this.BankPopoverBody = ref}
+                      //   content={
+                      //     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      //       <PlaidLink
+                      //         key='1'
+                      //         style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
+                      //         clientName="Sales.Support"
+                      //         env={process.env.PLAID_ENV}
+                      //         selectAccount
+                      //         product={[process.env.PLAID_PRODUCTS]}
+                      //         publicKey={process.env.PLAID_PUBLIC_KEY}
+                      //         onExit={this.handleOnExit}
+                      //         onSuccess={this.handleOnSuccess}>
+                      //         Plaid
+                      //       </PlaidLink>
+                      //       <Button
+                      //         key='4'
+                      //         onClick={() => {
+                      //           this.setState({ isAddBankModalOpen: true });
+                      //           this.BankPopoverBody.tooltip.state.visible = false;
+                      //         }}
+                      //         style={{ marginLeft: '10px' }}>
+                      //         Manual
+                      //       </Button>
+                      //     </div>
+                      //   }>
+                      <Button
+                        style={{ width: '100%' }}
+                        icon='bank'
+                        onClick={() => {
+                          this.setState({ isAddBankModalOpen: true });
+                          this.BankPopoverBody.tooltip.state.visible = false;
+                        }}
+                      >
+                        Add Bank Account
+                      </Button>
+                      // </Popover>
                     ) : (
                       <Button
                         key='1'
@@ -222,7 +234,70 @@ class CardInformation extends React.Component {
 
                 <Card.Grid style={{ 'width': '100%' }}>
                   <div className='checkout'>
-                    <CardElement />
+                    <Form
+                      layout="vertical"
+                      name="basic"
+                      hideRequiredMark={true}
+                    >
+                      <div style={{ display: 'flex', justifyContent: "space-between" }}>
+                        <div style={{ width: '24%' }}>
+                          <Form.Item
+                            name="cardNumber"
+                          >
+                            {
+                              getFieldDecorator('cardNumber', {
+                                rules: [
+                                  { required: true, message: 'Please Enter the Card Number' }
+                                ]
+                              })(
+                                <Input addonBefore="Card Number" placeholder="Card Number" />
+                              )
+                            }
+                          </Form.Item>
+                        </div>
+                        <div style={{ width: '24%' }}>
+                          <Form.Item
+                            name="cardDate"
+                          >
+                            {getFieldDecorator('expiryMonth', {
+                              rules: [
+                                { required: true, message: 'Please enter the card expiry Month !' }
+                              ]
+                            })(
+                              <Input addonBefore="Card Expiry Month" placeholder="MM" />
+                            )}
+                          </Form.Item>
+                        </div>
+                        <div style={{ width: '24%' }}>
+                          <Form.Item
+                            name="cardDate"
+                          >
+                            {getFieldDecorator('expiryYear', {
+                              rules: [
+                                { required: true, message: 'Please enter the card expiry Year !' }
+                              ]
+                            })(
+                              <Input addonBefore="Card Expiry Year" placeholder="YYYY" />
+                            )}
+                          </Form.Item>
+                        </div>
+                        <div style={{ width: '24%' }}>
+                          <Form.Item
+                            name="cvc"
+                          >
+                            {
+                              getFieldDecorator('cvc', {
+                                rules: [
+                                  { required: true, message: 'Please enter the cvc number' }
+                                ]
+                              })(
+                                <Input addonBefore="CVC" placeholder="Three Digit number" />
+                              )
+                            }
+                          </Form.Item>
+                        </div>
+                      </div>
+                    </Form>
                   </div>
                 </Card.Grid>
               </Card>
@@ -240,4 +315,4 @@ class CardInformation extends React.Component {
   }
 }
 
-export default injectStripe(CardInformation);
+export default Form.create({ name: 'CardForm' })(injectStripe(CardInformation));

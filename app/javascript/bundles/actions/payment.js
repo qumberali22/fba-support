@@ -639,8 +639,9 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
     });
 };
 
-export const something = (cardNumber, expiryMonth, expiryYear, cardCvc) => (dispatch, getState) => {
-  // const splitCardDate = cardDate.split('/');
+export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => (dispatch, getState) => {
+
+  dispatch({ type: 'ACCESS_TOKEN_REQUEST' })
 
   return axios({
     method: 'POST',
@@ -650,28 +651,23 @@ export const something = (cardNumber, expiryMonth, expiryYear, cardCvc) => (disp
     },
     data: {
       card: {
-        // name: this.state.name,
         number: cardNumber,
         expMonth: expiryMonth,
-        // address: {
-        //   postalCode: this.state.address.postalCode,
-        //   country: this.state.address.country,
-        //   region: this.state.address.region,
-        //   streetAddress: this.state.address.streetAddress,
-        //   city: this.state.address.city
-        // }, 
         expYear: expiryYear,
-        cvc: cardCvc
+        cvc: cvc
       }
     }
   }).then(({ data }) => {
     console.log('this is the data comming from the response: ', data);
-    notification.success({
-      message: 'GETTING TOKEN SUCCESS',
-      description: 'Access token has been successfully fetched',
-      top: 65
-    })
-    // return dispatch({})
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: 'Access token has been successfully fetched',
+        top: 65
+      })
+      return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
+    }
   }).catch((error) => {
     console.log('this is the error: ', error);
     notification.error({
@@ -679,5 +675,6 @@ export const something = (cardNumber, expiryMonth, expiryYear, cardCvc) => (disp
       description: error.message,
       top: 65
     })
+    return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
   })
 }

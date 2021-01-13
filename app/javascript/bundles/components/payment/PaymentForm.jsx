@@ -49,15 +49,14 @@ class PaymentForm extends React.Component {
 
   submit = (e) => {
     const { stripe, paymentFormProps, form } = this.props;
-    const { createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading, something } = paymentFormProps;
+    const { createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken } = paymentFormProps;
     const { id } = current_user;
     const { validateFieldsAndScroll, resetFields } = form;
 
     validateFieldsAndScroll((err, values) => {
       if (err) return;
-      const { cardNumber, expiryMonth, expiryYear, cvc } = values || {};
       initializeLoading();
-      something(cardNumber, expiryMonth, expiryYear, cvc);
+      getAccessToken(values);
       terminateLoading();
       resetFields();
     })
@@ -445,28 +444,27 @@ class PaymentForm extends React.Component {
 
                   <Card.Grid style={{ 'width': '100%' }}>
                     <div className='checkout'>
-                      {/* <CardElement /> */}
                       <Form
-                        // {...layout}
                         layout="vertical"
                         name="basic"
                         onFinish={this.onFinish}
                         hideRequiredMark={true}
                       >
-                        <Form.Item
-                          // label="Card Number"
-                          name="cardNumber"
-                        >
-                          {getFieldDecorator('cardNumber', {
-                            rules: [
-                              { required: true, message: 'Please Enter the Card Number' }
-                            ]
-                          })(
-                            <Input addonBefore="Card Number" placeholder="Card Number" />
-                          )}
-                        </Form.Item>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <div style={{ width: '48%' }}>
+                          <div style={{ width: '24%' }}>
+                            <Form.Item
+                              name="cardNumber"
+                            >
+                              {getFieldDecorator('cardNumber', {
+                                rules: [
+                                  { required: true, message: 'Please Enter the Card Number' }
+                                ]
+                              })(
+                                <Input placeholder="Card Number" />
+                              )}
+                            </Form.Item>
+                          </div>
+                          <div style={{ width: "24%" }}>
                             <Form.Item
                               name="cardDate"
                             >
@@ -475,14 +473,12 @@ class PaymentForm extends React.Component {
                                   { required: true, message: 'Please enter the card expiry Month !' }
                                 ]
                               })(
-                                <Input addonBefore="Card Expiry Month" placeholder="MM" />
+                                <Input placeholder="Card Expiry Month (MM)" />
                               )}
                             </Form.Item>
-
                           </div>
-                          <div style={{ width: '48%' }}>
+                          <div style={{ width: '24%' }}>
                             <Form.Item
-                              // label="Card Expiry Date"
                               name="cardDate"
                             >
                               {getFieldDecorator('expiryYear', {
@@ -490,39 +486,26 @@ class PaymentForm extends React.Component {
                                   { required: true, message: 'Please enter the card expiry Year !' }
                                 ]
                               })(
-                                <Input addonBefore="Card Expiry Year" placeholder="YYYY" />
+                                <Input placeholder="Card Expiry Year (YYYY)" />
                               )}
                             </Form.Item>
-
+                          </div>
+                          <div style={{ width: '24%' }}>
+                            <Form.Item
+                              name="cvc"
+                            >
+                              {
+                                getFieldDecorator('cvc', {
+                                  rules: [
+                                    { required: true, message: 'Please enter the cvc number' }
+                                  ]
+                                })(
+                                  <Input placeholder="CVC (Three Digit number)" />
+                                )
+                              }
+                            </Form.Item>
                           </div>
                         </div>
-                        {/* <Form.Item
-                          label="Card Expiry Date"
-                          name="cardDate"
-                        >
-                          {getFieldDecorator('cardDate', {
-                            rules: [
-                              { required: true, message: 'Please enter the card expiry date !' }
-                            ]
-                          })(
-                            <Input placeholder="MM/YYYY" />
-                          )}
-                        </Form.Item> */}
-
-                        <Form.Item
-                          // label="CVC Number"
-                          name="cvc"
-                        >
-                          {
-                            getFieldDecorator('cvc', {
-                              rules: [
-                                { required: true, message: 'Please enter the cvc number' }
-                              ]
-                            })(
-                              <Input addonBefore="CVC" placeholder="Three Digit number" onChange={(e) => this.onChange(e, 'cvc')} />
-                            )
-                          }
-                        </Form.Item>
                       </Form>
                     </div>
                   </Card.Grid>

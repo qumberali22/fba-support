@@ -29,6 +29,7 @@ const payment = (state = initialState, action) => {
     case 'SUBDCRIBE_TO_PLAN_REQUEST':
     case 'GET_SUBSCRIPTION_PLANS_REQUEST':
     case 'ADD_COUPON_REQUEST':
+    case 'ACCESS_TOKEN_REQUEST':
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
@@ -41,6 +42,8 @@ const payment = (state = initialState, action) => {
     case 'GET_SUBSCRIPTION_PLANS_SUCCESS':
     case 'ADD_COUPON_SUCCESS':
     case 'ADD_COUPON_FAILED':
+    case 'ACCESS_TOKEN_SUCCESSFUL':
+    case 'ACCESS_TOKEN_FAILED':
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
