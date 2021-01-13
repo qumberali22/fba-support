@@ -70,7 +70,7 @@ export const updateServerlessDB = (fileName) => (dispatch) => {
   });
 };
 
-export const something = (value, id) => (dispatch) => {
+export const updateWalMartStatus = (value, id) => (dispatch) => {
   dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_REQUEST' })
 
   return axios({

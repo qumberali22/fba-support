@@ -392,9 +392,9 @@ class UploadForm extends React.Component {
   }
 
   checkChange = (value) => {
-    const { something, currentUser } = this.props || {};
+    const { updateWalMartStatus, currentUser } = this.props || {};
     const { id } = currentUser || {}
-    something(value, id);
+    updateWalMartStatus(value, id);
   }
 
   render() {
