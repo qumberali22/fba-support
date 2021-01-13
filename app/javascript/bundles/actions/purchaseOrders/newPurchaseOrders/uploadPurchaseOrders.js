@@ -148,3 +148,4 @@ export const saveCompanyAddress = ({
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
   });
 };
+
