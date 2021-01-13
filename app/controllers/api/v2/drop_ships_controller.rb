@@ -98,7 +98,8 @@ class Api::V2::DropShipsController < ActionController::API
   def drop_ship_params
     params[:drop_ship] = JSON.parse(params[:drop_ship])
     params.require(:drop_ship).permit(
-      :bundle_quantity
+      :bundle_quantity,
+      :is_walmart_plus_account
     )
   end
 

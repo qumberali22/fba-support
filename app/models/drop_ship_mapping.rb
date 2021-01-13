@@ -2,23 +2,24 @@
 #
 # Table name: drop_ship_mappings
 #
-#  id                   :integer          not null, primary key
-#  site_name            :string(255)
-#  site_identifier      :text(65535)
-#  amazon_identifier    :string(255)
-#  last_updated_at      :datetime
-#  old_price            :float(24)
-#  old_quantity         :integer
-#  current_price        :float(24)
-#  current_quantity     :integer
-#  user_id              :integer
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  website_fetched_at   :datetime
-#  updated_on_amazon_at :datetime
-#  process_status       :string(255)
-#  error_message        :text(65535)
-#  bundle_quantity      :integer
+#  id                      :integer          not null, primary key
+#  site_name               :string(255)
+#  site_identifier         :text(65535)
+#  amazon_identifier       :string(255)
+#  last_updated_at         :datetime
+#  old_price               :float(24)
+#  old_quantity            :integer
+#  current_price           :float(24)
+#  current_quantity        :integer
+#  user_id                 :integer
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  website_fetched_at      :datetime
+#  updated_on_amazon_at    :datetime
+#  process_status          :string(255)
+#  error_message           :text(65535)
+#  bundle_quantity         :integer
+#  is_walmart_plus_account :boolean          default(FALSE)
 #
 # Indexes
 #
