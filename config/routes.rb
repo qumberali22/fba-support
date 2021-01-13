@@ -775,6 +775,7 @@ Rails.application.routes.draw do
   get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
+  get '/react/reprice/user-guide' => 'react/reprice#user_guide'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
   get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'

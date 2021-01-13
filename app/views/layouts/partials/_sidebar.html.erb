@@ -151,8 +151,16 @@
 				</li>
 			<% end %>
 
+			<% if !(current_user.warehouse_worker?) && !@is_repricer_data_synced %>
+				<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
+					<%= link_to react_reprice_user_guide_path do  %>
+						<em class="fa fa-tags"></em>
+						<span>AI Repricer</span>
+					<% end %>
+				</li>
+			<% end %>
 
-			<% if !(current_user.warehouse_worker?) %>
+			<% if !(current_user.warehouse_worker?) && @is_repricer_data_synced %>
 				<li class="<%= 'active' if controller?('react/reprice') %>">
 					<a href='#react-rp' data-toggle="collapse">
 						<em class="fa fa-tags"></em>
