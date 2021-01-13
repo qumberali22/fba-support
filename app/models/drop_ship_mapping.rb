@@ -31,6 +31,7 @@ class DropShipMapping < ApplicationRecord
 
   def as_json()
     super.except("created_at", "updated_at").tap do |hash|
+      hash[:user] = user
     end
   end
 end

@@ -612,6 +612,9 @@ Rails.application.routes.draw do
         collection do
           get :orders
         end
+        member do
+          put :walmart_account_status
+        end
       end
 
       resources :mws_order_items,  only: [:update]
