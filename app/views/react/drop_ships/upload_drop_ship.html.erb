@@ -10,6 +10,7 @@
 </style>
 <%= react_component("DropShipApp", props: {
         currentUser: {
-            id: current_user.id
+            id: current_user.id,
+            is_walmart_plus_account: current_user.is_walmart_plus_account
         }
     }, prerender: false, id: "DropShipApp-parent-component") %>

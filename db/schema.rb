@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201223071330) do
+ActiveRecord::Schema.define(version: 20210113103917) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -176,6 +176,7 @@ ActiveRecord::Schema.define(version: 20201223071330) do
     t.string   "process_status"
     t.text     "error_message",        limit: 65535
     t.integer  "bundle_quantity"
+    t.boolean  "is_walmart_plus_account",               default: false
     t.index ["user_id", "site_name", "site_identifier", "amazon_identifier"], name: "user_drop_ship_map", unique: true, using: :btree
     t.index ["user_id"], name: "index_drop_ship_mappings_on_user_id", using: :btree
   end
@@ -1465,6 +1466,7 @@ ActiveRecord::Schema.define(version: 20201223071330) do
     t.boolean  "allow_editing_of_costs",                      default: true
     t.string   "distro_stripe_id"
     t.float    "credit_amount",           limit: 24
+    t.boolean  "is_walmart_plus_account",                        default: false
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
