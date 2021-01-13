@@ -66,6 +66,7 @@
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  users_data                       :text(65535)
 #  lms_student_id                   :integer
+#  is_walmart_plus_account          :boolean          default(FALSE)
 #
 # Indexes
 #
