@@ -69,3 +69,35 @@ export const updateServerlessDB = (fileName) => (dispatch) => {
     return dispatch({ type: 'SYNC_SERVERLESS_DB_FAILED' });
   });
 };
+
+export const something = (value, id) => (dispatch) => {
+  dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_REQUEST' })
+  console.log('this is the value in actions: ', value);
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/users/${id}`,
+    data: {
+      user: {
+        is_walmart_plus_account: value
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    console.log('this is the data comming from the api: ', data);
+    if (success === true) {
+      notification.success({
+        message: message,
+        description: 'Walmart Plus Account updation failed',
+        top: 65
+      })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'WALMART PLUS FAILED',
+      description: error.message,
+      top: 65
+    })
+  })
+
+}

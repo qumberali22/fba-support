@@ -1,6 +1,7 @@
 
 const initialState = {
-  fetchingForUploading: false
+  fetchingForUploading: false,
+  updatingWalMartStatus: false
 };
 
 export const dropShipUpload = (state = initialState, action) => {
@@ -30,6 +31,12 @@ export const dropShipUpload = (state = initialState, action) => {
         ...state,
         fetchingForUploading: false
       };
+    }
+    case 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_REQUEST': {
+      return {
+        ...state,
+        updatingWalMartStatus: true
+      }
     }
     default:
       return state;

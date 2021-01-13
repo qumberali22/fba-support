@@ -23,7 +23,9 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def update
+    byebug
     @user.update(user_params)
+    
     render json: {status: true, message: "Updated Successfully!", user: @user.as_json}, status: 200
   end
 
