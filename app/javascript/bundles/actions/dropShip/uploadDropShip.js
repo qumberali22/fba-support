@@ -89,6 +89,7 @@ export const something = (value, id) => (dispatch) => {
         description: 'Walmart Plus Account updation successful',
         top: 65
       })
+      dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_SUCCESS' })
     }
   }).catch((error) => {
     notification.error({
@@ -96,6 +97,7 @@ export const something = (value, id) => (dispatch) => {
       description: error.message,
       top: 65
     })
+    dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_FAILED' })
   })
 
 }

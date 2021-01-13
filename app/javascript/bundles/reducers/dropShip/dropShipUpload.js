@@ -38,6 +38,14 @@ export const dropShipUpload = (state = initialState, action) => {
         updatingWalMartStatus: true
       }
     }
+    case 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_SUCCESS':
+    case 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_FAILED': {
+      return {
+        ...state,
+        updatingWalMartStatus: false,
+        ...action.payload
+      }
+    }
     default:
       return state;
   }
