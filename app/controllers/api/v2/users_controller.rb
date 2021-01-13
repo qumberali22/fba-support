@@ -1,5 +1,6 @@
 class Api::V2::UsersController < ActionController::API
   before_action :authenticate_user!
+  before_action :set_user, only: [:update]
   impersonates :user
 
   def index
@@ -19,6 +20,11 @@ class Api::V2::UsersController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def update
+    @user.update(user_params)
+    render json: {status: true, message: "Updated Successfully!", user: @user.as_json}, status: 200
   end
 
   def add_vendor
@@ -93,4 +99,15 @@ class Api::V2::UsersController < ActionController::API
     params.require(:vendor).permit(:name)
   end
 
+  def set_user
+    @user = User.find_by(id: params[:id])
+    ((render json: {success: false, message: "User is not valid."}, status: 422);return) unless @user
+  end
+
+  def user_params
+    params[:user] = JSON.parse(params[:user])
+    params.require(:user).permit(
+      :is_walmart_plus_account
+    )
+  end
 end

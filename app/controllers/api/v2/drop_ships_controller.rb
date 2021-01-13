@@ -1,6 +1,6 @@
 class Api::V2::DropShipsController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_drop_ship_mapping, only: [:update, :destroy, :walmart_account_status]
+  before_action :set_drop_ship_mapping, only: [:update, :destroy]
   impersonates :user
 
   def index
@@ -42,12 +42,6 @@ class Api::V2::DropShipsController < ActionController::API
   def update
     @drop_ship_mapping.update(drop_ship_params)
     render json: {status: true, message: "Updated Successfully", drop_ship_mapping: @drop_ship_mapping.as_json}, status: 200
-  end
-
-  def walmart_account_status
-    user = @drop_ship_mapping.user
-    user.update(is_walmart_plus_account: params[:is_walmart_plus_account])
-    render json: {status: true, message: "Updated Successfully!", drop_ship_mappings: user.drop_ship_mappings.as_json}, status: 200
   end
 
   def destroy
