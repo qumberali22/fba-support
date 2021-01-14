@@ -63,8 +63,6 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
-#  allow_editing_of_costs           :boolean          default(TRUE)
-#  users_data                       :text(65535)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #
@@ -704,13 +702,14 @@ class User < ApplicationRecord
   def update_crendetial_over_repricer
     begin
       url = "#{ACTION_URL_FOR_REPRICER}user/#{id.to_s}"
+      puts "------------------------------------#{url}"
+      puts "------------------------------------#{mws_access_token}"
       body = {
         "set": {
-          "mws.authToken": mws_access_token,
-          "mws.sellerId": seller_id
+          "mws.authToken": mws_access_token
         }
       }
-
+      puts "------------------------------------request gone"
       response = HTTParty.patch(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(
