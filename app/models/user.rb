@@ -702,15 +702,13 @@ class User < ApplicationRecord
   def update_crendetial_over_repricer
     begin
       url = "#{ACTION_URL_FOR_REPRICER}user/#{id.to_s}"
-      puts "------------------------------------#{url}"
-      puts "------------------------------------#{mws_access_token}"
       body = {
         "set": {
           "mws.authToken": mws_access_token
         }
       }
-      puts "------------------------------------request gone"
-      response = HTTParty.patch(url, body: body.to_json)
+      
+      response = HTTParty.put(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(
         e,
