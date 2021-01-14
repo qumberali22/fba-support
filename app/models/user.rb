@@ -63,8 +63,6 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
-#  allow_editing_of_costs           :boolean          default(TRUE)
-#  users_data                       :text(65535)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #
@@ -701,4 +699,21 @@ class User < ApplicationRecord
     email != "test@sales.support.com"
   end
 
+  def update_crendetial_over_repricer
+    begin
+      url = "#{ACTION_URL_FOR_REPRICER}user/#{id.to_s}"
+      body = {
+        "set": {
+          "mws.authToken": mws_access_token
+        }
+      }
+      
+      response = HTTParty.put(url, body: body.to_json)
+    rescue => e
+      ExceptionNotifier.notify_exception(
+        e,
+        data: { user_id: id, error: "Error in Repricer #{e}"}
+      )
+    end
+  end
 end
