@@ -43,14 +43,14 @@ module ChargesHelper
     (Rails.env.development?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
   end
 
-  def add_customer
+  def add_customer(user)
     params = {
-      "DisplayName" => current_user.email
+      "DisplayName" => user.email
     }
     url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
     customer = send_request(url, 'post', params)
     customer = JSON.parse(customer.body)
-    current_user.update_columns(qb_customer_id: customer["Customer"]["Id"])
+    user.update_columns(qb_customer_id: customer["Customer"]["Id"])
   end
 
 end

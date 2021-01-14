@@ -1476,7 +1476,9 @@ ActiveRecord::Schema.define(version: 20210113125858) do
     t.string   "distro_stripe_id"
     t.float    "credit_amount",           limit: 24
     t.string   "qb_customer_id"
-    t.string   "default_card_id"
+    t.string   "default_qb_card_id"
+    t.string   "distro_qb_customer_id"
+    t.string   "distro_default_qb_card_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

@@ -5,17 +5,11 @@ class Api::V2::ChargesController < ActionController::API
 
   def index
     if current_user.qb_customer_id.present?
-      url = get_qb_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
-      customer = send_request(url, 'get')
-      render json: {
-        cards: customer.sources,
-        success: true
-      }
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
+      cards = send_request(url, 'get')
+      render json: {cards: cards, success: true}, status: 200
     else
-      render json: {
-        cards: [],
-        success: true
-      }
+      render json: {cards: [], success: true}, status: 422
     end
   end
 
@@ -76,7 +70,7 @@ class Api::V2::ChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
       card = send_request(url, 'post', {value: params[:token]})
       card = JSON.parse(card)
-      current_user.update(default_card_id: card["Card"]["Id"])
+      current_user.update(default_qb_card_id: card["Card"]["Id"])
       render json: {card: card, success: true}, status: 200
     rescue => e
       render json: {success: false, error: e.to_s}, status: 422
@@ -85,8 +79,8 @@ class Api::V2::ChargesController < ActionController::API
 
   def delete_card
     begin
-      if stripe_id.present?
-        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_card_id}")
+      if default_qb_customer_id.present?
+        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_qb_card_id}")
         result = send_request(url, 'delete', {value: params[:token]})
         if result
           render json: {response: result, success: true}, status: 200
@@ -106,8 +100,8 @@ class Api::V2::ChargesController < ActionController::API
 
     # begin
     #   user = User.find_by(id: params[:id])
-    #   if user.stripe_id.present?
-    #     customer = Stripe::Customer.retrieve(user.stripe_id)
+    #   if user.default_qb_customer_id.present?
+    #     customer = Stripe::Customer.retrieve(user.default_qb_customer_id)
     #   else
     #     render json: {
     #       success: false,
@@ -173,7 +167,7 @@ class Api::V2::ChargesController < ActionController::API
     #   if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
     #     UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
     #   end
-    #   charge = Stripe::Charge.create(customer: user.stripe_id,
+    #   charge = Stripe::Charge.create(customer: user.default_qb_customer_id,
     #     amount: (invoice_object.total * 100).to_i,
     #     currency: "usd",
     #     description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
@@ -202,15 +196,15 @@ class Api::V2::ChargesController < ActionController::API
     #   invoice_object.update(declined: true)
     #   UserMailer.send_invalid_card_notification(user).deliver_now
     # end
-    # render json: response
+    render json: response
   end
 
   def update_default_card
     begin
-      stripe_id = current_user.stripe_id
+      default_qb_customer_id = current_user.default_qb_customer_id
 
-      if stripe_id.present?
-        customer = Stripe::Customer.update(stripe_id, { default_source: params[:card_id] })
+      if default_qb_customer_id.present?
+        customer = Stripe::Customer.update(default_qb_customer_id, { default_source: params[:card_id] })
         render json: {
           customer: customer,
           success: true
