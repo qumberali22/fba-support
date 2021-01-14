@@ -894,6 +894,7 @@ GEM
       activesupport (>= 4.2.0)
     hashie (4.1.0)
     htmlentities (4.3.4)
+    http-accept (1.7.0)
     http-cookie (1.0.3)
       domain_name (~> 0.5)
     httparty (0.17.0)
@@ -904,6 +905,10 @@ GEM
     image_processing (1.10.3)
       mini_magick (>= 4.9.5, < 5)
       ruby-vips (>= 2.0.17, < 3)
+    intuit-oauth (1.0.2)
+      httparty (>= 0.16.3)
+      json (>= 1.8.0)
+      rsa-pem-from-mod-exp (~> 0.1.0)
     jbuilder (2.9.1)
       activesupport (>= 4.2.0)
     jeff (2.0.0)
@@ -919,6 +924,7 @@ GEM
     json (1.8.6)
     json-schema (2.8.1)
       addressable (>= 2.4)
+    jwt (2.2.2)
     kaminari (1.1.1)
       activesupport (>= 4.1.0)
       kaminari-actionview (= 1.1.1)
@@ -965,6 +971,7 @@ GEM
     mini_racer (0.2.6)
       libv8 (>= 6.9.411)
     minitest (5.11.3)
+    multi_json (1.15.0)
     multi_xml (0.6.0)
     multipart-post (2.1.1)
     mysql2 (0.5.2)
@@ -975,12 +982,19 @@ GEM
     net-scp (2.0.0)
       net-ssh (>= 2.6.5, < 6.0.0)
     net-ssh (5.2.0)
+    netrc (0.11.0)
     nio4r (2.4.0)
     no_proxy_fix (0.1.2)
     nokogiri (1.10.3)
       mini_portile2 (~> 2.4.0)
     ntlm-http (0.1.1)
     numerizer (0.1.1)
+    oauth2 (1.4.4)
+      faraday (>= 0.8, < 2.0)
+      jwt (>= 1.0, < 3.0)
+      multi_json (~> 1.3)
+      multi_xml (~> 0.5)
+      rack (>= 1.2, < 3)
     orm_adapter (0.5.0)
     parallel (1.17.0)
     pdfkit (0.8.4.1)
@@ -1008,6 +1022,12 @@ GEM
     public_suffix (3.1.1)
     puma (4.0.0)
       nio4r (~> 2.0)
+    quickbooks-ruby (1.0.15)
+      activemodel (> 4.0)
+      multipart-post
+      nokogiri
+      oauth2 (~> 1.4)
+      roxml (~> 4.0)
     rack (2.0.7)
     rack-protection (2.0.5)
       rack
@@ -1056,6 +1076,11 @@ GEM
     responders (3.0.0)
       actionpack (>= 5.0)
       railties (>= 5.0)
+    rest-client (2.1.0)
+      http-accept (>= 1.7.0, < 2.0)
+      http-cookie (>= 1.0.2, < 2.0)
+      mime-types (>= 1.16, < 4.0)
+      netrc (~> 0.8)
     roo (2.6.0)
       nokogiri (~> 1)
       rubyzip (~> 1.1, < 2.0.0)
@@ -1063,6 +1088,10 @@ GEM
       nokogiri
       roo (>= 2.0.0, < 3)
       spreadsheet (> 0.9.0)
+    roxml (4.1.1)
+      activesupport (>= 4.0)
+      nokogiri (>= 1.3.3)
+    rsa-pem-from-mod-exp (0.1.0)
     rspec-core (3.9.0)
       rspec-support (~> 3.9.0)
     rspec-expectations (3.9.0)
@@ -1210,6 +1239,7 @@ DEPENDENCIES
   figaro
   filesize (~> 0.1.1)
   httparty
+  intuit-oauth
   jbuilder (~> 2.5)
   jquery-rails
   js-routes
@@ -1232,9 +1262,11 @@ DEPENDENCIES
   pry-byebug
   pry-rails
   puma
+  quickbooks-ruby
   rails (~> 5.0.2)
   react_on_rails (= 11.1.4)
   render_anywhere
+  rest-client
   roo (= 2.6.0)
   roo-xls
   rspec-core
@@ -1264,4 +1296,4 @@ DEPENDENCIES
   wkhtmltopdf-binary (= 0.12.4.0)
 
 BUNDLED WITH
-   2.0.2
+   2.1.2

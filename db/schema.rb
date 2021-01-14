@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20201223071330) do
+ActiveRecord::Schema.define(version: 20210113125858) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -979,6 +979,16 @@ ActiveRecord::Schema.define(version: 20201223071330) do
     t.index ["vendor_id"], name: "index_pull_inventories_on_vendor_id", using: :btree
   end
 
+  create_table "quickbooks", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.text     "access_token",               limit: 65535
+    t.datetime "expires_at"
+    t.text     "refresh_token",              limit: 65535
+    t.datetime "x_refresh_token_expires_at"
+    t.bigint   "realm_id"
+    t.datetime "created_at",                               null: false
+    t.datetime "updated_at",                               null: false
+  end
+
   create_table "raked_categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
@@ -1465,6 +1475,8 @@ ActiveRecord::Schema.define(version: 20201223071330) do
     t.boolean  "allow_editing_of_costs",                      default: true
     t.string   "distro_stripe_id"
     t.float    "credit_amount",           limit: 24
+    t.string   "qb_customer_id"
+    t.string   "default_card_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

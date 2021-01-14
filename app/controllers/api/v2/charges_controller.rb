@@ -1,11 +1,12 @@
 class Api::V2::ChargesController < ActionController::API
+  include ::ChargesHelper
   before_action :authenticate_user!
   impersonates :user
 
   def index
-
-    if current_user.stripe_id.present?
-      customer = Stripe::Customer.retrieve(current_user.stripe_id)
+    if current_user.qb_customer_id.present?
+      url = get_qb_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
+      customer = send_request(url, 'get')
       render json: {
         cards: customer.sources,
         success: true
@@ -20,14 +21,17 @@ class Api::V2::ChargesController < ActionController::API
 
   def by_user
     user = User.find_by(id: params[:id])
-    if user.stripe_id.present?
-      customer = Stripe::Customer.retrieve(user.stripe_id)
-      updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
-      user.update(coupon_code: updated_coupone)
+    if user.qb_customer_id.present?
+      url = get_qb_online_url("/v3/company/4620816365158279130/customer/#{current_user.qb_customer_id}?minorversion=55")
+      customer = send_request(url, 'get')
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
+      cards = send_request(url, 'get')
+      # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
+      # user.update(coupon_code: updated_coupone)
       render json: {
-        customer: customer,
-        cards: customer.sources,
-        coupon_code: updated_coupone,
+        customer: JSON.parse(customer.body),
+        cards: JSON.parse(cards.body),
+        # coupon_code: updated_coupone,
         success: true
       }
     else
@@ -41,12 +45,8 @@ class Api::V2::ChargesController < ActionController::API
 
   def create_customer
     begin
-      customer = Stripe::Customer.create(email: current_user.email)
-      current_user.update_columns(stripe_id: customer.id)
-      card = customer.sources.create(source: params[:token])
-      render json: {
-        success: true
-      }
+      add_customer()
+      render json: {success: true}, status: 200
     rescue => e
       render json: {
         success: false,
@@ -72,55 +72,32 @@ class Api::V2::ChargesController < ActionController::API
 
   def add_card
     begin
-      if current_user.stripe_id.present?
-        customer = Stripe::Customer.retrieve(current_user.stripe_id)
-      else
-        customer = Stripe::Customer.create(email: current_user.email)
-        current_user.update_attributes(stripe_id: customer.id)
-      end
-
-      card = customer.sources.create(source: params[:token])
-      Stripe::Customer.update(customer.id, { default_source: card.id })
-      render json: {
-        card: card,
-        success: true
-      }
+      add_customer() if current_user.qb_customer_id.blank?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
+      card = send_request(url, 'post', {value: params[:token]})
+      card = JSON.parse(card)
+      current_user.update(default_card_id: card["Card"]["Id"])
+      render json: {card: card, success: true}, status: 200
     rescue => e
-      render json: {
-        success: false,
-        error: e.to_s
-      }
+      render json: {success: false, error: e.to_s}, status: 422
     end
   end
 
   def delete_card
     begin
-      stripe_id = current_user.stripe_id
-
       if stripe_id.present?
-        response = Stripe::Customer.delete_source(stripe_id,params[:id])
-        if response.deleted
-          render json: {
-            response: response,
-            success: true
-          }
+        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_card_id}")
+        result = send_request(url, 'delete', {value: params[:token]})
+        if result
+          render json: {response: result, success: true}, status: 200
         else
-          render json: {
-            success: false,
-            error: 'Unable to remove payment details!'
-          }
+          render json: {success: false, error: 'Unable to remove payment details!'}, status: 422
         end
       else
-        render json: {
-          error: 'User does not exist on Stripe !',
-          success: false
-        }
+        render json: {error: 'User does not exist on Stripe !', success: false}, status: 422
       end
     rescue => e
-      response = {
-        success: false,
-        error: e.to_s
-      }
+      render json: {success: false, error: e.to_s}, status: 422
     end
   end
 

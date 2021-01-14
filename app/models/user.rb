@@ -63,7 +63,12 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  users_data                       :text(65535)
 #  lms_student_id                   :integer
+#  is_walmart_plus_account          :boolean          default(FALSE)
+#  qb_customer_id                   :string(255)
+#  default_card_id                  :string(255)
 #
 # Indexes
 #
