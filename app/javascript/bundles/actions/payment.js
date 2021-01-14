@@ -658,7 +658,6 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
       }
     }
   }).then(({ data }) => {
-    console.log('this is the data comming from the response: ', data);
     const { value } = data || {};
     if (value) {
       notification.success({

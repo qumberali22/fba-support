@@ -186,6 +186,14 @@ class PaymentForm extends React.Component {
     }
   }
 
+  validateMonth = (rule, value, callback) => {
+    if (!(value > 0 && value < 13)) {
+      callback('Please Enter a valid Month !')
+    } else {
+      callback()
+    }
+  }
+
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps, form } = this.props;
@@ -447,7 +455,6 @@ class PaymentForm extends React.Component {
                       <Form
                         layout="vertical"
                         name="basic"
-                        onFinish={this.onFinish}
                         hideRequiredMark={true}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -457,7 +464,7 @@ class PaymentForm extends React.Component {
                             >
                               {getFieldDecorator('cardNumber', {
                                 rules: [
-                                  { required: true, message: 'Please Enter the Card Number' }
+                                  { required: true, message: 'Please Enter the Card Number', len: 16 }
                                 ]
                               })(
                                 <Input placeholder="Card Number" />
@@ -470,7 +477,9 @@ class PaymentForm extends React.Component {
                             >
                               {getFieldDecorator('expiryMonth', {
                                 rules: [
-                                  { required: true, message: 'Please enter the card expiry Month !' }
+                                  { required: true, message: 'Please enter the correct card expiry Month !' },
+                                  { min: 2, max: 2 },
+                                  { validator: this.validateMonth }
                                 ]
                               })(
                                 <Input placeholder="Card Expiry Month (MM)" />
@@ -497,7 +506,8 @@ class PaymentForm extends React.Component {
                               {
                                 getFieldDecorator('cvc', {
                                   rules: [
-                                    { required: true, message: 'Please enter the cvc number' }
+                                    { required: true, message: 'Please enter the cvc number' },
+                                    { min: 3, max: 4 }
                                   ]
                                 })(
                                   <Input placeholder="CVC (Three Digit number)" />
