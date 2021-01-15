@@ -647,7 +647,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
     method: 'POST',
     url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
     headers: {
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/json'
     },
     data: {
       card: {

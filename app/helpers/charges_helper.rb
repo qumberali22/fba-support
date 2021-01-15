@@ -3,22 +3,24 @@ require 'rest-client'
 
 module ChargesHelper
   def send_request(url, request_type, params={}, headers={})
+  result = '{}'
     begin
-
       headers = {
         "Authorization" =>"Bearer #{refresh_access_token}",
-        "request-id" => Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s)
+        "request-id" => Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s),
+        "content-type" => "application/json"
       }
       headers.merge!(headers)
       if request_type == 'get'
-        RestClient.get(url, headers)
+        result = RestClient.get(url, headers)
       elsif 'post'
-        RestClient.post(url, params.to_json, headers)
+        result = RestClient.post(url, params.to_json, headers)
       elsif 'delete'
-        RestClient.delete(url, headers)
+        result = RestClient.delete(url, headers)
       end
+      {result: JSON.parse(result.body), message: "Completed Successfully", code: 200}
     rescue Exception => ex
-      {message: ex.message}.to_s
+      {result: JSON.parse(result), message: ex.message, code: 422}
     end
   end
 
@@ -46,7 +48,6 @@ module ChargesHelper
     }
     url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
     customer = send_request(url, 'post', params)
-    customer = JSON.parse(customer.body)
     user.update_columns(qb_customer_id: customer["Customer"]["Id"])
   end
 

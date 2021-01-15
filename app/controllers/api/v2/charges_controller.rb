@@ -6,47 +6,21 @@ class Api::V2::ChargesController < ActionController::API
   def index
     if current_user.qb_customer_id.present?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
-      cards = send_request(url, 'get')
-      render json: {cards: cards, success: true}, status: 200
+      result = send_request(url, 'get')
+      render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     else
       render json: {cards: [], success: true}, status: 422
     end
   end
 
-  def by_user
-    user = User.find_by(id: params[:id])
-    if user.qb_customer_id.present?
-      url = get_qb_online_url("/v3/company/4620816365158279130/customer/#{current_user.qb_customer_id}?minorversion=55")
-      customer = send_request(url, 'get')
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
-      cards = send_request(url, 'get')
-      # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
-      # user.update(coupon_code: updated_coupone)
-      render json: {
-        customer: JSON.parse(customer.body),
-        cards: JSON.parse(cards.body),
-        # coupon_code: updated_coupone,
-        success: true
-      }
-    else
-      render json: {
-        customer: {},
-        cards: [],
-        success: false
-      }
-    end
-  end
-
   def create_customer
-    begin
-      add_customer(current_user)
-      render json: {success: true}, status: 200
-    rescue => e
-      render json: {
-        success: false,
-        error: e.to_s
-      }
-    end
+    params = {
+      "DisplayName" => user.email
+    }
+    url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
+    result = send_request(url, 'post', params)
+    user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result.present?
+    render json: {customer: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
   def update_customer
@@ -65,34 +39,21 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def add_card
-    ((render json: {card: card, success: true}, status: 200);return) if params[:charge][:token].blank?
-    begin
-      add_customer(current_user) if current_user.qb_customer_id.blank?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
-      card = send_request(url, 'post', {value: params[:charge][:token]})
-      card = JSON.parse(card.body)
-      current_user.update(default_qb_card_id: card["Card"]["Id"])
-      render json: {card: card, success: true}, status: 200
-    rescue => e
-      render json: {success: false, error: e.to_s}, status: 422
-    end
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
+    add_customer(current_user) if current_user.qb_customer_id.blank?
+    url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
+    result = send_request(url, 'post', {value: params[:charge][:token]})
+    current_user.update(default_qb_card_id: result[:result]["id"]) if result.present?
+    render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
   def delete_card
-    begin
-      if default_qb_customer_id.present?
-        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_qb_card_id}")
-        result = send_request(url, 'delete', {value: params[:token]})
-        if result
-          render json: {response: result, success: true}, status: 200
-        else
-          render json: {success: false, error: 'Unable to remove payment details!'}, status: 422
-        end
-      else
-        render json: {error: 'User does not exist on Stripe !', success: false}, status: 422
-      end
-    rescue => e
-      render json: {success: false, error: e.to_s}, status: 422
+    if current_user.default_qb_customer_id.present?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_qb_card_id}")
+      result = send_request(url, 'delete')
+      render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+    else
+      render json: {error: 'User does not exist on QuickBooks!', success: false}, status: 422
     end
   end
 
