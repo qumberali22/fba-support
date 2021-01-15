@@ -15,10 +15,10 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/charges/add_card',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    params: {
+    // headers: {
+    //   'X-CSRF-Token': ReactOnRails.authenticityToken()
+    // },
+    data: {
       token
     }
   }).then(({ data }) => {
@@ -639,7 +639,7 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
     });
 };
 
-export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => (dispatch, getState) => {
+export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => (dispatch) => {
 
   dispatch({ type: 'ACCESS_TOKEN_REQUEST' })
 

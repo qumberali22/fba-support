@@ -56,9 +56,12 @@ class PaymentForm extends React.Component {
     validateFieldsAndScroll((err, values) => {
       if (err) return;
       initializeLoading();
-      getAccessToken(values);
-      terminateLoading();
-      resetFields();
+      getAccessToken(values).then(({ payload }) => {
+        const { token } = payload || {};
+        createUserSubscription({ token });
+        terminateLoading();
+        resetFields();
+      })
     })
 
 
