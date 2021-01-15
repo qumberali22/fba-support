@@ -39,7 +39,7 @@ class Api::V2::ChargesController < ActionController::API
 
   def create_customer
     begin
-      add_customer()
+      add_customer(current_user)
       render json: {success: true}, status: 200
     rescue => e
       render json: {
@@ -65,11 +65,12 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def add_card
+    ((render json: {card: card, success: true}, status: 200);return) if params[:charge][:token].blank?
     begin
-      add_customer() if current_user.qb_customer_id.blank?
+      add_customer(current_user) if current_user.qb_customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
-      card = send_request(url, 'post', {value: params[:token]})
-      card = JSON.parse(card)
+      card = send_request(url, 'post', {value: params[:charge][:token]})
+      card = JSON.parse(card.body)
       current_user.update(default_qb_card_id: card["Card"]["Id"])
       render json: {card: card, success: true}, status: 200
     rescue => e

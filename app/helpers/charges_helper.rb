@@ -7,8 +7,6 @@ module ChargesHelper
 
       headers = {
         "Authorization" =>"Bearer #{refresh_access_token}",
-        "Content-Type" =>"application/json",
-        "Accept"=> "application/json",
         "request-id" => Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s)
       }
       headers.merge!(headers)
@@ -20,8 +18,7 @@ module ChargesHelper
         RestClient.delete(url, headers)
       end
     rescue Exception => ex
-      puts ex.message
-      nil
+      {message: ex.message}.to_s
     end
   end
 
