@@ -23,6 +23,7 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
     }
   }).then(({ data }) => {
     const { success, error } = data;
+    // console.log('this is the response: ', data);
     if (success) {
       notification.success({
         message: 'Create Card',

@@ -53,18 +53,18 @@ class PaymentForm extends React.Component {
     const { id } = current_user;
     const { validateFieldsAndScroll, resetFields } = form;
 
-    gettingCharges()
+    // gettingCharges()
 
-    // validateFieldsAndScroll((err, values) => {
-    //   if (err) return;
-    //   initializeLoading();
-    //   getAccessToken(values).then(({ payload }) => {
-    //     const { token } = payload || {};
-    //     createUserSubscription({ token });
-    //     terminateLoading();
-    //     resetFields();
-    //   })
-    // })
+    validateFieldsAndScroll((err, values) => {
+      if (err) return;
+      initializeLoading();
+      getAccessToken(values).then(({ payload }) => {
+        const { token } = payload || {};
+        createUserSubscription({ token });
+        terminateLoading();
+        resetFields();
+      })
+    })
 
 
     // stripe.createToken()
