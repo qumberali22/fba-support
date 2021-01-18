@@ -21,8 +21,7 @@ class Api::V2::ChargesController < ActionController::API
       cards = {result: []} if cards[:result].blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/bank-accounts")
       banks = send_request(url, 'get')
-      banks = [] if cards[:result].blank?
-
+      banks = [] if banks[:result].blank?
       # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
       # user.update(coupon_code: updated_coupone)
 
