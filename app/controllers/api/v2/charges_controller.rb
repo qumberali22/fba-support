@@ -16,10 +16,10 @@ class Api::V2::ChargesController < ActionController::API
   def by_user
     user = User.find_by(id: params[:id])
     if user.qb_customer_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/cards")
       cards = send_request(url, 'get')
       cards = {result: []} if cards[:result].blank?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/banks")
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/banks")
       banks = send_request(url, 'get')
       banks = [] if cards[:result].blank?
 
