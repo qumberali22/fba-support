@@ -18,14 +18,13 @@ class Api::V2::ChargesController < ActionController::API
     if user.qb_customer_id.present?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/cards")
       cards = send_request(url, 'get')
-      cards = {result: []} if cards[:result].blank?
+      cards = (cards[:result].blank?) ? [] : cards[:result]
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/bank-accounts")
       banks = send_request(url, 'get')
-      banks = [] if banks[:result].blank?
+      banks = (banks[:result].blank?) ? [] : banks[:result]
       # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
       # user.update(coupon_code: updated_coupone)
-
-      render json: {sources: [banks[:result], cards[:result]].flatten, success: true }, status: 200
+      render json: {sources: [banks, cards].flatten, success: true }, status: 200
     else
       render json: {sources: [], success: false }, status: 422
     end
@@ -87,7 +86,7 @@ class Api::V2::ChargesController < ActionController::API
   def create_charge
     begin
       user = User.find_by(id: params[:id])
-      if user.default_qb_customer_id.blank?
+      if user.qb_customer_id.blank?
         render json: {
           success: false,
           message: 'User has not added the valid payment details!'
@@ -98,7 +97,6 @@ class Api::V2::ChargesController < ActionController::API
 
       invoice_model = params[:invoice_type].constantize
       invoice_object = invoice_model.find_by(id: params[:invoice_id])
-
       if invoice_object.user != user
         response = {
           success: false,
@@ -164,15 +162,20 @@ class Api::V2::ChargesController < ActionController::API
         cardOnFile: user.default_qb_source_id
       }
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-      charge = send_request(url, 'post', payloads)
+      charge = send_request(url, 'post', params)
 
-      if charge.status == "pending"
-        invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge[:result]["id"],
-                       default_source_bank: user.default_qb_source_type == "bank_account")
+      # if charge.status == "pending"
+      #   invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
+      #                  default_source_bank: user.default_qb_source_type == "bank_account")
+      # else
+        # invoice_object.set_charge(charge[:result]["id"])
+      # end
+      invoice_object.set_charge(charge[:result]["id"])
+      if charge[:result]["status"] == "CAPTURED"
+        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
       else
-        invoice_object.set_charge(charge[:result]["id"])
+        render json: {charge: charge[:result], success: false, message: "Charge process completed, but with this status #{charge[:result]["status"]}"}, status: charge[:code]
       end
-      render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, message: e.to_s}, status: 422
       invoice_object.update(declined: true)
