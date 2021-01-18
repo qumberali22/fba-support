@@ -172,15 +172,9 @@ class Api::V2::ChargesController < ActionController::API
       else
         invoice_object.set_charge(charge.id)
       end
-      response = {
-        success: true,
-        charge: charge
-      }
+      response = {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     rescue => e
-      response = {
-        success: false,
-        message: e.to_s
-      }
+      response = {success: false, message: e.to_s}, status: 422
       invoice_object.update(declined: true)
       UserMailer.send_invalid_card_notification(user).deliver_now
     end
