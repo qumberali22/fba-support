@@ -19,7 +19,7 @@ class Api::V2::ChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/cards")
       cards = send_request(url, 'get')
       cards = {result: []} if cards[:result].blank?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/banks")
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/bank-accounts")
       banks = send_request(url, 'get')
       banks = [] if cards[:result].blank?
 
@@ -61,7 +61,7 @@ class Api::V2::ChargesController < ActionController::API
     add_customer(current_user) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update(default_qb_card_id: result[:result]["id"]) if result[:result].present?
+    current_user.update(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present?
     render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
@@ -70,13 +70,13 @@ class Api::V2::ChargesController < ActionController::API
     add_customer(current_user) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update(default_qb_card_id: result[:result]["id"]) if result[:result].present?
+    current_user.update(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present?
     render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
   def delete_card
     if current_user.default_qb_customer_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_qb_card_id}")
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_qb_source_id}")
       result = send_request(url, 'delete')
       render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     else
@@ -85,112 +85,111 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_charge
-    render json: { success: true }
+    begin
+      user = User.find_by(id: params[:id])
+      if user.default_qb_customer_id.blank?
+        render json: {
+          success: false,
+          message: 'User has not added the valid payment details!'
+        }
+        UserMailer.send_invalid_card_notification(user).deliver_now
+        return
+      end
 
-    # begin
-    #   user = User.find_by(id: params[:id])
-    #   if user.default_qb_customer_id.present?
-    #     customer = Stripe::Customer.retrieve(user.default_qb_customer_id)
-    #   else
-    #     render json: {
-    #       success: false,
-    #       message: 'User has not added the valid payment details!'
-    #     }
-    #     UserMailer.send_invalid_card_notification(user).deliver_now
-    #     return
-    #   end
+      invoice_model = params[:invoice_type].constantize
+      invoice_object = invoice_model.find_by(id: params[:invoice_id])
 
-    #   invoice_model = params[:invoice_type].constantize
-    #   invoice_object = invoice_model.find_by(id: params[:invoice_id])
+      if invoice_object.user != user
+        response = {
+          success: false,
+          message: "User you are trying to charge does not belong to this invoice!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
 
-    #   if invoice_object.user != user
-    #     response = {
-    #       success: false,
-    #       message: "User you are trying to charge does not belong to this invoice!",
-    #       invoice: invoice_object
-    #     }
-    #     render json: response
-    #     return
-    #   end
+      if invoice_object.try(:archived)
+        response = {
+          success: false,
+          message: "Cannot charge archived invoices!",
+          invoice: invoice_object
+        }
+        render json: response, status: 422
+        return
+      end
 
-    #   if invoice_object.try(:archived)
-    #     response = {
-    #       success: false,
-    #       message: "Cannot charge archived invoices!",
-    #       invoice: invoice_object
-    #     }
-    #     render json: response, status: 422
-    #     return
-    #   end
+      if (!invoice_object.approved?)
+        response = {
+          success: false,
+          message: "Please approve the invoice first!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
 
-    #   if (!invoice_object.approved?)
-    #     response = {
-    #       success: false,
-    #       message: "Please approve the invoice first!",
-    #       invoice: invoice_object
-    #     }
-    #     render json: response
-    #     return
-    #   end
+      if invoice_object.paid?
+        response = {
+          success: false,
+          message: "Invoice has already been paid!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
 
-    #   if invoice_object.paid?
-    #     response = {
-    #       success: false,
-    #       message: "Invoice has already been paid!",
-    #       invoice: invoice_object
-    #     }
-    #     render json: response
-    #     return
-    #   end
+      if invoice_object.payment_requested_at.present?
+        response = {
+          success: false,
+          message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
 
-    #   if invoice_object.payment_requested_at.present?
-    #     response = {
-    #       success: false,
-    #       message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
-    #       invoice: invoice_object
-    #     }
-    #     render json: response
-    #     return
-    #   end
+      if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
+        UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
+      end
 
-    #   if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
-    #     UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
-    #   end
-    #   charge = Stripe::Charge.create(customer: user.default_qb_customer_id,
-    #     amount: (invoice_object.total * 100).to_i,
-    #     currency: "usd",
-    #     description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
-    #     metadata: {
-    #       type: invoice_model,
-    #       id: invoice_object.id,
-    #       total: invoice_object.total,
-    #       name: invoice_object.name
-    #     }
-    #   )
-    #   if charge.status == "pending"
-    #     invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
-    #                    default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
-    #   else
-    #     invoice_object.set_charge(charge.id)
-    #   end
-    #   response = {
-    #     success: true,
-    #     charge: charge
-    #   }
-    # rescue => e
-    #   response = {
-    #     success: false,
-    #     message: e.to_s
-    #   }
-    #   invoice_object.update(declined: true)
-    #   UserMailer.send_invalid_card_notification(user).deliver_now
-    # end
+      params = {
+        amount: invoice_object.total,
+        currency: "USD",
+        context: {
+          mobile: "false",
+          isEcommerce: "true"
+        },
+        description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
+        cardOnFile: user.default_qb_source_id
+      }
+      url = get_qb_payments_url("/quickbooks/v4/payments/charges")
+      charge = send_request(url, 'post', payloads)
+
+      if charge.status == "pending"
+        invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge[:result]["id"],
+                       default_source_bank: user.default_qb_source_type == "bank_account")
+      else
+        invoice_object.set_charge(charge.id)
+      end
+      response = {
+        success: true,
+        charge: charge
+      }
+    rescue => e
+      response = {
+        success: false,
+        message: e.to_s
+      }
+      invoice_object.update(declined: true)
+      UserMailer.send_invalid_card_notification(user).deliver_now
+    end
     render json: response
   end
 
   def update_default_card
     begin
-      default_qb_customer_id = current_user.default_qb_customer_id
+      default_qb_customer_id = current_user.qb_customer_id
 
       if default_qb_customer_id.present?
         customer = Stripe::Customer.update(default_qb_customer_id, { default_source: params[:card_id] })

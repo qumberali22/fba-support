@@ -68,9 +68,10 @@
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
-#  default_qb_card_id               :string(255)
+#  default_qb_source_id             :string(255)
 #  distro_qb_customer_id            :string(255)
 #  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
 #
 # Indexes
 #

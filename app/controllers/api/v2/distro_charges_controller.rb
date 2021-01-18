@@ -73,7 +73,6 @@ class Api::V2::DistroChargesController < ActionController::API
       payloads[:cardOnFile] = params[:cardOnFile] if params[:source].present?
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
       charge = send_request(url, 'post', payloads)
-      charge = JSON.parse(charge.body)
       @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge["Charge"]["Id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
 
       ssrender json: {success: true, charge: charge["Charge"], pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
