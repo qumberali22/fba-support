@@ -20,13 +20,14 @@ module ChargesHelper
       end
       {result: JSON.parse(result.body), message: "Completed Successfully", code: 200}
     rescue Exception => ex
+      puts ex.message
       {result: JSON.parse(result), message: ex.message, code: 422}
     end
   end
 
   def refresh_access_token
     quickbook_creds = Quickbook.last
-    if (quickbook_creds.updated_at < 1.hour.ago)
+    if (quickbook_creds.expires_at < 1.hour.ago)
       oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
       result = oauth_client.token.refresh_tokens(quickbook_creds.refresh_token)
       quickbook_creds.update(access_token: result.access_token)
