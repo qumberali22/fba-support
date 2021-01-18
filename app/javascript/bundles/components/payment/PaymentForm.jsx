@@ -49,20 +49,22 @@ class PaymentForm extends React.Component {
 
   submit = (e) => {
     const { stripe, paymentFormProps, form } = this.props;
-    const { createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken } = paymentFormProps;
+    const { gettingCharges, createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken } = paymentFormProps;
     const { id } = current_user;
     const { validateFieldsAndScroll, resetFields } = form;
 
-    validateFieldsAndScroll((err, values) => {
-      if (err) return;
-      initializeLoading();
-      getAccessToken(values).then(({ payload }) => {
-        const { token } = payload || {};
-        createUserSubscription({ token });
-        terminateLoading();
-        resetFields();
-      })
-    })
+    gettingCharges()
+
+    // validateFieldsAndScroll((err, values) => {
+    //   if (err) return;
+    //   initializeLoading();
+    //   getAccessToken(values).then(({ payload }) => {
+    //     const { token } = payload || {};
+    //     createUserSubscription({ token });
+    //     terminateLoading();
+    //     resetFields();
+    //   })
+    // })
 
 
     // stripe.createToken()

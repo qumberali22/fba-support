@@ -647,7 +647,9 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
     method: 'POST',
     url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'request-id': 'whatthehell32y871',
+      "Authorization": "Bearer eyJlbmMiOiJBMTI4Q0JDLUhTMjU2IiwiYWxnIjoiZGlyIn0..Yo_rbm_mHAYbj8_o7lEqUw.CKSXL9mQLwGi5NSi9aFPwTIC3DYwSEb5FjQ4pUL9hrnSmFFwGKVFfpKYGXAgbTlHXoV0cZJOE1K8uNuRDK2oBCi8dSURCNupYVqgD7SzeqwpQGcdOHxYLO0nd2Eixqutc1vb0qsWtvRBgBRJzGxxUlfaCW9ao0ZO9H_5dc9CmPumvl6XRnWemmNqmRnhFWEq242bqA6Ly3ZTYHoNi6ILBShB_B-9utI6nWg0YT1xJPVCBjNnUJ-V7ngatzAvLmkUsoO-O2wkzh9PYbmA6K2KniBL-PVSPRwITF-celYqqKb91GWFBxHBYRiZzh9rHp9ZJcsKxypBTWDkZIfoCnXF9XOMgr-AVl244U1Lm9oNEz-JoaZmFibYDnU_-ZY13YWfitzHSO0P2qTzvBxAS2D5GTDOGGd8rKiu7a82zojjomLXBz0uj3H7g5qYFovsmRPw9YMz1yWRQQey1zsOFOr4gqMkh0bxFGdCS8_uPkuWR6TiFOuNStQGNnAfvvN6WRy7GwbzlNPx5-rcedMUjiKWGr2dN5ZfHsBXqjriZ7DQad0XzEzVDr43kTsV-rgB5Bro1aZP76PgQvMGj5cnB7lNz8lZPBRWkrmrj8QS3UxKKGYaOq_gz-uNGHLgXQJY4k-kDcNbUIpiml5d472Jn5SvERpJQXQ-6Utd7ocStF9qMIjgyo4Y2_oYz3GMkEIgt18XT5vcH4AUM4DkbrTDnwO88eI0JOW9hdi6XJqn8TKkcf3So8BJSb7uAjIItlEX37ZS.Js2BGlBkUz0ubWHVqeB3xg",
     },
     data: {
       card: {
@@ -676,4 +678,17 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
     })
     return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
   })
+}
+
+export const gettingCharges = () => (dispatch, getState) => {
+  console.log('this is happening: ');
+  axios({
+    method: 'GET',
+    url: '/api/v2/charges',
+  }).then(({ data }) => {
+    console.log('this is the data comming from the charges api: ', data)
+  })
+    .catch((error) => {
+      console.log('this is the error comming from the charges api: ', error)
+    })
 }
