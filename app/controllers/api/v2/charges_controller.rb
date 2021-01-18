@@ -28,7 +28,7 @@ class Api::V2::ChargesController < ActionController::API
 
       render json: {sources: [{banks: banks}, {cards: cards}], success: true }, status: 200
     else
-      render json: {sources: {banks: []}, {cards: []}, success: false }, status: 422
+      render json: {sources: [{banks: []}, {cards: []}], success: false }, status: 422
     end
   end
 
@@ -173,13 +173,12 @@ class Api::V2::ChargesController < ActionController::API
       else
         invoice_object.set_charge(charge[:result]["id"])
       end
-      response = {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     rescue => e
-      response = {success: false, message: e.to_s}, status: 422
+      render json: {success: false, message: e.to_s}, status: 422
       invoice_object.update(declined: true)
       UserMailer.send_invalid_card_notification(user).deliver_now
     end
-    render json: response
   end
 
   def update_default_card
