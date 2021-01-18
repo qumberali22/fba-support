@@ -317,6 +317,7 @@ Rails.application.routes.draw do
           post :create_customer
           post :update_customer
           post :add_card
+          post :add_bank
           post :create_charge
           post :verify_bank_account
           get :all_plans

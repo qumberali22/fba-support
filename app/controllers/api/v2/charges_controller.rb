@@ -13,13 +13,31 @@ class Api::V2::ChargesController < ActionController::API
     end
   end
 
+  def by_user
+    user = User.find_by(id: params[:id])
+    if user.qb_customer_id.present?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
+      cards = send_request(url, 'get')
+      cards = {result: []} if cards[:result].blank?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/banks")
+      banks = send_request(url, 'get')
+      banks = [] if cards[:result].blank?
+
+      # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
+      # user.update(coupon_code: updated_coupone)
+      render json: {banks: banks, cards: cards, success: true }, status: 200
+    else
+      render json: {banks: [], cards: [], success: false }, status: 422
+    end
+  end
+
   def create_customer
     params = {
       "DisplayName" => user.email
     }
     url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
     result = send_request(url, 'post', params)
-    user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result.present?
+    user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result[:result].present?
     render json: {customer: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
@@ -43,7 +61,16 @@ class Api::V2::ChargesController < ActionController::API
     add_customer(current_user) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update(default_qb_card_id: result[:result]["id"]) if result.present?
+    current_user.update(default_qb_card_id: result[:result]["id"]) if result[:result].present?
+    render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+  end
+
+  def add_bank
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
+    add_customer(current_user) if current_user.qb_customer_id.blank?
+    url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
+    result = send_request(url, 'post', {value: params[:charge][:token]})
+    current_user.update(default_qb_card_id: result[:result]["id"]) if result[:result].present?
     render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
