@@ -25,9 +25,9 @@ class Api::V2::ChargesController < ActionController::API
       # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
       # user.update(coupon_code: updated_coupone)
 
-      render json: {sources: [{banks: banks}, {cards: cards}], success: true }, status: 200
+      render json: {sources: [banks[:result], cards[:result]].flatten, success: true }, status: 200
     else
-      render json: {sources: [{banks: []}, {cards: []}], success: false }, status: 422
+      render json: {sources: [], success: false }, status: 422
     end
   end
 
