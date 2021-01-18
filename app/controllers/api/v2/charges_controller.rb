@@ -74,8 +74,8 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def delete_card
-    if current_user.default_qb_customer_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{current_user.default_qb_source_id}")
+    if current_user.qb_customer_id.present?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{params[:source_id]}")
       result = send_request(url, 'delete')
       render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     else
@@ -184,28 +184,9 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def update_default_card
-    begin
-      default_qb_customer_id = current_user.qb_customer_id
-
-      if default_qb_customer_id.present?
-        customer = Stripe::Customer.update(default_qb_customer_id, { default_source: params[:card_id] })
-        render json: {
-          customer: customer,
-          success: true
-        }
-      else
-        render json: {
-          error: 'User not exist on Stripe !',
-          success: false
-        }
-      end
-    rescue => e
-      response = {
-        success: false,
-        error: e.to_s
-      }
-    end
-
+    ((render: json {success: true, message: "Please add you Quickbook user details!"}, status: 422);return) if current_user.qb_customer_id.blank?
+    current_user.update(default_qb_source_id: params[:source_id], default_qb_source_type: params[:source_type])
+    render: json {success: true, message: "Updated Succesfully!"}, status: 200
   end
 
   def verify_bank_account
