@@ -184,7 +184,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def update_default_card
-    ((render: json {success: true, message: "Please add you Quickbook user details!"}, status: 422);return) if current_user.qb_customer_id.blank?
+    ((render json: {success: false, message: 'Please add you Quickbook user details!'}, status: 422);return) if current_user.qb_customer_id.blank?
     current_user.update(default_qb_source_id: params[:source_id], default_qb_source_type: params[:source_type])
     render: json {success: true, message: "Updated Succesfully!"}, status: 200
   end
