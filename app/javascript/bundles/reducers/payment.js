@@ -97,13 +97,11 @@ const payment = (state = initialState, action) => {
       };
     }
     case 'GET_CUSTOMER_CARDS_SUCCESS': {
-      const { cards, default_card, coupon_code } = action.payload;
+      const { cards } = action.payload;
       return {
         ...state,
         loading: false,
-        cards,
-        default_card,
-        coupon_code
+        cards
       };
     }
     case 'GET_CUSTOMER_CARDS_FAILED': {

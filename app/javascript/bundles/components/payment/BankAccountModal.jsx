@@ -16,7 +16,8 @@ const BankAccountModal = ({
   addBankAccountWithStripe,
   getCardsForUser,
   current_user,
-  onSuccess
+  onSuccess,
+  getBankAccountToken
 }) => {
   const [loading, setLoading] = useState(false);
   const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
@@ -25,42 +26,44 @@ const BankAccountModal = ({
   const handleSubmitAccount = () => {
     validateFieldsAndScroll((err, values) => {
       if (err) return;
-
-      const { name, rountingNumber, type, accountNo } = values;
       setLoading(true);
+      getBankAccountToken(values).then(({ payload }) => {
+        addBankAccountWithStripe(payload)
+      })
+      setLoading(false);
 
-      stripe
-        .createToken('bank_account', {
-          country: 'US',
-          currency: 'usd',
-          routing_number: rountingNumber,
-          account_number: accountNo,
-          account_holder_name: name,
-          account_holder_type: type,
-        })
-        .then(({ token, error }) => {
-          if (error) {
-            setLoading(false)
-            const { message } = error || {};
-            return notification.error({
-              message: 'ADD BANK ACCOUNT',
-              description: message || 'Something went wrong',
-              top: 65
-            });
-          }
+      //   stripe
+      //     .createToken('bank_account', {
+      //       country: 'US',
+      //       currency: 'usd',
+      //       routing_number: rountingNumber,
+      //       account_number: accountNo,
+      //       account_holder_name: name,
+      //       account_holder_type: type,
+      //     })
+      //     .then(({ token, error }) => {
+      //       if (error) {
+      //         setLoading(false)
+      //         const { message } = error || {};
+      //         return notification.error({
+      //           message: 'ADD BANK ACCOUNT',
+      //           description: message || 'Something went wrong',
+      //           top: 65
+      //         });
+      //       }
 
-          addBankAccountWithStripe({ token: token.id })
-            .then(({ isAdded }) => {
-              setLoading(false);
-              if (!isAdded) return;
+      //       addBankAccountWithStripe({ token: token.id })
+      //         .then(({ isAdded }) => {
+      //           setLoading(false);
+      //           if (!isAdded) return;
 
-              onSuccess && onSuccess();
-              getCardsForUser(userId);
-              resetFields();
-              onClose();
-            });
+      //           onSuccess && onSuccess();
+      //           getCardsForUser(userId);
+      //           resetFields();
+      //           onClose();
+      //         });
 
-        });
+      //     });
     });
   }
 
@@ -133,6 +136,7 @@ const BankAccountModal = ({
                     placeholder='Select Account Type'>
                     <Option key='individual'>Individual</Option>
                     <Option key='company'>Company</Option>
+                    <Option key='personal_checking'>PERSONAL_CHECKING</Option>
                   </Select>
                 )}
               </Group>

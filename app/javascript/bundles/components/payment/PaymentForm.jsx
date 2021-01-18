@@ -31,7 +31,7 @@ const tailLayout = {
 class PaymentForm extends React.Component {
   componentDidMount() {
     const { paymentFormProps } = this.props;
-    const { getCardsForUser, current_user, getPlans } = paymentFormProps;
+    const { getCardsForUser, current_user, getPlans, gettingChargesList } = paymentFormProps;
     const { id } = current_user;
 
     getCardsForUser(id);
@@ -117,6 +117,7 @@ class PaymentForm extends React.Component {
       const { id } = current_user;
       getCardsForUser(id);
     });
+    // removeCardFromCustomer(card_id, object);
   }
 
   handleOnSuccess = (public_token, metadata) => {
@@ -320,8 +321,10 @@ class PaymentForm extends React.Component {
                   style={{ maxHeight: '160px', overflow: 'auto' }}
                   grid={{ column: 1 }}
                   dataSource={cards}
-                  renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
-                    <List.Item>
+                  renderItem={(item, index) => {
+                    const { id, object, bank_name, status, cardType, expYear, expMonth, accountNumber, number } = item || {};
+                    let last4 = accountNumber ? accountNumber.substr(-4) : number.substr(-4);
+                    return (<List.Item>
                       <Card
                         title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                         extra={[
@@ -329,7 +332,7 @@ class PaymentForm extends React.Component {
                             <div key='1'>
                               <Tag style={{ height: '30px', padding: '5px' }} color='teal'>DEFAULT</Tag>
                               <Button type='primary' disabled>
-                                {(object === 'card') ? 'Select Card' : 'Select Account'}
+                                {cardType ? 'Select Card' : 'Select Account'}
                               </Button>
                             </div>
                             :
@@ -338,27 +341,29 @@ class PaymentForm extends React.Component {
                                 Make Default
                             </Button>
                               <Popconfirm
-                                title={`Are you sure you want to remove this ${object === 'card' ? 'Credit Card' : 'Bank Account'}?`}
-                                onConfirm={() => this.deleteCard(id, object)}
+                                title={`Are you sure you want to remove this ${cardType ? 'Credit Card' : 'Bank Account'}?`}
+                                onConfirm={() => this.deleteCard(id, item)}
                                 okText='Yes'
                                 placement='bottomLeft'
                                 cancelText='No'>
                                 <Button type='danger' icon='delete'>
-                                  {(object === 'card') ? 'Remove Card' : 'Remove Account'}
+                                  {cardType ? 'Remove Card' : 'Remove Account'}
                                 </Button>
                               </Popconfirm>
                             </div>
                         ]}>
                         <Row type="flex" justify="start">
-                          <Col span={6}><b>{`Type: `}</b>{(object === 'card') ? 'Credit Card' : 'Bank Account'}</Col>
+                          <Col span={6}><b>{`Type: `}</b>{cardType ? 'Credit Card' : 'Bank Account'}</Col>
                           {bank_name ? <Col span={6}><b>Bank Name: </b>{bank_name}</Col> : null}
-                          {brand ? <Col span={6}><b>Card Brand: </b>{brand}</Col> : null}
-                          {(object === 'card') ? <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col> : null}
+                          {cardType ? <Col span={6}><b>Card Brand: </b>{cardType}</Col> : null}
+                          {cardType ? <Col span={6}><b>{`Expiry date: `}</b>{`${expMonth}/${expYear}`}</Col> : null}
+
                           {(object === 'bank_account' && status) ? <Col span={6}><b>{`Status: `}</b>{this.getStatus(status)}</Col> : null}
                         </Row>
                       </Card>
                     </List.Item>
-                  )}
+                    )
+                  }}
                 /> :
                 <div>
                   <Row>

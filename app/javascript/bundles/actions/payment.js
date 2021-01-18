@@ -23,7 +23,6 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
     }
   }).then(({ data }) => {
     const { success, error } = data;
-    // console.log('this is the response: ', data);
     if (success) {
       notification.success({
         message: 'Create Card',
@@ -97,12 +96,16 @@ export const terminateLoading = () => (dispatch) => {
 
 export const removeCardFromCustomer = (cardId, object) => (dispatch) => {
   dispatch({ type: 'DELETE_CARD_REQUEST' });
-
-  const text = ((object === 'card') ? 'Credit Card' : 'Account');
+  const { cardType } = object || {};
+  const text = (cardType ? 'card' : 'bank_account');
 
   return axios({
     method: 'delete',
-    url: `/api/v2/charges/${cardId}/delete_card`
+    url: `/api/v2/charges/${cardId}/delete_card`,
+    params: {
+      "source_id": cardId,
+      "source_type": text
+    }
   }).then(({ data }) => {
     const { success, error } = data;
     if (success) {
@@ -138,10 +141,10 @@ export const getCardsForUser = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
-    const { cards, customer, coupon_code, success } = data;
-    if (success) {
-      const { default_source } = customer;
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, coupon_code, default_card: default_source } });
+    const { sources } = data;
+    const { success, cards, banks } = data;
+    if (success === true) {
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: sources } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',
@@ -542,35 +545,47 @@ export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
 
   return axios({
     method: 'POST',
-    url: '/api/v2/charges/verify_bank_account',
+    url: '/api/v2/charges/add_bank',
     data: {
-      bank_account_token: token
+      token
     }
+  }).then(({ data }) => {
+    console.log('this is the data: ', data)
+  }).catch((error) => {
+    console.log('this is the error: ', error)
   })
-    .then(() => {
-      notification.success({
-        message: 'ADD BANK ACCOUNT',
-        description: 'Bank Account has been saved successfully',
-        top: 65
-      });
-      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
 
-      return { isAdded: true };
-    })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-      const { message } = data || {};
+  // return axios({
+  //   method: 'POST',
+  //   url: '/api/v2/charges/verify_bank_account',
+  //   data: {
+  //     bank_account_token: token
+  //   }
+  // })
+  //   .then(() => {
+  //     notification.success({
+  //       message: 'ADD BANK ACCOUNT',
+  //       description: 'Bank Account has been saved successfully',
+  //       top: 65
+  //     });
+  //     dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
 
-      notification.error({
-        message: 'ADD BANK ACCOUNT',
-        description: error.message || message,
-        top: 65
-      });
+  //     return { isAdded: true };
+  //   })
+  //   .catch((error) => {
+  //     const { response } = error || {};
+  //     const { data } = response || {};
+  //     const { message } = data || {};
 
-      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
-      return { error };
-    });
+  //     notification.error({
+  //       message: 'ADD BANK ACCOUNT',
+  //       description: error.message || message,
+  //       top: 65
+  //     });
+
+  //     dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
+  //     return { error };
+  //   });
 };
 
 export const getPlans = () => (dispatch) => {
@@ -648,9 +663,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
     method: 'POST',
     url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
     headers: {
-      'Content-Type': 'application/json',
-      'request-id': 'whatthehell32y871',
-      "Authorization": "Bearer eyJlbmMiOiJBMTI4Q0JDLUhTMjU2IiwiYWxnIjoiZGlyIn0..Yo_rbm_mHAYbj8_o7lEqUw.CKSXL9mQLwGi5NSi9aFPwTIC3DYwSEb5FjQ4pUL9hrnSmFFwGKVFfpKYGXAgbTlHXoV0cZJOE1K8uNuRDK2oBCi8dSURCNupYVqgD7SzeqwpQGcdOHxYLO0nd2Eixqutc1vb0qsWtvRBgBRJzGxxUlfaCW9ao0ZO9H_5dc9CmPumvl6XRnWemmNqmRnhFWEq242bqA6Ly3ZTYHoNi6ILBShB_B-9utI6nWg0YT1xJPVCBjNnUJ-V7ngatzAvLmkUsoO-O2wkzh9PYbmA6K2KniBL-PVSPRwITF-celYqqKb91GWFBxHBYRiZzh9rHp9ZJcsKxypBTWDkZIfoCnXF9XOMgr-AVl244U1Lm9oNEz-JoaZmFibYDnU_-ZY13YWfitzHSO0P2qTzvBxAS2D5GTDOGGd8rKiu7a82zojjomLXBz0uj3H7g5qYFovsmRPw9YMz1yWRQQey1zsOFOr4gqMkh0bxFGdCS8_uPkuWR6TiFOuNStQGNnAfvvN6WRy7GwbzlNPx5-rcedMUjiKWGr2dN5ZfHsBXqjriZ7DQad0XzEzVDr43kTsV-rgB5Bro1aZP76PgQvMGj5cnB7lNz8lZPBRWkrmrj8QS3UxKKGYaOq_gz-uNGHLgXQJY4k-kDcNbUIpiml5d472Jn5SvERpJQXQ-6Utd7ocStF9qMIjgyo4Y2_oYz3GMkEIgt18XT5vcH4AUM4DkbrTDnwO88eI0JOW9hdi6XJqn8TKkcf3So8BJSb7uAjIItlEX37ZS.Js2BGlBkUz0ubWHVqeB3xg",
+      'Content-Type': 'application/json'
     },
     data: {
       card: {
@@ -671,7 +684,6 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
   }).catch((error) => {
-    console.log('this is the error: ', error);
     notification.error({
       message: 'GETTING TOKEN FAILED',
       description: error.message,
@@ -681,15 +693,40 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
   })
 }
 
-export const gettingCharges = () => (dispatch, getState) => {
-  console.log('this is happening: ');
-  axios({
-    method: 'GET',
-    url: '/api/v2/charges',
+export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, type }) => (dispatch) => {
+  dispatch({ type: 'ACCESS_TOKEN_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    data: {
+      bankAccount: {
+        name: name,
+        accountNumber: accountNo,
+        phone: phoneNo,
+        accountType: type.toUpperCase(),
+        routingNumber: rountingNumber
+      }
+    }
   }).then(({ data }) => {
-    console.log('this is the data comming from the charges api: ', data)
-  })
-    .catch((error) => {
-      console.log('this is the error comming from the charges api: ', error)
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: 'Access token has been successfully fetched',
+        top: 65
+      })
+      return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: error.message,
+      top: 65
     })
+    return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
+  })
 }
