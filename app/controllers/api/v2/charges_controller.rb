@@ -25,9 +25,10 @@ class Api::V2::ChargesController < ActionController::API
 
       # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
       # user.update(coupon_code: updated_coupone)
-      render json: {banks: banks, cards: cards, success: true }, status: 200
+
+      render json: {sources: [{banks: banks}, {cards: cards}], success: true }, status: 200
     else
-      render json: {banks: [], cards: [], success: false }, status: 422
+      render json: {sources: {banks: []}, {cards: []}, success: false }, status: 422
     end
   end
 
@@ -170,7 +171,7 @@ class Api::V2::ChargesController < ActionController::API
         invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge[:result]["id"],
                        default_source_bank: user.default_qb_source_type == "bank_account")
       else
-        invoice_object.set_charge(charge.id)
+        invoice_object.set_charge(charge[:result]["id"])
       end
       response = {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     rescue => e
