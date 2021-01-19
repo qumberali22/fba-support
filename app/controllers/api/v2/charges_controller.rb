@@ -75,7 +75,11 @@ class Api::V2::ChargesController < ActionController::API
 
   def delete_card
     if current_user.qb_customer_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{params[:source_id]}")
+      if params[:source_type] == "bank_account"
+        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/#{params[:source_id]}")
+      else
+        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{params[:source_id]}")
+      end
       result = send_request(url, 'delete')
       render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     else
@@ -84,73 +88,71 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_charge
+
+    user = User.find_by(id: params[:id])
+
+    if user.qb_customer_id.blank?
+      UserMailer.send_invalid_card_notification(user).deliver_now
+      render json: {success: false, message: 'User has not added the valid payment details!'}
+      return
+    end
+
+    invoice_model = params[:invoice_type].constantize
+    invoice_object = invoice_model.find_by(id: params[:invoice_id])
+    if invoice_object.user != user
+      response = {
+        success: false,
+        message: "User you are trying to charge does not belong to this invoice!",
+        invoice: invoice_object
+      }
+      render json: response
+      return
+    end
+
+    if invoice_object.try(:archived)
+      response = {
+        success: false,
+        message: "Cannot charge archived invoices!",
+        invoice: invoice_object
+      }
+      render json: response, status: 422
+      return
+    end
+
+    if (!invoice_object.approved?)
+      response = {
+        success: false,
+        message: "Please approve the invoice first!",
+        invoice: invoice_object
+      }
+      render json: response
+      return
+    end
+
+    if invoice_object.paid?
+      response = {
+        success: false,
+        message: "Invoice has already been paid!",
+        invoice: invoice_object
+      }
+      render json: response
+      return
+    end
+
+    if invoice_object.payment_requested_at.present?
+      response = {
+        success: false,
+        message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
+        invoice: invoice_object
+      }
+      render json: response
+      return
+    end
+
+    if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
+      UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
+    end
     begin
-      user = User.find_by(id: params[:id])
-      if user.qb_customer_id.blank?
-        UserMailer.send_invalid_card_notification(user).deliver_now
-        render json: {
-          success: false,
-          message: 'User has not added the valid payment details!'
-        }
-        return
-      end
-
-      invoice_model = params[:invoice_type].constantize
-      invoice_object = invoice_model.find_by(id: params[:invoice_id])
-      if invoice_object.user != user
-        response = {
-          success: false,
-          message: "User you are trying to charge does not belong to this invoice!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
-
-      if invoice_object.try(:archived)
-        response = {
-          success: false,
-          message: "Cannot charge archived invoices!",
-          invoice: invoice_object
-        }
-        render json: response, status: 422
-        return
-      end
-
-      if (!invoice_object.approved?)
-        response = {
-          success: false,
-          message: "Please approve the invoice first!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
-
-      if invoice_object.paid?
-        response = {
-          success: false,
-          message: "Invoice has already been paid!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
-
-      if invoice_object.payment_requested_at.present?
-        response = {
-          success: false,
-          message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
-          invoice: invoice_object
-        }
-        render json: response
-        return
-      end
-
-      if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
-        UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
-      end
-
       payloads = {
         amount: invoice_object.total,
         currency: "USD",
