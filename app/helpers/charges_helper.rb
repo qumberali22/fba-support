@@ -50,7 +50,7 @@ module ChargesHelper
     }
     url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
     customer = send_request(url, 'post', params)
-    user.update_columns(qb_customer_id: customer["Customer"]["Id"])
+    user.update_columns(qb_customer_id: customer[:result]["Customer"]["Id"])
   end
 
 end
