@@ -177,9 +177,9 @@ class Api::V2::ChargesController < ActionController::API
         render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: "Charge process completed, but with this status #{charge[:result]["status"]}"}, status: charge[:code]
       end
     rescue => e
-      render json: {success: false, message: e.to_s}, status: 422
       invoice_object.update(declined: true)
       UserMailer.send_invalid_card_notification(user).deliver_now
+      render json: {success: false, message: e.to_s}, status: 422
     end
   end
 
