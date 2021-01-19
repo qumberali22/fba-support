@@ -27,15 +27,20 @@ class GenerateEntriesWorker
           service_status: service_status(current_status, asin),
           error_message: item["error_message"],
           cost: item["cost_price"] || 0,
-          vendor_sku: item["sku"].to_s.first(200),
+          vendor_sku: item["sku"].to_s.first(60),
           pack_count: item["case_quantity"] || 1,
           asin: asin
         }
       end
+      begin
       Entry.import(entry_columns,
                    entry_data,
                    validate: true,
                    on_duplicate_key_update: [:status, :service_status, :error_message, :cost, :vendor_sku, :pack_count])
+      rescue => e
+        puts e.message.first(200)
+        file_upload.update(status: "error", error_message: e.message.first(200))
+      end
     end
     if file_upload.entries.count == 0
       file_upload.update(status: "error", error_message: "There maybe some problem with file content, please upload the file again")
