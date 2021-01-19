@@ -545,42 +545,31 @@ export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
       token
     }
   }).then(({ data }) => {
+    const { success } = data || {};
+    if (success) {
+      notification.success({
+        message: 'ADD BANK ACCOUNT',
+        description: 'Bank Account has been saved successfully',
+        top: 65
+      });
+      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
+      return { isAdded: true }
+    }
     console.log('this is the data: ', data)
   }).catch((error) => {
-    console.log('this is the error: ', error)
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'ADD BANK ACCOUNT',
+      description: error.message || message,
+      top: 65
+    });
+
+    dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
+    return { error };
   })
-
-  // return axios({
-  //   method: 'POST',
-  //   url: '/api/v2/charges/verify_bank_account',
-  //   data: {
-  //     bank_account_token: token
-  //   }
-  // })
-  //   .then(() => {
-  //     notification.success({
-  //       message: 'ADD BANK ACCOUNT',
-  //       description: 'Bank Account has been saved successfully',
-  //       top: 65
-  //     });
-  //     dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
-
-  //     return { isAdded: true };
-  //   })
-  //   .catch((error) => {
-  //     const { response } = error || {};
-  //     const { data } = response || {};
-  //     const { message } = data || {};
-
-  //     notification.error({
-  //       message: 'ADD BANK ACCOUNT',
-  //       description: error.message || message,
-  //       top: 65
-  //     });
-
-  //     dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
-  //     return { error };
-  //   });
 };
 
 export const getPlans = () => (dispatch) => {
