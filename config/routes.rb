@@ -310,7 +310,6 @@ Rails.application.routes.draw do
       resources :charges do
         member do
           get :by_user
-          delete :delete_card
         end
         collection do
           post :update_default_card
@@ -322,6 +321,7 @@ Rails.application.routes.draw do
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
+          delete :delete_card
         end
       end
       resources :distro_charges do
