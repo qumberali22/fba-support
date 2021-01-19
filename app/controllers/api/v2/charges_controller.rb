@@ -151,7 +151,7 @@ class Api::V2::ChargesController < ActionController::API
         UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
       end
 
-      params = {
+      payloads = {
         amount: invoice_object.total,
         currency: "USD",
         context: {
@@ -162,7 +162,7 @@ class Api::V2::ChargesController < ActionController::API
         cardOnFile: user.default_qb_source_id
       }
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-      charge = send_request(url, 'post', params)
+      charge = send_request(url, 'post', payloads)
 
       # if charge.status == "pending"
       #   invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
@@ -174,7 +174,7 @@ class Api::V2::ChargesController < ActionController::API
       if charge[:result]["status"] == "CAPTURED"
         render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
       else
-        render json: {charge: charge[:result], success: false, message: "Charge process completed, but with this status #{charge[:result]["status"]}"}, status: charge[:code]
+        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: "Charge process completed, but with this status #{charge[:result]["status"]}"}, status: charge[:code]
       end
     rescue => e
       render json: {success: false, message: e.to_s}, status: 422
