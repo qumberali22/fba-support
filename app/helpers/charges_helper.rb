@@ -27,10 +27,10 @@ module ChargesHelper
 
   def refresh_access_token
     quickbook_creds = Quickbook.last
-    if (quickbook_creds.expires_at < 1.hour.ago)
+    if (quickbook_creds.expires_at < DateTime.now)
       oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
       result = oauth_client.token.refresh_tokens(quickbook_creds.refresh_token)
-      quickbook_creds.update(access_token: result.access_token, expires_at: (DateTime.now + 1.hour))
+      quickbook_creds.update(access_token: result.access_token, expires_at: (DateTime.now + 55.minutes))
     end
     quickbook_creds.access_token
   end

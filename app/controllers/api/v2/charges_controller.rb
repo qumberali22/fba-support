@@ -87,11 +87,11 @@ class Api::V2::ChargesController < ActionController::API
     begin
       user = User.find_by(id: params[:id])
       if user.qb_customer_id.blank?
+        UserMailer.send_invalid_card_notification(user).deliver_now
         render json: {
           success: false,
           message: 'User has not added the valid payment details!'
         }
-        UserMailer.send_invalid_card_notification(user).deliver_now
         return
       end
 
@@ -173,13 +173,16 @@ class Api::V2::ChargesController < ActionController::API
       invoice_object.set_charge(charge[:result]["id"])
       if charge[:result]["status"] == "CAPTURED"
         render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
+        return
       else
         render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: "Charge process completed, but with this status #{charge[:result]["status"]}"}, status: charge[:code]
+        return
       end
     rescue => e
       invoice_object.update(declined: true)
       UserMailer.send_invalid_card_notification(user).deliver_now
       render json: {success: false, message: e.to_s}, status: 422
+      return
     end
   end
 
