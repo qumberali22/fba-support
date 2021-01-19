@@ -54,15 +54,7 @@ class Products extends React.Component {
       value: (error && error == 'true'),
       operator: 'boolen'
     });
-
-    isDataSynced().then(() => {
-      const { dataSynced } = this.props.Setting;
-      if (dataSynced === true) {
-        getProducts();
-      } else if (dataSynced === false) {
-        this.setState({ showSyncSpin: true });
-      }
-    });
+      getProducts();
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {

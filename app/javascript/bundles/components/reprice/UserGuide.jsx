@@ -95,7 +95,7 @@ class Settings extends React.Component {
                 ))}
               </Steps>
               <div className="steps-content">
-                <Content Image={Image} listItem={listItem} heading={heading} />
+                <Content Image={Image} listItem={listItem} heading={heading} {...this.props} />
               </div>
               <div className="steps-action">
                 {current > 0 && (

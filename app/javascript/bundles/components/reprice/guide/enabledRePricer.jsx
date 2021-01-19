@@ -1,19 +1,45 @@
-import React from "react";
-const EnabledRePricer = () => {
+import React, { useEffect } from "react";
+const EnabledRePricer = ({ currentUser, getRepricerStatus, disableRepricer, enableRepricer, setRepricerMode }) => {
   const [disable, setDisabed] = React.useState(false);
   const [test, setTest] = React.useState(false);
+
+  const { is_repricer_data_synced, id, is_repricer_live, is_repricer_enabled } = currentUser;
+
+  useEffect(() => {
+    if (is_repricer_data_synced) {
+      getRepricerStatus();
+    }
+  }, [is_repricer_data_synced])
+
+  useEffect(() => {
+    setDisabed(!is_repricer_enabled)
+  }, [is_repricer_enabled])
+
+  useEffect(() => {
+    setTest(!is_repricer_live)
+  }, [is_repricer_live])
+
   const handleActive = () => {
     setDisabed(true);
+    disableRepricer(currentUser);
   };
+
   const handleDisable = () => {
     setDisabed(false);
+    enableRepricer(currentUser);
   };
+
   const handleLive = () => {
     setTest(false);
+    setRepricerMode(id, 'live')
   };
+
   const handleTest = () => {
     setTest(true);
+    setRepricerMode(id, 'test')
   };
+
+
   return (
     <section>
       <div className="mt-30">

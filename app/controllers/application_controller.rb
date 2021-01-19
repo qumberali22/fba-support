@@ -44,6 +44,8 @@ class ApplicationController < ActionController::Base
         @is_repricer_data_synced = false
       else
         @is_repricer_data_synced = response['dataSynced']
+        @is_repricer_enabled = response['repricerEnabled']
+        @is_repricer_live = response['isRepricerLive']
       end
     rescue => e
       @is_repricer_data_synced = false

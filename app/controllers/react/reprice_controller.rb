@@ -1,6 +1,7 @@
 class React::RepriceController < ApplicationController
   before_action :authenticate_user!
-  # before_action :authenticate_daily_distro_admin
+  before_action :check_user_sync_status, except: :user_guide
+  before_action :check_data_synced, only: :user_guide
 
   def user_guide
   end
@@ -26,7 +27,15 @@ class React::RepriceController < ApplicationController
 
   private
 
-  def authenticate_daily_distro_admin
-    redirect_to react_catalog_jobs_path, flash: {warning: "Sorry you do not have access to this page!"} unless current_user.is_owner_repricer?
+  def check_user_sync_status
+    if !(@is_repricer_data_synced)
+      redirect_to react_reprice_user_guide_path
+    end
+  end
+
+  def check_data_synced
+    if @is_repricer_data_synced
+      redirect_to react_reprice_dashboard_path
+    end
   end
 end
