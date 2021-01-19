@@ -8,7 +8,8 @@ module ChargesHelper
       headers = {
         "Authorization" =>"Bearer #{refresh_access_token}",
         "request-id" => Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s),
-        "content-type" => "application/json"
+        "content-type" => "application/json",
+        "accept": "application/json"
       }
       headers.merge!(headers)
       if request_type == 'get'

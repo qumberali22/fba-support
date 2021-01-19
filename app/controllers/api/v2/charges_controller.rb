@@ -24,9 +24,9 @@ class Api::V2::ChargesController < ActionController::API
       banks = (banks[:result].blank?) ? [] : banks[:result]
       # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
       # user.update(coupon_code: updated_coupone)
-      render json: {sources: [banks, cards].flatten, success: true }, status: 200
+      render json: {sources: [banks, cards].flatten, success: true}, status: 200
     else
-      render json: {sources: [], success: false }, status: 422
+      render json: {sources: [], success: false, message: "User has not added the valid payment details!"}, status: 422
     end
   end
 
