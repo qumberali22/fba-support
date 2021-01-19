@@ -101,7 +101,7 @@ export const removeCardFromCustomer = (cardId, object) => (dispatch) => {
 
   return axios({
     method: 'delete',
-    url: `/api/v2/charges/${cardId}/delete_card`,
+    url: `/api/v2/charges/delete_card`,
     params: {
       "source_id": cardId,
       "source_type": text
