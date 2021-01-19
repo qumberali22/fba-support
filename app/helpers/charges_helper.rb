@@ -12,13 +12,13 @@ module ChargesHelper
       }
       headers.merge!(headers)
       if request_type == 'get'
-        result = RestClient.get(url, headers)
-      elsif 'post'
-        result = RestClient.post(url, params.to_json, headers)
-      elsif 'delete'
-        result = RestClient.delete(url, headers)
+        result = RestClient.get(url, headers).body
+      elsif request_type == 'post'
+        result = RestClient.post(url, params.to_json, headers).body
+      elsif request_type == 'delete'
+        result = RestClient.delete(url, headers).body
       end
-      {result: JSON.parse(result.body), message: "Completed Successfully", code: 200}
+      {result: (result.present?) ? JSON.parse(result) : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
       puts ex.message
       {result: JSON.parse(result), message: ex.message, code: 422}
