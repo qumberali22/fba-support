@@ -15,9 +15,9 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/charges/add_card',
-    // headers: {
-    //   'X-CSRF-Token': ReactOnRails.authenticityToken()
-    // },
+    headers: {
+      'Content-Type': 'application/json'
+    },
     data: {
       token
     }
@@ -170,25 +170,20 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
   axios({
     method: 'post',
     url: '/api/v2/charges/update_default_card',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
     params: {
-      card_id
+      'source_id': card_id,
+      'source_type': 'card'
     }
   }).then(({ data }) => {
     const { success, customer, error } = data;
 
     if (success) {
-      const { default_source } = customer;
-
       notification.success({
         message: 'Update Customer Default Payment Source',
         description: 'Default Payment Source successfully updated !',
         top: 65
       });
-
-      return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: { default_source } });
+      return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: { default_source: card_id } })
     }
 
     notification.error({
