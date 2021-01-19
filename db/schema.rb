@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210118112446) do
+ActiveRecord::Schema.define(version: 20210118142125) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -861,6 +861,7 @@ ActiveRecord::Schema.define(version: 20210118112446) do
     t.float    "credit_used",                limit: 24
     t.float    "charged_by_card",            limit: 24
     t.float    "warehouse_received_amount",  limit: 24
+    t.string   "distro_qb_charge_id"
     t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
@@ -1022,6 +1023,7 @@ ActiveRecord::Schema.define(version: 20210118112446) do
     t.string   "source_last_four"
     t.float    "chargeable_total",     limit: 24
     t.boolean  "declined",                        default: false
+    t.string   "qb_charge_id"
     t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
@@ -1222,6 +1224,7 @@ ActiveRecord::Schema.define(version: 20210118112446) do
     t.string   "source_last_four"
     t.float    "chargeable_total",      limit: 24
     t.boolean  "declined",                         default: false
+    t.string   "qb_charge_id"
   end
 
   create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
@@ -1312,6 +1315,7 @@ ActiveRecord::Schema.define(version: 20210118112446) do
     t.float    "chargeable_total",     limit: 24
     t.boolean  "declined",                        default: false
     t.integer  "warehouse_id"
+    t.string   "qb_charge_id"
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
     t.index ["warehouse_id"], name: "index_storage_invoices_on_warehouse_id", using: :btree
   end

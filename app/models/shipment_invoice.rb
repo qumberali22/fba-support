@@ -33,6 +33,7 @@
 #  archived              :boolean          default(FALSE)
 #  bol_date              :date
 #  notes                 :string(255)
+#  qb_charge_id          :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -178,7 +179,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def set_charge charge_id
-    update(paid_date: Time.now, stripe_charge_id: charge_id)
+    update(paid_date: Time.now, qb_charge_id: charge_id)
   end
 
 
