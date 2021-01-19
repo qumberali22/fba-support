@@ -35,7 +35,7 @@ class ApplicationController < ActionController::Base
   end
 
   def is_data_synced
-    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
+    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" #+ current_user.id.to_s
 
     begin
       response = HTTParty.get(url)

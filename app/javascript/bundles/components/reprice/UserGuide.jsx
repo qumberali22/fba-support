@@ -21,6 +21,14 @@ const step = [
     content: ListGuide,
     heading: "Strategies",
     Image: StargiesImg,
+    listview: [
+      "BuyBox Winning Stats",
+      "BuyBox Winning Stats",
+      "See Min Max Prices",
+      "See All the Profits through Graph",
+      "Total log of Repricer",
+      "Set specific duration Stats",
+    ],
   },
   {
     title: "Products",
@@ -28,6 +36,14 @@ const step = [
     content: ListGuide,
     heading: "Products",
     Image: fileImg,
+    listview: [
+      "BuyBox Winning Stats",
+      "BuyBox Winning Stats",
+      "See Min Max Prices",
+      "See All the Profits through Graph",
+      "Total log of Repricer",
+      "Set specific duration Stats",
+    ],
   },
   {
     title: "Price Changes",
@@ -35,6 +51,14 @@ const step = [
     content: ListGuide,
     heading: "Price Changes",
     Image: Price,
+    listview: [
+      "BuyBox Winning Stats",
+      "BuyBox Winning Stats",
+      "See Min Max Prices",
+      "See All the Profits through Graph",
+      "Total log of Repricer",
+      "Set specific duration Stats",
+    ],
   },
   {
     title: "Analytics",
@@ -42,6 +66,14 @@ const step = [
     content: ListGuide,
     heading: "Analytics",
     Image: analytic,
+    listview: [
+      "BuyBox Winning Stats",
+      "BuyBox Winning Stats",
+      "See Min Max Prices",
+      "See All the Profits through Graph",
+      "Total log of Repricer",
+      "Set specific duration Stats",
+    ],
   },
   {
     title: "Tutn On Re-pricer",
@@ -73,52 +105,53 @@ class Settings extends React.Component {
   }
   render() {
     const { current } = this.state;
-    const { content: Content, Image, listItem, heading } = step[current];
+    const { content: Content, Image, listItem, heading, listview } = step[
+      current
+    ];
 
     return (
       <div id="mainDivForRepriceModule">
         <h1 className="repricer-h1">Repricer Guide</h1>
-        <div className="container">
-          <div className="inner-container">
-            <section>
-              <Steps
-                current={current}
-                labelPlacement="vertical"
-                id="guide-stepper"
+        <div className="repricerGuideBox">
+          <Steps current={current} labelPlacement="vertical" id="guide-stepper">
+            {step.map((value, i) => (
+              <Step
+                key={i}
+                title={value.title}
+                icon={<Icon type={value.icon} />}
+              />
+            ))}
+          </Steps>
+          <div className="steps-content">
+            <Content
+              Image={Image}
+              listItem={listItem}
+              heading={heading}
+              listview={listview}
+            />
+          </div>
+          <div className="steps-action">
+            {current > 0 ? (
+              <Button className="btn-prev" onClick={() => this.prev()}>
+                Previous
+              </Button>
+            ) : (
+              <Button className="btn-prev opc-0">Previous</Button>
+            )}
+            {current === step.length - 1 && (
+              <Button
+                className="btn-done"
+                onClick={() => message.success("Processing complete!")}
               >
-                {step.map((value, i) => (
-                  <Step
-                    key={i}
-                    title={value.title}
-                    icon={<Icon type={value.icon} />}
-                  />
-                ))}
-              </Steps>
-              <div className="steps-content">
-                <Content Image={Image} listItem={listItem} heading={heading} />
-              </div>
-              <div className="steps-action">
-                {current > 0 && (
-                  <Button className="btn-prev" onClick={() => this.prev()}>
-                    Previous
-                  </Button>
-                )}
-                {current === step.length - 1 && (
-                  <Button
-                    className="btn-done"
-                    onClick={() => message.success("Processing complete!")}
-                  >
-                    Goto Repricer
-                  </Button>
-                )}
+                Goto Repricer
+              </Button>
+            )}
 
-                {current < step.length - 1 && (
-                  <Button className="btn-next" onClick={() => this.next()}>
-                    Next
-                  </Button>
-                )}
-              </div>
-            </section>
+            {current < step.length - 1 && (
+              <Button className="btn-next" onClick={() => this.next()}>
+                Next
+              </Button>
+            )}
           </div>
         </div>
       </div>

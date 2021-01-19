@@ -45,36 +45,30 @@ const Intro = [
 ];
 function Introduction() {
   return (
-    <section>
-      <div className="intro-box">
-        <div className="text-center">
-          <h4 className="intro-h4">
-            A full suite of tools to beat your Amazon competitors
-          </h4>
-          <p className="intro-p">
-            See current pricing data across all your listings and all your
-            marketplaces.
-          </p>
-        </div>
-        <div className="grid">
-          <div className="d-flex flex-wrap">
-            <div className="text-center" style={{ marginBottom: "20px" }}>
-              <div className="row">
-                {Intro.map((values, i) => (
-                  <div className="col-md-4" style={{ padding: 0 }} key={i}>
-                    <div className="grid-box">
-                      <img src={values.img} />
-                      <h3 className="grid-h3">{values.title}</h3>
-                      <p>{values.content}</p>
-                    </div>
-                  </div>
-                ))}
+    <div className="intro-box">
+      <div className="text-center">
+        <h4 className="intro-h4">
+          A full suite of tools to beat your Amazon competitors
+        </h4>
+        <p className="intro-p">
+          See current pricing data across all your listings and all your
+          marketplaces.
+        </p>
+      </div>
+      <div className="text-center" style={{ marginBottom: "20px" }}>
+        <div className="row" style={{ margin: 0 }}>
+          {Intro.map((values, i) => (
+            <div className="col-md-4" style={{ padding: 0 }} key={i}>
+              <div className="grid-box">
+                <img src={values.img} />
+                <h3 className="grid-h3">{values.title}</h3>
+                <p>{values.content}</p>
               </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
