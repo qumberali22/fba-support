@@ -1,6 +1,6 @@
 import React from 'react';
 import { Steps, Icon, PageHeader, Input, Select, Switch, Button, Form, Spin, Card } from 'antd';
-import { round } from 'lodash';
+import { round, isEmpty } from 'lodash';
 
 const { Step } = Steps;
 const { Option } = Select;
@@ -21,6 +21,7 @@ const MONTHLY_STORAGE_FEE = {
 
 class Grid extends React.Component {
   state = {
+    disableDone: false,
     showSyncSpin: false,
     currentStep: 0,
     allShown: false,
@@ -333,10 +334,11 @@ class Grid extends React.Component {
     //   modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
     //   modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
     } else {
+      const { minimumProfit, maximumProfit , fixedFee } = values;
       modifiedValues.minMaxPricingOperator = '%';
-      modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
-      modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
-      modifiedValues.fixedFee = parseFloat(values.fixedFee);
+      modifiedValues.minimumProfit = parseFloat(minimumProfit);
+      modifiedValues.maximumProfit = parseFloat(maximumProfit);
+      modifiedValues.fixedFee = isEmpty(fixedFee) ? 0 : parseFloat(fixedFee);
     }
 
     if (assignAllProduct) {
@@ -666,9 +668,12 @@ class Grid extends React.Component {
     });
   }
 
-  handleUpdate = () => {
+  handleUpdate = (e) => {
+    e.preventDefault();
     // const isStep5Valid = this.onStep5();
     // if (isStep5Valid) {
+      this.setState({ disableDone: true });
+
       const { form, updateStrategy } = this.props;
       form.validateFieldsAndScroll((err, values) => {
         if (!err) {
@@ -678,6 +683,7 @@ class Grid extends React.Component {
           
           updateStrategy(hashForBackend)
             .then((move) => {
+              this.setState({ disableDone: false });
               if (move.type != 'UPDATE_STRATEGY_FAILED') {
                 window.location.assign('/react/reprice/strategies');
                 // form.resetFields();
@@ -687,13 +693,20 @@ class Grid extends React.Component {
                 loading = false;
                 this.setState((state) => ({ ...state }));
               }
+
+            })
+            .catch(() => {
+              this.setState({ disableDone: false });
             });
         }
       });
     // }
   }
 
-  handleSubmit = () => {
+  handleSubmit = (e) => {
+    e.preventDefault();
+
+    this.setState({ disableDone: true });
     // const isStep5Valid = this.onStep5();
     // if (isStep5Valid) {
       const { form } = this.props;
@@ -701,9 +714,11 @@ class Grid extends React.Component {
         if (!err) {
           const modifiedValues = this.prepareValuesForHashGenerator(values);
           const hashForBackend = this.generateHashForBackend(modifiedValues);
+
           this.props.addStrategy(hashForBackend)
             .then((move) => {
               loading = true;
+              this.setState({ disableDone: false });
               if (move.type !== 'ADD_STRATEGY_FAILED') {
                 window.location.assign('/react/reprice/strategies');
                 // form.resetFields();
@@ -711,6 +726,9 @@ class Grid extends React.Component {
               } else {
                 loading = false;
               }
+            })
+            .catch(() => {
+              this.setState({ disableDone: false });
             });
         } else {
           console.log(err);
@@ -736,7 +754,7 @@ class Grid extends React.Component {
       maximumSellPrice: round(maximumPrice, 2)
     };
   }
-
+x
   calculateMinMaxByProfitMargin = ({ operator, minimumProfit, maximumProfit, costPrice, fee }) => {
     let { feePercentage } = fee;
     feePercentage = (feePercentage * 0.01);
@@ -939,12 +957,12 @@ class Grid extends React.Component {
       const { form } = this.props;
       form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
         if (!err) {
-          const { fixedFee, minimumProfit, maximumProfit } = values;
+          let { minimumProfit, maximumProfit } = values;
 
-          if (fixedFee === 0 || minimumProfit === 0 || maximumProfit === 0) {
-            if (fixedFee === 0) {
-              this.setState({ inputFixedFeeError: true });
-            }
+          minimumProfit = minimumProfit && parseFloat(minimumProfit);
+          maximumProfit = maximumProfit && parseFloat(maximumProfit);
+
+          if (minimumProfit === 0 || maximumProfit === 0) {
             if (minimumProfit === 0 || minimumProfit > maximumProfit) {
               this.setState({ inputMinimumProfitError: true });
             }
@@ -978,13 +996,12 @@ class Grid extends React.Component {
       const { form } = this.props;
       form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
         if (!err) {
-          const { fixedFee, minimumProfit, maximumProfit } = values;
+          const { minimumProfit, maximumProfit } = values;
 
-          if (fixedFee === 0 || minimumProfit === 0 || maximumProfit === 0) {
-            if (fixedFee === 0) {
-              this.setState({ inputFixedFeeError: true });
-              errorFlag = true;
-            }
+          minimumProfit = minimumProfit && parseFloat(minimumProfit);
+          maximumProfit = maximumProfit && parseFloat(maximumProfit);
+
+          if (minimumProfit === 0 || maximumProfit === 0) {
             if (minimumProfit === 0 || minimumProfit > maximumProfit) {
               this.setState({ inputMinimumProfitError: true });
               errorFlag = true;
@@ -1020,7 +1037,7 @@ class Grid extends React.Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-    const { currentStep, profitType, strategyType, showSyncSpin } = this.state;
+    const { currentStep, profitType, strategyType, showSyncSpin, disableDone } = this.state;
     const activeBoxStyle = { border: '1px solid #39CCFC', boxShadow: '3px 3px 10px #39CCFC' };
 
     return (
@@ -1602,10 +1619,10 @@ class Grid extends React.Component {
                             <label>Fixed Fee</label>
                             <div className="input-group">
                               {getFieldDecorator('fixedFee', {
-                                rules: [{
-                                  required: true,
+                                // rules: [{
+                                  // required: true,
                                   // validator: this.isNumberValidator,
-                                }],
+                                // }],
                                 initialValue: ''
                               })(
                                 <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}}/>
@@ -1736,8 +1753,8 @@ class Grid extends React.Component {
                       <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
                       {/* <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a> */}
                       {(strategyID !== '+') ?
-                        <a href="#" className="btn btn-primary" onClick={() => this.handleUpdate()}>Update Startegy</a> :
-                        <a href="#" className="btn btn-primary" onClick={() => this.handleSubmit()}>Done!</a>
+                        <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleUpdate(e)}>Update Startegy</a> :
+                        <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleSubmit(e)}>Done!</a>
                       }
                     </div>
                   </div>
