@@ -58,6 +58,7 @@ class Api::V2::ChargesController < ActionController::API
   def add_card
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
     add_customer(current_user) if current_user.qb_customer_id.blank?
+    ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
     current_user.update(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present?
@@ -67,6 +68,7 @@ class Api::V2::ChargesController < ActionController::API
   def add_bank
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
     add_customer(current_user) if current_user.qb_customer_id.blank?
+    ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
     current_user.update(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present?
@@ -218,36 +220,14 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def subscribe_to_plan
-    plan = SubscriptionPlansManagementService.plans_with_products.select{|plan_hash| plan_hash[:plan_id] == params[:plan_id]}.first
-    if plan.blank?
-      render json: {
-        success: false,
-        message: "Please choose valid payment plan!"
-      }, status: 422
-      return
-    end
-
-    unless current_user.stripe_subscription_id.present?
-      response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
-    end
-
-    # Comment For the time being
-    # if current_user.stripe_subscription_id.present?
-    #   response = SubscriptionPlansManagementService.new(current_user).update_subscription(plan[:plan_id])
-    # else
-    #   response = SubscriptionPlansManagementService.new(current_user, plan[:product].name, plan[:amount]).generate_subscription
-    # end
-
-    if response[:success] || response[:status] == 200
-      render json: {
-        success: true,
-        message: "Plan switched successfully!"
-      }, status: 200
+    plan = QbPlan.find_by_id(plan_id)
+    ((render json: {success: false, message: "Please choose valid payment plan!"}, status: 422);return) if plan.blank?
+    if current_user.qb_subscription
+      current_user.qb_subscription.update(plan_id: plan.id)
     else
-      render json: {
-        success: false,
-        message:  response[:message]
-      }, status: 422
+      QbSubscription.create!(plan_id: plan.id, user_id: current_user.id)
     end
+    render json: {success: true, message: "Plan switched successfully!"}, status: 200
   end
+
 end
