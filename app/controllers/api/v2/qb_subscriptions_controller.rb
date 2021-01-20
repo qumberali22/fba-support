@@ -15,12 +15,19 @@ class Api::V2::QbSubscriptionsController < ActionController::API
     render json: {plans: QbPlan.all, message: "Fetched Successfully!"}, status: 200
   end
 
+  def destroy
+    qb_subscription = QbSubscription.find_by_id(params[:id])
+    ((render json: {success: false, message: "Subscription doesn't exist!."}, status: 404);return) if qb_subscription.nil?
+    qb_subscription.destroy
+    render json: {success: true, message: "Fetched Successfully!"}, status: 200
+  end
+
   private
 
   def qb_subscriptions_params
     params[:qb_subscription] = (JSON.parse(params[:qb_subscription]) rescue params[:qb_subscription])
     params.require(:qb_subscription).permit(
-      :plan_id,
+      :qb_plan_id,
       :user_id
     )
   end
