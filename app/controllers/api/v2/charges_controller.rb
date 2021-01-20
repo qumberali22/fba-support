@@ -220,7 +220,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def subscribe_to_plan
-    plan = QbPlan.find_by_id(plan_id)
+    plan = QbPlan.find_by_id(params[:plan_id])
     ((render json: {success: false, message: "Please choose valid payment plan!"}, status: 422);return) if plan.blank?
     if current_user.qb_subscription
       current_user.qb_subscription.update(plan_id: plan.id)
