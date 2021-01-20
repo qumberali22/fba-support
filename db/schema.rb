@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210118142125) do
+ActiveRecord::Schema.define(version: 20210120081339) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -978,6 +978,24 @@ ActiveRecord::Schema.define(version: 20210118142125) do
     t.index ["skynet_status_id"], name: "index_pull_inventories_on_skynet_status_id", using: :btree
     t.index ["user_id"], name: "index_pull_inventories_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_pull_inventories_on_vendor_id", using: :btree
+  end
+
+  create_table "qb_plans", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "name"
+    t.float    "amount",     limit: 24
+    t.integer  "interval"
+    t.datetime "created_at",            null: false
+    t.datetime "updated_at",            null: false
+  end
+
+  create_table "qb_subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.integer  "plan_id"
+    t.datetime "last_charged_at"
+    t.integer  "user_id"
+    t.datetime "created_at",      null: false
+    t.datetime "updated_at",      null: false
+    t.index ["plan_id"], name: "index_qb_subscriptions_on_plan_id", using: :btree
+    t.index ["user_id"], name: "index_qb_subscriptions_on_user_id", using: :btree
   end
 
   create_table "quickbooks", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|

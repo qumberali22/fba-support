@@ -90,6 +90,7 @@ class User < ApplicationRecord
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
+  has_one :qb_subscription
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
