@@ -60,9 +60,17 @@ class PaymentForm extends React.Component {
       initializeLoading();
       getAccessToken(values).then(({ payload }) => {
         const { token } = payload || {};
-        createUserSubscription({ token });
-        terminateLoading();
-        resetFields();
+        createUserSubscription({ token }).then(({ success }) => {
+          if (success) {
+            terminateLoading();
+            resetFields();
+            this.setState({ isCardModalOpen: false });
+            getCardsForUser(id);
+          } else {
+            terminateLoading();
+            resetFields();
+          }
+        })
       })
     })
 
@@ -96,8 +104,8 @@ class PaymentForm extends React.Component {
     //   })
   }
 
-  markCardAsDefault = (card_id) => {
-    if (card_id) {
+  markCardAsDefault = (card_id, item) => {
+    if (card_id && item.cardType) {
       const { paymentFormProps } = this.props;
       const { updateCustomersDefaultCard } = paymentFormProps;
       updateCustomersDefaultCard(card_id);
@@ -337,7 +345,7 @@ class PaymentForm extends React.Component {
                             </div>
                             :
                             <div key='2'>
-                              <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id)}>
+                              <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id, item)}>
                                 Make Default
                             </Button>
                               <Popconfirm

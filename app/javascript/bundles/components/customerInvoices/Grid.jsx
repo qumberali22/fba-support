@@ -506,17 +506,16 @@ class Grid extends React.Component {
               );
             }
             else {
-              return;
-              // return (
-              //   <Tooltip title='Charge Amount'>
-              //     <Button
-              //       style={{ width: 35 }}
-              //       size='small'
-              //       onClick={() => this.calculateTotalBalance(node)}>
-              //       <Icon type='dollar' />
-              //     </Button>
-              //   </Tooltip>
-              // );
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    style={{ width: 35 }}
+                    size='small'
+                    onClick={() => this.calculateTotalBalance(node)}>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
             }
           }
           return null;
@@ -687,7 +686,7 @@ class Grid extends React.Component {
         }
         let label = email;
         if (user_name) label = `${user_name}${email}`;
-        return <Option label={label} key={id}>{user_name ? user_name : 'N/A'}<div style={{ fontSize: '13px' }}>{email}</div></Option>;
+        return <Option key={id} value={id}><div>{user_name ? user_name : 'N/A'}</div><div style={{ fontSize: '13px' }}>{email}</div></Option>;
       });
     }
     return (
@@ -771,7 +770,7 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '91px' }}
+          style={{ height: '100px' }}
           title='Shipment Invoices'
           extra={[
             <Text key='1' strong style={{ marginRight: 10 }}>{invoiceStatus}</Text>,

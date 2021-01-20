@@ -421,14 +421,10 @@ export const confirmPayment = ({ invoiceId, amount, userId, current_default_sour
   return axios({
     method: 'post',
     url: '/api/v2/charges/create_charge',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
     params: {
       id: userId,
       invoice_id: invoiceId,
       invoice_type: 'ShipmentInvoice',
-      chargeable_total: amount
     }
   }).then(({ data }) => {
     const { success, message, charge } = data;
