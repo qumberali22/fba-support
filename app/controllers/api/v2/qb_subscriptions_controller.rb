@@ -12,7 +12,7 @@ class Api::V2::QbSubscriptionsController < ActionController::API
   end
 
   def plans
-    render json: {plans: plans, message: "Fetched Successfully!"}, status: 200
+    render json: {plans: QbPlan.all, message: "Fetched Successfully!"}, status: 200
   end
 
   private

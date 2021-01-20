@@ -619,7 +619,11 @@ Rails.application.routes.draw do
 
       resources :mws_order_items,  only: [:update]
       resources :order_invoices, only: [:update]
-      resources :qb_subscriptions, only: [:index, :create, :update, :destroy]
+      resources :qb_subscriptions, only: [:index, :create, :update, :destroy] do
+        collection do
+          get :plans
+        end
+      end
     end
   end
 
