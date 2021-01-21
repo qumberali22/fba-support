@@ -60,17 +60,19 @@ class PaymentForm extends React.Component {
       initializeLoading();
       getAccessToken(values).then(({ payload }) => {
         const { token } = payload || {};
-        createUserSubscription({ token }).then(({ success }) => {
-          if (success) {
-            terminateLoading();
-            resetFields();
-            this.setState({ isCardModalOpen: false });
-            getCardsForUser(id);
-          } else {
-            terminateLoading();
-            resetFields();
-          }
-        })
+        if (token) {
+          createUserSubscription({ token }).then(({ success }) => {
+            if (success) {
+              terminateLoading();
+              resetFields();
+              this.setState({ isCardModalOpen: false });
+              getCardsForUser(id);
+            } else {
+              terminateLoading();
+              resetFields();
+            }
+          })
+        }
       })
     })
 
@@ -212,14 +214,12 @@ class PaymentForm extends React.Component {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps, form } = this.props;
     const { current_user, payment, deleteAcount } = paymentFormProps;
-    const { loading, cards, default_card, plans = [], subscription } = payment;
+    const { cardsLoading, loading, cards, default_card, plans = [], subscription } = payment;
     const { email, name } = current_user;
 
     const { planId } = subscription || {};
     const { getFieldDecorator } = form;
-
-    const { product } = plans.find(({ plan_id }) => plan_id == planId) || {};
-    const { name: planName } = product || {};
+    const { name: planName } = plans.find(({ id }) => id == planId) || {};
 
     return (
       <div
@@ -302,27 +302,19 @@ class PaymentForm extends React.Component {
               :
               <div>
                 You are not subscribed to any plan!
-                <div>
-                  <Button
-                    type='link'
-                    onClick={() => this.setState({ isChangePlanOpen: true })}>
-                    Subscribe to Plan
-                  </Button>
-
-                </div>
               </div>
           }
-          {/* <Button
+          <Button
             type='link'
             onClick={() => this.setState({ isChangePlanOpen: true })}>
             {planId ? 'Change Plan' : 'Subscribe to Plan'}
-          </Button> */}
+          </Button>
         </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />
         </div>
-        <div style={{ height: '45%', padding: '10px' }}>
-          <Spin tip='Loading...' spinning={loading}>
+        <div className="cards-box" style={{ height: '45%', padding: '10px' }}>
+          <Spin tip='Loading...' spinning={cardsLoading}>
             <div>
               {cards && cards.length ?
                 <List
@@ -476,7 +468,7 @@ class PaymentForm extends React.Component {
                         hideRequiredMark={true}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '30%' }}>
                             <Form.Item
                               name="cardNumber"
                             >
@@ -490,7 +482,7 @@ class PaymentForm extends React.Component {
                               )}
                             </Form.Item>
                           </div>
-                          <div style={{ width: "24%" }}>
+                          <div style={{ width: "22%" }}>
                             <Form.Item
                               name="cardDate"
                             >
@@ -501,11 +493,11 @@ class PaymentForm extends React.Component {
                                   { validator: this.validateMonth }
                                 ]
                               })(
-                                <Input placeholder="Card Expiry Month (MM)" />
+                                <Input placeholder="Expiry Month (MM)" />
                               )}
                             </Form.Item>
                           </div>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '22%' }}>
                             <Form.Item
                               name="cardDate"
                             >
@@ -514,11 +506,11 @@ class PaymentForm extends React.Component {
                                   { required: true, message: 'Please enter the card expiry Year !' }
                                 ]
                               })(
-                                <Input placeholder="Card Expiry Year (YYYY)" />
+                                <Input placeholder="Expiry Year (YYYY)" />
                               )}
                             </Form.Item>
                           </div>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '22%' }}>
                             <Form.Item
                               name="cvc"
                             >

@@ -62,6 +62,12 @@ const fbaPlanAttributes = [
   }
 ];
 
+const getInterval = (interval) => {
+  if (interval === 30) {
+    return 'month';
+  }
+}
+
 export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
   const { plans, loading } = payment || {};
 
@@ -83,7 +89,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
           style={{ display: 'flex' }}
           id='plans-cards'>
           {
-            plans.map(({ amount, interval, product, plan_id }) => (
+            plans.map(({ amount, interval, name, id: plan_id }) => (
               <Card
                 key={plan_id}
                 actions={[
@@ -95,8 +101,8 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                 ]}
                 title={
                   <div>
-                    <span>{product.name}</span>
-                    <div style={{ fontSize: 11, color: '#808080' }}>${round((amount / 100), 2).toFixed(2)}/{interval}</div>
+                    <span>{name}</span>
+                    <div style={{ fontSize: 11, color: '#808080' }}>${round((amount / 100), 2).toFixed(2)}/{getInterval(interval)}</div>
                   </div>
                 }
                 style={{
@@ -106,7 +112,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                 }}
                 hoverable={true}>
                 {
-                  product.name == 'Basic Plan'
+                  name == 'Basic Plan'
                     ? basicPlanAttributes.map(({ key, description }) => <div key={key}><Icon type='check' />{' '} <strong> {key} </strong> - <span> {description} </span> </div>)
                     : fbaPlanAttributes.map(({ key, description }) => <div key={key}><Icon type='check' />{' '} <strong> {key} </strong> - <span> {description}</span> </div>)
                 }

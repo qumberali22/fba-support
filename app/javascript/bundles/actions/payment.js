@@ -38,9 +38,14 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
     });
     return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED', success });
   }).catch((error) => {
+    let errorMessage = null;
+    const { response } = error;
+    const { data } = response || {};
+    errorMessage = data && data.message;
+
     notification.error({
       message: 'Create Card',
-      description: error.message,
+      description: errorMessage || error.message,
       top: 65
     });
 
@@ -141,10 +146,9 @@ export const getCardsForUser = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
-    const { sources } = data;
-    const { success, cards, banks } = data;
+    const { success, sources, default_card } = data;
     if (success === true) {
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: sources } });
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: sources, default_card } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',
@@ -204,34 +208,81 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
   });
 };
 
+export const deleteSubscription = (subscriptionId) => (dispatch) => {
+  dispatch({ type: 'CANCEL_SUBSCRIPTION_REQUEST' });
+
+  console.log('ID: ', subscriptionId);
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/qb_subscriptions/${subscriptionId}`
+  }).then(({ data }) => {
+    const { sources } = data;
+
+    console.log('Data: ', data);
+    const { success, cards, banks } = data;
+    // if (success === true) {
+    return dispatch({ type: 'CANCEL_SUBSCRIPTION_SUCCESS' });
+    // }
+    // notification.warning({
+    //   message: 'GET CUSTOMER CARDS',
+    //   description: 'user stripeID does not exist !',
+    //   top: 65
+    // });
+
+    // return dispatch({ type: 'CANCEL_SUBSCRIPTION_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET CUSTOMER CARDS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CANCEL_SUBSCRIPTION_FAILED' });
+  });
+}
+
 export const getSubscription = () => (dispatch) => {
   dispatch({ type: 'GET_SUBSCRIPTION_REQUEST' });
 
   axios({
     method: 'get',
-    url: '/stripe/get_subscription'
+    url: '/api/v2/qb_subscriptions'
   }).then(({ data }) => {
-    const { status, error } = data;
+    const { status = 200, error, subscriptions } = data;
 
     if (status === 200) {
+      // const {
+      //   trial_start: trialStart,
+      //   trial_end: trialEnd,
+      //   next_charge_on: nextChargeOn,
+      //   cancelled,
+      //   cancel_at: cancelAt,
+      //   user: {
+      //     valid_subscription: validSubscription,
+      //     payable_invoice: payableInvoice
+      //   } = {},
+      //   subscription: {
+      //     plan: { id } = {}
+      //   } = {}
+      // } = data;
+
       const {
-        trial_start: trialStart,
-        trial_end: trialEnd,
-        next_charge_on: nextChargeOn,
+        id,
+        qb_plan_id,
+        trialStart = '',
+        trialEnd,
+        nextChargeOn,
         cancelled,
-        cancel_at: cancelAt,
-        user: {
-          valid_subscription: validSubscription,
-          payable_invoice: payableInvoice
-        } = {},
-        subscription: {
-          plan: { id } = {}
-        } = {}
-      } = data;
+        cancelAt,
+        validSubscription,
+        payableInvoice = {}
+      } = subscriptions || {};
 
       return dispatch({
         type: 'GET_SUBSCRIPTION_SUCCESS',
         payload: {
+          id,
           trialStart,
           trialEnd,
           nextChargeOn,
@@ -239,7 +290,7 @@ export const getSubscription = () => (dispatch) => {
           cancelAt,
           validSubscription,
           payableInvoice,
-          planId: id
+          planId: qb_plan_id
         }
       });
     }
@@ -535,7 +586,7 @@ export const deleteAcount = () => (dispatch) => {
     });
 };
 
-export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
+export const addBankAccountWithStripe = (token) => (dispatch) => {
   dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST' });
 
   return axios({
@@ -577,7 +628,7 @@ export const getPlans = () => (dispatch) => {
 
   return axios({
     method: 'GET',
-    url: '/api/v2/charges/all_plans'
+    url: '/api/v2/qb_subscriptions/plans'
   })
     .then(({ data }) => {
       const { plans } = data;
@@ -640,7 +691,6 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
 };
 
 export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => (dispatch) => {
-
   dispatch({ type: 'ACCESS_TOKEN_REQUEST' })
 
   return axios({
@@ -668,9 +718,17 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
   }).catch((error) => {
+    let errorMessage = null;
+    const { response } = error;
+    const { data } = response || {};
+    const { errors = [] } = data || {};
+
+    const errorMessages = errors.map(({ message }) => message);
+    if (errorMessages.length) errorMessage = errorMessages.join(', ');
+
     notification.error({
       message: 'GETTING TOKEN FAILED',
-      description: error.message,
+      description: errorMessage || error.message,
       top: 65
     })
     return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
@@ -706,9 +764,17 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
   }).catch((error) => {
+    let errorMessage = null;
+    const { response } = error;
+    const { data } = response || {};
+    const { errors = [] } = data || {};
+
+    const errorMessages = errors.map(({ message }) => message);
+    if (errorMessages.length) errorMessage = errorMessages.join(', ');
+
     notification.error({
       message: 'GETTING TOKEN FAILED',
-      description: error.message,
+      description: errorMessage || error.message,
       top: 65
     })
     return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
