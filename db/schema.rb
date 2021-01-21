@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210120135015) do
+ActiveRecord::Schema.define(version: 20210121070815) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -1502,6 +1502,8 @@ ActiveRecord::Schema.define(version: 20210120135015) do
     t.string   "distro_qb_customer_id"
     t.string   "distro_default_qb_card_id"
     t.string   "default_qb_source_type"
+    t.datetime "trial_start_at"
+    t.integer  "trial_subscription_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

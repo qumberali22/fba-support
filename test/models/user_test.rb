@@ -72,6 +72,8 @@
 #  distro_qb_customer_id            :string(255)
 #  distro_default_qb_card_id        :string(255)
 #  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
 #
 # Indexes
 #
