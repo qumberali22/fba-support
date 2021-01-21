@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useImperativeHandle, forwardRef } from "react";
 import BuyNow from "../../../../../assets/images/guide/buybox.svg";
 import PriceChange from "../../../../../assets/images/guide/pricechange.svg";
 import Filtering from "../../../../../assets/images/guide/filtering.svg";
@@ -43,7 +43,7 @@ const Intro = [
       "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
   },
 ];
-function Introduction() {
+const Introduction = () => {
   return (
     <div className="intro-box">
       <div className="text-center">

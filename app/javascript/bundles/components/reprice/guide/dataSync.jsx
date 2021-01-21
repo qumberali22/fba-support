@@ -1,19 +1,26 @@
 import React, { Component } from "react";
 import Checked from "../../../../../assets/images/guide/checked.svg";
+import WaitIcon from "../../../../../assets/images/guide/waitIcon.svg";
 export class dataSync extends Component {
   render() {
+    const { currentUser } = this.props;
+    const { is_repricer_data_synced } = currentUser;
+  
     return (
       <div className="mt-30">
         <div className="data-sync">
-          <h2 className="h2-sync">Data Syncrinized Successfully!</h2>
-          <img className="mx-100 mb-10" src={Checked} />
+          <h2 className="h2-sync">{is_repricer_data_synced ? 'Data Synchronized Successfully!' : 'Data is being Synchronized'}</h2>
+          <img className="mx-100 mb-10" src={is_repricer_data_synced ? Checked : WaitIcon} />
+          {!is_repricer_data_synced &&
+            (
+              <p className="sync-p">
+                Congratulations! Repricer is active successfully. Sales.Support is being synchronized your
+                data. Please wait up-to 30 minutes for the updates and successful
+                integration.
+              </p>
+            )}
           <p className="sync-p">
-            Congratulations! Seller Support is successfully syncronized your
-            data. Please wait up-to 24 hours for the updates and successful
-            integration.
-          </p>
-          <p className="sync-p">
-            If you fase any issues, Please reach out to support team.
+            If you face any issues, Please reach out to support team.
           </p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Steps, Icon, message, Button } from "antd";
+import { Steps, Icon, message, Button, Spin } from "antd";
 import Introduction from "./guide/introduction";
 import ListGuide from "./guide/listGuide";
 import EnabledRePricer from "./guide/enabledRePricer";
@@ -94,16 +94,20 @@ class Settings extends React.Component {
       current: 0,
     };
   }
+
+  componentDidMount() {
+    const { is_repricer_data_synced, is_repricer_enabled } = this.props.currentUser;
+    const moveToDataSync = !!is_repricer_enabled && !is_repricer_data_synced;
+
+    if (moveToDataSync) {
+      const current = (step.length - 1);
+      this.setState({ current });
+    }
+  }
+
   next() {
     const current = this.state.current + 1;
     this.setState({ current });
-    
-    document
-      .getElementById('mainDivForRepriceModule')
-      .scroll({
-        top: 0,
-        behavior: 'smooth'
-      });
   }
 
   prev() {
@@ -113,10 +117,15 @@ class Settings extends React.Component {
   render() {
     const { current } = this.state;
     const { content: Content, ...rest } = step[current];
+    const { Setting, currentUser } = this.props
+    const { is_repricer_enabled } = currentUser;
+
+    const dontGoToDataSync = !is_repricer_enabled && (rest.title == 'Tutn On Re-pricer');
 
     return (
       <div id="mainDivForRepriceModule">
         <h1 className="repricer-h1">Repricer Guide</h1>
+        <Spin spinning={Setting.fetching} tip="Processing..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
         <div className="repricerGuideBox">
           <Steps current={current} labelPlacement="vertical" id="guide-stepper">
             {step.map((value, i) => (
@@ -141,22 +150,18 @@ class Settings extends React.Component {
             ) : (
               <Button className="btn-prev opc-0">Previous</Button>
             )}
-            {current === step.length - 1 && (
-              <Button
-                className="btn-done"
-                onClick={() => message.success("Processing complete!")}
-              >
-                Goto Repricer
-              </Button>
-            )}
 
             {current < step.length - 1 && (
-              <Button className="btn-next" onClick={() => this.next()}>
+              <Button
+                className="btn-next"
+                disabled={dontGoToDataSync}
+                onClick={() => this.next()}>
                 Next
               </Button>
             )}
           </div>
         </div>
+        </Spin>
       </div>
     );
   }
