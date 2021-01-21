@@ -28,16 +28,19 @@ const BankAccountModal = ({
       if (err) return;
       setLoading(true);
       getBankAccountToken(values).then(({ payload }) => {
-        addBankAccountWithStripe(payload).then(({ isAdded }) => {
-          if (!isAdded) {
+        const { token } = payload || {};
+        if (token) {
+          addBankAccountWithStripe(token).then(({ isAdded }) => {
+            if (!isAdded) {
+              setLoading(false);
+              return;
+            };
             setLoading(false);
-            return;
-          };
-          setLoading(false);
-          getCardsForUser(userId);
-          resetFields();
-          onClose();
-        })
+            getCardsForUser(userId);
+            resetFields();
+            onClose();
+          })
+        }
       })
     });
   }

@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   loading: false,
+  cardsLoading: false,
   cards: [],
   plans: [],
   default_card: '',
@@ -26,6 +27,7 @@ const initialState = {
 
 const payment = (state = initialState, action) => {
   switch (action.type) {
+    case 'CANCEL_SUBSCRIPTION_REQUEST':
     case 'SUBDCRIBE_TO_PLAN_REQUEST':
     case 'GET_SUBSCRIPTION_PLANS_REQUEST':
     case 'ADD_COUPON_REQUEST':
@@ -93,21 +95,29 @@ const payment = (state = initialState, action) => {
     case 'GET_CUSTOMER_CARDS_REQUEST': {
       return {
         ...state,
-        loading: true
+        cardsLoading: true
       };
     }
     case 'GET_CUSTOMER_CARDS_SUCCESS': {
-      const { cards } = action.payload;
+      const { cards, default_card } = action.payload;
       return {
         ...state,
-        loading: false,
-        cards
+        cardsLoading: false,
+        cards,
+        default_card
+      };
+    }
+    case 'CANCEL_SUBSCRIPTION_SUCCESS':
+    case 'CANCEL_SUBSCRIPTION_FAILED': {
+      return {
+        ...state,
+        loading: false
       };
     }
     case 'GET_CUSTOMER_CARDS_FAILED': {
       return {
         ...state,
-        loading: false
+        cardsLoading: false
       };
     }
     case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {

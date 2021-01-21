@@ -5,21 +5,11 @@ import moment from 'moment';
 class Subscription extends React.Component {
   componentWillMount() {
     const { subscriptionProps } = this.props;
-    const { getSubscription } = subscriptionProps;
+    const { getSubscription, cancelSubscription } = subscriptionProps;
     getSubscription();
   }
 
-  cancelledTag = () => (
-    <Col span={6} offset={9}>
-      <div style={{ textAlign: "center" }}>
-        <Tag color="red">
-          Subscription is Cancelled.
-        </Tag>
-      </div>
-    </Col>
-  )
-
-  allStats = (trialStart, trialEnd, nextChargeOn, cancelAt) => {
+  allStats = (trialStart, trialEnd, nextChargeOn, planId) => {
     return (
       <React.Fragment>
         <Col span={8}>
@@ -39,7 +29,7 @@ class Subscription extends React.Component {
           </div>
         </Col>
         {
-          !cancelAt
+          planId
             ? (
               <Col span={8}>
                 <div style={{ textAlign: "center" }}>
@@ -54,7 +44,7 @@ class Subscription extends React.Component {
                 <div style={{ textAlign: "center" }}>
                   <Statistic
                     title="Cancellation Date"
-                    value={moment(cancelAt).format("DD MMM, YYYY")}
+                    value={moment().format("DD MMM, YYYY")}
                   />
                 </div>
               </Col>
@@ -80,29 +70,36 @@ class Subscription extends React.Component {
       <div style={{ textAlign: "center" }}>
         <Statistic
           title="Cancellation Date"
-          value={canceleDate === 'N/A' ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
+          value={canceleDate === 'N/A' ? ' ' : moment().format("DD MMM, YYYY")}
         />
       </div>
     </Col>
   )
 
-  // resubscribeButton = (cards) => (
-  //   <Button
-  //     onClick={() => {
-  //       if(!cards || !cards.length) {
-  //         return notification.warn({
-  //           message: 'CARD',
-  //           description: 'Please add a valid card to Re-Subscribe',
-  //           top: 65
-  //         });
-  //       }
-  //       const { origin } = window.location;
-  //       window.location = `${origin}/stripe/resubscribe`
-  //     }}
-  //     type="primary">
-  //     Re-Subscribe
-  //   </Button>
-  // )
+  resubscribeButton = (cards) => (
+    <Col span={6} offset={11}>
+      <Button
+        onClick={() => {
+          if(!cards || !cards.length) {
+            return notification.warn({
+              message: 'CARD',
+              description: 'Please add a valid card to Re-Subscribe',
+              top: 65
+            });
+          }
+          // const { origin } = window.location;
+          // window.location = `${origin}/stripe/resubscribe`
+
+          deleteSubscription(subscriptionId).then((payload) => {
+            console.log('Payload: ', { payload });
+            getSubscription();
+          });
+        }}
+        type="primary">
+        Re-Subscribe
+      </Button>
+    </Col>
+  )
 
   retryInvoice = (
     <Button
@@ -123,29 +120,32 @@ class Subscription extends React.Component {
     </Button>
   )
 
-  // btnCancelSubscription = (
-  //   <Button
-  //     style={{
-  //       hight: '40px',
-  //       marginTop: '20px',
-  //       backgroundColor: '#f5222d',
-  //       color: '#fff'
-  //     }}
-  //     type="danger"
-  //     icon='close'
-  //     onClick={() => {
-  //       const { origin } = window.location;
-  //       window.location = `${origin}/stripe/cancel_subscription`
-  //     }}
-  //   >
-  //     Cancel Subscription
-  //   </Button>
-  // )
+  btnCancelSubscription = (deleteSubscription, getSubscription, subscriptionId) => (
+    <Button
+      style={{
+        hight: '40px',
+        marginTop: '20px',
+        backgroundColor: '#f5222d',
+        color: '#fff'
+      }}
+      type="danger"
+      icon='close'
+      onClick={() => {
+        deleteSubscription(subscriptionId).then((payload) => {
+          console.log('Payload: ', { payload });
+          getSubscription();
+        });
+      }}
+    >
+      Cancel Subscription
+    </Button>
+  )
 
   render() {
     const { subscriptionProps } = this.props;
-    const { payment } = subscriptionProps;
-    const { cards, subscription: { loading, payableInvoice, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
+    const { getSubscription, deleteSubscription, payment } = subscriptionProps;
+
+    const { cards, subscription: { id: subscriptionId, planId, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A" } } = payment;
 
     if (loading) {
       return (
@@ -153,61 +153,20 @@ class Subscription extends React.Component {
       )
     }
 
-    if (validSubscription === false || status === 401) {
-      return (
-        <div style={{ textAlign: 'center' }}>
-          {/* {this.resubscribeButton(cards)} */}
-          {
-            payableInvoice
-            && (
-              <React.Fragment>
-                {this.retryInvoice}
-                {/* {this.btnCancelSubscription} */}
-              </React.Fragment>
-            )
-          }
-        </div>
-      )
-    }
-
     return (
       <div>
         <Row type='flex'>
-          {
-            cancelled
-              ? (
-                <React.Fragment>
-                  {this.cancelledTag()}
-                  {/* {this.resubscribeButton(cards)} */}
-                </React.Fragment>
-              )
-              : (
-                <React.Fragment>
-                  {
-                    moment(trialStart).isValid()
-                      ? this.allStats(trialStart, trialEnd, nextChargeOn, cancelAt)
-                      : (
-                        !cancelAt
-                          ? this.nextBillingStat(nextChargeOn)
-                          : this.cancelStat(cancelAt)
-                      )
-                  }
-                  <Col span={24}>
-                    <div style={{ textAlign: "center" }}>
-                      {
-                        cancelAt
-                        // ? this.resubscribeButton(cards)
-                        // : this.btnCancelSubscription
-                      }
-                      {
-                        payableInvoice
-                        && this.retryInvoice
-                      }
-                    </div>
-                  </Col>
-                </React.Fragment>
-              )
-          }
+          <React.Fragment>
+            <Col span={24}>
+              <div style={{ textAlign: "center" }}>
+                {
+                  !subscriptionId
+                  ? (null)
+                  : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
+                }
+              </div>
+            </Col>
+          </React.Fragment>
         </Row>
       </div>
     );
