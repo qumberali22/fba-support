@@ -226,11 +226,13 @@ class Api::V2::ChargesController < ActionController::API
   def subscribe_to_plan
     plan = QbPlan.find_by_id(params[:plan_id])
     ((render json: {success: false, message: "Please choose valid payment plan!"}, status: 422);return) if plan.blank?
+    subscription = current_user.qb_subscription
     if current_user.qb_subscription
       current_user.qb_subscription.update(qb_plan_id: plan.id)
     else
-      QbSubscription.create!(qb_plan_id: plan.id, user_id: current_user.id)
+      subscription = QbSubscription.create!(qb_plan_id: plan.id, user_id: current_user.id)
     end
+    current_user.update(trial_start_at: DateTime.now) if current_user.trial_start_at.blank?
     render json: {success: true, message: "Plan switched successfully!"}, status: 200
   end
 

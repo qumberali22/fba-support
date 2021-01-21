@@ -22,8 +22,8 @@ class QbSubscription < ApplicationRecord
 
   def as_json(option={})
     super.tap do |hash|
-      hash["trial_start"] = user.trial_start_at,
-      hash["trial_end"] = (user.trial_start_at.present?) ? user.trial_start_at + 30.days : nil,
+      hash["trial_start"] = user.trial_start_at
+      hash["trial_end"] = (user.trial_start_at.present?) ? user.trial_start_at + 30.days : nil
       hash["next_charge_on"] = (last_charged_at.present?) ? last_charged_at + 30.days : DateTime.now + 30.days
       hash["plan"] = qb_plan
     end
