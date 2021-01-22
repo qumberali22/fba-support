@@ -77,10 +77,10 @@ class PaymentForm extends React.Component {
   }
 
   markCardAsDefault = (card_id, item) => {
-    if (card_id && item.cardType) {
+    if (card_id) {
       const { paymentFormProps } = this.props;
       const { updateCustomersDefaultCard } = paymentFormProps;
-      updateCustomersDefaultCard(card_id);
+      updateCustomersDefaultCard(card_id, item);
     } else {
       notification.warning({
         message: 'Update Default Card',
@@ -131,6 +131,12 @@ class PaymentForm extends React.Component {
           <Row gutter={24} style={{ marginBottom: '10px' }}>
             <Col span={6}>
             </Col>
+            {/* <Col span={12}>
+              {
+                coupon_code ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
+                  : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
+              }
+            </Col> */}
             <Col span={6}>
             </Col>
           </Row>
@@ -257,9 +263,6 @@ class PaymentForm extends React.Component {
                           id === default_card ?
                             <div key='1'>
                               <Tag style={{ height: '30px', padding: '5px' }} color='teal'>DEFAULT</Tag>
-                              <Button type='primary' disabled>
-                                {cardType ? 'Select Card' : 'Select Account'}
-                              </Button>
                             </div>
                             :
                             <div key='2'>

@@ -31,7 +31,7 @@ const BankAccountModal = ({
       getBankAccountToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          addBankAccountWithIntuit(token).then(({ isAdded }) => {
+          addBankAccountWithIntuit(token).then(({ payload: { isAdded } }) => {
             if (!isAdded) {
               setLoading(false);
               return;

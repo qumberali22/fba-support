@@ -8,7 +8,7 @@ class Api::V2::DistroChargesController < ActionController::API
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     begin
-      add_customer() if user.qb_customer_id.blank?
+      add_customer(current_user) if user.qb_customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/cards/createFromToken")
       card = send_request(url, 'post', {value: params[:token]})
       card = JSON.parse(card)

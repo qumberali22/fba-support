@@ -179,7 +179,7 @@ class CardInformation extends React.Component {
                         hideRequiredMark={true}
                       >
                         <div style={{ display: 'flex', justifyContent: "space-between" }}>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '30%' }}>
                             <Form.Item
                               name="cardNumber"
                             >
@@ -195,7 +195,7 @@ class CardInformation extends React.Component {
                               }
                             </Form.Item>
                           </div>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '22%' }}>
                             <Form.Item
                               name="cardDate"
                             >
@@ -206,11 +206,11 @@ class CardInformation extends React.Component {
                                   { validator: this.validateMonth }
                                 ]
                               })(
-                                <Input placeholder="Card Expiry Month (MM)" />
+                                <Input placeholder="Expiry Month (MM)" />
                               )}
                             </Form.Item>
                           </div>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '22%' }}>
                             <Form.Item
                               name="cardDate"
                             >
@@ -220,11 +220,11 @@ class CardInformation extends React.Component {
                                   { min: 4, max: 4 }
                                 ]
                               })(
-                                <Input placeholder="Card Expiry Year (YYYY)" />
+                                <Input placeholder="Expiry Year (YYYY)" />
                               )}
                             </Form.Item>
                           </div>
-                          <div style={{ width: '24%' }}>
+                          <div style={{ width: '22%' }}>
                             <Form.Item
                               name="cvc"
                             >
@@ -235,7 +235,7 @@ class CardInformation extends React.Component {
                                     { min: 3, max: 4 }
                                   ]
                                 })(
-                                  <Input placeholder="Three Digit number" />
+                                  <Input placeholder="CVC (Three Digit number)" />
                                 )
                               }
                             </Form.Item>

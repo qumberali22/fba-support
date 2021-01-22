@@ -130,15 +130,16 @@ export const getCardsForUser = (id) => (dispatch) => {
   });
 };
 
-export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
+export const updateCustomersDefaultCard = (card_id, card) => (dispatch) => {
   dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST' });
+  const source_type = card.cardType ? 'card' : 'bank_account'
 
   axios({
     method: 'post',
     url: '/api/v2/charges/update_default_card',
     params: {
       'source_id': card_id,
-      'source_type': 'card'
+      'source_type': source_type
     }
   }).then(({ data }) => {
     const { success, customer, error } = data;
@@ -180,7 +181,20 @@ export const deleteSubscription = (subscriptionId) => (dispatch) => {
     const { sources } = data;
 
     const { success, cards, banks } = data;
-    return dispatch({ type: 'CANCEL_SUBSCRIPTION_SUCCESS' });
+    if (success) {
+      notification.success({
+        message: 'DELETE NOTIFICATION',
+        description: 'Subscription Cancellation Succeeded',
+        top: 65
+      })
+      return dispatch({ type: 'CANCEL_SUBSCRIPTION_SUCCESS' });
+    } else {
+      notification.error({
+        message: 'DELETE NOTIFICATION',
+        description: 'Subscription Cancellation Failed',
+        top: 65,
+      })
+    }
   }).catch((error) => {
     notification.error({
       message: 'GET CUSTOMER CARDS',
@@ -539,8 +553,7 @@ export const addBankAccountWithIntuit = (token) => (dispatch) => {
         description: 'Bank Account has been saved successfully',
         top: 65
       });
-      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_SUCCESS' });
-      return { isAdded: true }
+      return dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_SUCCESS', payload: { isAdded: true } });
     }
   }).catch((error) => {
     const { response } = error || {};
@@ -630,7 +643,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
 
   return axios({
     method: 'POST',
-    url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
+    url: `${process.env.DEV_INTUIT_URL}/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -675,7 +688,7 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
 
   return axios({
     method: 'POST',
-    url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
+    url: `${process.env.DEV_INTUIT_URL}/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
