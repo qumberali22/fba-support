@@ -36,7 +36,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     upc_list = pos.where(vendoritem: {vendorasins: {upc: ["", nil]}}).map{|po| po.vendoritem&.upc}.reject(&:blank?)
-    data_set = FetchMatchingProductDataService.new(current_user, "UPC", upc_list, true).get_data
+    data_set = FetchMatchingProductDataService.new(@vendor.user, "UPC", upc_list, true).get_data
     SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data_set.flatten}).map_data
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     PoRefreshService.new(@vendor.id).refresh_current_po
