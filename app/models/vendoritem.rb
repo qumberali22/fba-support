@@ -262,6 +262,7 @@ class Vendoritem < ApplicationRecord
 
   def upc
     current_upc = super
-    current_upc == vendorasin&.upc ? nil : current_upc
+    current_upc.presence || vendorasin&.upc
+    #current_upc == vendorasin&.upc ? nil : current_upc
   end
 end
