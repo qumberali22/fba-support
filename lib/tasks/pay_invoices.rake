@@ -13,25 +13,25 @@ namespace :pay_invoices do
       success_paid, failed_paid, requested_invoices = [], [], []
       invoices.each do |invoice|
         amount = invoice.total
-        (invoice.update(paid_date: Time.current);next) if amount < 0.5
-
+        # (invoice.update(paid_date: Time.current);next) if amount < 0.5
          begin
-          charge = Stripe::Charge.create(customer: user.stripe_id,
-                                         amount: (amount * 100).to_i,
-                                         currency: "usd",
-                                         description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
-                                         metadata: {
-                                           type: "ShipmentInvoice",
-                                           id: invoice.id,
-                                           total: invoice.total,
-                                           name: invoice.name
-                                         })
-          if charge.status == "succeeded"
+          # charge = Stripe::Charge.create(customer: user.stripe_id,
+          #                                amount: (amount * 100).to_i,
+          #                                currency: "usd",
+          #                                description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
+          #                                metadata: {
+          #                                  type: "ShipmentInvoice",
+          #                                  id: invoice.id,
+          #                                  total: invoice.total,
+          #                                  name: invoice.name
+          #                                })
+          charge = nil
+          if charge&.status == "succeeded"
             invoice.update(paid_date: Time.current, stripe_charge_id: charge.id,
                            default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
             success_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
-          elsif charge.status == "pending"
+          elsif charge&.status == "pending"
             invoice.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
                            default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
             requested_invoices << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
