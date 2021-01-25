@@ -6,16 +6,27 @@
 	height:100%;
 	overflow-y:auto
 }
-.repricer-h1{
+
+#mainDivForRepriceModule .ant-spin-nested-loading {
+	height: calc(100% - 70px);
+}
+
+#mainDivForRepriceModule .ant-spin-container {
+	height:100%;
+}
+
+.repricer-h1 {
 	font-weight: 600;
-font-size: 24px;
-color:#32394E;
-margin-top:20px;
-height:20px;
+	font-size: 24px;
+	color:#32394E;
+	margin-top:20px;
+	margin-bottom:20px;
+	height:20px;
 }
 .repricerGuideBox{
     max-width: 1200px;
-    margin: 0 auto;
+	margin: 0 auto;
+	height: 100%;
 }
 #guide-stepper{
 	height:80px;
@@ -94,7 +105,9 @@ border: 1.5px solid #2DCBFD;
 	padding:0 50px
 }
 .intro-box{
-	margin-top:40px
+	margin-top:15px;
+	height: 100%;
+    overflow-y: scroll;
 }
 .intro-h4{
 	color:#32394E;
@@ -111,7 +124,8 @@ border: 1.5px solid #2DCBFD;
 	box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.04);
 	border-radius: 10px;
 margin: 10px 10px 0px;
-    padding: 35px 20px;
+	padding: 15px 20px;
+	min-height: 225px;
 }
 .grid-box img{
 	    width: 30px;
@@ -120,7 +134,8 @@ margin: 10px 10px 0px;
 }
 .grid-box .grid-h3{
 	color:#70757B;
-	font-size:16px
+	font-size:16px;
+	font-weight:bold
 }
 .guidelist-h2{
 font-size:22px;
