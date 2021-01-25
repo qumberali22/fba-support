@@ -63,7 +63,7 @@ const payment = (state = initialState, action) => {
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
       return {
         ...state,
-        loading: true
+        cardsLoading: true,
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
@@ -71,14 +71,14 @@ const payment = (state = initialState, action) => {
 
       return {
         ...state,
-        loading: false,
+        cardsLoading: false,
         default_card: default_source
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
       return {
         ...state,
-        loading: false
+        cardsLoading: false
       };
     }
     case 'GET_CUSTOMER_CARDS_REQUEST':
