@@ -153,7 +153,11 @@ export const REPRICE_CHANGE_TREE_CODES = {
   manualPriceChange: 68,
   manualPriceChangeToMinimum: 69,
   manualPriceInrement: 84,
-  manualPriceDecrement: 85
+  manualPriceDecrement: 85,
+  matchBuyboxIfNotFound: 86,
+  decreasePriceIfSuppressed: 87,
+  priceIncreasedByBinarySearch: 88,
+  priceDecreasedByBinarySearch: 89
 };
 
 const REPRICE_MAPPING = {
@@ -180,7 +184,11 @@ const REPRICE_MAPPING = {
   manualPriceChange: 'Manual price change on minimum and maximum price change',
   manualPriceChangeToMinimum: 'Change price to minimum to get buybox',
   manualPriceInrement: 'Increase price to increase profit',
-  manualPriceDecrement: 'Decrease price to reachieve buybox'
+  manualPriceDecrement: 'Decrease price to reachieve buybox',
+  matchBuyboxIfNotFound: 'Match best price if buybox not found',
+  decreasePriceIfSuppressed: 'Buybox suppressed, Decreasing price',
+  priceIncreasedByBinarySearch: 'Increase price by built in Algorithm',
+  priceDecreasedByBinarySearch: 'Decrease price by built in Algorithm'
 };
 
 export const getChangeType = (obj, endValue) => {

@@ -101,6 +101,8 @@ class Settings extends React.Component {
       const current = (step.length - 1);
       this.setState({ current });
     }
+    
+    localStorage.setItem('fba_config', JSON.stringify({ visitRepricerGuide: true }));
   }
 
   next() {

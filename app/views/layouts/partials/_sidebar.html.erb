@@ -184,6 +184,9 @@
 							<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_settings') %>">
 								<%= link_to 'Settings', react_reprice_settings_path %>
 							</li>
+							<li class="<%= 'active' if controller?('react/reprice') && action?('walk_through') %>">
+								<%= link_to 'Guide', react_reprice_walk_through_path %>
+							</li>
 						<% end %>
 					</ul>
 				</li>
