@@ -21,7 +21,7 @@ const RepriceApp = (props) => {
   let fbaConfig = localStorage.getItem('fba_config');
   if (fbaConfig) fbaConfig = JSON.parse(fbaConfig);
 
-  if (!fbaConfig?.visitRepricerGuide && window.location.pathname != '/react/reprice/walk-through') {
+  if (!fbaConfig?.visitRepricerGuide && !['/react/reprice/user-guide', '/react/reprice/walk-through'].includes(window.location.pathname)) {
     window.location = '/react/reprice/walk-through';
     return <div>Loading...</div>;
   }
