@@ -11,7 +11,7 @@ class ListGuide extends React.Component {
         <div className="row" style={{ margin: 0 }}>
           <div className="col-md-5">
             <h2 className="guidelist-h2">{this.props.heading}</h2>
-            <Collapse accordion={true} expandIcon={() => <img src={list} />}>
+            <Collapse defaultActiveKey={[0]} accordion={true} expandIcon={() => <img src={list} />}>
               {this.props.listview.map(({ title, description }, i) => {
                 return (
                   <Panel header={title} key={i}>
