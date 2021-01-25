@@ -57,4 +57,14 @@ module ChargesHelper
     end
   end
 
+  def calculacte_bill(qb_subscription)
+    plan = qb_subscription.qb_plan
+    return 0.0 if plan.amount == 0.0
+    per_day_charges = (plan.amount/30).to_f
+    amount = plan.amount
+    start_date = (qb_subscription.last_charged_at.nil?) ? qb_subscription.created_at : qb_subscription.last_charged_at
+    total_days = ((qb_subscription.created_at.to_date - Date.today).to_i == 0) ? 1 : (qb_subscription.created_at.to_date - Date.today).to_i
+    plan.amount - (total_days * per_day_charges)
+  end
+
 end

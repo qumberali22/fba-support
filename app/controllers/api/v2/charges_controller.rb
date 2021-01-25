@@ -227,13 +227,23 @@ class Api::V2::ChargesController < ActionController::API
     plan = QbPlan.find_by_id(params[:plan_id])
     ((render json: {success: false, message: "Please choose valid payment plan!"}, status: 422);return) if plan.blank?
     subscription = current_user.qb_subscription
-    if current_user.qb_subscription
-      current_user.qb_subscription.update(qb_plan_id: plan.id)
+    ((render json: {success: false, message: "You are already on same plan!"}, status: 422);return) if subscription && (plan.id == subscription.qb_plan_id)
+    if subscription
+      result = ChargeSubscription.new.refund_from_qb(subscription)
+      ((render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]);return) if !(result[:code] == 200)
+      subscription.update(qb_plan_id: plan.id)
+      result = ChargeSubscription.new.charge_from_qb(plan, current_user, subscription)
+      render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     else
       subscription = QbSubscription.create!(qb_plan_id: plan.id, user_id: current_user.id)
+      if current_user.trial_start_at.blank?
+        current_user.update(trial_start_at: DateTime.now, trial_subscription_id: subscription.id)
+        render json: {success: true, message: "Subscribed successfully!"}, status: 200
+      else
+        result = ChargeSubscription.new.charge_from_qb(plan, current_user, subscription)
+        render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      end
     end
-    current_user.update(trial_start_at: DateTime.now) if current_user.trial_start_at.blank?
-    render json: {success: true, message: "Plan switched successfully!"}, status: 200
   end
 
 end

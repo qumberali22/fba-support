@@ -1,4 +1,5 @@
 class Api::V2::QbSubscriptionsController < ActionController::API
+  include ::ChargesHelper
   before_action :authenticate_user!
   impersonates :user
 
@@ -17,9 +18,12 @@ class Api::V2::QbSubscriptionsController < ActionController::API
 
   def destroy
     qb_subscription = QbSubscription.find_by_id(params[:id])
+
     ((render json: {success: false, message: "Subscription doesn't exist!."}, status: 404);return) if qb_subscription.nil?
-    qb_subscription.destroy
-    render json: {success: true, message: "Fetched Successfully!"}, status: 200
+    ((render json: {success: false, message: "User has not added the valid payment details!"}, status: 422);return) if current_user.qb_customer_id.blank?
+    result = ChargeSubscription.new.refund_from_qb(qb_subscription)
+    qb_subscription.destroy if result[:code] == 200
+    render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
   private

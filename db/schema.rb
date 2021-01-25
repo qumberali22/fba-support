@@ -994,6 +994,7 @@ ActiveRecord::Schema.define(version: 20210121070815) do
     t.integer  "user_id"
     t.datetime "created_at",      null: false
     t.datetime "updated_at",      null: false
+    t.string   "qb_charge_id"
     t.index ["qb_plan_id"], name: "index_qb_subscriptions_on_qb_plan_id", using: :btree
     t.index ["user_id"], name: "index_qb_subscriptions_on_user_id", using: :btree
   end
