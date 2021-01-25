@@ -9,7 +9,7 @@ module ChargesHelper
         "Authorization" =>"Bearer #{refresh_access_token(creds_for)}",
         "request-id" => Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s),
         "content-type" => "application/json",
-        "accept": "application/json"
+        "accept" => "application/json"
       }
       headers.merge!(headers)
       if request_type == 'get'
@@ -27,17 +27,17 @@ module ChargesHelper
   end
 
   def refresh_access_token(creds_for)
-    quickbook_creds = Quickbook.where(creds_for: creds_for).last
-    if (quickbook_creds.expires_at < DateTime.now)
-      if distro == "distro"
-        oauth_client = IntuitOAuth::Client.new(ENV['DISTR_OAUTH_CLIENT_ID'], ENV['DISTR_OAUTH_CLIENT_SECRET'], ENV['DISTR_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    creds = quickbooks_creds(creds_for)
+    if (creds.expires_at < DateTime.now)
+      if creds_for == "distro"
+        oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env)
       else
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
       end
-      result = oauth_client.token.refresh_tokens(quickbook_creds.refresh_token)
-      quickbook_creds.update(access_token: result.access_token, expires_at: (DateTime.now + 55.minutes))
+      result = oauth_client.token.refresh_tokens(creds.refresh_token)
+      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 55.minutes))
     end
-    quickbook_creds.access_token
+    creds.access_token
   end
 
   def get_qb_online_url(api_url)
@@ -49,12 +49,13 @@ module ChargesHelper
   end
 
   def add_customer(user, creds_for="default")
+    company_id = quickbooks_creds(creds_for).realm_id
     begin
       params = {
         "DisplayName" => user.email
       }
-      url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
-      customer = send_request(url, 'post', params)
+      url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
+      customer = send_request(url, 'post', params, {}, creds_for)
       (creds_for == "distro") ? user.update_columns(distro_qb_customer_id: customer[:result]["Customer"]["Id"]) : user.update_columns(qb_customer_id: customer[:result]["Customer"]["Id"])
     rescue Exception => ex
       puts ex.message
@@ -69,6 +70,10 @@ module ChargesHelper
     start_date = (qb_subscription.last_charged_at.nil?) ? qb_subscription.created_at : qb_subscription.last_charged_at
     total_days = ((qb_subscription.created_at.to_date - Date.today).to_i == 0) ? 1 : (qb_subscription.created_at.to_date - Date.today).to_i
     plan.amount - (total_days * per_day_charges)
+  end
+
+  def quickbooks_creds(creds_for)
+    Quickbook.where(creds_for: creds_for).last
   end
 
 end

@@ -8,10 +8,10 @@ class Api::V2::DistroChargesController < ActionController::API
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     begin
-      add_customer(current_user) if user.distro_qb_customer_id.blank?
+      add_customer(user, "distro") if user.distro_qb_customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards/createFromToken")
       result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
-      current_user.update(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present?
+      user.update(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present?
       render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, error: e.message}, status: 200
@@ -21,9 +21,9 @@ class Api::V2::DistroChargesController < ActionController::API
   def list_cards
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
-    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if current_user.distro_qb_customer_id.blank?
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro_qb_customer_id.blank?
     begin
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.distro_qb_customer_id}/cards")
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards")
       cards = send_request(url, 'get', {}, {}, "distro")
       render json: {success: true, message: "Cards fetched Successfully!", cards: cards}, status: 200
     rescue => e
@@ -68,12 +68,12 @@ class Api::V2::DistroChargesController < ActionController::API
         cardOnFile: @user.distro_default_qb_card_id
       }
 
-      payloads[:cardOnFile] = params[:cardOnFile] if params[:source].present?
+      payloads[:cardOnFile] = params[:source] if params[:source].present?
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-      charge = send_request(url, 'post', payloads)
+      charge = send_request(url, 'post', payloads, {}, "distro")
 
       if charge[:result]["status"] == "CAPTURED"
-        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge["Charge"]["Id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
       end
 
       render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
