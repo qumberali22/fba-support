@@ -28,7 +28,7 @@ const submit = (props) => {
     getCardAccessToken(values).then(({ payload }) => {
       const { token } = payload || {};
       addNewCard({ id, token }).then(({ payload }) => {
-        const { success } = payload;
+        const { success } = payload || {};
         if (success) {
           getUserCards(id);
         }

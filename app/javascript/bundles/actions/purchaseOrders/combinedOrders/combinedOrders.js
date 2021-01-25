@@ -329,7 +329,7 @@ export const updatePendingPoIndices = ({ id, updateObj, changeWarehouse = null }
   });
 };
 
-export const addNewCard = ({ userId, token }) => (dispatch) => {
+export const addNewCard = ({ id, token }) => (dispatch) => {
   dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
 
   return axios({
@@ -337,10 +337,10 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
     url: '/api/v2/distro_charges/add_card',
     data: {
       token,
-      user_id: userId
+      user_id: id
     }
   }).then(({ data }) => {
-    const { success, error, user } = data;
+    const { success, error } = data;
     if (success) {
       notification.success({
         message: 'Add New Card',
@@ -348,7 +348,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, user } });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success } });
     }
     notification.error({
       message: 'Add New Card',
