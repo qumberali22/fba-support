@@ -1,0 +1,259 @@
+<style>
+#repriceApp-parent-component{
+	height:100%
+}
+#mainDivForRepriceModule{
+	height:100%;
+	overflow-y:auto
+}
+
+#mainDivForRepriceModule .ant-spin-nested-loading {
+	height: calc(100% - 70px);
+}
+
+#mainDivForRepriceModule .ant-spin-container {
+	height:100%;
+}
+
+.ant-carousel .slick-dots li button {
+	height: 10px !important;
+	background: grey;
+	opacity: 1;
+}
+
+.ant-carousel .slick-dots .slick-active button {
+	height: 10px !important;
+	background: teal !important;
+	opacity: 1;
+}
+
+.repricer-h1 {
+	font-weight: 600;
+	font-size: 24px;
+	color:#32394E;
+	margin-top:20px;
+	margin-bottom:20px;
+	height:20px;
+}
+.repricerGuideBox{
+	margin: 0 auto;
+	height: 100%;
+}
+#guide-stepper{
+	height:80px;
+	max-width:1000px;
+	margin:0 auto
+}
+#guide-stepper .ant-steps-item-process .ant-steps-item-icon {
+	width: 39px;
+	height: 39px;
+	background-color: #2DCBFD;
+}
+
+#guide-stepper .ant-steps-item-process .ant-steps-item-icon .ant-steps-icon {
+	color: #fff;
+}
+.ant-steps-item-custom .ant-steps-item-icon > .ant-steps-icon {
+    top: 3px;
+}
+#guide-stepper .ant-steps-item-wait  .ant-steps-item-icon {
+	width: 39px;
+	height: 39px;
+background: #9E9E9E;
+}
+#guide-stepper .ant-steps-item-wait  .ant-steps-item-icon  .ant-steps-icon  {
+color:#fff
+}
+#guide-stepper .ant-steps-item-tail::after {
+    height:3px
+}
+#guide-stepper .ant-steps-item-custom  .ant-steps-item-tail{
+    margin-left: 54px;
+    padding: 3.5px 32px;
+}
+#guide-stepper .ant-steps-item-finish 	.ant-steps-item-icon{
+	    width: 39px;
+    height: 39px;
+  background: #9E9E9E;
+}
+#guide-stepper .ant-steps-item-finish 	.ant-steps-item-icon  .ant-steps-icon {
+	color:#fff
+}
+ #guide-stepper  .ant-steps-item-content {
+    white-space: pre;
+}
+ #guide-stepper  .ant-steps-item-content .ant-steps-item-title {
+    font-size:12px;
+		font-weight:600
+}
+#guide-stepper .ant-steps-item-finish > .ant-steps-item-tail::after {
+    background-color: #2dcbfd;
+}
+.steps-content{
+		max-width:1300px;
+	margin:0 auto;
+	max-height:calc(100% -  140px);
+ overflow-y:auto;
+}
+ .steps-action{
+	 	max-width:1300px;
+	margin:0 auto;
+	display:flex;
+	justify-content:space-between;
+	height:50px;
+}
+.steps-action .btn-next,.btn-done{
+	height:48px;
+	background: #2DCBFD;
+	color:#fff;
+	font-size:13px;
+	padding:0 50px
+}
+.steps-action .btn-next,.btn-done:hover{
+	background: #2DCBFD;
+		color:#fff;
+		border:none
+}
+.steps-action .btn-prev{
+	height:48px;
+		font-size:13px;
+border: 1.5px solid #2DCBFD;
+	color:#2DCBFD;
+	padding:0 50px
+}
+.intro-box{
+	margin-top:15px;
+	height: 100%;
+}
+.intro-h4{
+	color:#32394E;
+	font-size:22px;
+	font-weight:600;
+
+}
+.intro-p{
+	font-size:12px;
+	color: rgba(0, 0, 0, 0.61);
+}
+.grid-box{
+	background:#fff;
+	box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.04);
+	border-radius: 10px;
+margin: 10px 10px 0px;
+	padding: 15px 20px;
+	min-height: 225px;
+}
+.grid-box img{
+	    width: 30px;
+    height: 30px;
+		margin:20px 0;
+}
+.grid-box .grid-h3{
+	color:#70757B;
+	font-size:16px;
+	font-weight:bold
+}
+.guidelist-h2{
+font-size:22px;
+color:#495057;
+font-weight:600
+}
+.guide-list{
+	list-style:none;
+}
+.guide-list .guide-item{
+	margin:16px 0;
+	color: rgba(73, 80, 87, 0.83);
+	font-size:14px;
+	font-weight:500
+}
+.guide-list .guide-item img {
+	margin-right:10px
+}
+.mt-30{
+padding:10% 0
+}
+.enable{
+	display:flex;
+	flex-direction:column;
+}
+.enable{
+	width: 73px;
+height: 29px;
+background: #21C0FC;
+    text-align: center;
+    padding: 4px;
+
+}
+.enable a{
+	color:#fff
+}
+.disable{
+	width: 73px;
+height: 29px;
+    text-align: center;
+    padding: 4px;
+}
+.disable a{
+	color:#808080;
+}
+.inline-switch{
+	display:inline-flex;
+	border: 1px solid #808080;
+	background:#fff
+}
+.repricer-heading{
+	font-size:20px;
+	color:#21C0FC;
+	    margin-top: 25px;
+}
+.repricer-p{
+font-size:11px;
+color:262626
+}
+.data-sync{
+	display:flex;
+	justify-content:center;
+	align-items:center;
+	flex-direction:column
+
+}
+.h2-sync{
+	font-size:18px;
+	color:#32394E;
+	margin-bottom:20px
+}
+.sync-p{
+	font-size:16px;
+	color:rgba(0, 0, 0, 0.61);
+	    width: 400px;
+    text-align: center;
+}
+.mx-100{
+	max-width:100%;
+}
+.mb-10{
+	margin-bottom:10px
+}
+.opc-0{
+	opacity:0
+}
+.p-20{
+	padding:3% 0;
+}
+.mr-10{
+	margin-left:10%;
+}
+</style>
+<%= react_component("RepriceApp", props: {
+	currentUser: {
+		email: current_user.email,
+		name: current_user.full_name,
+		id: current_user.id,
+		company_id: current_user.company_id,
+		is_admin: current_user.admin?,
+		is_repricer_data_synced: @is_repricer_data_synced,
+		is_repricer_enabled: @is_repricer_enabled,
+		is_repricer_live: @is_repricer_live
+	}
+}, prerender: false, id: "repriceApp-parent-component") %>

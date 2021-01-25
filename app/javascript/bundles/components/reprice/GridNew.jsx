@@ -1120,8 +1120,8 @@ x
                         <div className="box" onClick={() => this.setState({ strategyType: 'binarySearch' })} style={(strategyType === 'binarySearch') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/ML.svg")}/></div>
                           <div className="text-wrapper" style={{ opacity: 1 }}>
-                            <div className="title">Machine Learning I</div>
-                            <div className="sub-heading"></div>
+                            <div className="title">Machine Learning (Aggressive)</div>
+                            <div className="sub-heading">The algorithm will go aggressively down to a minimum price to achieve buy box and then in minimal steps will reach the highest profitable point.</div>
                           </div>
                         </div>
                       </div>
@@ -1130,8 +1130,8 @@ x
                         <div className="box" onClick={() => this.setState({ strategyType: 'algVersionII' })} style={(strategyType === 'algVersionII') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/FV.svg")}/></div>
                           <div className="text-wrapper">
-                            <div className="title">Machine Learning II</div>
-                            <div className="sub-heading"></div>
+                            <div className="title">Machine Learning</div>
+                            <div className="sub-heading">The algorithm will keep going down by a percentage of price until to achieve a buy box and then keep raising once have a buy box</div>
                           </div>
                         </div>
                       </div>
