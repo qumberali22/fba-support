@@ -140,10 +140,10 @@ const step = [
     ],
   },
   {
-    title: "Tutn On Re-pricer",
+    title: "Turn On Repricer",
     icon: "poweroff",
     content: EnabledRePricer,
-    heading: "Turn On Re-Pricer",
+    heading: "Turn On Repricer",
   },
   {
     title: "Data Syncing",
