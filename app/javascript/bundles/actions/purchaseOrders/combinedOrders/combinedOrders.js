@@ -31,7 +31,8 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
-export const getUserCards = (userId) => (dispatch) => {
+export const getUserCards = (id) => (dispatch) => {
+  const { userId } = id || {};
   dispatch({ type: 'GET_USER_CARDS_REQUEST' });
 
   return axios({
