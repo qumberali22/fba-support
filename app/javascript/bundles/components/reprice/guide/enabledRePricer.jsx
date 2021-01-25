@@ -41,7 +41,7 @@ const EnabledRePricer = ({ currentUser, getRepricerStatus, disableRepricer, enab
 
 
   return (
-    <div style={{ margin: '30px 0px' }}>
+    <div style={{ margin: '20px 0px' }}>
       <h1 className="guidelist-h2">Turn On Re-Pricer</h1>
       <div className="">
         <div className="inline-switch">

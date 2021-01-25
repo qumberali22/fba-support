@@ -28,11 +28,11 @@ const step = [
     heading: "Strategies",
     Images: [StargiesImg, CustomizeStrategy, MinMaxPricingImage, SelectStrategyImage],
     listview: [
-      { title: "Compition Type", description: 'You can select different compition types to compete Seller on Amazon' },
-      { title: "Customize Strategy", description: 'How repricer act on price change after changing price of its competitor.' },
-      { title: "Min. Max. Pricing", description: 'Tell repricer how to calculate minimum and maximum selling price of each product.' },
-      { title: "Assign to all Products", description: 'On single click, you can assign a strateegy to all products.' },
-      { title: "Built in Strategies / User's Strategies", description: 'Some strategies already defined but you can create your own custom strategy.' },
+      { title: "Choose Competition", description: 'You can select competition type as like Compete with buy box, lowest or use Machine Learning based algorithm.' },
+      { title: "Customize Strategy", description: 'Customize rules based on your own requirement on how repricer will act on price change from competitors.' },
+      { title: "Choose Min & Max ", description: 'Choose how you want to set you minimum and maximum prices.' },
+      { title: "Apply to all Products", description: 'On single click, you can assign a strategy to all of your products' },
+      { title: "Built in Strategies", description: 'You can choose from built in strategies which we have designed to fulfill best of your requirements. However, you can create your own any time.' },
     ],
   },
   {
@@ -42,22 +42,23 @@ const step = [
     heading: "Products",
     Images: [fileImg, ProductHistoryImage],
     listview: [
-      { title: "Reprice Status", description: 'You can set Product to be active or inactive for repricer' },
-      { title: "Change Strategy", description: 'Attach or change Strategy' },
-      { title: "Update Min. Max", description: 'Manually update min and max price if strategy allow' },
-      { title: "Price History Graph", description: 'You can see price History Graph for last 24h or last week' }
+      { title: "Filtering and Details", description: 'You can view, search and filter your products. Further view details like Buy Box, Quantity and margins.' },
+      { title: "On/Off Repricer", description: 'You can turn on or off the repricer for any gievn product.' },
+      { title: "Change Strategy", description: 'You can change strategy for any given product' },
+      { title: "Manual Min. Max", description: 'You can manually update min and max for products.' },
+      { title: "Price History Graph", description: 'You can view your sell, buy box, minimum, maximum and best offer price at any given time upto week back.' }
     ],
   },
   {
-    title: "Price History",
+    title: "Price Log",
     icon: "bar-chart",
     content: ListGuide,
     heading: 'Price History',
     Images: [Price, ProductHistoryDetailsImage],
     listview: [
-      { title: "Price Change Log", description: 'Shows price change log whenever price change.' },
-      { title: "Price Status", description: 'Shows Price submission status either price is updated on amazon or not.' },
-      { title: "Price History Details", description: 'Details of every price change' }
+      { title: "Price Change Log", description: 'Show each and every price change for your products.' },
+      { title: "Price Change Status", description: 'Shows Price submission status(Pending, Done, Error) to know that either price is updated on amazon or not.' },
+      { title: "Competition Insight", description: 'View comprehensive details like competitor price, reason of price change for any price change.' }
     ],
   },
   {
@@ -67,9 +68,9 @@ const step = [
     heading: "Analytics",
     Images: [analytic],
     listview: [
-      { title: "Buybox winner's Graph", description: 'Shows BuyBox winner\'s Graph categorized by time duration. Custom filters can be applied for this graph.' },
-      { title: "Sale Graph", description: 'Sale Graph shows sale stats for last week including Total Sales amount, Total net profit amount and profit margin.' },
-      { title: "Price Category Graph", description: 'Price category graph shows product prices at different price point.' }
+      { title: "Buybox Win(%) Graph", description: 'Shows BuyBox winner\'s Graph categorized by time duration. Custom filters can be applied for this graph.' },
+      { title: "Sale($) & Margin(%) Graph", description: 'Sale Graph shows sale stats for last week including Total Sales amount, Total Net Profit($) and Profit Margin(%).' },
+      { title: "Account Statistics", description: 'Shows account level stats for your products like How many products at Min, Max and Best Price. Further products which needed min max and etc' }
     ],
   },
   {
@@ -133,7 +134,7 @@ class Settings extends React.Component {
               />
             ))}
           </Steps>
-          <div className="steps-content">
+          <div className="steps-content" style={{ height: "calc(100% - 80px - 55px)"}}>
             <Content
               {...rest}
               {...this.props}
