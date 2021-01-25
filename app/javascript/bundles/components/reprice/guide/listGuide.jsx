@@ -1,30 +1,36 @@
 import React from "react";
+import { Collapse, Carousel } from 'antd';
 import list from "../../../../../assets/images/guide/list.svg";
+
+const { Panel } = Collapse;
 
 class ListGuide extends React.Component {
   render() {
-    console.log("PROPS: ", this.props);
-
     return (
-      <div className="mt-30">
+      <div style={{ margin: '20px 0px'}}>
         <div className="row" style={{ margin: 0 }}>
           <div className="col-md-5">
             <h2 className="guidelist-h2">{this.props.heading}</h2>
-            <ul className="guide-list">
-              {this.props.listview.map((value, i) => {
+            <Collapse
+              accordion={true}
+              expandIcon={() => <img src={list} />}>
+              {this.props.listview.map(({ title, description }, i) => {
                 return (
-                  <li className="guide-item" key={i}>
-                    <img src={list} />
-                    {value}
-                  </li>
+                  <Panel header={title} key={i}>
+                    <p>{description}</p>
+                  </Panel>
                 );
               })}
-            </ul>
+            </Collapse>
           </div>
           <div className="col-md-7">
-            <div className="list_guide_img">
-              <img className="mx-100" src={this.props.Image} />
-            </div>
+            <Carousel autoplay={true} effect='fade'>
+              {this.props.Images.map((Image) => (
+                <div className="list_guide_img">
+                  <img className="mx-100" src={Image} />
+                </div>
+              ))}
+            </Carousel>
           </div>
         </div>
       </div>

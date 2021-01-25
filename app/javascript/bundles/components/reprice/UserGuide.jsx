@@ -7,6 +7,12 @@ import StargiesImg from "../../../../assets/images/guide/Strategies.png";
 import fileImg from "../../../../assets/images/guide/Products.png";
 import Price from "../../../../assets/images/guide/PriceChanges.png";
 import analytic from "../../../../assets/images/guide/analytics.png";
+import CustomizeStrategy from "../../../../assets/images/guide/CUSTOMIZE-STRATEGY.png";
+import MinMaxPricingImage from "../../../../assets/images/guide/MINMAXPRICE.png";
+import SelectStrategyImage from "../../../../assets/images/guide/SELECT-STRATEGY.png";
+import ProductHistoryImage from "../../../../assets/images/guide/PRICE-HISTORY-DETAILS.png";
+import ProductHistoryDetailsImage from "../../../../assets/images/guide/PRODUCT DETAILS.png";
+
 import dataSync from "./guide/dataSync";
 const { Step } = Steps;
 const step = [
@@ -20,14 +26,13 @@ const step = [
     icon: "appstore",
     content: ListGuide,
     heading: "Strategies",
-    Image: StargiesImg,
+    Images: [StargiesImg, CustomizeStrategy, MinMaxPricingImage, SelectStrategyImage],
     listview: [
-      "BuyBox Winning Stats",
-      "BuyBox Winning Stats",
-      "See Min Max Prices",
-      "See All the Profits through Graph",
-      "Total log of Repricer",
-      "Set specific duration Stats",
+      { title: "Compition Type", description: 'You can select different compition types to compete Seller on Amazon' },
+      { title: "Customize Strategy", description: 'How repricer act on price change after changing price of its competitor.' },
+      { title: "Min. Max. Pricing", description: 'Tell repricer how to calculate minimum and maximum selling price of each product.' },
+      { title: "Assign to all Products", description: 'On single click, you can assign a strateegy to all products.' },
+      { title: "Built in Strategies / User's Strategies", description: 'Some strategies already defined but you can create your own custom strategy.' },
     ],
   },
   {
@@ -35,29 +40,24 @@ const step = [
     icon: "shopping-cart",
     content: ListGuide,
     heading: "Products",
-    Image: fileImg,
+    Images: [fileImg, ProductHistoryImage],
     listview: [
-      "BuyBox Winning Stats",
-      "BuyBox Winning Stats",
-      "See Min Max Prices",
-      "See All the Profits through Graph",
-      "Total log of Repricer",
-      "Set specific duration Stats",
+      { title: "Reprice Status", description: 'You can set Product to be active or inactive for repricer' },
+      { title: "Change Strategy", description: 'Attach or change Strategy' },
+      { title: "Update Min. Max", description: 'Manually update min and max price if strategy allow' },
+      { title: "Price History Graph", description: 'You can see price History Graph for last 24h or last week' }
     ],
   },
   {
-    title: "Price Changes",
+    title: "Price History",
     icon: "bar-chart",
     content: ListGuide,
-    heading: "Price Changes",
-    Image: Price,
+    heading: 'Price History',
+    Images: [Price, ProductHistoryDetailsImage],
     listview: [
-      "BuyBox Winning Stats",
-      "BuyBox Winning Stats",
-      "See Min Max Prices",
-      "See All the Profits through Graph",
-      "Total log of Repricer",
-      "Set specific duration Stats",
+      { title: "Price Change Log", description: 'Shows price change log whenever price change.' },
+      { title: "Price Status", description: 'Shows Price submission status either price is updated on amazon or not.' },
+      { title: "Price History Details", description: 'Details of every price change' }
     ],
   },
   {
@@ -65,14 +65,11 @@ const step = [
     icon: "rise",
     content: ListGuide,
     heading: "Analytics",
-    Image: analytic,
+    Images: [analytic],
     listview: [
-      "BuyBox Winning Stats",
-      "BuyBox Winning Stats",
-      "See Min Max Prices",
-      "See All the Profits through Graph",
-      "Total log of Repricer",
-      "Set specific duration Stats",
+      { title: "Buybox winner's Graph", description: 'Shows BuyBox winner\'s Graph categorized by time duration. Custom filters can be applied for this graph.' },
+      { title: "Sale Graph", description: 'Sale Graph shows sale stats for last week including Total Sales amount, Total net profit amount and profit margin.' },
+      { title: "Price Category Graph", description: 'Price category graph shows product prices at different price point.' }
     ],
   },
   {

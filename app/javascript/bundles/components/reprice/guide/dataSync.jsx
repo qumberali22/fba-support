@@ -7,14 +7,14 @@ export class dataSync extends Component {
     const { is_repricer_data_synced } = currentUser;
   
     return (
-      <div className="mt-30">
+      <div style={{ margin: '20px 0px' }}>
         <div className="data-sync">
           <h2 className="h2-sync">{is_repricer_data_synced ? 'Data Synchronized Successfully!' : 'Data is being Synchronized'}</h2>
           <img className="mx-100 mb-10" src={is_repricer_data_synced ? Checked : WaitIcon} />
           {!is_repricer_data_synced &&
             (
               <p className="sync-p">
-                Congratulations! Repricer is active successfully. Sales.Support is being synchronized your
+                Congratulations! Repricer is active successfully. Sales.Support is synchronizing your
                 data. Please wait up-to 30 minutes for the updates and successful
                 integration.
               </p>

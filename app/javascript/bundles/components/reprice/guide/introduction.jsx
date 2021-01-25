@@ -8,37 +8,32 @@ import Status from "../../../../../assets/images/guide/status.svg";
 const Intro = [
   {
     img: BuyNow,
-    title: "BuyNow",
-    content:
-      "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
+    title: "BuyBox",
+    content: 'Achive Buybox with maximum profit margins at best price.',
   },
   {
     img: PriceChange,
-    title: "Price changes",
-    content:
-      "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
+    title: 'Real Time',
+    content: "Real time Price change when any competator change its product's price",
   },
   {
     img: Filtering,
-    title: "Powerful filtering",
-    content:
-      "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
+    title: "Strategies",
+    content: 'Different strategies can be created according to your requirements.',
   },
   {
     img: MinMax,
-    title: "At Min and Max",
-    content:
-      "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
+    title: "Min and Max",
+    content: 'Minimum and Maximum sall price of every product is set Authometically or Manually.',
   },
   {
     img: History,
     title: "Product history",
-    content:
-      "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
+    content: 'Price track of every product with price change log',
   },
   {
     img: Status,
-    title: "Product Stats",
+    title: "Analytics",
     content:
       "Quickly jump to listings that are Buy Box winners or in the top 0 sellers",
   },
