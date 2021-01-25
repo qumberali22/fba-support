@@ -31,17 +31,17 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
-export const getUserCards = ({ userId }) => (dispatch) => {
+export const getUserCards = (userId) => (dispatch) => {
   dispatch({ type: 'GET_USER_CARDS_REQUEST' });
 
   return axios({
     method: 'get',
     url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
   }).then(({ data }) => {
-    const { success } = data;
+    const { success, cards } = data;
     if (success) {
-      const { sources } = data;
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: sources });
+      const { result } = cards || {};
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: result });
     }
     return dispatch({ type: 'GET_USER_CARDS_FAILED' });
   }).catch((error) => {
