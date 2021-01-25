@@ -22,7 +22,8 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  token: ''
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -170,14 +171,22 @@ const combinedOrders = (state = initialState, action) => {
         fetchingForCharging: false
       };
     }
-    case 'ADD_NEW_CARD_REQUEST': {
+    case 'ADD_NEW_CARD_REQUEST':
+    case 'CARD_ACCESS_TOKEN_REQUEST': {
       return {
         ...state,
         fetchingForNewCard: true
       };
     }
+    case 'CARD_ACCESS_TOKEN_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
     case 'ADD_NEW_CARD_FAILED':
-    case 'ADD_NEW_CARD_SUCCESS': {
+    case 'ADD_NEW_CARD_SUCCESS':
+    case 'CARD_ACCESS_TOKEN_FAILED': {
       return {
         ...state,
         fetchingForNewCard: false

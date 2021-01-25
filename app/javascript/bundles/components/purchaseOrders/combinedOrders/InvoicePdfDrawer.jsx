@@ -248,7 +248,7 @@ const InvoicePdfPreview = (props) => {
                 </Button>
                 <Tooltip title="This functionality has been temporarily paused...">
                   <Button
-                    disabled={true}
+                    // disabled={true}
                     style={{ marginLeft: 5 }}
                     onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)}
                     // disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 

@@ -53,22 +53,11 @@ const payment = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'DELETE_CARD_REQUEST': {
-      return {
-        ...state,
-        loading: true
-      };
-    }
-    case 'DELETE_CARD_SUCCESS': {
-      return {
-        ...state,
-        loading: false
-      };
-    }
+    case 'DELETE_CARD_SUCCESS':
     case 'DELETE_CARD_FAILED': {
       return {
         ...state,
-        loading: false
+        cardsLoading: false
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
@@ -92,7 +81,8 @@ const payment = (state = initialState, action) => {
         loading: false
       };
     }
-    case 'GET_CUSTOMER_CARDS_REQUEST': {
+    case 'GET_CUSTOMER_CARDS_REQUEST':
+    case 'DELETE_CARD_REQUEST': {
       return {
         ...state,
         cardsLoading: true
@@ -120,42 +110,19 @@ const payment = (state = initialState, action) => {
         cardsLoading: false
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {
+    case 'CREATE_USER_CARD_FOR_PAYMENT_REQUEST': {
       return {
         ...state,
         loading: true
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS': {
+    case 'CREATE_USER_CARD_FOR_PAYMENT_SUCCESS': {
       return {
         ...state,
         loading: false
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
-      return {
-        ...state,
-        loading: false
-      };
-    }
-    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST': {
-      return {
-        ...state,
-        loading: true
-      };
-    }
-    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS': {
-      const { success, response } = action.payload;
-      const { cards } = state;
-      cards.push(response);
-      return {
-        ...state,
-        cards,
-        success,
-        loading: false
-      };
-    }
-    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED': {
+    case 'CREATE_USER_CARD_FOR_PAYMENT_FAILED': {
       return {
         ...state,
         loading: false
@@ -299,7 +266,7 @@ const payment = (state = initialState, action) => {
         loading: false
       };
     }
-    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST': {
+    case 'ADD_BANK_ACCOUNT_WITH_INTUIT_REQUEST': {
       return {
         ...state,
         bankAccount: {
@@ -308,8 +275,8 @@ const payment = (state = initialState, action) => {
         }
       };
     }
-    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED':
-    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS': {
+    case 'ADD_BANK_ACCOUNT_WITH_INTUIT_FAILED':
+    case 'ADD_BANK_ACCOUNT_WITH_INTUIT_SUCCESS': {
       return {
         ...state,
         bankAccount: {

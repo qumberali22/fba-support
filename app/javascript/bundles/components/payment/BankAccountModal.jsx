@@ -13,11 +13,12 @@ const BankAccountModal = ({
   form,
   isAddBankModalOpen,
   onClose,
-  addBankAccountWithStripe,
+  addBankAccountWithIntuit,
   getCardsForUser,
   current_user,
   onSuccess,
-  getBankAccountToken
+  getBankAccountToken,
+  allowOnSuccessFlag
 }) => {
   const [loading, setLoading] = useState(false);
   const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
@@ -30,16 +31,25 @@ const BankAccountModal = ({
       getBankAccountToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          addBankAccountWithStripe(token).then(({ isAdded }) => {
+          addBankAccountWithIntuit(token).then(({ payload: { isAdded } }) => {
             if (!isAdded) {
               setLoading(false);
               return;
             };
-            setLoading(false);
-            getCardsForUser(userId);
-            resetFields();
-            onClose();
+            if (allowOnSuccessFlag) {
+              onSuccess();
+              setLoading(false);
+              resetFields();
+              onClose();
+            } else {
+              setLoading(false);
+              resetFields();
+              onClose();
+              getCardsForUser(userId);
+            }
           })
+        } else {
+          setLoading(false)
         }
       })
     });

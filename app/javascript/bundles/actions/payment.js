@@ -9,8 +9,8 @@ import {
   downloadRemovalInvoice
 } from './utils/generatePDF';
 
-export const createUserSubscription = ({ token }) => (dispatch) => {
-  dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST' });
+export const createUserCard = ({ token }) => (dispatch) => {
+  dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_REQUEST' });
 
   return axios({
     method: 'post',
@@ -29,14 +29,14 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
         description: 'Card created successfully and set as default payment method!',
         top: 65
       });
-      return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS', success });
+      return dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_SUCCESS', success });
     }
     notification.error({
       message: 'Create Card',
       description: error,
       top: 65
     });
-    return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED', success });
+    return dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_FAILED', success });
   }).catch((error) => {
     let errorMessage = null;
     const { response } = error;
@@ -49,46 +49,8 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED' });
+    return dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_FAILED' });
   });
-};
-
-export const addBankAccount = (public_token, account_id) => (dispatch) => {
-  dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: '/api/v2/plaid/generate_access_token',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    data: {
-      public_token,
-      account_id
-    }
-  })
-    .then(({ data }) => {
-      const { success, response } = data;
-      dispatch({
-        type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS',
-        payload: { success, response }
-      });
-      return { isSuccess: true }
-    })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-
-      notification.error({
-        message: 'Add Account',
-        description: data.response || error.message,
-        top: 70
-      });
-
-      dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
-
-      return { error }
-    });
 };
 
 export const initializeLoading = () => (dispatch) => {
@@ -168,15 +130,16 @@ export const getCardsForUser = (id) => (dispatch) => {
   });
 };
 
-export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
+export const updateCustomersDefaultCard = (card_id, card) => (dispatch) => {
   dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST' });
+  const source_type = card.cardType ? 'card' : 'bank_account'
 
   axios({
     method: 'post',
     url: '/api/v2/charges/update_default_card',
     params: {
       'source_id': card_id,
-      'source_type': 'card'
+      'source_type': source_type
     }
   }).then(({ data }) => {
     const { success, customer, error } = data;
@@ -211,26 +174,27 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
 export const deleteSubscription = (subscriptionId) => (dispatch) => {
   dispatch({ type: 'CANCEL_SUBSCRIPTION_REQUEST' });
 
-  console.log('ID: ', subscriptionId);
-
   return axios({
     method: 'delete',
     url: `/api/v2/qb_subscriptions/${subscriptionId}`
   }).then(({ data }) => {
     const { sources } = data;
 
-    console.log('Data: ', data);
     const { success, cards, banks } = data;
-    // if (success === true) {
-    return dispatch({ type: 'CANCEL_SUBSCRIPTION_SUCCESS' });
-    // }
-    // notification.warning({
-    //   message: 'GET CUSTOMER CARDS',
-    //   description: 'user stripeID does not exist !',
-    //   top: 65
-    // });
-
-    // return dispatch({ type: 'CANCEL_SUBSCRIPTION_FAILED' });
+    if (success) {
+      notification.success({
+        message: 'DELETE NOTIFICATION',
+        description: 'Subscription Cancellation Succeeded',
+        top: 65
+      })
+      return dispatch({ type: 'CANCEL_SUBSCRIPTION_SUCCESS' });
+    } else {
+      notification.error({
+        message: 'DELETE NOTIFICATION',
+        description: 'Subscription Cancellation Failed',
+        top: 65,
+      })
+    }
   }).catch((error) => {
     notification.error({
       message: 'GET CUSTOMER CARDS',
@@ -252,20 +216,6 @@ export const getSubscription = () => (dispatch) => {
     const { status = 200, error, subscriptions } = data;
 
     if (status === 200) {
-      // const {
-      //   trial_start: trialStart,
-      //   trial_end: trialEnd,
-      //   next_charge_on: nextChargeOn,
-      //   cancelled,
-      //   cancel_at: cancelAt,
-      //   user: {
-      //     valid_subscription: validSubscription,
-      //     payable_invoice: payableInvoice
-      //   } = {},
-      //   subscription: {
-      //     plan: { id } = {}
-      //   } = {}
-      // } = data;
 
       const {
         id,
@@ -586,8 +536,8 @@ export const deleteAcount = () => (dispatch) => {
     });
 };
 
-export const addBankAccountWithStripe = (token) => (dispatch) => {
-  dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST' });
+export const addBankAccountWithIntuit = (token) => (dispatch) => {
+  dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_REQUEST' });
 
   return axios({
     method: 'POST',
@@ -603,10 +553,8 @@ export const addBankAccountWithStripe = (token) => (dispatch) => {
         description: 'Bank Account has been saved successfully',
         top: 65
       });
-      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
-      return { isAdded: true }
+      return dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_SUCCESS', payload: { isAdded: true } });
     }
-    console.log('this is the data: ', data)
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -618,7 +566,7 @@ export const addBankAccountWithStripe = (token) => (dispatch) => {
       top: 65
     });
 
-    dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
+    dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_FAILED' });
     return { error };
   })
 };
@@ -695,7 +643,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
 
   return axios({
     method: 'POST',
-    url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
+    url: `${process.env.DEV_INTUIT_URL}/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -740,7 +688,7 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
 
   return axios({
     method: 'POST',
-    url: 'https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens',
+    url: `${process.env.DEV_INTUIT_URL}/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },

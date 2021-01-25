@@ -80,7 +80,7 @@ class Subscription extends React.Component {
     <Col span={6} offset={11}>
       <Button
         onClick={() => {
-          if(!cards || !cards.length) {
+          if (!cards || !cards.length) {
             return notification.warn({
               message: 'CARD',
               description: 'Please add a valid card to Re-Subscribe',
@@ -132,7 +132,7 @@ class Subscription extends React.Component {
       icon='close'
       onClick={() => {
         deleteSubscription(subscriptionId).then((payload) => {
-          console.log('Payload: ', { payload });
+          // console.log('Payload: ', { payload });
           getSubscription();
         });
       }}
@@ -161,8 +161,8 @@ class Subscription extends React.Component {
               <div style={{ textAlign: "center" }}>
                 {
                   !subscriptionId
-                  ? (null)
-                  : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
+                    ? (null)
+                    : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
                 }
               </div>
             </Col>

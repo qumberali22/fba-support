@@ -40,8 +40,8 @@ export const getUserCards = ({ userId }) => (dispatch) => {
   }).then(({ data }) => {
     const { success } = data;
     if (success) {
-      const { cards } = data;
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards.data });
+      const { sources } = data;
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: sources });
     }
     return dispatch({ type: 'GET_USER_CARDS_FAILED' });
   }).catch((error) => {
@@ -335,10 +335,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/add_card',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    params: {
+    data: {
       token,
       user_id: userId
     }
@@ -818,3 +815,49 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
     return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
   });
 };
+
+export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear }) => (dispatch) => {
+  dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.DEV_INTUIT_URL}/quickbooks/v4/payments/tokens`,
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    data: {
+      card: {
+        number: cardNumber,
+        expMonth: expiryMonth,
+        expYear: expiryYear,
+        cvc: cvc
+      }
+    }
+  }).then(({ data }) => {
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: "Access token has been successfully fetched",
+        top: 65
+      });
+      return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
+    }
+  })
+    .catch((error) => {
+      let errorMessage = null;
+      const { response } = error;
+      const { data } = response || {};
+      const { errors = [] } = data || {};
+
+      const errorMessages = errors.map(({ message }) => message);
+      if (errorMessages.length) errorMessage = errorMessages.join(', ');
+
+      notification.error({
+        message: 'GETTING TOKEN FAILED',
+        description: errorMessage || error.message,
+        top: 65
+      })
+      return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
+    })
+}
