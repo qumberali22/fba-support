@@ -6,6 +6,9 @@ class React::RepriceController < ApplicationController
   def user_guide
   end
 
+  def walk_through
+  end
+
   def repricing_dashboard
   end
 
