@@ -35,6 +35,7 @@ class ApplicationController < ActionController::Base
   end
 
   def is_data_synced
+    return unless current_user
     url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
 
     begin
