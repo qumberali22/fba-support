@@ -1,23 +1,34 @@
 import React, { useEffect } from "react";
-const EnabledRePricer = ({ currentUser, getRepricerStatus, disableRepricer, enableRepricer, setRepricerMode }) => {
+const EnabledRePricer = ({
+  currentUser,
+  getRepricerStatus,
+  disableRepricer,
+  enableRepricer,
+  setRepricerMode,
+}) => {
   const [disable, setDisabed] = React.useState(false);
   const [test, setTest] = React.useState(false);
 
-  const { is_repricer_data_synced, id, is_repricer_live, is_repricer_enabled } = currentUser;
+  const {
+    is_repricer_data_synced,
+    id,
+    is_repricer_live,
+    is_repricer_enabled,
+  } = currentUser;
 
   useEffect(() => {
     if (is_repricer_data_synced) {
       getRepricerStatus();
     }
-  }, [is_repricer_data_synced])
+  }, [is_repricer_data_synced]);
 
   useEffect(() => {
-    setDisabed(!is_repricer_enabled)
-  }, [is_repricer_enabled])
+    setDisabed(!is_repricer_enabled);
+  }, [is_repricer_enabled]);
 
   useEffect(() => {
-    setTest(!is_repricer_live)
-  }, [is_repricer_live])
+    setTest(!is_repricer_live);
+  }, [is_repricer_live]);
 
   const handleActive = () => {
     setDisabed(true);
@@ -31,17 +42,16 @@ const EnabledRePricer = ({ currentUser, getRepricerStatus, disableRepricer, enab
 
   const handleLive = () => {
     setTest(false);
-    setRepricerMode(id, 'live')
+    setRepricerMode(id, "live");
   };
 
   const handleTest = () => {
     setTest(true);
-    setRepricerMode(id, 'test')
+    setRepricerMode(id, "test");
   };
 
-
   return (
-    <div style={{ margin: '20px 0px' }}>
+    <div className="p-20">
       <h1 className="guidelist-h2">Turn On Re-Pricer</h1>
       <div className="">
         <div className="inline-switch">
