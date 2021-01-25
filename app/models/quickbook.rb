@@ -10,6 +10,7 @@
 #  realm_id                   :bigint
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
+#  creds_for                  :string(255)      default("default")
 #
 
 class Quickbook < ApplicationRecord

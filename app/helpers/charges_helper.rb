@@ -2,11 +2,11 @@ require 'intuit-oauth'
 require 'rest-client'
 
 module ChargesHelper
-  def send_request(url, request_type, params={}, headers={})
+  def send_request(url, request_type, params={}, headers={}, creds_for="default")
   result = '{}'
     begin
       headers = {
-        "Authorization" =>"Bearer #{refresh_access_token}",
+        "Authorization" =>"Bearer #{refresh_access_token(creds_for)}",
         "request-id" => Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s),
         "content-type" => "application/json",
         "accept": "application/json"
@@ -26,10 +26,14 @@ module ChargesHelper
     end
   end
 
-  def refresh_access_token
-    quickbook_creds = Quickbook.last
+  def refresh_access_token(creds_for)
+    quickbook_creds = Quickbook.where(creds_for: creds_for).last
     if (quickbook_creds.expires_at < DateTime.now)
-      oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
+      if distro == "distro"
+        oauth_client = IntuitOAuth::Client.new(ENV['DISTR_OAUTH_CLIENT_ID'], ENV['DISTR_OAUTH_CLIENT_SECRET'], ENV['DISTR_QUICKBOOK_REDIRECT_URI'], Rails.env)
+      else
+        oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
+      end
       result = oauth_client.token.refresh_tokens(quickbook_creds.refresh_token)
       quickbook_creds.update(access_token: result.access_token, expires_at: (DateTime.now + 55.minutes))
     end
@@ -44,14 +48,14 @@ module ChargesHelper
     (Rails.env.development?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
   end
 
-  def add_customer(user)
+  def add_customer(user, creds_for="default")
     begin
       params = {
         "DisplayName" => user.email
       }
       url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
       customer = send_request(url, 'post', params)
-      user.update_columns(qb_customer_id: customer[:result]["Customer"]["Id"])
+      (creds_for == "distro") ? user.update_columns(distro_qb_customer_id: customer[:result]["Customer"]["Id"]) : user.update_columns(qb_customer_id: customer[:result]["Customer"]["Id"])
     rescue Exception => ex
       puts ex.message
     end

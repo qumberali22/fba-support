@@ -93,6 +93,13 @@ class Api::V2::UsersController < ActionController::API
     render json: {success: true, message: "Authorised Successfully!"}, status: 200
   end
 
+  def distro_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'distro', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
   private
 
   def vendor_params
