@@ -32,12 +32,11 @@ export const getCombinedOrders = () => (dispatch, getState) => {
 };
 
 export const getUserCards = (id) => (dispatch) => {
-  const { userId } = id || {};
   dispatch({ type: 'GET_USER_CARDS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
+    url: `/api/v2/distro_charges/list_cards?user_id=${id}`
   }).then(({ data }) => {
     const { success, cards } = data;
     if (success) {
@@ -349,7 +348,7 @@ export const addNewCard = ({ id, token }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success } });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, id } });
     }
     notification.error({
       message: 'Add New Card',
@@ -357,7 +356,7 @@ export const addNewCard = ({ id, token }) => (dispatch) => {
       top: 65,
       duration: 4
     });
-    return dispatch({ type: 'ADD_NEW_CARD_FAILED', success });
+    return dispatch({ type: 'ADD_NEW_CARD_FAILED', payload: { success } });
   }).catch((error) => {
     notification.error({
       message: 'Add New Card',

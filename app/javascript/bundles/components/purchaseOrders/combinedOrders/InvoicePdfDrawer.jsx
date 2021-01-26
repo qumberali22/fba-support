@@ -38,7 +38,7 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     setisAddNewCard(true);
-    getUserCards({ userId });
+    getUserCards(userId);
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
@@ -246,12 +246,11 @@ const InvoicePdfPreview = (props) => {
                   />
                   {fetchingForEmail ? 'Sending Email' : 'Send Email'}
                 </Button>
-                <Tooltip title="This functionality has been temporarily paused...">
+                <Tooltip>
                   <Button
-                    // disabled={true}
                     style={{ marginLeft: 5 }}
                     onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)}
-                    // disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate} 
+                    disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
                     icon='dollar'
                     loading={fetchingForCharging}
                     type="primary">

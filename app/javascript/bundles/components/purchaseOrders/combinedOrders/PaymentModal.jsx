@@ -17,7 +17,7 @@ const formatAmount = (amount) => {
 }
 
 const submit = (props) => {
-  const { form, getCardAccessToken, drawerExtras, addNewCard, getUserCards } = props;
+  const { form, getCardAccessToken, drawerExtras, addNewCard, getUserCards, setisAddNewCard } = props;
   const { user } = drawerExtras || {};
   const { id } = user || {};
   const { validateFieldsAndScroll, resetFields } = form;
@@ -28,9 +28,10 @@ const submit = (props) => {
     getCardAccessToken(values).then(({ payload }) => {
       const { token } = payload || {};
       addNewCard({ id, token }).then(({ payload }) => {
-        const { success } = payload || {};
+        const { success, id } = payload || {};
         if (success) {
           getUserCards(id);
+          setisAddNewCard(false);
         }
       });
     })
