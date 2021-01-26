@@ -65,7 +65,7 @@ class Api::V2::ChargesController < ActionController::API
     ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present?
+    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present?
     render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
@@ -75,7 +75,7 @@ class Api::V2::ChargesController < ActionController::API
     ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present?
+    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present?
     render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
   end
 
@@ -196,7 +196,7 @@ class Api::V2::ChargesController < ActionController::API
 
   def update_default_card
     ((render json: {success: false, message: 'Please add you Quickbook user details!'}, status: 422);return) if current_user.qb_customer_id.blank?
-    current_user.update(default_qb_source_id: params[:source_id], default_qb_source_type: params[:source_type])
+    current_user.update_columns(default_qb_source_id: params[:source_id], default_qb_source_type: params[:source_type])
     render json: {success: true, message: "Updated Succesfully!"}, status: 200
   end
 
@@ -237,7 +237,7 @@ class Api::V2::ChargesController < ActionController::API
     else
       subscription = QbSubscription.create!(qb_plan_id: plan.id, user_id: current_user.id)
       if current_user.trial_start_at.blank?
-        current_user.update(trial_start_at: DateTime.now, trial_subscription_id: subscription.id)
+        current_user.update_columns(trial_start_at: DateTime.now, trial_subscription_id: subscription.id)
         render json: {success: true, message: "Subscribed successfully!"}, status: 200
       else
         result = ChargeSubscription.new.charge_from_qb(plan, current_user, subscription)

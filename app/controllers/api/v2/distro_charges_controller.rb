@@ -11,7 +11,7 @@ class Api::V2::DistroChargesController < ActionController::API
       add_customer(user, "distro") if user.distro_qb_customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards/createFromToken")
       result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
-      user.update(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present?
+      user.update_columns(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present?
       render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, error: e.message}, status: 200
@@ -43,11 +43,11 @@ class Api::V2::DistroChargesController < ActionController::API
 
       if credit > 0.0
         if credit >= amount
-          @user.update(credit_amount: (credit - amount))
+          @user.update_columns(credit_amount: (credit - amount))
           credit_used = amount
           amount = 0
         else
-          @user.update(credit_amount: 0.0)
+          @user.update_columns(credit_amount: 0.0)
           amount = amount - credit
           credit_used = credit
         end
@@ -76,7 +76,7 @@ class Api::V2::DistroChargesController < ActionController::API
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
       end
 
-      render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
+      render json: {charge: charge[:result], pending_po_index: @pending_po_index.reload, order_data: order_data, success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
     rescue => e
       @pending_po_index.update(charged: false)
       UserMailer.send_invalid_distro_card_notification(@user).deliver_now
