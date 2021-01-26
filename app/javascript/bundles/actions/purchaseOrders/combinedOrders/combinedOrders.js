@@ -373,9 +373,6 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/create_charge',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
     params: {
       amount,
       pending_po_index_id: pendingPoIndexId,
