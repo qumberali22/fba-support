@@ -29,8 +29,11 @@ const EnabledRePricer = ({
   } = currentUser;
 
   useEffect(() => {
+    if (is_repricer_data_synced) {
+      getRepricerStatus();
+    }
     getStrategies();
-  }, []);
+  }, [is_repricer_data_synced]);
 
   useEffect(() => {
     setDisabed(!is_repricer_enabled);
