@@ -59,7 +59,7 @@ class AffiliateInvoiceService
       total_stats_fulfilled_by_merchant = user_skus_by_merchant.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_merchant.present?
       skus_for_merchant = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.map{ |sku| sku[:sku] }
       order_ids = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.map{|sku| sku[:orders].map{|order| order[:amazon_order_id]}}.flatten
-      total_pack_cost_for_merchant = MwsOrderItem.joins(:mws_order).where(sku: skus_for_merchant).where(mws_orders: {amazon_order_id: order_ids}).sum{|item| item.retailer_purchase_cost.to_f}.round(2)
+      total_pack_cost_for_merchant = MwsOrderItem.joins(:mws_order).where(sku: skus_for_merchant).where(mws_orders: {amazon_order_id: order_ids}).sum{|item| item&.retailer_purchase_cost.to_f}.round(2)
 
       sheet.add_row ["Description", "FBM", "FBA"], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales", total_stats_fulfilled_by_merchant[0].to_f.round(2), total_stats_fulfilled_by_amazon[0].to_f.round(2)], b: true, sz: 15, a: true
@@ -109,7 +109,7 @@ class AffiliateInvoiceService
       # next unless work_orders_quantity > 0
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
         total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
-        total_pack_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: e[:amazon_order_id]}).first.retailer_purchase_cost.to_f if seller_sku.fulfillment_channel != "AMAZON_NA"
+        total_pack_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: e[:amazon_order_id]}).first&.retailer_purchase_cost.to_f if seller_sku.fulfillment_channel != "AMAZON_NA"
         prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
         beta_prep_fee, beta_work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, beta_work_orders_quantity, seller_sku.prep_fee)
         prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
