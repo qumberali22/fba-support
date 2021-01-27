@@ -687,7 +687,7 @@ class Grid extends React.Component {
         }
         let label = email;
         if (user_name) label = `${user_name}${email}`;
-        return <Option label={label} key={id}>{user_name ? user_name : 'N/A'}<div style={{ fontSize: '13px' }}>{email}</div></Option>;
+        return <Option label={label} key={id} value={id}><div>{user_name ? `${user_name} (${email})` : email}</div></Option>;
       });
     }
     return (
@@ -697,7 +697,7 @@ class Grid extends React.Component {
         showSearch
         allowClear
         optionFilterProp="label"
-        style={{ width: '160px', marginRight: 10 }}
+        style={{ width: '200px', marginRight: 10 }}
         placeholder='Search by Users'
         onChange={this.selectUserFilter}>
         {usersList && usersList}
