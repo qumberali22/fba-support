@@ -22,7 +22,7 @@ class Api::V3::FilesController < ActionController::API
 
   def vendorasin_bluck_import
     params[:records].flatten.reject(&:blank?).each_slice(400).each do |list|
-      Vendorasin.import(params[:columns], list.as_json, on_duplicate_key_update: params[:columns] - [params[:columns][0]])
+      Vendorasin.import(params[:columns], list.as_json, on_duplicate_key_update: params[:columns] - ["asin"])
     end
     render json: {message: "Import Successfully!"}
   end
@@ -132,7 +132,6 @@ class Api::V3::FilesController < ActionController::API
   end
 
   def update_output_url
-    byebug
     @file_upload = FileUpload.find_by(id: params[:file_id])
     @file_upload.update(output_file_name: params[:output_file_name], output_file_url: params[:output_file_url])
     render json: {message: "Output File URL Update Successfully!"}
