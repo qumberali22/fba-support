@@ -626,7 +626,6 @@ Rails.application.routes.draw do
           get :fetch_all_users_clients
           patch :update_mws_key_status
           post :vendorasin_bulk_import
-          post :brand_and_product_type
           get :vendorasin
           post :create_vendorasin
           patch :update_vendorasin_commission_fee

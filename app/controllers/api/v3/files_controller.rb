@@ -27,12 +27,6 @@ class Api::V3::FilesController < ActionController::API
     render json: {message: "Import Successfully!"}
   end
 
-  def brand_and_product_type
-    product_type = ProductType.find_or_create_by(name: params[:product_type_name])
-    brand = Brand.find_or_create_by(name: params[:brand_name])
-    render json: { product_type: product_type, brand: brand}
-  end
-
   def brand_bulk_import
     Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_update: [:name])
     brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
