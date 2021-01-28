@@ -39,11 +39,6 @@ class Api::V3::FilesController < ActionController::API
     render json: { product_types: product_types, message: "Product Type Import Successfully!"}
   end
 
-  def vendorasin
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    render json: {vendorasin: vendor_asin}
-  end
-
   def create_vendorasin
     vendor_asin = Vendorasin.find_or_create_by(asin:  params[:asin])
     render json: {vendorasin: vendor_asin}
