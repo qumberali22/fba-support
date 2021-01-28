@@ -20,7 +20,7 @@ class Api::V3::FilesController < ActionController::API
     render json: {message: "Update Successfully!"}
   end
 
-  def vendorasin_bluck_import
+  def vendorasin_bulk_import
     params[:records].flatten.reject(&:blank?).each_slice(400).each do |list|
       Vendorasin.import(params[:columns], list.as_json, on_duplicate_key_update: params[:columns] - ["asin"])
     end
@@ -33,13 +33,13 @@ class Api::V3::FilesController < ActionController::API
     render json: { product_type: product_type, brand: brand}
   end
 
-  def brand_bluck_import
+  def brand_bulk_import
     Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_update: [:name])
     brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
     render json: {brands: brands, message: "Brand Import Successfully!"}
   end
 
-  def product_type_bluck_import
+  def product_type_bulk_import
     ProductType.import(params[:columns], params[:product_records].as_json, on_duplicate_key_update: [:name])
     product_types = ProductType.where(name: params[:product_records].as_json.map{|product| product["name"]})
     render json: { product_types: product_types, message: "Product Type Import Successfully!"}
@@ -108,7 +108,7 @@ class Api::V3::FilesController < ActionController::API
     render json: {vendorasins: vendorasins}
   end
 
-  def vendoritem_bluck_import
+  def vendoritem_bulk_import
     Vendoritem.import(params[:columns],
       params[:records].as_json,
       on_duplicate_key_update: [:asin, :catalog_cost, :vendortitle,
