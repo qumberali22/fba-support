@@ -222,6 +222,7 @@ class PendingPo < ApplicationRecord
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
+      next unless vendoritem
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
       hash["asin"] = vendoritem&.vendorasin&.asin

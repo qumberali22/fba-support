@@ -17,7 +17,7 @@ const formatAmount = (amount) => {
 }
 
 const submit = (props) => {
-  const { form, getCardAccessToken, drawerExtras, addNewCard, getUserCards, setisAddNewCard } = props;
+  const { form, getCardAccessToken, drawerExtras, addNewCard, getUserCards, setisAddNewCard, closeModal } = props;
   const { user } = drawerExtras || {};
   const { id } = user || {};
   const { validateFieldsAndScroll, resetFields } = form;
@@ -237,10 +237,10 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
     pendingPoIndexId,
     cardId: selectedCard.id
   }).then(({ payload }) => {
-    const { success, pendingPoIndex, orderData } = payload;
-    const { charged_amount: amountCharged } = orderData;
-    const { vendor, charged_amount, charged_at, charged } = pendingPoIndex;
-    const { user: updatedUser } = vendor;
+    const { success, pendingPoIndex, orderData } = payload || {};
+    const { charged_amount: amountCharged } = orderData || {};
+    const { vendor, charged_amount, charged_at, charged } = pendingPoIndex || {};
+    const { user: updatedUser } = vendor || {};
     if (success) {
       mainGridNodeReference.data.charged_amount = amountCharged;
       gridApi.refreshCells({
@@ -268,7 +268,7 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
         force: true
       });
     }
-    closeModal(false);
+    closeModal();
     setSelectedCard({});
     setCurrentStep(0);
   });
@@ -290,7 +290,7 @@ const PaymentModal = (props) => {
         maskClosable={false}
         visible={isAddNewCard}
         onCancel={() => {
-          closeModal(false);
+          closeModal();
           setSelectedCard({});
           setCurrentStep(0);
         }}
