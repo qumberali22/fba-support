@@ -229,19 +229,38 @@ class Api::V2::ChargesController < ActionController::API
     subscription = current_user.qb_subscription
     ((render json: {success: false, message: "You are already on same plan!"}, status: 422);return) if subscription && (plan.id == subscription.qb_plan_id)
     if subscription
-      result = ChargeSubscription.new.refund_from_qb(subscription)
-      ((render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]);return) if !(result[:code] == 200)
-      subscription.update(qb_plan_id: plan.id)
-      result = ChargeSubscription.new.charge_from_qb(plan, current_user, subscription)
-      render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      if subscription.plan_upgraded(plan)
+        credit = calculacte_bill(subscription)
+        charge_amount = plan.amount - credit
+        result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
+        subscription.update(qb_plan_id: plan.id, status: "active") if (result[:code] == 200)
+        render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      else
+        subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "stand_by").first_or_create
+        subscription.update(qb_plan_id: plan.id)
+        render json: {success: true, message: "New subscription is attached will be enabled auto after your current subscription finish, as you were charged for 30 days!"}, status: 200
+      end
     else
-      subscription = QbSubscription.create!(qb_plan_id: plan.id, user_id: current_user.id)
+      cancelled_subscription = current_user.cancelled_qb_subscription
+      charge_amount = plan.amount
+      if cancelled_subscription && (plan.id == cancelled_subscription.qb_plan_id)
+        cancelled_subscription.update_columns(status: "active")
+        ((render json: {success: true, message: "Subscribed successfully!"}, status: 200);return)
+      elsif cancelled_subscription
+        if cancelled_subscription.plan_upgraded(plan)
+          credit = calculacte_bill(cancelled_subscription)
+          charge_amount = plan.amount - credit
+        end
+        cancelled_subscription.destroy
+      end
+      subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "active").first_or_create
+      subscription.update(qb_plan_id: plan.id)
       if current_user.trial_start_at.blank?
         current_user.update_columns(trial_start_at: DateTime.now, trial_subscription_id: subscription.id)
         render json: {success: true, message: "Subscribed successfully!"}, status: 200
       else
-        result = ChargeSubscription.new.charge_from_qb(plan, current_user, subscription)
-        render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+        result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
+        render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
       end
     end
   end

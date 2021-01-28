@@ -92,7 +92,7 @@ class User < ApplicationRecord
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
-  has_one :qb_subscription
+  has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
@@ -158,8 +158,20 @@ class User < ApplicationRecord
 
 
   after_save :validate_mws_credentials
-  after_destroy :cancel_subscription
+  # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+
+  def qb_subscription
+    qb_subscriptions.find_by_status("active")
+  end
+
+  def cancelled_qb_subscription
+    qb_subscriptions.find_by_status("cancelled")
+  end
+
+  def stand_by_qb_subscription
+    qb_subscriptions.find_by_status('stand_by')
+  end
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -482,10 +494,6 @@ class User < ApplicationRecord
 
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
-  end
-
-  def current_subscription
-    SubscriptionPlansManagementService.new(self).get_subscription
   end
 
   def recent_unpaid_invoice

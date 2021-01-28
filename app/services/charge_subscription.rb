@@ -2,24 +2,54 @@ class ChargeSubscription
   include ::ChargesHelper
 
   def generate_workers
-    User.joins(:qb_subscription).distinct.each do |user|
-      subscription = user.qb_subscription
+    User.joins(:qb_subscriptions).distinct.each do |user|
+      next if user.qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.qb_subscription.id
+      next if user.cancelled_qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.cancelled_qb_subscription.id
+      next if (user.qb_subscription || user.cancelled_qb_subscription) && (user.qb_subscription&.end_date > DateTime.now || user.cancelled_qb_subscription&.end_date > DateTime.now)
+
+      subscription = pick_subscription(user)
+      next unless subscription
       last_charged_at = subscription.last_charged_at
       plan = subscription.qb_plan
       next if ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == subscription.id
-      charge_from_qb(plan, user, subscription) if (last_charged_at.nil?) || (last_charged_at < 30.days.ago)
+      charge_from_qb(plan.amount, user, subscription) if (last_charged_at.nil?) || (last_charged_at < 30.days.ago)
     end
   end
 
-  def charge_from_qb(plan, user, subscription)
+  def pick_subscription(user)
+    acitve_subscription     = user.qb_subscription
+    cancelled_subscription  = user.cancelled_qb_subscription
+    stand_by_subscription   = user.stand_by_qb_subscription
+
+    if acitve_subscription && stand_by_subscription
+      acitve_subscription.destroy
+      stand_by_subscription.update(status: "active")
+      stand_by_subscription.reload
+    elsif cancelled_subscription && stand_by_subscription
+      cancelled_subscription.destroy
+      stand_by_subscription.update(status: "active")
+      stand_by_subscription
+    elsif stand_by_subscription
+      stand_by_subscription.update(status: "active")
+      stand_by_subscription.reload
+    elsif acitve_subscription
+      acitve_subscription
+    elsif cancelled_subscription
+      cancelled_subscription.destroy
+      nil
+    end
+  end
+
+  def charge_from_qb(amount, user, subscription)
+    return {result: {}, message: "plan amount is 0.0", code: 200} if amount == 0.0
     payloads = {
-      amount: plan.amount,
+      amount: amount,
       currency: "USD",
       context: {
         mobile: "false",
         isEcommerce: "true"
       },
-      description: "#{user.full_name}, Plan #{plan.name}",
+      description: "#{user.full_name}, Plan: #{subscription.qb_plan.name}",
       cardOnFile: user.default_qb_source_id
     }
 
