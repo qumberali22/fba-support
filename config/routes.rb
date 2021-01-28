@@ -646,6 +646,8 @@ Rails.application.routes.draw do
           get :product_type
           get :brand
           patch :update_output_url
+          post :brand_bluck_import
+          post :product_type_bluck_import
         end
       end
     end

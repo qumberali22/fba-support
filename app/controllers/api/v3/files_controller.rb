@@ -33,6 +33,19 @@ class Api::V3::FilesController < ActionController::API
     render json: { product_type: product_type, brand: brand}
   end
 
+  def brand_bluck_import
+    byebug
+    Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_update: [:name])
+    brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
+    render json: {brands: brands, message: "Brand Import Successfully!"}
+  end
+
+  def product_type_bluck_import
+    ProductType.import(params[:columns], params[:product_records].as_json, on_duplicate_key_update: [:name])
+    product_types = ProductType.where(name: params[:product_records].as_json.map{|product| product["name"]})
+    render json: { product_types: product_types, message: "Product Type Import Successfully!"}
+  end
+
   def vendorasin
     vendor_asin = Vendorasin.find_by(asin: params[:asin])
     render json: {vendorasin: vendor_asin}
