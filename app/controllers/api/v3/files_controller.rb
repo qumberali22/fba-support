@@ -34,7 +34,6 @@ class Api::V3::FilesController < ActionController::API
   end
 
   def brand_bluck_import
-    byebug
     Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_update: [:name])
     brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
     render json: {brands: brands, message: "Brand Import Successfully!"}
