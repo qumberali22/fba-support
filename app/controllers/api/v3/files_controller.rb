@@ -87,7 +87,7 @@ class Api::V3::FilesController < ActionController::API
   end
 
   def update_error_message
-    FileUpload.find_by(id: params[:id]).update(error_message: params[:error])
+    FileUpload.find_by(id: params[:id]).update(status: "errored", error_message: params[:error])
     render json: {message: "Error Update Successfully!"}
   end
 
