@@ -11,7 +11,7 @@ class ProcessVendorAndPoService
     seller_sku = user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id) if seller_sku.nil?
     seller_sku.update(pack_count: vendor_hash['bundleQuantity'].to_i) if seller_sku.present?
     vendoritem = vendor.vendoritems.find_or_create_by(vendorasin_id: vendor_asin.id)
-    vendoritem.update(asin: vendor_asin.asin, vendorsku: vendor_hash['vendorSku'].first(110), cost: normalize_currency(vendor_hash['unitCost']) || vendoritem.cost,
+    vendoritem.update(asin: vendor_asin.asin, vendorsku: vendor_hash['vendorSku'].to_s.first(110), cost: normalize_currency(vendor_hash['unitCost']) || vendoritem.cost,
                       vendortitle: vendor_hash['productTitle'] || vendoritem.vendortitle, packcount: vendor_hash['bundleQuantity'].to_i,
                       min_price: normalize_currency(vendor_hash['minPrice']) || vendoritem.min_price, max_price: normalize_currency(vendor_hash['maxPrice']) || vendoritem.max_price,
                       seller_sku_id: seller_sku.try(:id), pre_defined_sku: vendor_hash['sellerSku'].to_s.strip, upc: vendor_hash['vendorUpc']
