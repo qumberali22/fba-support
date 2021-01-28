@@ -1,5 +1,5 @@
 import React from 'react';
-import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox } from 'antd';
+import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find, set } from 'lodash';
 import queryString from 'query-string';
@@ -54,15 +54,7 @@ class Products extends React.Component {
       value: (error && error == 'true'),
       operator: 'boolen'
     });
-
-    isDataSynced().then(() => {
-      const { dataSynced } = this.props.Setting;
-      if (dataSynced === true) {
-        getProducts();
-      } else if (dataSynced === false) {
-        this.setState({ showSyncSpin: true });
-      }
-    });
+      getProducts();
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
@@ -139,22 +131,20 @@ class Products extends React.Component {
     getProducts();
   }
 
+  setBuyboxFilter = ({ target: { checked }}) => {
+    const { setFilter, getProducts } = this.props;
+
+    setFilter({
+      field: 'buybox',
+      value: checked,
+      operator: 'boolen'
+    });
+
+    getProducts();
+  }
+
   columnDefinitions = [
     {
-      //   headerName: '',
-      //   field: '',
-      //   menuTabs: [],
-      //   pinned: 'left',
-      //   width: 40,
-      //   checkboxSelection: true,
-      //   headerCheckboxSelection: true,
-      //   sortable: false,
-      //   cellRenderer: (params) => {
-      //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-      //       params.node.setSelected(true);
-      //     }
-      //   }
-      // }, {
       headerName: 'Title',
       field: 'title',
       width: 270,
@@ -242,7 +232,38 @@ class Products extends React.Component {
 
         return icons.map((icon) => <span style={{ marginLeft: '5px' }}>{icon}</span>);
       }
-    }, {
+    },
+    {
+      headerName: 'Margin Increased',
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        const { isBuyBoxWinner, reprice, listPrice } = data || {};
+        const { minimumSellPrice = listPrice } = reprice || {};
+        const style = { fontSize: 'initial' };
+
+        const value = `${round((((listPrice / (minimumSellPrice)) * 100) - 100), 2)}%`;
+
+        return (
+          <div>
+            {isBuyBoxWinner
+              ? (
+                <Statistic
+                  style={{ marginTop: '-7px' }}
+                  value={value}
+                  prefix={
+                    <FontAwesomeIcon
+                      style={{ ...style }}
+                      icon='caret-square-up'
+                    />
+                  }
+                />
+              )
+              : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'ASIN',
       field: 'asin',
       width: 100,
@@ -634,13 +655,18 @@ class Products extends React.Component {
               <Row>
                 <Col key='col1'>
                   <Checkbox
+                    checked={filters.some(({ field }) => field === 'buybox')}
+                    onChange={this.setBuyboxFilter}>
+                    BuyBox Winner
+                  </Checkbox>
+                  <Checkbox
                     checked={filters.some(({ field }) => field === 'error')}
                     onChange={this.setErrorFilter}>
                     Only Errors
                   </Checkbox>
                   <Select
                     key='strategy'
-                    style={{ width: '200px', padding: '0px 8px' }}
+                    style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Select Strategy'
                     bordered={false}
                     allowClear={true}
@@ -661,7 +687,7 @@ class Products extends React.Component {
                   </Select>
                   <Select
                     key='reprice2'
-                    style={{ width: '200px', padding: '0px 8px' }}
+                    style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Product Status'
                     bordered={false}
                     allowClear={true}
@@ -679,7 +705,7 @@ class Products extends React.Component {
                     key='filter'
                     style={{ borderRadius: '8px' }}
                     placeholder='Search'
-                    style={{ width: '200px' }}
+                    style={{ width: '150px' }}
                     onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
                   />
                 </Col>

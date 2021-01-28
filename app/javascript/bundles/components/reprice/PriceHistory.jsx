@@ -37,15 +37,8 @@ class PriceHistory extends React.Component {
   }
 
   componentDidMount() {
-    this.props.isDataSynced()
-      .then(() => {
-        if (this.props.Setting.dataSynced === true) {
-          this.props.getPriceHistories();
-          this.props.getStrategiesForDropdown();
-        } else if (this.props.Setting.dataSynced === false) {
-          this.setState({ showSyncSpin: true });
-        }
-      });
+    this.props.getPriceHistories();
+    this.props.getStrategiesForDropdown();
   }
 
   gridReady = (params) => {
