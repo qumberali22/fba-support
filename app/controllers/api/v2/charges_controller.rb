@@ -159,31 +159,35 @@ class Api::V2::ChargesController < ActionController::API
       UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
     end
     begin
-      payloads = {
-        amount: invoice_object.total,
-        currency: "USD",
-        context: {
-          mobile: "false",
-          isEcommerce: "true"
-        },
-        description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
-        cardOnFile: user.default_qb_source_id
-      }
-      url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-      charge = send_request(url, 'post', payloads)
-
-      # if charge.status == "pending"
-      #   invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
-      #                  default_source_bank: user.default_qb_source_type == "bank_account")
-      # else
-        # invoice_object.set_charge(charge[:result]["id"])
-      # end
-      invoice_object.set_charge(charge[:result]["id"])
-      if charge[:result]["status"] == "CAPTURED"
-        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
+      if user.default_qb_source_type == "card"
+        payloads = {
+          amount: invoice_object.total,
+          currency: "USD",
+          context: {
+            mobile: "false",
+            isEcommerce: "true"
+          },
+          description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
+          cardOnFile: user.default_qb_source_id
+        }
+        url = get_qb_payments_url("/quickbooks/v4/payments/charges")
+        charge = send_request(url, 'post', payloads)
+        invoice_object.set_charge(charge[:result]["id"]) if charge[:result]["status"] == "CAPTURED"
+        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message] + charge[:result]["status"]}, status: charge[:code]
         return
       else
-        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: "Charge process completed, but with this status #{charge[:result]["status"]}"}, status: charge[:code]
+        payloads = {
+          description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
+          paymentMode: "WEB",
+          amount: invoice_object.total,
+          bankAccountOnFile: user.default_qb_source_id
+        }
+        url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
+        charge = send_request(url, 'post', payloads)
+
+        invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"], default_source_bank: user.default_qb_source_type == "bank_account")
+        invoice_object.set_charge(charge[:result]["id"]) if charge[:result]["status"] == "PENDING"
+        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
         return
       end
     rescue => e
