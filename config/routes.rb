@@ -626,7 +626,6 @@ Rails.application.routes.draw do
           get :fetch_all_users_clients
           patch :update_mws_key_status
           post :vendorasin_bulk_import
-          post :create_vendorasin
           patch :update_vendorasin_commission_fee
           patch :update_vendorasin_variableclosing_fee
           patch :update_vendorasin_fbafee
@@ -646,6 +645,7 @@ Rails.application.routes.draw do
           patch :update_output_url
           post :brand_bulk_import
           post :product_type_bulk_import
+          post :vendorasin_bulk_import_igonre
         end
       end
     end

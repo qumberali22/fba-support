@@ -27,21 +27,22 @@ class Api::V3::FilesController < ActionController::API
     render json: {message: "Import Successfully!"}
   end
 
+  def vendorasin_bulk_import_igonre
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_ignore: true)
+    vendorasins = Vendorasin.where(asin: params[:records].as_json.map{|vendorasin| vendorasin["asin"]})
+    render json: {vendorasins: vendorasins, message: "Vendorasin Import Successfully!"}
+  end
+
   def brand_bulk_import
-    Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_update: [:name])
+    Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_ignore: true)
     brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
     render json: {brands: brands, message: "Brand Import Successfully!"}
   end
 
   def product_type_bulk_import
-    ProductType.import(params[:columns], params[:product_records].as_json, on_duplicate_key_update: [:name])
+    ProductType.import(params[:columns], params[:product_records].as_json, on_duplicate_key_ignore: true)
     product_types = ProductType.where(name: params[:product_records].as_json.map{|product| product["name"]})
     render json: { product_types: product_types, message: "Product Type Import Successfully!"}
-  end
-
-  def create_vendorasin
-    vendor_asin = Vendorasin.find_or_create_by(asin:  params[:asin])
-    render json: {vendorasin: vendor_asin}
   end
 
   def update_vendorasin_commission_fee
