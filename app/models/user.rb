@@ -672,7 +672,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    current_plan&.amount.to_i <= 2000
+    (qb_subscription || cencelled_subscription)&.qb_plan&.name == "Basic"
   end
 
   def normal_user?
