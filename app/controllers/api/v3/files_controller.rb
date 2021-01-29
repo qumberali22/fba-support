@@ -45,22 +45,10 @@ class Api::V3::FilesController < ActionController::API
     render json: { product_types: product_types, message: "Product Type Import Successfully!"}
   end
 
-  def update_vendorasin_commission_fee
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    vendor_asin.update(commissionpct: params[:commissionpct].to_i, commissiionfee: params[:commissiionfee].to_f)
-    render json: {message: "Commission fee Update Successfully!"}
-  end
-
-  def update_vendorasin_variableclosing_fee
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    vendor_asin.update(variableclosingfee: params[:variableclosingfee].to_f)
-    render json: {message: "Variableclosing Fee Update Successfully!"}
-  end
-
-  def update_vendorasin_fbafee
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    vendor_asin.update(fbafee: params[:fbafee].to_f)
-    render json: {message: "Fba Fee Update Successfully!"}
+  def vendorasin_bulk_update_fees
+    Vendorasin.import(params[:columns],
+      params[:records].as_json, on_duplicate_key_update: [:commissionpct, :commissiionfee, :variableclosingfee])
+    render json: {message: "Vendorasins Fees Update Successfully!"}
   end
 
   def vendorasins_without_outter_category
@@ -75,7 +63,7 @@ class Api::V3::FilesController < ActionController::API
 
   def vendorasins
     vendorasins = Vendorasin.where(asin: params[:asins])
-    render json: {vendorasins: vendorasins}
+    render json: {vendorasins: vendorasins.as_json(asin_seller_required: true)}
   end
 
   def file_object
