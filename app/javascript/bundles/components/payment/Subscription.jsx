@@ -140,17 +140,16 @@ class Subscription extends React.Component {
     </Button>
   );
 
-  showNextBillingDate = ({ active_subscription, cancelled_subscription, qb_plan_id, next_charge_on }) => {
+  showNextBillingDate = ({ active_subscription, cancelled_subscription, name, next_charge_on }) => {
     if ((active_subscription == null && cancelled_subscription == null)) {
       return null
-    } else if (qb_plan_id == 2) {
+    } else if (name ? name.includes('basic') : null) {
       return null
-    } else if ((cancelled_subscription == null || active_subscription == null) && qb_plan_id !== 2) {
+    } else if ((cancelled_subscription == null || active_subscription == null) && (name ? name.includes('basic') : null)) {
       return this.nextBillingStat(next_charge_on);
     } else {
       return null
     }
-
   }
 
   render() {
@@ -159,7 +158,10 @@ class Subscription extends React.Component {
     const { subscription } = payment || {};
     const { active_subscription, cancelled_subscription } = subscription || {};
 
-    const { id: subscriptionId, qb_plan_id, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", next_charge_on } = active_subscription == {} ? cancelled_subscription : active_subscription || {};
+
+    const { id: subscriptionId, plan, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", next_charge_on } = active_subscription == {} ? cancelled_subscription : active_subscription || {};
+    const { name } = plan || {};
+
     if (loading) {
       return (
         <Skeleton active />
@@ -171,7 +173,7 @@ class Subscription extends React.Component {
         <Row type='flex'>
           <React.Fragment>
             <Col span={24}>
-              {this.showNextBillingDate({ active_subscription, cancelled_subscription, qb_plan_id, next_charge_on })}
+              {this.showNextBillingDate({ active_subscription, cancelled_subscription, name, next_charge_on })}
             </Col>
             <Col span={24}>{cancelled_subscription == null ? null : this.cancelStat(next_charge_on)}</Col>
             <Col span={24}>
