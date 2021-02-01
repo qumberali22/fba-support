@@ -116,6 +116,15 @@ class Api::V2::FileUploadsController < ActionController::API
     end
   end
 
+  def submit_walmart_file
+    s3_file_path = "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}"
+    file_data = open("http://" + s3_file_path).read
+    render json: {
+      success: true,
+      message: "File is ready to be pushed"
+    }
+  end
+
   private
 
   def set_file_and_filter_records

@@ -145,7 +145,10 @@ class UsersController < ApplicationController
     if page.nil? && page != 'profile'
       params.require(:user).permit(:email, :password, :password_confirmation, :role_id)
     else
-      params.require(:user).permit(:email, :password, :password_confirmation, :seller_id, :mws_access_token,  :first_name, :last_name)
+      params.require(:user).permit(:email, :password, :password_confirmation,
+                                   :seller_id, :mws_access_token,
+                                   :first_name, :last_name,
+                                   :walmart_consumer_key, :walmart_secret_key)
     end
 
   end
