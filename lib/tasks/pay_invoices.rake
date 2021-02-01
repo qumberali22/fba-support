@@ -46,7 +46,7 @@ namespace :pay_invoices do
           failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
         end
       end
-      UserMailer.send_invalid_card_notification(user).deliver_now unless failed_paid.blank?
+      # UserMailer.send_invalid_card_notification(user).deliver_now unless failed_paid.blank?
     end
     send_stats_to_admin(invoices_hash)
   end
