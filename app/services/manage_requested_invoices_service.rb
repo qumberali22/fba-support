@@ -10,7 +10,7 @@ class ManageRequestedInvoicesService
   def manage_payment_status
     @invoices.flatten.each do |invoice|
       begin
-        url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{invoice.user.qb_customer_id}")
+        url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{invoice.qb_charge_id}")
         charge = send_request(url, 'get')
         next if charge[:result]["status"] == "PENDING"
         if charge[:result]["status"] == "FAILED"
@@ -51,9 +51,9 @@ class ManageRequestedInvoicesService
         url = get_qb_payments_url("/quickbooks/v4/payments/charges")
         charge = send_request(url, 'post', payloads)
         if charge[:result]["status"] == "CAPTURED"
-          invoice.user.update_columns(default_qb_source_type: "card", default_qb_source_id: payment_source[:result]["id"])
+          invoice.user.update_columns(default_qb_source_type: "card", default_qb_source_id: payment_source["id"])
           invoice.set_paid_date true
-          invoice.update(qb_charge_id: charge.id, default_source_bank: false, source_last_four: payment_source[:result]["number"]&.split("x").last)
+          invoice.update(qb_charge_id: charge[:result]["id"], default_source_bank: false, source_last_four: payment_source["number"]&.split("x").last)
           invoice_successful = true
           break
         else

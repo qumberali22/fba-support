@@ -184,9 +184,10 @@ class Api::V2::ChargesController < ActionController::API
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
         charge = send_request(url, 'post', payloads)
-
-        invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"], default_source_bank: user.default_qb_source_type == "bank_account")
-        invoice_object.set_charge(charge[:result]["id"]) if charge[:result]["status"] == "PENDING"
+        if (charge[:result]["status"] == "PENDING") && (charge[:code] == 200)
+          invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"], default_source_bank: user.default_qb_source_type == "bank_account", source_last_four: charge[:result]["number"]&.split("x").last)
+          invoice_object.set_charge(charge[:result]["id"])
+        end
         render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
         return
       end
