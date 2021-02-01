@@ -16,24 +16,37 @@ namespace :pay_invoices do
         (invoice.update(paid_date: Time.current);next) if amount < 0.5
 
          begin
-          charge = Stripe::Charge.create(customer: user.stripe_id,
-                                         amount: (amount * 100).to_i,
-                                         currency: "usd",
-                                         description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
-                                         metadata: {
-                                           type: "ShipmentInvoice",
-                                           id: invoice.id,
-                                           total: invoice.total,
-                                           name: invoice.name
-                                         })
-          if charge.status == "succeeded"
-            invoice.update(paid_date: Time.current, stripe_charge_id: charge.id,
-                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+          if user.default_qb_source_type == "card"
+            payloads = {
+              amount: amount,
+              currency: "USD",
+              context: {
+                mobile: "false",
+                isEcommerce: "true"
+              },
+              description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
+              cardOnFile: user.default_qb_source_id
+            }
+            url = get_qb_payments_url("/quickbooks/v4/payments/charges")
+          else
+            payloads = {
+              description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
+              paymentMode: "WEB",
+              amount: amount,
+              bankAccountOnFile: user.default_qb_source_id
+            }
+            url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
+          end
+          charge = send_request(url, 'post', payloads)
+
+          if charge[:result]["status"] == "CAPTURED"
+            invoice.update(paid_date: Time.current, qb_charge_id: charge[:result]["id"],
+                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge[:result]["number"]&.split("x").last)
             success_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
-          elsif charge.status == "pending"
-            invoice.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
-                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+          elsif charge[:result]["status"] == "PENDING"
+            invoice.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
+                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge[:result]["number"]&.split("x").last)
             requested_invoices << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
             invoices_hash << { status: true, message: "Invoice Charged requsted.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
           else
