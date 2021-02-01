@@ -138,9 +138,20 @@ class Subscription extends React.Component {
     >
       Cancel Subscription
     </Button>
-  )
+  );
 
+  showNextBillingDate = ({ active_subscription, cancelled_subscription, qb_plan_id, next_charge_on }) => {
+    if ((active_subscription == null && cancelled_subscription == null)) {
+      return null
+    } else if (qb_plan_id == 2) {
+      return null
+    } else if ((cancelled_subscription == null || active_subscription == null) && qb_plan_id !== 2) {
+      return this.nextBillingStat(next_charge_on);
+    } else {
+      return null
+    }
 
+  }
 
   render() {
     const { subscriptionProps } = this.props;
@@ -148,7 +159,7 @@ class Subscription extends React.Component {
     const { subscription } = payment || {};
     const { active_subscription, cancelled_subscription } = subscription || {};
 
-    const { id: subscriptionId, planId, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", next_charge_on } = active_subscription == {} ? cancelled_subscription : active_subscription || {};
+    const { id: subscriptionId, qb_plan_id, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", next_charge_on } = active_subscription == {} ? cancelled_subscription : active_subscription || {};
     if (loading) {
       return (
         <Skeleton active />
@@ -160,9 +171,7 @@ class Subscription extends React.Component {
         <Row type='flex'>
           <React.Fragment>
             <Col span={24}>
-              {active_subscription == null && cancelled_subscription == null ? null :
-                (cancelled_subscription == null || active_subscription == null) ? this.nextBillingStat(next_charge_on) : null
-              }
+              {this.showNextBillingDate({ active_subscription, cancelled_subscription, qb_plan_id, next_charge_on })}
             </Col>
             <Col span={24}>{cancelled_subscription == null ? null : this.cancelStat(next_charge_on)}</Col>
             <Col span={24}>
