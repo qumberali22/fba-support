@@ -672,7 +672,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    (qb_subscription || cencelled_subscription)&.qb_plan&.name == "Basic"
+    (qb_subscription || cancelled_qb_subscription)&.qb_plan&.name == "Basic"
   end
 
   def normal_user?
