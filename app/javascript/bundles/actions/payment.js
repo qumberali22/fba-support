@@ -213,35 +213,12 @@ export const getSubscription = () => (dispatch) => {
     method: 'get',
     url: '/api/v2/qb_subscriptions'
   }).then(({ data }) => {
-    const { status = 200, error, subscriptions } = data;
+    const { status = 200, error, cancelled_subscription, active_subscription } = data;
 
     if (status === 200) {
-
-      const {
-        id,
-        qb_plan_id,
-        trialStart = '',
-        trialEnd,
-        nextChargeOn,
-        cancelled,
-        cancelAt,
-        validSubscription,
-        payableInvoice = {}
-      } = subscriptions || {};
-
       return dispatch({
         type: 'GET_SUBSCRIPTION_SUCCESS',
-        payload: {
-          id,
-          trialStart,
-          trialEnd,
-          nextChargeOn,
-          cancelled,
-          cancelAt,
-          validSubscription,
-          payableInvoice,
-          planId: qb_plan_id
-        }
+        payload: { active_subscription, cancelled_subscription }
       });
     }
 
@@ -611,16 +588,25 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
       plan_id: planId
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { success, message } = data || {};
       dispatch({ type: 'SUBDCRIBE_TO_PLAN_SUCCESS' });
 
-      notification.success({
-        message: 'SUBSCRIBE TO PLAN',
-        description: 'Plan has been subscribed successfully.',
-        top: 65
-      });
-
-      return { isSuccess: true };
+      if (success) {
+        notification.success({
+          message: 'SUBSCRIBE TO PLAN',
+          description: message || 'Plan has been subscribed successfully.',
+          top: 65
+        });
+        return { isSuccess: success || true };
+      } else {
+        notification.error({
+          message: 'SUBSCRIBE TO PLAN',
+          description: message || 'Plan cannot be subscribed',
+          top: 65
+        })
+        return { isSuccess: success || false }
+      }
     })
     .catch((error) => {
       const { response } = error || {};

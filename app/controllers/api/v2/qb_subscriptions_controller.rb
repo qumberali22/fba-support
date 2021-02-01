@@ -4,7 +4,7 @@ class Api::V2::QbSubscriptionsController < ActionController::API
   impersonates :user
 
   def index
-    render json: {subscriptions: current_user.qb_subscription.as_json, message: "Fetched Successfully!"}, status: 200
+    render json: {active_subscription: current_user.qb_subscription.as_json, cancelled_subscription: current_user.cancelled_qb_subscription.as_json, message: "Fetched Successfully!"}, status: 200
   end
 
   def create

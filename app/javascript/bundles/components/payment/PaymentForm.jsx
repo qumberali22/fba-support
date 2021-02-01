@@ -125,24 +125,24 @@ class PaymentForm extends React.Component {
     const { subscription, coupon_code, loading } = payment;
     const { validSubscription } = subscription;
 
-    if (validSubscription) {
-      return (
-        <div style={{ background: 'white' }}>
-          <Row gutter={24} style={{ marginBottom: '10px' }}>
-            <Col span={6}>
-            </Col>
-            {/* <Col span={12}>
-              {
-                coupon_code ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
-                  : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
-              }
-            </Col> */}
-            <Col span={6}>
-            </Col>
-          </Row>
-        </div>
-      );
-    }
+    // if (validSubscription) {
+    //   return (
+    //     <div style={{ background: 'white' }}>
+    //       <Row gutter={24} style={{ marginBottom: '10px' }}>
+    //         <Col span={6}>
+    //         </Col>
+    //         {/* <Col span={12}>
+    //           {
+    //             coupon_code ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
+    //               : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
+    //           }
+    //         </Col> */}
+    //         <Col span={6}>
+    //         </Col>
+    //       </Row>
+    //     </div>
+    //   );
+    // }
 
     return null;
   }
@@ -178,12 +178,12 @@ class PaymentForm extends React.Component {
     const { paymentFormProps, form } = this.props;
     const { current_user, payment, deleteAcount } = paymentFormProps;
     const { cardsLoading, loading, cards, default_card, plans = [], subscription } = payment;
+    const { active_subscription, cancelled_subscription } = subscription || {};
     const { email, name } = current_user;
 
-    const { planId } = subscription || {};
+    const { qb_plan_id: planId } = active_subscription || {};
     const { getFieldDecorator } = form;
     const { name: planName } = plans.find(({ id }) => id == planId) || {};
-
     return (
       <div
         id='mainDivForPaymentForm'

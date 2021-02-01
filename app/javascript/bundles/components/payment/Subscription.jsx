@@ -70,7 +70,7 @@ class Subscription extends React.Component {
       <div style={{ textAlign: "center" }}>
         <Statistic
           title="Cancellation Date"
-          value={canceleDate === 'N/A' ? ' ' : moment().format("DD MMM, YYYY")}
+          value={canceleDate === 'N/A' ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
         />
       </div>
     </Col>
@@ -132,7 +132,6 @@ class Subscription extends React.Component {
       icon='close'
       onClick={() => {
         deleteSubscription(subscriptionId).then((payload) => {
-          // console.log('Payload: ', { payload });
           getSubscription();
         });
       }}
@@ -141,12 +140,15 @@ class Subscription extends React.Component {
     </Button>
   )
 
+
+
   render() {
     const { subscriptionProps } = this.props;
     const { getSubscription, deleteSubscription, payment } = subscriptionProps;
+    const { subscription } = payment || {};
+    const { active_subscription, cancelled_subscription } = subscription || {};
 
-    const { cards, subscription: { id: subscriptionId, planId, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A" } } = payment;
-
+    const { id: subscriptionId, planId, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", next_charge_on } = active_subscription == {} ? cancelled_subscription : active_subscription || {};
     if (loading) {
       return (
         <Skeleton active />
@@ -158,9 +160,15 @@ class Subscription extends React.Component {
         <Row type='flex'>
           <React.Fragment>
             <Col span={24}>
+              {active_subscription == null && cancelled_subscription == null ? null :
+                (cancelled_subscription == null || active_subscription == null) ? this.nextBillingStat(next_charge_on) : null
+              }
+            </Col>
+            <Col span={24}>{cancelled_subscription == null ? null : this.cancelStat(next_charge_on)}</Col>
+            <Col span={24}>
               <div style={{ textAlign: "center" }}>
                 {
-                  !subscriptionId
+                  (active_subscription == null)
                     ? (null)
                     : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
                 }

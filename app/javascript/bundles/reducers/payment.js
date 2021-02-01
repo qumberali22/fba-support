@@ -8,6 +8,8 @@ const initialState = {
   default_card: '',
   subscription: {
     loading: false,
+    active_subscription: {},
+    cancelled_subscription: {},
     status: ''
   },
   invoice: {
