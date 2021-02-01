@@ -632,13 +632,9 @@ Rails.application.routes.draw do
           get :file_object
           patch :update_service_time
           patch :update_error_message
-          get :vendorasin_using_asin_or_id_value
+          get :vendorasin_using_id_values
           post :vendoritem_bulk_import
           get :vendoritems
-          get :asin_seller
-          get :seller_sku
-          get :product_type
-          get :brand
           patch :update_output_url
           post :brand_bulk_import
           post :product_type_bulk_import

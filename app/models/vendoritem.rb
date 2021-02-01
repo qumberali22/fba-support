@@ -150,6 +150,7 @@ class Vendoritem < ApplicationRecord
       product_category: try(:vendorasin).try(:product_category),
       ranked_category: try(:vendorasin).try(:raked_category),
       current_storage_fee: current_storage_fee,
+      asin_seller: try(:vendorasin).try(:asin_sellers)&.first,
     }
   end
 

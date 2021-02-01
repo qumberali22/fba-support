@@ -21,16 +21,8 @@ class Api::V3::FilesController < ActionController::API
   end
 
   def vendorasin_bulk_import
-    params[:records].flatten.reject(&:blank?).each_slice(400).each do |list|
-      Vendorasin.import(params[:columns], list.as_json, on_duplicate_key_update: params[:columns] - ["asin"])
-    end
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_update: params[:columns] - ["asin"])
     render json: {message: "Import Successfully!"}
-  end
-
-  def vendorasin_bulk_import_igonre
-    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_ignore: true)
-    vendorasins = Vendorasin.where(asin: params[:records].as_json.map{|vendorasin| vendorasin["asin"]})
-    render json: {vendorasins: vendorasins, message: "Vendorasin Import Successfully!"}
   end
 
   def brand_bulk_import
@@ -46,9 +38,14 @@ class Api::V3::FilesController < ActionController::API
   end
 
   def vendorasin_bulk_update_fees
-    Vendorasin.import(params[:columns],
-      params[:records].as_json, on_duplicate_key_update: [:commissionpct, :commissiionfee, :variableclosingfee])
-    render json: {message: "Vendorasins Fees Update Successfully!"}
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_update: params[:columns] - ["id", "asin"])
+    render json: {message: "Fee Update Successfully!"}
+  end
+
+  def vendorasin_bulk_import_igonre
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_ignore: true)
+    vendorasins = Vendorasin.where(asin: params[:records].as_json.map{|vendorasin| vendorasin["asin"]})
+    render json: {vendorasins: vendorasins.as_json(asin_seller_required: true)}
   end
 
   def vendorasins_without_outter_category
@@ -81,8 +78,8 @@ class Api::V3::FilesController < ActionController::API
     render json: {message: "Error Update Successfully!"}
   end
 
-  def vendorasin_using_asin_or_id_value
-    vendorasins = Vendorasin.where(params[:id_type].downcase => params[:id_value]).or(Vendorasin.where(asin: params[:asin]));
+  def vendorasin_using_id_values
+    vendorasins = Vendorasin.where(upc: params[:id_values]).or(Vendorasin.where(ean: params[:id_values])).or(Vendorasin.where(isbn: params[:id_values])).or(Vendorasin.where(asin: params[:asin]))
     render json: {vendorasins: vendorasins}
   end
 
@@ -99,26 +96,6 @@ class Api::V3::FilesController < ActionController::API
     @file_upload = FileUpload.find_by(id: params[:id])
     vendor_items = @file_upload.user&.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {params[:id_type] => params[:id_values]}).or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
     render json: {vendoritems: vendor_items}
-  end
-
-  def asin_seller
-    vendorasin = Vendorasin.find_by(id: params[:id])
-    render json: {asin_seller: vendorasin&.asin_sellers&.first}
-  end
-
-  def seller_sku
-    vendoritem = Vendoritem.find_by(id: params[:id])
-    render json: {seller_sku: vendoritem&.seller_sku}
-  end
-
-  def product_type
-    vendorasin = Vendorasin.find_by(id: params[:id])
-    render json: {product_type: vendorasin&.product_type}
-  end
-
-  def brand
-    vendorasin = Vendorasin.find_by(id: params[:id])
-    render json: {brand: vendorasin&.brand}
   end
 
   def update_output_url
