@@ -28,13 +28,13 @@ class Api::V3::FilesController < ActionController::API
   def brand_bulk_import
     Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_ignore: true)
     brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
-    render json: {brands: brands, message: "Brand Import Successfully!"}
+    render json: {brands: brands, message: "Brand Imported Successfully!"}
   end
 
   def product_type_bulk_import
     ProductType.import(params[:columns], params[:product_records].as_json, on_duplicate_key_ignore: true)
     product_types = ProductType.where(name: params[:product_records].as_json.map{|product| product["name"]})
-    render json: { product_types: product_types, message: "Product Type Import Successfully!"}
+    render json: { product_types: product_types, message: "Product Type Imported Successfully!"}
   end
 
   def vendorasin_bulk_update_fees
@@ -75,7 +75,7 @@ class Api::V3::FilesController < ActionController::API
 
   def update_error_message
     FileUpload.find_by(id: params[:id]).update(status: "errored", error_message: params[:error])
-    render json: {message: "Error Update Successfully!"}
+    render json: {message: "Error Updated Successfully!"}
   end
 
   def vendorasin_using_id_values
@@ -94,10 +94,12 @@ class Api::V3::FilesController < ActionController::API
 
   def vendoritems
     @file_upload = FileUpload.find_by(id: params[:id])
-    vendor_items = @file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {upc: params[:id_values]})
-    .or(@file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {ean: params[:id_values]}))
-    .or(@file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {isbn: params[:id_values]}))
-    .or(@file_upload&.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
+    return if @file_upload.nil? || @file_upload.user&.vendoritems.nil?
+
+    vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {upc: params[:id_values]})
+    .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {ean: params[:id_values]}))
+    .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {isbn: params[:id_values]}))
+    .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
     render json: {vendoritems: vendor_items.as_json(asin_seller_required: true)}
   end
 
