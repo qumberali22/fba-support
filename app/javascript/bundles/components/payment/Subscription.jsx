@@ -3,53 +3,69 @@ import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton } from '
 import moment from 'moment';
 
 class Subscription extends React.Component {
+
   componentWillMount() {
     const { subscriptionProps } = this.props;
     const { getSubscription, cancelSubscription } = subscriptionProps;
     getSubscription();
   }
 
-  allStats = (trialStart, trialEnd, nextChargeOn, planId) => {
-    return (
-      <React.Fragment>
-        <Col span={8}>
-          <div style={{ textAlign: "center" }}>
-            <Statistic
-              title="Trial Started At"
-              value={moment(trialStart).format("DD MMM, YYYY")}
-            />
-          </div>
-        </Col>
-        <Col span={8}>
+  allStats = ({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, active_subscription_status) => {
+    let trialStat, cancelStat;
+
+    if (subscriptionId == trial_subscription_id) {
+      trialStat = <><Col span={6}>
+        <div style={{ textAlign: "center" }}>
+          <Statistic
+            title="Trial Started At"
+            value={moment(trial_start).format("DD MMM, YYYY")}
+          />
+        </div>
+      </Col>
+        <Col span={6}>
           <div style={{ textAlign: "center" }}>
             <Statistic
               title="Trial End at"
-              value={moment(trialEnd).format("DD MMM, YYYY")}
+              value={moment(trial_end).format("DD MMM, YYYY")}
             />
           </div>
         </Col>
-        {
-          planId
-            ? (
-              <Col span={8}>
-                <div style={{ textAlign: "center" }}>
-                  <Statistic
-                    title="Next Billing Date"
-                    value={moment(nextChargeOn).format("DD MMM, YYYY")}
-                  />
-                </div>
-              </Col>
-            ) : (
-              <Col span={8}>
-                <div style={{ textAlign: "center" }}>
-                  <Statistic
-                    title="Cancellation Date"
-                    value={moment().format("DD MMM, YYYY")}
-                  />
-                </div>
-              </Col>
-            )
-        }
+      </>
+    }
+    if (active_subscription == null && cancelled_subscription == null) {
+      cancelStat = null
+    } else if (cancelled_subscription) {
+      cancelStat = <>
+        <Col span={6}>
+          <div style={{ textAlign: "center" }}>
+            <Statistic
+              title="Cancellation Date"
+              value={moment().format("DD MMM, YYYY")}
+            />
+          </div>
+        </Col></>
+    }
+
+
+    return (
+      <React.Fragment>
+        <Row gutter={[16, 16]}>
+          {trialStat}
+          {
+            !active_subscription_status
+              ? (
+                <Col span={6}>
+                  <div style={{ textAlign: "center" }}>
+                    <Statistic
+                      title="Next Billing Date"
+                      value={moment(next_charge_on).format("DD MMM, YYYY")}
+                    />
+                  </div>
+                </Col>)
+              : null
+          }
+          {cancelStat}
+        </Row>
       </React.Fragment>
     )
   }
@@ -91,7 +107,6 @@ class Subscription extends React.Component {
           // window.location = `${origin}/stripe/resubscribe`
 
           deleteSubscription(subscriptionId).then((payload) => {
-            console.log('Payload: ', { payload });
             getSubscription();
           });
         }}
@@ -140,27 +155,15 @@ class Subscription extends React.Component {
     </Button>
   );
 
-  showNextBillingDate = ({ active_subscription, cancelled_subscription, name, next_charge_on }) => {
-    if ((active_subscription == null && cancelled_subscription == null)) {
-      return null
-    } else if (name ? name.includes('basic') : null) {
-      return null
-    } else if ((cancelled_subscription == null || active_subscription == null) && (name ? name.includes('basic') : null)) {
-      return this.nextBillingStat(next_charge_on);
-    } else {
-      return null
-    }
-  }
-
   render() {
     const { subscriptionProps } = this.props;
-    const { getSubscription, deleteSubscription, payment } = subscriptionProps;
+    const { getSubscription, deleteSubscription, payment, current_user } = subscriptionProps || {};
     const { subscription } = payment || {};
     const { active_subscription, cancelled_subscription } = subscription || {};
+    const { trial_subscription_id } = current_user || {}
 
 
-    const { id: subscriptionId, plan, loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", next_charge_on } = active_subscription == {} ? cancelled_subscription : active_subscription || {};
-    const { name } = plan || {};
+    const { id: subscriptionId, loading, trial_end, trial_start, next_charge_on } = active_subscription == null ? cancelled_subscription || {} : active_subscription || {};
 
     if (loading) {
       return (
@@ -173,9 +176,12 @@ class Subscription extends React.Component {
         <Row type='flex'>
           <React.Fragment>
             <Col span={24}>
-              {this.showNextBillingDate({ active_subscription, cancelled_subscription, name, next_charge_on })}
+              {active_subscription !== null ?
+                this.allStats({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, false)
+                :
+                this.allStats({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, true)
+              }
             </Col>
-            <Col span={24}>{cancelled_subscription == null ? null : this.cancelStat(next_charge_on)}</Col>
             <Col span={24}>
               <div style={{ textAlign: "center" }}>
                 {

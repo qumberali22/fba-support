@@ -69,7 +69,9 @@ const getInterval = (interval) => {
 }
 
 export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
-  const { plans, loading } = payment || {};
+  const { plans, loading, subscription } = payment || {};
+  const { active_subscription } = subscription || {};
+  const { qb_plan_id } = active_subscription || {};
 
   useEffect(() => {
     getPlans();
@@ -94,15 +96,16 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                 key={plan_id}
                 actions={[
                   <Button
+                    disabled={qb_plan_id == plan_id}
                     onClick={selectedPlan == plan_id ? null : () => onChangePlan(plan_id)}
                     type={selectedPlan == plan_id ? 'primary' : 'default'}>
-                    {selectedPlan == plan_id ? 'Subscribed' : `Subscribe $${round((amount / 100), 2).toFixed(2)}`}
+                    {selectedPlan == plan_id ? 'Subscribed' : `Subscribe $${round((amount), 2).toFixed(2)}`}
                   </Button>
                 ]}
                 title={
                   <div>
                     <span>{name}</span>
-                    <div style={{ fontSize: 11, color: '#808080' }}>${round((amount / 100), 2).toFixed(2)}/{getInterval(interval)}</div>
+                    <div style={{ fontSize: 11, color: '#808080' }}>${round((amount), 2).toFixed(2)}/{getInterval(interval)}</div>
                   </div>
                 }
                 style={{

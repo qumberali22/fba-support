@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Icon, Popover, Form } from 'antd';
+import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Icon, Popover, Form, Tooltip } from 'antd';
 import SubscriptionInfo from './Subscription';
 import InvoiceGrid from './InvoiceGrid';
 import PlaidLink from "react-plaid-link";
@@ -173,6 +173,18 @@ class PaymentForm extends React.Component {
     }
   }
 
+  subscriptionStat = ({ active_subscription, cancelled_subscription, planId, planName }) => {
+    if (active_subscription == null && cancelled_subscription !== null) {
+      return <div>You have currently subscribed <strong>{planName}</strong> and will be cancelled after current billing cycle.</div>
+    } else if (planId) {
+      return <div>You have currently subscribed <strong>{planName}</strong></div>
+    } else {
+      return <div>
+        You are not subscribed to any plan!
+    </div>
+    }
+  }
+
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps, form } = this.props;
@@ -181,7 +193,7 @@ class PaymentForm extends React.Component {
     const { active_subscription, cancelled_subscription } = subscription || {};
     const { email, name } = current_user;
 
-    const { qb_plan_id: planId } = active_subscription || {};
+    const { qb_plan_id: planId } = active_subscription ? active_subscription || {} : cancelled_subscription || {};
     const { getFieldDecorator } = form;
     const { name: planName } = plans.find(({ id }) => id == planId) || {};
     return (
@@ -213,14 +225,14 @@ class PaymentForm extends React.Component {
                     onClick={() => this.setState({ isCardModalOpen: true })}>
                     Add Card
                   </Button>
-                  <div style={{ marginRight: '10px' }}>OR</div>
+                  {/* <div style={{ marginRight: '10px' }}>OR</div>
                   <Button
                     key='4'
                     icon='bank'
                     onClick={() => this.setState({ isAddBankModalOpen: true })}
                   >
                     Add Bank Account
-                    </Button>
+                    </Button> */}
                 </div>
               )
             }
@@ -229,18 +241,16 @@ class PaymentForm extends React.Component {
         {this.showCouponTemplate()}
         <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
           {
-            planId ?
-              <div>You have currently subscribed <strong>{planName}</strong></div>
-              :
-              <div>
-                You are not subscribed to any plan!
-              </div>
+            this.subscriptionStat({ active_subscription, cancelled_subscription, planId, planName })
           }
-          <Button
-            type='link'
-            onClick={() => this.setState({ isChangePlanOpen: true })}>
-            {planId ? 'Change Plan' : 'Subscribe to Plan'}
-          </Button>
+          <Tooltip title="Add Payment Details First">
+            <Button
+              type='link'
+              disabled={cards && cards.length < 0}
+              onClick={() => this.setState({ isChangePlanOpen: true })}>
+              {planId ? 'Change Plan' : 'Subscribe to Plan'}
+            </Button>
+          </Tooltip>
         </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />

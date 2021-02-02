@@ -120,9 +120,13 @@ export const getCardsForUser = (id) => (dispatch) => {
 
     return dispatch({ type: 'GET_CUSTOMER_CARDS_FAILED' });
   }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
     notification.error({
       message: 'GET CUSTOMER CARDS',
-      description: error.message,
+      description: message || error.message,
       top: 65
     });
 
