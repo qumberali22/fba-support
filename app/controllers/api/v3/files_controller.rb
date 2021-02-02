@@ -94,7 +94,7 @@ class Api::V3::FilesController < ActionController::API
 
   def vendoritems
     @file_upload = FileUpload.find_by(id: params[:id])
-    vendor_items = @file_upload.user&.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {params[:id_type] => params[:id_values]}).or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
+    vendor_items = @file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {params[:id_type] => params[:id_values]}).or(@file_upload&.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
     render json: {vendoritems: vendor_items}
   end
 
