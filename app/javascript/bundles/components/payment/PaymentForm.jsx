@@ -243,7 +243,7 @@ class PaymentForm extends React.Component {
           {
             this.subscriptionStat({ active_subscription, cancelled_subscription, planId, planName })
           }
-          <Tooltip title="Add Payment Details First">
+          <Tooltip title={cards.length < 0 ? "Add Payment Details First" : ''}>
             <Button
               type='link'
               disabled={cards && cards.length < 0}
