@@ -110,7 +110,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def as_json(options={ asin_seller_required: false })
-    hash = {
+    json_record = {
             id: id,
             upc: upc,
             asin: asin.presence || try(:vendorasin).try(:asin),
@@ -152,7 +152,7 @@ class Vendoritem < ApplicationRecord
             current_storage_fee: current_storage_fee,
             asin_seller: try(:vendorasin).try(:asin_sellers)&.first,
           }
-    hash.delete_if{ hash[:asin_seller] unless options[:asin_seller_required]}
+    json_record.delete_if{ json_record[:asin_seller] unless options[:asin_seller_required]}
   end
 
   def sellersku
