@@ -94,8 +94,11 @@ class Api::V3::FilesController < ActionController::API
 
   def vendoritems
     @file_upload = FileUpload.find_by(id: params[:id])
-    vendor_items = @file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {params[:id_type] => params[:id_values]}).or(@file_upload&.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
-    render json: {vendoritems: vendor_items}
+    vendor_items = @file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {upc: params[:id_values]})
+    .or(@file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {ean: params[:id_values]}))
+    .or(@file_upload.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {isbn: params[:id_values]}))
+    .or(@file_upload&.user&.vendoritems&.joins(:vendorasin).where(vendor_id: @file_upload&.vendor&.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
+    render json: {vendoritems: vendor_items.as_json(asin_seller_required: true)}
   end
 
   def update_output_url
