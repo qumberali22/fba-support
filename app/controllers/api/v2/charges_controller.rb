@@ -30,7 +30,7 @@ class Api::V2::ChargesController < ActionController::API
         success: true
       }, status: 200
     else
-      render json: {sources: [], success: false, message: "User has not added the valid payment details!"}, status: 422
+      render json: {sources: [], success: false, message: "Please add payment details (card or bank)!"}, status: 422
     end
   end
 
@@ -233,6 +233,7 @@ class Api::V2::ChargesController < ActionController::API
     ((render json: {success: false, message: "Please choose valid payment plan!"}, status: 422);return) if plan.blank?
     subscription = current_user.qb_subscription
     ((render json: {success: false, message: "You are already on same plan!"}, status: 422);return) if subscription && (plan.id == subscription.qb_plan_id)
+    ((render json: {success: false, message: "Please add source!"}, status: 422);return) if current_user.qb_customer_id.blank? || current_user.default_qb_source_id.blank?
     if subscription
       if subscription.plan_upgraded(plan)
         credit = calculacte_bill(subscription)
@@ -255,6 +256,11 @@ class Api::V2::ChargesController < ActionController::API
         if cancelled_subscription.plan_upgraded(plan)
           credit = calculacte_bill(cancelled_subscription)
           charge_amount = plan.amount - credit
+        else
+          subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "stand_by").first_or_create
+          subscription.update(qb_plan_id: plan.id)
+          render json: {success: true, message: "New subscription is attached will be enabled auto after your current subscription finish, as you were charged for 30 days!"}, status: 200
+          return
         end
         cancelled_subscription.destroy
       end
