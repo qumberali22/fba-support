@@ -256,6 +256,11 @@ class Api::V2::ChargesController < ActionController::API
         if cancelled_subscription.plan_upgraded(plan)
           credit = calculacte_bill(cancelled_subscription)
           charge_amount = plan.amount - credit
+        else
+          subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "stand_by").first_or_create
+          subscription.update(qb_plan_id: plan.id)
+          render json: {success: true, message: "New subscription is attached will be enabled auto after your current subscription finish, as you were charged for 30 days!"}, status: 200
+          return
         end
         cancelled_subscription.destroy
       end
