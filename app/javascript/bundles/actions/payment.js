@@ -652,6 +652,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
   }).catch((error) => {
+
     let errorMessage = null;
     const { response } = error;
     const { data } = response || {};
@@ -698,6 +699,7 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
   }).catch((error) => {
+
     let errorMessage = null;
     const { response } = error;
     const { data } = response || {};
