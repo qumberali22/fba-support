@@ -30,9 +30,9 @@ module ChargesHelper
     creds = quickbooks_creds(creds_for)
     if (creds.expires_at < DateTime.now)
       if creds_for == "distro"
-        oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], (Rails.env == "production") ? "production" : "development" )
+        oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env )
       else
-        oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], (Rails.env == "production") ? "production" : "development" )
+        oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
       result = oauth_client.token.refresh_tokens(creds.refresh_token)
       creds.update(access_token: result.access_token, expires_at: (DateTime.now + 55.minutes))
