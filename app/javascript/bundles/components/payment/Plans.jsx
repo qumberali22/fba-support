@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Card, Button, Icon, Spin } from 'antd';
+import { Card, Button, Icon, Spin, Tooltip } from 'antd';
 import { round } from 'lodash';
 
 const basicPlanAttributes = [{
@@ -95,12 +95,14 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
               <Card
                 key={plan_id}
                 actions={[
-                  <Button
-                    disabled={qb_plan_id == plan_id}
-                    onClick={selectedPlan == plan_id ? null : () => onChangePlan(plan_id)}
-                    type={selectedPlan == plan_id ? 'primary' : 'default'}>
-                    {selectedPlan == plan_id ? 'Subscribed' : `Subscribe $${round((amount), 2).toFixed(2)}`}
-                  </Button>
+                  <Tooltip title={qb_plan_id == plan_id ? 'This Subscription is Currently Subscribed' : ''}>
+                    <Button
+                      disabled={qb_plan_id == plan_id}
+                      onClick={selectedPlan == plan_id ? null : () => onChangePlan(plan_id)}
+                      type={selectedPlan == plan_id ? 'primary' : 'default'}>
+                      {selectedPlan == plan_id ? 'Subscribed' : `Subscribe $${round((amount), 2).toFixed(2)}`}
+                    </Button>
+                  </Tooltip>
                 ]}
                 title={
                   <div>
