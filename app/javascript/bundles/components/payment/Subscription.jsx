@@ -49,7 +49,7 @@ class Subscription extends React.Component {
 
     return (
       <React.Fragment>
-        <Row gutter={[16, 16]}>
+        <Row>
           {trialStat}
           {
             !active_subscription_status
