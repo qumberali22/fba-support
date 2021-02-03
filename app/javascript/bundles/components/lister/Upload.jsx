@@ -89,7 +89,7 @@ class UploadForm extends React.Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    const { form } = this.props;
+    const { form, submitWalkmartFile, setFetching } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
@@ -108,14 +108,19 @@ class UploadForm extends React.Component {
 
         const filename = this.constructFileName();
 
+        setFetching({ fetching: true });
         upload({
           name: filename,
           json: dataToBeUploaded,
           url: '/api/v2/file_uploads/presiged_url',
-          onProgress: (data) => console.log('......', data),
-          onSuccess: (data) => console.log('......', data),
+          onSuccess: ({ url }) => {
+            submitWalkmartFile({ url }).then(({ isSuccess }) => {
+              if (!isSuccess) return;
+              this.clearFieldsAndFileData();
+            })
+          },
           onError: (data) => console.log('......', data)
-        })
+        });
 
         if (error) {
           notification.error({
@@ -169,7 +174,7 @@ class UploadForm extends React.Component {
   }
 
   render() {
-    const { form } = this.props;
+    const { form, fetching } = this.props;
     const { fileList, fileColumns } = this.state;
     const { getFieldDecorator } = form;
 
@@ -259,10 +264,12 @@ class UploadForm extends React.Component {
                       <div style={{ textAlign: 'center' }}>
                         <Form.Item>
                           <Button
+                            loading={fetching}
                             htmlType='submit'
                             icon='upload'
                             onClick={this.handleSubmit}
                             type="primary">
+                              Upload Walmart File
                           </Button>
                         </Form.Item>
                       </div>

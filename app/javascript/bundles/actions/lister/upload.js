@@ -1,28 +1,49 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_REQUEST' });
+export const submitWalkmartFile = ({ url }) => (dispatch) => {
+  dispatch({
+    type: 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST',
+    payload: { fetching: true }
+  });
 
   return axios({
-    method: 'get',
-    url: '/api/v2/storage_invoices/users'
-  }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    if (!(isEmpty(data)) && (data.message)) {
-      notification.error({
-        message: 'GET USERS FOR STORAGE INVOICES',
+    method: 'POST',
+    url: '/api/v2/file_uploads/submit_walmart_file',
+    data: { url }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
+        payload: { fetching: false }
+      });
+
+      notification.success({
+        message: 'SUBMIT WALMART FILE',
         description: data.message,
         top: 65
       });
-      return dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_FAILED' });
-    }
+      return { isSuccess: true };
+    })
+    .catch(({ response, message }) => {
     notification.error({
-      message: 'GET USERS FOR STORAGE INVOICES',
-      description: error.message,
+      message: 'SUBMIT WALMART FILE',
+      description: response?.data?.message || message,
       top: 65
     });
-    return dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_FAILED' });
+
+    dispatch({
+      type: 'SUBMIT_WALMART_FILE_FOR_JSON_FAILED',
+      payload: { fetching: false }
+    });
+
+    return { isSuccess: false };
   });
 };
+
+export const setFetching = ({ fetching }) => (dispatch) => {
+  dispatch({
+    type: 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST',
+    payload: { fetching }
+  });
+}
