@@ -38,12 +38,23 @@ export const getUserCards = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/distro_charges/list_cards?user_id=${id}`
   }).then(({ data }) => {
-    const { success, cards } = data;
-    if (success) {
-      const { result } = cards || {};
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: result });
+    const { success, cards } = data || {};
+    const { result, message } = cards || {};
+    let error = null;
+    if (message.includes('invalid_grant')) {
+      error = 'Invalid Grant'
     }
-    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+    if (success && result !== {}) {
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: result });
+    } else {
+      notification.error({
+        message: 'GET USER CARDS FAILED',
+        description: error || 'Cards cannot be fetched',
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+    }
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({

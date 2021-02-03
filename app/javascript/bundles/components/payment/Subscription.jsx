@@ -13,7 +13,7 @@ class Subscription extends React.Component {
   allStats = ({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, active_subscription_status) => {
     let trialStat, cancelStat;
 
-    if (subscriptionId == trial_subscription_id) {
+    if ((subscriptionId == trial_subscription_id && trial_subscription_id)) {
       trialStat = <><Col span={6}>
         <div style={{ textAlign: "center" }}>
           <Statistic
@@ -89,30 +89,6 @@ class Subscription extends React.Component {
           value={canceleDate === 'N/A' ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
         />
       </div>
-    </Col>
-  )
-
-  resubscribeButton = (cards) => (
-    <Col span={6} offset={11}>
-      <Button
-        onClick={() => {
-          if (!cards || !cards.length) {
-            return notification.warn({
-              message: 'CARD',
-              description: 'Please add a valid card to Re-Subscribe',
-              top: 65
-            });
-          }
-          // const { origin } = window.location;
-          // window.location = `${origin}/stripe/resubscribe`
-
-          deleteSubscription(subscriptionId).then((payload) => {
-            getSubscription();
-          });
-        }}
-        type="primary">
-        Re-Subscribe
-      </Button>
     </Col>
   )
 
