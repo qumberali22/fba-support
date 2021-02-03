@@ -41,7 +41,7 @@ export const getUserCards = (id) => (dispatch) => {
     const { success, cards } = data || {};
     const { result, message, code } = cards || {};
     let error = null;
-    if (message.includes('invalid_grant')) {
+    if (code == 422) {
       error = 'Not Authorized'
     }
     if (success && code !== 422) {
