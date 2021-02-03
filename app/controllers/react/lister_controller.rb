@@ -1,0 +1,7 @@
+class React::ListerController < ApplicationController
+    before_action :authenticate_user!
+  
+    def index
+    end
+  
+  end

@@ -138,6 +138,10 @@
     <% if controller?("react/incomming_pos") %>
       <%= javascript_pack_tag 'incomming-pos-bundle' %>
     <% end %>
+
+    <% if controller?("react/lister") %>
+      <%= javascript_pack_tag 'lister-bundle' %>
+    <% end %>
   </head>
   <body>
     <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
