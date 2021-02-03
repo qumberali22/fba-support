@@ -13,7 +13,7 @@ class Subscription extends React.Component {
   allStats = ({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, active_subscription_status) => {
     let trialStat, cancelStat;
 
-    if (subscriptionId == trial_subscription_id) {
+    if ((subscriptionId == trial_subscription_id && trial_subscription_id)) {
       trialStat = <><Col span={6}>
         <div style={{ textAlign: "center" }}>
           <Statistic
