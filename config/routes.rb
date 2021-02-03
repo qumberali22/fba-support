@@ -625,27 +625,21 @@ Rails.application.routes.draw do
         collection do
           get :fetch_all_users_clients
           patch :update_mws_key_status
-          post :vendorasin_bluck_import
-          post :brand_and_product_type
-          get :vendorasin
-          post :create_vendorasin
-          patch :update_vendorasin_commission_fee
-          patch :update_vendorasin_variableclosing_fee
-          patch :update_vendorasin_fbafee
+          post :vendorasin_bulk_import
           get :vendorasins_without_outter_category
           get :vendorasins_with_outter_category
           get :vendorasins
           get :file_object
           patch :update_service_time
           patch :update_error_message
-          get :vendorasin_using_asin_or_id_value
-          post :vendoritem_bluck_import
+          get :vendorasin_using_id_values
+          post :vendoritem_bulk_import
           get :vendoritems
-          get :asin_seller
-          get :seller_sku
-          get :product_type
-          get :brand
           patch :update_output_url
+          post :brand_bulk_import
+          post :product_type_bulk_import
+          post :vendorasin_bulk_import_igonre
+          post :vendorasin_bulk_update_fees
         end
       end
     end
