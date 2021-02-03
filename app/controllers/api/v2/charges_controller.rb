@@ -267,22 +267,12 @@ class Api::V2::ChargesController < ActionController::API
       subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "active").first_or_create
       subscription.update(qb_plan_id: plan.id)
       if current_user.trial_start_at.blank?
-        trial_start_at_on_stripe = check_for_trial_on_stripe
-        trial_start_at = (trial_start_at_on_stripe.present?) ? Time.at(trial_start_at_on_stripe) : DateTime.now
-        current_user.update_columns(trial_start_at: trial_start_at, trial_subscription_id: subscription.id)
+        current_user.update_columns(trial_start_at: DateTime.now, trial_subscription_id: subscription.id)
         render json: {success: true, message: "Subscribed successfully!"}, status: 200
       else
         result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
         render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
       end
-    end
-  end
-
-  def check_for_trial_on_stripe
-    begin
-      Stripe::Subscription.retrieve(current_user.stripe_subscription_id).trial_start
-    rescue
-      nil
     end
   end
 
