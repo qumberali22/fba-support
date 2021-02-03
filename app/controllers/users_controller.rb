@@ -143,7 +143,9 @@ class UsersController < ApplicationController
   def user_params
     page = params[:page]
     if page.nil? && page != 'profile'
-      params.require(:user).permit(:email, :password, :password_confirmation, :role_id)
+      params.require(:user).permit(:email, :password, :password_confirmation,
+                                   :role_id, :walmart_consumer_key,
+                                   :walmart_secret_key)
     else
       params.require(:user).permit(:email, :password, :password_confirmation,
                                    :seller_id, :mws_access_token,
@@ -156,9 +158,12 @@ class UsersController < ApplicationController
   def user_params_without_password
     page = params[:page]
     if page.nil? && page != 'profile'
-      params.require(:user).permit(:email, :role_id)
+      params.require(:user).permit(:email, :role_id, :walmart_consumer_key,
+                                   :walmart_secret_key)
     else
-      params.require(:user).permit(:email, :seller_id, :mws_access_token, :first_name, :last_name)
+      params.require(:user).permit(:email, :seller_id, :mws_access_token,
+                                   :first_name, :last_name,
+                                   :walmart_consumer_key, :walmart_secret_key)
     end
 
   end

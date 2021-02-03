@@ -711,7 +711,7 @@ class User < ApplicationRecord
           "mws.authToken": mws_access_token
         }
       }
-      
+
       response = HTTParty.put(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(
@@ -719,5 +719,16 @@ class User < ApplicationRecord
         data: { user_id: id, error: "Error in Repricer #{e}"}
       )
     end
+  end
+
+  def account_title_for_lister
+    "Walmart-#{user_name}".upcase
+  end
+
+  def walmart_creds
+    {
+      consumer_key: walmart_consumer_key,
+      secret_key: walmart_secret_key
+    }
   end
 end

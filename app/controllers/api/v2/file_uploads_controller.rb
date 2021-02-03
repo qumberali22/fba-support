@@ -117,11 +117,18 @@ class Api::V2::FileUploadsController < ActionController::API
   end
 
   def submit_walmart_file
-    s3_file_path = "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}"
-    file_data = open("http://" + s3_file_path).read
+    payload = {
+      account_title: current_user.account_title_for_lister,
+      walmart_public_key: current_user.walmart_consumer_key,
+      walmart_secret_key: current_user.walmart_secret_key,
+      user_id: current_user.id
+    }
+    # file_data = open("http://" + s3_file_path).read
+    # ENV["LISTER_APP_URL"] = "https://bdf2cdcce323.ngrok.io/api/start_listing"
+    # response = HTTParty.post(ENV["LISTER_APP_URL"], body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
     render json: {
       success: true,
-      message: "File is ready to be pushed"
+      message: "File processing started!"
     }
   end
 
