@@ -11,7 +11,9 @@ class ChargeSubscription
       subscription = pick_subscription(user)
       next unless subscription
       plan = subscription.qb_plan
-      charge_from_qb(plan.amount, user, subscription)
+      sales_stats = user.sales_data(Time.now - 1.month, Time.now)
+      amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
+      charge_from_qb(amount, user, subscription)
     end
   end
 
