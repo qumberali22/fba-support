@@ -39,12 +39,12 @@ export const getUserCards = (id) => (dispatch) => {
     url: `/api/v2/distro_charges/list_cards?user_id=${id}`
   }).then(({ data }) => {
     const { success, cards } = data || {};
-    const { result, message } = cards || {};
+    const { result, message, code } = cards || {};
     let error = null;
     if (message.includes('invalid_grant')) {
       error = 'Invalid Grant'
     }
-    if (success && result !== {}) {
+    if (success && code !== 422) {
       return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: result });
     } else {
       notification.error({
