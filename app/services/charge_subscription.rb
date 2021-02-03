@@ -4,6 +4,7 @@ class ChargeSubscription
   def generate_workers
     User.joins(:qb_subscriptions).where.not(users: {trial_start_at: nil}).distinct.each do |user|
       next unless user.valid_subscription
+      next if user.default_qb_source_id
       next if user.qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.qb_subscription.id
       next if user.cancelled_qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.cancelled_qb_subscription.id
       next if (user.qb_subscription && user.qb_subscription.last_charged_at.present?) && (user.qb_subscription.last_charged_at > 30.days.ago)
