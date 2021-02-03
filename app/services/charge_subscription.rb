@@ -13,7 +13,8 @@ class ChargeSubscription
       plan = subscription.qb_plan
       sales_stats = user.sales_data(Time.now - 1.month, Time.now)
       amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
-      charge_from_qb(amount, user, subscription)
+      charge = charge_from_qb(amount, user, subscription)
+      user.update_columns(valid_subscription: false) if (charge[:result]["status"] != 200) && (subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 )
     end
   end
 
