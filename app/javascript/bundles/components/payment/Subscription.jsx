@@ -92,30 +92,6 @@ class Subscription extends React.Component {
     </Col>
   )
 
-  resubscribeButton = (cards) => (
-    <Col span={6} offset={11}>
-      <Button
-        onClick={() => {
-          if (!cards || !cards.length) {
-            return notification.warn({
-              message: 'CARD',
-              description: 'Please add a valid card to Re-Subscribe',
-              top: 65
-            });
-          }
-          // const { origin } = window.location;
-          // window.location = `${origin}/stripe/resubscribe`
-
-          deleteSubscription(subscriptionId).then((payload) => {
-            getSubscription();
-          });
-        }}
-        type="primary">
-        Re-Subscribe
-      </Button>
-    </Col>
-  )
-
   retryInvoice = (
     <Button
       type='dashed'
