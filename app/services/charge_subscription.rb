@@ -5,14 +5,13 @@ class ChargeSubscription
     User.joins(:qb_subscriptions).distinct.each do |user|
       next if user.qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.qb_subscription.id
       next if user.cancelled_qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.cancelled_qb_subscription.id
-      next if (user.qb_subscription || user.cancelled_qb_subscription) && ( (user.qb_subscription && user.qb_subscription&.end_date > DateTime.now) || (user.cancelled_qb_subscription && user.cancelled_qb_subscription&.end_date > DateTime.now) )
+      next if (user.qb_subscription && user.qb_subscription.last_charged_at.present?) && (user.qb_subscription.last_charged_at > 30.days.ago)
+      # next if (user.qb_subscription || user.cancelled_qb_subscription) && ( (user.qb_subscription && user.qb_subscription&.end_date > DateTime.now) || (user.cancelled_qb_subscription && user.cancelled_qb_subscription&.end_date > DateTime.now) )
 
       subscription = pick_subscription(user)
       next unless subscription
-      last_charged_at = subscription.last_charged_at
       plan = subscription.qb_plan
-      next if ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == subscription.id
-      charge_from_qb(plan.amount, user, subscription) if (last_charged_at.nil?) || (last_charged_at < 30.days.ago)
+      charge_from_qb(plan.amount, user, subscription)
     end
   end
 
