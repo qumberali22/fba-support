@@ -60,11 +60,15 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
 #
 # Indexes
 #
@@ -707,7 +711,7 @@ class User < ApplicationRecord
           "mws.authToken": mws_access_token
         }
       }
-      
+
       response = HTTParty.put(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(
@@ -715,5 +719,16 @@ class User < ApplicationRecord
         data: { user_id: id, error: "Error in Repricer #{e}"}
       )
     end
+  end
+
+  def account_title_for_lister
+    "Walmart-#{user_name}".upcase
+  end
+
+  def walmart_creds
+    {
+      consumer_key: walmart_consumer_key,
+      secret_key: walmart_secret_key
+    }
   end
 end

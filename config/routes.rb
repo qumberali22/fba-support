@@ -255,6 +255,7 @@ Rails.application.routes.draw do
         collection do
           get :presiged_url
           post :initiate_file_processing
+          post :submit_walmart_file
         end
         member do
           get :processing
