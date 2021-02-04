@@ -829,7 +829,7 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
 
   return axios({
     method: 'POST',
-    url: `${process.env.INTUIT_URL}/quickbooks/v4/payments/tokens`,
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },

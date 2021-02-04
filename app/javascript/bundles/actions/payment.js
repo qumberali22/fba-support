@@ -633,7 +633,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
 
   return axios({
     method: 'POST',
-    url: `${process.env.INTUIT_URL}/quickbooks/v4/payments/tokens`,
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -679,7 +679,7 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
 
   return axios({
     method: 'POST',
-    url: `${process.env.INTUIT_URL}/quickbooks/v4/payments/tokens`,
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
