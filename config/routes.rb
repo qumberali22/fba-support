@@ -616,6 +616,9 @@ Rails.application.routes.draw do
         collection do
           get :orders
         end
+        member do
+          put :walmart_account_status
+        end
       end
 
       resources :mws_order_items,  only: [:update]
@@ -623,6 +626,29 @@ Rails.application.routes.draw do
       resources :qb_subscriptions, only: [:index, :create, :update, :destroy] do
         collection do
           get :plans
+        end
+      end
+    end
+    namespace :v3 do
+      resources :files do
+        collection do
+          get :fetch_all_users_clients
+          patch :update_mws_key_status
+          post :vendorasin_bulk_import
+          get :vendorasins_without_outter_category
+          get :vendorasins_with_outter_category
+          get :vendorasins
+          get :file_object
+          patch :update_service_time
+          patch :update_error_message
+          get :vendorasin_using_id_values
+          post :vendoritem_bulk_import
+          get :vendoritems
+          patch :update_output_url
+          post :brand_bulk_import
+          post :product_type_bulk_import
+          post :vendorasin_bulk_import_igonre
+          post :vendorasin_bulk_update_fees
         end
       end
     end
@@ -784,6 +810,8 @@ Rails.application.routes.draw do
   get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
+  get '/react/reprice/user-guide' => 'react/reprice#user_guide'
+  get '/react/reprice/walk-through' => 'react/reprice#walk_through'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
   get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
