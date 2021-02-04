@@ -159,7 +159,7 @@ class UploadForm extends React.Component {
 
   downloadSampleFile = () => {
     const sampleList = [
-      { sourceUrl: 'ZX-H3UR-I3W8', destinationUrl: 'ZX-H3UR-I3W8-22' },
+      { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
     ];
 
     const headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
@@ -222,7 +222,7 @@ class UploadForm extends React.Component {
                               rules: [
                                 {
                                   required: true,
-                                  message: 'Please enter a SKU',
+                                  message: 'Please select source URL',
                                 }
                               ]
                             })(
@@ -245,7 +245,7 @@ class UploadForm extends React.Component {
                               rules: [
                                 {
                                   required: true,
-                                  message: 'Please enter a website name',
+                                  message: 'Please select destination URL',
                                 },
                               ]
                             })(
