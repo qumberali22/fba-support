@@ -134,6 +134,8 @@ class User < ApplicationRecord
   has_one   :po_stat
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
+  validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
+  validates :walmart_secret_key,   uniqueness: true, allow_nil: true, allow_blank: true
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
