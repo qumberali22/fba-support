@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
-  before_action :check_mws_keys, :check_basic_plan, :check_company
+  before_action :check_mws_keys, :check_basic_plan, :check_company, :is_data_synced
 
   impersonates :user
 
@@ -31,6 +31,25 @@ class ApplicationController < ActionController::Base
     if (current_user.normal_user? and current_user.with_basic_plan? and current_user.is_not_special_user?)
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
       return
+    end
+  end
+
+  def is_data_synced
+    return unless current_user
+    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        @is_repricer_data_synced = false
+      else
+        @is_repricer_data_synced = response['dataSynced']
+        @is_repricer_enabled = response['repricerEnabled']
+        @is_repricer_live = response['isRepricerLive']
+      end
+    rescue => e
+      @is_repricer_data_synced = false
     end
   end
 

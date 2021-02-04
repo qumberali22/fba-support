@@ -76,16 +76,9 @@ class Settings extends React.Component {
   }
 
   componentDidMount() {
-    this.props.isDataSynced()
-      .then(() => {
-        if (this.props.Setting.dataSynced === true) {
-          this.getGraphData();
-          this.props.getAllProductStats({ userId: this.props.currentUser.id});
-          this.props.getSaleStats();
-        } else if (this.props.Setting.dataSynced === false) {
-          this.setState({ showSyncSpin: true });
-        }
-      });
+    this.getGraphData();
+    this.props.getAllProductStats({ userId: this.props.currentUser.id });
+    this.props.getSaleStats();
   }
 
   setCustomPeriod = (customPeriod) => {

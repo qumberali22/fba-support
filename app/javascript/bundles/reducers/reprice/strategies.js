@@ -185,5 +185,3 @@ export const Strategies = (state = initialState, action) => {
       return state;
   }
 };
-
-export const currentUser = (state = initialState) => state;

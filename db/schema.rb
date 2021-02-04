@@ -176,6 +176,7 @@ ActiveRecord::Schema.define(version: 20210126122018) do
     t.string   "process_status"
     t.text     "error_message",        limit: 65535
     t.integer  "bundle_quantity"
+    t.boolean  "is_walmart_plus_account",               default: false
     t.index ["user_id", "site_name", "site_identifier", "amazon_identifier"], name: "user_drop_ship_map", unique: true, using: :btree
     t.index ["user_id"], name: "index_drop_ship_mappings_on_user_id", using: :btree
   end

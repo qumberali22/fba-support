@@ -36,6 +36,7 @@
 #  received_at                :datetime
 #  invoice_urls               :text(65535)
 #  received_after_approval    :boolean          default(TRUE)
+
 #  distro_qb_charge_id        :string(255)
 #
 # Indexes

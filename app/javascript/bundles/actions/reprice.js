@@ -344,13 +344,13 @@ export const getPriceHistories = () => (dispatch, getState) => {
 
 export const getRepricerStatus = () => (dispatch, getState) => {
   dispatch({ type: 'GET_REPRICER_STATUS_REQUEST' });
-  const { _id } = getState().currentUser;
+  const { id } = getState().currentUser;
 
   return axios({
     method: 'get',
     url: '/api/v2/repricer/get_repricer_status',
     params: {
-      _id
+      _id: id
     }
   }).then(({ data }) => {
     const { success, error, user } = data;
@@ -441,25 +441,22 @@ export const enableRepricer = (user) => (dispatch) => {
       user
     }
   }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      notification.success({
-        message: 'Enable Repricer',
-        description: 'Repricer has been Enabled Successfully.',
-        top: 65
-      });
-
-      return dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
-    }
-
     const { error } = data;
-    notification.error({
+    if (error) throw new Error(error);
+
+    notification.success({
       message: 'Enable Repricer',
-      description: error,
+      description: 'Repricer has been Enabled Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+    dispatch({
+      type: 'CHANGE_CURRENT_USER_VALUE',
+      payload: { is_repricer_enabled: true }
+    });
+
+    return dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
+
   }).catch((error) => {
     notification.error({
       message: 'Enable Repricer',
@@ -470,7 +467,7 @@ export const enableRepricer = (user) => (dispatch) => {
   });
 };
 
-export const setRepricerMode = (_id, mode) => (dispatch) => {
+export const setRepricerMode = (id, mode) => (dispatch) => {
   dispatch({ type: 'SET_REPRICER_MODE_REQUEST' });
 
   return axios({
@@ -478,30 +475,27 @@ export const setRepricerMode = (_id, mode) => (dispatch) => {
     url: '/api/v2/repricer/set_repricer_mode',
     params: {
       repricer: {
-        _id,
+        id,
         mode
       }
     }
   }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      notification.success({
-        message: 'Repricer Mode',
-        description: 'Repricer Mode has been Changed Successfully.',
-        top: 65
-      });
-
-      return dispatch({ type: 'SET_REPRICER_MODE_SUCCESS', payload: { isRepricerLive: (mode === 'live') } });
-    }
-
     const { error } = data;
-    notification.error({
+    if (error) throw new Error(error);
+
+    notification.success({
       message: 'Repricer Mode',
-      description: error,
+      description: 'Repricer Mode has been Changed Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'SET_REPRICER_MODE_FAILED' });
+    dispatch({
+      type: 'CHANGE_CURRENT_USER_VALUE',
+      payload: { is_repricer_live: mode == 'live' ? true : false }
+    });
+
+    return dispatch({ type: 'SET_REPRICER_MODE_SUCCESS', payload: { isRepricerLive: (mode === 'live') } });
+
   }).catch((error) => {
     notification.error({
       message: 'Repricer Mode',
@@ -557,30 +551,27 @@ export const assignStrategy = (strategyId, productsList) => (dispatch) => {
 
 export const disableRepricer = () => (dispatch, getState) => {
   dispatch({ type: 'DISABLE_REPRICER_REQUEST' });
-  const { _id } = getState().currentUser;
+  const { id } = getState().currentUser;
 
   return axios({
     method: 'delete',
-    url: `/api/v2/repricer/${_id}/unsubscribe_repricer`
+    url: `/api/v2/repricer/${id}/unsubscribe_repricer`
   }).then(({ data }) => {
-    const { success, error } = data;
-    if (success) {
-      notification.success({
-        message: 'Disable Repricer',
-        description: 'Repricer has been Disabled Successfully.',
-        top: 65
-      });
+    const { error } = data;
+    if (error) throw new Error(error);
 
-      return dispatch({ type: 'DISABLE_REPRICER_SUCCESS' });
-    }
-
-    notification.error({
+    notification.success({
       message: 'Disable Repricer',
-      description: error,
+      description: 'Repricer has been Disabled Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'DISABLE_REPRICER_FAILED' });
+    dispatch({
+      type: 'CHANGE_CURRENT_USER_VALUE',
+      payload: { is_repricer_enabled: false }
+    });
+
+    return dispatch({ type: 'DISABLE_REPRICER_SUCCESS' });
   }).catch((error) => {
     notification.error({
       message: 'Disable Repricer',
