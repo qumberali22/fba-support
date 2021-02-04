@@ -320,7 +320,7 @@ class PaymentForm extends React.Component {
                         Add Card
 										</Button>
                     </Col>
-                    <Col style={{ textAlign: 'center' }} span={6} offset={9}>
+                    {/* <Col style={{ textAlign: 'center' }} span={6} offset={9}>
                       <Tag color="volcano">OR</Tag>
                     </Col>
                     <Col span={6} offset={9}>
@@ -334,7 +334,7 @@ class PaymentForm extends React.Component {
                           Add Bank Account
                           </Button>
                         : null}
-                    </Col>
+                    </Col> */}
                   </Row>
                 </div>
               }
