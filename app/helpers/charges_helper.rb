@@ -41,11 +41,11 @@ module ChargesHelper
   end
 
   def get_qb_online_url(api_url)
-    (Rails.env.development?) ? "https://sandbox-quickbooks.api.intuit.com" + api_url : "https://quickbooks.api.intuit.com" + api_url
+    (Rails.env.development? || Rails.env.staging?) ? "https://sandbox-quickbooks.api.intuit.com" + api_url : "https://quickbooks.api.intuit.com" + api_url
   end
 
   def get_qb_payments_url(api_url)
-    (Rails.env.development?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
+    (Rails.env.development? || Rails.env.staging?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
   end
 
   def add_customer(user, creds_for="default")

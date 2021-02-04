@@ -13,8 +13,7 @@ namespace :pay_invoices do
       success_paid, failed_paid, requested_invoices = [], [], []
       invoices.each do |invoice|
         amount = invoice.total
-        (invoice.update(paid_date: Time.current);next) if amount < 0.5
-
+        # (invoice.update(paid_date: Time.current);next) if amount < 0.5
          begin
           if user.default_qb_source_type == "card"
             payloads = {
@@ -59,7 +58,7 @@ namespace :pay_invoices do
           failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
         end
       end
-      UserMailer.send_invalid_card_notification(user).deliver_now unless failed_paid.blank?
+      # UserMailer.send_invalid_card_notification(user).deliver_now unless failed_paid.blank?
     end
     send_stats_to_admin(invoices_hash)
   end

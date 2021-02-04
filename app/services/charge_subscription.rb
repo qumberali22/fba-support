@@ -3,6 +3,8 @@ class ChargeSubscription
 
   def generate_workers
     User.joins(:qb_subscriptions).where.not(users: {trial_start_at: nil}).distinct.each do |user|
+      next unless user.valid_subscription
+      next if user.default_qb_source_id
       next if user.qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.qb_subscription.id
       next if user.cancelled_qb_subscription && ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == user.cancelled_qb_subscription.id
       next if (user.qb_subscription && user.qb_subscription.last_charged_at.present?) && (user.qb_subscription.last_charged_at > 30.days.ago)
@@ -11,7 +13,10 @@ class ChargeSubscription
       subscription = pick_subscription(user)
       next unless subscription
       plan = subscription.qb_plan
-      charge_from_qb(plan.amount, user, subscription)
+      sales_stats = user.sales_data(Time.now - 1.month, Time.now)
+      amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
+      charge = charge_from_qb(amount, user, subscription)
+      user.update_columns(valid_subscription: false) if (charge[:result]["status"] != 200) && (subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 )
     end
   end
 

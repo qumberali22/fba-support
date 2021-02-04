@@ -610,7 +610,7 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def action_url
-    Rails.env.development? ? "http://localhost:3300/local/" : "https://0i0xs9l037.execute-api.us-west-2.amazonaws.com/prod/"
+    ENV["REPRICER_BASE_URL"]
   end
 
   def formatted_params

@@ -9,6 +9,7 @@ import ProductListingContainer from '../containers/reprice/ProductListingContain
 import SettingsContainer from '../containers/reprice/SettingsContainer';
 import PriceHistoryContainer from '../containers/reprice/PriceHistoryContainer';
 import DashboardContainer from '../containers/reprice/DashboardContainer';
+import UserGuideContainer from '../containers/reprice/UserGuideContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -16,20 +17,32 @@ import "ag-grid-community/dist/styles/ag-theme-balham.css";
 import { LicenseManager } from "ag-grid-enterprise";
 LicenseManager.setLicenseKey(null);
 
-const RepriceApp = (props) => (
-  <Provider store={configureStore(props)}>
-    <BrowserRouter>
-      <Switch>
-        <ContainerRoute exact path="/react/reprice/dashboard" component={DashboardContainer} />
-        <ContainerRoute exact path="/react/reprice/strategy/:id" component={RepriceContainer} />
-        <ContainerRoute exact path="/react/reprice/strategies" component={StrategyListingContainer} />
-        <ContainerRoute exact path="/react/reprice/products" component={ProductListingContainer} />
-        <ContainerRoute exact path="/react/reprice/price-history" component={PriceHistoryContainer} />
-        <ContainerRoute exact path="/react/reprice/settings" component={SettingsContainer} />
-      </Switch>
-    </BrowserRouter>
-  </Provider>
-);
+const RepriceApp = (props) => {
+  let fbaConfig = localStorage.getItem('fba_config');
+  if (fbaConfig) fbaConfig = JSON.parse(fbaConfig);
+
+  if (!fbaConfig?.visitRepricerGuide && !['/react/reprice/user-guide', '/react/reprice/walk-through'].includes(window.location.pathname)) {
+    window.location = '/react/reprice/walk-through';
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <Provider store={configureStore(props)}>
+      <BrowserRouter>
+        <Switch>
+          <ContainerRoute exact path="/react/reprice/user-guide" component={UserGuideContainer} />
+          <ContainerRoute exact path="/react/reprice/walk-through" component={UserGuideContainer} />
+          <ContainerRoute exact path="/react/reprice/dashboard" component={DashboardContainer} />
+          <ContainerRoute exact path="/react/reprice/strategy/:id" component={RepriceContainer} />
+          <ContainerRoute exact path="/react/reprice/strategies" component={StrategyListingContainer} />
+          <ContainerRoute exact path="/react/reprice/products" component={ProductListingContainer} />
+          <ContainerRoute exact path="/react/reprice/price-history" component={PriceHistoryContainer} />
+          <ContainerRoute exact path="/react/reprice/settings" component={SettingsContainer} />
+        </Switch>
+      </BrowserRouter>
+    </Provider>
+  )
+};
 
 const ContainerRoute = ({ component: Component, ...rest }) => (
   <Route {...rest} render={props => (

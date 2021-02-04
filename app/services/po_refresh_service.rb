@@ -7,6 +7,9 @@ class PoRefreshService
     return unless @vendor.po_refresh_needed?
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    upc_list = pos.where(vendoritem: {vendorasins: {upc: ["", nil]}}).map{|po| po.vendoritem&.upc}.reject(&:blank?)
+    data_set = FetchMatchingProductDataService.new(@vendor.user, "UPC", upc_list, true).get_data
+    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data_set.flatten}).map_data
     base_worker = BaseWorker.new
     vendor_asin_ids = pos.map{|po| po.vendoritem.vendorasin.id}
     begin

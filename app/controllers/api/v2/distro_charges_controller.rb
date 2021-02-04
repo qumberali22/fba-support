@@ -12,7 +12,7 @@ class Api::V2::DistroChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards/createFromToken")
       result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
       user.update_columns(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present?
-      render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
@@ -64,7 +64,7 @@ class Api::V2::DistroChargesController < ActionController::API
           mobile: "false",
           isEcommerce: "true"
         },
-        description: "Pending Po Index Payment: #{@pending_po_index.po_code || @pending_po_index.po_name}",
+        description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
         cardOnFile: @user.distro_default_qb_card_id
       }
 
@@ -76,7 +76,7 @@ class Api::V2::DistroChargesController < ActionController::API
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
       end
 
-      render json: {charge: charge[:result], pending_po_index: @pending_po_index.reload, order_data: order_data, success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
+      render json: {charge: charge[:result], pending_po_index: @pending_po_index.reload, order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code]
     rescue => e
       @pending_po_index.update(charged: false)
       UserMailer.send_invalid_distro_card_notification(@user).deliver_now
