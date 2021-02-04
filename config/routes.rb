@@ -310,17 +310,18 @@ Rails.application.routes.draw do
       resources :charges do
         member do
           get :by_user
-          delete :delete_card
         end
         collection do
           post :update_default_card
           post :create_customer
           post :update_customer
           post :add_card
+          post :add_bank
           post :create_charge
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
+          delete :delete_card
         end
       end
       resources :distro_charges do
@@ -343,6 +344,9 @@ Rails.application.routes.draw do
           post :generate_bank_account
         end
       end
+
+      get '/quickbooks_auth' => 'users#quickbooks_auth'
+      get '/distro_quickbooks_auth' => 'users#distro_quickbooks_auth'
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
@@ -619,6 +623,11 @@ Rails.application.routes.draw do
 
       resources :mws_order_items,  only: [:update]
       resources :order_invoices, only: [:update]
+      resources :qb_subscriptions, only: [:index, :create, :update, :destroy] do
+        collection do
+          get :plans
+        end
+      end
     end
     namespace :v3 do
       resources :files do

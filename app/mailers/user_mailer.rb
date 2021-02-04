@@ -384,6 +384,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
   end
 
+  def stripe_acive_users(user)
+    @user = user
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Notfication about Payments Sources!")
+  end
+
   def notify_missing_lms_accounts(users)
     @users = users
     mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")

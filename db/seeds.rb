@@ -15,4 +15,4 @@ roles = Role.create([{id: 1, name: Role::WAREHOUSE_MANAGER}, {id: 2, name: Role:
 PoStatus.create([{id: 3, po_status:'COMPLETED'}])
 VendorCategory.where(name: 'Removal').first_or_create
 
-
+QbPlan.create([{name: "Basic", amount: 0.0, interval: 0}, {name: "Premium", amount: 99.0, interval: 30}])

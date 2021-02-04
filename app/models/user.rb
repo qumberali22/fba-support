@@ -63,8 +63,17 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  users_data                       :text(65535)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+#  qb_customer_id                   :string(255)
+#  default_qb_source_id             :string(255)
+#  distro_qb_customer_id            :string(255)
+#  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
 #
 # Indexes
 #
@@ -83,6 +92,7 @@ class User < ApplicationRecord
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
+  has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
@@ -148,8 +158,20 @@ class User < ApplicationRecord
 
 
   after_save :validate_mws_credentials
-  after_destroy :cancel_subscription
+  # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+
+  def qb_subscription
+    qb_subscriptions.find_by_status("active")
+  end
+
+  def cancelled_qb_subscription
+    qb_subscriptions.find_by_status("cancelled")
+  end
+
+  def stand_by_qb_subscription
+    qb_subscriptions.find_by_status('stand_by')
+  end
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -474,10 +496,6 @@ class User < ApplicationRecord
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
   end
 
-  def current_subscription
-    SubscriptionPlansManagementService.new(self).get_subscription
-  end
-
   def recent_unpaid_invoice
     invoice = subscription_invoices.not_voided.last
   end
@@ -654,7 +672,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    current_plan&.amount.to_i <= 2000
+    (qb_subscription || cancelled_qb_subscription)&.qb_plan&.name == "Basic"
   end
 
   def normal_user?

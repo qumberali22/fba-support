@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210113103917) do
+ActiveRecord::Schema.define(version: 20210126122018) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -862,6 +862,7 @@ ActiveRecord::Schema.define(version: 20210113103917) do
     t.float    "credit_used",                limit: 24
     t.float    "charged_by_card",            limit: 24
     t.float    "warehouse_received_amount",  limit: 24
+    t.string   "distro_qb_charge_id"
     t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
@@ -980,6 +981,39 @@ ActiveRecord::Schema.define(version: 20210113103917) do
     t.index ["vendor_id"], name: "index_pull_inventories_on_vendor_id", using: :btree
   end
 
+  create_table "qb_plans", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "name"
+    t.float    "amount",     limit: 24
+    t.integer  "interval"
+    t.datetime "created_at",            null: false
+    t.datetime "updated_at",            null: false
+  end
+
+  create_table "qb_subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.integer  "qb_plan_id"
+    t.datetime "last_charged_at"
+    t.integer  "user_id"
+    t.datetime "created_at",      null: false
+    t.datetime "updated_at",      null: false
+    t.string   "qb_charge_id"
+    t.string   "status"
+    t.datetime "start_date"
+    t.datetime "end_date"
+    t.index ["qb_plan_id"], name: "index_qb_subscriptions_on_qb_plan_id", using: :btree
+    t.index ["user_id"], name: "index_qb_subscriptions_on_user_id", using: :btree
+  end
+
+  create_table "quickbooks", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.text     "access_token",               limit: 65535
+    t.datetime "expires_at"
+    t.text     "refresh_token",              limit: 65535
+    t.datetime "x_refresh_token_expires_at"
+    t.bigint   "realm_id"
+    t.datetime "created_at",                               null: false
+    t.datetime "updated_at",                               null: false
+    t.string   "creds_for",                                default: "default"
+  end
+
   create_table "raked_categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
@@ -1013,6 +1047,7 @@ ActiveRecord::Schema.define(version: 20210113103917) do
     t.string   "source_last_four"
     t.float    "chargeable_total",     limit: 24
     t.boolean  "declined",                        default: false
+    t.string   "qb_charge_id"
     t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
@@ -1213,6 +1248,7 @@ ActiveRecord::Schema.define(version: 20210113103917) do
     t.string   "source_last_four"
     t.float    "chargeable_total",      limit: 24
     t.boolean  "declined",                         default: false
+    t.string   "qb_charge_id"
   end
 
   create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
@@ -1303,6 +1339,7 @@ ActiveRecord::Schema.define(version: 20210113103917) do
     t.float    "chargeable_total",     limit: 24
     t.boolean  "declined",                        default: false
     t.integer  "warehouse_id"
+    t.string   "qb_charge_id"
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
     t.index ["warehouse_id"], name: "index_storage_invoices_on_warehouse_id", using: :btree
   end
@@ -1466,7 +1503,13 @@ ActiveRecord::Schema.define(version: 20210113103917) do
     t.boolean  "allow_editing_of_costs",                      default: true
     t.string   "distro_stripe_id"
     t.float    "credit_amount",           limit: 24
-    t.boolean  "is_walmart_plus_account",                        default: false
+    t.string   "qb_customer_id"
+    t.string   "default_qb_source_id"
+    t.string   "distro_qb_customer_id"
+    t.string   "distro_default_qb_card_id"
+    t.string   "default_qb_source_type"
+    t.datetime "trial_start_at"
+    t.integer  "trial_subscription_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
