@@ -7,7 +7,7 @@ class Api::V2::ChargesController < ActionController::API
     if current_user.qb_customer_id.present?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
       result = send_request(url, 'get')
-      render json: {cards: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      render json: {cards: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     else
       render json: {cards: [], success: true}, status: 422
     end
@@ -41,7 +41,7 @@ class Api::V2::ChargesController < ActionController::API
     url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
     result = send_request(url, 'post', params)
     user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result[:result].present?
-    render json: {customer: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+    render json: {customer: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
   def update_customer
@@ -66,7 +66,7 @@ class Api::V2::ChargesController < ActionController::API
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
     current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present?
-    render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+    render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
   def add_bank
@@ -76,7 +76,7 @@ class Api::V2::ChargesController < ActionController::API
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
     current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present?
-    render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+    render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
   def delete_card
@@ -87,7 +87,7 @@ class Api::V2::ChargesController < ActionController::API
         url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{params[:source_id]}")
       end
       result = send_request(url, 'delete')
-      render json: {card: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+      render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     else
       render json: {error: 'User does not exist on QuickBooks!', success: false}, status: 422
     end
@@ -173,7 +173,7 @@ class Api::V2::ChargesController < ActionController::API
         url = get_qb_payments_url("/quickbooks/v4/payments/charges")
         charge = send_request(url, 'post', payloads)
         invoice_object.set_charge(charge[:result]["id"]) if charge[:result]["status"] == "CAPTURED"
-        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message] + charge[:result]["status"]}, status: charge[:code]
+        render json: {charge: charge[:result], success: charge[:code] == 200, message: charge[:message] + charge[:result]["status"]}, status: charge[:code]
         return
       else
         payloads = {
@@ -184,11 +184,11 @@ class Api::V2::ChargesController < ActionController::API
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
         charge = send_request(url, 'post', payloads)
-        if (charge[:result]["status"] == "PENDING") && (charge[:code] == 200)
+        if (charge[:result]["status"] == "PENDING") && charge[:code] == 200
           invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"], default_source_bank: user.default_qb_source_type == "bank_account", source_last_four: charge[:result]["number"]&.split("x").last)
           invoice_object.set_charge(charge[:result]["id"])
         end
-        render json: {charge: charge[:result], success: (charge[:code] == 200) ? true : false, message: charge[:message]}, status: charge[:code]
+        render json: {charge: charge[:result], success: charge[:code] == 200, message: charge[:message]}, status: charge[:code]
         return
       end
     rescue => e
@@ -239,8 +239,8 @@ class Api::V2::ChargesController < ActionController::API
         credit = calculacte_bill(subscription)
         charge_amount = plan.amount - credit
         result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
-        subscription.update(qb_plan_id: plan.id, status: "active") if (result[:code] == 200)
-        render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+        subscription.update(qb_plan_id: plan.id, status: "active") if result[:code] == 200
+        render json: {charge: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
       else
         subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "stand_by").first_or_create
         subscription.update(qb_plan_id: plan.id)
@@ -271,7 +271,7 @@ class Api::V2::ChargesController < ActionController::API
         render json: {success: true, message: "Subscribed successfully!"}, status: 200
       else
         result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
-        render json: {charge: result[:result], success: (result[:code] == 200) ? true : false, message: result[:message]}, status: result[:code]
+        render json: {charge: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
       end
     end
   end
