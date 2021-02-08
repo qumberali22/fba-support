@@ -7,7 +7,7 @@ class ChargeInvoiceService
 
     users.each do |user|
       invoices = user.storage_invoices
-      unless user.qb_customer_id.present?
+      unless user.default_qb_source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
       end
@@ -69,7 +69,7 @@ class ChargeInvoiceService
     users = User.includes(:removal_invoices).where("removal_invoices.paid_at IS NULL AND removal_invoices.status = ? AND removal_invoices.payment_requested_at IS NULL", 'Closed').references(:removal_invoices).distinct
     users.each do |user|
       invoices = user.removal_invoices
-      unless user.qb_customer_id.present?
+      unless user.default_qb_source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
       end
