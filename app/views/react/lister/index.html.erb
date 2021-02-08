@@ -13,5 +13,8 @@
         #main-div-lister-upload .ant-form-item-control-wrapper {
             width: 100% !important;
         }
+        #ListerApp-parent-component {
+            height: 100%
+        }
 </style>
 <%= react_component("ListerApp", props: { currentUser: { id: current_user.id } }, prerender: false, id: "ListerApp-parent-component") %>

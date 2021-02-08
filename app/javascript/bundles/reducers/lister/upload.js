@@ -1,5 +1,11 @@
 const initialState = {
-  fetching: false
+  fetching: false,
+  pagination: {
+    page_num: 1,
+    per_page: 25
+  },
+  total: 0,
+  profitableProducts: []
 };
 
 const reducer = (state = initialState, action) => {
@@ -12,6 +18,45 @@ const reducer = (state = initialState, action) => {
         ...action.payload
       }
     }
+    case 'GET_LIST_MATCHES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'GET_LIST_MATCHES_SUCCESSFULL': {
+      return {
+        ...state,
+        fetching: false,
+        profitableProducts: action.payload.list,
+        total: action.payload.total
+      }
+    }
+    case 'GET_LIST_MATCHES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+    case 'SET_PAGE_NUMBER': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+    case 'SET_PER_PAGE': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+
     default:
       return state;
   }

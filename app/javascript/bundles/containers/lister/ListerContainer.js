@@ -1,6 +1,6 @@
 import { connect } from 'react-redux';
-import Grid from '../components/lister/Upload';
-import * as actions from '../actions/lister/upload';
+import Grid from '../../components/lister/Upload';
+import * as actions from '../../actions/lister/upload';
 
 const mapStateToProps = ({ upload, currentUser }) => ({ ...upload, currentUser });
 

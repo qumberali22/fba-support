@@ -218,6 +218,21 @@
 				</ul>
 			</li>
 
+			<li class="<%= 'active' if controller?('lister') %>">
+				<a href="#lister" title="Layouts" data-toggle="collapse">
+					<em class="fa fa-universal-access"></em>
+					<span>Walmart</span>
+				</a>
+				<ul id="lister" class="nav sidebar-subnav collapse">
+					<li class="<%= 'active' if controller?('lister') && action?('index') %>">
+						<%= link_to 'Feed', react_lister_upload_path %>
+					</li>
+					<li class="<%= 'active' if controller?('lister') && action?('inventory') %>">
+						<%= link_to 'Inventory', react_lister_inventory_path %>
+					</li>
+				</ul>
+			</li>
+
 			<!-- <li class="<%#= 'active' if controller?('outbound_shipments') %>">
 				<a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
 						<em class="fa fa-universal-access"></em>
