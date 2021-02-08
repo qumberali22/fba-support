@@ -526,7 +526,7 @@ class SellerSku < ApplicationRecord
       if prepinstruction.downcase.include? "Bubble".downcase
         fee += BUBBLE_CHARGES
       end
-      if prepinstruction.downcase.include? "Polybag".downcase
+      if prepinstruction.downcase.include? "Polybag".downcase and pack_count.to_i <= 1
         fee += POLYBAG_CHARGES
       end
       if prepinstruction.downcase.include? "Box".downcase
