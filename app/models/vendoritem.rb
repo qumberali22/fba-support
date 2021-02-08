@@ -221,7 +221,7 @@ class Vendoritem < ApplicationRecord
         if seller_sku.prepinstruction.downcase.include? "Bubble".downcase
           fee += BUBBLE_CHARGES
         end
-        if seller_sku.prepinstruction.downcase.include? "Polybag".downcase
+        if seller_sku.prepinstruction.downcase.include? "Polybag".downcase and packcount.to_i <= 1
           fee += POLYBAG_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Box".downcase
