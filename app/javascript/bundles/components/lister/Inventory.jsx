@@ -6,8 +6,7 @@ class InventoryGrid extends Component {
 
 	componentDidMount() {
 		const { something } = this.props || {};
-		// console.log('these are the props: ', this.props)
-		something();
+		// something();
 	}
 
 	render() {
