@@ -62,11 +62,6 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
   }).then(({ data }) => {
     if (data) {
       const { total } = data || {};
-      notification.success({
-        message: 'GET LIST MATCHES',
-        description: 'Getting List Successful',
-        top: 65
-      });
       return dispatch({ type: 'GET_LIST_MATCHES_SUCCESSFULL', payload: { list: data.data, total } })
     } else {
       notification.error({
