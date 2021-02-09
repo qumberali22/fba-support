@@ -49,7 +49,7 @@ export const setFetching = ({ fetching }) => (dispatch) => {
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination } = getState();
+  const { pagination } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
