@@ -1,0 +1,7 @@
+import { connect } from 'react-redux';
+import * as actions from '../../actions/lister/inventory';
+import Grid from '../../components/lister/Inventory';
+
+const mapStateToProps = ({ inventory, currentUser }) => ({ ...inventory, currentUser });
+
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid)

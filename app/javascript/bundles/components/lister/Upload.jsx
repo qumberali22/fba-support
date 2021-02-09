@@ -1,7 +1,9 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { round } from 'lodash'
 import moment from 'moment';
 
 import upload from '../../actions/utils/uploadJsonToS3';
@@ -16,6 +18,11 @@ class UploadForm extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: []
+  }
+  componentDidMount() {
+    const { getDataForGrid, currentUser } = this.props || {};
+    const { id } = currentUser || {};
+    getDataForGrid(id);
   }
 
   checkMultipleFileSelection = (file) => {
@@ -159,7 +166,7 @@ class UploadForm extends React.Component {
 
   downloadSampleFile = () => {
     const sampleList = [
-      { sourceUrl: 'ZX-H3UR-I3W8', destinationUrl: 'ZX-H3UR-I3W8-22' },
+      { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
     ];
 
     const headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
@@ -172,9 +179,90 @@ class UploadForm extends React.Component {
     const { id } = currentUser || {}
     updateWalMartStatus(value, id);
   }
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+  defaultColDef = {
+    resizable: true
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  columnDefinitions = [
+    {
+      headerName: 'Id',
+      field: 'id',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+
+    },
+    {
+      headerName: 'Soucrce Identifier',
+      field: 'source_identifier',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+
+    },
+    {
+      headerName: 'Destination Identifier',
+      field: 'destination_identifier',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Source Price',
+      field: 'source_price',
+      width: 120,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Destination Price',
+      field: 'destination_price',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Source Title',
+      field: 'source_title',
+      // width : 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Destination Title',
+      field: 'destination_title',
+      // width : '',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }
+  ]
+
+  onPageSizeChange = (current, per_page) => {
+    const { setPerPage, getDataForGrid } = this.props;
+    setPerPage(per_page);
+    getDataForGrid();
+  }
+  onPageChange = (pageNumber) => {
+    const { setPageNum, getDataForGrid } = this.props;
+    setPageNum(pageNumber);
+    getDataForGrid()
+  }
+
+  DownloadProfitAble = (url) => {
+    window.open(url)
+  }
 
   render() {
-    const { form, fetching } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
+    const { per_page, page_num } = pagination || {};
+    const { id } = currentUser || {};
     const { fileList, fileColumns } = this.state;
     const { getFieldDecorator } = form;
 
@@ -188,8 +276,8 @@ class UploadForm extends React.Component {
           style={{ height: '54px' }}
           title='Lister'
         />
-        <div style={{ height: 'calc(100% - 54px)', padding: '10px' }}>
-          <div style={{ height: '10%' }}>
+        <div style={{ padding: '10px' }}>
+          <div >
             <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
               <div>
                 <div>
@@ -211,6 +299,12 @@ class UploadForm extends React.Component {
                         <Icon type='download' /> Download Sample File
                       </Button>
                     </div>
+                    <div style={{ position: 'absolute', top: 0, left: 1400 }}>
+                      <Button style={{ color: '#fff', background: '#52c41a' }} onClick={() => this.DownloadProfitAble(`http://lister.sales.support/api/matches/${id}/profitable_products`)} >
+                        <Icon type='download' />
+                        Download Profitable Products
+                      </Button>
+                    </div>
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
@@ -222,7 +316,7 @@ class UploadForm extends React.Component {
                               rules: [
                                 {
                                   required: true,
-                                  message: 'Please enter a SKU',
+                                  message: 'Please select source URL',
                                 }
                               ]
                             })(
@@ -245,7 +339,7 @@ class UploadForm extends React.Component {
                               rules: [
                                 {
                                   required: true,
-                                  message: 'Please enter a website name',
+                                  message: 'Please select destination URL',
                                 },
                               ]
                             })(
@@ -269,7 +363,7 @@ class UploadForm extends React.Component {
                             icon='upload'
                             onClick={this.handleSubmit}
                             type="primary">
-                              Upload Walmart File
+                            Upload Walmart File
                           </Button>
                         </Form.Item>
                       </div>
@@ -278,6 +372,52 @@ class UploadForm extends React.Component {
                 </div>
               </div>
             </div>
+          </div>
+
+        </div>
+        <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
+          <Spin tip="Loading ..." spinning={fetching}>
+            <div className="ag-theme-balham" style={{ height: '100%', pading: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                deltaRowDataMode={false}
+                animateRows={false}
+                defaultColDef={this.defaultColDef}
+                columnDefs={this.columnDefinitions}
+                rowData={profitableProducts}
+                rowHeight={30}
+                enableCellTextSelection={true}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+              />
+            </div>
+          </Spin>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={page_num}
+                  defaultPageSize={per_page ? per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
           </div>
         </div>
       </div>
