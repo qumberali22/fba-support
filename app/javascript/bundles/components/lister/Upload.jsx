@@ -245,14 +245,16 @@ class UploadForm extends React.Component {
   ]
 
   onPageSizeChange = (current, per_page) => {
-    const { setPerPage, getDataForGrid } = this.props;
+    const { setPerPage, getDataForGrid, currentUser } = this.props;
+    const { id } = currentUser || {};
     setPerPage(per_page);
-    getDataForGrid();
+    getDataForGrid(id);
   }
   onPageChange = (pageNumber) => {
-    const { setPageNum, getDataForGrid } = this.props;
+    const { setPageNum, getDataForGrid, currentUser } = this.props;
+    const { id } = currentUser || {};
     setPageNum(pageNumber);
-    getDataForGrid()
+    getDataForGrid(id)
   }
 
   DownloadProfitAble = (url) => {
