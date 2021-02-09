@@ -437,7 +437,7 @@ export const enableRepricer = (user) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/repricer/subscribe_repricer',
-    params: {
+    data: {
       user
     }
   }).then(({ data }) => {

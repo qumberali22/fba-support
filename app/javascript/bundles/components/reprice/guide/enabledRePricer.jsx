@@ -114,17 +114,13 @@ const EnabledRePricer = ({
             <div className="inline-switch">
               <div
                 className={disable === true ? "disable" : "enable"}
-                onClick={handleDisable}
-              >
-                <a className="">Enable</a>
+                onClick={handleDisable}>
+                <a>Enable</a>
               </div>
               <div
                 className={disable === false ? "disable" : "enable"}
-                onClick={handleActive}
-              >
-                <a className="" onClick={handleActive}>
-                  Disable
-              </a>
+                onClick={handleActive}>
+                <a>Disable</a>
               </div>
             </div>
           </div>
