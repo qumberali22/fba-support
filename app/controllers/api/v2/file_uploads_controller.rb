@@ -121,15 +121,22 @@ class Api::V2::FileUploadsController < ActionController::API
       account_title: current_user.account_title_for_lister,
       walmart_public_key: current_user.walmart_consumer_key,
       walmart_secret_key: current_user.walmart_secret_key,
-      user_id: current_user.id
+      user_id: current_user.id,
+      file_url: params[:url]
     }
-    # file_data = open("http://" + s3_file_path).read
-    # ENV["LISTER_APP_URL"] = "https://bdf2cdcce323.ngrok.io/api/start_listing"
-    # response = HTTParty.post(ENV["LISTER_APP_URL"], body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-    render json: {
-      success: true,
-      message: "File processing started!"
-    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"], body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    if response.parsed_response["success"]
+      render json: {
+        success: true,
+        message: "File processing started!"
+      }, code: 200
+    else
+      puts response.parsed_response
+      render json: {
+        success: false,
+        message: "There was some problem uploading data! Please try again later"
+      }, code: 422
+    end
   end
 
   private
