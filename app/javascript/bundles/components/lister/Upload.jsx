@@ -301,8 +301,8 @@ class UploadForm extends React.Component {
                         <Icon type='download' /> Download Sample File
                       </Button>
                     </div>
-                    <div style={{ position: 'absolute', top: 0, left: 1400 }}>
-                      <Button style={{ color: '#fff', background: '#52c41a' }} onClick={() => this.DownloadProfitAble(`http://lister.sales.support/api/matches/${id}/profitable_products`)} >
+                    <div style={{ position: 'absolute', right: 0, top: 0 }}>
+                      <Button style={{ color: '#fff', background: '#52c41a', }} onClick={() => this.DownloadProfitAble(`https://lister.sales.support/api/matches/${id}/profitable_products`)} >
                         <Icon type='download' />
                         Download Profitable Products
                       </Button>
