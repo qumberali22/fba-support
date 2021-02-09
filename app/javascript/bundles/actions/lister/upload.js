@@ -60,7 +60,6 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
       page: page_num || 1,
     }
   }).then(({ data }) => {
-    console.log('this is the data: ', { data });
     if (data) {
       const { total } = data || {};
       notification.success({

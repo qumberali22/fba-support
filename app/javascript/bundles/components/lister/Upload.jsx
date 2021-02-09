@@ -261,6 +261,13 @@ class UploadForm extends React.Component {
     window.open(url)
   }
 
+  refreshGrid = () => {
+    const { getDataForGrid, currentUser, setPageNum } = this.props || {};
+    const { id } = currentUser || {};
+    setPageNum(1);
+    getDataForGrid(id)
+  }
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
     const { per_page, page_num } = pagination || {};
