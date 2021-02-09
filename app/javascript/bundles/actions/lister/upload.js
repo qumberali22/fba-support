@@ -54,7 +54,7 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://7ad8a3f56e67.ngrok.io/api/matches/8/list_matches`,
+    url: `https://lister.sales.support/api/matches/${userId}/list_matches`,
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
