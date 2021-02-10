@@ -394,4 +394,10 @@ class UserMailer < ApplicationMailer
     mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
   end
 
+  def drop_ship_stuck_items(user, total_stuck)
+    @user = user
+    @total_stuck = total_stuck
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship stuck items count")
+  end
+
 end
