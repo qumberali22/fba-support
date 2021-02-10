@@ -24,7 +24,7 @@ class Api::V2::FileUploadsController < ActionController::API
     }
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
     amz_params = {
-      bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
+      bucket: ENV["AWS_BUCKET_FOR_CATALOG_FILE"],
       key: params[:file_name],
       content_type: 'application/json',
       acl: 'public-read',
