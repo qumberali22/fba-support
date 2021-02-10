@@ -44,7 +44,7 @@ class GlobalRequestListReportWorker
           if response["ReportProcessingStatus"].to_s == "_CANCELLED_" || response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
             report_read_status = "read"
           end
-          done_no_data = true if response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
+          done_no_data = response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
           report.update(report_id: report_id, report_read_status: report_read_status, done_no_data: done_no_data, attempt: attempt)
         rescue Exception => error
           puts "Error to request report_list"
