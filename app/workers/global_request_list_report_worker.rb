@@ -41,6 +41,7 @@ class GlobalRequestListReportWorker
           if response["ReportProcessingStatus"].to_s == "_CANCELLED_" || response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
             report.report_read_status = "read"
           end
+          report.done_no_data = true if response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
           report.save
         rescue Exception => error
           puts "Error to request report_list"
