@@ -17,12 +17,12 @@ class Api::V3::FilesController < ActionController::API
   def update_mws_key_status
     @user = User.find_by(id: params[:user_id])
     @user.update(mws_key_valid: false)
-    render json: {message: "Update Successfully!"}
+    render json: {message: "Updated Successfully!"}
   end
 
   def vendorasin_bulk_import
     Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_update: params[:columns] - ["asin"])
-    render json: {message: "Import Successfully!"}
+    render json: {message: "Imported Successfully!"}
   end
 
   def brand_bulk_import
@@ -39,7 +39,7 @@ class Api::V3::FilesController < ActionController::API
 
   def vendorasin_bulk_update_fees
     Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_update: params[:columns] - ["id", "asin"])
-    render json: {message: "Fee Update Successfully!"}
+    render json: {message: "Fee Updated Successfully!"}
   end
 
   def vendorasin_bulk_import_igonre
@@ -89,7 +89,7 @@ class Api::V3::FilesController < ActionController::API
       on_duplicate_key_update: [:asin, :catalog_cost, :vendortitle,
                                 :upc, :vendorsku,
                                 :item_description, :inbound_fee])
-    render json: {message: "Import Successfully!"}
+    render json: {message: "Imported Successfully!"}
   end
 
   def vendoritems
@@ -106,6 +106,19 @@ class Api::V3::FilesController < ActionController::API
   def update_output_url
     @file_upload = FileUpload.find_by(id: params[:file_id])
     @file_upload.update(output_file_name: params[:output_file_name], output_file_url: params[:output_file_url])
-    render json: {message: "Output File URL Update Successfully!"}
+    render json: {message: "Output File URL Updated Successfully!"}
   end
+
+  def update_file_progress
+    @file_upload = FileUpload.find_by(id: params[:file_id])
+    @file_upload.update(progress: params[:progress])
+    render json: {message: "Progress Updated!"}
+  end
+
+  def update_file_progress_status
+    @file_upload = FileUpload.find_by(id: params[:file_id])
+    @file_upload.update(progress: params[:progress], status: "finalizing")
+    render json: {message: "Progress and Status Updated!"}
+  end
+
 end
