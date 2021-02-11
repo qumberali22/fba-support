@@ -159,8 +159,9 @@ class OutboundShipment < ApplicationRecord
             # hash["damaged_qty"] = pending_po.damaged_qty
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
-            if vendoritem
-              hash["vendoritem"] = vendoritem
+            puts "&&&&&&&&&&&&&#{id}"
+            if self.vendoritem
+              hash["vendoritem"] = self.vendoritem
               puts "*******************#{hash['vendoritem'].to_json}"
             else
               hash["vendoritem"] = pending_po.vendoritem
