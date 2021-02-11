@@ -596,7 +596,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       ),
       total_records: total_work_orders
     }
-    puts work_orders
     work_orders
   end
 
