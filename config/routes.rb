@@ -649,6 +649,8 @@ Rails.application.routes.draw do
           post :product_type_bulk_import
           post :vendorasin_bulk_import_igonre
           post :vendorasin_bulk_update_fees
+          patch :update_file_progress
+          patch :update_file_progress_status
         end
       end
     end
