@@ -593,11 +593,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     {
       work_orders: work_orders.as_json(current_user: current_user,
-        methods: %i[received_quantity received_quantity_pack],
-        include: [{
-          vendoritem: { include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }], methods: [:title]
-          }
-        }]
+        methods: %i[received_quantity received_quantity_pack]
       ),
       total_records: total_work_orders
     }
