@@ -21,6 +21,7 @@ module ChargesHelper
       end
       {result: (result.present?) ? JSON.parse(result) : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
+      UserMailer.qb_exception_notifier(ex.message).deliver_now
       puts ex.message
       {result: JSON.parse(result), message: ex.message, code: 422}
     end
@@ -35,7 +36,7 @@ module ChargesHelper
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
       result = oauth_client.token.refresh_tokens(creds.refresh_token)
-      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 55.minutes))
+      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 45.minutes))
     end
     creds.access_token
   end
