@@ -156,21 +156,21 @@ export const submitReceiving = ({
 
       return { newWorkOrder, newReceived: pendingPoRoot };
     })
-      .catch((error) => {
-        const { response } = error || {};
-        const { data } = response || {};
-        const { msg } = data || {};
-        notification.error({
-          message: 'SUBMIT RECEIVING',
-          description: msg || error.message,
-          top: 65
-        });
-
-        dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
-
-        return { error };
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { msg } = data || {};
+      notification.error({
+        message: 'SUBMIT RECEIVING',
+        description: msg || error.message,
+        top: 65
       });
-  };
+
+      dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
+
+      return { error };
+    });
+};
 
 export const complete = ({ id }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_COMPLETE_REQUEST' });
@@ -571,3 +571,7 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
       return { error };
     });
 };
+
+export const addDimensions = (itm, pac) => (dispatch, getState) => {
+
+}

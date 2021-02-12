@@ -1,4 +1,5 @@
 import React from 'react';
+import DimensionModal from './DimensionModal';
 import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
@@ -81,7 +82,8 @@ class Grid extends React.Component {
     isModalOpen: false,
     selectedId: '',
     selectedNode: '',
-    isInternalStorageModalOpen: false
+    isInternalStorageModalOpen: false,
+    showDimensionModal: false
   }
 
   columnDefinitions = [{
@@ -119,7 +121,7 @@ class Grid extends React.Component {
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Order ID',
-    field: 'pending_po.pending_po_index.order_id', 
+    field: 'pending_po.pending_po_index.order_id',
     width: 170,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -231,7 +233,7 @@ class Grid extends React.Component {
     colId: 'allActions',
     headerName: 'Actions',
     pinned: 'right',
-    width: 160,
+    width: 220,
     cellRendererFramework: ({ node, data }) => {
       const { checkSku } = this.props;
       const { pending_po } = data;
@@ -328,6 +330,23 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popover>
+            <Tooltip title="verify dimensions">
+              <Button
+                style={{ width: 35 }}
+                // onClick={() => checkSku({ id })}
+                size='small'>
+                <Icon type="sync" />
+              </Button>
+            </Tooltip>
+            <Tooltip title="Add Dimensions">
+              <Button
+                style={{ width: 35 }}
+                size="small"
+                onClick={() => this.setState({ showDimensionModal: true })}
+              >
+                <Icon type="edit" />
+              </Button>
+            </Tooltip>
           </Group>
         </div>
       );
@@ -681,6 +700,9 @@ class Grid extends React.Component {
       setIsLocationPanelOpen(false);
     });
   }
+  closeDimensionModel = () => {
+    this.setState({ showDimensionModal: false })
+  }
 
   render() {
     const {
@@ -802,7 +824,7 @@ class Grid extends React.Component {
                   />
                 </Button>
               </Tooltip>
-              <div style={{ marginTop: '5px'}}>
+              <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
                   <Input
                     suffix={
@@ -887,7 +909,7 @@ class Grid extends React.Component {
 
         <InternalStorageModal
           isVisible={isInternalStorageModalOpen}
-          onClose={() => this.setState({ isInternalStorageModalOpen: false})}
+          onClose={() => this.setState({ isInternalStorageModalOpen: false })}
           users={users}
           onChangeUser={(userId) => {
             getVendors({ userId });
@@ -908,6 +930,7 @@ class Grid extends React.Component {
             });
           }}
         />
+        <DimensionModal {...this.props} {...this.state} onCancel={this.closeDimensionModel} />
       </div>
     );
   }
