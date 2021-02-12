@@ -1,5 +1,6 @@
 class Api::V2::VendorItemsController < ActionController::API
   before_action :authenticate_user!
+  before_action :validate_dimensions, only: [:dimensions]
   impersonates :user
 
   def index
@@ -62,6 +63,13 @@ class Api::V2::VendorItemsController < ActionController::API
     }
   end
 
+  def dimensions
+    user = @vendoritem.seller_sku.user
+    @vendoritem.vendorasin.update(dm_status: "Pending")
+    DimensionFeedWorker.perform_async(user.id, @vendoritem.id, @package_dmsn.to_json, @item_dmsn.to_json)
+    render json: {success: true, message: 'Job Added Successfully!'}, status: 200
+  end
+
   private
 
   def filter_records
@@ -100,6 +108,16 @@ class Api::V2::VendorItemsController < ActionController::API
     if order_string != ''
       @vendor_items = @vendor_items.order(order_string)
     end
+  end
+
+  def validate_dimensions
+    @vendoritem = Vendoritem.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Invalid Item!'}, status: 422);return) unless @vendoritem
+    @package_dmsn = params[:package_dimensions]
+    @item_dmsn = params[:item_dimensions]
+    package_params = (@package_dmsn.present?) ? [@package_dmsn[:width], @package_dmsn[:height], @package_dmsn[:length], @package_dmsn[:weight]].any?(&:blank?) : false
+    items_params = (@item_dmsn.present?) ? [@item_dmsn[:width], @item_dmsn[:height], @item_dmsn[:length], @item_dmsn[:weight]].any?(&:blank?) : true
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if package_params || items_params
   end
 
 end

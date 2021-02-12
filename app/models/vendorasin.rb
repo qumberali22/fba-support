@@ -78,6 +78,8 @@
 #  is_category_scraped      :boolean          default(FALSE)
 #  main_category            :string(255)
 #  sub_category             :string(255)
+#  dm_status                :string(255)
+#  dm_message               :text(65535)
 #
 # Indexes
 #
