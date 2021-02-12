@@ -83,7 +83,8 @@ class Grid extends React.Component {
     selectedId: '',
     selectedNode: '',
     isInternalStorageModalOpen: false,
-    showDimensionModal: false
+    showDimensionModal: false,
+    vendorItemId: null
   }
 
   columnDefinitions = [{
@@ -238,7 +239,8 @@ class Grid extends React.Component {
       const { checkSku } = this.props;
       const { pending_po } = data;
       const { id, vendoritem, bundle_quantity } = pending_po || {};
-      const { seller_sku } = vendoritem || {};
+      const { seller_sku, id: vendorItemId, vendorasin } = vendoritem || {};
+      const { dm_status } = vendorasin || {};
       const { fnsku } = seller_sku || {};
 
       let expiryDate;
@@ -330,8 +332,9 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popover>
-            <Tooltip title="verify dimensions">
+            <Tooltip title={dm_status == 'Pending' ? 'Dimension Status is Pending' : "verify dimensions"}>
               <Button
+                disabled={dm_status == 'Pending'}
                 style={{ width: 35 }}
                 // onClick={() => checkSku({ id })}
                 size='small'>
@@ -342,7 +345,7 @@ class Grid extends React.Component {
               <Button
                 style={{ width: 35 }}
                 size="small"
-                onClick={() => this.setState({ showDimensionModal: true })}
+                onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}
               >
                 <Icon type="edit" />
               </Button>
@@ -718,7 +721,8 @@ class Grid extends React.Component {
       getVendors,
       getLocations,
       internalStorage,
-      addIntoInternalStorage
+      addIntoInternalStorage,
+      getReceivings
     } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
@@ -930,7 +934,7 @@ class Grid extends React.Component {
             });
           }}
         />
-        <DimensionModal {...this.props} {...this.state} onCancel={this.closeDimensionModel} />
+        <DimensionModal {...this.props} {...this.state} onCancel={this.closeDimensionModel} rerender={() => getReceivings()} />
       </div>
     );
   }

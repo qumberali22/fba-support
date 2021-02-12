@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
-import { Modal, Card, Input, Form, Button, Icon, Tooltip } from 'antd';
+import { Modal, Card, Input, Form, Button, Spin } from 'antd';
+import { round } from 'lodash';
 
 
 
@@ -11,10 +12,10 @@ class DimensionModal extends Component {
   }
 
   submit = (e) => {
-    const { form, addDimensions } = this.props || {};
+    const { form, addDimensions, vendorItemId, onCancel, rerender } = this.props || {};
     const { validateFieldsAndScroll, resetFields } = form || {};
     let package_keys = ['package_length', 'package_width', 'package_height', 'package_weight']
-    let item_keys = ['item_length', 'item_width', 'item_height', 'item_weights'];
+    let item_keys = ['item_length', 'item_width', 'item_height', 'item_weight'];
 
     validateFieldsAndScroll((err, values) => {
       if (err) {
@@ -22,109 +23,58 @@ class DimensionModal extends Component {
       }
       let itemObj = {};
       let packageObj = {};
+      let shouldItemGo = false;
       item_keys.forEach((key) => {
-        itemObj[key] = values[key]
+        let v = key.split('_')
+        itemObj[v[1]] = round(values[key], 2).toFixed(2)
       });
       package_keys.forEach((k) => {
-        packageObj[k] = values[k]
+        let vi = k.split('_')
+        packageObj[vi[1]] = round(values[k], 2).toFixed(2)
       })
-      addDimensions(itemObj, packageObj);
-      resetFields();
+      const item_dimensions_valus = Object.entries(itemObj).reduce((acc, [key, val]) => (val && acc.push(val), acc), []);
+      item_dimensions_valus.find((value) => value !== undefined) == 'NaN' ? shouldItemGo = false : shouldItemGo = true;
+      addDimensions(itemObj, packageObj, vendorItemId, shouldItemGo).then((response) => {
+        const { payload, } = response || {};
+        const { success } = payload || {};
+        if (success) {
+          resetFields();
+          onCancel();
+          rerender();
+        }
+      });
     })
+  }
+  validate = (rule, value, callback) => {
+    if (!(value >= 0)) {
+      callback('Please Enter a valid Month !')
+    } else {
+      callback()
+    }
   }
 
   render() {
-    const { showDimensionModal, form } = this.props || {};
-    const { enableInput } = this.state || {};
+    const { showDimensionModal, form, fetchingDimensions } = this.props || {};
     const { getFieldDecorator } = form || {};
 
     return (
+
       <Modal
         visible={showDimensionModal}
         onCancel={this.props.onCancel}
-        width="35%"
+        width="40%"
         title="Product Dimensions"
         onCancel={() => this.props.onCancel()}
         footer={null}
         maskClosable={false}
 
       >
-        <div>
-          <Card actions={[<Button type='primary' onClick={() => this.submit()}>Add something</Button>]}>
-            <Card.Grid style={{ 'width': '100%' }}>
-              <div>
-                <h5>Package Dimensions</h5>
-              </div>
-              <Form
-                layout="vertical"
-                name="basic"
-                hideRequiredMark={true}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <div style={{ width: '24%' }}>
-                    <Form.Item
-                      name="package_length"
-                    >
-                      {getFieldDecorator('package_length', {
-                        rules: [
-                          { required: true, message: 'Please Enter the Package Length' }
-                        ]
-                      })(
-                        <Input type="Number" placeholder="Length (inch)" />
-                      )}
-                    </Form.Item>
-                  </div>
-                  <div style={{ width: "24%" }}>
-                    <Form.Item
-                      name="package_width"
-                    >
-                      {getFieldDecorator('package_width', {
-                        rules: [
-                          { required: true, message: 'Please enter the Package Width' }
-                        ]
-                      })(
-                        <Input type="Number" placeholder="Width (inch)" />
-                      )}
-                    </Form.Item>
-                  </div>
-                  <div style={{ width: '24%' }}>
-                    <Form.Item
-                      name="package_height"
-                    >
-                      {getFieldDecorator('package_height', {
-                        rules: [
-                          { required: true, message: 'Please enter the Package Height' }
-                        ]
-                      })(
-                        <Input type="Number" placeholder="Height (inch)" />
-                      )}
-                    </Form.Item>
-                  </div>
-                  <div style={{ width: '24%' }}>
-                    <Form.Item
-                      name="package_weight"
-                    >
-                      {
-                        getFieldDecorator('package_weight', {
-                          rules: [
-                            { required: true, message: 'Please enter the Package Weight' },
-                          ]
-                        })(
-                          <Input type="Number" placeholder="Weight (lb)" />
-                        )
-                      }
-                    </Form.Item>
-                  </div>
-                </div>
-              </Form>
-            </Card.Grid>
-
-
-
-            <Card.Grid style={{ 'width': '100%' }}>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-                  <h5>Item Dimentions</h5>
+        <Spin tip="Loading ..." spinning={fetchingDimensions}>
+          <div>
+            <Card actions={[<Button type='primary' onClick={() => this.submit()}>Add something</Button>]}>
+              <Card.Grid style={{ 'width': '100%' }}>
+                <div>
+                  <h5>Package Dimensions</h5>
                 </div>
                 <Form
                   layout="vertical"
@@ -134,65 +84,149 @@ class DimensionModal extends Component {
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <div style={{ width: '24%' }}>
                       <Form.Item
-                        name="item_length"
+                        name="package_length"
+
                       >
-                        {getFieldDecorator('item_length', {
+                        {getFieldDecorator('package_length', {
                           rules: [
-                            { message: 'Please Enter the Package Length' }
-                          ]
+                            { required: true, message: 'Please Enter the Package Length' },
+                            { validator: this.validate }
+                          ],
+                          // initialValue: 0.00
                         })(
-                          <Input type="Number" placeholder="Length (inch)" />
+                          <Input type="Number" min={0} step="0.01" placeholder="Length (inch) (0.00)" />
                         )}
                       </Form.Item>
                     </div>
                     <div style={{ width: "24%" }}>
                       <Form.Item
-                        name="item_width"
+                        name="package_width"
                       >
-                        {getFieldDecorator('item_width', {
+                        {getFieldDecorator('package_width', {
                           rules: [
-                            { message: 'Please enter the Package Width' }
+                            { required: true, message: 'Please enter the Package Width' },
+                            { validator: this.validate }
                           ]
+                          // ], initialValue: 0.00
                         })(
-                          <Input type="Number" placeholder="Width (inch)" />
+                          <Input type="Number" step="0.01" placeholder="Width (inch) (0.00)" />
                         )}
                       </Form.Item>
                     </div>
                     <div style={{ width: '24%' }}>
                       <Form.Item
-                        name="item_height"
+                        name="package_height"
                       >
-                        {getFieldDecorator('item_height', {
+                        {getFieldDecorator('package_height', {
                           rules: [
-                            { message: 'Please enter the Package Height' }
-                          ]
+                            { required: true, message: 'Please enter the Package Height' },
+                            { validator: this.validate }
+                          ],
+                          // initialValue: 0.00
                         })(
-                          <Input type="Number" placeholder="Height (inch)" />
+                          <Input type="Number" step="0.01" placeholder="Height (inch) (0.00)" />
                         )}
                       </Form.Item>
                     </div>
                     <div style={{ width: '24%' }}>
                       <Form.Item
-                        name="item_weight"
+                        name="package_weight"
                       >
                         {
-                          getFieldDecorator('item_weights', {
+                          getFieldDecorator('package_weight', {
                             rules: [
-                              { message: 'Please enter the Package Weight' },
-                            ]
+                              { required: true, message: 'Please enter the Package Weight' },
+                              { validator: this.validate }
+                            ],
+                            // initialValue: 0.00
                           })(
-                            <Input type="Number" placeholder="Weight (lb)" />
+                            <Input type="Number" step="0.01" placeholder="Weight (lb) (0.00)" />
                           )
                         }
                       </Form.Item>
                     </div>
                   </div>
                 </Form>
-              </div>
-            </Card.Grid>
-          </Card>
-        </div>
-      </Modal>
+              </Card.Grid>
+
+              <Card.Grid style={{ 'width': '100%' }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+                    <h5>Item Dimentions</h5>
+                  </div>
+                  <Form
+                    layout="vertical"
+                    name="basic"
+                    hideRequiredMark={true}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div style={{ width: '24%' }}>
+                        <Form.Item
+                          name="item_length"
+                        >
+                          {getFieldDecorator('item_length', {
+                            rules: [
+                              { message: 'Please Enter the Package Length' },
+                              // { validator: this.validate }
+                            ]
+
+                          })(
+                            <Input type="Number" step="0.01" placeholder="Length (inch) (0.00)" />
+                          )}
+                        </Form.Item>
+                      </div>
+                      <div style={{ width: "24%" }}>
+                        <Form.Item
+                          name="item_width"
+                        >
+                          {getFieldDecorator('item_width', {
+                            rules: [
+                              { message: 'Please enter the Package Width' },
+                              // { validator: this.validate }
+                            ]
+                          })(
+                            <Input type="Number" step="0.01" placeholder="Width (inch) (0.00)" />
+                          )}
+                        </Form.Item>
+                      </div>
+                      <div style={{ width: '24%' }}>
+                        <Form.Item
+                          name="item_height"
+                        >
+                          {getFieldDecorator('item_height', {
+                            rules: [
+                              { message: 'Please enter the Package Height' },
+                              // { validator: this.validate }
+                            ]
+                          })(
+                            <Input type="Number" step="0.01" placeholder="Height (inch) (0.00)" />
+                          )}
+                        </Form.Item>
+                      </div>
+                      <div style={{ width: '24%' }}>
+                        <Form.Item
+                          name="item_weight"
+                        >
+                          {
+                            getFieldDecorator('item_weight', {
+                              rules: [
+                                { message: 'Please enter the Package Weight' },
+                                // { validator: this.validate }
+                              ]
+                            })(
+                              <Input type="Number" step="0.01" placeholder="Weight (lb) (0.00)" />
+                            )
+                          }
+                        </Form.Item>
+                      </div>
+                    </div>
+                  </Form>
+                </div>
+              </Card.Grid>
+            </Card>
+          </div>
+        </Spin>
+      </Modal >
     )
   }
 }

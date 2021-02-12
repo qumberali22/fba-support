@@ -66,7 +66,7 @@ class Api::V2::VendorItemsController < ActionController::API
   def dimensions
     user = @vendoritem.seller_sku.user
     @vendoritem.vendorasin.update(dm_status: "Pending")
-    DimensionFeedWorker.perform_async(user.id, @vendoritem.id, @package_dmsn.to_json, @item_dmsn.to_json)
+    # DimensionFeedWorker.perform_async(user.id, @vendoritem.id, @package_dmsn.to_json, @item_dmsn.to_json)
     render json: {success: true, message: 'Job Added Successfully!'}, status: 200
   end
 
