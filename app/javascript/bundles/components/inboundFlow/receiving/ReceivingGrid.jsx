@@ -230,7 +230,53 @@ class Grid extends React.Component {
     field: 'pending_po.vendoritem.seller_sku.prepinstruction',
     width: 150,
     cellRenderer: ({ value }) => value || 'N/A'
-  }, {
+  },
+  {
+    headerName: 'Dimension Status',
+    field: 'pending_po.vendoritem.vendorasin.dm_status',
+    width: 150,
+    cellRendererFramework: ({ value }) => {
+      if (value == null) {
+        return <div>N/A</div>
+      } else if (value == 'Pending') {
+        return <Tag color="red">{value}</Tag>
+      } else {
+        return <Tag color="green">{value}</Tag>
+      }
+
+    }
+  },
+  {
+    headerName: 'Dimension Message',
+    field: 'pending_po.vendoritem.vendorasin.dm_message',
+    width: 170,
+    cellRendererFramework: ({ value }) => (value ? <div>{value}</div> : <div>N/A</div>)
+  },
+  {
+    headerName: 'Package Length',
+    field: 'pending_po.vendoritem.vendorasin.packagelength',
+    width: 150,
+    cellRenderer: ({ value }) => value ? value : 'N/A'
+  },
+  {
+    headerName: 'Package Width',
+    field: 'pending_po.vendoritem.vendorasin.packagewidth',
+    width: 150,
+    cellRenderer: ({ value }) => value ? value : 'N/A'
+  },
+  {
+    headerName: 'Package Height',
+    field: 'pending_po.vendoritem.vendorasin.packageheight',
+    width: 150,
+    cellRenderer: ({ value }) => value ? value : 'N/A'
+  },
+  {
+    headerName: 'Package Weight',
+    field: 'pending_po.vendoritem.vendorasin.packageweight',
+    width: 150,
+    cellRenderer: ({ value }) => value ? value : 'N/A'
+  },
+  {
     colId: 'allActions',
     headerName: 'Actions',
     pinned: 'right',
@@ -332,17 +378,8 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popover>
-            {/* <Tooltip >
+            <Tooltip title={"Add Dimensions"}>
               <Button
-                style={{ width: 35 }}
-                // onClick={() => checkSku({ id })}
-                size='small'>
-                <Icon type="sync" />
-              </Button>
-            </Tooltip> */}
-            <Tooltip title={dm_status == 'Pending' ? 'Dimension Status is Pending' : "Add Dimensions"}>
-              <Button
-                disabled={dm_status == 'Pending'}
                 style={{ width: 35 }}
                 size="small"
                 onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}

@@ -1,9 +1,6 @@
 import React, { Component } from 'react';
 import { Modal, Card, Input, Form, Button, Spin } from 'antd';
-import { round } from 'lodash';
-
-
-
+import { round, extend } from 'lodash';
 
 class DimensionModal extends Component {
 
@@ -14,27 +11,32 @@ class DimensionModal extends Component {
   submit = (e) => {
     const { form, addDimensions, vendorItemId, onCancel, rerender } = this.props || {};
     const { validateFieldsAndScroll, resetFields } = form || {};
-    let package_keys = ['package_length', 'package_width', 'package_height', 'package_weight']
-    let item_keys = ['item_length', 'item_width', 'item_height', 'item_weight'];
 
     validateFieldsAndScroll((err, values) => {
       if (err) {
         return
       }
-      let item_dimensions = {};
-      let package_dimensions = {};
-      let shouldItemValuesGo = false;
-      item_keys.forEach((key) => {
-        let item_key_lastName = key.split('_')
-        item_dimensions[item_key_lastName[1]] = round(values[key], 2).toFixed(2)
-      });
-      package_keys.forEach((k) => {
-        let package_keys_lastName = k.split('_')
-        package_dimensions[package_keys_lastName[1]] = round(values[k], 2).toFixed(2)
-      })
-      const item_dimensions_values = Object.entries(item_dimensions).reduce((acc, [key, val]) => (val && acc.push(val), acc), []);
-      item_dimensions_values.find((value) => value !== undefined) == 'NaN' ? shouldItemValuesGo = false : shouldItemValuesGo = true;
-      addDimensions(item_dimensions, package_dimensions, vendorItemId, shouldItemValuesGo).then((response) => {
+      const { item_length, item_width, item_height, item_weight, package_length, package_width, package_height, package_weight } = values || {};
+      let dimension_url_params = {};
+      if (package_width && package_weight && package_length && package_height) {
+        const package_dimensions = {
+          length: package_length,
+          width: package_width,
+          height: package_height,
+          weight: package_weight
+        }
+        extend(dimension_url_params, { package_dimensions })
+      }
+      if (item_length && item_width && item_weight && item_height) {
+        const item_dimensions = {
+          length: item_length,
+          width: item_width,
+          height: item_height,
+          weight: item_weight
+        }
+        extend(dimension_url_params, { item_dimensions })
+      }
+      addDimensions(dimension_url_params, vendorItemId).then((response) => {
         const { payload, } = response || {};
         const { success } = payload || {};
         if (success) {
@@ -47,7 +49,7 @@ class DimensionModal extends Component {
   }
   validate = (rule, value, callback) => {
     if (!(value >= 0)) {
-      callback('Please Enter a valid Month !')
+      callback(`Please Enter the valid Value !`)
     } else {
       callback()
     }
@@ -62,7 +64,7 @@ class DimensionModal extends Component {
       <Modal
         visible={showDimensionModal}
         onCancel={this.props.onCancel}
-        width="40%"
+        width={window.innerWidth > 750 ? "40%" : "80%"}
         title="Product Dimensions"
         onCancel={() => this.props.onCancel()}
         footer={null}
@@ -92,7 +94,6 @@ class DimensionModal extends Component {
                             { required: true, message: 'Please Enter the Package Length' },
                             { validator: this.validate }
                           ],
-                          // initialValue: 0.00
                         })(
                           <Input type="Number" min={0} step="0.01" placeholder="Length (inch) (0.00)" />
                         )}
@@ -107,7 +108,6 @@ class DimensionModal extends Component {
                             { required: true, message: 'Please enter the Package Width' },
                             { validator: this.validate }
                           ]
-                          // ], initialValue: 0.00
                         })(
                           <Input type="Number" step="0.01" placeholder="Width (inch) (0.00)" />
                         )}
@@ -122,7 +122,6 @@ class DimensionModal extends Component {
                             { required: true, message: 'Please enter the Package Height' },
                             { validator: this.validate }
                           ],
-                          // initialValue: 0.00
                         })(
                           <Input type="Number" step="0.01" placeholder="Height (inch) (0.00)" />
                         )}
@@ -138,7 +137,6 @@ class DimensionModal extends Component {
                               { required: true, message: 'Please enter the Package Weight' },
                               { validator: this.validate }
                             ],
-                            // initialValue: 0.00
                           })(
                             <Input type="Number" step="0.01" placeholder="Weight (lb) (0.00)" />
                           )
@@ -167,7 +165,6 @@ class DimensionModal extends Component {
                           {getFieldDecorator('item_length', {
                             rules: [
                               { message: 'Please Enter the Package Length' },
-                              // { validator: this.validate }
                             ]
 
                           })(
@@ -182,7 +179,6 @@ class DimensionModal extends Component {
                           {getFieldDecorator('item_width', {
                             rules: [
                               { message: 'Please enter the Package Width' },
-                              // { validator: this.validate }
                             ]
                           })(
                             <Input type="Number" step="0.01" placeholder="Width (inch) (0.00)" />
@@ -196,7 +192,6 @@ class DimensionModal extends Component {
                           {getFieldDecorator('item_height', {
                             rules: [
                               { message: 'Please enter the Package Height' },
-                              // { validator: this.validate }
                             ]
                           })(
                             <Input type="Number" step="0.01" placeholder="Height (inch) (0.00)" />
@@ -211,7 +206,6 @@ class DimensionModal extends Component {
                             getFieldDecorator('item_weight', {
                               rules: [
                                 { message: 'Please enter the Package Weight' },
-                                // { validator: this.validate }
                               ]
                             })(
                               <Input type="Number" step="0.01" placeholder="Weight (lb) (0.00)" />

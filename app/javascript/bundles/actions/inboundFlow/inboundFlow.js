@@ -572,84 +572,42 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
     });
 };
 
-export const addDimensions = (item_dimensions, package_dimensions, vendorItemId, shouldItemValuesGo) => (dispatch, getState) => {
+export const addDimensions = (dimension_url_params, vendorItemId) => (dispatch, getState) => {
   dispatch({ type: 'ADDING_DIMESIONS_REQUEST' });
-  if (shouldItemValuesGo) {
-    return axios({
-      method: 'PUT',
-      url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
-      data: {
-        item_dimensions,
-        package_dimensions
-      }
-    }).then(({ data }) => {
-      const { success, message } = data || {};
-      if (success) {
-        notification.success({
-          message: 'ADDING DIMENSIONS SUCCESSFUL',
-          description: message,
-          top: 65
-        });
-        return dispatch({ type: 'ADDIN_DIMENSIONS_SUCCESSFUL', payload: { success } })
-      } else {
-        notification.error({
-          message: 'ADDING DIMENSIONS FAILED',
-          description: message || 'Dimensions cannot be addded',
-          top: 65
-        });
-        return dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
-      }
-
-    }).catch((err) => {
-      const { response } = err || {};
-      const { data } = response || {};
-      const { message } = data || {};
-      notification.error({
-        message: 'ADDING DIMENSIONS FAILED',
-        description: message || err.message,
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
+    data: {
+      dimension_url_params
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'ADDING DIMENSIONS SUCCESSFUL',
+        description: message,
         top: 65
       });
-      dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
-      return { err }
-    })
-  } else if (!shouldItemValuesGo) {
-    return axios({
-      method: 'PUT',
-      url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
-      data: {
-        // item_dimensions,
-        package_dimensions
-      }
-    }).then(({ data }) => {
-      const { success, message } = data || {};
-      if (success) {
-        notification.success({
-          message: 'ADDING DIMENSIONS SUCCESSFUL',
-          description: message,
-          top: 65
-        });
-        return dispatch({ type: 'ADD    ING_DIMENSIONS_SUCCESSFUL', payload: { success } })
-      } else {
-        notification.error({
-          message: 'ADDING DIMENSIONS FAILED',
-          description: message || 'Dimensions cannot be addded',
-          top: 65
-        });
-        return dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
-      }
-
-    }).catch((err) => {
-      const { response } = err || {};
-      const { data } = response || {};
-      const { message } = data || {};
+      return dispatch({ type: 'ADDIN_DIMENSIONS_SUCCESSFUL', payload: { success } })
+    } else {
       notification.error({
         message: 'ADDING DIMENSIONS FAILED',
-        description: message || err.message,
+        description: message || 'Dimensions cannot be addded',
         top: 65
       });
-      dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
-      return { err }
-    })
-  }
+      return dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
+    }
 
+  }).catch((err) => {
+    const { response } = err || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'ADDING DIMENSIONS FAILED',
+      description: message || err.message,
+      top: 65
+    });
+    dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
+    return { err }
+  })
 }
