@@ -21,20 +21,20 @@ class DimensionModal extends Component {
       if (err) {
         return
       }
-      let itemObj = {};
-      let packageObj = {};
-      let shouldItemGo = false;
+      let item_dimensions = {};
+      let package_dimensions = {};
+      let shouldItemValuesGo = false;
       item_keys.forEach((key) => {
-        let v = key.split('_')
-        itemObj[v[1]] = round(values[key], 2).toFixed(2)
+        let item_key_lastName = key.split('_')
+        item_dimensions[item_key_lastName[1]] = round(values[key], 2).toFixed(2)
       });
       package_keys.forEach((k) => {
-        let vi = k.split('_')
-        packageObj[vi[1]] = round(values[k], 2).toFixed(2)
+        let package_keys_lastName = k.split('_')
+        package_dimensions[package_keys_lastName[1]] = round(values[k], 2).toFixed(2)
       })
-      const item_dimensions_valus = Object.entries(itemObj).reduce((acc, [key, val]) => (val && acc.push(val), acc), []);
-      item_dimensions_valus.find((value) => value !== undefined) == 'NaN' ? shouldItemGo = false : shouldItemGo = true;
-      addDimensions(itemObj, packageObj, vendorItemId, shouldItemGo).then((response) => {
+      const item_dimensions_values = Object.entries(item_dimensions).reduce((acc, [key, val]) => (val && acc.push(val), acc), []);
+      item_dimensions_values.find((value) => value !== undefined) == 'NaN' ? shouldItemValuesGo = false : shouldItemValuesGo = true;
+      addDimensions(item_dimensions, package_dimensions, vendorItemId, shouldItemValuesGo).then((response) => {
         const { payload, } = response || {};
         const { success } = payload || {};
         if (success) {
@@ -71,7 +71,7 @@ class DimensionModal extends Component {
       >
         <Spin tip="Loading ..." spinning={fetchingDimensions}>
           <div>
-            <Card actions={[<Button type='primary' onClick={() => this.submit()}>Add something</Button>]}>
+            <Card actions={[<Button type='primary' onClick={() => this.submit()}>Add Dimensions</Button>]}>
               <Card.Grid style={{ 'width': '100%' }}>
                 <div>
                   <h5>Package Dimensions</h5>

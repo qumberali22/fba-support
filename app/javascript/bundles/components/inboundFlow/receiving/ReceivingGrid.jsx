@@ -332,17 +332,17 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popover>
-            <Tooltip title={dm_status == 'Pending' ? 'Dimension Status is Pending' : "verify dimensions"}>
+            {/* <Tooltip >
               <Button
-                disabled={dm_status == 'Pending'}
                 style={{ width: 35 }}
                 // onClick={() => checkSku({ id })}
                 size='small'>
                 <Icon type="sync" />
               </Button>
-            </Tooltip>
-            <Tooltip title="Add Dimensions">
+            </Tooltip> */}
+            <Tooltip title={dm_status == 'Pending' ? 'Dimension Status is Pending' : "Add Dimensions"}>
               <Button
+                disabled={dm_status == 'Pending'}
                 style={{ width: 35 }}
                 size="small"
                 onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}

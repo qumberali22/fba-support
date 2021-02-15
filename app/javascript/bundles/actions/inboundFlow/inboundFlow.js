@@ -572,15 +572,15 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
     });
 };
 
-export const addDimensions = (itm, pac, vendorItemId, shouldItemGo) => (dispatch, getState) => {
+export const addDimensions = (item_dimensions, package_dimensions, vendorItemId, shouldItemValuesGo) => (dispatch, getState) => {
   dispatch({ type: 'ADDING_DIMESIONS_REQUEST' });
-  if (shouldItemGo) {
+  if (shouldItemValuesGo) {
     return axios({
       method: 'PUT',
       url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
       data: {
-        item_dimensions: itm,
-        package_dimensions: pac
+        item_dimensions,
+        package_dimensions
       }
     }).then(({ data }) => {
       const { success, message } = data || {};
@@ -612,13 +612,13 @@ export const addDimensions = (itm, pac, vendorItemId, shouldItemGo) => (dispatch
       dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
       return { err }
     })
-  } else if (!shouldItemGo) {
+  } else if (!shouldItemValuesGo) {
     return axios({
       method: 'PUT',
       url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
       data: {
-        // item_dimensions: itm,
-        package_dimensions: pac
+        // item_dimensions,
+        package_dimensions
       }
     }).then(({ data }) => {
       const { success, message } = data || {};
