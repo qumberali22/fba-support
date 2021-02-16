@@ -116,7 +116,7 @@ class Api::V2::VendorItemsController < ActionController::API
     @package_dmsn = params[:package_dimensions]
     @item_dmsn = params[:item_dimensions]
     package_params = (@package_dmsn.present?) ? [@package_dmsn[:width], @package_dmsn[:height], @package_dmsn[:length], @package_dmsn[:weight]].any?(&:blank?) : false
-    items_params = (@item_dmsn.present?) ? [@item_dmsn[:width], @item_dmsn[:height], @item_dmsn[:length], @item_dmsn[:weight]].any?(&:blank?) : true
+    items_params = (@item_dmsn.present?) ? [@item_dmsn[:width], @item_dmsn[:height], @item_dmsn[:length], @item_dmsn[:weight]].any?(&:blank?) : false
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if package_params || items_params
   end
 

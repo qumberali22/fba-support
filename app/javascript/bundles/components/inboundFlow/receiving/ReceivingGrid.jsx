@@ -256,25 +256,25 @@ class Grid extends React.Component {
     headerName: 'Package Length',
     field: 'pending_po.vendoritem.vendorasin.packagelength',
     width: 150,
-    cellRenderer: ({ value }) => value ? value : 'N/A'
+    cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
   },
   {
     headerName: 'Package Width',
     field: 'pending_po.vendoritem.vendorasin.packagewidth',
     width: 150,
-    cellRenderer: ({ value }) => value ? value : 'N/A'
+    cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
   },
   {
     headerName: 'Package Height',
     field: 'pending_po.vendoritem.vendorasin.packageheight',
     width: 150,
-    cellRenderer: ({ value }) => value ? value : 'N/A'
+    cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
   },
   {
     headerName: 'Package Weight',
     field: 'pending_po.vendoritem.vendorasin.packageweight',
     width: 150,
-    cellRenderer: ({ value }) => value ? value : 'N/A'
+    cellRenderer: ({ value }) => value ? `${value} lb` : 'N/A'
   },
   {
     colId: 'allActions',
