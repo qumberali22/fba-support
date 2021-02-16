@@ -46,7 +46,7 @@ namespace :pay_invoices do
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
           elsif charge[:result]["status"] == "PENDING"
             invoice.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: charge[:result]["card"].present? false ? true : , source_last_four: charge[:result]["card"]["number"]&.split("x").last)
+                           default_source_bank: charge[:result]["card"].present? ? false : true, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
             requested_invoices << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
             invoices_hash << { status: true, message: "Invoice Charged requsted.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
           else
