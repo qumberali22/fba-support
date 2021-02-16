@@ -577,9 +577,7 @@ export const addDimensions = (dimension_url_params, vendorItemId) => (dispatch, 
   return axios({
     method: 'PUT',
     url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
-    data: {
-      dimension_url_params
-    }
+    data: dimension_url_params
   }).then(({ data }) => {
     const { success, message } = data || {};
     if (success) {

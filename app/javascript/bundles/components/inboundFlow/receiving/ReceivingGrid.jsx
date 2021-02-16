@@ -378,8 +378,9 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popover>
-            <Tooltip title={"Add Dimensions"}>
+            <Tooltip title={dm_status == 'Pending' ? 'Previous dimension submission is in progress' : "Add Dimensions"}>
               <Button
+                disabled={dm_status == 'Pending'}
                 style={{ width: 35 }}
                 size="small"
                 onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}

@@ -64,7 +64,7 @@ class DimensionModal extends Component {
       <Modal
         visible={showDimensionModal}
         onCancel={this.props.onCancel}
-        width={window.innerWidth > 750 ? "40%" : "80%"}
+        width='70%'
         title="Product Dimensions"
         onCancel={() => this.props.onCancel()}
         footer={null}
