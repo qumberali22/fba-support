@@ -2,7 +2,7 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import {
   downloadSubscriptionInvoicePDF,
   downloadCustomerInvoice,
@@ -633,7 +633,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
 
   return axios({
     method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    url: `https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -674,12 +674,52 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
   })
 }
 
+export const saveEncryptedCardInformation = ({ userId, encryptedCardInfo }) => (dispatch) => {
+  dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/users/${userId}/cc_info`,
+    data: {
+      users_data: encryptedCardInfo
+    }
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status) {
+      notification.success({
+        message: 'Save Card',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_SUCCESS', status });
+    }
+    notification.error({
+      message: 'Save Card',
+      description: 'Could not save encrypted card information',
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_FAILED', status });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    let errorMessage = error.message;
+    if (!(isEmpty(data)) && (data.message)) {
+      errorMessage = data.message;
+    }
+    notification.error({
+      message: 'Save Card',
+      description: errorMessage,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_FAILED' });
+  });
+};
+
 export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, type }) => (dispatch) => {
   dispatch({ type: 'ACCESS_TOKEN_REQUEST' });
 
   return axios({
     method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    url: `https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },

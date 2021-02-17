@@ -17,7 +17,7 @@ class CardInformation extends React.Component {
   submit = (e) => {
     const { selectedPlan } = this.state;
     const { cardInformationProps, form } = this.props;
-    const { createUserCard, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
+    const { current_user, createUserCard, saveEncryptedCardInformation, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
     const { validateFieldsAndScroll, resetFields } = form;
 
     validateFieldsAndScroll((err, values) => {
@@ -28,15 +28,20 @@ class CardInformation extends React.Component {
         if (token) {
           createUserCard({ token }).then(({ success }) => {
             if (success) {
-              subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
-                if (!isSuccess) return;
-                resetFields();
-                terminateLoading();
-                const { origin } = window.location;
-                window.location = `${origin}/react/payments`
-              })
+              const obj = JSON.stringify(values);
+              const encryptedCardInfo = Buffer.from(obj).toString("base64");
+              saveEncryptedCardInformation({ userId: current_user.id, encryptedCardInfo }).then(({ status }) => {
+                if (status) {
+                  subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
+                    if (!isSuccess) return;
+                    resetFields();
+                    terminateLoading();
+                    const { origin } = window.location;
+                    window.location = `${origin}/react/payments`
+                  })
+                } 
+              });
             }
-
           })
         }
       });

@@ -50,7 +50,7 @@ class PaymentForm extends React.Component {
 
   submit = (e) => {
     const { paymentFormProps, form } = this.props;
-    const { createUserCard, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken } = paymentFormProps;
+    const { createUserCard, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken, saveEncryptedCardInformation } = paymentFormProps;
     const { id } = current_user;
     const { validateFieldsAndScroll, resetFields } = form;
 
@@ -62,10 +62,20 @@ class PaymentForm extends React.Component {
         if (token) {
           createUserCard({ token }).then(({ success }) => {
             if (success) {
-              terminateLoading();
-              resetFields();
-              this.setState({ isCardModalOpen: false });
-              getCardsForUser(id);
+              const obj = JSON.stringify(values);
+              const encryptedCardInfo = Buffer.from(obj).toString("base64");
+
+              saveEncryptedCardInformation({ userId: id, encryptedCardInfo }).then(({ status }) => {
+                if (status) {
+                  terminateLoading();
+                  resetFields();
+                  this.setState({ isCardModalOpen: false });
+                  getCardsForUser(id);
+                } else {
+                  terminateLoading();
+                  resetFields();
+                }
+              });
             } else {
               terminateLoading();
               resetFields();
