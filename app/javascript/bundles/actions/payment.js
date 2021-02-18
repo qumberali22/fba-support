@@ -688,15 +688,15 @@ export const saveMisc = ({ userId, misc }) => (dispatch) => {
       return dispatch({ type: 'SAVE_MISC_SUCCESS', status });
     }
     notification.error({
-      message: 'SAVE MISC',
-      description: 'Could not save misc successfully !',
+      message: 'Save User Info',
+      description: 'Unable to save.',
       top: 65
     });
     return dispatch({ type: 'SAVE_MISC_FAILED', status });
   }).catch(() => {
     notification.error({
-      message: 'SAVE MISC',
-      description: 'Could not save misc successfully !',
+      message: 'Save User Info',
+      description: 'Unable to save.',
       top: 65
     });
     return dispatch({ type: 'SAVE_MISC_FAILED' });
