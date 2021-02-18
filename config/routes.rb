@@ -629,6 +629,13 @@ Rails.application.routes.draw do
           get :plans
         end
       end
+
+      resources :vendor_items do
+        member do
+          put :dimensions
+        end
+      end
+
     end
     namespace :v3 do
       resources :files do
