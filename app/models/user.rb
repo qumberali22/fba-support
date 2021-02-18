@@ -723,7 +723,7 @@ class User < ApplicationRecord
           "mws.authToken": mws_access_token
         }
       }
-      
+
       response = HTTParty.put(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(
