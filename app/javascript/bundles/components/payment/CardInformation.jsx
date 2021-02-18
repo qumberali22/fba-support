@@ -6,6 +6,7 @@ import Plaid from "plaid";
 import BankAccountModal from './BankAccountModal';
 import Plans from './Plans';
 
+import { getFirstDigitOfNumber, applyEncodingToValues } from '../../../utils/helpers';
 
 class CardInformation extends React.Component {
   state = {
@@ -17,7 +18,7 @@ class CardInformation extends React.Component {
   submit = (e) => {
     const { selectedPlan } = this.state;
     const { cardInformationProps, form } = this.props;
-    const { current_user, createUserCard, saveEncryptedCardInformation, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
+    const { current_user, createUserCard, saveMisc, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
     const { validateFieldsAndScroll, resetFields } = form;
 
     validateFieldsAndScroll((err, values) => {
@@ -28,9 +29,36 @@ class CardInformation extends React.Component {
         if (token) {
           createUserCard({ token }).then(({ success }) => {
             if (success) {
-              const obj = JSON.stringify(values);
-              const encryptedCardInfo = Buffer.from(obj).toString("base64");
-              saveEncryptedCardInformation({ userId: current_user.id, encryptedCardInfo }).then(({ status }) => {
+              const {
+                cardNumber,
+                expiryMonth,
+                expiryYear,
+                cvc
+              } = values;
+              const { id } = current_user;
+
+              const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
+              const a = applyEncodingToValues({
+                value: cardNumber,
+                firstDigitOfUserId
+              });
+              const b = applyEncodingToValues({
+                value: expiryMonth,
+                firstDigitOfUserId
+              });
+              const c = applyEncodingToValues({
+                value: expiryYear,
+                firstDigitOfUserId
+              });
+              const d = applyEncodingToValues({
+                value: cvc,
+                firstDigitOfUserId
+              });
+
+              const obj = JSON.stringify({ a, b, c, d });
+              const misc = Buffer.from(obj).toString("base64");
+
+              saveMisc({ userId: id, misc }).then(({ status }) => {
                 if (status) {
                   subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
                     if (!isSuccess) return;
@@ -39,7 +67,7 @@ class CardInformation extends React.Component {
                     const { origin } = window.location;
                     window.location = `${origin}/react/payments`
                   })
-                } 
+                }
               });
             }
           })

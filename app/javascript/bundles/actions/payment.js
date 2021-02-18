@@ -674,43 +674,32 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
   })
 }
 
-export const saveEncryptedCardInformation = ({ userId, encryptedCardInfo }) => (dispatch) => {
-  dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_REQUEST' });
+export const saveMisc = ({ userId, misc }) => (dispatch) => {
+  dispatch({ type: 'SAVE_MISC_REQUEST' });
   return axios({
     method: 'PUT',
     url: `/api/v2/users/${userId}/cc_info`,
     data: {
-      users_data: encryptedCardInfo
+      users_data: misc
     }
   }).then(({ data }) => {
     const { status } = data;
     if (status) {
-      notification.success({
-        message: 'Save Card',
-        description: data.message,
-        top: 65
-      });
-      return dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_SUCCESS', status });
+      return dispatch({ type: 'SAVE_MISC_SUCCESS', status });
     }
     notification.error({
-      message: 'Save Card',
-      description: 'Could not save encrypted card information',
+      message: 'Save User Info',
+      description: 'Unable to save.',
       top: 65
     });
-    return dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_FAILED', status });
-  }).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    let errorMessage = error.message;
-    if (!(isEmpty(data)) && (data.message)) {
-      errorMessage = data.message;
-    }
+    return dispatch({ type: 'SAVE_MISC_FAILED', status });
+  }).catch(() => {
     notification.error({
-      message: 'Save Card',
-      description: errorMessage,
+      message: 'Save User Info',
+      description: 'Unable to save.',
       top: 65
     });
-    return dispatch({ type: 'SAVE_ENCRYPTED_CARD_INFORMATION_FAILED' });
+    return dispatch({ type: 'SAVE_MISC_FAILED' });
   });
 };
 

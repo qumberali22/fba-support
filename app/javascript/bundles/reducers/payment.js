@@ -33,7 +33,7 @@ const payment = (state = initialState, action) => {
     case 'SUBDCRIBE_TO_PLAN_REQUEST':
     case 'GET_SUBSCRIPTION_PLANS_REQUEST':
     case 'ADD_COUPON_REQUEST':
-    case 'SAVE_ENCRYPTED_CARD_INFORMATION_REQUEST':
+    case 'SAVE_MISC_REQUEST':
     case 'ACCESS_TOKEN_REQUEST':
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
@@ -41,7 +41,7 @@ const payment = (state = initialState, action) => {
         loading: true
       };
     }
-    case 'SAVE_ENCRYPTED_CARD_INFORMATION_SUCCESS':
+    case 'SAVE_MISC_SUCCESS':
     case 'SUBDCRIBE_TO_PLAN_FAILED':
     case 'SUBDCRIBE_TO_PLAN_SUCCESS':
     case 'GET_SUBSCRIPTION_PLANS_FAILED':
@@ -101,7 +101,7 @@ const payment = (state = initialState, action) => {
         default_card
       };
     }
-    case 'SAVE_ENCRYPTED_CARD_INFORMATION_FAILED':
+    case 'SAVE_MISC_FAILED':
     case 'CANCEL_SUBSCRIPTION_SUCCESS':
     case 'CANCEL_SUBSCRIPTION_FAILED': {
       return {
