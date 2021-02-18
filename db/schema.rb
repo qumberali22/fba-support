@@ -1595,6 +1595,8 @@ ActiveRecord::Schema.define(version: 20210126122018) do
     t.string   "availability_amazon",      limit: 25,                                default: ""
     t.string   "isbn"
     t.string   "prep_instructions"
+    t.string   "dm_status"
+    t.text     "dm_message",               limit: 65535
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
