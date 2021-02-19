@@ -14,20 +14,26 @@ const inittialState = {
 
 const reducer = (state = inittialState, action) => {
   switch (action.type) {
-    case 'FETCHING_PROFITABLE_MATCHES_REQUEST': {
+    case 'FETCHING_PROFITABLE_MATCHES_REQUEST':
+    case 'APPROVE_REQUEST':
+    case 'DIS-APPROVE_REQUEST': {
       return {
         ...state,
         fetching: true
       }
     }
-    case 'FETCHING_PROFITABLE_MATCHES_SUCCESS': {
+    case 'FETCHING_PROFITABLE_MATCHES_SUCCESS':
+    case 'APPROVE_REQUEST_SUCCESS':
+    case 'DIS-APPROVE_REQUEST_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       }
     }
-    case 'FETCHING_PROFITABLE_MATCHES_FALSE': {
+    case 'FETCHING_PROFITABLE_MATCHES_FALSE':
+    case 'APPROVE_REQUEST_FAILED':
+    case 'DIS-APPROVE_REQUEST_FAILED': {
       return {
         ...state,
         fetching: false
@@ -64,6 +70,7 @@ const reducer = (state = inittialState, action) => {
         uploadingToS3: false
       }
     }
+
     default: {
       return state
     }

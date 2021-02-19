@@ -8,7 +8,7 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
   return axios({
     method: 'GET',
     // url: `https://lister.sales.support/api/matches/${userId}/list_matches`,
-    url: `https://b9c168513c66.ngrok.io/api/potential_matches/${userId}/list`,
+    url: `https://1424e9407194.ngrok.io/api/potential_matches/${userId}/list`,
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
@@ -107,6 +107,54 @@ export const saveToDataBase = (url, uploadType) => (dispatch, getState) => {
       top: 65
     });
     dispatch({ type: 'GET_PRESIGNED_URL_FAILED' });
+  })
+}
+export const approve = ({ match_id, id, destination_identifier }) => (dispatch) => {
+  dispatch({ type: 'APPROVE_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: `https://1424e9407194.ngrok.io/api/potential_matches/${id}/approve`,
+    data: {
+      match_id,
+      destination_identifier
+    }
+  }).then(({ data }) => {
+    const { success, message, data: returnedData } = data || {}
+    if (success) {
+      return dispatch({ type: 'APPROVE_REQUEST_SUCCESS', payload: { returnedData } })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'APPROVE REQUEST FAILED',
+      description: error.message || 'Cannot Approve',
+      top: 65
+    });
+    dispatch({ type: 'APPROVE_REQUEST_FAILED' })
+    return { error }
+  })
+}
+
+export const disapprove = ({ match_id, id }) => (dispatch) => {
+  dispatch({ type: 'DIS-APPROVE_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: `https://1424e9407194.ngrok.io/api/potential_matches/${id}/disapprove`,
+    data: {
+      match_id
+    }
+  }).then(({ data }) => {
+    const { success, message, data: returnedData } = data || {}
+    if (success) {
+      return dispatch({ type: 'DIS-APPROVE_REQUEST_SUCCESS', payload: { returnedData } })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'APPROVE REQUEST FAILED',
+      description: error.message || 'Cannot Approve',
+      top: 65
+    });
+    dispatch({ type: 'DIS-APPROVE_REQUEST_FAILED' })
+    return { error }
   })
 }
 

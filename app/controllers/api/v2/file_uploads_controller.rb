@@ -156,7 +156,7 @@ class Api::V2::FileUploadsController < ActionController::API
         message: "File processing started!"
       }, code: 200
     else
-      
+      message = response.parsed_response["message"]
       render json: {
         success: false,
         message: message || "There was some problem uploading data! Please try again later"

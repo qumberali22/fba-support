@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Upload, PageHeader, Form, Button, Icon, Row, Col, Select, Spin, Pagination, Input, Tooltip, message, notification } from 'antd'
+import { Upload, PageHeader, Form, Button, Icon, Row, Col, Select, Spin, Pagination, Input, Tooltip, message, notification, Tag } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import SuggestionModal from './SuggestionsModal';
@@ -11,14 +11,15 @@ const { Group } = Input;
 class ProfitableMatchesGrid extends Component {
 
   state = {
-    uploadTypes: ['Walmart', 'Amazon'],
+    uploadTypes: ['Walmart'],
     showSuggestionsModal: false,
     fileList: [],
     uploadedFileData: [],
     fileColumns: [],
     fileData: [],
     columnOptions: [],
-    file_name: ''
+    file_name: '',
+    suggestions: []
   }
 
   componentDidMount() {
@@ -39,9 +40,45 @@ class ProfitableMatchesGrid extends Component {
     }
     return value;
   }
-  showSuggestions = () => {
-    this.setState({ showSuggestionsModal: true })
+  showSuggestions = (id) => {
+    const { gridData } = this.props || {}
+    const suggestions = gridData.find((row) => {
+      if (row.id === id) {
+        return row
+      } else {
+        return
+      }
+    });
+    if (suggestions) {
+      const { related_products } = suggestions;
+      const { matches } = related_products || {};
+      this.setState({ showSuggestionsModal: true, suggestions: matches })
+    }
   }
+
+
+  approve = (match_id, destination_identifier) => {
+    const { approve, currentUser, getProfitableMatches } = this.props || {};
+    const { id } = currentUser || {};
+    approve({ match_id, id, destination_identifier }).then(({ returnedData }) => {
+      if (returnedData) {
+        this.closeSuggestionModal();
+        getProfitableMatches(id)
+      }
+    })
+  }
+
+  disapprove = (match_id) => {
+    const { disapprove, currentUser, getProfitableMatches } = this.props;
+    const { id } = currentUser || {};
+    disapprove({ match_id, id }).then(({ returnedData }) => {
+      if (returnedData) {
+        this.closeSuggestionModal();
+        getProfitableMatches(id)
+      }
+    })
+  }
+
   closeSuggestionModal = () => {
     this.setState({ showSuggestionsModal: false })
   }
@@ -54,24 +91,17 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
 
     },
+
     {
-      headerName: 'Soucrce Identifier',
-      field: 'source_identifier',
+      headerName: 'Destination Type',
+      field: 'destination_type',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-
     },
     {
       headerName: 'Destination Identifier',
       field: 'destination_identifier',
-      width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
-      headerName: 'Source Price',
-      field: 'source_price',
-      width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Destination Price',
@@ -80,50 +110,53 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'Source Title',
-      field: 'source_title',
+      headerName: 'Soucrce Type',
+      field: 'source_type',
+      width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+
     },
     {
-      headerName: 'Destination Title',
-      field: 'destination_title',
+      headerName: 'Source Identifier',
+      field: 'source_identifier',
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+
+    {
+      headerName: 'Source Price',
+      field: 'source_price',
+      width: 120,
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Actions',
-      width: 150,
+      width: 200,
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: (params) => {
-        return (
-          <Group compact>
-            <Tooltip title="Approve">
-              <Button>
-                <Icon type="check" />
-              </Button>
-            </Tooltip>
-            <Tooltip title="DisApprove">
-              <Button onClick={this.showSuggestions}>
-                <Icon type="close" />
-              </Button>
-            </Tooltip>
-          </Group>
-        )
+      cellRendererFramework: ({ node }) => {
+        const { data } = node || {};
+        const { id, destination_identifier, status } = data || {};
+        if (status == 'PENDING') {
+          return (
+            <Group >
+              <Tooltip title="Approve">
+                <Button type="success" style={{ color: '#fff', background: '#52c41a', }} onClick={() => this.approve(id, destination_identifier)} disabled={status === 'PENDING' ? false : true} size="small">Approve</Button>
+              </Tooltip>
+              <Tooltip title="DisApprove">
+                <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => this.showSuggestions(id)} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
+              </Tooltip>
+            </Group>
+          )
+        } else if (status == 'APPROVED') {
+          return <div>
+            <Tag color="#52c41a">Approved</Tag>
+          </div>
+        } else {
+          return <div>
+            <Tag color="#FF4848">DisApproved</Tag>
+          </div>
+        }
       }
-    }
-  ]
-  modalColumns = [
-    {
-      headerName: 'Id',
-      // field: '',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
-      headerName: 'Name',
-      // field: '',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : null
     }
   ]
 
@@ -147,11 +180,7 @@ class ProfitableMatchesGrid extends Component {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
   }
-  modalGridReady = (params) => {
-    window.grid = params;
-    this.gridApi = params.api;
-    this.columnApi = params.columnApi;
-  }
+
   uploadFileProps = {
     name: 'file',
     accept: '.csv,.xls,.xlsx',
@@ -253,8 +282,7 @@ class ProfitableMatchesGrid extends Component {
       if (s != null) {
         getPreSignedUrl(this.state.file_name, uploadedItems).then(({ url }) => {
           const preSignedUrl = url.split('?');
-          // const = preSignedUrl
-          saveToDataBase(preSignedUrl[0], uploadType).thne(({ payload }) => {
+          saveToDataBase(preSignedUrl[0], uploadType).then(({ payload }) => {
             if (payload) {
               getProfitableMatches(id)
             }
@@ -268,6 +296,11 @@ class ProfitableMatchesGrid extends Component {
         })
       }
     })
+  }
+  refreshGrid = () => {
+    const { getProfitableMatches, currentUser } = this.props;
+    const { id } = currentUser || {};
+    getProfitableMatches(id)
   }
 
   render() {
@@ -387,7 +420,14 @@ class ProfitableMatchesGrid extends Component {
             </Col>
           </Row>
         </div>
-        <SuggestionModal showSuggestionsModal={showSuggestionsModal} closeSuggestionModal={this.closeSuggestionModal} {...this.props} />
+        <SuggestionModal
+          showSuggestionsModal={showSuggestionsModal}
+          closeSuggestionModal={this.closeSuggestionModal}
+          approve={this.approve}
+          disapproved={this.disapprove}
+          {...this.props}
+          {...this.state}
+        />
       </div>
     )
   }
