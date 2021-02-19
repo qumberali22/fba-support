@@ -49,7 +49,7 @@ export const setFetching = ({ fetching }) => (dispatch) => {
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination } = getState();
+  const { pagination } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
@@ -60,14 +60,8 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
       page: page_num || 1,
     }
   }).then(({ data }) => {
-    console.log('this is the data: ', { data });
     if (data) {
       const { total } = data || {};
-      notification.success({
-        message: 'GET LIST MATCHES',
-        description: 'Getting List Successful',
-        top: 65
-      });
       return dispatch({ type: 'GET_LIST_MATCHES_SUCCESSFULL', payload: { list: data.data, total } })
     } else {
       notification.error({

@@ -17,6 +17,24 @@ const reducer = (state = initialState, action) => {
         ...state,
       }
     }
+    case 'SET_PAGE_SIZE': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+    case 'SET_PAGE_NUMBER': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
     default: {
       return state
     }
