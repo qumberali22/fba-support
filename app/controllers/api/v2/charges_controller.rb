@@ -40,7 +40,7 @@ class Api::V2::ChargesController < ActionController::API
     }
     url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
     result = send_request(url, 'post', params)
-    user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result[:result].present?
+    user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result[:result].present? && result[:code] == 200
     render json: {customer: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
@@ -65,7 +65,7 @@ class Api::V2::ChargesController < ActionController::API
     ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present?
+    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card') if result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
@@ -75,7 +75,7 @@ class Api::V2::ChargesController < ActionController::API
     ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if current_user.qb_customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present?
+    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 

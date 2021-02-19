@@ -11,7 +11,7 @@ class Api::V2::DistroChargesController < ActionController::API
       add_customer(user, "distro") if user.distro_qb_customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards/createFromToken")
       result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
-      user.update_columns(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present?
+      user.update_columns(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present? && result[:code] == 200
       render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, error: e.message}, status: 200
