@@ -124,7 +124,7 @@ class Api::V2::FileUploadsController < ActionController::API
       user_id: current_user.id,
       file_url: params[:url]
     }
-    response = HTTParty.post(ENV["LISTER_APP_URL"], body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/start_listing", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
     if response.parsed_response["success"]
       render json: {
         success: true,
@@ -132,6 +132,30 @@ class Api::V2::FileUploadsController < ActionController::API
       }, code: 200
     else
       puts response.parsed_response
+      render json: {
+        success: false,
+        message: "There was some problem uploading data! Please try again later"
+      }, code: 422
+    end
+  end
+
+  def potential_matches
+    payload = {
+      account_title: current_user.account_title_for_lister,
+      walmart_public_key: current_user.walmart_consumer_key,
+      walmart_secret_key: current_user.walmart_secret_key,
+      user_id: current_user.id,
+      file_path: params[:url],
+      source_type: params[:source_type] || "Walmart",
+      destination_type: params[:destination_type] || "Amazon"
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/potential_matches/identify_profitable_products", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    if response.parsed_response["success"]
+      render json: {
+        success: true,
+        message: "File processing started!"
+      }, code: 200
+    else
       render json: {
         success: false,
         message: "There was some problem uploading data! Please try again later"
