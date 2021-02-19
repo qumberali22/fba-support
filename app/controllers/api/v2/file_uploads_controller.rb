@@ -159,7 +159,7 @@ class Api::V2::FileUploadsController < ActionController::API
       
       render json: {
         success: false,
-        message: "There was some problem uploading data! Please try again later"
+        message: message || "There was some problem uploading data! Please try again later"
       }, code: 422
     end
   end
