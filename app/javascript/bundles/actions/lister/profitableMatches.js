@@ -7,7 +7,8 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_REQUEST' })
   return axios({
     method: 'GET',
-    url: `https://lister.sales.support/api/matches/${userId}/list_matches`,
+    // url: `https://lister.sales.support/api/matches/${userId}/list_matches`,
+    url: `https://b9c168513c66.ngrok.io/api/potential_matches/${userId}/list`,
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
@@ -46,8 +47,9 @@ export const getPreSignedUrl = (file_name, uploadedItems) => (dispatch) => {
           description: 'Uploading To s3 Successfull',
           top: 65
         });
-        dispatch({ type: 'GET_PRESIGNED_URL_SUCCESS' })
+        // dispatch({ type: 'GET_PRESIGNED_URL_SUCCESS' });
       })
+      return { url };
     }
   }).catch((error) => {
     dispatch({ type: 'GET_PRESIGNED_URL_FAILED' });
@@ -75,6 +77,36 @@ const uploadToS3 = ({ url, uploadedItems }) => {
       description: error.message || 'Uploading to s3 Failed'
     });
     return { error }
+  })
+}
+
+export const saveToDataBase = (url, uploadType) => (dispatch, getState) => {
+  return axios({
+    method: 'POST',
+    url: '/api/v2/file_uploads/potential_matches',
+    data: {
+      url: url,
+      source_type: uploadType
+    }
+  }).then(({ data }) => {
+    const { message, success } = data || {}
+    if (success) {
+      return dispatch({ type: 'GET_PRESIGNED_URL_SUCCESS', payload: success });
+    } else {
+      notification.error({
+        message: 'URL SAVED IN DATABASE FAILED',
+        description: message || 'Url Saved in Database Failed',
+        top: 65
+      });
+      return dispatch({ type: 'GET_PRESIGNED_URL_FAILED', payload: success });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'URL SAVED IN DATABASE FAILED',
+      description: error.message || 'Url Saved in Database Failed',
+      top: 65
+    });
+    dispatch({ type: 'GET_PRESIGNED_URL_FAILED' });
   })
 }
 

@@ -229,16 +229,17 @@ class ProfitableMatchesGrid extends Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    const { form, getPreSignedUrl } = this.props;
+    const { form, getPreSignedUrl, saveToDataBase, getProfitableMatches, currentUser } = this.props;
     const { validateFieldsAndScroll } = form;
+    const { id } = currentUser;
 
     validateFieldsAndScroll((err, values) => {
       if (err) {
         return
       }
       const { fileData } = this.state;
+      const { uploadType } = values || {};
       const uploadedItems = fileData.map((url) => {
-        const { uploadType } = values || {};
         const key = Object.keys(url);
         const sourceURL = url[key[0]];
         if (sourceURL.includes(`www.${uploadType.toLowerCase()}.com`)) {
@@ -250,9 +251,15 @@ class ProfitableMatchesGrid extends Component {
       });
       const s = uploadedItems.reduce((item) => item !== undefined ? item : null)
       if (s != null) {
-        getPreSignedUrl(this.state.file_name, uploadedItems);
-
-
+        getPreSignedUrl(this.state.file_name, uploadedItems).then(({ url }) => {
+          const preSignedUrl = url.split('?');
+          // const = preSignedUrl
+          saveToDataBase(preSignedUrl[0], uploadType).thne(({ payload }) => {
+            if (payload) {
+              getProfitableMatches(id)
+            }
+          })
+        })
       } else {
         notification.error({
           message: 'FILE UPLOAD FAIL',
