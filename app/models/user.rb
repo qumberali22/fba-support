@@ -723,14 +723,21 @@ class User < ApplicationRecord
     end
   end
 
-  def account_title_for_lister
-    "Walmart-#{user_name}".upcase
+  def account_title_for_lister(account_type='Walmart')
+    "#{account_type}-#{user_name}".upcase
   end
 
   def walmart_creds
     {
       consumer_key: walmart_consumer_key,
       secret_key: walmart_secret_key
+    }
+  end
+
+  def amazon_creds
+    {
+      "seller_id": seller_id,
+      "mws_access_token": mws_access_token
     }
   end
 end
