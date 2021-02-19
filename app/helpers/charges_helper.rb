@@ -22,11 +22,12 @@ module ChargesHelper
       raise "Request Failed" if result.to_json.include? "errors"
       {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
-
-      message = ex.message + " " + result.to_s
+      error_response = result["errors"]
+      error_response = error_response.present? ? error_response[0]["message"] : ""
+      message = ex.message + " " + error_response.to_s
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
-      {result: result, message: ex.message, code: 422}
+      {result: result, message: message, code: 422}
     end
   end
 
