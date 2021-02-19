@@ -6,4 +6,7 @@ class React::ListerController < ApplicationController
 
     def inventory
     end
+
+    def profitable_matches
+    end
   end

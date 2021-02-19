@@ -812,6 +812,7 @@ Rails.application.routes.draw do
   get '/react/reprice/walk-through' => 'react/reprice#walk_through'
   get '/react/lister/upload' => 'react/lister#index'
   get '/react/lister/inventory' => 'react/lister#inventory'
+  get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
   get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
