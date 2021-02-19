@@ -19,7 +19,7 @@ module ChargesHelper
       elsif request_type == 'delete'
         result = HTTParty.delete(url, headers: headers)
       end
-      raise "Request Failed" if result && result["errors"].present?
+      raise "Request Failed" if result.to_json.include? "errors"
       {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
 
