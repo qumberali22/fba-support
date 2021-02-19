@@ -3,7 +3,7 @@ require 'rest-client'
 
 module ChargesHelper
   def send_request(url, request_type, params={}, headers={}, creds_for="default")
-  result = '{}'
+  result = {}
     begin
       headers = {
         "Authorization" =>"Bearer #{refresh_access_token(creds_for)}",
@@ -13,17 +13,21 @@ module ChargesHelper
       }
       headers.merge!(headers)
       if request_type == 'get'
-        result = RestClient.get(url, headers).body
+        result = HTTParty.get(url, headers: headers)
       elsif request_type == 'post'
-        result = RestClient.post(url, params.to_json, headers).body
+        result = HTTParty.post(url, body: params.to_json, headers: headers)
       elsif request_type == 'delete'
-        result = RestClient.delete(url, headers).body
+        result = HTTParty.delete(url, headers: headers)
       end
-      {result: (result.present?) ? JSON.parse(result) : {} , message: "Completed Successfully", code: 200}
+      raise "Request Failed" if result.to_json.include? "errors"
+      {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
-      UserMailer.qb_exception_notifier(ex.message).deliver_now
-      puts ex.message
-      {result: JSON.parse(result), message: ex.message, code: 422}
+      error_response = result["errors"]
+      error_response = error_response.present? ? error_response[0]["message"] : ""
+      message = ex.message + " " + error_response.to_s
+      UserMailer.qb_exception_notifier(message).deliver_now
+      puts message
+      {result: result, message: message, code: 422}
     end
   end
 
