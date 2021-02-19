@@ -19,9 +19,10 @@ module ChargesHelper
       elsif request_type == 'delete'
         result = HTTParty.delete(url, headers: headers)
       end
-      raise "Request Faild" if result["errors"].present?
+      raise "Request Failed" if result && result["errors"].present?
       {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
+
       message = ex.message + " " + result.to_s
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
