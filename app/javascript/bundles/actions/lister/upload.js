@@ -82,7 +82,6 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
 }
 
 export const setPageNum = (page_num) => (dispatch) => {
-  console.log('this is the ')
   dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
 }
 
