@@ -75,13 +75,13 @@ class SuggestionModal extends Component {
           return (
             <Group >
               <Tooltip title="Approve">
-                <Button style={{ color: '#fff', background: '#52c41a' }} size="small" onClick={() => this.props.approve(id, destination_identifier)} disabled={status === 'PENDING' ? false : true} >Approve</Button>
+                <Button style={{ color: '#fff', background: '#52c41a' }} size="small" onClick={() => this.props.approved(id, destination_identifier)} disabled={status === 'PENDING' ? false : true} >Approve</Button>
               </Tooltip>
             </Group>
           )
         } else if (status === 'APPROVED') {
           return <div>
-            <Tag color="#FF4848">DisApprove All</Tag>
+            <Tag color="#FF4848">Disapprove All</Tag>
           </div>
         }
       }

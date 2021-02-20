@@ -7,8 +7,7 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_REQUEST' })
   return axios({
     method: 'GET',
-    // url: `https://lister.sales.support/api/matches/${userId}/list_matches`,
-    url: `https://1424e9407194.ngrok.io/api/potential_matches/${userId}/list`,
+    url: `https://lister.sales.support/api/potential_matches/${userId}/list`,
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
@@ -113,7 +112,7 @@ export const approve = ({ match_id, id, destination_identifier }) => (dispatch) 
   dispatch({ type: 'APPROVE_REQUEST' })
   return axios({
     method: 'POST',
-    url: `https://1424e9407194.ngrok.io/api/potential_matches/${id}/approve`,
+    url: `https://lister.sales.support/api/potential_matches/${id}/approve`,
     data: {
       match_id,
       destination_identifier
@@ -138,7 +137,7 @@ export const disapprove = ({ match_id, id }) => (dispatch) => {
   dispatch({ type: 'DIS-APPROVE_REQUEST' })
   return axios({
     method: 'POST',
-    url: `https://1424e9407194.ngrok.io/api/potential_matches/${id}/disapprove`,
+    url: `https://lister.sales.support/api/potential_matches/${id}/disapprove`,
     data: {
       match_id
     }

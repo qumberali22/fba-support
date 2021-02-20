@@ -61,10 +61,8 @@ class ProfitableMatchesGrid extends Component {
     const { approve, currentUser, getProfitableMatches } = this.props || {};
     const { id } = currentUser || {};
     approve({ match_id, id, destination_identifier }).then(({ returnedData }) => {
-      if (returnedData) {
-        this.closeSuggestionModal();
-        getProfitableMatches(id)
-      }
+      this.closeSuggestionModal();
+      getProfitableMatches(id)
     })
   }
 
@@ -72,10 +70,8 @@ class ProfitableMatchesGrid extends Component {
     const { disapprove, currentUser, getProfitableMatches } = this.props;
     const { id } = currentUser || {};
     disapprove({ match_id, id }).then(({ returnedData }) => {
-      if (returnedData) {
-        this.closeSuggestionModal();
-        getProfitableMatches(id)
-      }
+      this.closeSuggestionModal();
+      getProfitableMatches(id)
     })
   }
 
@@ -142,7 +138,7 @@ class ProfitableMatchesGrid extends Component {
               <Tooltip title="Approve">
                 <Button type="success" style={{ color: '#fff', background: '#52c41a', }} onClick={() => this.approve(id, destination_identifier)} disabled={status === 'PENDING' ? false : true} size="small">Approve</Button>
               </Tooltip>
-              <Tooltip title="DisApprove">
+              <Tooltip title="Disapprove">
                 <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => this.showSuggestions(id)} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
               </Tooltip>
             </Group>
@@ -153,7 +149,7 @@ class ProfitableMatchesGrid extends Component {
           </div>
         } else {
           return <div>
-            <Tag color="#FF4848">DisApproved</Tag>
+            <Tag color="#FF4848">Disapproved</Tag>
           </div>
         }
       }
@@ -423,7 +419,7 @@ class ProfitableMatchesGrid extends Component {
         <SuggestionModal
           showSuggestionsModal={showSuggestionsModal}
           closeSuggestionModal={this.closeSuggestionModal}
-          approve={this.approve}
+          approved={this.approve}
           disapproved={this.disapprove}
           {...this.props}
           {...this.state}
