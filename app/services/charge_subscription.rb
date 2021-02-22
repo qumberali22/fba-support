@@ -15,7 +15,7 @@ class ChargeSubscription
       sales_stats = user.sales_data(Time.now - 1.month, Time.now)
       amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
       charge = charge_from_qb(amount, user, subscription)
-      user.update_columns(valid_subscription: false) if (charge[:result]["status"] != 200) && (subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 )
+      user.update_columns(valid_subscription: false) if (charge[:code] != 200) && (subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 )
     end
   end
 
@@ -58,7 +58,7 @@ class ChargeSubscription
 
     url = get_qb_payments_url("/quickbooks/v4/payments/charges")
     charge = send_request(url, 'post', payloads)
-
+    subscription.update(qb_charge_id: charge[:result]["id"], charge_status: charge[:result]["status"]) if charge[:code] == 200
     if charge[:result]["status"] == "CAPTURED"
       subscription.update(last_charged_at: DateTime.now, qb_charge_id: charge[:result]["id"])
     end
