@@ -156,21 +156,21 @@ export const submitReceiving = ({
 
       return { newWorkOrder, newReceived: pendingPoRoot };
     })
-      .catch((error) => {
-        const { response } = error || {};
-        const { data } = response || {};
-        const { msg } = data || {};
-        notification.error({
-          message: 'SUBMIT RECEIVING',
-          description: msg || error.message,
-          top: 65
-        });
-
-        dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
-
-        return { error };
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { msg } = data || {};
+      notification.error({
+        message: 'SUBMIT RECEIVING',
+        description: msg || error.message,
+        top: 65
       });
-  };
+
+      dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
+
+      return { error };
+    });
+};
 
 export const complete = ({ id }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_COMPLETE_REQUEST' });
@@ -571,3 +571,41 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
       return { error };
     });
 };
+
+export const addDimensions = (dimension_url_params, vendorItemId) => (dispatch, getState) => {
+  dispatch({ type: 'ADDING_DIMESIONS_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/vendor_items/${vendorItemId}/dimensions`,
+    data: dimension_url_params
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'ADDING DIMENSIONS SUCCESSFUL',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'ADDIN_DIMENSIONS_SUCCESSFUL', payload: { success } })
+    } else {
+      notification.error({
+        message: 'ADDING DIMENSIONS FAILED',
+        description: message || 'Dimensions cannot be addded',
+        top: 65
+      });
+      return dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
+    }
+
+  }).catch((err) => {
+    const { response } = err || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'ADDING DIMENSIONS FAILED',
+      description: message || err.message,
+      top: 65
+    });
+    dispatch({ type: 'ADDING_DIMENSIONS_FAILED' })
+    return { err }
+  })
+}

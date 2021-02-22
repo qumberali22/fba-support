@@ -156,7 +156,8 @@ class Vendoritem < ApplicationRecord
             current_storage_fee: current_storage_fee,
             asin_seller: try(:vendorasin).try(:asin_sellers)&.first,
           }
-    json_record.delete_if{ json_record[:asin_seller] unless options[:asin_seller_required]}
+    json_record.delete(:asin_seller) unless options[:asin_seller_required]
+    json_record
   end
 
   def sellersku

@@ -1511,6 +1511,7 @@ ActiveRecord::Schema.define(version: 20210222110250) do
     t.string   "default_qb_source_type"
     t.datetime "trial_start_at"
     t.integer  "trial_subscription_id"
+    t.text     "users_data",                       limit: 65535
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
@@ -1596,6 +1597,8 @@ ActiveRecord::Schema.define(version: 20210222110250) do
     t.string   "availability_amazon",      limit: 25,                                default: ""
     t.string   "isbn"
     t.string   "prep_instructions"
+    t.string   "dm_status"
+    t.text     "dm_message",               limit: 65535
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
