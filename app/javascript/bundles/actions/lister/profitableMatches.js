@@ -7,7 +7,7 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_REQUEST' })
   return axios({
     method: 'GET',
-    url: `https://lister.sales.support/api/potential_matches/${userId}/list`,
+    url: `${process.env.LISTER_BASE_URL}/api/potential_matches/${userId}/list`,
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
@@ -46,7 +46,6 @@ export const getPreSignedUrl = (file_name, uploadedItems) => (dispatch) => {
           description: 'Uploading To s3 Successfull',
           top: 65
         });
-        // dispatch({ type: 'GET_PRESIGNED_URL_SUCCESS' });
       })
       return { url };
     }
@@ -112,7 +111,7 @@ export const approve = ({ match_id, id, destination_identifier }) => (dispatch) 
   dispatch({ type: 'APPROVE_REQUEST' })
   return axios({
     method: 'POST',
-    url: `https://lister.sales.support/api/potential_matches/${id}/approve`,
+    url: `${process.env.LISTER_BASE_URL}/api/potential_matches/${id}/approve`,
     data: {
       match_id,
       destination_identifier
@@ -136,7 +135,7 @@ export const disapprove = ({ match_id, id }) => (dispatch) => {
   dispatch({ type: 'DIS-APPROVE_REQUEST' })
   return axios({
     method: 'POST',
-    url: `https://lister.sales.support/api/potential_matches/${id}/disapprove`,
+    url: `${process.env.LISTER_BASE_URL}/api/potential_matches/${id}/disapprove`,
     data: {
       match_id
     }
