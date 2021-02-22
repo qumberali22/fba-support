@@ -27,6 +27,8 @@
 #  mws_order_id            :integer
 #  seller_sku_id           :bigint
 #  retailer_purchase_cost  :float(24)
+#  credit_card             :string(255)
+#  user_status             :string(255)
 #
 # Indexes
 #
@@ -60,6 +62,12 @@ class MwsOrderItem < ApplicationRecord
 
         self.seller_sku.save
       end
+    end
+
+    def estimated_profit
+      return 0 if seller_sku.blank? and seller_sku.vendorasin.blank?
+
+      item_price.to_f - retailer_purchase_cost.to_f - seller_sku.vendorasin.fbafee.to_f - seller_sku.vendorasin.commissiionfee.to_f - seller_sku.vendorasin.storagefee.to_f - seller_sku.vendorasin.variableclosingfee.to_f
     end
 
     def as_json(options = {})
