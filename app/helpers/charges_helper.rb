@@ -40,7 +40,7 @@ module ChargesHelper
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
       result = oauth_client.token.refresh_tokens(creds.refresh_token)
-      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 45.minutes))
+      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 50.minutes), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours))
     end
     creds.access_token
   end
