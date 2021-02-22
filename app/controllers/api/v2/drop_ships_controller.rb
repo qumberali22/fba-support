@@ -3,6 +3,15 @@ class Api::V2::DropShipsController < ActionController::API
   before_action :set_drop_ship_mapping, only: [:update, :destroy]
   impersonates :user
 
+  TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
+  OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
+  FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
+    amazon_order_id AS amazon_order_id,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
+  SQL
+
   def index
     per_page   = params[:per_page] || 10
     page_no   = params[:page_no] || 1
@@ -99,11 +108,38 @@ class Api::V2::DropShipsController < ActionController::API
     render json: {success: true, orders: order_items.page(page_no.to_i).per(per_page.to_i).as_json, total_records: total_records}, status: 200
   end
 
+  def combine_stats
+    skus = current_user.drop_ship_mappings.pluck(:amazon_identifier)
+    order_items = MwsOrderItem.where(sku: skus).left_outer_joins(:mws_order).where(mws_orders: {user_id: current_user.id})
+    stats = {
+      total_refunded: order_items.where(user_status: "Refunded").sum(&:quantity),
+      total_purchased: order_items.where(user_status: "Ordered").sum(&:quantity),
+      total_profit: order_items.where(item_status: "Shipped").sum{|order_item| profit_calculation(mws_order_item)}
+    }
+    render json: {success: true, combine_stats: stats}, status: 200
+  end
+
+  def update_user_status_and_card
+
+  end
+
+  private
+
   def drop_ship_params
     params[:drop_ship] = JSON.parse(params[:drop_ship])
     params.require(:drop_ship).permit(
       :bundle_quantity
     )
+  end
+
+  def profit_calculation(mws_order_item)
+    financial_events = FinancialEvent.joins(:seller_sku).where(amazon_order_id: mws_order_item.mws_order.amazon_order_id).where(seller_skus: {sku: mws_order_item.sku})
+    if financial_events.present?
+      charges = financial_events.select(FINANCIALS_EVENTS_STATS_SQL).first
+      profit = mws_order_item.item_price.to_f - mws_order_item.retailer_purchase_cost.to_f + charges[:amazon_fee_sum].to_f + charges[:amazon_promotions_sum].to_f + charges[:amazon_financials_sum].to_f
+    else
+      profit = mws_order_item.estimated_profit
+    end
   end
 
 end
