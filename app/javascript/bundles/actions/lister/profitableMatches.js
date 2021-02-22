@@ -128,8 +128,7 @@ export const approve = ({ match_id, id, destination_identifier }) => (dispatch) 
       description: error.message || 'Cannot Approve',
       top: 65
     });
-    dispatch({ type: 'APPROVE_REQUEST_FAILED' })
-    return { error }
+    return dispatch({ type: 'APPROVE_REQUEST_FAILED', payload: { error } })
   })
 }
 
@@ -152,8 +151,7 @@ export const disapprove = ({ match_id, id }) => (dispatch) => {
       description: error.message || 'Cannot Approve',
       top: 65
     });
-    dispatch({ type: 'DIS-APPROVE_REQUEST_FAILED' })
-    return { error }
+    return dispatch({ type: 'DIS-APPROVE_REQUEST_FAILED', payload: { error } })
   })
 }
 

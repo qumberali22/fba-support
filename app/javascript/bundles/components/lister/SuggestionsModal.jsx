@@ -105,12 +105,13 @@ class SuggestionModal extends Component {
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.modalGridReady}
-                deltaRowDataMode={false}
+                deltaRowDataMode={true}
                 animateRows={true}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
                 rowData={this.props.suggestions}
                 rowHeight={30}
+                getRowNodeId={({ id }) => id}
                 enableCellTextSelection={true}
                 pagination={false}
                 suppressRowClickSelection={true}

@@ -60,18 +60,28 @@ class ProfitableMatchesGrid extends Component {
   approve = (match_id, destination_identifier) => {
     const { approve, currentUser, getProfitableMatches } = this.props || {};
     const { id } = currentUser || {};
-    approve({ match_id, id, destination_identifier }).then(({ returnedData }) => {
-      this.closeSuggestionModal();
-      getProfitableMatches(id)
+    approve({ match_id, id, destination_identifier }).then(({ payload }) => {
+      if (payload) {
+        const { returnedData } = payload || {};
+        if (returnedData) {
+          this.closeSuggestionModal();
+          getProfitableMatches(id)
+        }
+      }
     })
   }
 
   disapprove = (match_id) => {
     const { disapprove, currentUser, getProfitableMatches } = this.props;
     const { id } = currentUser || {};
-    disapprove({ match_id, id }).then(({ returnedData }) => {
-      this.closeSuggestionModal();
-      getProfitableMatches(id)
+    disapprove({ match_id, id }).then(({ payload }) => {
+      if (payload) {
+        const { returnedData } = payload || {};
+        if (returnedData) {
+          this.closeSuggestionModal();
+          getProfitableMatches(id)
+        }
+      }
     })
   }
 
@@ -377,7 +387,7 @@ class ProfitableMatchesGrid extends Component {
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
-                deltaRowDataMode={false}
+                deltaRowDataMode={true}
                 animateRows={true}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
