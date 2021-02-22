@@ -615,6 +615,8 @@ Rails.application.routes.draw do
       resources :drop_ships,  only: [:index, :create, :update, :destroy] do
         collection do
           get :orders
+          get :combine_stats
+          patch :update_user_status_and_card
         end
         member do
           put :walmart_account_status
