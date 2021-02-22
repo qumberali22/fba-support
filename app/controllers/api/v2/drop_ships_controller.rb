@@ -120,7 +120,9 @@ class Api::V2::DropShipsController < ActionController::API
   end
 
   def update_user_status_and_card
-
+    mws_order_item =  MwsOrderItem.find_by(id: [params[:mws_order_item_id]])
+    mws_order_item.update(mws_order_item_params)
+    render json: {status: true, message: "Updated Successfully"}, status: 200
   end
 
   private
@@ -129,6 +131,13 @@ class Api::V2::DropShipsController < ActionController::API
     params[:drop_ship] = JSON.parse(params[:drop_ship])
     params.require(:drop_ship).permit(
       :bundle_quantity
+    )
+  end
+
+  def mws_order_item_params
+    params[:mws_order_item] = JSON.parse(params[:mws_order_item])
+    params.require(:mws_order_item).permit(
+      :user_status, :credit_card
     )
   end
 
