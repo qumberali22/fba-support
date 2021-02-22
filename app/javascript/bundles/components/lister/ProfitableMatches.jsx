@@ -5,6 +5,7 @@ import { round } from 'lodash';
 import SuggestionModal from './SuggestionsModal';
 import axios from 'axios';
 import XLSX from 'xlsx';
+import downloadCsv from 'download-csv';
 
 const { Group } = Input;
 
@@ -303,10 +304,30 @@ class ProfitableMatchesGrid extends Component {
       }
     })
   }
+
   refreshGrid = () => {
     const { getProfitableMatches, currentUser } = this.props;
     const { id } = currentUser || {};
     getProfitableMatches(id)
+  }
+
+  downloadSampleFile = () => {
+    const sampleList = [
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' },
+      { sourceUrl: 'https://www.walmart.com/ip/Werther-s-Original-Hard-Candies-5-5-oz-bag/947238197' }
+    ];
+
+    const headers = { sourceUrl: 'Source Url' };
+
+    downloadCsv(sampleList, headers, 'sample_profitable_file.csv');
   }
 
   render() {
@@ -326,7 +347,7 @@ class ProfitableMatchesGrid extends Component {
         <div style={{ padding: '10px' }}>
           <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
             <div style={{ display: "flex", justifyContent: 'flex-end' }}>
-              <Button type="primary">
+              <Button type="primary" onClick={this.downloadSampleFile}>
                 <Icon type='download' /> Download Sample File
             </Button>
             </div>
