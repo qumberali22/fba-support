@@ -3,15 +3,6 @@ class Api::V2::DropShipsController < ActionController::API
   before_action :set_drop_ship_mapping, only: [:update, :destroy]
   impersonates :user
 
-  TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
-  OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
-  FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
-    amazon_order_id AS amazon_order_id,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
-  SQL
-
   def index
     per_page   = params[:per_page] || 10
     page_no   = params[:page_no] || 1
