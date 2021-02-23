@@ -105,7 +105,7 @@ class Api::V2::DropShipsController < ActionController::API
     order_items = MwsOrderItem.where(sku: skus).left_outer_joins(:mws_order).where(mws_orders: {user_id: current_user.id})
     order_items = order_items.where('mws_order_items.sku LIKE :search OR mws_order_items.asin LIKE :search OR mws_order_items.product_name LIKE :search OR mws_orders.amazon_order_id LIKE :search', search: "%#{@search}%") if @search.present?
     order_items = order_items.where('mws_order_items.user_status LIKE :search', search: "%#{@user_status}%") if @user_status.present?
-    order_items = order_items.where("mws_orders.purchase_date > ? AND mws_orders.purchase_date < ?", @start_date.beginning_of_day, @end_date.end_of_day) if @start_date.present? && @end_date.present?
+    order_items = order_items.where("mws_orders.purchase_date > ? AND mws_orders.purchase_date < ?", @start_date.to_date.beginning_of_day, @end_date.to_date.end_of_day) if @start_date.present? && @end_date.present?
     total_records = order_items.count
     render json: {success: true, orders: order_items.page(page_no.to_i).per(per_page.to_i).as_json, total_records: total_records}, status: 200
   end
