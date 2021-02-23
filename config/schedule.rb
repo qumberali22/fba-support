@@ -194,11 +194,11 @@ when 'production'
   end
 
   every 1.day, at: '11:45 pm' do
-    rake "quickbooks:stats_about_qb_charges", :environment => :production
+    rake "quickbooks:stats_about_qb_charges", environment: :production
   end
 
   every 1.day, at: '11:40 pm' do
-    rake "quickbooks:stats_about_qb_active_users", :environment => :production
+    rake "quickbooks:stats_about_qb_active_users", environment: :production
   end
 
 when 'staging'
