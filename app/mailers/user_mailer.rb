@@ -405,4 +405,16 @@ class UserMailer < ApplicationMailer
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Exception Notifier")
   end
 
+  def qb_daily_charge_stats(subscriptions, shipment_invoices, ppois)
+    @subscriptions = subscriptions
+    @shipment_invoices = shipment_invoices
+    @ppois = ppois
+    mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Charge Stats!")
+  end
+
+  def qb_active_users_stats(users)
+    @users = users
+    mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Active Users Stats!")
+  end
+
 end
