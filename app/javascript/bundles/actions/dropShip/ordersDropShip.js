@@ -177,7 +177,7 @@ export const setDateRange = (dateRange) => (dispatch, getState) => {
   const { filters } = getState().dropShipOrders;
   const filterIndex = findIndex(filters, { field: 'date_range' });
   if (filterIndex === -1) {
-    if (dateRange.length > 0) {
+    if (dateRange && dateRange.length > 0) {
       filters.push({
         field: 'date_range',
         value: {
@@ -186,18 +186,17 @@ export const setDateRange = (dateRange) => (dispatch, getState) => {
         }
       })
     }
-  } else if (dateRange) {
-    filters[filterIndex].value = dateRange;
   } else {
-    filters.splice(filterIndex, 1);
+    if (dateRange && dateRange.length > 1) {
+      filters[filterIndex].value.start_date = dateRange[0];
+      filters[filterIndex].value.end_date = dateRange[1];
+    } else if (!dateRange || dateRange.length === 0) {
+      filters.splice(filterIndex, 1);
+    }
   }
 
   dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } })
 }
-
-
-
-
 
 export const updateStatus = (some) => (dispatch, getState) => {
   const user_stat = some['creditCardValue'] ? { credit_card: some['creditCardValue'] } : { user_status: some['dropDownValue'] };
