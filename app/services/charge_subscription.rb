@@ -58,7 +58,6 @@ class ChargeSubscription
 
     url = get_qb_payments_url("/quickbooks/v4/payments/charges")
     charge = send_request(url, 'post', payloads)
-
     subscription.update(qb_charge_id: charge[:result]["id"], charge_status: charge[:result]["status"])
     if charge[:result]["status"] == "CAPTURED"
       subscription.update(last_charged_at: DateTime.now)
