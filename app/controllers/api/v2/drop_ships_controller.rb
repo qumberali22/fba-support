@@ -116,7 +116,7 @@ class Api::V2::DropShipsController < ActionController::API
     stats = {
       total_refunded: order_items.where(user_status: "Refunded").sum(&:quantity),
       total_purchased: order_items.where(user_status: "Ordered").sum(&:quantity),
-      total_profit: order_items.where(item_status: "Shipped").sum{|order_item| profit_calculation(order_item)}
+      total_profit: order_items.where(item_status: "Shipped").sum{|order_item| profit_calculation(order_item)}.round(2)
     }
     render json: {success: true, combine_stats: stats}, status: 200
   end
