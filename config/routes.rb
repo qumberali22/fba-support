@@ -305,6 +305,7 @@ Rails.application.routes.draw do
         member do
           put :add_credit
           get :credit_summary
+          put :cc_info
         end
       end
       resources :charges do
@@ -628,6 +629,13 @@ Rails.application.routes.draw do
           get :plans
         end
       end
+
+      resources :vendor_items do
+        member do
+          put :dimensions
+        end
+      end
+
     end
     namespace :v3 do
       resources :files do

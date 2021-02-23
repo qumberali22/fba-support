@@ -74,8 +74,6 @@
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
 #  users_data                       :text(65535)
-#  walmart_consumer_key             :string(255)
-#  walmart_secret_key               :string(255)
 #
 # Indexes
 #

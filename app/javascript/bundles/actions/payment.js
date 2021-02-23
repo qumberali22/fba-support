@@ -2,7 +2,7 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import {
   downloadSubscriptionInvoicePDF,
   downloadCustomerInvoice,
@@ -673,6 +673,35 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
     return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
   })
 }
+
+export const saveMisc = ({ userId, misc }) => (dispatch) => {
+  dispatch({ type: 'SAVE_MISC_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/users/${userId}/cc_info`,
+    data: {
+      users_data: misc
+    }
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status) {
+      return dispatch({ type: 'SAVE_MISC_SUCCESS', status });
+    }
+    notification.error({
+      message: 'Save User Info',
+      description: 'Unable to save.',
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_MISC_FAILED', status });
+  }).catch(() => {
+    notification.error({
+      message: 'Save User Info',
+      description: 'Unable to save.',
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_MISC_FAILED' });
+  });
+};
 
 export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, type }) => (dispatch) => {
   dispatch({ type: 'ACCESS_TOKEN_REQUEST' });

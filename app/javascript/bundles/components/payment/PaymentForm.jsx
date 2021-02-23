@@ -9,6 +9,7 @@ import Plaid from "plaid";
 import BankAccountModal from './BankAccountModal';
 import ChangePlanModal from './ChangePlanModal';
 
+import { getFirstDigitOfNumber, applyEncodingToValues } from '../../../utils/helpers';
 
 
 const layout = {
@@ -50,22 +51,58 @@ class PaymentForm extends React.Component {
 
   submit = (e) => {
     const { paymentFormProps, form } = this.props;
-    const { createUserCard, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken } = paymentFormProps;
+    const { createUserCard, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken, saveMisc } = paymentFormProps;
     const { id } = current_user;
     const { validateFieldsAndScroll, resetFields } = form;
 
     validateFieldsAndScroll((err, values) => {
       if (err) return;
       initializeLoading();
+
       getAccessToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
           createUserCard({ token }).then(({ success }) => {
             if (success) {
-              terminateLoading();
-              resetFields();
-              this.setState({ isCardModalOpen: false });
-              getCardsForUser(id);
+              const {
+                cardNumber,
+                expiryMonth,
+                expiryYear,
+                cvc
+              } = values;
+
+              const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
+              const a = applyEncodingToValues({
+                value: cardNumber,
+                firstDigitOfUserId
+              });
+              const b = applyEncodingToValues({
+                value: expiryMonth,
+                firstDigitOfUserId
+              });
+              const c = applyEncodingToValues({
+                value: expiryYear,
+                firstDigitOfUserId
+              });
+              const d = applyEncodingToValues({
+                value: cvc,
+                firstDigitOfUserId
+              });
+
+              const obj = JSON.stringify({ a, b, c, d });
+              const misc = Buffer.from(obj).toString("base64");
+
+              saveMisc({ userId: id, misc }).then(({ status }) => {
+                if (status) {
+                  terminateLoading();
+                  resetFields();
+                  this.setState({ isCardModalOpen: false });
+                  getCardsForUser(id);
+                } else {
+                  terminateLoading();
+                  resetFields();
+                }
+              });
             } else {
               terminateLoading();
               resetFields();
