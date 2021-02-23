@@ -116,7 +116,7 @@ class Api::V2::DropShipsController < ActionController::API
     stats = {
       total_refunded: order_items.where(user_status: "Refunded").sum(&:quantity),
       total_purchased: order_items.where(user_status: "Ordered").sum(&:quantity),
-      total_profit: order_items.where(item_status: "Shipped").sum{|order_item| profit_calculation(order_item)}.round(2)
+      total_profit: order_items.sum{|order_item| (order_item.item_price.to_f - order_item.retailer_purchase_cost.to_f - order_item.estimated_fees)}.round(2)
     }
     render json: {success: true, combine_stats: stats}, status: 200
   end
@@ -141,16 +141,6 @@ class Api::V2::DropShipsController < ActionController::API
     params.require(:mws_order_item).permit(
       :user_status, :credit_card
     )
-  end
-
-  def profit_calculation(mws_order_item)
-    financial_events = FinancialEvent.joins(:seller_sku).where(amazon_order_id: mws_order_item.mws_order.amazon_order_id).where(seller_skus: {sku: mws_order_item.sku})
-    if financial_events.present?
-      charges = financial_events.select(FINANCIALS_EVENTS_STATS_SQL).first
-      profit = mws_order_item.item_price.to_f - mws_order_item.retailer_purchase_cost.to_f + charges[:amazon_fee_sum].to_f + charges[:amazon_promotions_sum].to_f + charges[:amazon_financials_sum].to_f
-    else
-      profit = mws_order_item.estimated_profit
-    end
   end
 
 end
