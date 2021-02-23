@@ -89,8 +89,8 @@ class Api::V2::DropShipsController < ActionController::API
       when "process_status"
         @process_status = filter[:value]
       when "date_range"
-        @start_date = filter[:start_date][:value]
-        @end_date = filter[:end_date][:value]
+        @start_date = filter[:value][:start_date]
+        @end_date = filter[:value][:end_date]
       end
     end
   end
