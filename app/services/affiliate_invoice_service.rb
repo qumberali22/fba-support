@@ -27,6 +27,13 @@ class AffiliateInvoiceService
   SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
   SQL
 
+  AMOUNT_TOTAL_SQL = <<-SQL.squish
+  amazon_order_id AS amazon_order_id,
+  transaction_type AS transaction_type,
+  SUM(IF(financial_events.amazon_order_id IS NULL AND financial_events.seller_sku_id IS NULL), financial_events.amount, 0)) AS total_amount
+  SQL
+
+
   def create_pdf(month, year, affiliate, sales_data, invoice, sales_support_charges)
     s3_pdf_object = nil
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
@@ -90,8 +97,21 @@ class AffiliateInvoiceService
       end
     end
 
-    #events_without_order = affiliate.financial_events.where(amazon_order_id: nil).map{ |f| [f.transaction_type, f.amount, f.seller_sku&.sku]}
-
+    work_book.add_worksheet(name: "Charges") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      sheet.add_row ["Charge Type", "Amount", "Sku"], b: true, sz: 15, a: true
+      transaction_charges = []
+      financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil)
+      financial_events_without_order_with_sku.each do |event|
+        transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount, seller_sku: event&.seller_sku&.sku}
+      end
+      affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
+      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:amount]}
+      end
+      transaction_charges.each do |t_charge|
+        sheet.add_row [t_charge[:transaction_type], t_charge[:amount], t_charge[:seller_sku]]
+      end
+    end
 
     File.write(save_path, xlsx_package.to_stream.read)
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
@@ -163,6 +183,21 @@ class AffiliateInvoiceService
     return "FBA" if channel == "AMAZON_NA" || channel == "Amazon"
 
     return "FBM" if channel != "AMAZON_NA" || channel == "Merchant"
+  end
+
+  def transaction_type(type)
+    if type == "AdjustmentEventList"
+      type = "Adjusment Charges"
+    elsif type == "CouponPaymentEventList"
+      type = "Coupon Charges"
+    elsif type == "ProductAdsPaymentEventList"
+      type = "Advertisement Charges"
+    elsif type == "SellerReviewEnrollmentPaymentEventList"
+      type = "Enrollment Charges"
+    elsif type == "ServiceFeeEventList"
+      type = "Service Charges"
+    end
+    type
   end
 
   def order_prep_fee(amz_order_quantity, work_orders_quantity, sku_prep_fee)
