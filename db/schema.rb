@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210217105238) do
+ActiveRecord::Schema.define(version: 20210222110250) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -999,6 +999,7 @@ ActiveRecord::Schema.define(version: 20210217105238) do
     t.string   "status"
     t.datetime "start_date"
     t.datetime "end_date"
+    t.string   "charge_status"
     t.index ["qb_plan_id"], name: "index_qb_subscriptions_on_qb_plan_id", using: :btree
     t.index ["user_id"], name: "index_qb_subscriptions_on_user_id", using: :btree
   end

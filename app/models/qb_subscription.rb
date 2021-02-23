@@ -12,6 +12,7 @@
 #  status          :string(255)
 #  start_date      :datetime
 #  end_date        :datetime
+#  charge_status   :string(255)
 #
 # Indexes
 #
