@@ -89,6 +89,10 @@ class AffiliateInvoiceService
         end
       end
     end
+
+    #events_without_order = affiliate.financial_events.where(amazon_order_id: nil).map{ |f| [f.transaction_type, f.amount, f.seller_sku&.sku]}
+
+
     File.write(save_path, xlsx_package.to_stream.read)
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
@@ -117,7 +121,7 @@ class AffiliateInvoiceService
       beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", seller_sku.sku).sum(:case_qty)
       # next unless work_orders_quantity > 0
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        sku_data[:orders] << calculate_order(seller_sku, "Standard", e[:principal_quantity_sum].to_i, e[:amazon_order_id], e[:principal_amount_sum].to_f, e[:amazon_fee_sum].to_f, e[:amazon_promotions_sum].to_f, e[:amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
+        sku_data[:orders] << calculate_order(seller_sku, "Order", e[:principal_quantity_sum].to_i, e[:amazon_order_id], e[:principal_amount_sum].to_f, e[:amazon_fee_sum].to_f, e[:amazon_promotions_sum].to_f, e[:amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
       end
 
       financial_events.where(transaction_type: "RefundEventList").group(:amazon_order_id).select(REFUND_FINANCIALS_EVENTS_STATS_SQL).each do |e|
