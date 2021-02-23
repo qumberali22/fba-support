@@ -20,6 +20,13 @@ class AffiliateInvoiceService
     SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS refund_amazon_promotions_sum
   SQL
 
+  FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL = <<-SQL.squish
+  amazon_order_id AS amazon_order_id,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
+  SQL
+
   def create_pdf(month, year, affiliate, sales_data, invoice, sales_support_charges)
     s3_pdf_object = nil
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
@@ -50,17 +57,17 @@ class AffiliateInvoiceService
       total_stats_fulfilled_by_amazon = []
       total_stats_fulfilled_by_merchant = []
       work_book.styles.fonts.first.name = 'Calibri'
-      user_skus = skus_data(affiliate, start_date, end_date)
+      user_skus = orders_data(affiliate, start_date, end_date)
 
       pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, start_date, end_date).sum("preparation_charges.units * preparation_charges.unit_price")
       shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, start_date, end_date).sum(:shipping_handling_fee)
-      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
+      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount].to_f, b[:total_pack_cost].to_f, b[:amazon_fee_total].to_f, b[:amazon_finalcials_total].to_f, b[:amazon_promotions_total].to_f, b[:sales_price_profit].to_f, b[:prep_fee].to_f, b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
       user_skus_by_amazon = user_skus.select {|sku| sku[:fulfillment_channel] == 'AMAZON_NA'}
-      total_stats_fulfilled_by_amazon = user_skus_by_amazon.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_amazon.present?
-      user_skus_by_merchant = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}
-      total_stats_fulfilled_by_merchant = user_skus_by_merchant.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit], b[:prep_fee], b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_merchant.present?
-      skus_for_merchant = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.map{ |sku| sku[:sku] }
-      order_ids = user_skus.select {|sku| sku[:fulfillment_channel] != 'AMAZON_NA'}.map{|sku| sku[:orders].map{|order| order[:amazon_order_id]}}.flatten
+      total_stats_fulfilled_by_amazon = user_skus_by_amazon.sum{|a| a[:orders].map{|b| [b[:sales_amount].to_f, b[:total_pack_cost].to_f, b[:amazon_fee_total].to_f, b[:amazon_finalcials_total].to_f, b[:amazon_promotions_total].to_f, b[:sales_price_profit].to_f, b[:prep_fee].to_f, b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_amazon.present?
+      user_skus_by_merchant = user_skus.select {|sku| sku[:sku].present? && sku[:fulfillment_channel] != 'AMAZON_NA'}
+      total_stats_fulfilled_by_merchant = user_skus_by_merchant.sum{|a| a[:orders].map{|b| [b[:sales_amount].to_f, b[:total_pack_cost].to_f, b[:amazon_fee_total].to_f, b[:amazon_finalcials_total].to_f, b[:amazon_promotions_total].to_f, b[:sales_price_profit].to_f, b[:prep_fee].to_f, b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_merchant.present?
+      skus_for_merchant = user_skus.select {|sku| sku[:sku].present? && sku[:fulfillment_channel] != 'AMAZON_NA'}.map{ |sku| sku[:sku] }
+      order_ids = user_skus.select {|sku| sku[:sku].present? && sku[:fulfillment_channel] != 'AMAZON_NA'}.map{|sku| sku[:orders].map{|order| order[:amazon_order_id]}}.flatten
       total_pack_cost_for_merchant = MwsOrderItem.joins(:mws_order).where(sku: skus_for_merchant).where(mws_orders: {amazon_order_id: order_ids}).sum{|item| item&.retailer_purchase_cost.to_f}.round(2)
 
       sheet.add_row ["Description", "FBM", "FBA"], b: true, sz: 15, a: true
@@ -73,12 +80,12 @@ class AffiliateInvoiceService
       sheet.add_row ["Sales Support", ((total_stats_fulfilled_by_merchant[8].to_f * 0.3).round(2)), ((total_stats_fulfilled_by_amazon[8].to_f - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2) ], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
-      headers = ["Order Id", "Order Type", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
+      headers = ["Order Id", "Order Type", "Sku", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
       header_row = sheet.add_row headers, b: true, sz: 15, a: true
+
       user_skus.each do |skue|
-        sheet.add_row [skue[:sku], '', '', '', '', '', '', '', '']
         skue[:orders].each do |order|
-          sheet.add_row [order[:amazon_order_id], order[:order_type], fulfillment_channel(skue), order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * 0.3]
+          sheet.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], fulfillment_channel(skue), order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * 0.3]
         end
       end
     end
@@ -99,40 +106,51 @@ class AffiliateInvoiceService
     end
   end
 
-  def skus_data(affiliate, start_date, end_date)
+  def orders_data(affiliate, start_date, end_date)
     query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
-    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(query).uniq
+    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").uniq
     skus = []
     affiliate_skus.each do |seller_sku|
       sku_data = {sku: seller_sku.sku, fulfillment_channel: seller_sku.fulfillment_channel, orders: []}
-      financial_events = seller_sku.financial_events.with_orders.where(query).order("posted_date DESC")
+      financial_events = seller_sku.financial_events.with_orders.order("posted_date DESC")
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, financial_events.last.posted_date - 1.month).sum(:case_qty)
       beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", seller_sku.sku).sum(:case_qty)
       # next unless work_orders_quantity > 0
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
-        total_pack_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: e[:amazon_order_id]}).first&.retailer_purchase_cost.to_f if seller_sku.fulfillment_channel != "AMAZON_NA"
-        prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
-        beta_prep_fee, beta_work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, beta_work_orders_quantity, seller_sku.prep_fee)
-        prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
-        sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - prep_fee)
-        beta_sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - beta_prep_fee)
-        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], order_type: "Standard", sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, beta_prep_fee: beta_prep_fee, beta_sales_price_profit: beta_sales_price_profit, work_orders_quantity: work_orders_quantity}
+        sku_data[:orders] << calculate_order(seller_sku, "Standard", e[:principal_quantity_sum].to_i, e[:amazon_order_id], e[:principal_amount_sum].to_f, e[:amazon_fee_sum].to_f, e[:amazon_promotions_sum].to_f, e[:amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
       end
 
       financial_events.where(transaction_type: "RefundEventList").group(:amazon_order_id).select(REFUND_FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        total_pack_cost = (seller_sku.pack_cost * e[:refund_principal_quantity_sum].to_i)
-        total_pack_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: e[:amazon_order_id]}).first&.retailer_purchase_cost.to_f if seller_sku.fulfillment_channel != "AMAZON_NA"
-        prep_fee, work_orders_quantity = order_prep_fee(e[:refund_principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
-        beta_prep_fee, beta_work_orders_quantity = order_prep_fee(e[:refund_principal_quantity_sum].to_i, beta_work_orders_quantity, seller_sku.prep_fee)
-        prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
-        sales_price_profit = (e[:refund_principal_amount_sum].to_f - total_pack_cost + e[:refund_amazon_fee_sum].to_f + e[:refund_amazon_promotions_sum].to_f + e[:refund_amazon_financials_sum].to_f - prep_fee)
-        beta_sales_price_profit = (e[:refund_principal_amount_sum].to_f - total_pack_cost + e[:refund_amazon_fee_sum].to_f + e[:refund_amazon_promotions_sum].to_f + e[:refund_amazon_financials_sum].to_f - beta_prep_fee)
-        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], order_type: "Refund", sales_units: e[:refund_principal_quantity_sum].to_i, sales_amount: e[:refund_principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:refund_amazon_financials_sum].to_f.round(2), amazon_promotions_total: e[:refund_amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:refund_amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, beta_prep_fee: beta_prep_fee, beta_sales_price_profit: beta_sales_price_profit, work_orders_quantity: work_orders_quantity}
+        sku_data[:orders] << calculate_order(seller_sku, "Refund", e[:refund_principal_quantity_sum].to_i, e[:amazon_order_id], e[:refund_principal_amount_sum].to_f, e[:refund_amazon_fee_sum].to_f, e[:refund_amazon_promotions_sum].to_f, e[:refund_amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
       end
       skus << sku_data
     end
+
+    financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: affiliate.id)
+    financial_events_without_skus.group(:amazon_order_id).select(FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL).each do |e|
+      amazon_finalcials_total = e[:amazon_fee_sum].to_f + e[:amazon_financials_sum].to_f + e[:amazon_promotions_sum].to_f
+      sku_data = {sku: nil, fulfillment_channel: nil, orders: []}
+      sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], order_type: "Service Charges", amazon_finalcials_total: amazon_finalcials_total.round(2)}
+      skus << sku_data
+    end
     skus
+  end
+
+  def calculate_order(seller_sku, order_type, principal_quantity_sum, amazon_order_id, principal_amount_sum, amazon_fee_sum, amazon_promotions_sum, amazon_financials_sum, work_orders_quantity, beta_work_orders_quantity)
+    total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
+    total_pack_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id}).first&.retailer_purchase_cost.to_f if seller_sku.fulfillment_channel != "AMAZON_NA"
+    prep_fee, work_orders_quantity = order_prep_fee(principal_quantity_sum, work_orders_quantity, seller_sku.prep_fee)
+    beta_prep_fee, beta_work_orders_quantity = order_prep_fee(principal_quantity_sum, beta_work_orders_quantity, seller_sku.prep_fee)
+    prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
+    sales_price_profit = (principal_amount_sum - total_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - prep_fee)
+    beta_sales_price_profit = (principal_amount_sum - total_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - beta_prep_fee)
+    { amazon_order_id: amazon_order_id, order_type: order_type,
+      sales_units: principal_quantity_sum, sales_amount: principal_amount_sum.round(2),
+      total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2),
+      amazon_finalcials_total: amazon_financials_sum.round(2), amazon_promotions_total: amazon_promotions_sum.round(2),
+      amazon_fee_total: amazon_fee_sum.round(2), prep_fee: prep_fee, beta_prep_fee: beta_prep_fee,
+      beta_sales_price_profit: beta_sales_price_profit, work_orders_quantity: work_orders_quantity
+    }
   end
 
   def fulfillment_channel(user_sku)
