@@ -102,7 +102,7 @@ class AffiliateInvoiceService
     sheet_1.add_row ["Total Amazon Fee", (total_stats_fulfilled_by_merchant[2].to_f + total_stats_fulfilled_by_merchant[3].to_f + total_stats_fulfilled_by_merchant[4].to_f).round(2), (total_stats_fulfilled_by_amazon[2].to_f + total_stats_fulfilled_by_amazon[3].to_f + total_stats_fulfilled_by_amazon[4].to_f).round(2) ], b: true, sz: 15, a: true
     sheet_1.add_row ["Shipping Fee", 0.0, ((pallet_charges + shipping_handling_charges) * -1).round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Prep and Pack Fee", 0.0, (total_stats[7].to_f * -1).round(2)], b: true, sz: 15, a: true
-    sheet_1.add_row ["Other Account Charges", transaction_charges_by_merchant, transaction_charges_by_amazon]
+    sheet_1.add_row ["Other Account Charges", transaction_charges_by_merchant, transaction_charges_by_amazon], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Profit", (total_stats_fulfilled_by_merchant[8].to_f - transaction_charges_by_merchant).round(2), (total_stats_fulfilled_by_amazon[8].to_f - transaction_charges_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Sales Support", (((total_stats_fulfilled_by_merchant[8].to_f - transaction_charges_by_merchant) * 0.3).round(2)), ((total_stats_fulfilled_by_amazon[8].to_f - transaction_charges_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2) ], b: true, sz: 15, a: true
     sheet_1.add_row ["", "", "", ""]
