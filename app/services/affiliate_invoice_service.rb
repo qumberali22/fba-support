@@ -64,13 +64,14 @@ class AffiliateInvoiceService
     sheet_2 = work_book.add_worksheet(name: "Charges")
 
     # Sheet 2
+    @query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
     sheet_2.add_row ["Charge Type", "Amount", "Sku"], b: true, sz: 15, a: true
     transaction_charges = []
-    financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil)
+    financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil).where(@query)
     financial_events_without_order_with_sku.each do |event|
       transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount, seller_sku: event.seller_sku&.sku, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
     end
-    affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
+    affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
       transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount], seller_sku_id: nil, fulfillment_channel: "FBM"}
     end
     transaction_charges.each do |t_charge|
@@ -133,13 +134,12 @@ class AffiliateInvoiceService
   end
 
   def orders_data(affiliate, start_date, end_date)
-    query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
-    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").uniq
+    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query).uniq
     skus = []
     affiliate_skus.each do |seller_sku|
       channel = fulfillment_channel(seller_sku.fulfillment_channel)
       sku_data = {sku: seller_sku.sku, fulfillment_channel: channel, orders: []}
-      financial_events = seller_sku.financial_events.with_orders.order("posted_date DESC")
+      financial_events = seller_sku.financial_events.with_orders.where(@query).order("posted_date DESC")
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, financial_events.last.posted_date - 1.month).sum(:case_qty)
       beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", seller_sku.sku).sum(:case_qty)
       # next unless work_orders_quantity > 0
@@ -153,7 +153,7 @@ class AffiliateInvoiceService
       skus << sku_data
     end
 
-    financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: affiliate.id)
+    financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: affiliate.id).where(@query)
     financial_events_without_skus.group(:amazon_order_id).select(FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL).each do |e|
       channel = MwsOrder.where(amazon_order_id: e[:amazon_order_id])&.last&.fulfillment_channel
       amazon_finalcials_total = e[:amazon_fee_sum].to_f + e[:amazon_financials_sum].to_f + e[:amazon_promotions_sum].to_f
