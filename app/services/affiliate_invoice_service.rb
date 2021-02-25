@@ -67,6 +67,7 @@ class AffiliateInvoiceService
     @query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
     sheet_2.add_row ["Charge Type", "Amount", "Sku"], b: true, sz: 15, a: true
     transaction_charges = []
+    # Financial Events in which Order id does not exist but SellerSku exist
     financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil).where(@query)
     financial_events_without_order_with_sku.each do |event|
       transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount, seller_sku: event.seller_sku&.sku, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
@@ -74,6 +75,7 @@ class AffiliateInvoiceService
     affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
       transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount], seller_sku_id: nil, fulfillment_channel: "FBM"}
     end
+    # Financial Events in which both exist
     transaction_charges.each do |t_charge|
       sheet_2.add_row [t_charge[:transaction_type], t_charge[:amount].round(2), t_charge[:seller_sku]]
     end
@@ -153,6 +155,7 @@ class AffiliateInvoiceService
       skus << sku_data
     end
 
+    # Financial Events in which Order Id exist but Seller Sku does not exist
     financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: affiliate.id).where(@query)
     financial_events_without_skus.group(:amazon_order_id).select(FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL).each do |e|
       channel = MwsOrder.where(amazon_order_id: e[:amazon_order_id])&.last&.fulfillment_channel
