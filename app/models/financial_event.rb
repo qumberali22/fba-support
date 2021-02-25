@@ -56,6 +56,25 @@ class FinancialEvent < ApplicationRecord
 
   scope :with_orders, -> { where.not(amazon_order_id:  nil) }
 
+  scope :refund_principal, -> {
+    where(amount_type:  "Principal").where(transaction_type: 'RefundEventList')
+  }
+
+  scope :refund_total_amount_for_financials, -> {
+    where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS, transaction_type: 'RefundEventList')
+  }
+
+  scope :refund_total_tax_for_financials, -> {
+    where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS, transaction_type: 'RefundEventList')
+  }
+
+  scope :refund_promotional_for_financials, -> {
+    where(amount_type:  "PromotionMetaDataDefinitionValue", transaction_type: 'RefundEventList')
+  }
+  scope :refund_others_for_financials, -> {
+    where.not(amount_type:  OTHERS_FINANCIAL_EVENTS).where(transaction_type: 'RefundEventList')
+  }
+
   TOTAL_AMOUNT_FINANCIAL_EVENTS = ['Commission', 'CouponClipFee',
                                    'CouponRedemptionFee', 'FixedClosingFee',
                                    'FreshInboundTransportationFee',
