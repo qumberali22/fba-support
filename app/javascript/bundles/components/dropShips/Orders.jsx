@@ -1,14 +1,22 @@
-import React, { Component } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon } from 'antd';
+import React, { Component, Fragment } from 'react';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
-import { round } from 'lodash';
+import { round, extend } from 'lodash';
+
+const { RangePicker } = DatePicker;
+const { Option } = Select;
 
 class Orders extends Component {
 
+  state = {
+    status: {}
+  }
+
   componentDidMount() {
-    const { getOrders } = this.props
+    const { getOrders, combinedStats } = this.props
     getOrders();
+    combinedStats();
   }
 
   gridReady = (params) => {
@@ -54,6 +62,34 @@ class Orders extends Component {
       value = `$${value}`;
     }
     return value;
+  }
+
+  handleDropDownChange = (value, id) => {
+    const { updateStatus, getOrders } = this.props;
+    extend(this.state.status, { dropDownValue: value, mws_order_item_id: id })
+    updateStatus(this.state.status).then(({ payload }) => {
+      const { status } = payload || {};
+      if (status) {
+        getOrders()
+      }
+
+    })
+  }
+
+  creditCardHandler = (params) => {
+    const { updateStatus, getOrders } = this.props;
+    const { newValue, oldValue, data, node } = params;
+    const { id } = data || {};
+    if (newValue !== oldValue) {
+      extend(this.state.status, { creditCardValue: newValue }, { mws_order_item_id: id })
+      updateStatus(this.state.status).then(({ payload }) => {
+        const { status } = payload || {};
+        if (status) {
+          getOrders()
+        }
+
+      })
+    }
   }
 
   columnDefinition = [
@@ -127,6 +163,52 @@ class Orders extends Component {
       }
     },
     {
+      headerName: 'Amazon Status',
+      field: 'order_status',
+      width: 150,
+      cellRendererFramework: ({ data }) => {
+        const { mws_order } = data || {};
+        const { order_status } = mws_order || {}
+        return (
+          <div>
+            { order_status ? order_status : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
+      headerName: 'User Status',
+      field: 'user_status',
+      width: 170,
+      cellRendererFramework: ({ value, data }) => {
+        const { id } = data || {}
+        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+          <Option value="Refunded">Refunded</Option>
+          <Option value="Ordered">Ordered</Option>
+        </Select> :
+          <Select style={{ width: '100%' }} placeholder="Select" onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+            <Option value="Refunded">Refunded</Option>
+            <Option value="Ordered">Ordered</Option>
+          </Select>
+
+      }
+    },
+    {
+      headerName: 'Credit Card',
+      field: 'credit_card',
+      width: 170,
+      editable: true,
+      valueSetter: this.creditCardHandler,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '10px' }} />
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Retailer Purchase Cost',
       pinned: 'right',
       field: 'retailer_purchase_cost',
@@ -168,81 +250,131 @@ class Orders extends Component {
     getOrders();
   }, 500);
 
+  setUserStatus = _.debounce(({ target: { value } }) => {
+    const { setUserStatus, getOrders, setPageNumber } = this.props;
+    setPageNumber(1);
+    setUserStatus(value);
+    getOrders();
+  }, 500);
+
+
+  handleRangePicker = (val) => {
+    const { setDateRange, getOrders, setPageNumber } = this.props;
+    const date = val.map((item) => moment(item).format('YYYY-MM-DD'));
+    setPageNumber(1);
+    setDateRange(date);
+    getOrders()
+  }
+
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records } = this.props;
+    const { fetchingForOrders, orders, pagination, total_records, combine_stats, fetchingCombinedStats } = this.props;
 
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title="Orders"
-          extra={[
-            <Input
-              key="1"
-              placeholder="Search"
-              style={{ width: '200px' }}
-              suffix={
-                <Tooltip
-                  title="Order ID/SKU/ASIN/Title"
-                >
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-              onChange={(e) => {
-                e.persist();
-                this.inputChangeHandler(e)
-              }}
-
-            />
-          ]}
-        />
-        <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 54px - 23px)' }}>
-          <Spin tip="Lodaing ....." spinning={fetchingForOrders} size="large">
-            <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                deltaRowDataMode={false}
-                animateRows={true}
-                defaultColDef={this.defaultColDef}
-                columnDefs={this.columnDefinition}
-                rowData={orders}
-                rowHeight={30}
-                enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-              />
-            </div>
-          </Spin>
-        </div>
-        <div style={{ marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.page_no}
-                defaultPageSize={pagination.per_page ? pagination.per_page : 25}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total_records}
-                onChange={this.changePage}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
+      <Fragment>
+        <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
+          <Row gutter={16}>
+            <Col span={8}>
+              <Statistic title="Total Refunded" value={combine_stats ? combine_stats['total_refunded'] : 'N/A'} />
             </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
-              </div>
+            <Col span={8}>
+              <Statistic title="Total Purchased" value={combine_stats ? combine_stats['total_purchased'] : 'N/A'} />
+            </Col>
+            <Col span={8}>
+              <Statistic title="Total Profit" value={combine_stats ? combine_stats['total_profit'] : 'N/A'} />
             </Col>
           </Row>
+        </Spin>
+        <div style={{ height: 'calc(100% - 61px)', marginLeft: '-20px', marginRight: '-20px' }}>
+          <PageHeader
+            style={{ height: '54px' }}
+            title="Orders"
+            extra={[
+              <RangePicker
+                style={{ width: '200px', marginRight: '5px' }}
+                format={'YYYY MM DD'}
+                onChange={this.handleRangePicker}
+              />,
+              <Input
+                placeholder="User Status/Credit Card"
+                key="2"
+                style={{ width: "190px", marginRight: '5px' }}
+                suffix={
+                  <Tooltip title="User Status/Credit Card">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+                onChange={(e) => {
+                  e.persist();
+                  this.setUserStatus(e)
+                }}
+              />,
+              <Input
+                key="3"
+                placeholder="Search"
+                style={{ width: '180px' }}
+                suffix={
+                  <Tooltip
+                    title="Order ID/SKU/ASIN/Title"
+                  >
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+                onChange={(e) => {
+                  e.persist();
+                  this.inputChangeHandler(e)
+                }}
+
+              />
+            ]}
+          />
+          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 54px - 23px)' }}>
+            <Spin tip="Lodaing ....." spinning={fetchingForOrders} size="large">
+              <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  deltaRowDataMode={true}
+                  animateRows={true}
+                  defaultColDef={this.defaultColDef}
+                  columnDefs={this.columnDefinition}
+                  rowData={orders}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                />
+              </div>
+            </Spin>
+          </div>
+          <div style={{ marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.page_no}
+                  defaultPageSize={pagination.per_page ? pagination.per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total_records}
+                  onChange={this.changePage}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
         </div>
-      </div>
+      </Fragment>
     );
   }
 }

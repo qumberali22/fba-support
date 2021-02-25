@@ -1,5 +1,6 @@
 const initialState = {
   fetchingForOrders: false,
+  fetchingCombinedStats: false,
   orders: [],
   total_records: 0,
   pagination: {
@@ -13,7 +14,8 @@ const initialState = {
 const dropShipOrders = (state = initialState, action) => {
   switch (action.type) {
     case 'GETTING_ORDERS_REQUEST':
-    case 'UPDATE_RETAILER_PURCHASE_COST_REQUEST': {
+    case 'UPDATE_RETAILER_PURCHASE_COST_REQUEST':
+    case 'UPDATE_ROW_STATUS__REQUEST': {
       return {
         ...state,
         fetchingForOrders: true
@@ -28,7 +30,9 @@ const dropShipOrders = (state = initialState, action) => {
         fetchingForOrders: false,
       }
     }
-    case 'GETTING_ORDERS_FAILED': {
+    case 'GETTING_ORDERS_FAILED':
+    case 'UPDATE_ROW_STATUS_SUCCESS':
+    case 'UPDATE_ROW_STATUS_FAILED': {
       return {
         ...state,
         fetchingForOrders: false
@@ -48,6 +52,25 @@ const dropShipOrders = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      }
+    }
+    case 'FETCH_COMBINED_STATS_REQUEST': {
+      return {
+        ...state,
+        fetchingCombinedStats: true
+      }
+    }
+    case 'FETCH_COMBINED_STATS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingCombinedStats: false
+      }
+    }
+    case 'FETCH_COMBINED_STATS_FAILED': {
+      return {
+        ...state,
+        fetchingCombinedStats: false
       }
     }
     default: {

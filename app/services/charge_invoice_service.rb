@@ -41,12 +41,12 @@ class ChargeInvoiceService
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+                           default_source_bank: charge[:result]["card"].present? ? false : true, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
             success_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2),  invoice_name: invoice.name, month: invoice.month, year: invoice.year, user: user }
           elsif charge[:result]["status"] == "PENDING"
             invoice.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+                           default_source_bank: charge[:result]["card"].present? ? false : true, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
             requested_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2),  invoice_name: invoice.name, month: invoice.month, year: invoice.year, user: user }
           else
@@ -103,12 +103,12 @@ class ChargeInvoiceService
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+                           default_source_bank: charge[:result]["card"].present? ? false : true, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
             success_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2),  invoice_name: invoice.name, month: invoice.month, year: invoice.year, user: user }
           elsif charge[:result]["status"] == "PENDING"
             invoice.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+                           default_source_bank: charge[:result]["card"].present? ? false : true, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
             requested_charge << { amount: amount, month: invoice.month, year: invoice.year, invoice_name: invoice.name }
             invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2),  invoice_name: invoice.name, month: invoice.month, year: invoice.year, user: user }
           else

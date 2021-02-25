@@ -15,6 +15,7 @@
 #  updated_at               :datetime         not null
 #  user_id                  :integer
 #  user_market_place_id     :integer
+#  done_no_data             :boolean          default(FALSE)
 #
 # Indexes
 #

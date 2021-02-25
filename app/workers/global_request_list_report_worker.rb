@@ -33,15 +33,19 @@ class GlobalRequestListReportWorker
           response = client.get_report_request_list(opt).parse
           response = response["ReportRequestInfo"]
 
-          report.attempt = report.attempt.to_i + 1
+          attempt = report.attempt.to_i + 1
+          report_id = report.report_id
+          report_read_status = report.report_read_status
+          done_no_data = report.done_no_data
           unless response["GeneratedReportId"].blank?
-            report.report_id = response["GeneratedReportId"]
-            report.report_read_status = "ready"
+            report_id = response["GeneratedReportId"]
+            report_read_status = "ready"
           end
           if response["ReportProcessingStatus"].to_s == "_CANCELLED_" || response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
-            report.report_read_status = "read"
+            report_read_status = "read"
           end
-          report.save
+          done_no_data = response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
+          report.update(report_id: report_id, report_read_status: report_read_status, done_no_data: done_no_data, attempt: attempt)
         rescue Exception => error
           puts "Error to request report_list"
           puts error

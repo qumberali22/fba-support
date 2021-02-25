@@ -27,6 +27,8 @@
 #  mws_order_id            :integer
 #  seller_sku_id           :bigint
 #  retailer_purchase_cost  :float(24)
+#  credit_card             :string(255)
+#  user_status             :string(255)
 #
 # Indexes
 #

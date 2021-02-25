@@ -305,6 +305,7 @@ Rails.application.routes.draw do
         member do
           put :add_credit
           get :credit_summary
+          put :cc_info
         end
       end
       resources :charges do
@@ -615,6 +616,8 @@ Rails.application.routes.draw do
       resources :drop_ships,  only: [:index, :create, :update, :destroy] do
         collection do
           get :orders
+          get :combine_stats
+          patch :update_user_status_and_card
         end
         member do
           put :walmart_account_status
@@ -628,6 +631,13 @@ Rails.application.routes.draw do
           get :plans
         end
       end
+
+      resources :vendor_items do
+        member do
+          put :dimensions
+        end
+      end
+
     end
     namespace :v3 do
       resources :files do
@@ -649,6 +659,8 @@ Rails.application.routes.draw do
           post :product_type_bulk_import
           post :vendorasin_bulk_import_igonre
           post :vendorasin_bulk_update_fees
+          patch :update_file_progress
+          patch :update_file_progress_status
         end
       end
     end

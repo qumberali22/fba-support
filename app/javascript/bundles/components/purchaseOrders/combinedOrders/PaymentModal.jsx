@@ -76,8 +76,7 @@ const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep) => {
                   >
                     {getFieldDecorator('cardNumber', {
                       rules: [
-                        { required: true, message: 'Please Enter the Card Number' },
-                        { min: 16, max: 16 }
+                        { required: true, message: 'Please Enter the Card Number' }
                       ]
                     })(
                       <Input placeholder="Card Number" />

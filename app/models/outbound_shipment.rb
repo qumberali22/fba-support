@@ -159,18 +159,7 @@ class OutboundShipment < ApplicationRecord
             # hash["damaged_qty"] = pending_po.damaged_qty
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
-            puts "&&&&&&&&&&&&&#{vendoritem_id}"
-            if Vendoritem.find_by_id(vendoritem_id)
-              hash["vendoritem"] = Vendoritem.find_by_id(vendoritem_id)
-              hash["vendoritem_dup"] = Vendoritem.find_by_id(vendoritem_id)
-              puts "*******************#{hash['vendoritem'].to_json}"
-              puts "*******************#{hash['vendoritem_dup'].to_json}"
-            else
-              hash["vendoritem"] = pending_po.vendoritem
-              hash["vendoritem_dup"] = pending_po.vendoritem
-              puts "@@@@@@@@@@@@@@@@@@@#{hash['vendoritem'].to_json}"
-              puts "@@@@@@@@@@@@@@@@@@@#{hash['vendoritem_dup'].to_json}"
-            end
+            hash["vendoritem"] = vendoritem ? vendoritem : pending_po.vendoritem
             hash["workable"] = workable
             hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity
