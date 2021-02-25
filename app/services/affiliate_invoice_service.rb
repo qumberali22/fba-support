@@ -22,9 +22,9 @@ class AffiliateInvoiceService
 
   FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL = <<-SQL.squish
   amazon_order_id AS amazon_order_id,
-  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
-  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
-  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
   SQL
 
   AMOUNT_TOTAL_SQL = <<-SQL.squish

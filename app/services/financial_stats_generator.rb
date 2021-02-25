@@ -3,6 +3,8 @@
 class FinancialStatsGenerator < ApplicationService
   attr_accessor :user, :start_date, :end_date, :exclude_cost
 
+  TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
+  OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   FINANCIALS_STATS_SQL = <<-SQL.squish
     SUM(financials_data.total_orders) AS total_orders_count,
     SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
@@ -23,6 +25,19 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
 
+  FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL = <<-SQL.squish
+  amazon_order_id AS amazon_order_id,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+  SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
+  SQL
+
+  AMOUNT_TOTAL_SQL = <<-SQL.squish
+  amazon_order_id AS amazon_order_id,
+  transaction_type AS transaction_type,
+  SUM(IF(financial_events.amazon_order_id IS NULL AND financial_events.seller_sku_id IS NULL, financial_events.amount, 0)) AS total_amount
+  SQL
+
   def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [])
     @user       = user
     @start_date = start_date
@@ -41,7 +56,9 @@ class FinancialStatsGenerator < ApplicationService
   private
 
   def stats
-    financial_data = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
+    @query_for_financial__data = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
+    @query_for_financial__events = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
+    financial_data = user.financials_data.where(@query_for_financial__data)
     if @seller_sku_ids.present?
       financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {id: @seller_sku_ids, skip_from_calculation: @exclude_without_cost})
     else
@@ -76,6 +93,7 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
     margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100
+    charges = calculate_extra_charges
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       total_units_sold_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_quantity_sum.to_i,
@@ -97,12 +115,43 @@ class FinancialStatsGenerator < ApplicationService
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_other_finances_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_other_finances_sum.to_f,
       total_other_finances_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_other_finances_sum.to_f,
+      extra_charges_by_merchant: charges[:extra_charges_by_merchant],
+      extra_charges_by_amazon: charges[:extra_charges_by_amazon],
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit,
       sale_price_profit: sale_price_profit,
       missing_cost_skus: missing_cost_skus.count,
       margin: margin.nan? ? 0 : margin
     }
+  end
+
+  def calculate_extra_charges
+    charges = []
+    financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: @user.id).where(@query_for_financial__events)
+    financial_events_without_skus.group(:amazon_order_id).select(FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL).each do |e|
+      channel = MwsOrder.where(amazon_order_id: e[:amazon_order_id])&.last&.fulfillment_channel
+      amazon_finalcials_total = e[:amazon_fee_sum].to_f + e[:amazon_financials_sum].to_f + e[:amazon_promotions_sum].to_f
+      charges << {fulfillment_channel: fulfillment_channel(channel), extra_charges: amazon_finalcials_total}
+    end
+
+    financial_events_without_order_with_sku = @user.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil).where(@query_for_financial__events)
+    financial_events_without_order_with_sku.each do |event|
+      charges << {fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel), extra_charges: event.amount}
+    end
+    @user.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query_for_financial__events).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
+      charges << {fulfillment_channel: "FBM", extra_charges: e[:total_amount]}
+    end
+
+    {
+      extra_charges_by_amazon: charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:extra_charges]}.round(2),
+      extra_charges_by_merchant: charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:extra_charges]}.round(2)
+    }
+  end
+
+  def fulfillment_channel(channel)
+    return "FBA" if channel == "AMAZON_NA" || channel == "Amazon"
+
+    return "FBM" if channel != "AMAZON_NA" || channel == "Merchant"
   end
 
   def aggregate_data_hash(financials_stats:, financials_with_sku_stats:)
