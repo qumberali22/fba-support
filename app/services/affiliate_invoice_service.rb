@@ -73,7 +73,7 @@ class AffiliateInvoiceService
       transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount, seller_sku: event.seller_sku&.sku, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
     end
     affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
-      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount], seller_sku_id: nil, fulfillment_channel: "FBM"}
+      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount], seller_sku_id: nil, fulfillment_channel: "FBA"}
     end
     # Financial Events in which both exist
     transaction_charges.each do |t_charge|

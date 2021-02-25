@@ -139,7 +139,7 @@ class FinancialStatsGenerator < ApplicationService
       charges << {fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel), extra_charges: event.amount}
     end
     @user.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query_for_financial__events).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
-      charges << {fulfillment_channel: "FBM", extra_charges: e[:total_amount]}
+      charges << {fulfillment_channel: "FBA", extra_charges: e[:total_amount]}
     end
 
     {
