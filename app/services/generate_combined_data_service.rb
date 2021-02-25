@@ -3,8 +3,10 @@ class GenerateCombinedDataService
     @columns = [:asin, :sku, :purchase_date, :total_amazon_fee,
                 :total_sale_price_profit, :total_buy_box_profit,
                 :total_income, :total_orders, :total_taxes,
-                :total_promotions, :total_other_finances, :user_id, :seller_sku_id, :total_quantity]
-
+                :total_promotions, :total_other_finances, :user_id,
+                :seller_sku_id, :total_quantity,:refund_sale, :refund_units,
+                :refund_total_amazon_fee, :refund_total_orders, :refund_total_taxes,
+                :refund_total_promotions, :refund_total_other_finances]
     @date_range = []
     @user = User.find_by(id: user_id)
     start_date = start_date.to_date
@@ -41,7 +43,14 @@ class GenerateCombinedDataService
           financial_events.others_for_financials.sum('amount').round(2),
           @user.id,
           seller_sku.id,
-          financial_events.principal.sum(:quantity)
+          financial_events.principal.sum(:quantity),
+          financial_events.refund_principal.sum(:amount),
+          financial_events.refund_principal.sum(:quantity),
+          financial_events.refund_total_amount_for_financials.sum('amount').round(2),
+          financial_events.refund_principal.count("DISTINCT amazon_order_id"),
+          financial_events.refund_total_tax_for_financials.sum('amount').round(2),
+          financial_events.refund_promotional_for_financials.sum('amount').round(2),
+          financial_events.refund_others_for_financials.sum('amount').round(2)
         ]
       end
 
@@ -58,7 +67,14 @@ class GenerateCombinedDataService
                                   :total_other_finances,
                                   :user_id,
                                   :seller_sku_id,
-                                  :total_quantity
+                                  :total_quantity,
+                                  :refund_sale,
+                                  :refund_units,
+                                  :refund_total_amazon_fee,
+                                  :refund_total_orders,
+                                  :refund_total_taxes,
+                                  :refund_total_promotions,
+                                  :refund_total_other_finances
                                   ])
     end
   end
