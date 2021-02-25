@@ -355,8 +355,10 @@ class User < ApplicationRecord
       cost_fulfilled_by_merchant:             sales_data[:total_sale_cost_price_fulfilled_by_merchant],
       cost_fulfilled_by_amazon:               sales_data[:total_sale_cost_price_fulfilled_by_amazon],
       profit_with_cost:                       sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee],
-      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] - sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f.abs - sales_data[:total_promotions_fulfilled_by_merchant].to_f.abs - sales_data[:total_other_finances_fulfilled_by_merchant].to_f.abs,
-      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] - sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f.abs - sales_data[:total_promotions_fulfilled_by_amazon].to_f.abs - sales_data[:total_other_finances_fulfilled_by_amazon].to_f.abs - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] - sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f.abs - sales_data[:total_promotions_fulfilled_by_merchant].to_f.abs - sales_data[:total_other_finances_fulfilled_by_merchant].to_f.abs - sales_data[:extra_charges_by_merchant].to_f.abs,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] - sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f.abs - sales_data[:total_promotions_fulfilled_by_amazon].to_f.abs - sales_data[:total_other_finances_fulfilled_by_amazon].to_f.abs - sales_data[:extra_charges_by_amazon].to_f.abs - sales_data[:prep_fee],
+      extra_charges_by_merchant:              sales_data[:extra_charges_by_merchant],
+      extra_charges_by_amazon:                sales_data[:extra_charges_by_amazon],
       prep_fee:                               sales_data[:prep_fee]
     }
   end
@@ -723,7 +725,7 @@ class User < ApplicationRecord
           "mws.authToken": mws_access_token
         }
       }
-      
+
       response = HTTParty.put(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(
