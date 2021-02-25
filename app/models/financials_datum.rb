@@ -62,16 +62,4 @@ class FinancialsDatum < ApplicationRecord
     end
   end
 
-  def self.total_gross_profit_between()
-    total_cost = left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost')
-    (sum(:total_income) - total_cost).round(2)
-  end
-
-
-  def self.total_net_profit_between
-    total_cost = left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost')
-    total_fee = sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sum(:total_income) - (total_fee).abs) - total_cost).round(2)
-  end
-
 end

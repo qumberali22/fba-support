@@ -3,10 +3,12 @@ class GenerateCombinedDataService
     @columns = [:asin, :sku, :purchase_date, :total_amazon_fee,
                 :total_sale_price_profit, :total_buy_box_profit,
                 :total_income, :total_orders, :total_taxes,
-                :total_promotions, :total_other_finances, :user_id,
-                :seller_sku_id, :total_quantity,:refund_sale, :refund_units,
-                :refund_total_amazon_fee, :refund_total_orders, :refund_total_taxes,
+                :total_promotions, :total_other_finances,
+                :user_id, :seller_sku_id, :total_quantity,
+                :refund_sale, :refund_units, :refund_total_amazon_fee,
+                :refund_total_orders, :refund_total_taxes,
                 :refund_total_promotions, :refund_total_other_finances]
+
     @date_range = []
     @user = User.find_by(id: user_id)
     start_date = start_date.to_date
@@ -75,7 +77,7 @@ class GenerateCombinedDataService
                                   :refund_total_taxes,
                                   :refund_total_promotions,
                                   :refund_total_other_finances
-                                  ])
+                                ])
     end
   end
 end

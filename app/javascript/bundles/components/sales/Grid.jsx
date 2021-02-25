@@ -205,7 +205,8 @@ class Grid extends React.Component {
           data: [],
           color: '#965B33',
           stack: 'sale'
-        },{
+        },
+        {
           type: 'line',
           name: 'Total Orders',
           data: [],
@@ -216,7 +217,8 @@ class Grid extends React.Component {
             fillColor: 'white'
           },
           yAxis: 1
-        },{
+        },
+        {
           type: 'line',
           name: 'Units Sold',
           data: [],
@@ -227,7 +229,29 @@ class Grid extends React.Component {
             fillColor: 'white'
           },
           yAxis: 1
-        }
+        },
+        {
+          type: 'column',
+          name: 'Sale Refunded',
+          data: [],
+          color: '#23b7e5',
+          stack: 'sale'
+        },
+        {
+          type: 'line',
+          name: 'Units Refunded',
+          data: [],
+          color: '#8085e8',
+          stack: 'sale',
+          yAxis: 1
+        },
+        {
+          type: 'column',
+          name: 'Total Cost Refunded',
+          data: [],
+          color: '#D68910',
+          stack: 'sale'
+        },
       ]
     },
     selectedPeriod: 'monthly',
@@ -287,7 +311,12 @@ class Grid extends React.Component {
             }
             return 'N/A'
           }
-        }, {
+        },
+      ]
+    },
+    {
+      headerName: 'Units',
+      children: [{
           headerName: 'Sold',
           field: 'sold_units',
           width: 90,
@@ -298,24 +327,53 @@ class Grid extends React.Component {
             }
             return 'N/A'
           }
+        }, {
+          headerName: 'Refunded',
+          field: 'refund_units',
+          width: 110,
+          sortable: false,
+          cellRenderer: ({ value }) => {
+            if (value || value === 0){
+              return value;
+            }
+            return 'N/A'
+          }
         }
       ]
     },{
-      headerName: 'Price',
+      headerName: 'Cost',
       children: [
         {
-          headerName: 'Cost',
+          headerName: 'Total',
           field: 'total_cost',
           width: 90,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
-        }, {
-          headerName: 'Sale',
-          field: 'sold_amount_for_sales',
-          width: 90,
+        },
+        {
+          headerName: 'Refunded',
+          field: 'total_refund_cost',
+          width: 110,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
         }
+      ]
+    },
+    {
+      headerName: 'Sale',
+      children: [{
+        headerName: 'Total',
+        field: 'sold_amount_for_sales',
+        width: 90,
+        sortable: false,
+        cellRenderer: (params) => this.formatAmount(params.value)
+      }, {
+        headerName: 'Refunded',
+        field: 'refund_sales',
+        width: 110,
+        sortable: false,
+        cellRenderer: (params) => this.formatAmount(params.value)
+      }
       ]
     }, {
       headerName: 'Total Fees',
@@ -708,11 +766,11 @@ class Grid extends React.Component {
         salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
       } else if (key === 'total_net_profit') {
         const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
+        salesList.push({ key: 'Net Profit', value: netProfit, order: 12, color: '#16AA3A' });
       }
     });
 
-    return salesList;
+    return salesList.sort((a, b) =>  a.order - b.order);
   }
 
   handleOpenChange = (status) => {

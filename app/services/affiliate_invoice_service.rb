@@ -48,7 +48,6 @@ class AffiliateInvoiceService
     end
     s3_pdf_object
   end
-
   def create_csv(date, month, year, affiliate)
     start_date = date.beginning_of_month
     end_date = date.end_of_month
@@ -122,14 +121,12 @@ class AffiliateInvoiceService
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
-
   def upload_zip(month, year, manager)
     affiliate_path = Rails.root.to_s + "/public/affiliate_data"
     unless (Dir[affiliate_path + "/pdfs/*" ].empty? && Dir[affiliate_path + "/csvs/*" ].empty?)
       affiliate_archive = "#{month}_#{year}_manager_#{manager.id}.zip"
       `rm "#{affiliate_archive}"`
       `cd "#{affiliate_path}"; zip -r "#{affiliate_archive}" .`
-
       s3_pdfs_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_manager_#{manager.id}_pdfs.zip", body: open(affiliate_path + '/' + affiliate_archive, 'rb'), acl: 'public-read'})
       `rm -fr public/affiliate_data`
     end
@@ -215,5 +212,4 @@ class AffiliateInvoiceService
     work_orders_quantity -= amz_order_quantity
     [order_prep_fee, work_orders_quantity]
   end
-
 end

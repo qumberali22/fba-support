@@ -10,10 +10,16 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
-    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
+    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
+    SUM(financials_data.refund_units) AS total_refund_units_sum, SUM(financials_data.refund_sale) AS total_refund_sale_sum,
+    SUM(financials_data.refund_total_amazon_fee) AS total_refund_amazon_fee_sum, SUM(financials_data.refund_total_taxes) AS total_refund_taxes_sum,
+    SUM(financials_data.refund_total_promotions) AS total_refund_promotions_sum, SUM(financials_data.refund_total_other_finances) AS total_refund_other_finances_sum
   SQL
+
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
+    SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price,
+    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.ship_fee) AS total_sale_ship_fee
   SQL
 
   FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
@@ -22,7 +28,12 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
-    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
+    SUM(financials_data.refund_total_amazon_fee + financials_data.refund_total_taxes + financials_data.refund_total_promotions + financials_data.refund_total_other_finances) AS total_refund_fee_sum,
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
+    SUM(financials_data.refund_units) AS total_refund_units_sum, SUM(financials_data.refund_sale) AS total_refund_sale_sum,
+    SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price,
+    SUM(financials_data.refund_total_amazon_fee) AS total_refund_amazon_fee_sum, SUM(financials_data.refund_total_taxes) AS total_refund_taxes_sum,
+    SUM(financials_data.refund_total_promotions) AS total_refund_promotions_sum, SUM(financials_data.refund_total_other_finances) AS total_refund_other_finances_sum
   SQL
 
   FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL = <<-SQL.squish
@@ -74,7 +85,6 @@ class FinancialStatsGenerator < ApplicationService
       beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", f_data[:sku]).sum(:case_qty)
       beta_prep_fee += SellerSku.find_by(sku: f_data[:sku])&.prep_fee.to_f * (f_data[:amz_quantity] >= beta_work_orders_quantity ? beta_work_orders_quantity : f_data[:amz_quantity])
     end
-
     if @for_invoices
       missing_cost_skus = financials_with_skus.where.not("cost > 0").pluck(:sku).uniq
       aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, financials_with_skus.fulfilled_by_merchant, financials_with_skus.fulfilled_by_amazon, prep_fee, beta_prep_fee, missing_cost_skus)
@@ -155,19 +165,26 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def aggregate_data_hash(financials_stats:, financials_with_sku_stats:)
-    total_net_profit = financials_stats&.total_income_sum.to_f - financials_stats&.total_fee_sum.to_f.abs
-    total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
+    total_net_profit = (financials_stats.total_income_sum.to_f + financials_stats.total_refund_sale_sum.to_f)  + (financials_stats.total_fee_sum.to_f + financials_stats.total_refund_amazon_fee_sum.to_f) - financials_with_sku_stats.total_sale_cost_price.to_f + financials_with_sku_stats.total_refund_sale_cost_price.to_f
+    total_gross_profit = (financials_stats.total_income_sum.to_f + financials_stats.total_refund_sale_sum.to_f) - financials_with_sku_stats.total_sale_cost_price.to_f + financials_with_sku_stats.total_refund_sale_cost_price.to_f
+
     {
       total_orders: financials_stats&.total_orders_count.to_i,
       total_units_sold: financials_stats&.total_quantity_sum.to_i,
       total_sale_amount: financials_stats&.total_income_sum.to_f,
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
+      total_refund_sale_cost_price: financials_with_sku_stats&.total_refund_sale_cost_price.to_f,
       total_amazon_fee: financials_stats&.total_amazon_fee_sum.to_f,
       total_taxes: financials_stats&.total_taxes_sum.to_f,
       total_promotions: financials_stats&.total_promotions_sum.to_f,
       total_other_finances: financials_stats&.total_other_finances_sum.to_f,
-      total_gross_profit: (financials_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit
+      total_gross_profit: total_gross_profit.round(2),
+      total_net_profit: total_net_profit,
+      refund_units: financials_stats&.total_refund_units_sum,
+      refund_sale: financials_stats&.total_refund_sale_sum,
+      total_refund_other_finances: financials_stats&.total_refund_other_finances_sum.to_f,
+      total_refund_amazon_fee: financials_stats&.total_refund_amazon_fee_sum.to_f,
+      total_refund_promotions: financials_stats&.total_refund_promotions_sum.to_f
     }
   end
 end
