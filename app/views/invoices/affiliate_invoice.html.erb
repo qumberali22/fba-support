@@ -198,6 +198,20 @@
 
           <tr class="item">
             <td class = "set_width">
+              Other Account Charges
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:extra_charges_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:extra_charges_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
               Profit
             </td>
 
