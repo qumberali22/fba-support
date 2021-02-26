@@ -72,6 +72,7 @@
 #  default_qb_source_type           :string(255)
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
+#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -354,9 +355,9 @@ class User < ApplicationRecord
       cost:                                   sales_data[:total_sale_cost_price],
       cost_fulfilled_by_merchant:             sales_data[:total_sale_cost_price_fulfilled_by_merchant],
       cost_fulfilled_by_amazon:               sales_data[:total_sale_cost_price_fulfilled_by_amazon],
-      profit_with_cost:                       sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee],
-      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] - sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f.abs - sales_data[:total_promotions_fulfilled_by_merchant].to_f.abs - sales_data[:total_other_finances_fulfilled_by_merchant].to_f.abs + sales_data[:extra_charges_by_merchant].to_f.abs,
-      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] - sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f.abs - sales_data[:total_promotions_fulfilled_by_amazon].to_f.abs - sales_data[:total_other_finances_fulfilled_by_amazon].to_f.abs + sales_data[:extra_charges_by_amazon].to_f.abs - sales_data[:prep_fee],
+      profit_with_cost:                       sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] + sales_data[:total_amazon_fee].to_f + sales_data[:total_promotions].to_f + sales_data[:total_other_finances].to_f - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] + sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f + sales_data[:total_promotions_fulfilled_by_merchant].to_f + sales_data[:total_other_finances_fulfilled_by_merchant].to_f + sales_data[:extra_charges_by_merchant].to_f,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] + sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f + sales_data[:total_promotions_fulfilled_by_amazon].to_f + sales_data[:total_other_finances_fulfilled_by_amazon].to_f + sales_data[:extra_charges_by_amazon].to_f - sales_data[:prep_fee],
       extra_charges_by_merchant:              sales_data[:extra_charges_by_merchant],
       extra_charges_by_amazon:                sales_data[:extra_charges_by_amazon],
       prep_fee:                               sales_data[:prep_fee]
