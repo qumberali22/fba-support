@@ -54,7 +54,7 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
     method: 'GET',
-    url: `https://lister.sales.support/api/matches/${userId}/list_matches`,
+    url: `${process.env.LISTER_BASE_URL}/api/matches/${userId}/list_matches`,
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
