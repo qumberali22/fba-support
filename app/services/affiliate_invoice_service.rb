@@ -93,20 +93,18 @@ class AffiliateInvoiceService
     total_stats_fulfilled_by_amazon = user_skus_by_amazon.sum{|a| a[:orders].map{|b| [b[:amazon_fee_total].to_f, b[:amazon_finalcials_total].to_f, b[:amazon_promotions_total].to_f, b[:sales_price_profit].to_f, b[:prep_fee].to_f, b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_amazon.present?
     user_skus_by_merchant = user_skus.select {|sku| sku[:fulfillment_channel] == 'FBM'}
     total_stats_fulfilled_by_merchant = user_skus_by_merchant.sum{|a| a[:orders].map{|b| [b[:amazon_fee_total].to_f, b[:amazon_finalcials_total].to_f, b[:amazon_promotions_total].to_f, b[:sales_price_profit].to_f, b[:prep_fee].to_f, b[:beta_prep_fee].to_f, b[:beta_sales_price_profit].to_f ]} }.transpose.map {|x| x.reduce(:+)} if user_skus_by_merchant.present?
-    # skus_for_merchant = user_skus.select {|sku| sku[:fulfillment_channel] == 'FBM'}.map{ |sku| sku[:sku] }
-    # order_ids = user_skus.select {|sku| sku[:fulfillment_channel] == 'FBM'}.map{|sku| sku[:orders].map{|order| order[:amazon_order_id]}}.flatten
-    # total_pack_cost_for_merchant = MwsOrderItem.joins(:mws_order).where(sku: skus_for_merchant).where(mws_orders: {amazon_order_id: order_ids}).sum{|item| item&.retailer_purchase_cost.to_f}.round(2)
-    amazon_financial_total_without_sku_by_amazon = user_skus_by_amazon.select {|order| order[:order_type] == "Service Charges"}.sum{|order| order[:amazon_finalcials_total].to_f}.round(2)
-    amazon_financial_total_without_sku_by_merchant = user_skus_by_merchant.select {|order| order[:order_type] == "Service Charges"}.sum{|order| order[:amazon_finalcials_total].to_f}.round(2)
 
-    total_sales_by_merchant = user_skus_by_merchant.select {|order| order[:order_type] == "Order"}.sum{|order| order[:sales_amount].to_f}
-    total_refunded_sales_by_merchant = user_skus_by_merchant.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:sales_amount].to_f}
-    total_product_cost_by_merchant = user_skus_by_merchant.select {|order| order[:order_type] == "Order"}.sum{|order| order[:total_pack_cost].to_f}
-    total_refunded_product_cost_by_merchant = user_skus_by_merchant.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:total_pack_cost].to_f}
-    total_sales_by_amazon = user_skus_by_amazon.select {|order| order[:order_type] == "Order"}.sum{|order| order[:sales_amount].to_f}
-    total_refunded_sales_by_amazon = user_skus_by_amazon.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:sales_amount].to_f}
-    total_product_cost_by_amazon = user_skus_by_amazon.select {|order| order[:order_type] == "Order"}.sum{|order| order[:total_pack_cost].to_f}
-    total_refunded_product_cost_by_amazon = user_skus_by_amazon.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:total_pack_cost].to_f}
+    total_sales_by_merchant = user_skus_by_merchant.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Order"}.sum{|order| order[:sales_amount].to_f}
+    total_refunded_sales_by_merchant = user_skus_by_merchant.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:sales_amount].to_f}
+    total_product_cost_by_merchant = user_skus_by_merchant.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Order"}.sum{|order| order[:total_pack_cost].to_f}
+    total_refunded_product_cost_by_merchant = user_skus_by_merchant.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:total_pack_cost].to_f}
+    total_sales_by_amazon = user_skus_by_amazon.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Order"}.sum{|order| order[:sales_amount].to_f}
+    total_refunded_sales_by_amazon = user_skus_by_amazon.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:sales_amount].to_f}
+    total_product_cost_by_amazon = user_skus_by_amazon.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Order"}.sum{|order| order[:total_pack_cost].to_f}
+    total_refunded_product_cost_by_amazon = user_skus_by_amazon.map{|sku| sku[:orders]}.flatten.select {|order| order[:order_type] == "Refund"}.sum{|order| order[:total_pack_cost].to_f}
+
+    amazon_financial_total_without_sku_by_amazon = user_skus_by_amazon.map{|sku| sku[:orders]}.flatten.select{|order| order[:order_type] == "Service Charges"}.sum{|order| order[:amazon_finalcials_total].to_f}.round(2)
+    amazon_financial_total_without_sku_by_merchant = user_skus_by_merchant.map{|sku| sku[:orders]}.flatten.select{|order| order[:order_type] == "Service Charges"}.sum{|order| order[:amazon_finalcials_total].to_f}.round(2)
 
     sheet_1.add_row ["Description", "FBM", "FBA"], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Sales", total_sales_by_merchant.round(2), total_sales_by_amazon.round(2)], b: true, sz: 15, a: true
