@@ -9,6 +9,7 @@ import downloadCsv from 'download-csv';
 
 const { Group } = Input;
 
+let nodeToBeUpdated;
 class ProfitableMatchesGrid extends Component {
 
   state = {
@@ -58,7 +59,7 @@ class ProfitableMatchesGrid extends Component {
   }
 
 
-  approve = (match_id, destination_identifier) => {
+  approved = (match_id, destination_identifier) => {
     const { approve, currentUser, getProfitableMatches } = this.props || {};
     const { id } = currentUser || {};
     approve({ match_id, id, destination_identifier }).then(({ payload }) => {
@@ -66,7 +67,13 @@ class ProfitableMatchesGrid extends Component {
         const { returnedData } = payload || {};
         if (returnedData) {
           this.closeSuggestionModal();
-          getProfitableMatches(id)
+          if (nodeToBeUpdated) {
+            nodeToBeUpdated.data = returnedData;
+            this.gridApi.redrawRows({
+              rowNodes: [nodeToBeUpdated]
+            })
+          }
+          // getProfitableMatches(id)
         }
       }
     })
@@ -147,10 +154,10 @@ class ProfitableMatchesGrid extends Component {
           return (
             <Group >
               <Tooltip title="Approve">
-                <Button type="success" style={{ color: '#fff', background: '#52c41a', }} onClick={() => this.approve(id, destination_identifier)} disabled={status === 'PENDING' ? false : true} size="small">Approve</Button>
+                <Button type="success" style={{ color: '#fff', background: '#52c41a', }} onClick={() => { nodeToBeUpdated = node; return this.approved(id, destination_identifier, nodeToBeUpdated) }} disabled={status === 'PENDING' ? false : true} size="small">Approve</Button>
               </Tooltip>
               <Tooltip title="Disapprove">
-                <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => this.showSuggestions(id)} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
+                <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => { nodeToBeUpdated = node; return this.showSuggestions(id) }} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
               </Tooltip>
             </Group>
           )
@@ -450,7 +457,7 @@ class ProfitableMatchesGrid extends Component {
         <SuggestionModal
           showSuggestionsModal={showSuggestionsModal}
           closeSuggestionModal={this.closeSuggestionModal}
-          approved={this.approve}
+          approved={this.approved}
           disapproved={this.disapprove}
           {...this.props}
           {...this.state}

@@ -4,6 +4,7 @@ import { AgGridReact } from 'ag-grid-react'
 import { round } from 'lodash'
 
 const { Group } = Input
+let nodeToBeUpdated;
 class SuggestionModal extends Component {
 
   defaultColDef = {

@@ -8,7 +8,7 @@ const inittialState = {
     per_page: 25
   },
   total: 0,
-  gridData: []
+  gridData: null
 }
 
 
@@ -22,7 +22,14 @@ const reducer = (state = inittialState, action) => {
         fetching: true
       }
     }
-    case 'FETCHING_PROFITABLE_MATCHES_SUCCESS':
+    case 'FETCHING_PROFITABLE_MATCHES_SUCCESS': {
+
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
     case 'APPROVE_REQUEST_SUCCESS':
     case 'DIS-APPROVE_REQUEST_SUCCESS': {
       return {
