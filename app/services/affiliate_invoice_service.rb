@@ -110,9 +110,9 @@ class AffiliateInvoiceService
 
     sheet_1.add_row ["Description", "FBM", "FBA"], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Sales", total_sales_by_merchant.round(2), total_sales_by_amazon.round(2)], b: true, sz: 15, a: true
-    sheet_1.add_row ["Total Refunded Sales", total_refunded_sales_by_merchant.round(2), total_refunded_sales_by_amazon.round(2)]
+    sheet_1.add_row ["Total Refunded Sales", total_refunded_sales_by_merchant.round(2), total_refunded_sales_by_amazon.round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Product Cost", (total_product_cost_by_merchant * -1).round(2), (total_product_cost_by_amazon * -1).round(2)], b: true, sz: 15, a: true
-    sheet_1.add_row ["Total Refunded Cost", total_refunded_product_cost_by_merchant.round(2), total_refunded_product_cost_by_amazon.round(2)]
+    sheet_1.add_row ["Total Refunded Cost", total_refunded_product_cost_by_merchant.round(2), total_refunded_product_cost_by_amazon.round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Amazon Fees", (total_stats_fulfilled_by_merchant[0].to_f + total_stats_fulfilled_by_merchant[1].to_f + total_stats_fulfilled_by_merchant[2].to_f).round(2), (total_stats_fulfilled_by_amazon[0].to_f + total_stats_fulfilled_by_amazon[1].to_f + total_stats_fulfilled_by_amazon[2].to_f).round(2) ], b: true, sz: 15, a: true
     sheet_1.add_row ["Shipping Fee", 0.0, ((pallet_charges + shipping_handling_charges) * -1).round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Prep and Pack Fee", 0.0, (total_stats[7].to_f * -1).round(2)], b: true, sz: 15, a: true
