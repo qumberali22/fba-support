@@ -16,8 +16,16 @@ namespace :drop_ship do
           user.drop_ship_mappings.update_all(process_status: "Error", error_message: "Amazon Keys not valid!")
           next
         end
-        stuck_items = user.drop_ship_mappings.where(process_status: "Added").count
-        UserMailer.drop_ship_stuck_items(user, stuck_items).deliver_now if stuck_items > 0
+        total_items = user.drop_ship_mappings.count
+        stuck_items = user.drop_ship_mappings.where(process_status: "Added")
+        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").count
+        if stuck_items.count > 0
+          UserMailer.drop_ship_stuck_items(user, stuck_items.count).deliver_now
+          stuck_items.update_all(process_status: nil)
+        end
+        if total_error_items > (total_items * 0.35).to_i
+          UserMailer.walmart_specific_error_notifier(user, total_error_items).deliver_now
+        end
         drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", "Error", nil])
         next if drop_ship_mappings.count == 0
         @mapping_data = []
