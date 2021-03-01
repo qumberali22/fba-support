@@ -740,4 +740,8 @@ class User < ApplicationRecord
       "mws_access_token": mws_access_token
     }
   end
+
+  def walmart_credentials_present?
+    walmart_consumer_key and walmart_secret_key
+  end
 end
