@@ -692,7 +692,7 @@ class Grid extends React.Component {
                 </Upload>
               </Col>
               <Col span={5}>
-                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Attach PO Names' checkedChildren='Attach PO Names' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
+                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Attach PO Name' checkedChildren='Attach PO Name' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
               </Col>
             </Row>
           </div>
