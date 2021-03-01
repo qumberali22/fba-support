@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Modal, Spin, Button, Input, Tooltip, Tag } from 'antd'
 import { AgGridReact } from 'ag-grid-react'
-import { round } from 'lodash'
+import { round } from 'lodash';
 
 const { Group } = Input
 let nodeToBeUpdated;
@@ -25,7 +25,6 @@ class SuggestionModal extends Component {
       field: 'id',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-
     },
     {
       headerName: 'Source Type',
@@ -33,10 +32,9 @@ class SuggestionModal extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Soucrce Identifier',
-      field: 'source_identifier',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Source Path',
+      field: 'source_path',
+      cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
     {
       headerName: 'Source Price',
@@ -51,10 +49,9 @@ class SuggestionModal extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Destination Identifier',
-      field: 'destination_identifier',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Destination Path',
+      field: 'destination_path',
+      cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
 
     {
@@ -64,6 +61,12 @@ class SuggestionModal extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
+      headerName: 'ProfitAble',
+      field: 'profitable',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : false
+    },
+    {
       headerName: 'Actions',
       width: 180,
       sortable: false,
@@ -71,7 +74,6 @@ class SuggestionModal extends Component {
       cellRendererFramework: ({ node }) => {
         const { data } = node || {};
         const { id, status, destination_identifier } = data || {}
-        this.setState({ id });
         if (status === 'PENDING') {
           return (
             <Group >
@@ -96,9 +98,10 @@ class SuggestionModal extends Component {
   }
 
   render() {
-    const { suggestions } = this.props;
+    const { suggestions, sug } = this.props;
+
     return (
-      <Modal width="80%" visible={this.props.showSuggestionsModal} onCancel={this.props.closeSuggestionModal} footer={null} >
+      <Modal width="80%" visible={this.props.showSuggestionsModal} onCancel={this.props.closeSuggestionModal} footer={null} maskClosable={false}>
         <Button type="danger" onClick={() => this.props.disapproved(suggestions[0].id)}>Dis-Approve</Button>
         <div style={{ height: '100%' }}>
           <Spin tip="Loading ..." spinning={this.props.fetching}>
@@ -110,7 +113,7 @@ class SuggestionModal extends Component {
                 animateRows={true}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
-                rowData={this.props.suggestions}
+                rowData={suggestions}
                 rowHeight={30}
                 getRowNodeId={({ id }) => id}
                 enableCellTextSelection={true}

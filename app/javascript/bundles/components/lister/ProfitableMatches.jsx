@@ -43,18 +43,9 @@ class ProfitableMatchesGrid extends Component {
     return value;
   }
 
-  showSuggestions = (id) => {
-    const { gridData } = this.props || {}
-    const suggestions = gridData.find((row) => {
-      if (row.id === id) {
-        return row
-      } else {
-        return
-      }
-    });
-    if (suggestions) {
-      const { related_products } = suggestions;
-      const { matches } = related_products || {};
+  showSuggestions = (matches) => {
+
+    if (matches || matches.length > 0) {
       this.setState({ showSuggestionsModal: true, suggestions: matches })
     }
   }
@@ -113,9 +104,9 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Destination Identifier',
-      field: 'destination_identifier',
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Destination Path',
+      field: 'destination_path',
+      cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
     {
       headerName: 'Destination Price',
@@ -131,11 +122,10 @@ class ProfitableMatchesGrid extends Component {
 
     },
     {
-      headerName: 'Source Identifier',
-      field: 'source_identifier',
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Source Path',
+      field: 'source_path',
+      cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
-
     {
       headerName: 'Source Price',
       field: 'source_price',
@@ -143,13 +133,21 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
+      headerName: 'ProfitAble',
+      field: 'profitable',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : false
+    },
+
+    {
       headerName: 'Actions',
       width: 200,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ node }) => {
         const { data } = node || {};
-        const { id, destination_identifier, status } = data || {};
+        const { id, destination_identifier, status, related_products } = data || {};
+        const { matches } = related_products || {}
         if (status == 'PENDING') {
           return (
             <Group >
@@ -157,7 +155,7 @@ class ProfitableMatchesGrid extends Component {
                 <Button type="success" style={{ color: '#fff', background: '#52c41a', }} onClick={() => { nodeToBeUpdated = node; return this.approved(id, destination_identifier, nodeToBeUpdated) }} disabled={status === 'PENDING' ? false : true} size="small">Approve</Button>
               </Tooltip>
               <Tooltip title="Disapprove">
-                <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => { nodeToBeUpdated = node; return this.showSuggestions(id) }} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
+                <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => { nodeToBeUpdated = node; return this.showSuggestions(matches) }} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
               </Tooltip>
             </Group>
           )

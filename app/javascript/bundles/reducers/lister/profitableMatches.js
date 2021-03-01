@@ -8,7 +8,7 @@ const inittialState = {
     per_page: 25
   },
   total: 0,
-  gridData: null
+  gridData: null,
 }
 
 
