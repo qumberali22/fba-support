@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { extend } from 'lodash';
 import { notification } from 'antd';
 
 export const getVendors = () => (dispatch) => {
@@ -51,14 +52,20 @@ export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
   });
 };
 
-export const saveFileName = (fileName) => (dispatch) => {
+export const saveFileName = ({ fileName, po_name }) => (dispatch) => {
+  const params = {
+    file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
+  };
+  if (po_name) {
+    extend(params, {
+      po_name
+    });
+  }
   dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/pos',
-    params: {
-      file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
-    }
+    params
   }).then(() => {
     notification.success({
       top: 65,

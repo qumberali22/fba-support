@@ -27,7 +27,7 @@ class Grid extends React.Component {
   }
 
   uploadPoFileWithOnlyValidItems = () => {
-    const { uploadedFileData, identityType } = this.state;
+    const { uploadedFileData, identityType, fileList, isSwitched } = this.state;
     const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors, getSimplePurchaseOrders } = this.props;
     const fileName = this.constructFileName();
     this.setState({
@@ -35,13 +35,19 @@ class Grid extends React.Component {
     });
     if (uploadedFileData && uploadedFileData.length) {
       uploadFileOnS3(uploadedFileData, fileName).then(() => {
-        saveFileName(fileName).then(() => {
-          getSimplePurchaseOrdersVendors();
-          getSimplePurchaseOrders();
-          this.clearFieldsAndFileData();
-        }).catch(() => {
-          this.clearFieldsAndFileData();
-        });
+          const [{ name }] = fileList;
+          const [actualFileName] = name.split('.');
+        
+          saveFileName({ 
+            fileName,
+            po_name: isSwitched ? actualFileName : null
+          }).then(() => {
+            getSimplePurchaseOrdersVendors();
+            getSimplePurchaseOrders();
+            this.clearFieldsAndFileData();
+          }).catch(() => {
+            this.clearFieldsAndFileData();
+          });
         // if(identityType === 'asin') {
         //   updateServerlessDB(fileName);
         // }
@@ -268,12 +274,7 @@ class Grid extends React.Component {
         }
       };
 
-      const { caseQuantity, buyQuantity, bundleQuantity, unitCost, poName } = formattedObject;
-
-      if (isSwitched && (!poName)) {
-        error = 'Please provide a Valid Po Name for each record!';
-        break;
-      }
+      const { caseQuantity, buyQuantity, bundleQuantity, unitCost } = formattedObject;
 
       if (caseQuantity && buyQuantity && !(buyQuantity % caseQuantity === 0)) {
         error = 'Buy Quantity(Singles) must be divisible by Case Quantity (If both provided)';
@@ -366,6 +367,7 @@ class Grid extends React.Component {
   handleSubmit = (e) => {
     e.preventDefault();
     const { form, getSimplePurchaseOrders } = this.props;
+    const { isSwitched, fileList } = this.state;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const mappedList = this.convertFormValuesIntoArray(values);
@@ -393,9 +395,14 @@ class Grid extends React.Component {
         } else {
           const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors } = this.props;
           const fileName = this.constructFileName();
-          
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
-            saveFileName(fileName).then(() => {
+            const [{ name }] = fileList;
+            const [actualFileName] = name.split('.');
+          
+            saveFileName({ 
+              fileName,
+              po_name: isSwitched ? actualFileName : null
+            }).then(() => {
               this.clearFieldsAndFileData();
               getSimplePurchaseOrders();
               getSimplePurchaseOrdersVendors();
@@ -589,22 +596,6 @@ class Grid extends React.Component {
     });
   }
 
-  selectPoName = (columnName) => {
-    const { form } = this.props;
-    const formValuesHash = form.getFieldsValue();
-    const { fileColumns } = this.state;
-    const formValue = formValuesHash['poName'];
-    let excludedList = [];
-    excludedList = fileColumns.filter((col) => col !== columnName);
-
-    if (formValue) {
-      excludedList.push(formValue);
-    }
-    this.setState({
-      fileColumns: excludedList
-    });
-  }
-
   selectMaxPrice = (columnName) => {
     const { form } = this.props;
     const formValuesHash = form.getFieldsValue();
@@ -627,13 +618,9 @@ class Grid extends React.Component {
     const { getFieldsValue } = form;
     const formValuesHash = getFieldsValue();
     const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => {
-      if (isSwitched) {
-        return ((value[0] === 'poName' && value[1]) || (value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'bundleQuantity' && value[1]));
-      } else {
-        return ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'bundleQuantity' && value[1]));
-      }
+      return ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'bundleQuantity' && value[1]));
     });
-    if (areFormValuesPresent && areFormValuesPresent.length && (isSwitched ? areFormValuesPresent.length === 6 : areFormValuesPresent.length === 5)) {
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 5) {
       return true;
     } else if (isEmpty(formValuesHash)) {
       return false;
@@ -707,22 +694,6 @@ class Grid extends React.Component {
               <Col span={5}>
                 <Switch style={{ marginTop: '5px' }} unCheckedChildren='Attach PO Names' checkedChildren='Attach PO Names' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
               </Col>
-              {
-                isSwitched &&
-                <Col span={11}>
-                  <Form.Item style={{ width: '40%' }}>
-                    {getFieldDecorator('poName')(
-                      <Select placeholder='Select Po Name'
-                        allowClear
-                        showSearch
-                        optionFilterProp='children'
-                        onChange={this.selectPoName}>
-                        {columnOptions}
-                      </Select>
-                    )}
-                  </Form.Item>
-                </Col>
-              }
             </Row>
           </div>
           <div style={{ textAlign: 'center', marginTop: '15px' }}>
