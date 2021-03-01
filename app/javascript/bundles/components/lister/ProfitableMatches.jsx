@@ -42,6 +42,7 @@ class ProfitableMatchesGrid extends Component {
     }
     return value;
   }
+
   showSuggestions = (id) => {
     const { gridData } = this.props || {}
     const suggestions = gridData.find((row) => {
@@ -73,7 +74,6 @@ class ProfitableMatchesGrid extends Component {
               rowNodes: [nodeToBeUpdated]
             })
           }
-          // getProfitableMatches(id)
         }
       }
     })
@@ -94,7 +94,7 @@ class ProfitableMatchesGrid extends Component {
   }
 
   closeSuggestionModal = () => {
-    this.setState({ showSuggestionsModal: false })
+    this.setState({ showSuggestionsModal: false, suggestions: [] })
   }
 
   columnDefinitions = [
