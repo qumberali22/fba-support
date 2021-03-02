@@ -161,9 +161,9 @@ export const changePage = (page_num) => (dispatch) => {
   dispatch({ type: 'CHANGE_PAGE_NUM', payload: { page_num } })
 }
 
-export const setSuggestions = (matches) => (dispatch) => {
-  dispatch({ type: 'SET_SUG', payload: matches })
+export const setSuggestionMatches = (matches) => (dispatch) => {
+  dispatch({ type: 'SET_SUGGESTION_MATCHES', payload: matches })
 }
-export const delSuggestion = () => (dispatch) => {
-  dispatch({ type: 'SET_NULL' })
+export const setSuggestionToEmpty = () => (dispatch) => {
+  dispatch({ type: 'SET_SUGGESTION_MATCHES_TO_EMPTY_ARRAY' })
 }

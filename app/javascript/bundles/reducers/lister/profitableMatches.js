@@ -79,13 +79,13 @@ const reducer = (state = inittialState, action) => {
       }
     }
 
-    case 'SET_SUG': {
+    case 'SET_SUGGESTION_MATCHES': {
       return {
         ...state,
         suggestions: action.payload
       }
     }
-    case 'SET_NULL': {
+    case 'SET_SUGGESTION_MATCHES_TO_EMPTY_ARRAY': {
       return {
         ...state,
         suggestions: []

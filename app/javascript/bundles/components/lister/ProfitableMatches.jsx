@@ -43,9 +43,9 @@ class ProfitableMatchesGrid extends Component {
   }
 
   showSuggestions = (matches) => {
-    const { setSuggestions } = this.props;
+    const { setSuggestionMatches } = this.props;
     if (matches || matches.length > 0) {
-      setSuggestions(matches)
+      setSuggestionMatches(matches)
       this.setState({ showSuggestionsModal: true })
     }
   }
@@ -85,8 +85,8 @@ class ProfitableMatchesGrid extends Component {
   }
 
   closeSuggestionModal = () => {
-    const { delSuggestion } = this.props;
-    delSuggestion()
+    const { setSuggestionToEmpty } = this.props;
+    setSuggestionToEmpty()
     this.setState({ showSuggestionsModal: false })
   }
 
