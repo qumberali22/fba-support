@@ -66,7 +66,7 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :warehouse
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
-  before_save :generate_customer_code, unless: :customer_code
+  # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
   has_one :order_invoice, foreign_key: "order_id", primary_key: "order_id"
 

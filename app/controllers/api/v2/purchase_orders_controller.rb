@@ -169,17 +169,16 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def skip_gated
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
-    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
-    pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
     purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
     po_items = Po.where(id: purchase_order_ids)
     if po_items.blank?
       render json: {status: 422, message: "There is no po items!"}
       return
     end
-    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+    vendor = Vendor.find_by(id: params[:vendor_id])
+    pending_po_index = vendor.pending_po_indices.create
+    pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], po_code: vendor.po_name)
     po_items.each do |po_item|
       hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
@@ -191,7 +190,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         }])
       po_item.destroy
     end
-    vendor = Vendor.find_by_id(params[:vendor_id])
+    index = vendor.po_name.to_s.split("_copy_").last.to_i + 1
+    vendor.po_name = vendor.po_name.to_s.split("_copy_").first + "_copy_" + index.to_s
+    vendor.save
     vendor.feed.destroy if vendor.present? && vendor.feed.present?
     render json: {
       success: true,
