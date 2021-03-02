@@ -85,7 +85,7 @@ const reducer = (state = inittialState, action) => {
         suggestions: action.payload
       }
     }
-    case 'SET_SUGGESTION_MATCHES_TO_EMPTY_ARRAY': {
+    case 'CLEAR_SUGGESTION_MATCHES': {
       return {
         ...state,
         suggestions: []

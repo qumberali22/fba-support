@@ -85,8 +85,8 @@ class ProfitableMatchesGrid extends Component {
   }
 
   closeSuggestionModal = () => {
-    const { setSuggestionToEmpty } = this.props;
-    setSuggestionToEmpty()
+    const { clearSuggestionMatches } = this.props;
+    clearSuggestionMatches()
     this.setState({ showSuggestionsModal: false })
   }
 
@@ -135,7 +135,7 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'ProfitAble',
+      headerName: 'Profitable',
       field: 'profitable',
       width: 120,
       cellRenderer: ({ value }) => value ? value : false
@@ -154,10 +154,26 @@ class ProfitableMatchesGrid extends Component {
           return (
             <Group >
               <Tooltip title="Approve">
-                <Button type="success" style={{ color: '#fff', background: '#52c41a', }} onClick={() => { nodeToBeUpdated = node; return this.approved(id, destination_identifier, nodeToBeUpdated) }} disabled={status === 'PENDING' ? false : true} size="small">Approve</Button>
+                <Button
+                  type="success"
+                  style={{ color: '#fff', background: '#52c41a', }}
+                  onClick={() => { nodeToBeUpdated = node; return this.approved(id, destination_identifier, nodeToBeUpdated) }}
+                  disabled={status === 'PENDING' ? false : true}
+                  size="small"
+                >
+                  Approve
+                </Button>
               </Tooltip>
               <Tooltip title="Disapprove">
-                <Button type="danger" style={{ color: '#fff', background: '#FF4848', }} onClick={() => { nodeToBeUpdated = node; return this.showSuggestions(matches) }} disabled={status === 'PENDING' ? false : true} size="small">DisApprove</Button>
+                <Button
+                  type="danger"
+                  style={{ color: '#fff', background: '#FF4848', }}
+                  onClick={() => { nodeToBeUpdated = node; return this.showSuggestions(matches) }}
+                  disabled={status === 'PENDING' ? false : true}
+                  size="small"
+                >
+                  DisApprove
+                </Button>
               </Tooltip>
             </Group>
           )
