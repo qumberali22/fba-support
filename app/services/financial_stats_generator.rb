@@ -50,6 +50,11 @@ class FinancialStatsGenerator < ApplicationService
   SUM(IF(financial_events.amazon_order_id IS NULL AND financial_events.seller_sku_id IS NULL, financial_events.amount, 0)) AS total_amount
   SQL
 
+  MWS_ORDER_ITEM_COST_SQL = <<-SQL.squish
+  seller_skus.sku AS sku,
+  SUM(mws_order_items.retailer_purchase_cost * seller_skus.pack_count) AS cost
+  SQL
+
   def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [])
     @user       = user
     @start_date = start_date
@@ -57,6 +62,8 @@ class FinancialStatsGenerator < ApplicationService
     @exclude_without_cost = exclude_without_cost
     @for_invoices = for_invoices
     @seller_sku_ids = seller_sku_ids
+    @query_for_financial__data = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
+    @query_for_financial__events = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
   end
 
   def call
@@ -68,8 +75,6 @@ class FinancialStatsGenerator < ApplicationService
   private
 
   def stats
-    @query_for_financial__data = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
-    @query_for_financial__events = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
     financial_data = user.financials_data.where(@query_for_financial__data)
     if @seller_sku_ids.present?
       financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {id: @seller_sku_ids, skip_from_calculation: @exclude_without_cost})
@@ -104,6 +109,7 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
     margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100
+    total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus_fulfilled_by_merchant.map(&:sku))
     charges = calculate_extra_charges
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
@@ -119,13 +125,10 @@ class FinancialStatsGenerator < ApplicationService
       total_sale_amount_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_sale_sum.to_f,
 
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
-      total_sale_cost_price_fulfilled_by_merchant: MwsOrderItem.where(sku: financials_with_skus_fulfilled_by_merchant.map(&:sku)).sum{|item| item.retailer_purchase_cost.to_f},
+      total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant,
       total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
-      total_sale_cost_price_refund_by_merchant: MwsOrderItem.where(sku: financials_with_skus_fulfilled_by_merchant.map(&:sku)).sum{|item| item.retailer_purchase_cost.to_f},
+      total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant,
       total_sale_cost_price_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price_refund.to_f,
-
-      # Total Sales Cost for Merchant
-      # Will we multiply the retails_price_cost witht the seller_sku.pack_count and then multiple with the quantity_sum for Merchant
 
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
       total_amazon_fee_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_amazon_fee_sum.to_f,
@@ -151,6 +154,19 @@ class FinancialStatsGenerator < ApplicationService
       missing_cost_skus: missing_cost_skus.count,
       margin: margin.nan? ? 0 : margin
     }
+  end
+
+  def calculate_product_cost_for_merchant(skus)
+    total_sale_cost_price_fulfilled_by_merchant = 0
+    total_sale_cost_price_refund_by_merchant = 0
+
+    MwsOrderItem.left_outer_joins(:seller_sku).where(sku: skus).where("mws_order_items.created_at > ? AND mws_order_items.created_at < ?", start_date, end_date).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each |o|
+      quantities =  FinancialsDatum.where(@query_for_financial__data).where(sku: o[:sku]).map{|f| [f.total_quantity, f.refund_units]}.transpose.map {|x| x.reduce(:+)}
+      total_quantity_sum, total_refund_units_sum = quantities[0], quantities[1]
+      total_sale_cost_price_fulfilled_by_merchant += o[:cost] * total_quantity_sum
+      total_sale_cost_price_refund_by_merchant += o[:cost] * total_refund_units_sum
+    end
+    [total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant]
   end
 
   def calculate_extra_charges
