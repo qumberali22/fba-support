@@ -304,7 +304,7 @@ class ProfitableMatchesGrid extends Component {
       }
       const { fileData } = this.state;
       const { uploadType } = values || {};
-      const uploadedItems = fileData.map((url) => {
+      const uploadedItems = fileData.filter((url) => {
         const key = Object.keys(url);
         const sourceURL = url[key[0]];
         if (sourceURL.includes(`www.${uploadType.toLowerCase()}.com`)) {
@@ -314,7 +314,7 @@ class ProfitableMatchesGrid extends Component {
           return { sourceURL }
         }
       });
-      const s = uploadedItems.map((item) => item != undefined ? item : null)
+      const s = uploadedItems.reduce((item) => item != undefined ? item : null)
       if (s != null) {
         getPreSignedUrl(this.state.file_name, uploadedItems).then(({ url }) => {
           const preSignedUrl = url.split('?');
