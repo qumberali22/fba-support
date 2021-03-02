@@ -108,7 +108,10 @@ class ProfitableMatchesGrid extends Component {
     {
       headerName: 'Destination Identifier',
       field: 'destination_path',
-      cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
+      cellRendererFramework: ({ value, data }) => {
+        const { destination_identifier } = data || {}
+        return value ? <a href={`${value}`} target={'_blank'}>{destination_identifier}</a> : 'N/A'
+      }
     },
     {
       headerName: 'Destination Price',
@@ -126,7 +129,10 @@ class ProfitableMatchesGrid extends Component {
     {
       headerName: 'Source Identifier',
       field: 'source_path',
-      cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
+      cellRendererFramework: ({ value, data }) => {
+        const { source_identifier } = data || {}
+        return value ? <a href={`${value}`} target={'_blank'}>{source_identifier}</a> : 'N/A'
+      }
     },
     {
       headerName: 'Source Price',
