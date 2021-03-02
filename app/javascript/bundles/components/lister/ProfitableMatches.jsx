@@ -21,7 +21,6 @@ class ProfitableMatchesGrid extends Component {
     fileData: [],
     columnOptions: [],
     file_name: '',
-    suggestions: []
   }
 
   componentDidMount() {
@@ -44,9 +43,10 @@ class ProfitableMatchesGrid extends Component {
   }
 
   showSuggestions = (matches) => {
-
+    const { setSuggestions } = this.props;
     if (matches || matches.length > 0) {
-      this.setState({ showSuggestionsModal: true, suggestions: matches })
+      setSuggestions(matches)
+      this.setState({ showSuggestionsModal: true })
     }
   }
 
@@ -85,7 +85,9 @@ class ProfitableMatchesGrid extends Component {
   }
 
   closeSuggestionModal = () => {
-    this.setState({ showSuggestionsModal: false, suggestions: [] })
+    const { delSuggestion } = this.props;
+    delSuggestion()
+    this.setState({ showSuggestionsModal: false })
   }
 
   columnDefinitions = [

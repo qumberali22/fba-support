@@ -160,3 +160,10 @@ export const changePageSize = (per_page) => (dispatch) => {
 export const changePage = (page_num) => (dispatch) => {
   dispatch({ type: 'CHANGE_PAGE_NUM', payload: { page_num } })
 }
+
+export const setSuggestions = (matches) => (dispatch) => {
+  dispatch({ type: 'SET_SUG', payload: matches })
+}
+export const delSuggestion = () => (dispatch) => {
+  dispatch({ type: 'SET_NULL' })
+}

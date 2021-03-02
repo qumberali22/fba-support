@@ -9,6 +9,7 @@ const inittialState = {
   },
   total: 0,
   gridData: null,
+  suggestions: []
 }
 
 
@@ -75,6 +76,19 @@ const reducer = (state = inittialState, action) => {
       return {
         ...state,
         uploadingToS3: false
+      }
+    }
+
+    case 'SET_SUG': {
+      return {
+        ...state,
+        suggestions: action.payload
+      }
+    }
+    case 'SET_NULL': {
+      return {
+        ...state,
+        suggestions: []
       }
     }
 

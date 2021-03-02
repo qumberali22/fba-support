@@ -91,14 +91,14 @@ class SuggestionModal extends Component {
     }
   ]
 
-  modalGridReady = (params) => {
+  gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
   }
 
   render() {
-    const { suggestions, sug } = this.props;
+    const { suggestions } = this.props;
 
     return (
       <Modal width="80%" visible={this.props.showSuggestionsModal} onCancel={this.props.closeSuggestionModal} footer={null} maskClosable={false}>
@@ -108,8 +108,8 @@ class SuggestionModal extends Component {
             <div className="ag-theme-balham" style={{ height: '500px', padding: '20px' }}>
               <AgGridReact
                 reactNext={true}
-                onGridReady={this.modalGridReady}
-                deltaRowDataMode={true}
+                onGridReady={this.gridReady}
+                deltaRowDataMode={false}
                 animateRows={true}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
