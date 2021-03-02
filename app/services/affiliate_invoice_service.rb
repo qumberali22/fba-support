@@ -176,8 +176,14 @@ class AffiliateInvoiceService
   end
 
   def calculate_order(seller_sku, order_type, principal_quantity_sum, amazon_order_id, principal_amount_sum, amazon_fee_sum, amazon_promotions_sum, amazon_financials_sum, work_orders_quantity, beta_work_orders_quantity)
-    total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
-    total_pack_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id}).first&.retailer_purchase_cost.to_f if seller_sku.fulfillment_channel != "AMAZON_NA"
+    total_pack_cost = 0
+    if seller_sku.fulfillment_channel != "AMAZON_NA"
+      retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id}).last&.retailer_purchase_cost.to_f
+      total_pack_cost = (seller_sku.pack_count * retailer_purchase_cost) * principal_quantity_sum
+    else
+      total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
+    end
+
     prep_fee, work_orders_quantity = order_prep_fee(principal_quantity_sum, work_orders_quantity, seller_sku.prep_fee)
     beta_prep_fee, beta_work_orders_quantity = order_prep_fee(principal_quantity_sum, beta_work_orders_quantity, seller_sku.prep_fee)
     prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
