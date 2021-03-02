@@ -106,7 +106,7 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Destination Path',
+      headerName: 'Destination Identifier',
       field: 'destination_path',
       cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
@@ -124,7 +124,7 @@ class ProfitableMatchesGrid extends Component {
 
     },
     {
-      headerName: 'Source Path',
+      headerName: 'Source Identifier',
       field: 'source_path',
       cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },

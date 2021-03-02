@@ -32,7 +32,7 @@ class SuggestionModal extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Source Path',
+      headerName: 'Source Identifier',
       field: 'source_path',
       cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
@@ -49,7 +49,7 @@ class SuggestionModal extends Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Destination Path',
+      headerName: 'Destination Identidier',
       field: 'destination_path',
       cellRendererFramework: ({ value }) => value ? <a href={`${value}`} target={'_blank'}>{value}</a> : 'N/A'
     },
