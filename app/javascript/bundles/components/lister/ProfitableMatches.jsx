@@ -314,7 +314,7 @@ class ProfitableMatchesGrid extends Component {
           return { sourceURL }
         }
       });
-      const s = uploadedItems.reduce((item) => item !== undefined ? item : null)
+      const s = uploadedItems.map((item) => item != undefined ? item : null)
       if (s != null) {
         getPreSignedUrl(this.state.file_name, uploadedItems).then(({ url }) => {
           const preSignedUrl = url.split('?');
