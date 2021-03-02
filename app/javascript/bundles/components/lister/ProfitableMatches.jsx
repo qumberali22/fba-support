@@ -359,6 +359,15 @@ class ProfitableMatchesGrid extends Component {
     downloadCsv(sampleList, headers, 'sample_profitable_file.csv');
   }
 
+
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
+    const { keywordFilter, getProfitableMatches, currentUser, changePage } = this.props;
+    const { id } = currentUser || {};
+    keywordFilter(value);
+    changePage(1)
+    getProfitableMatches(id)
+  }, 500)
+
   render() {
     const { showSuggestionsModal } = this.state;
     const { form, fetching, pagination, total, gridData, uploadingToS3 } = this.props;
@@ -431,7 +440,17 @@ class ProfitableMatchesGrid extends Component {
             </Row>
           </div>
         </div>
-        <div style={{ height: 'calc(100% - 240px)' }}>
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Input
+            placeholder="Search"
+            style={{ width: '20rem', marginRight: 20 }}
+            onChange={(e) => {
+              e.persist();
+              this.setKeywordFilter(e)
+            }}
+          />
+        </div>
+        <div style={{ height: 'calc(100% - 250px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact

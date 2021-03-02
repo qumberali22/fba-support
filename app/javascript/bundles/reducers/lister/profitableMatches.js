@@ -9,7 +9,8 @@ const inittialState = {
   },
   total: 0,
   gridData: null,
-  suggestions: []
+  suggestions: [],
+  filters: ''
 }
 
 
@@ -32,7 +33,8 @@ const reducer = (state = inittialState, action) => {
       }
     }
     case 'APPROVE_REQUEST_SUCCESS':
-    case 'DIS-APPROVE_REQUEST_SUCCESS': {
+    case 'DIS-APPROVE_REQUEST_SUCCESS':
+    case 'SET_FILTER': {
       return {
         ...state,
         fetching: false,

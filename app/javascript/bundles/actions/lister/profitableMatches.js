@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { notification } from 'antd';
+import { findIndex } from 'lodash'
 
 export const getProfitableMatches = (userId) => (dispatch, getState) => {
-  const { pagination } = getState().profitableMatches;
+  const { pagination, filters } = getState().profitableMatches;
   const { per_page, page_num } = pagination || {};
   dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_REQUEST' })
   return axios({
@@ -11,6 +12,7 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
+      search_term: filters || ''
     }
   }).then(({ data }) => {
     if (data) {
@@ -166,4 +168,8 @@ export const setSuggestionMatches = (matches) => (dispatch) => {
 }
 export const clearSuggestionMatches = () => (dispatch) => {
   dispatch({ type: 'CLEAR_SUGGESTION_MATCHES' })
+}
+
+export const keywordFilter = (value) => (dispatch) => {
+  dispatch({ type: 'SET_FILTER', payload: { filters: value } })
 }
