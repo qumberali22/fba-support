@@ -160,11 +160,11 @@ class FinancialStatsGenerator < ApplicationService
     total_sale_cost_price_fulfilled_by_merchant = 0
     total_sale_cost_price_refund_by_merchant = 0
 
-    MwsOrderItem.left_outer_joins(:seller_sku).where(sku: skus).where("mws_order_items.created_at > ? AND mws_order_items.created_at < ?", @start_date.beginning_of_month, @end_date.end_of_month).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each |o|
-      quantities =  FinancialsDatum.where(@query_for_financial__data).where(sku: o[:sku]).map{|f| [f.total_quantity, f.refund_units]}.transpose.map {|x| x.reduce(:+)}
-      total_quantity_sum, total_refund_units_sum = quantities[0], quantities[1]
-      total_sale_cost_price_fulfilled_by_merchant += o[:cost] * total_quantity_sum
-      total_sale_cost_price_refund_by_merchant += o[:cost] * total_refund_units_sum
+    MwsOrderItem.left_outer_joins(:seller_sku).where(sku: skus).where("mws_order_items.created_at > ? AND mws_order_items.created_at < ?", @start_date.beginning_of_month, @end_date.end_of_month).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each |order|
+      quantities =  FinancialsDatum.where(@query_for_financial__data).where(sku: order[:sku]).map{|f| [f.total_quantity, f.refund_units]}.transpose.map {|x| x.reduce(:+)}
+      total_quantity_sum, total_refund_quantity_sum = quantities[0], quantities[1]
+      total_sale_cost_price_fulfilled_by_merchant += order[:cost] * total_quantity_sum
+      total_sale_cost_price_refund_by_merchant += order[:cost] * total_refund_quantity_sum
     end
     [total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant]
   end
