@@ -3,8 +3,6 @@ import { notification } from 'antd';
 import { findIndex } from 'lodash'
 
 export const getProfitableMatches = (userId) => (dispatch, getState) => {
-
-  console.log(process.env.LISTER_AUTH_TOKEN)
   const { pagination, search_term } = getState().profitableMatches;
   const { per_page, page_num } = pagination || {};
   dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_REQUEST' })
@@ -12,7 +10,7 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
     method: 'GET',
     url: `${process.env.LISTER_BASE_URL}/api/potential_matches/${userId}/list`,
     headers: {
-      'Authorization': `${process.env.LISTER_AUTH_TOKEN}`
+      'Authorization': process.env.LISTER_AUTH_TOKEN
     },
     params: {
       per_page: per_page || 25,
@@ -121,7 +119,7 @@ export const approve = ({ match_id, id, destination_identifier }) => (dispatch) 
     method: 'POST',
     url: `${process.env.LISTER_BASE_URL}/api/potential_matches/${id}/approve`,
     headers: {
-      'Authorization': `${process.env.LISTER_AUTH_TOKEN}`
+      'Authorization': process.env.LISTER_AUTH_TOKEN
     },
     data: {
       match_id,
@@ -148,7 +146,7 @@ export const disapprove = ({ match_id, id }) => (dispatch) => {
     method: 'POST',
     url: `${process.env.LISTER_BASE_URL}/api/potential_matches/${id}/disapprove`,
     headers: {
-      'Authorization': `${process.env.LISTER_AUTH_TOKEN}`
+      'Authorization': process.env.LISTER_AUTH_TOKEN
     },
     data: {
       match_id
