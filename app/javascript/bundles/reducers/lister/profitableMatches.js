@@ -10,7 +10,7 @@ const inittialState = {
   total: 0,
   gridData: null,
   suggestions: [],
-  filters: ''
+  search_term: ''
 }
 
 
