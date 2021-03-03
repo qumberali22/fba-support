@@ -14,7 +14,7 @@ class ChargeSubscription
       plan = subscription.qb_plan
       sales_stats = user.sales_data(Time.now - 1.month, Time.now)
       amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
-      charge = charge_from_qb(amount, user, subscription)
+      charge = charge_from_qb(amount, user, subscription, plan)
       user.update_columns(valid_subscription: false) if (charge[:code] != 200) && ((subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 ) || subscription.charge_status == "DECLINED")
     end
   end
@@ -43,7 +43,7 @@ class ChargeSubscription
     end
   end
 
-  def charge_from_qb(amount, user, subscription)
+  def charge_from_qb(amount, user, subscription, plan)
     return {result: {}, message: "plan amount is 0.0", code: 200} if amount == 0.0
     payloads = {
       amount: amount,
@@ -52,7 +52,7 @@ class ChargeSubscription
         mobile: "false",
         isEcommerce: "true"
       },
-      description: "#{user.full_name}, Plan: #{subscription.qb_plan.name}",
+      description: "#{user.full_name}, Plan: #{plan.name}",
       cardOnFile: user.default_qb_source_id
     }
 
