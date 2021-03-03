@@ -50,7 +50,7 @@ class Grid extends React.Component {
       const { graph_data } = this.props;
       this.saveGraphData(graph_data);
     });
-    getProducts(startDate,endDate).then(() => {
+    getProducts(startDate, endDate).then(() => {
       fetchVendorNames();
     });
   }
@@ -80,7 +80,7 @@ class Grid extends React.Component {
       },
       tooltip: {
         shared: true,
-        split:false,
+        split: false,
         valueDecimals: 2,
         useHTML: true,
         formatter: function () {
@@ -230,28 +230,6 @@ class Grid extends React.Component {
           },
           yAxis: 1
         },
-        {
-          type: 'column',
-          name: 'Sale Refunded',
-          data: [],
-          color: '#23b7e5',
-          stack: 'sale'
-        },
-        {
-          type: 'line',
-          name: 'Units Refunded',
-          data: [],
-          color: '#8085e8',
-          stack: 'sale',
-          yAxis: 1
-        },
-        {
-          type: 'column',
-          name: 'Total Cost Refunded',
-          data: [],
-          color: '#D68910',
-          stack: 'sale'
-        },
       ]
     },
     selectedPeriod: 'monthly',
@@ -289,7 +267,7 @@ class Grid extends React.Component {
       field: 'asin',
       width: 130,
       sortable: false,
-     }, {
+    }, {
       headerName: 'Seller SKU',
       field: 'sku',
       width: 130,
@@ -306,76 +284,47 @@ class Grid extends React.Component {
           width: 120,
           sortable: false,
           cellRenderer: ({ value }) => {
-            if (value || value === 0){
+            if (value || value === 0) {
               return value;
             }
             return 'N/A'
           }
         },
-      ]
-    },
-    {
-      headerName: 'Units',
-      children: [{
+        {
           headerName: 'Sold',
           field: 'sold_units',
           width: 90,
           sortable: false,
           cellRenderer: ({ value }) => {
-            if (value || value === 0){
-              return value;
-            }
-            return 'N/A'
-          }
-        }, {
-          headerName: 'Refunded',
-          field: 'refund_units',
-          width: 110,
-          sortable: false,
-          cellRenderer: ({ value }) => {
-            if (value || value === 0){
+            if (value || value === 0) {
               return value;
             }
             return 'N/A'
           }
         }
       ]
-    },{
-      headerName: 'Cost',
+    },
+
+    {
+      headerName: 'Price',
       children: [
         {
-          headerName: 'Total',
+          headerName: 'Cost',
           field: 'total_cost',
           width: 90,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
         },
         {
-          headerName: 'Refunded',
-          field: 'total_refund_cost',
-          width: 110,
+          headerName: 'Sale',
+          field: 'sold_amount_for_sales',
+          width: 90,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
         }
       ]
     },
     {
-      headerName: 'Sale',
-      children: [{
-        headerName: 'Total',
-        field: 'sold_amount_for_sales',
-        width: 90,
-        sortable: false,
-        cellRenderer: (params) => this.formatAmount(params.value)
-      }, {
-        headerName: 'Refunded',
-        field: 'refund_sales',
-        width: 110,
-        sortable: false,
-        cellRenderer: (params) => this.formatAmount(params.value)
-      }
-      ]
-    }, {
       headerName: 'Total Fees',
       field: 'total_fees',
       width: 150,
@@ -439,7 +388,7 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getProducts(startDate,endDate);
+    getProducts(startDate, endDate);
   }
 
   onFilterChange = (params) => {
@@ -509,8 +458,8 @@ class Grid extends React.Component {
     let startDate;
     let endDate;
 
-    if (selectedPeriod === 'daily'){
-      this.setState({dailyValue: periodDate});
+    if (selectedPeriod === 'daily') {
+      this.setState({ dailyValue: periodDate });
       startDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
       endDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
       this.setState({
@@ -524,7 +473,7 @@ class Grid extends React.Component {
         this.saveGraphData(graph_data);
       });
     } else if (selectedPeriod === 'weekly') {
-      this.setState({weeklyValue: periodDate});
+      this.setState({ weeklyValue: periodDate });
       startDate = moment(periodDate).format('DD/MM/YYYY');
       endDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
       this.setState({
@@ -561,12 +510,12 @@ class Grid extends React.Component {
       this.saveGraphData(graph_data);
     });
     setPageNumber(1);
-    getProducts(startDate,endDate);
+    getProducts(startDate, endDate);
   }
 
 
   setQuarterlyPeriod = (quarterlyPeriod) => {
-    this.setState({yearValueWithQuarter :quarterlyPeriod, isOpenForQuarter: false});
+    this.setState({ yearValueWithQuarter: quarterlyPeriod, isOpenForQuarter: false });
     const { quarterValue, groupPeriod } = this.state;
 
     this.getGraphDataForYear(quarterValue, quarterlyPeriod);
@@ -594,14 +543,14 @@ class Grid extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] } },
-            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-            { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-            { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-            { data: total_other_finances, name: 'Others', color: '#965B33', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-            { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-            { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_other_finances, name: 'Others', color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } }
           ]
         }
       });
@@ -609,7 +558,7 @@ class Grid extends React.Component {
   }
 
   setYearlyPeriod = (yearlyPeriod) => {
-    this.setState({yearValue :yearlyPeriod, isOpenForYear: false, groupPeriod: 'month'});
+    this.setState({ yearValue: yearlyPeriod, isOpenForYear: false, groupPeriod: 'month' });
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
 
     const startDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
@@ -631,7 +580,7 @@ class Grid extends React.Component {
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     let startDate;
     let endDate;
-    if (quarterValue === 'q1'){
+    if (quarterValue === 'q1') {
       startDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
@@ -644,7 +593,7 @@ class Grid extends React.Component {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
-    } else if (quarterValue === 'q2'){
+    } else if (quarterValue === 'q2') {
       startDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
@@ -657,7 +606,7 @@ class Grid extends React.Component {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
-    } else if(quarterValue === 'q3'){
+    } else if (quarterValue === 'q3') {
       startDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
@@ -670,7 +619,7 @@ class Grid extends React.Component {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
-    } else if(quarterValue === 'q4'){
+    } else if (quarterValue === 'q4') {
       startDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
@@ -686,7 +635,7 @@ class Grid extends React.Component {
     }
 
     setPageNumber(1);
-    getProducts(startDate,endDate);
+    getProducts(startDate, endDate);
   }
 
   setCustomPeriod = (customPeriod) => {
@@ -729,9 +678,9 @@ class Grid extends React.Component {
 
   setQuarter = (quarterValue) => {
     const { yearValueWithQuarter } = this.state;
-    this.setState({quarterValue});
+    this.setState({ quarterValue });
 
-    if (yearValueWithQuarter){
+    if (yearValueWithQuarter) {
       this.getGraphDataForYear(quarterValue, yearValueWithQuarter);
     }
   }
@@ -739,8 +688,8 @@ class Grid extends React.Component {
   createSalesListFromData = (aggregate_data) => {
     const salesList = [];
     Object.entries(aggregate_data).forEach(([key, value]) => {
-      if (key === 'total_orders'){
-        salesList.push({key: 'Orders', value, color: '#E9AD02'});
+      if (key === 'total_orders') {
+        salesList.push({ key: 'Orders', value, color: '#E9AD02' });
       } else if (key === 'total_units_sold') {
         salesList.push({ key: 'Units Sold', value, color: '#27292A' });
       } else if (key === 'total_sale_amount') {
@@ -766,18 +715,17 @@ class Grid extends React.Component {
         salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
       } else if (key === 'total_net_profit') {
         const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit', value: netProfit, order: 12, color: '#16AA3A' });
+        salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
       }
     });
-
-    return salesList.sort((a, b) =>  a.order - b.order);
+    return salesList
   }
 
   handleOpenChange = (status) => {
-    if(status){
-        this.setState({isOpenForYear: true})
+    if (status) {
+      this.setState({ isOpenForYear: true })
     } else {
-        this.setState({isOpenForYear: false})
+      this.setState({ isOpenForYear: false })
     }
   }
 
@@ -787,7 +735,7 @@ class Grid extends React.Component {
 
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
-    getGraphAndAggregateData(startDate,endDate);
+    getGraphAndAggregateData(startDate, endDate);
     getProducts();
   }
 
@@ -798,10 +746,10 @@ class Grid extends React.Component {
   }
 
   handleOpenChangeForQuarter = (status) => {
-    if(status){
-        this.setState({isOpenForQuarter: true})
+    if (status) {
+      this.setState({ isOpenForQuarter: true })
     } else {
-        this.setState({isOpenForQuarter: false})
+      this.setState({ isOpenForQuarter: false })
     }
   }
 
@@ -838,14 +786,14 @@ class Grid extends React.Component {
   }
 
   render() {
-    const {  fetchingForGrid, fetchingForGraphData, aggregate_data, vendors, products, pagination, total_records } = this.props;
+    const { fetchingForGrid, fetchingForGraphData, aggregate_data, vendors, products, pagination, total_records } = this.props;
     let salesList = [];
     let vendorNamesList = [];
-    if (aggregate_data && (!isEmpty(aggregate_data))){
+    if (aggregate_data && (!isEmpty(aggregate_data))) {
       salesList = this.createSalesListFromData(aggregate_data);
     }
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
+      vendorNamesList = vendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
     }
@@ -856,105 +804,105 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Sales Analysis'
           extra={[
-              // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
-              // <Select
-              //   key='23'
-              //   showSearch
-              //   allowClear={true}
-              //   optionFilterProp='children'
-              //   maxTagTextLength={10}
-              //   style={{ width: '200px' }}
-              //   placeholder="Search by Vendors"
-              //   onChange={this.selectVendorFilter}>
-              //   {vendorNamesList && vendorNamesList}
-              // </Select>,
-              <Tooltip key="filterSalesBy" title='Filter Sales By:'>
-                <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
-                  <Option key='8' value="daily">Daily</Option>
-                  <Option key='9' value="weekly">Weekly</Option>
-                  <Option key='10' value="monthly">Monthly</Option>
-                  <Option key='11' value="quarterly">Quarterly</Option>
-                  <Option key='12' value="yearly">Yearly</Option>
-                  <Option key='13' value="custom">Custom</Option>
+            // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
+            // <Select
+            //   key='23'
+            //   showSearch
+            //   allowClear={true}
+            //   optionFilterProp='children'
+            //   maxTagTextLength={10}
+            //   style={{ width: '200px' }}
+            //   placeholder="Search by Vendors"
+            //   onChange={this.selectVendorFilter}>
+            //   {vendorNamesList && vendorNamesList}
+            // </Select>,
+            <Tooltip key="filterSalesBy" title='Filter Sales By:'>
+              <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
+                <Option key='8' value="daily">Daily</Option>
+                <Option key='9' value="weekly">Weekly</Option>
+                <Option key='10' value="monthly">Monthly</Option>
+                <Option key='11' value="quarterly">Quarterly</Option>
+                <Option key='12' value="yearly">Yearly</Option>
+                <Option key='13' value="custom">Custom</Option>
+              </Select>
+            </Tooltip>,
+            (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={selectedPeriod === 'daily' ? dailyValue : (selectedPeriod === 'weekly' && weeklyValue)} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod} />,
+            (selectedPeriod === 'monthly') &&
+            <MonthPicker
+              allowClear={false}
+              placeholder='Select month'
+              format='MMMM YYYY'
+              defaultValue={defaultValueForMonth}
+              style={{ width: 152, marginRight: 5 }}
+              key='15'
+              onChange={this.setMonthlyPeriod}
+            />,
+            (selectedPeriod === 'quarterly') && (
+              <div style={{ float: 'right' }} key='16'>
+                <Select style={{ width: 65, marginRight: 10 }} defaultValue={quarterValue} onChange={(quarterValue) => this.setQuarter(quarterValue)}>
+                  <Option key='17' value="q1">Q1</Option>
+                  <Option key='18' value="q2">Q2</Option>
+                  <Option key='19' value="q3">Q3</Option>
+                  <Option key='20' value="q4">Q4</Option>
                 </Select>
-              </Tooltip>,
-              (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={selectedPeriod === 'daily' ? dailyValue : (selectedPeriod === 'weekly' && weeklyValue)} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
-              (selectedPeriod === 'monthly') &&
-              <MonthPicker
-                allowClear={false}
-                placeholder='Select month'
-                format='MMMM YYYY'
-                defaultValue={defaultValueForMonth}
-                style={{ width: 152, marginRight: 5 }}
-                key='15'
-                onChange={this.setMonthlyPeriod}
-              />,
-              (selectedPeriod === 'quarterly') && (
-                  <div style={{ float: 'right' }} key='16'>
-                    <Select style={{ width: 65, marginRight: 10 }} defaultValue={quarterValue} onChange={(quarterValue) => this.setQuarter(quarterValue)}>
-                      <Option key='17' value="q1">Q1</Option>
-                      <Option key='18' value="q2">Q2</Option>
-                      <Option key='19' value="q3">Q3</Option>
-                      <Option key='20' value="q4">Q4</Option>
-                    </Select>
-                    <DatePicker
-                      disabled={quarterValue ? false : true}
-                      placeholder='Select year'
-                      style={{ marginRight: 5, width: 130 }}
-                      onPanelChange={this.setQuarterlyPeriod}
-                      onChange={this.clearValueForQuarter}
-                      onOpenChange={this.handleOpenChangeForQuarter}
-                      mode='year'
-                      allowClear={false}
-                      value={yearValueWithQuarter}
-                      open={isOpenForQuarter}
-                      format='YYYY'
-                    />
-                  </div>
-              ),
-              (selectedPeriod === 'yearly') &&
-              <DatePicker
-                value={yearValue}
-                open={isOpenForYear}
-                mode='year'
-                allowClear={false}
-                placeholder='Select year'
-                format='YYYY'
-                onOpenChange={this.handleOpenChange}
-                onPanelChange={this.setYearlyPeriod}
-                onChange={this.clearValue}
-                style={{ width: 130, marginRight: 5 }}
-                key='21'
-              />,
-              (selectedPeriod === 'custom') && (
-                <div style={{ float: 'right' }} key='22'>
-                  <RangePicker allowClear={false} onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }}/>
-                </div>
-              ),
-              <Tooltip key="groupGraph" title='Group Graph By::'>
-                <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
-                  <Option key='3' value='day'>Daily</Option>
-                  <Option key='4' value='week'>Weekly</Option>
-                  <Option key='5' value='month'>Monthly</Option>
-                  <Option key='6' value='year'>Yearly</Option>
-                </Select>
-              </Tooltip>,
-              <Button
-                key='export-sale-data'
-                onClick={this.handleExportAsXslx}
-                type='primary'>
-                Export
+                <DatePicker
+                  disabled={quarterValue ? false : true}
+                  placeholder='Select year'
+                  style={{ marginRight: 5, width: 130 }}
+                  onPanelChange={this.setQuarterlyPeriod}
+                  onChange={this.clearValueForQuarter}
+                  onOpenChange={this.handleOpenChangeForQuarter}
+                  mode='year'
+                  allowClear={false}
+                  value={yearValueWithQuarter}
+                  open={isOpenForQuarter}
+                  format='YYYY'
+                />
+              </div>
+            ),
+            (selectedPeriod === 'yearly') &&
+            <DatePicker
+              value={yearValue}
+              open={isOpenForYear}
+              mode='year'
+              allowClear={false}
+              placeholder='Select year'
+              format='YYYY'
+              onOpenChange={this.handleOpenChange}
+              onPanelChange={this.setYearlyPeriod}
+              onChange={this.clearValue}
+              style={{ width: 130, marginRight: 5 }}
+              key='21'
+            />,
+            (selectedPeriod === 'custom') && (
+              <div style={{ float: 'right' }} key='22'>
+                <RangePicker allowClear={false} onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }} />
+              </div>
+            ),
+            <Tooltip key="groupGraph" title='Group Graph By::'>
+              <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
+                <Option key='3' value='day'>Daily</Option>
+                <Option key='4' value='week'>Weekly</Option>
+                <Option key='5' value='month'>Monthly</Option>
+                <Option key='6' value='year'>Yearly</Option>
+              </Select>
+            </Tooltip>,
+            <Button
+              key='export-sale-data'
+              onClick={this.handleExportAsXslx}
+              type='primary'>
+              Export
               </Button>
           ]}
         />
-        <div style={{height:'calc(100% - 54px)'}}>
-          <Row style={{height: '50%',borderTop: '2px solid'}}>
+        <div style={{ height: 'calc(100% - 54px)' }}>
+          <Row style={{ height: '50%', borderTop: '2px solid' }}>
             <Spin tip='Loading...' spinning={fetchingForGraphData}>
-              <Col span={6} style={{height:'100%'}}>
+              <Col span={6} style={{ height: '100%' }}>
                 <List
                   size='small'
                   bordered
-                  style={{height:'100%', overflowY: 'auto'}}
+                  style={{ height: '100%', overflowY: 'auto' }}
                   dataSource={salesList}
                   renderItem={item =>
                     <List.Item>
@@ -964,10 +912,10 @@ class Grid extends React.Component {
                       />
                       <div><b>{item.value}</b></div>
                     </List.Item>
-                }
+                  }
                 />
               </Col>
-              <Col id='containerForGraph' span={18} style={{height:'100%'}}>
+              <Col id='containerForGraph' span={18} style={{ height: '100%' }}>
                 <HighchartsReact
                   highcharts={Highcharts}
                   options={chartOptions}
@@ -976,10 +924,10 @@ class Grid extends React.Component {
               </Col>
             </Spin>
           </Row>
-          <Row style={{height: '50%'}}>
+          <Row style={{ height: '50%' }}>
             <Spin tip='Loading...' spinning={fetchingForGrid}>
-              <Col style={{height:'100%'}} span={24}>
-                <div className='ag-theme-balham' style={{height:'calc(100% - 20px)'}}>
+              <Col style={{ height: '100%' }} span={24}>
+                <div className='ag-theme-balham' style={{ height: 'calc(100% - 20px)' }}>
                   <AgGridReact
                     reactNext={true}
                     onGridReady={this.gridReady}
