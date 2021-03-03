@@ -48,6 +48,7 @@ class AffiliateInvoiceService
     end
     s3_pdf_object
   end
+
   def create_csv(date, month, year, affiliate)
     start_date = date.beginning_of_month
     end_date = date.end_of_month
@@ -132,6 +133,7 @@ class AffiliateInvoiceService
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
+
   def upload_zip(month, year, manager)
     affiliate_path = Rails.root.to_s + "/public/affiliate_data"
     unless (Dir[affiliate_path + "/pdfs/*" ].empty? && Dir[affiliate_path + "/csvs/*" ].empty?)
@@ -154,11 +156,11 @@ class AffiliateInvoiceService
       beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", seller_sku.sku).sum(:case_qty)
       # next unless work_orders_quantity > 0
       financial_events.where(transaction_type: "ShipmentEventList").group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        sku_data[:orders] << calculate_order(seller_sku, "Order", e[:principal_quantity_sum].to_i, e[:amazon_order_id], e[:principal_amount_sum].to_f, e[:amazon_fee_sum].to_f, e[:amazon_promotions_sum].to_f, e[:amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
+        sku_data[:orders] << calculate_order(affiliate, start_date, end_date, seller_sku, "Order", e[:principal_quantity_sum].to_i, e[:amazon_order_id], e[:principal_amount_sum].to_f, e[:amazon_fee_sum].to_f, e[:amazon_promotions_sum].to_f, e[:amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
       end
 
       financial_events.where(transaction_type: "RefundEventList").group(:amazon_order_id).select(REFUND_FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        sku_data[:orders] << calculate_order(seller_sku, "Refund", e[:refund_principal_quantity_sum].to_i, e[:amazon_order_id], e[:refund_principal_amount_sum].to_f, e[:refund_amazon_fee_sum].to_f, e[:refund_amazon_promotions_sum].to_f, e[:refund_amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
+        sku_data[:orders] << calculate_order(affiliate, start_date, end_date, seller_sku, "Refund", e[:refund_principal_quantity_sum].to_i, e[:amazon_order_id], e[:refund_principal_amount_sum].to_f, e[:refund_amazon_fee_sum].to_f, e[:refund_amazon_promotions_sum].to_f, e[:refund_amazon_financials_sum].to_f, work_orders_quantity, beta_work_orders_quantity)
       end
       skus << sku_data
     end
@@ -166,7 +168,7 @@ class AffiliateInvoiceService
     # Financial Events in which Order Id exist but Seller Sku does not exist
     financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: affiliate.id).where(@query)
     financial_events_without_skus.group(:amazon_order_id).select(FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL).each do |e|
-      channel = MwsOrder.where(amazon_order_id: e[:amazon_order_id])&.last&.fulfillment_channel
+      channel = MwsOrder.where(user_id: affiliate.id, amazon_order_id: e[:amazon_order_id])&.last&.fulfillment_channel
       amazon_finalcials_total = e[:amazon_fee_sum].to_f + e[:amazon_financials_sum].to_f + e[:amazon_promotions_sum].to_f
       sku_data = {sku: nil, fulfillment_channel: fulfillment_channel(channel), orders: []}
       sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], order_type: "Service Charges", amazon_finalcials_total: amazon_finalcials_total.round(2)}
@@ -175,10 +177,10 @@ class AffiliateInvoiceService
     skus
   end
 
-  def calculate_order(seller_sku, order_type, principal_quantity_sum, amazon_order_id, principal_amount_sum, amazon_fee_sum, amazon_promotions_sum, amazon_financials_sum, work_orders_quantity, beta_work_orders_quantity)
+  def calculate_order(affiliate, start_date, end_date, seller_sku, order_type, principal_quantity_sum, amazon_order_id, principal_amount_sum, amazon_fee_sum, amazon_promotions_sum, amazon_financials_sum, work_orders_quantity, beta_work_orders_quantity)
     total_pack_cost = 0
     if seller_sku.fulfillment_channel != "AMAZON_NA"
-      retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id}).last&.retailer_purchase_cost.to_f
+      retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id, user_id: affiliate.id})&.last&.retailer_purchase_cost.to_f
       total_pack_cost = (seller_sku.pack_count * retailer_purchase_cost) * principal_quantity_sum
     else
       total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)

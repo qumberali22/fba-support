@@ -125,9 +125,9 @@ class FinancialStatsGenerator < ApplicationService
       total_sale_amount_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_sale_sum.to_f,
 
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
-      total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant,
+      total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant.to_f,
       total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
-      total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant,
+      total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant.to_f,
       total_sale_cost_price_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price_refund.to_f,
 
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
@@ -160,7 +160,7 @@ class FinancialStatsGenerator < ApplicationService
     total_sale_cost_price_fulfilled_by_merchant = 0
     total_sale_cost_price_refund_by_merchant = 0
 
-    MwsOrderItem.left_outer_joins(:seller_sku).where(sku: skus).where("mws_order_items.created_at > ? AND mws_order_items.created_at < ?", @start_date.beginning_of_month, @end_date.end_of_month).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each do |order|
+    MwsOrderItem.joins(:mws_order).left_outer_joins(:seller_sku).where(sku: skus, mws_orders: {user_id: @user.id}).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each do |order|
       quantities =  FinancialsDatum.where(@query_for_financial__data).where(sku: order[:sku]).map{|f| [f.total_quantity, f.refund_units]}.transpose.map {|x| x.reduce(:+)}
       total_quantity_sum, total_refund_quantity_sum = quantities[0], quantities[1]
       total_sale_cost_price_fulfilled_by_merchant += order[:cost] * total_quantity_sum
@@ -173,7 +173,7 @@ class FinancialStatsGenerator < ApplicationService
     charges = []
     financial_events_without_skus = FinancialEvent.where.not(amazon_order_id: nil).where(seller_sku_id: nil, user_id: @user.id).where(@query_for_financial__events)
     financial_events_without_skus.group(:amazon_order_id).select(FINANCIALS_EVENTS_WITHOUT_SKUS_STATS_SQL).each do |e|
-      channel = MwsOrder.where(amazon_order_id: e[:amazon_order_id])&.last&.fulfillment_channel
+      channel = MwsOrder.where(amazon_order_id: e[:amazon_order_id], user_id: @user.id)&.last&.fulfillment_channel
       amazon_finalcials_total = e[:amazon_fee_sum].to_f + e[:amazon_financials_sum].to_f + e[:amazon_promotions_sum].to_f
       charges << {fulfillment_channel: fulfillment_channel(channel), extra_charges: amazon_finalcials_total}
     end
