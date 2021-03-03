@@ -238,9 +238,14 @@ class Api::V2::ChargesController < ActionController::API
       if subscription.plan_upgraded(plan)
         credit = calculacte_bill(subscription)
         charge_amount = plan.amount - credit
-        result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
-        subscription.update(qb_plan_id: plan.id, status: "active") if result[:code] == 200
-        render json: {charge: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+        if current_user.trial_start_at < 30.days.ago
+          result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription, plan)
+          subscription.update(qb_plan_id: plan.id) if result[:code] == 200
+          render json: {charge: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+        else
+          subscription.update(qb_plan_id: plan.id)
+          render json: {success: true, message: "Subscribed successfully!"}, status: 200
+        end
       else
         subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "stand_by").first_or_create
         subscription.update(qb_plan_id: plan.id)
@@ -270,7 +275,7 @@ class Api::V2::ChargesController < ActionController::API
         current_user.update_columns(trial_start_at: DateTime.now, trial_subscription_id: subscription.id, valid_subscription: true)
         render json: {success: true, message: "Subscribed successfully!"}, status: 200
       else
-        result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription)
+        result = ChargeSubscription.new.charge_from_qb(charge_amount, current_user, subscription, plan)
         if result[:code] == 200
           current_user.update_columns(valid_subscription: true)
         else

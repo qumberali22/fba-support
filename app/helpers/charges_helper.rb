@@ -19,11 +19,11 @@ module ChargesHelper
       elsif request_type == 'delete'
         result = HTTParty.delete(url, headers: headers)
       end
-      raise "Request Failed" if result.to_json.include? "errors"
+      raise "Request Failed" if (result.to_json.include? "errors") || (result.to_json.include? "Duplicate Name Exists Error")
       {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
-      error_response = result["errors"]
-      error_response = error_response.present? ? error_response[0]["message"] : ""
+      error_response = result["errors"] || result["Fault"]["Error"]
+      error_response = error_response.present? ? error_response[0]["message"] || error_response[0]["Message"] : ""
       message = ex.message + " " + error_response.to_s
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
