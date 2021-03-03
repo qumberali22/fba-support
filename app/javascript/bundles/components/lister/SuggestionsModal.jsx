@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
-import { Modal, Spin, Button, Input, Tooltip, Tag } from 'antd'
+import { Modal, Spin, Button, Input, Tooltip, Tag, Icon } from 'antd'
 import { AgGridReact } from 'ag-grid-react'
 import { round } from 'lodash';
 
 const { Group } = Input
-let nodeToBeUpdated;
 class SuggestionModal extends Component {
 
   defaultColDef = {
@@ -21,9 +20,9 @@ class SuggestionModal extends Component {
 
   columnDefinitions = [
     {
-      headerName: 'Id',
-      field: 'id',
-      width: 120,
+      headerName: 'UPC',
+      field: 'upc',
+      width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
@@ -59,7 +58,6 @@ class SuggestionModal extends Component {
         return value ? <a href={`${value}`} target={'_blank'}>{destination_identifier}</a> : 'N/A'
       }
     },
-
     {
       headerName: 'Destination Price',
       field: 'destination_price',
@@ -70,7 +68,7 @@ class SuggestionModal extends Component {
       headerName: 'ProfitAble',
       field: 'profitable',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : false
+      cellRendererFramework: ({ value }) => value ? <div style={{ textAlign: 'center' }}><Icon type="check" /></div> : <div style={{ textAlign: 'center' }}><Icon type="close" /></div>
     },
     {
       headerName: 'Actions',

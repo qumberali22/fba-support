@@ -92,11 +92,31 @@ class ProfitableMatchesGrid extends Component {
 
   columnDefinitions = [
     {
-      headerName: 'Id',
-      field: 'id',
-      width: 120,
+      headerName: 'UPC',
+      field: 'upc',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Soucrce Type',
+      field: 'source_type',
+      width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
 
+    },
+    {
+      headerName: 'Source Identifier',
+      field: 'source_path',
+      cellRendererFramework: ({ value, data }) => {
+        const { source_identifier } = data || {}
+        return value ? <a href={`${value}`} target={'_blank'}>{source_identifier}</a> : 'N/A'
+      }
+    },
+    {
+      headerName: 'Source Price',
+      field: 'source_price',
+      width: 120,
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },
 
     {
@@ -120,31 +140,10 @@ class ProfitableMatchesGrid extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'Soucrce Type',
-      field: 'source_type',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-
-    },
-    {
-      headerName: 'Source Identifier',
-      field: 'source_path',
-      cellRendererFramework: ({ value, data }) => {
-        const { source_identifier } = data || {}
-        return value ? <a href={`${value}`} target={'_blank'}>{source_identifier}</a> : 'N/A'
-      }
-    },
-    {
-      headerName: 'Source Price',
-      field: 'source_price',
-      width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
       headerName: 'Profitable',
       field: 'profitable',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : false
+      cellRendererFramework: ({ value }) => value ? <div style={{ textAlign: 'center' }}><Icon type="check" /></div> : <div style={{ textAlign: 'center' }}><Icon type="close" /></div>
     },
 
     {
@@ -174,7 +173,10 @@ class ProfitableMatchesGrid extends Component {
                 <Button
                   type="danger"
                   style={{ color: '#fff', background: '#FF4848', }}
-                  onClick={() => { nodeToBeUpdated = node; return this.showSuggestions(matches) }}
+                  onClick={() => {
+                    nodeToBeUpdated = node;
+                    return matches.length > 1 ? this.showSuggestions(matches) : this.disapprove(id)
+                  }}
                   disabled={status === 'PENDING' ? false : true}
                   size="small"
                 >
@@ -441,7 +443,7 @@ class ProfitableMatchesGrid extends Component {
             </Row>
           </div>
         </div>
-        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+        {/* <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
           <Input
             placeholder="Search"
             style={{ width: '20rem', marginRight: 20 }}
@@ -450,7 +452,7 @@ class ProfitableMatchesGrid extends Component {
               this.setKeywordFilter(e)
             }}
           />
-        </div>
+        </div> */}
         <div style={{ height: 'calc(100% - 250px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
