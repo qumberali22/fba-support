@@ -443,16 +443,21 @@ class ProfitableMatchesGrid extends Component {
             </Row>
           </div>
         </div>
-        {/* <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
           <Input
             placeholder="Search"
+            suffix={
+              <Tooltip title="Source/Destination Identifier">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
             style={{ width: '20rem', marginRight: 20 }}
             onChange={(e) => {
               e.persist();
               this.setKeywordFilter(e)
             }}
           />
-        </div> */}
+        </div>
         <div style={{ height: 'calc(100% - 250px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
