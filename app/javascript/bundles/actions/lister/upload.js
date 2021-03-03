@@ -55,6 +55,9 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
   return axios({
     method: 'GET',
     url: `${process.env.LISTER_BASE_URL}/api/matches/${userId}/list_matches`,
+    headers: {
+      'Authorization': `${process.env.LISTER_AUTH_TOKEN}`
+    },
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
