@@ -55,6 +55,7 @@
 #
 
 class PendingPoIndex < ApplicationRecord
+  validates_uniqueness_of :po_code
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
   has_many    :vendorasins, through: :pending_pos
@@ -265,7 +266,7 @@ class PendingPoIndex < ApplicationRecord
     end
   end
 
-  def generate_customer_code
+  def generate_customer_code(ppoi_code)
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
 
