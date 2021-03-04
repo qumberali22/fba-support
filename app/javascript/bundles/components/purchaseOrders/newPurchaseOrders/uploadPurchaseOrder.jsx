@@ -35,19 +35,19 @@ class Grid extends React.Component {
     });
     if (uploadedFileData && uploadedFileData.length) {
       uploadFileOnS3(uploadedFileData, fileName).then(() => {
-          const [{ name }] = fileList;
-          const [actualFileName] = name.split('.');
-        
-          saveFileName({ 
-            fileName,
-            po_name: isSwitched ? actualFileName : null
-          }).then(() => {
-            getSimplePurchaseOrdersVendors();
-            getSimplePurchaseOrders();
-            this.clearFieldsAndFileData();
-          }).catch(() => {
-            this.clearFieldsAndFileData();
-          });
+        const [{ name }] = fileList;
+        const [actualFileName] = name.split('.');
+
+        saveFileName({
+          fileName,
+          po_name: isSwitched ? actualFileName : null
+        }).then(() => {
+          getSimplePurchaseOrdersVendors();
+          getSimplePurchaseOrders();
+          this.clearFieldsAndFileData();
+        }).catch(() => {
+          this.clearFieldsAndFileData();
+        });
         // if(identityType === 'asin') {
         //   updateServerlessDB(fileName);
         // }
@@ -398,8 +398,8 @@ class Grid extends React.Component {
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
             const [{ name }] = fileList;
             const [actualFileName] = name.split('.');
-          
-            saveFileName({ 
+
+            saveFileName({
               fileName,
               po_name: isSwitched ? actualFileName : null
             }).then(() => {
@@ -692,7 +692,7 @@ class Grid extends React.Component {
                 </Upload>
               </Col>
               <Col span={5}>
-                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Attach PO Name' checkedChildren='Attach PO Name' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
+                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Use File Name as PO Name' checkedChildren='Use File Name as PO Name' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
               </Col>
             </Row>
           </div>
