@@ -15,8 +15,8 @@ class SaveFinancialDataService < BaseService
     options[:posted_after] = start_time.to_time.iso8601
     options[:posted_before] = end_time.to_time.iso8601
     @temp_time = Time.now
-    data = fetch_and_parse(financial_type, options)
     begin
+      data = fetch_and_parse(financial_type, options)
       case financial_type
       when 'list_financial_event_groups'
         save_financial_event_groups(data)
