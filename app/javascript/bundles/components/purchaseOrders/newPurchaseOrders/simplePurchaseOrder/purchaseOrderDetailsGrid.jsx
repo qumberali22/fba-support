@@ -1084,14 +1084,21 @@ class Grid extends React.Component {
 
   poNameHandler = ({ target: { value } }) => {
     const { setPoName } = this.props;
-    setPoName(value)
+    if (value == '' || value == null) {
+      notification.error({
+        message: 'INPUT FEILD REQUIRED',
+        description: 'Please Enter a value in Po Name',
+        top: 65
+      })
+    } else {
+      setPoName(value)
+    }
   }
 
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor, form } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor } = this.props;
     const { po_name } = vendor || {}
-    const { getFieldDecorator } = form
 
     const tableData = processedFeedItems && processedFeedItems.map(({ asin, vendortitle, order_quantity, order_cost, id, sku_status }) => {
       return {
@@ -1171,23 +1178,11 @@ class Grid extends React.Component {
                     <Row>
                       <Col span={8}>
                         <h5>PO #:</h5>
-                        <Form.Item>
-                          {getFieldDecorator(`poName`, {
-                            rules: [
-                              {
-                                required: true,
-                                message: 'Select enter a  Po Name'
-                              },
-                            ],
-                            initialValue: `${po_name ? po_name : ''}`
-                          })(
-                            <Input
-                              placeholder="PO Name"
-                              // defaultValue={po_name}
-                              onChange={this.poNameHandler}
-                            />
-                          )}
-                        </Form.Item>
+                        <Input
+                          placeholder="PO Name"
+                          defaultValue={po_name}
+                          onChange={this.poNameHandler}
+                        />
                       </Col>
                     </Row>
 
@@ -1616,4 +1611,4 @@ class Grid extends React.Component {
   }
 }
 
-export default Form.create({ name: 'purchase_order_summary' })(Grid);
+export default Grid;
