@@ -94,7 +94,7 @@ class Api::V3::FilesController < ActionController::API
 
   def vendoritems
     @file_upload = FileUpload.find_by(id: params[:id])
-    return if @file_upload || @file_upload.user&.vendoritems.empty?
+    return if !@file_upload || @file_upload.user&.vendoritems.empty?
 
     vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {upc: params[:id_values]})
     .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {ean: params[:id_values]}))
