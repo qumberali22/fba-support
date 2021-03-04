@@ -6,7 +6,7 @@ class Api::V3::FilesController < ActionController::API
     @users.each do |user|
       clients_data << {
         user_id: user.id,
-        merchant_id: user.try(:seller_id).try(:presence),
+        merchant_id: user.try(:seller_id).try(:presence).upcase,
         mws_market_place_id: user.try(:mws_market_place_id).try(:presence),
         auth_token: user.try(:mws_access_token).try(:presence)
       }

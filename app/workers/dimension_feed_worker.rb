@@ -13,7 +13,7 @@ class DimensionFeedWorker
       seller_sku = vendoritem.seller_sku.sku
       asin = vendorasin.asin
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-        merchant_id: user.seller_id,
+        merchant_id: user.seller_id.upcase,
         aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
         auth_token: user.mws_access_token,
         aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY']
@@ -24,7 +24,7 @@ class DimensionFeedWorker
           xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">
           <Header>
             <DocumentVersion>1.01</DocumentVersion>
-            <MerchantIdentifier>'"#{user.seller_id}"'</MerchantIdentifier>
+            <MerchantIdentifier>'"#{user.seller_id.upcase}"'</MerchantIdentifier>
           </Header>
           <MessageType>Product</MessageType>'
       item_dimensions_xml = item_dmsn ? "

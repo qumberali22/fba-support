@@ -491,7 +491,7 @@ class SellerSku < ApplicationRecord
   def set_fnsku
     return fnsku if fnsku.present?
     client = MWS.fulfillment_inventory(
-      merchant_id: user.try(:seller_id).try(:presence),
+      merchant_id: user.try(:seller_id).try(:presence).upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],

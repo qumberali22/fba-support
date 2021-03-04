@@ -419,7 +419,7 @@ class TransportContentService
   private
 
   def self.set_client user = nil
-    merchant_id = user.try(:seller_id).try(:presence)
+    merchant_id = user.try(:seller_id).try(:presence).upcase
     mws_access_token = user.try(:mws_access_token).try(:presence)
     @client = MWS.fulfillment_inbound_shipment(
       merchant_id: merchant_id,

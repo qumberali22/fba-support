@@ -415,7 +415,7 @@ class User < ApplicationRecord
 
   def set_client
     @client = MWS.products(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -424,7 +424,7 @@ class User < ApplicationRecord
 
   def set_client_for_products
     @client = MWS.fulfillment_inbound_shipment(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -725,7 +725,7 @@ class User < ApplicationRecord
           "mws.authToken": mws_access_token
         }
       }
-      
+
       response = HTTParty.put(url, body: body.to_json)
     rescue => e
       ExceptionNotifier.notify_exception(

@@ -23,7 +23,7 @@ class UserOrdersUpdater < ApplicationService
     return if user.nil?
 
     MWS.reports(marketplace: user.mws_market_place_id,
-                merchant_id: user.seller_id,
+                merchant_id: user.seller_id.upcase,
                 aws_access_key_id: MWS_DEVELOPER_ID,
                 auth_token: user.mws_access_token,
                 aws_secret_access_key: MWS_DEVELOPER_SECRET)

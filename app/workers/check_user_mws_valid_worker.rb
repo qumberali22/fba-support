@@ -15,7 +15,7 @@ class CheckUserMwsValidWorker
     puts(user_id)
     begin
       client = MWS.products(marketplace: user.mws_market_place_id,
-        merchant_id: user.seller_id,
+        merchant_id: user.seller_id.upcase,
         auth_token: user.mws_access_token,
         aws_access_key_id: mws_developer_id,
         aws_secret_access_key: mws_developer_secret)
@@ -34,7 +34,7 @@ class CheckUserMwsValidWorker
     user.save
     if user.mws_key_valid
       subscription = MWS.subscriptions(marketplace: user.mws_market_place_id,
-        merchant_id: user.seller_id,
+        merchant_id: user.seller_id.upcase,
         auth_token: user.mws_access_token,
         aws_access_key_id: mws_developer_id,
         aws_secret_access_key: mws_developer_secret)
@@ -50,7 +50,7 @@ class CheckUserMwsValidWorker
 
       begin
         params = {
-          "SellerId": user.seller_id,
+          "SellerId": user.seller_id.upcase,
           "MarketplaceId": "ATVPDKIKX0DER",
           "AccountName": user.full_name,
           "AuthenticationToken": user.mws_access_token,
