@@ -47,7 +47,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
-      vendor: @vendor.as_json,
+      vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
       total_records: total_records
     }
@@ -176,7 +176,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     vendor = Vendor.find_by(id: params[:vendor_id])
-    po_code = params[:po_name] || vendor.po_name
+    po_code = params[:po_code] || vendor.po_name
     pending_po_index = vendor.pending_po_indices.create
     pending_po_index.generate_customer_code(po_code)
     pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
@@ -192,7 +192,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         }])
       po_item.destroy
     end
-    if vendor.po_name.present? && params[:po_name].blank?
+    if vendor.po_name.present? && vendor.po_name == params[:po_code]
       index = vendor.po_name.to_s.split("_copy_").last.to_i + 1
       vendor.po_name = vendor.po_name.to_s.split("_copy_").first + "_copy_" + index.to_s
       vendor.save
