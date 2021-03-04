@@ -292,7 +292,7 @@ class Api::V2::PendingPosController < ActionController::API
       label_prep_preference: "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id.upcase,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)

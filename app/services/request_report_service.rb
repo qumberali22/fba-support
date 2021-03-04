@@ -27,7 +27,7 @@ class RequestReportService
     User.where(mws_key_valid: true).find_each do |user|
       begin
         client = MWS.reports(marketplace: user.mws_market_place_id,
-          merchant_id: user.seller_id.upcase,
+          merchant_id: user.seller_id.to_s.upcase,
           aws_access_key_id: mws_developer_id,
           auth_token: user.mws_access_token,
           aws_secret_access_key: mws_developer_secret)

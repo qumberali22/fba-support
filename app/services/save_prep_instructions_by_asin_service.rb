@@ -9,7 +9,7 @@ class SavePrepInstructionsByAsinService
     begin
       return unless @user.mws_key_valid
       client = MWS.fulfillment_inbound_shipment(marketplace: @user.mws_market_place_id,
-                                                merchant_id: @user.seller_id.upcase,
+                                                merchant_id: @user.seller_id.to_s.upcase,
                                                 aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
                                                 auth_token: @user.mws_access_token,
                                                 aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
