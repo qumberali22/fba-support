@@ -75,7 +75,12 @@ class Api::V2::DropShipsController < ActionController::API
   end
 
   def mws_client
-    client = MWS::Subscriptions::Client.new(marketplace: @user.mws_market_place_id, merchant_id: @user.seller_id, aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"], aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"], auth_token: @user.mws_access_token)
+    client = MWS::Subscriptions::Client.new(
+      marketplace: @user.mws_market_place_id,
+      merchant_id: @user.seller_id.to_s.upcase,
+      aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
+      aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"],
+      auth_token: @user.mws_access_token)
   end
 
   def map_filters(filters_hash)

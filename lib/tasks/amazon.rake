@@ -58,7 +58,7 @@ namespace :amazon do
   def init_obj(type)
     @client = Object.const_get(type).new(
       marketplace: @current_user.mws_market_place_id,
-      merchant_id: @current_user.seller_id,
+      merchant_id: @current_user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       auth_token: @current_user.mws_access_token,

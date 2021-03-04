@@ -3,7 +3,7 @@ class SaveFinancialDataService < BaseService
 
   def initialize(user)
     @client = MWS::Finances::Client.new(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -15,8 +15,8 @@ class SaveFinancialDataService < BaseService
     options[:posted_after] = start_time.to_time.iso8601
     options[:posted_before] = end_time.to_time.iso8601
     @temp_time = Time.now
-    data = fetch_and_parse(financial_type, options)
     begin
+      data = fetch_and_parse(financial_type, options)
       case financial_type
       when 'list_financial_event_groups'
         save_financial_event_groups(data)

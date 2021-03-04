@@ -24,7 +24,7 @@ class CheckValidCredentialsWorker
   def keys_valid?(seller_id, mws_access_token)
     begin
       client = MWS.products(
-        merchant_id: seller_id,
+        merchant_id: seller_id.to_s.upcase,
         aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
         marketplace: ENV['MARKETPLACE_ID'],
         aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
