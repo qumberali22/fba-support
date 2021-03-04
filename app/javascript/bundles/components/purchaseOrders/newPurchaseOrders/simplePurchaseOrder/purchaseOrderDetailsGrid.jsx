@@ -52,7 +52,7 @@ const sideBar = {
 let nodeToBeUpdated;
 
 class Grid extends React.Component {
-  componentDidMount(){
+  componentDidMount() {
     const queryString = location.pathname;
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
@@ -63,7 +63,7 @@ class Grid extends React.Component {
     getFeedJobs(vendorId);
     getPurchaseOrderDetails().then(({ payload }) => {
       const { vendor_addresses, company } = payload || {};
-      if (vendor_addresses && vendor_addresses.length){
+      if (vendor_addresses && vendor_addresses.length) {
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
         this.setState({
           defaultVendorAddress: id
@@ -85,7 +85,7 @@ class Grid extends React.Component {
     });
   }
 
-  componentWillUnmount(){
+  componentWillUnmount() {
     const { clearReducerState } = this.props;
     clearReducerState();
   }
@@ -164,9 +164,9 @@ class Grid extends React.Component {
   }
   updateAdditionalCost = ({ params, columnName }) => {
     if (params.newValue !== params.oldValue) {
-      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))) {
         const additionalCost = Number(params.newValue);
-        if (additionalCost > 0 || (columnName === 'ship_fee' && additionalCost >= 0)){
+        if (additionalCost > 0 || (columnName === 'ship_fee' && additionalCost >= 0)) {
           const { data, node } = params;
           const { id } = data;
           const { updatePOItem, clearSelectedItems } = this.props;
@@ -203,9 +203,9 @@ class Grid extends React.Component {
 
   updateCost = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))) {
         const cost = Number(params.newValue);
-        if (cost > 0){
+        if (cost > 0) {
           const { data, node } = params;
           const { id } = data;
           const { updatePurchaseOrder, clearSelectedItems } = this.props;
@@ -223,13 +223,13 @@ class Grid extends React.Component {
           return false;
         }
       } else {
-          notification.warning({
-            message: 'Please enter a valid cost!',
-            duration: 3,
-            top: 60
-          });
-        }
+        notification.warning({
+          message: 'Please enter a valid cost!',
+          duration: 3,
+          top: 60
+        });
       }
+    }
     return false;
   }
 
@@ -283,9 +283,9 @@ class Grid extends React.Component {
 
   updateBundleQuantity = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))) {
         const packCount = Number(params.newValue);
-        if (packCount > 0){
+        if (packCount > 0) {
           const { data, node } = params;
           const { id } = data;
           const { updatePOItem, clearSelectedItems } = this.props;
@@ -330,10 +330,10 @@ class Grid extends React.Component {
       checkboxSelection: true,
       headerCheckboxSelection: true,
       sortable: false,
-      cellRenderer: ({data, node}) => {
+      cellRenderer: ({ data, node }) => {
         const { selectedItems } = this.props;
-        const { poItem } = selectedItems.find(({poItem}) => poItem.id === data.id) || {};
-        if (poItem && poItem.id){
+        const { poItem } = selectedItems.find(({ poItem }) => poItem.id === data.id) || {};
+        if (poItem && poItem.id) {
           node.setSelected(true, false, true);
         }
       }
@@ -389,7 +389,7 @@ class Grid extends React.Component {
               <Tag color='#23C220'>{value}</Tag>
             </div>
           );
-        } else if (value && value !== 'OK'){
+        } else if (value && value !== 'OK') {
           return (
             <div>
               <Tooltip placement="leftBottom" title={value}>
@@ -416,7 +416,7 @@ class Grid extends React.Component {
       field: 'vendorsku',
       width: 130,
       cellRenderer: ({ value }) => {
-        if (value){
+        if (value) {
           return value;
         }
         return 'N/A';
@@ -508,7 +508,7 @@ class Grid extends React.Component {
         field: 'case_quantity',
         width: 100,
         cellRenderer: ({ value }) => {
-          if (value && value > 0){
+          if (value && value > 0) {
             return value;
           }
           return 'N/A';
@@ -519,7 +519,7 @@ class Grid extends React.Component {
         width: 100,
         editable: true,
         valueSetter: this.updateBundleQuantity,
-        cellRendererFramework: ({value}) => {
+        cellRendererFramework: ({ value }) => {
           return (
             <div>
               {value && value >= 0 ? value : 'N/A'}
@@ -528,7 +528,7 @@ class Grid extends React.Component {
           );
         }
       }]
-    },{
+    }, {
       headerName: 'Cost',
       children: [{
         headerName: 'Unit',
@@ -584,12 +584,12 @@ class Grid extends React.Component {
       field: 'prep_fee_estimate',
       width: 120,
       cellRenderer: ({ value }) => {
-        if (value && value >= 0){
+        if (value && value >= 0) {
           return value;
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Sell Price',
       field: 'list_price',
       width: 130,
@@ -597,10 +597,10 @@ class Grid extends React.Component {
       cellStyle: ({ value, data }) => {
         value = data.buyboxprice || value;
         if (!value) {
-          return ({'background-color': 'red', color: 'black', 'text-align': 'center'})
+          return ({ 'background-color': 'red', color: 'black', 'text-align': 'center' })
         }
 
-        return ({'text-align': 'center'})
+        return ({ 'text-align': 'center' })
       },
       valueSetter: (params) => this.updateAdditionalCost({ params, columnName: 'list_price' }),
       exportRenderer: ({ value, data }) => this.formatAmount(value || data.buyboxprice),
@@ -624,58 +624,58 @@ class Grid extends React.Component {
           </Tooltip>
         );
       }
-    },{
+    }, {
       headerName: 'BBP',
       field: 'buyboxprice',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'Profit',
       field: 'bundle_profit',
       width: 130,
-      cellStyle: ({value}) => (!value || value.length === 0) ? {'text-align': 'center'} : (value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'},
+      cellStyle: ({ value }) => (!value || value.length === 0) ? { 'text-align': 'center' } : (value < 0) ? { 'background-color': 'red', color: 'white', 'text-align': 'center' } : { 'background-color': '#54FF48', 'text-align': 'center', color: 'black' },
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'SalesRank',
       field: 'salesrank',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    },{
+    }, {
       headerName: 'Margin',
       field: 'bundle_margin',
       width: 130,
       cellRenderer: ({ value }) => this.formatPercent(value)
-    },{
+    }, {
       headerName: 'FBAfee',
       field: 'fbafee',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'ComPCT',
       field: 'commissionpct',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    },{
+    }, {
       headerName: 'ComFee',
       field: 'commissiionfee',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'EST',
       field: 'salespermonth',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'Offer',
       field: 'totaloffers',
       width: 130,
-      cellRenderer: ({ value }) =>  (value >= 0) ? value : 'N/A'
-    },{
+      cellRenderer: ({ value }) => (value >= 0) ? value : 'N/A'
+    }, {
       headerName: 'FBM',
       field: 'fbmoffers',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    },{
+    }, {
       headerName: 'ItemID',
       field: 'item_id',
       width: 130,
@@ -697,7 +697,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getPurchaseOrderDetails,setPageNumber } = this.props;
+    const { getPurchaseOrderDetails, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getPurchaseOrderDetails(false);
   }
@@ -772,7 +772,7 @@ class Grid extends React.Component {
   }
 
   mapListForDownloading = (selectedRows) => {
-    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, case_quantity, upc, vendorsku}) => {
+    const mappedList = selectedRows.map(({ id, vendortitle, cost, order_quantity, case_quantity, upc, vendorsku }) => {
       const vendoritem = {
         vendortitle,
         vendorsku,
@@ -794,7 +794,7 @@ class Grid extends React.Component {
     const { allowGatedProductList } = this.state;
     const { getPurchaseOrderDetails, getFeedJobs, vendorId, pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
-    const { url: logoUrl } = logo || {}; 
+    const { url: logoUrl } = logo || {};
     const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
     const { processedFeedItems } = this.props;
     let mappedList = [];
@@ -818,7 +818,7 @@ class Grid extends React.Component {
 
       let purchaseOrderItems = [];
       if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+        purchaseOrderItems = processedFeedItems.filter(({ id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK');
       } else {
         purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
       }
@@ -837,15 +837,15 @@ class Grid extends React.Component {
     }
 
     if (logoUrl) {
-      getBase64Image(logoUrl).then(({payload}) => {
+      getBase64Image(logoUrl).then(({ payload }) => {
         ({ base64Image } = payload);
-  
+
         sendToDownloadPOPDF();
       }).catch((error) => {
         this.clearLocalState();
         clearValidatedOrderItems();
         clearPendingPoIndex();
-        
+
         getFeedJobs(vendorId);
         getPurchaseOrderDetails();
         notification.error({
@@ -887,7 +887,7 @@ class Grid extends React.Component {
 
       let purchaseOrderItems = [];
       if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+        purchaseOrderItems = processedFeedItems.filter(({ id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK');
       } else {
         purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
       }
@@ -902,7 +902,7 @@ class Grid extends React.Component {
     }
 
     if (logoUrl) {
-      getBase64Image(logoUrl).then(({payload}) => {
+      getBase64Image(logoUrl).then(({ payload }) => {
         ({ base64Image } = payload);
 
         sendToDownloadPOPDF();
@@ -935,7 +935,7 @@ class Grid extends React.Component {
     const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, processedFeedItems } = this.props;
     let purchaseOrderItems = [];
     if (allowGatedProductList && allowGatedProductList.length) {
-      purchaseOrderItems = processedFeedItems.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
+      purchaseOrderItems = processedFeedItems.filter(({ id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
     } else {
       purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
     }
@@ -944,7 +944,7 @@ class Grid extends React.Component {
       const hold_for_pictures = holdForPictureIdList.includes(id)
       return { id, hold_for_pictures };
     });
-    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
+    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({ payload }) => {
       const { success } = payload;
       if (success) {
         this.setState({
@@ -1019,9 +1019,9 @@ class Grid extends React.Component {
     const { appWarehouses } = this.state;
     const { companyAddresses } = this.props;
     return (
-      <div style={{ marginBottom: '5px'}}>
+      <div style={{ marginBottom: '5px' }}>
         <strong>Ship To:</strong>
-        <ButtonGroup style={{float: 'right', marginRight: '20%'}}>
+        <ButtonGroup style={{ float: 'right', marginRight: '20%' }}>
           <Button
             type={appWarehouses ? 'primary' : ''}
             onClick={() => {
@@ -1036,8 +1036,8 @@ class Grid extends React.Component {
               }
             }}
             size='small'
-            >
-              Sales.Support Prep & Pack Warehouses
+          >
+            Sales.Support Prep & Pack Warehouses
           </Button>
           <Button
             type={appWarehouses ? '' : 'primary'}
@@ -1056,11 +1056,11 @@ class Grid extends React.Component {
               }
             }}
             size='small'
-            >
-              Your Prep & Pack Warehouses
+          >
+            Your Prep & Pack Warehouses
           </Button>
         </ButtonGroup>
-    </div>
+      </div>
     )
   }
 
@@ -1082,15 +1082,21 @@ class Grid extends React.Component {
     });
   };
 
+  poNameHandler = ({ target: { value } }) => {
+    const { setPoName } = this.props;
+    setPoName(value)
+  }
+
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor } = this.props;
+    const { po_name } = vendor || {}
 
-    const tableData = processedFeedItems && processedFeedItems.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
+    const tableData = processedFeedItems && processedFeedItems.map(({ asin, vendortitle, order_quantity, order_cost, id, sku_status }) => {
       return {
         key: id,
         asin,
-        name: (vendortitle && vendortitle.length) ? ((vendortitle.length > 30) ? `${vendortitle.substring(0,30)} ...` : vendortitle) : 'N/A',
+        name: (vendortitle && vendortitle.length) ? ((vendortitle.length > 30) ? `${vendortitle.substring(0, 30)} ...` : vendortitle) : 'N/A',
         quantity: order_quantity,
         cost: this.formatAmount(order_cost),
         status: sku_status
@@ -1131,22 +1137,23 @@ class Grid extends React.Component {
       });
     }
     if (vendorAddresses && vendorAddresses.length) {
-      vendorAddressList = vendorAddresses.map(({id, title, default_address}) => {
+      vendorAddressList = vendorAddresses.map(({ id, title, default_address }) => {
         return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
       });
     }
+
     return (
       <div>
         <Drawer
           title='Purchase Order Summary'
           width='80%'
-          style={{marginTop:'55px'}}
+          style={{ marginTop: '55px' }}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
             this.clearLocalState();
             clearValidatedOrderItems();
             clearSelectedItems();
-            if (processedFeedItems && processedFeedItems.length){
+            if (processedFeedItems && processedFeedItems.length) {
               (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
             }
             getFeedJobs(vendorId);
@@ -1155,116 +1162,129 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisibleForConfirmation}>
-            <div id='divForDrawer' style={{height:'100%'}}>
-              <Spin tip='Loading...' spinning={fetchingForDrawer}>
-                <div style={{height: 'calc(100% - 90px)'}}>
-                  <div style={{ height: '100%' }}>
-                    <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
-                      <Row>
-                        <Col span={8}>
-                          <h5>Vendor Ship From:</h5>
-                          <Select
-                            value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
-                            optionFilterProp='children'
-                            showSearch
-                            style={{ width: '80%' }}
-                            onChange={this.selectVendorAddress}>
-                            {vendorAddressList}
-                          </Select>
-                          <Tooltip title='Add a new Vendor Address'>
-                            <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-                          </Tooltip>
-                        </Col>
-                        <Col span={16}>
-                          {this.showButtonGroups()}
-                          <Select
-                            value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
-                            optionFilterProp='children'
-                            showSearch
-                            style={{ width: '80%' }}
-                            onChange={this.selectCompanyAddress}>
-                            {companyAddressList}
-                          </Select>
-                          {!appWarehouses
+          <div id='divForDrawer' style={{ height: '100%' }}>
+            <Spin tip='Loading...' spinning={fetchingForDrawer}>
+              <div style={{ height: 'calc(100% - 90px)' }}>
+                <div style={{ height: '100%' }}>
+                  <div style={{ marginBottom: 20 }}>
+                    <Row>
+                      <Col span={8}>
+                        <h5>PO #:</h5>
+                        <Input
+                          placeholder="PO Name"
+                          defaultValue={po_name}
+                          onChange={this.poNameHandler}
+                        />
+                      </Col>
+                    </Row>
+
+                  </div>
+                  <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
+                    <Row>
+                      <Col span={8}>
+                        <h5>Vendor Ship From:</h5>
+                        <Select
+                          value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
+                          optionFilterProp='children'
+                          showSearch
+                          style={{ width: '80%' }}
+                          onChange={this.selectVendorAddress}>
+                          {vendorAddressList}
+                        </Select>
+                        <Tooltip title='Add a new Vendor Address'>
+                          <Button onClick={() => this.setState({ isModalForVendorAddressVisible: true })} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                        </Tooltip>
+                      </Col>
+                      <Col span={16}>
+                        {this.showButtonGroups()}
+                        <Select
+                          value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
+                          optionFilterProp='children'
+                          showSearch
+                          style={{ width: '80%' }}
+                          onChange={this.selectCompanyAddress}>
+                          {companyAddressList}
+                        </Select>
+                        {!appWarehouses
                           ? (
                             <Tooltip title='Add a new warehouse Address'>
-                              <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                              <Button onClick={() => this.setState({ isModalForCompanyAddressVisible: true })} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
                             </Tooltip>
                           )
                           : null}
-                        </Col>
-                      </Row>
-                    </div>
-                    <div style={{ height: '80%' }}>
-                      <PurchaseOrdersSummaryGrid
-                        clearChildRefreshedRow={this.clearChildRefreshedRow}
-                        updateHoldForPictureIdList={(itemId) => this.updateHoldForPictureIdList(itemId)}
-                        createIgnoredItemIdsList={(itemId, node, checked) => this.createIgnoredItemIdsList(itemId, node, checked)}
-                        childNodeToBeRefreshed={childNodeToBeRefreshed}
-                        allowGatedProductList={allowGatedProductList}
-                        showDownloadPDFButton={showDownloadPDFButton}
-                        isChildNodeCheckboxChecked={isChildNodeCheckboxChecked}
-                        tableData={tableData}
-                      />
-                    </div>
+                      </Col>
+                    </Row>
+                  </div>
+                  <div style={{ height: '80%' }}>
+                    <PurchaseOrdersSummaryGrid
+                      clearChildRefreshedRow={this.clearChildRefreshedRow}
+                      updateHoldForPictureIdList={(itemId) => this.updateHoldForPictureIdList(itemId)}
+                      createIgnoredItemIdsList={(itemId, node, checked) => this.createIgnoredItemIdsList(itemId, node, checked)}
+                      childNodeToBeRefreshed={childNodeToBeRefreshed}
+                      allowGatedProductList={allowGatedProductList}
+                      showDownloadPDFButton={showDownloadPDFButton}
+                      isChildNodeCheckboxChecked={isChildNodeCheckboxChecked}
+                      tableData={tableData}
+                    />
                   </div>
                 </div>
-                <div
-                  style={{
-                    height: '90px',
-                    position: 'absolute',
-                    bottom: 0,
-                    width: '100%',
-                    borderTop: '1px solid #e8e8e8',
-                    padding: '10px 16px',
-                    textAlign: 'right',
-                    left: 0,
-                    background: '#fff',
-                    borderRadius: '0 0 4px 4px',
-                  }}>
-                  {showDownloadPDFButton &&
-                    <Button
-                      icon='file-pdf'
-                      onClick={this.handleDownloadPDF}
-                      style={{marginRight: '10px'}}>
-                      Download Order PDF
-                    </Button> 
-                  }
-                  {showDownloadPDFButton &&
-                    <Button
-                      type='primary'
-                      onClick={() => {
-                        const { vendorId, getFeedJobs, getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
-                        this.clearLocalState();
-                        clearValidatedOrderItems();
-                        clearPendingPoIndex();
+              </div>
+              <div
+                style={{
+                  height: '90px',
+                  position: 'absolute',
+                  bottom: 0,
+                  width: '100%',
+                  borderTop: '1px solid #e8e8e8',
+                  padding: '10px 16px',
+                  textAlign: 'right',
+                  left: 0,
+                  background: '#fff',
+                  borderRadius: '0 0 4px 4px',
+                }}>
+                {showDownloadPDFButton &&
+                  <Button
+                    icon='file-pdf'
+                    onClick={this.handleDownloadPDF}
+                    style={{ marginRight: '10px' }}>
+                    Download Order PDF
+                    </Button>
+                }
+                {showDownloadPDFButton &&
+                  <Button
+                    type='primary'
+                    onClick={() => {
+                      const { vendorId, getFeedJobs, getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
+                      this.clearLocalState();
+                      clearValidatedOrderItems();
+                      clearPendingPoIndex();
 
-                        getFeedJobs(vendorId);
-                        getPurchaseOrderDetails();
-                      }}
-                      style={{marginRight: '10px'}}>
-                      Close without downloading PDF
-                    </Button> 
-                  }
-                  {(!showDownloadPDFButton) && 
-                    this.showConfirmButton()
-                  }
-                </div>
-              </Spin>
-            </div>
-            </Drawer>
-            <CompanyAddressForm
-              selectCompanyAddress={this.selectCompanyAddress}
-              closeModalForCompanyAddress={this.closeModalForCompanyAddress}
-              isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
-              {...this.props}
-            />
-            <VendorAddressForm
-              selectVendorAddress={this.selectVendorAddress}
-              closeModalForVendorAddress={this.closeModalForVendorAddress}
-              isModalForVendorAddressVisible={isModalForVendorAddressVisible}
-              {...this.props}
-            />
+                      getFeedJobs(vendorId);
+                      getPurchaseOrderDetails();
+                    }}
+                    style={{ marginRight: '10px' }}>
+                    Close without downloading PDF
+                    </Button>
+                }
+                {(!showDownloadPDFButton) &&
+                  this.showConfirmButton()
+                }
+              </div>
+            </Spin>
+          </div>
+        </Drawer>
+        <CompanyAddressForm
+          selectCompanyAddress={this.selectCompanyAddress}
+          closeModalForCompanyAddress={this.closeModalForCompanyAddress}
+          isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+          {...this.props}
+        />
+        <VendorAddressForm
+          selectVendorAddress={this.selectVendorAddress}
+          closeModalForVendorAddress={this.closeModalForVendorAddress}
+          isModalForVendorAddressVisible={isModalForVendorAddressVisible}
+          {...this.props}
+        />
       </div>
     );
   }
@@ -1282,40 +1302,40 @@ class Grid extends React.Component {
     return (
       <div>
         {
-          (!((defaultCompanyAddress && defaultCompanyAddress >= 0) && (defaultVendorAddress && defaultVendorAddress >= 0))) ? 
+          (!((defaultCompanyAddress && defaultCompanyAddress >= 0) && (defaultVendorAddress && defaultVendorAddress >= 0))) ?
             <div>
               <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
               <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
                 <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                disabled>
+                  style={{ marginRight: '20px' }}
+                  type='primary'
+                  disabled>
                   Confirm
                 </Button>
               </Tooltip>
             </div>
             : (validator) ?
-            <div>
-              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
-              <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
-                <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                disabled>
-                  Confirm
+              <div>
+                <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
+                <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+                  <Button
+                    style={{ marginRight: '20px' }}
+                    type='primary'
+                    disabled>
+                    Confirm
                 </Button>
-              </Tooltip>
-            </div> :
-            <div>
-              <Checkbox defaultChecked={true} onChange={(e) => {this.setState({ sendEmail: e.target.checked })}}>Send Purchase Order Confirmation Email?</Checkbox>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                loading={fetching}
-                onClick={this.handleConfirm}>
-                {fetching ? 'Confirming': 'Confirm'}
-              </Button>
-            </div>
+                </Tooltip>
+              </div> :
+              <div>
+                <Checkbox defaultChecked={true} onChange={(e) => { this.setState({ sendEmail: e.target.checked }) }}>Send Purchase Order Confirmation Email?</Checkbox>
+                <Button
+                  style={{ marginRight: '20px' }}
+                  type='primary'
+                  loading={fetching}
+                  onClick={this.handleConfirm}>
+                  {fetching ? 'Confirming' : 'Confirm'}
+                </Button>
+              </div>
         }
       </div>
     );
@@ -1323,8 +1343,8 @@ class Grid extends React.Component {
 
   handleRefresh = () => {
     const { selectedItems, clearSelectedItems } = this.props;
-    const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
-    if (purchaseOrderItemIds && purchaseOrderItemIds.length){
+    const purchaseOrderItemIds = selectedItems.map(({ poItem }) => poItem.id);
+    if (purchaseOrderItemIds && purchaseOrderItemIds.length) {
       const { refreshPurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
         getPurchaseOrderDetails(false).then(() => {
@@ -1345,8 +1365,8 @@ class Grid extends React.Component {
 
   handleDelete = () => {
     const { selectedItems, clearSelectedItems } = this.props;
-    const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
-    if (purchaseOrderItemIds && purchaseOrderItemIds.length){
+    const purchaseOrderItemIds = selectedItems.map(({ poItem }) => poItem.id);
+    if (purchaseOrderItemIds && purchaseOrderItemIds.length) {
       const { deletePurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       deletePurchaseOrderItems(purchaseOrderItemIds).then(() => {
         getPurchaseOrderDetails().then(() => {
@@ -1440,11 +1460,11 @@ class Grid extends React.Component {
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div style={{ height: '143px', padding: '10px' }}>
-          <ScheduledFeedJob 
+          <ScheduledFeedJob
             setDrawerVisibleForConfirmation={this.viewDrawerForConfirmation}
             {...this.props}
           />
-        </div> 
+        </div>
         <div style={{ height: 'calc(100% - 143px)' }}>
           <PageHeader
             style={{ height: '54px' }}
@@ -1467,10 +1487,10 @@ class Grid extends React.Component {
                   }}
                   placeholder='Select Reorder Suggestion Days'
                   onChange={this.handleReOrderSuggestionDays}>
-                    <Option value={15}>15 Days</Option>
-                    <Option value={30}>30 Days</Option>
-                    <Option value={60}>60 Days</Option>
-                    <Option value={90}>90 Days</Option>
+                  <Option value={15}>15 Days</Option>
+                  <Option value={30}>30 Days</Option>
+                  <Option value={60}>60 Days</Option>
+                  <Option value={90}>90 Days</Option>
                 </Select>
               </Tooltip>,
               <Button
@@ -1489,11 +1509,11 @@ class Grid extends React.Component {
                 icon='reload'>
                 Refresh
               </Button>,
-              <Button 
-                key='5' 
-                type='primary' 
-                disabled={!(selectedItems.length)} 
-                style={{ marginRight: 10 }} 
+              <Button
+                key='5'
+                type='primary'
+                disabled={!(selectedItems.length)}
+                style={{ marginRight: 10 }}
                 onClick={() => this.handleSelectedConfirm()}
                 icon='login'>
                 Confirm
