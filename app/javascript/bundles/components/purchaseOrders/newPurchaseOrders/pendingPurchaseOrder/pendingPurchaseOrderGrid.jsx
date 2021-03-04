@@ -344,7 +344,15 @@ class Grid extends React.Component {
   }
 
   setPoName = (params) => {
-    console.log('these are the params: ', params)
+    const { data, newValue, oldValue } = params || {}
+    const { id } = data || {}
+    const { setPendingPoName } = this.props;
+    if (newValue !== oldValue) {
+      setPendingPoName(params.newValue, id);
+      params.data.po_code = newValue;
+      return true
+    }
+    return false
   }
 
   columnDefinitions = [
@@ -373,7 +381,8 @@ class Grid extends React.Component {
 
         return (
           <div>
-            <a target="_blank" href={href}> {value} </a>
+            <Icon type="edit" />
+            <a style={{ marginleft: 3 }} target="_blank" href={href}> {value} </a>
           </div>
         );
       },

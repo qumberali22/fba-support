@@ -189,7 +189,7 @@ export const getShipplan = ({
       });
 
       dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -243,7 +243,7 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
   return axios({
     method: 'POST',
     url: `/api/v2/inbound_shipments/${shipmentId}/add_items_into_shipment_by_ppoi`,
-    data  : {
+    data: {
       "pending_po_index_id": poIndexId
     }
   })
@@ -275,7 +275,7 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
       });
 
       dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -316,7 +316,7 @@ export const addToExistingShipment = ({ poItemId, shipmentId }) => (dispatch) =>
       });
 
       dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -344,7 +344,7 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
           pendingPoIndex: pending_po_index
         }
       });
-      
+
       return {
         pendingPos: pending_pos,
         pendingPoIndex: pending_po_index
@@ -362,7 +362,7 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
       });
 
       dispatch({ type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -380,7 +380,7 @@ export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
   })
     .then(() => {
       dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
-      
+
       notification.success({
         message: 'SEND LABELS',
         description: 'Lebels has been sent successfully.',
@@ -401,7 +401,7 @@ export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
       });
 
       dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -420,7 +420,7 @@ export const getLabelStatus = ({ poIndexId }) => (dispatch) => {
         type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
         payload: { labelsStatus, labels_error_message }
       });
-    
+
     })
     .catch((error) => {
       const { response } = error || {};
@@ -434,7 +434,7 @@ export const getLabelStatus = ({ poIndexId }) => (dispatch) => {
       });
 
       dispatch({ type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -471,7 +471,7 @@ export const deleteGatedPo = ({ poId }) => (dispatch) => {
       });
 
       dispatch({ type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -515,7 +515,7 @@ export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
       });
 
       dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
+
       return { error };
     });
 };
@@ -585,3 +585,38 @@ export const updateCaseQty = ({ id, key, value }) => (dispatch) => {
       return { isUpdated: false };
     });
 };
+
+export const setPendingPoName = (value, id) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PO_NAME_REQUEST' })
+  return axios({
+    method: "PUT",
+    url: `/api/v2/pending_po_indices/${id}`,
+    data: {
+      pending_po_index: {
+        po_code: value
+      }
+    }
+  }).then(({ data }) => {
+    const { success, pending_po_index } = data || {}
+    if (success) {
+      notification.success({
+        message: 'PO NAME UPDATED SUCCESSFULLY',
+        description: 'Po Name Updated Successfully',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_PO_NAME_SUCCESS', payload: { pending_po_index, success } })
+
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'PO NAME UPDATION FAILED',
+      description: message || error.message || 'Po Name Updation Failed',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_PO_NAME_FAILED', payload: { success: false } })
+  })
+}
