@@ -556,7 +556,7 @@ class SellerSku < ApplicationRecord
     elsif gating_code.include?("ITEM_EXCLUDED_FROM_COMMINGLING_FOR_EXISTING_MAP")
       gating_code = "Item not eligible for Stickerless Commingled Inventory"
     elsif gating_code.include?("ITEM_WITH_NO_VALID_FC")
-      gating_code = "Item has no eligible Fulfillment Center as it is hazmat (hazardous material) so you cannot send it to FBA."
+      gating_code = "Item has no eligible Fulfillment Center, so you cannot send it to FBA."
     elsif gating_code.include?("NO_EXTERNAL_IDENTIFIER_FOR_EXISTING_MAP")
       gating_code = "Product is missing the UPC on Seller Central."
     elsif gating_code.include?("UNKNOWN_SKU")
