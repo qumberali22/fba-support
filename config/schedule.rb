@@ -17,9 +17,6 @@
 case @environment
 
 when 'production'
-  every 5.minutes do
-    runner "PullAsinSellerWorker.perform_async()", :environment => :production
-  end
 
   every 4.hours do
     rake "reports:run_real_time", :environment => :production
