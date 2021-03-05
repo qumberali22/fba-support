@@ -211,7 +211,7 @@ class UploadForm extends React.Component {
       width: 150,
       cellRendererFramework: ({ value, data }) => {
         const { source_path } = data || {};
-        return value ? <a href={`${source_path}`} target={'_blank'}>{value}</a> : 'N/A'
+        return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
       }
 
     },
@@ -221,7 +221,7 @@ class UploadForm extends React.Component {
       width: 150,
       cellRendererFramework: ({ value, data }) => {
         const { destination_path } = data || {};
-        return value ? <a href={`${destination_path}`} target={'_blank'}>{value}</a> : 'N/A'
+        return value ? <a href={destination_path} target='_blank'>{value}</a> : 'N/A'
       }
     },
     {
