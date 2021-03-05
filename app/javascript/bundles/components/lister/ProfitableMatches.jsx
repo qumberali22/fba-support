@@ -445,12 +445,7 @@ class ProfitableMatchesGrid extends Component {
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
           <Input
-            placeholder="Search"
-            suffix={
-              <Tooltip title="Source/Destination Identifier">
-                <Icon type="question-circle" />
-              </Tooltip>
-            }
+            placeholder="Search Source Identifier"
             style={{ width: '20rem', marginRight: 20 }}
             onChange={(e) => {
               e.persist();

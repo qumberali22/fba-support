@@ -209,14 +209,20 @@ class UploadForm extends React.Component {
       headerName: 'Soucrce Identifier',
       field: 'source_identifier',
       width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRendererFramework: ({ value, data }) => {
+        const { source_path } = data || {};
+        return value ? <a href={`${source_path}`} target={'_blank'}>{value}</a> : 'N/A'
+      }
 
     },
     {
       headerName: 'Destination Identifier',
       field: 'destination_identifier',
       width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRendererFramework: ({ value, data }) => {
+        const { destination_path } = data || {};
+        return value ? <a href={`${destination_path}`} target={'_blank'}>{value}</a> : 'N/A'
+      }
     },
     {
       headerName: 'Source Price',
@@ -382,7 +388,6 @@ class UploadForm extends React.Component {
               </div>
             </div>
           </div>
-
         </div>
         <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>
