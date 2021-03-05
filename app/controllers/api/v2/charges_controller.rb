@@ -271,7 +271,7 @@ class Api::V2::ChargesController < ActionController::API
       end
       subscription = current_user.qb_subscriptions.where(user_id: current_user.id, status: "active").first_or_create
       subscription.update(qb_plan_id: plan.id)
-      if current_user.trial_start_at.blank?
+      if current_user.trial_start_at.nil?
         current_user.update_columns(trial_start_at: DateTime.now, trial_subscription_id: subscription.id, valid_subscription: true)
         render json: {success: true, message: "Subscribed successfully!"}, status: 200
       else

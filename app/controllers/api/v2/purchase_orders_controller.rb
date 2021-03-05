@@ -47,7 +47,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
-      vendor: @vendor.as_json,
+      vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
       total_records: total_records
     }
@@ -169,34 +169,39 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def skip_gated
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
-    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
-    pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
     purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
     po_items = Po.where(id: purchase_order_ids)
     if po_items.blank?
       render json: {status: 422, message: "There is no po items!"}
       return
     end
-    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
-    po_items.each do |po_item|
-      hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
-      pending_po_index.pending_pos
-        .create([{vendoritem_id: po_item.vendoritem_id,
-          order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
-          cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
-          location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
-          case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee
-        }])
-      po_item.destroy
+    vendor = Vendor.find_by(id: params[:vendor_id])
+    po_code = params[:po_code] || vendor.po_name
+    pending_po_index = vendor.pending_po_indices.create
+    pending_po_index.generate_customer_code(po_code)
+    if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+      pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
+      po_items.each do |po_item|
+        hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
+        pending_po_index.pending_pos
+          .create([{vendoritem_id: po_item.vendoritem_id,
+            order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
+            cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
+            location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
+            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee
+          }])
+        po_item.destroy
+      end
+      if vendor.po_name.present? && vendor.po_name == params[:po_code]
+        index = vendor.po_name.to_s.split("_copy_").last.to_i + 1
+        vendor.po_name = vendor.po_name.to_s.split("_copy_").first + "_copy_" + index.to_s
+        vendor.save
+      end
+      vendor.feed.destroy if vendor.present? && vendor.feed.present?
+      render json: {success: true, pending_po_index: pending_po_index}, status: 200
+    else
+      render json: {success: false, message: pending_po_index.errors.full_messages}, status: 422
     end
-    vendor = Vendor.find_by_id(params[:vendor_id])
-    vendor.feed.destroy if vendor.present? && vendor.feed.present?
-    render json: {
-      success: true,
-      pending_po_index: pending_po_index
-    }
   end
 
   def stats_by_order_id

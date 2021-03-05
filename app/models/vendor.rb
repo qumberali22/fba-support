@@ -36,6 +36,7 @@
 #  inactive           :boolean          default(FALSE)
 #  supplier_prefix    :string(255)      default("")
 #  po_refresh_at      :datetime
+#  po_name            :string(255)
 #
 # Indexes
 #
@@ -107,10 +108,17 @@ class Vendor < ApplicationRecord
   def as_json(option={all_fields: true})
     super.except("created_at", "updated_at").tap do |hash|
       if option[:all_fields]
+        hash[:po_name] = po_code_by_vendor if option[:include_po_code] == true
         hash[:user] = user
         hash[:warehouse_vendor] = warehouse_vendor
       end
     end
+  end
+
+  def po_code_by_vendor
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
+    po_name || random_str
   end
 
   def po_refresh_needed?
