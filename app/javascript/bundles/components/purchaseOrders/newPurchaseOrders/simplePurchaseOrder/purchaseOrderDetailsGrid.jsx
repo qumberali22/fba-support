@@ -1086,8 +1086,8 @@ class Grid extends React.Component {
     const { setPoName } = this.props;
     if (value == '' || value == null) {
       notification.error({
-        message: 'INPUT FEILD REQUIRED',
-        description: 'Please Enter a value in Po Name',
+        message: 'Validation',
+        description: 'Please Enter valid value for PO #',
         top: 65
       })
     } else {
@@ -1179,7 +1179,7 @@ class Grid extends React.Component {
                       <Col span={8}>
                         <h5>PO #:</h5>
                         <Input
-                          placeholder="PO Name"
+                          placeholder="PO #"
                           defaultValue={po_name}
                           onChange={this.poNameHandler}
                         />
