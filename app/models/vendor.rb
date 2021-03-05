@@ -108,7 +108,7 @@ class Vendor < ApplicationRecord
   def as_json(option={all_fields: true})
     super.except("created_at", "updated_at").tap do |hash|
       if option[:all_fields]
-        hash[:po_name] = po_code_by_vendor if option[:include_po_code] == true
+        hash[:file_as_po_name] = po_code_by_vendor if option[:include_po_code] == true
         hash[:user] = user
         hash[:warehouse_vendor] = warehouse_vendor
       end
