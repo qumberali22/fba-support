@@ -263,10 +263,6 @@ class UploadForm extends React.Component {
     getDataForGrid(id)
   }
 
-  DownloadProfitAble = (url) => {
-    window.open(url)
-  }
-
   refreshGrid = () => {
     const { getDataForGrid, currentUser, setPageNum } = this.props || {};
     const { id } = currentUser || {};
@@ -312,12 +308,6 @@ class UploadForm extends React.Component {
                     <div style={{ position: 'absolute', top: 0, left: 250 }}>
                       <Button type='primary' onClick={this.downloadSampleFile}>
                         <Icon type='download' /> Download Sample File
-                      </Button>
-                    </div>
-                    <div style={{ position: 'absolute', right: 0, top: 0 }}>
-                      <Button style={{ color: '#fff', background: '#52c41a', }} onClick={() => this.DownloadProfitAble(`https://lister.sales.support/api/matches/${id}/profitable_products`)} >
-                        <Icon type='download' />
-                        Download Profitable Products
                       </Button>
                     </div>
                   </div>
