@@ -1,5 +1,5 @@
 import React from "react";
-import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch } from 'antd';
+import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch, Form } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
 
@@ -1084,7 +1084,15 @@ class Grid extends React.Component {
 
   poNameHandler = ({ target: { value } }) => {
     const { setPoName } = this.props;
-    setPoName(value)
+    if (value == '' || value == null) {
+      notification.error({
+        message: 'Validation',
+        description: 'Please Enter valid value for PO #',
+        top: 65
+      })
+    } else {
+      setPoName(value)
+    }
   }
 
   renderDrawerForOrderConfirmation = () => {
@@ -1171,7 +1179,7 @@ class Grid extends React.Component {
                       <Col span={8}>
                         <h5>PO #:</h5>
                         <Input
-                          placeholder="PO Name"
+                          placeholder="PO #"
                           defaultValue={po_name}
                           onChange={this.poNameHandler}
                         />

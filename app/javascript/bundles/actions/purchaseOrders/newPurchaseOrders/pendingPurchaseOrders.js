@@ -600,15 +600,15 @@ export const setPendingPoName = (value, id) => (dispatch) => {
     const { success, pending_po_index, message } = data || {}
     if (success) {
       notification.success({
-        message: 'PO NAME UPDATED SUCCESSFULLY',
-        description: 'Po Name Updated Successfully',
+        message: 'UPDATE PO #',
+        description: 'Completed Successfully',
         top: 65
       });
       return dispatch({ type: 'UPDATE_PO_NAME_SUCCESS', payload: { pending_po_index, success } })
     } else {
       notification.error({
-        message: 'PO NAME UPDATION FAILED',
-        description: message[0] || 'Po Name Updation Failed',
+        message: 'UPDATE PO #',
+        description: message[0] || 'Failed To Upload',
         top: 65
       });
       return dispatch({ type: 'UPDATE_PO_NAME_FAILED', payload: { success: false } })
@@ -619,8 +619,8 @@ export const setPendingPoName = (value, id) => (dispatch) => {
     const { message } = data || {};
 
     notification.error({
-      message: 'PO NAME UPDATION FAILED',
-      description: message || error.message || 'Po Name Updation Failed',
+      message: 'UPDATE PO #',
+      description: message || error.message || 'Failed To Upload',
       top: 65
     });
     return dispatch({ type: 'UPDATE_PO_NAME_FAILED', payload: { success: false } })
