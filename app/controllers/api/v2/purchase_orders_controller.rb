@@ -176,7 +176,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     vendor = Vendor.find_by(id: params[:vendor_id])
-    po_code = params[:po_code] || vendor.po_name
+    po_code = params[:po_code] || vendor.file_as_po_name
     pending_po_index = vendor.pending_po_indices.create
     pending_po_index.generate_customer_code(po_code)
     if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
@@ -192,9 +192,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
           }])
         po_item.destroy
       end
-      if vendor.po_name.present? && vendor.po_name == params[:po_code]
-        index = vendor.po_name.to_s.split("_copy_").last.to_i + 1
-        vendor.po_name = vendor.po_name.to_s.split("_copy_").first + "_copy_" + index.to_s
+      if vendor.file_as_po_name.present? && vendor.file_as_po_name == params[:po_code]
+        index = vendor.file_as_po_name.to_s.split("_copy_").last.to_i + 1
+        vendor.file_as_po_name = vendor.file_as_po_name.to_s.split("_copy_").first + "_copy_" + index.to_s
         vendor.save
       end
       vendor.feed.destroy if vendor.present? && vendor.feed.present?
