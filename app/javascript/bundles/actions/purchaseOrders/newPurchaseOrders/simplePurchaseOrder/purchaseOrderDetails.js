@@ -361,7 +361,7 @@ export const createPurchaseOrder = (
       po_code: po_name
     }
   }).then(({ data }) => {
-    const { success, pending_po_index: pendingPoIndex } = data;
+    const { success, pending_po_index: pendingPoIndex, message } = data;
 
     if (success) {
       notification.success({
@@ -373,14 +373,17 @@ export const createPurchaseOrder = (
     }
     notification.error({
       message: 'CREATE PURCHASE ORDER',
-      description: 'PO items could not be confirmed successfully',
+      description: message || 'PO items could not be confirmed successfully',
       top: 65
     });
     return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     notification.error({
       message: 'CREATE PURCHASE ORDER',
-      description: error.message,
+      description: message || error.message,
       top: 65
     });
 
