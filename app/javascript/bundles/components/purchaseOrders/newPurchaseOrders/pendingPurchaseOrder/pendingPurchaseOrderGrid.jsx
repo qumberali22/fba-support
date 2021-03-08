@@ -40,6 +40,8 @@ const sideBar = {
   defaultToolPanel: false
 };
 
+let nodeToBeUpdated;
+
 class Grid extends React.Component {
   componentDidMount() {
     const { getPendingPurchaseOrders, getVendors } = this.props;
@@ -345,24 +347,45 @@ class Grid extends React.Component {
   }
 
   setPoName = (params) => {
-    const { data, newValue, oldValue } = params || {}
+    const { data, newValue, oldValue, node } = params || {}
     const { id } = data || {}
     const { setPendingPoName } = this.props;
+    nodeToBeUpdated = node;
     if (newValue !== oldValue) {
+      const ref = this;
+
       confirm({
         okText: 'Yes',
         cancelText: 'No',
         title: 'Are you sure you want to rename this PO #?',
         onOk() {
-          setPendingPoName(params.newValue, id)
+          setPendingPoName(params.newValue, id).then(({ payload }) => {
+            const { success, pending_po_index } = payload || {};
+            if (success) {
+              nodeToBeUpdated.data = pending_po_index;
+              ref.gridApi.redrawRows({
+                rowNodes: [nodeToBeUpdated]
+              })
+            } else {
+              nodeToBeUpdated.data.po_code = oldValue;
+              ref.gridApi.redrawRows({
+                rowNodes: [nodeToBeUpdated]
+              })
+            }
+          });
         },
         onCancel() {
+          nodeToBeUpdated.data.po_code = oldValue;
+          ref.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          })
         },
       });
-      params.data.po_code = newValue;
-      return true
+
+      data.po_code = newValue;
+      return true;
     }
-    return false
+    return false;
   }
 
   columnDefinitions = [

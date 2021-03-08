@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic } from 'antd';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import { round, extend } from 'lodash';
@@ -183,14 +183,15 @@ class Orders extends Component {
       cellRendererFramework: ({ value, data }) => {
         const { id } = data || {}
         return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
-          <Option value="Refunded">Refunded</Option>
           <Option value="Ordered">Ordered</Option>
+          <Option value="Refunded">Refunded</Option>
+          <Option value="Cancelled">Cancelled</Option>
         </Select> :
           <Select style={{ width: '100%' }} placeholder="Select" onChange={(value) => this.handleDropDownChange(value, id)} size="small">
-            <Option value="Refunded">Refunded</Option>
             <Option value="Ordered">Ordered</Option>
+            <Option value="Refunded">Refunded</Option>
+            <Option value="Cancelled">Cancelled</Option>
           </Select>
-
       }
     },
     {
@@ -250,12 +251,12 @@ class Orders extends Component {
     getOrders();
   }, 500);
 
-  setUserStatus = _.debounce(({ target: { value } }) => {
+  setUserStatus = (value) => {
     const { setUserStatus, getOrders, setPageNumber } = this.props;
     setPageNumber(1);
     setUserStatus(value);
     getOrders();
-  }, 500);
+  };
 
 
   handleRangePicker = (val) => {
@@ -272,19 +273,7 @@ class Orders extends Component {
 
     return (
       <Fragment>
-        <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
-          <Row gutter={16}>
-            <Col span={8}>
-              <Statistic title="Total Refunded" value={combine_stats ? combine_stats['total_refunded'] : 'N/A'} />
-            </Col>
-            <Col span={8}>
-              <Statistic title="Total Purchased" value={combine_stats ? combine_stats['total_purchased'] : 'N/A'} />
-            </Col>
-            <Col span={8}>
-              <Statistic title="Total Profit" value={combine_stats ? combine_stats['total_profit'] : 'N/A'} />
-            </Col>
-          </Row>
-        </Spin>
+
         <div style={{ height: 'calc(100% - 61px)', marginLeft: '-20px', marginRight: '-20px' }}>
           <PageHeader
             style={{ height: '54px' }}
@@ -294,28 +283,24 @@ class Orders extends Component {
                 style={{ width: '200px', marginRight: '5px' }}
                 format={'YYYY MM DD'}
                 onChange={this.handleRangePicker}
-              />,
-              <Input
-                placeholder="User Status/Credit Card"
-                key="2"
-                style={{ width: "190px", marginRight: '5px' }}
-                suffix={
-                  <Tooltip title="User Status/Credit Card">
+                suffixIcon={
+                  <Tooltip title="Purchase Date">
                     <Icon type="question-circle" />
                   </Tooltip>
                 }
-                onChange={(e) => {
-                  e.persist();
-                  this.setUserStatus(e)
-                }}
               />,
+              <Select style={{ width: '150px', marginRight: 10 }} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
+                <Option value="Ordered">Ordered</Option>
+                <Option value="Refunded">Refunded</Option>
+                <Option value="Cancelled">Cancelled</Option>
+              </Select>,
               <Input
                 key="3"
                 placeholder="Search"
                 style={{ width: '180px' }}
                 suffix={
                   <Tooltip
-                    title="Order ID/SKU/ASIN/Title"
+                    title="Order ID/SKU/ASIN"
                   >
                     <Icon type="question-circle" />
                   </Tooltip>
@@ -328,7 +313,7 @@ class Orders extends Component {
               />
             ]}
           />
-          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 54px - 23px)' }}>
+          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 125px )' }}>
             <Spin tip="Lodaing ....." spinning={fetchingForOrders} size="large">
               <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact
@@ -372,6 +357,28 @@ class Orders extends Component {
                 </div>
               </Col>
             </Row>
+          </div>
+          <div style={{ marginTop: '1.4rem', padding: '0 10px' }}>
+            <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Card size="small">
+                    <Statistic title="Total Purchased" value={combine_stats ? combine_stats['total_purchased'] : 'N/A'} />
+                  </Card>
+                </Col>
+                <Col span={8}>
+                  <Card size="small">
+                    <Statistic title="Total Refunded" value={combine_stats ? combine_stats['total_refunded'] : 'N/A'} />
+                  </Card>
+                </Col>
+
+                <Col span={8}>
+                  <Card size="small">
+                    <Statistic title="Total Profit" value={combine_stats ? `$${combine_stats['total_profit']}` : 'N/A'} />
+                  </Card>
+                </Col>
+              </Row>
+            </Spin>
           </div>
         </div>
       </Fragment>
