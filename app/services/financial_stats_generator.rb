@@ -161,7 +161,7 @@ class FinancialStatsGenerator < ApplicationService
     total_sale_cost_price_refund_by_merchant = 0
 
     MwsOrderItem.joins(:mws_order).left_outer_joins(:seller_sku).where(sku: skus, mws_orders: {user_id: @user.id}).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each do |order|
-      quantities =  FinancialsDatum.where(@query_for_financial__data).where(sku: order[:sku]).map{|f| [f.total_quantity, f.refund_units]}.transpose.map {|x| x.reduce(:+)}
+      quantities = FinancialsDatum.where(@query_for_financial__data).where(sku: order[:sku]).map{|f| [f.total_quantity.to_i, f.refund_units.to_i]}.transpose.map{|x| x.reduce(:+)}
       total_quantity_sum, total_refund_quantity_sum = quantities[0], quantities[1]
       total_sale_cost_price_fulfilled_by_merchant += order[:cost].to_f * total_quantity_sum.to_i
       total_sale_cost_price_refund_by_merchant += order[:cost].to_f * total_refund_quantity_sum.to_i
