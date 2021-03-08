@@ -691,8 +691,19 @@ class Grid extends React.Component {
               </Button>
                 </Upload>
               </Col>
-              <Col span={5}>
-                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Use File Name as PO #' checkedChildren='Use File Name as PO #' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
+              <Col span={5} >
+                <Switch
+                  className="switch-black"
+                  style={{
+                    marginTop: '5px',
+                    color: 'black'
+                  }}
+                  unCheckedChildren='Use File Name as PO #'
+                  checkedChildren='Use File Name as PO #'
+                  checked={isSwitched}
+                  onChange={(isSwitched) => this.setState({ isSwitched })}
+                  disabled={!disableSwitch}
+                />
               </Col>
             </Row>
           </div>
