@@ -105,9 +105,39 @@ class Grid extends React.Component {
           field: "sales_by_fba",
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Refund',
+          field: "refund_sales",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
         }
       ],
-    }, {
+    },
+    {
+      headerName: 'Cost',
+      children: [
+        {
+          headerName: 'FBM',
+          field: 'cost_by_fbm',
+          width: 120,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'FBA',
+          field: 'cost_by_fba',
+          width: 120,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Refund',
+          field: "refund_cost",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Profit with cost',
       children: [
         {
@@ -123,22 +153,6 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
       ],
-    }, {
-      headerName: 'Cost',
-      children: [
-        {
-          headerName: 'FBM',
-          field: 'cost_by_fbm',
-          width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        },
-        {
-          headerName: 'FBA',
-          field: 'cost_by_fba',
-          width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        }
-      ]
     }, {
       headerName: '30% Profit with cost',
       children: [
