@@ -244,7 +244,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         vendor_addresses,
         company
       } = action.payload;
-      const { id: vendorId, name: vendorName, user, po_name } = vendor;
+      const { id: vendorId, name: vendorName, user, file_as_po_name } = vendor;
       const vendorUserEmail = user && user.email ? user.email : '';
       const { id, name, logo } = company;
       return {
@@ -258,7 +258,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         vendorAddresses: vendor_addresses,
         company: { id, name, logo },
         vendor,
-        po_name
+        po_name: file_as_po_name
       };
     }
     case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {

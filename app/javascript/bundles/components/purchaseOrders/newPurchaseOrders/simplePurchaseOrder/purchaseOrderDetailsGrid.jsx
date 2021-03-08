@@ -1098,7 +1098,7 @@ class Grid extends React.Component {
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
     const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor } = this.props;
-    const { po_name } = vendor || {}
+    const { file_as_po_name: po_name } = vendor || {};
 
     const tableData = processedFeedItems && processedFeedItems.map(({ asin, vendortitle, order_quantity, order_cost, id, sku_status }) => {
       return {
