@@ -75,6 +75,8 @@
 #  availability_amazon      :string(25)       default("")
 #  isbn                     :string(255)
 #  prep_instructions        :string(255)
+#  dm_status                :string(255)
+#  dm_message               :text(65535)
 #
 # Indexes
 #

@@ -72,6 +72,7 @@
 #  default_qb_source_type           :string(255)
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
+#  users_data                       :text(65535)
 #
 # Indexes
 #
