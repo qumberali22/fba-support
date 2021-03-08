@@ -233,7 +233,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_REQUEST': {
       return {
         ...state,
-        editCaseQty : {
+        editCaseQty: {
           ...state.editCaseQty,
           fetching: true
         }
@@ -243,10 +243,24 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_SUCCESS': {
       return {
         ...state,
-        editCaseQty : {
+        editCaseQty: {
           ...state.editCaseQty,
           fetching: false
         }
+      }
+    }
+    case 'UPDATE_PO_NAME_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'UPDATE_PO_NAME_SUCCESS':
+    case 'UPDATE_PO_NAME_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
       }
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':

@@ -49,7 +49,7 @@ module SellerSkusHelper
 
     if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
@@ -163,7 +163,7 @@ module SellerSkusHelper
       return
     end
     client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
@@ -348,7 +348,7 @@ module SellerSkusHelper
 
     if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -526,7 +526,7 @@ module SellerSkusHelper
     end
     if (Rails.env.production? || Rails.env.staging?)
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -637,7 +637,7 @@ module SellerSkusHelper
       return
     end
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
@@ -760,7 +760,7 @@ module SellerSkusHelper
       label_prep_preference: "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)

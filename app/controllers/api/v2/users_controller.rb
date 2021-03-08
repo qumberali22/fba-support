@@ -1,6 +1,6 @@
 class Api::V2::UsersController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_user, only: [:update]
+  before_action :set_user, only: [:update, :cc_info]
   impersonates :user
 
   def index
@@ -25,6 +25,13 @@ class Api::V2::UsersController < ActionController::API
   def update
     @user.update(user_params)
     render json: {status: true, message: "Updated Successfully!", user: @user.as_json}, status: 200
+  end
+
+  def cc_info
+    ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:users_data].blank?
+    users_data = @user.users_data
+    @user.update_columns(users_data: users_data.present? ? users_data + ",#{params[:users_data].to_s}" : params[:users_data].to_s)
+    render json: {status: true, message: "Updated Successfully!", user: @user}, status: 200
   end
 
   def add_vendor

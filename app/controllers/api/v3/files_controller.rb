@@ -6,7 +6,7 @@ class Api::V3::FilesController < ActionController::API
     @users.each do |user|
       clients_data << {
         user_id: user.id,
-        merchant_id: user.try(:seller_id).try(:presence),
+        merchant_id: user.try(:seller_id).try(:presence).to_s.upcase,
         mws_market_place_id: user.try(:mws_market_place_id).try(:presence),
         auth_token: user.try(:mws_access_token).try(:presence)
       }
@@ -94,13 +94,15 @@ class Api::V3::FilesController < ActionController::API
 
   def vendoritems
     @file_upload = FileUpload.find_by(id: params[:id])
-    return if @file_upload.nil? || @file_upload.user&.vendoritems.nil?
+    if !@file_upload || @file_upload.user&.vendoritems.empty?
+      return render json: {success: false, vendoritems: nil}
+    end
 
     vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {upc: params[:id_values]})
     .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {ean: params[:id_values]}))
     .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {isbn: params[:id_values]}))
     .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
-    render json: {vendoritems: vendor_items.as_json(asin_seller_required: true)}
+    render json: {success: true, vendoritems: vendor_items.as_json(asin_seller_required: true)}
   end
 
   def update_output_url

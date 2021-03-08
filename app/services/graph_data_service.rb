@@ -28,8 +28,10 @@ class GraphDataService
       date = date.strftime('%Q').to_i
 
       if financial_with_sku_stats
-        total_net_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f)  + (financial_with_sku_stats.total_fee_sum.to_f + financial_with_sku_stats.total_refund_amazon_fee_sum.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
-        total_gross_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
+        total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
+        total_gross_profit = (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price)
+        #total_net_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f)  + (financial_with_sku_stats.total_fee_sum.to_f + financial_with_sku_stats.total_refund_amazon_fee_sum.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
+        #total_gross_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
 
         add_data_attributes!(data_hash, date: date, total_orders: financial_with_sku_stats.total_orders_count,
                                         total_sale_amount: financial_with_sku_stats.total_income_sum,

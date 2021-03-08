@@ -3,7 +3,7 @@ class SaveFinancialDataService < BaseService
 
   def initialize(user)
     @client = MWS::Finances::Client.new(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -134,16 +134,13 @@ class SaveFinancialDataService < BaseService
 
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
-    puts "Financial Sku before Parsing #{financial_event['seller_sku']}"
     if (financial_event['seller_sku']) && (financial_event['seller_sku'].include? "&")
       special_ch_string = extract_string(financial_event['seller_sku'], "&", ";").to_s + ";"
       financial_event['seller_sku'][financial_event['seller_sku'].index(special_ch_string) - 1] = "'" if special_ch_string.present? && financial_event['seller_sku'].include?(special_ch_string) && special_ch_string == "amp;apos;"
       financial_event['seller_sku'][financial_event['seller_sku'].index(special_ch_string) - 1] = %Q|\"| if special_ch_string.present? && financial_event['seller_sku'].include?(special_ch_string) && special_ch_string == "quot;"
       financial_event['seller_sku'].slice!(special_ch_string)
     end
-    puts "Financial Sku After Parsing #{financial_event['seller_sku']}"
     seller_sku = @user.seller_skus.find_by(sku: financial_event['seller_sku'])
-    puts "------------------------------Seller SKu is Nill-----------------------------" if seller_sku.nil?
     puts "SAVING RECORD FOR #{@datetime.to_time}"
     puts "Transaction Type : #{financial_event['transaction_type']}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"

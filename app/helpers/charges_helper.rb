@@ -3,7 +3,7 @@ require 'rest-client'
 
 module ChargesHelper
   def send_request(url, request_type, params={}, headers={}, creds_for="default")
-  result = '{}'
+  result = {}
     begin
       headers = {
         "Authorization" =>"Bearer #{refresh_access_token(creds_for)}",
@@ -13,17 +13,21 @@ module ChargesHelper
       }
       headers.merge!(headers)
       if request_type == 'get'
-        result = RestClient.get(url, headers).body
+        result = HTTParty.get(url, headers: headers)
       elsif request_type == 'post'
-        result = RestClient.post(url, params.to_json, headers).body
+        result = HTTParty.post(url, body: params.to_json, headers: headers)
       elsif request_type == 'delete'
-        result = RestClient.delete(url, headers).body
+        result = HTTParty.delete(url, headers: headers)
       end
-      {result: (result.present?) ? JSON.parse(result) : {} , message: "Completed Successfully", code: 200}
+      raise "Request Failed" if (result.to_json.include? "errors") || (result.to_json.include? "Duplicate Name Exists Error")
+      {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
-      UserMailer.qb_exception_notifier(ex.message).deliver_now
-      puts ex.message
-      {result: JSON.parse(result), message: ex.message, code: 422}
+      error_response = result["errors"] || result["Fault"]["Error"]
+      error_response = error_response.present? ? error_response[0]["message"] || error_response[0]["Message"] : ""
+      message = ex.message + " " + error_response.to_s
+      UserMailer.qb_exception_notifier(message).deliver_now
+      puts message
+      {result: result, message: message, code: 422}
     end
   end
 
@@ -36,7 +40,7 @@ module ChargesHelper
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
       result = oauth_client.token.refresh_tokens(creds.refresh_token)
-      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 45.minutes))
+      creds.update(access_token: result.access_token, expires_at: (DateTime.now + 50.minutes), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours))
     end
     creds.access_token
   end
