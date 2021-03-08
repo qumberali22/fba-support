@@ -13,12 +13,6 @@ class React::ListerController < ApplicationController
   private
 
   def check_walmart_url
-    if !(current_user.admin?)
-      redirect_to profile_path, flash: {
-        error: "You are not authorized to view this page!"
-      }
-      return
-    end
     if !(current_user.walmart_credentials_present?)
       redirect_to profile_path, flash: {
         alert: "Please provide Walmart credentials to view this page!"
