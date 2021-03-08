@@ -400,9 +400,27 @@ class UserMailer < ApplicationMailer
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship stuck items count")
   end
 
+  def walmart_specific_error_notifier(user, total_stuck)
+    @user = user
+    @total_error_items = total_stuck
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship error items count")
+  end
+  
   def qb_exception_notifier(error_message)
     @error_message = error_message
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Exception Notifier")
+  end
+
+  def qb_daily_charge_stats(subscriptions, shipment_invoices, ppois)
+    @subscriptions = subscriptions
+    @shipment_invoices = shipment_invoices
+    @ppois = ppois
+    mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Charge Stats!")
+  end
+
+  def qb_active_users_stats(users)
+    @users = users
+    mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Active Users Stats!")
   end
 
 end

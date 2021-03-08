@@ -66,7 +66,8 @@ class BaseService
   end
 
   def change_proxy(agent)
-    agent.set_proxy('95.211.175.167', 13400)
+    user_name = "lum-customer-c_c46d6753-zone-static-session-#{rand(999999)}"
+    agent.set_proxy('zproxy.lum-superproxy.io', 22225, user_name, ENV["PROXY_PASS"])
   end
 
 

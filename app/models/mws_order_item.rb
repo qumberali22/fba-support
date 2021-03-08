@@ -64,6 +64,12 @@ class MwsOrderItem < ApplicationRecord
       end
     end
 
+    def estimated_fees
+      return 0 if seller_sku.blank? || seller_sku.vendorasin.blank?
+
+      seller_sku.vendorasin.fbafee.to_f + seller_sku.vendorasin.commissiionfee.to_f + seller_sku.vendorasin.storagefee.to_f + seller_sku.vendorasin.variableclosingfee.to_f
+    end
+
     def as_json(options = {})
       super.except("created_at, updated_at").tap do |hash|
         hash[:mws_order] = mws_order

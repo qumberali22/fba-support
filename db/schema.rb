@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210126122018) do
+ActiveRecord::Schema.define(version: 20210305152923) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -999,6 +999,7 @@ ActiveRecord::Schema.define(version: 20210126122018) do
     t.string   "status"
     t.datetime "start_date"
     t.datetime "end_date"
+    t.string   "charge_status"
     t.index ["qb_plan_id"], name: "index_qb_subscriptions_on_qb_plan_id", using: :btree
     t.index ["user_id"], name: "index_qb_subscriptions_on_user_id", using: :btree
   end
@@ -1510,6 +1511,7 @@ ActiveRecord::Schema.define(version: 20210126122018) do
     t.string   "default_qb_source_type"
     t.datetime "trial_start_at"
     t.integer  "trial_subscription_id"
+    t.text     "users_data",                       limit: 65535
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
@@ -1595,6 +1597,8 @@ ActiveRecord::Schema.define(version: 20210126122018) do
     t.string   "availability_amazon",      limit: 25,                                default: ""
     t.string   "isbn"
     t.string   "prep_instructions"
+    t.string   "dm_status"
+    t.text     "dm_message",               limit: 65535
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
@@ -1668,6 +1672,7 @@ ActiveRecord::Schema.define(version: 20210126122018) do
     t.integer "vendor_category_id"
     t.boolean "inactive",           default: false
     t.string  "supplier_prefix",    default: ""
+    t.string   "file_as_po_name"
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
   end

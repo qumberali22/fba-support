@@ -63,6 +63,7 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
@@ -73,6 +74,8 @@
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
 #  users_data                       :text(65535)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
 #
 # Indexes
 #
@@ -426,7 +429,7 @@ class User < ApplicationRecord
 
   def set_client
     @client = MWS.products(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -435,7 +438,7 @@ class User < ApplicationRecord
 
   def set_client_for_products
     @client = MWS.fulfillment_inbound_shipment(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],

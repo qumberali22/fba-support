@@ -4,7 +4,8 @@ class Api::V2::FileUploadsController < ActionController::API
   impersonates :user
 
   def index
-    @file_uploads = current_user.file_uploads.order(created_at: :desc)
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    @file_uploads = user.file_uploads.order(created_at: :desc)
     filter_records
     sort_records
 
@@ -38,8 +39,9 @@ class Api::V2::FileUploadsController < ActionController::API
   end
 
   def initiate_file_processing
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     vendor = Vendor.find_by(id: params[:vendor_id])
-    file_upload = current_user.file_uploads.create(
+    file_upload = user.file_uploads.create(
       file_name: params[:original_file_name],
       file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
       vendor_id: vendor.id,
