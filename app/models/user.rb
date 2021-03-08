@@ -63,7 +63,6 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
-#  allow_editing_of_costs           :boolean          default(TRUE)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
@@ -74,8 +73,6 @@
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
 #  users_data                       :text(65535)
-#  walmart_consumer_key             :string(255)
-#  walmart_secret_key               :string(255)
 #
 # Indexes
 #
@@ -351,16 +348,28 @@ class User < ApplicationRecord
     {
       sales_unit:                             sales_data[:total_units_sold],
       sales_unit_fulfilled_by_merchant:       sales_data[:total_units_sold_fulfilled_by_merchant],
+      sales_unit_refund_by_merchant:          sales_data[:total_units_refund_by_merchant],
       sales_unit_fulfilled_by_amazon:         sales_data[:total_units_sold_fulfilled_by_amazon],
+      sales_unit_refund_by_amazon:            sales_data[:total_units_refund_by_amazon],
+
       sales_cost:                             sales_data[:total_sale_amount],
       sales_cost_fulfilled_by_merchant:       sales_data[:total_sale_amount_fulfilled_by_merchant],
+      sales_cost_refund_by_merchant:          sales_data[:total_sale_amount_refund_by_merchant],
       sales_cost_fulfilled_by_amazon:         sales_data[:total_sale_amount_fulfilled_by_amazon],
+      sales_cost_refund_by_amazon:            sales_data[:total_sale_amount_refund_by_amazon],
+
       cost:                                   sales_data[:total_sale_cost_price],
       cost_fulfilled_by_merchant:             sales_data[:total_sale_cost_price_fulfilled_by_merchant],
+      cost_refund_by_merchant:                sales_data[:total_sale_cost_price_refund_by_merchant],
       cost_fulfilled_by_amazon:               sales_data[:total_sale_cost_price_fulfilled_by_amazon],
-      profit_with_cost:                       sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee],
-      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] - sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f.abs - sales_data[:total_promotions_fulfilled_by_merchant].to_f.abs - sales_data[:total_other_finances_fulfilled_by_merchant].to_f.abs,
-      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] - sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f.abs - sales_data[:total_promotions_fulfilled_by_amazon].to_f.abs - sales_data[:total_other_finances_fulfilled_by_amazon].to_f.abs - sales_data[:prep_fee],
+      cost_refund_by_amazon:                  sales_data[:total_sale_cost_price_refund_by_amazon],
+
+      profit_with_cost:                       sales_data[:total_sale_amount].to_f - sales_data[:total_sale_cost_price].to_f + sales_data[:total_amazon_fee].to_f + sales_data[:total_promotions].to_f + sales_data[:total_other_finances].to_f - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant].to_f + sales_data[:total_sale_amount_refund_by_merchant].to_f - sales_data[:total_sale_cost_price_fulfilled_by_merchant].to_f - sales_data[:total_sale_cost_price_refund_by_merchant].to_f + sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f + sales_data[:total_promotions_fulfilled_by_merchant].to_f + sales_data[:total_other_finances_fulfilled_by_merchant].to_f + sales_data[:extra_charges_by_merchant].to_f,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon].to_f +  sales_data[:total_sale_amount_refund_by_amazon].to_f - sales_data[:total_sale_cost_price_fulfilled_by_amazon].to_f - sales_data[:total_sale_cost_price_refund_by_amazon] + sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f + sales_data[:total_promotions_fulfilled_by_amazon].to_f + sales_data[:total_other_finances_fulfilled_by_amazon].to_f + sales_data[:extra_charges_by_amazon].to_f - sales_data[:prep_fee],
+
+      extra_charges_by_merchant:              sales_data[:extra_charges_by_merchant],
+      extra_charges_by_amazon:                sales_data[:extra_charges_by_amazon],
       prep_fee:                               sales_data[:prep_fee]
     }
   end

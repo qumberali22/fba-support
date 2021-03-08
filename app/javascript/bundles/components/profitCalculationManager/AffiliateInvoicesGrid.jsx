@@ -105,9 +105,39 @@ class Grid extends React.Component {
           field: "sales_by_fba",
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Refund',
+          field: "refund_sales",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
         }
       ],
-    }, {
+    },
+    {
+      headerName: 'Cost',
+      children: [
+        {
+          headerName: 'FBM',
+          field: 'cost_by_fbm',
+          width: 120,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'FBA',
+          field: 'cost_by_fba',
+          width: 120,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Refund',
+          field: "refund_cost",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Profit with cost',
       children: [
         {
@@ -123,22 +153,6 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
       ],
-    }, {
-      headerName: 'Cost',
-      children: [
-        {
-          headerName: 'FBM',
-          field: 'cost_by_fbm',
-          width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        },
-        {
-          headerName: 'FBA',
-          field: 'cost_by_fba',
-          width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        }
-      ]
     }, {
       headerName: '30% Profit with cost',
       children: [
@@ -483,7 +497,7 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
-                  <Popconfirm
+                  {/* <Popconfirm
                     title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
                     onConfirm={regeneratePreviousMonthInvoices}
                     placement='left'
@@ -491,12 +505,13 @@ class Grid extends React.Component {
                     cancelText='No'
                     disabled={!isRegenerateInvoice}>
                     <Button
-                      disabled={!isRegenerateInvoice}
+                      disabled={true}
+                      //disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
                   </Button>
-                  </Popconfirm>
+                  </Popconfirm> */}
                 </div>
               </div>
             </div>

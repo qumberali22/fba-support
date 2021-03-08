@@ -142,6 +142,20 @@
 
           <tr class="item">
             <td class = "set_width">
+              Sales Units (Refunded)
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data[:sales_unit_refund_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data[:sales_unit_refund_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
               Sales Amount
             </td>
 
@@ -154,17 +168,45 @@
             </td>
           </tr>
 
+           <tr class="item">
+            <td class = "set_width">
+              Sales Amount (Refunded)
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:sales_cost_refund_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:sales_cost_refund_by_amazon].round(2) %>
+            </td>
+          </tr>
+
           <tr class="item">
             <td class = "set_width">
               Total Pack Cost
             </td>
 
             <td class = "centered_text set_width">
-              $<%= (sales_data[:cost_fulfilled_by_merchant]).round(2) %>
+              $<%= sales_data[:cost_fulfilled_by_merchant].round(2) %>
             </td>
 
             <td class = "centered_text set_width">
-              $<%= (sales_data[:cost_fulfilled_by_amazon]).round(2) %>
+              $<%= sales_data[:cost_fulfilled_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Total Pack Cost (Refunded)
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:cost_refund_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:cost_refund_by_amazon].round(2) %>
             </td>
           </tr>
 
@@ -178,7 +220,7 @@
             </td>
 
             <td class = "centered_text set_width">
-              $<%= (sales_data[:prep_fee]).round(2) %>
+              $<%= sales_data[:prep_fee].round(2) %>
             </td>
           </tr>
 
@@ -193,6 +235,20 @@
 
             <td class = "centered_text set_width">
               $<%= sales_support_charges.to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Other Account Charges
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:extra_charges_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:extra_charges_by_amazon].round(2) %>
             </td>
           </tr>
 

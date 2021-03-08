@@ -24,6 +24,8 @@
 #  profit_with_cost_by_fba               :float(24)
 #  tirty_percent_profit_with_cost_by_fbm :float(24)
 #  tirty_percent_profit_with_cost_by_fma :float(24)
+#  refund_sales                          :float(24)
+#  refund_cost                           :float(24)
 #
 # Indexes
 #
