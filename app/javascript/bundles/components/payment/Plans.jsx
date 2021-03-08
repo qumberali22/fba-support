@@ -117,7 +117,7 @@ export default ({ selectedPlan, onChangePlan, getPlans, payment }) => {
                 }}
                 hoverable={true}>
                 {
-                  name == 'Basic Plan'
+                  name == 'Basic'
                     ? basicPlanAttributes.map(({ key, description }) => <div key={key}><Icon type='check' />{' '} <strong> {key} </strong> - <span> {description} </span> </div>)
                     : fbaPlanAttributes.map(({ key, description }) => <div key={key}><Icon type='check' />{' '} <strong> {key} </strong> - <span> {description}</span> </div>)
                 }
