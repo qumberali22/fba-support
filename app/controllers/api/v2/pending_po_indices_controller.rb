@@ -291,6 +291,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params[:pending_po_index] = (JSON.parse(params[:pending_po_index]) rescue params[:pending_po_index])
     params.require(:pending_po_index).permit(
       :po_name,
+      :po_code,
       :tracking_number,
       :company_address_id,
       :order_id,

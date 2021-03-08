@@ -6,7 +6,7 @@ class Api::V3::FilesController < ActionController::API
     @users.each do |user|
       clients_data << {
         user_id: user.id,
-        merchant_id: user.try(:seller_id).try(:presence),
+        merchant_id: user.try(:seller_id).try(:presence).to_s.upcase,
         mws_market_place_id: user.try(:mws_market_place_id).try(:presence),
         auth_token: user.try(:mws_access_token).try(:presence)
       }
@@ -17,48 +17,35 @@ class Api::V3::FilesController < ActionController::API
   def update_mws_key_status
     @user = User.find_by(id: params[:user_id])
     @user.update(mws_key_valid: false)
-    render json: {message: "Update Successfully!"}
+    render json: {message: "Updated Successfully!"}
   end
 
-  def vendorasin_bluck_import
-    params[:records].flatten.reject(&:blank?).each_slice(400).each do |list|
-      Vendorasin.import(params[:columns], list.as_json, on_duplicate_key_update: params[:columns] - ["asin"])
-    end
-    render json: {message: "Import Successfully!"}
+  def vendorasin_bulk_import
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_update: params[:columns] - ["asin"])
+    render json: {message: "Imported Successfully!"}
   end
 
-  def brand_and_product_type
-    product_type = ProductType.find_or_create_by(name: params[:product_type_name])
-    brand = Brand.find_or_create_by(name: params[:brand_name])
-    render json: { product_type: product_type, brand: brand}
+  def brand_bulk_import
+    Brand.import(params[:columns], params[:brand_records].as_json, on_duplicate_key_ignore: true)
+    brands = Brand.where(name: params[:brand_records].as_json.map{|brand| brand["name"]})
+    render json: {brands: brands, message: "Brand Imported Successfully!"}
   end
 
-  def vendorasin
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    render json: {vendorasin: vendor_asin}
+  def product_type_bulk_import
+    ProductType.import(params[:columns], params[:product_records].as_json, on_duplicate_key_ignore: true)
+    product_types = ProductType.where(name: params[:product_records].as_json.map{|product| product["name"]})
+    render json: { product_types: product_types, message: "Product Type Imported Successfully!"}
   end
 
-  def create_vendorasin
-    vendor_asin = Vendorasin.find_or_create_by(asin:  params[:asin])
-    render json: {vendorasin: vendor_asin}
+  def vendorasin_bulk_update_fees
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_update: params[:columns] - ["id", "asin"])
+    render json: {message: "Fee Updated Successfully!"}
   end
 
-  def update_vendorasin_commission_fee
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    vendor_asin.update(commissionpct: params[:commissionpct].to_i, commissiionfee: params[:commissiionfee].to_f)
-    render json: {message: "Commission fee Update Successfully!"}
-  end
-
-  def update_vendorasin_variableclosing_fee
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    vendor_asin.update(variableclosingfee: params[:variableclosingfee].to_f)
-    render json: {message: "Variableclosing Fee Update Successfully!"}
-  end
-
-  def update_vendorasin_fbafee
-    vendor_asin = Vendorasin.find_by(asin: params[:asin])
-    vendor_asin.update(fbafee: params[:fbafee].to_f)
-    render json: {message: "Fba Fee Update Successfully!"}
+  def vendorasin_bulk_import_igonre
+    Vendorasin.import(params[:columns], params[:records].as_json, on_duplicate_key_ignore: true)
+    vendorasins = Vendorasin.where(asin: params[:records].as_json.map{|vendorasin| vendorasin["asin"]})
+    render json: {vendorasins: vendorasins.as_json(asin_seller_required: true)}
   end
 
   def vendorasins_without_outter_category
@@ -73,7 +60,7 @@ class Api::V3::FilesController < ActionController::API
 
   def vendorasins
     vendorasins = Vendorasin.where(asin: params[:asins])
-    render json: {vendorasins: vendorasins}
+    render json: {vendorasins: vendorasins.as_json(asin_seller_required: true)}
   end
 
   def file_object
@@ -87,53 +74,53 @@ class Api::V3::FilesController < ActionController::API
   end
 
   def update_error_message
-    FileUpload.find_by(id: params[:id]).update(error_message: params[:error])
-    render json: {message: "Error Update Successfully!"}
+    FileUpload.find_by(id: params[:id]).update(status: "errored", error_message: params[:error])
+    render json: {message: "Error Updated Successfully!"}
   end
 
-  def vendorasin_using_asin_or_id_value
-    vendorasins = Vendorasin.where(params[:id_type].downcase => params[:id_value]).or(Vendorasin.where(asin: params[:asin]));
+  def vendorasin_using_id_values
+    vendorasins = Vendorasin.where(upc: params[:id_values]).or(Vendorasin.where(ean: params[:id_values])).or(Vendorasin.where(isbn: params[:id_values])).or(Vendorasin.where(asin: params[:asin]))
     render json: {vendorasins: vendorasins}
   end
 
-  def vendoritem_bluck_import
+  def vendoritem_bulk_import
     Vendoritem.import(params[:columns],
       params[:records].as_json,
       on_duplicate_key_update: [:asin, :catalog_cost, :vendortitle,
                                 :upc, :vendorsku,
                                 :item_description, :inbound_fee])
-    render json: {message: "Import Successfully!"}
+    render json: {message: "Imported Successfully!"}
   end
 
   def vendoritems
     @file_upload = FileUpload.find_by(id: params[:id])
-    vendor_items = @file_upload.user&.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {params[:id_type] => params[:id_values]}).or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
-    render json: {vendoritems: vendor_items}
-  end
+    if !@file_upload || @file_upload.user&.vendoritems.empty?
+      return render json: {success: false, vendoritems: nil}
+    end
 
-  def asin_seller
-    vendorasin = Vendorasin.find_by(id: params[:id])
-    render json: {asin_seller: vendorasin&.asin_sellers&.first}
-  end
-
-  def seller_sku
-    vendoritem = Vendoritem.find_by(id: params[:id])
-    render json: {seller_sku: vendoritem&.seller_sku}
-  end
-
-  def product_type
-    vendorasin = Vendorasin.find_by(id: params[:id])
-    render json: {product_type: vendorasin&.product_type}
-  end
-
-  def brand
-    vendorasin = Vendorasin.find_by(id: params[:id])
-    render json: {brand: vendorasin&.brand}
+    vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {upc: params[:id_values]})
+    .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {ean: params[:id_values]}))
+    .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {isbn: params[:id_values]}))
+    .or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: params[:asins]})).order("vendorasins.salespermonth DESC")
+    render json: {success: true, vendoritems: vendor_items.as_json(asin_seller_required: true)}
   end
 
   def update_output_url
     @file_upload = FileUpload.find_by(id: params[:file_id])
     @file_upload.update(output_file_name: params[:output_file_name], output_file_url: params[:output_file_url])
-    render json: {message: "Output File URL Update Successfully!"}
+    render json: {message: "Output File URL Updated Successfully!"}
   end
+
+  def update_file_progress
+    @file_upload = FileUpload.find_by(id: params[:file_id])
+    @file_upload.update(progress: params[:progress])
+    render json: {message: "Progress Updated!"}
+  end
+
+  def update_file_progress_status
+    @file_upload = FileUpload.find_by(id: params[:file_id])
+    @file_upload.update(progress: params[:progress], status: "finalizing")
+    render json: {message: "Progress and Status Updated!"}
+  end
+
 end

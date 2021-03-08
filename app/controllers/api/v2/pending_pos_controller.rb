@@ -128,6 +128,7 @@ class Api::V2::PendingPosController < ActionController::API
       ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
+      ((render json: {status: false, msg: "Can't receive for user with Basic plan."}, status: 422);return) if !(current_user.company.addresses.find_by(owner_address: true)) && ( (user.qb_subscription&.qb_plan&.name == "Basic") || (user.cancelled_qb_subscription&.qb_plan&.name == "Basic") )
       # if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
       #   UserMailer.notify_recieving_blocked(user).deliver_now
       #   render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
@@ -292,7 +293,7 @@ class Api::V2::PendingPosController < ActionController::API
       label_prep_preference: "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)

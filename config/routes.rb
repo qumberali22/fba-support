@@ -307,22 +307,24 @@ Rails.application.routes.draw do
         member do
           put :add_credit
           get :credit_summary
+          put :cc_info
         end
       end
       resources :charges do
         member do
           get :by_user
-          delete :delete_card
         end
         collection do
           post :update_default_card
           post :create_customer
           post :update_customer
           post :add_card
+          post :add_bank
           post :create_charge
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
+          delete :delete_card
         end
       end
       resources :distro_charges do
@@ -345,6 +347,9 @@ Rails.application.routes.draw do
           post :generate_bank_account
         end
       end
+
+      get '/quickbooks_auth' => 'users#quickbooks_auth'
+      get '/distro_quickbooks_auth' => 'users#distro_quickbooks_auth'
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
@@ -613,6 +618,8 @@ Rails.application.routes.draw do
       resources :drop_ships,  only: [:index, :create, :update, :destroy] do
         collection do
           get :orders
+          get :combine_stats
+          patch :update_user_status_and_card
         end
         member do
           put :walmart_account_status
@@ -621,33 +628,41 @@ Rails.application.routes.draw do
 
       resources :mws_order_items,  only: [:update]
       resources :order_invoices, only: [:update]
+      resources :qb_subscriptions, only: [:index, :create, :update, :destroy] do
+        collection do
+          get :plans
+        end
+      end
+
+      resources :vendor_items do
+        member do
+          put :dimensions
+        end
+      end
+
     end
     namespace :v3 do
       resources :files do
         collection do
           get :fetch_all_users_clients
           patch :update_mws_key_status
-          post :vendorasin_bluck_import
-          post :brand_and_product_type
-          get :vendorasin
-          post :create_vendorasin
-          patch :update_vendorasin_commission_fee
-          patch :update_vendorasin_variableclosing_fee
-          patch :update_vendorasin_fbafee
+          post :vendorasin_bulk_import
           get :vendorasins_without_outter_category
           get :vendorasins_with_outter_category
           get :vendorasins
           get :file_object
           patch :update_service_time
           patch :update_error_message
-          get :vendorasin_using_asin_or_id_value
-          post :vendoritem_bluck_import
+          get :vendorasin_using_id_values
+          post :vendoritem_bulk_import
           get :vendoritems
-          get :asin_seller
-          get :seller_sku
-          get :product_type
-          get :brand
           patch :update_output_url
+          post :brand_bulk_import
+          post :product_type_bulk_import
+          post :vendorasin_bulk_import_igonre
+          post :vendorasin_bulk_update_fees
+          patch :update_file_progress
+          patch :update_file_progress_status
         end
       end
     end

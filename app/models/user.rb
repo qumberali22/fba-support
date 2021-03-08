@@ -67,8 +67,17 @@
 #  credit_amount                    :float(24)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  qb_customer_id                   :string(255)
+#  default_qb_source_id             :string(255)
+#  distro_qb_customer_id            :string(255)
+#  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
+#  users_data                       :text(65535)
 #
 # Indexes
 #
@@ -87,6 +96,7 @@ class User < ApplicationRecord
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
+  has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
@@ -154,8 +164,20 @@ class User < ApplicationRecord
 
 
   after_save :validate_mws_credentials
-  after_destroy :cancel_subscription
+  # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+
+  def qb_subscription
+    qb_subscriptions.find_by_status("active")
+  end
+
+  def cancelled_qb_subscription
+    qb_subscriptions.find_by_status("cancelled")
+  end
+
+  def stand_by_qb_subscription
+    qb_subscriptions.find_by_status('stand_by')
+  end
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -333,16 +355,28 @@ class User < ApplicationRecord
     {
       sales_unit:                             sales_data[:total_units_sold],
       sales_unit_fulfilled_by_merchant:       sales_data[:total_units_sold_fulfilled_by_merchant],
+      sales_unit_refund_by_merchant:          sales_data[:total_units_refund_by_merchant],
       sales_unit_fulfilled_by_amazon:         sales_data[:total_units_sold_fulfilled_by_amazon],
+      sales_unit_refund_by_amazon:            sales_data[:total_units_refund_by_amazon],
+
       sales_cost:                             sales_data[:total_sale_amount],
       sales_cost_fulfilled_by_merchant:       sales_data[:total_sale_amount_fulfilled_by_merchant],
+      sales_cost_refund_by_merchant:          sales_data[:total_sale_amount_refund_by_merchant],
       sales_cost_fulfilled_by_amazon:         sales_data[:total_sale_amount_fulfilled_by_amazon],
+      sales_cost_refund_by_amazon:            sales_data[:total_sale_amount_refund_by_amazon],
+
       cost:                                   sales_data[:total_sale_cost_price],
       cost_fulfilled_by_merchant:             sales_data[:total_sale_cost_price_fulfilled_by_merchant],
+      cost_refund_by_merchant:                sales_data[:total_sale_cost_price_refund_by_merchant],
       cost_fulfilled_by_amazon:               sales_data[:total_sale_cost_price_fulfilled_by_amazon],
-      profit_with_cost:                       sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee],
-      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant] - sales_data[:total_sale_cost_price_fulfilled_by_merchant] - sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f.abs - sales_data[:total_promotions_fulfilled_by_merchant].to_f.abs - sales_data[:total_other_finances_fulfilled_by_merchant].to_f.abs,
-      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon] - sales_data[:total_sale_cost_price_fulfilled_by_amazon] - sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f.abs - sales_data[:total_promotions_fulfilled_by_amazon].to_f.abs - sales_data[:total_other_finances_fulfilled_by_amazon].to_f.abs - sales_data[:prep_fee],
+      cost_refund_by_amazon:                  sales_data[:total_sale_cost_price_refund_by_amazon],
+
+      profit_with_cost:                       sales_data[:total_sale_amount].to_f - sales_data[:total_sale_cost_price].to_f + sales_data[:total_amazon_fee].to_f + sales_data[:total_promotions].to_f + sales_data[:total_other_finances].to_f - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant].to_f + sales_data[:total_sale_amount_refund_by_merchant].to_f - sales_data[:total_sale_cost_price_fulfilled_by_merchant].to_f - sales_data[:total_sale_cost_price_refund_by_merchant].to_f + sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f + sales_data[:total_promotions_fulfilled_by_merchant].to_f + sales_data[:total_other_finances_fulfilled_by_merchant].to_f + sales_data[:extra_charges_by_merchant].to_f,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon].to_f +  sales_data[:total_sale_amount_refund_by_amazon].to_f - sales_data[:total_sale_cost_price_fulfilled_by_amazon].to_f - sales_data[:total_sale_cost_price_refund_by_amazon] + sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f + sales_data[:total_promotions_fulfilled_by_amazon].to_f + sales_data[:total_other_finances_fulfilled_by_amazon].to_f + sales_data[:extra_charges_by_amazon].to_f - sales_data[:prep_fee],
+
+      extra_charges_by_merchant:              sales_data[:extra_charges_by_merchant],
+      extra_charges_by_amazon:                sales_data[:extra_charges_by_amazon],
       prep_fee:                               sales_data[:prep_fee]
     }
   end
@@ -399,7 +433,7 @@ class User < ApplicationRecord
 
   def set_client
     @client = MWS.products(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -408,7 +442,7 @@ class User < ApplicationRecord
 
   def set_client_for_products
     @client = MWS.fulfillment_inbound_shipment(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -478,10 +512,6 @@ class User < ApplicationRecord
 
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
-  end
-
-  def current_subscription
-    SubscriptionPlansManagementService.new(self).get_subscription
   end
 
   def recent_unpaid_invoice
@@ -660,7 +690,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    current_plan&.amount.to_i <= 2000
+    (qb_subscription || cancelled_qb_subscription)&.qb_plan&.name == "Basic"
   end
 
   def normal_user?

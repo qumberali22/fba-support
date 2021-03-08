@@ -13,10 +13,12 @@ const BankAccountModal = ({
   form,
   isAddBankModalOpen,
   onClose,
-  addBankAccountWithStripe,
+  addBankAccountWithIntuit,
   getCardsForUser,
   current_user,
-  onSuccess
+  onSuccess,
+  getBankAccountToken,
+  allowOnSuccessFlag
 }) => {
   const [loading, setLoading] = useState(false);
   const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
@@ -25,42 +27,31 @@ const BankAccountModal = ({
   const handleSubmitAccount = () => {
     validateFieldsAndScroll((err, values) => {
       if (err) return;
-
-      const { name, rountingNumber, type, accountNo } = values;
       setLoading(true);
-
-      stripe
-        .createToken('bank_account', {
-          country: 'US',
-          currency: 'usd',
-          routing_number: rountingNumber,
-          account_number: accountNo,
-          account_holder_name: name,
-          account_holder_type: type,
-        })
-        .then(({ token, error }) => {
-          if (error) {
-            setLoading(false)
-            const { message } = error || {};
-            return notification.error({
-              message: 'ADD BANK ACCOUNT',
-              description: message || 'Something went wrong',
-              top: 65
-            });
-          }
-
-          addBankAccountWithStripe({ token: token.id })
-            .then(({ isAdded }) => {
+      getBankAccountToken(values).then(({ payload }) => {
+        const { token } = payload || {};
+        if (token) {
+          addBankAccountWithIntuit(token).then(({ payload: { isAdded } }) => {
+            if (!isAdded) {
               setLoading(false);
-              if (!isAdded) return;
-
-              onSuccess && onSuccess();
-              getCardsForUser(userId);
+              return;
+            };
+            if (allowOnSuccessFlag) {
+              onSuccess();
+              setLoading(false);
               resetFields();
               onClose();
-            });
-
-        });
+            } else {
+              setLoading(false);
+              resetFields();
+              onClose();
+              getCardsForUser(userId);
+            }
+          })
+        } else {
+          setLoading(false)
+        }
+      })
     });
   }
 
@@ -131,27 +122,48 @@ const BankAccountModal = ({
                   <Select
                     style={{ width: 'calc(100% - 110px)' }}
                     placeholder='Select Account Type'>
-                    <Option key='individual'>Individual</Option>
-                    <Option key='company'>Company</Option>
+                    <Option key='business_checking'>BUSINESS_CHECKING</Option>
+                    <Option key='business_savings'>BUSINESS_SAVINGS</Option>
+                    <Option key='personal_saving'>PERSONAL_SAVINGS</Option>
+                    <Option key='personal_checking'>PERSONAL_CHECKING</Option>
                   </Select>
                 )}
               </Group>
             </Form.Item>
           </div>
         </div>
-        <Form.Item style={formItemStyle}>
-          {getFieldDecorator('accountNo', {
-            rules: [
-              { required: true, message: 'Please Enter You Bank Account Number' }
-            ]
-          })(
-            <Input
-              addonBefore='Account Number'
-              style={{ width: '100%' }}
-              placeholder='e.g 000123456789'
-            />
-          )}
-        </Form.Item>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ width: '48%' }}>
+            <Form.Item style={formItemStyle}>
+              {getFieldDecorator('accountNo', {
+                rules: [
+                  { required: true, message: 'Please Enter You Bank Account Number' }
+                ]
+              })(
+                <Input
+                  addonBefore='Account Number'
+                  style={{ width: '100%' }}
+                  placeholder='e.g 000123456789'
+                />
+              )}
+            </Form.Item>
+          </div>
+          <div style={{ width: '48%' }}>
+            <Form.Item style={formItemStyle}>
+              {getFieldDecorator('phoneNo', {
+                rules: [
+                  { required: true, message: 'Please Enter Your Phone Number associated with Bank Account' }
+                ]
+              })(
+                <Input
+                  addonBefore='Phone Number'
+                  style={{ width: '100%' }}
+                  placeholder='e.g 000123456789'
+                />
+              )}
+            </Form.Item>
+          </div>
+        </div>
       </Form>
     </Modal>
   )

@@ -506,17 +506,16 @@ class Grid extends React.Component {
               );
             }
             else {
-              return;
-              // return (
-              //   <Tooltip title='Charge Amount'>
-              //     <Button
-              //       style={{ width: 35 }}
-              //       size='small'
-              //       onClick={() => this.calculateTotalBalance(node)}>
-              //       <Icon type='dollar' />
-              //     </Button>
-              //   </Tooltip>
-              // );
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    style={{ width: 35 }}
+                    size='small'
+                    onClick={() => this.calculateTotalBalance(node)}>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
             }
           }
           return null;
@@ -771,7 +770,7 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '91px' }}
+          style={{ height: '100px' }}
           title='Shipment Invoices'
           extra={[
             <Text key='1' strong style={{ marginRight: 10 }}>{invoiceStatus}</Text>,

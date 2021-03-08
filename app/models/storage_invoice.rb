@@ -19,6 +19,7 @@
 #  chargeable_total     :float(24)
 #  declined             :boolean          default(FALSE)
 #  warehouse_id         :integer
+#  qb_charge_id         :string(255)
 #
 # Indexes
 #
@@ -87,7 +88,7 @@ class StorageInvoice < ApplicationRecord
   end
 
   def set_charge charge_id
-    update(paid_at: Time.now, stripe_charge_id: charge_id)
+    update(paid_at: Time.now, qb_charge_id: charge_id)
   end
 
   def set_paid_date valid_charge

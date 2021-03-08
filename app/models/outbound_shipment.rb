@@ -159,8 +159,7 @@ class OutboundShipment < ApplicationRecord
             # hash["damaged_qty"] = pending_po.damaged_qty
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
-
-            hash["vendoritem"] = vendoritem.present? ? vendoritem : pending_po.vendoritem
+            hash["vendoritem"] = vendoritem ? vendoritem : pending_po.vendoritem
             hash["workable"] = workable
             hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity

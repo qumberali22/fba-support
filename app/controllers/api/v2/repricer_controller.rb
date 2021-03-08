@@ -1,6 +1,6 @@
 class Api::V2::RepricerController < ActionController::API
   impersonates :user
-  
+
   def strategies
     query_params = request_url.split('/strategies')[1]
     url = action_url + "strategies/" + query_params
@@ -393,7 +393,12 @@ class Api::V2::RepricerController < ActionController::API
   def subscribe_repricer
     url = action_url  + "users/subscribe-to-repricer"
     begin
-      response = HTTParty.post(url, body: params[:user])
+      params[:user][:mws] = {
+        authToken: current_user.mws_access_token,
+        marketplaceId: current_user.mws_market_place_id,
+        sellerId: current_user.seller_id
+      }
+      response = HTTParty.post(url, body: params[:user].to_json)
       if response['error']
         render json: {
           success: false,

@@ -1,6 +1,6 @@
 class Api::V2::UsersController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_user, only: [:update]
+  before_action :set_user, only: [:update, :cc_info]
   impersonates :user
 
   def index
@@ -25,6 +25,13 @@ class Api::V2::UsersController < ActionController::API
   def update
     @user.update(user_params)
     render json: {status: true, message: "Updated Successfully!", user: @user.as_json}, status: 200
+  end
+
+  def cc_info
+    ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:users_data].blank?
+    users_data = @user.users_data
+    @user.update_columns(users_data: users_data.present? ? users_data + ",#{params[:users_data].to_s}" : params[:users_data].to_s)
+    render json: {status: true, message: "Updated Successfully!", user: @user}, status: 200
   end
 
   def add_vendor
@@ -90,6 +97,20 @@ class Api::V2::UsersController < ActionController::API
       summary_data << {po_code: ppoi.po_code || ppoi.po_name, charged: ppoi.charged, charged_amount: ppoi.charged_amount, charged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at, charged_by_card: ppoi.charged_by_card, credit_used: ppoi.credit_used, warehouse_received_amount: ppoi.warehouse_received_amount.to_f}
     end
     render json: {status: true, summary_data: summary_data}, status: 200
+  end
+
+  def quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
+  def distro_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'distro', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
   end
 
   private

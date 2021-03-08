@@ -114,6 +114,7 @@ class Api::V2::VendorsController < ActionController::API
       :vendor_category_id,
       :supplier_prefix,
       :user_id,
+      :po_name,
       addresses_attributes: [
         :id,
         :title,

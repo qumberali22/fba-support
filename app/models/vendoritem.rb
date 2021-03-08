@@ -109,48 +109,55 @@ class Vendoritem < ApplicationRecord
     title.presence || "Missing Name"
   end
 
-  def as_json(options={})
-    {
-      id: id,
-      upc: upc,
-      asin: asin.presence || try(:vendorasin).try(:asin),
-      vendortitle: vendortitle,
-      vendor: vendor&.name,
-      vendor_id: vendor_id,
-      cost: cost,
-      buyboxprice: try(:vendorasin).try(:buyboxprice),
-      fbafee: try(:vendorasin).try(:fbafee),
-      storagefee: current_storage_fee,
-      variableclosingfee: try(:vendorasin).try(:variableclosingfee),
-      commissionpct: try(:vendorasin).try(:commissionpct),
-      commissiionfee: try(:vendorasin).try(:commissiionfee),
-      salespermonth: try(:vendorasin).try(:salespermonth),
-      review: try(:vendorasin).try(:review),
-      packagequantity: try(:vendorasin).try(:packagequantity),
-      totaloffers: try(:vendorasin).try(:totaloffers),
-      fbaoffers: try(:vendorasin).try(:fbaoffers),
-      fbmoffers: try(:vendorasin).try(:fbmoffers),
-      salesrank: try(:vendorasin).try(:salesrank),
-      margin: margin,
-      profit: profit,
-      packcount: packcount,
-      packcost: packcost,
-      vendorsku: vendorsku,
-      product_groups_id: try(:vendorasin).try(:product_groups_id),
-      sku: sellersku,
-      bbs: bbs,
-      vendorasin_id: vendorasin_id,
-      product_type: try(:vendorasin).try(:product_type).try(:name),
+  def as_json(options={ asin_seller_required: false })
+    json_record = {
+            id: id,
+            upc: upc,
+            asin: asin.presence || try(:vendorasin).try(:asin),
+            vendortitle: vendortitle,
+            item_description: item_description,
+            vendor: vendor&.name,
+            vendor_id: vendor_id,
+            cost: cost,
+            case_quantity: case_quantity,
+            inbound_fee: inbound_fee,
+            catalog_cost: catalog_cost,
+            buyboxprice: try(:vendorasin).try(:buyboxprice),
+            fbafee: try(:vendorasin).try(:fbafee),
+            storagefee: current_storage_fee,
+            variableclosingfee: try(:vendorasin).try(:variableclosingfee),
+            commissionpct: try(:vendorasin).try(:commissionpct),
+            commissiionfee: try(:vendorasin).try(:commissiionfee),
+            salespermonth: try(:vendorasin).try(:salespermonth),
+            review: try(:vendorasin).try(:review),
+            packagequantity: try(:vendorasin).try(:packagequantity),
+            totaloffers: try(:vendorasin).try(:totaloffers),
+            fbaoffers: try(:vendorasin).try(:fbaoffers),
+            fbmoffers: try(:vendorasin).try(:fbmoffers),
+            salesrank: try(:vendorasin).try(:salesrank),
+            margin: margin,
+            profit: profit,
+            packcount: packcount,
+            packcost: packcost,
+            vendorsku: vendorsku,
+            product_groups_id: try(:vendorasin).try(:product_groups_id),
+            sku: sellersku,
+            bbs: bbs,
+            vendorasin_id: vendorasin_id,
+            product_type: try(:vendorasin).try(:product_type).try(:name),
 
-      vendorasin: vendorasin,
-      seller_sku: seller_sku,
-      vendor_obj: vendor,
-      full_name: try(:vendor).try(:user).try(:full_name),
-      brand: try(:vendorasin).try(:brand),
-      product_category: try(:vendorasin).try(:product_category),
-      ranked_category: try(:vendorasin).try(:raked_category),
-      current_storage_fee: current_storage_fee,
-    }
+            vendorasin: vendorasin,
+            seller_sku: seller_sku,
+            vendor_obj: vendor,
+            full_name: try(:vendor).try(:user).try(:full_name),
+            brand: try(:vendorasin).try(:brand),
+            product_category: try(:vendorasin).try(:product_category),
+            ranked_category: try(:vendorasin).try(:raked_category),
+            current_storage_fee: current_storage_fee,
+            asin_seller: try(:vendorasin).try(:asin_sellers)&.first,
+          }
+    json_record.delete(:asin_seller) unless options[:asin_seller_required]
+    json_record
   end
 
   def sellersku
@@ -215,7 +222,7 @@ class Vendoritem < ApplicationRecord
         if seller_sku.prepinstruction.downcase.include? "Bubble".downcase
           fee += BUBBLE_CHARGES
         end
-        if seller_sku.prepinstruction.downcase.include? "Polybag".downcase
+        if seller_sku.prepinstruction.downcase.include? "Polybag".downcase and packcount.to_i <= 1
           fee += POLYBAG_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Box".downcase

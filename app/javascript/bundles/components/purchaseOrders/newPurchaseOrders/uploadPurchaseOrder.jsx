@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
+import { Modal, notification, Switch, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
 import { isEmpty, trim, find } from 'lodash';
 import moment from 'moment';
@@ -11,7 +11,7 @@ import voca from 'voca';
 const { Option } = Select;
 
 class Grid extends React.Component {
-  componentDidMount(){
+  componentDidMount() {
     const { getVendors } = this.props;
     getVendors()
   }
@@ -27,15 +27,21 @@ class Grid extends React.Component {
   }
 
   uploadPoFileWithOnlyValidItems = () => {
-    const { uploadedFileData, identityType } = this.state;
-    const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors , getSimplePurchaseOrders} = this.props;
+    const { uploadedFileData, identityType, fileList, isSwitched } = this.state;
+    const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors, getSimplePurchaseOrders } = this.props;
     const fileName = this.constructFileName();
     this.setState({
       showModalForInvalidUploadedItems: false
     });
-    if (uploadedFileData && uploadedFileData.length){
+    if (uploadedFileData && uploadedFileData.length) {
       uploadFileOnS3(uploadedFileData, fileName).then(() => {
-        saveFileName(fileName).then(() => {
+        const [{ name }] = fileList;
+        const [actualFileName] = name.split('.');
+
+        saveFileName({
+          fileName,
+          po_name: isSwitched ? actualFileName : null
+        }).then(() => {
           getSimplePurchaseOrdersVendors();
           getSimplePurchaseOrders();
           this.clearFieldsAndFileData();
@@ -79,23 +85,25 @@ class Grid extends React.Component {
           okText='Yes'
           cancelText='No'
           onOk={this.uploadPoFileWithOnlyValidItems}
-          onCancel={() => this.setState({showModalForInvalidUploadedItems: false})}>
-            <div>
-              <h5>Are you sure you want to upload this file and skip the following invalid data?</h5>
-              <Table
-                pagination={false}
-                size='small'
-                bordered
-                columns={this.tableColumns}
-                dataSource={list}
-              />
-            </div>
+          onCancel={() => this.setState({ showModalForInvalidUploadedItems: false })}>
+          <div>
+            <h5>Are you sure you want to upload this file and skip the following invalid data?</h5>
+            <Table
+              pagination={false}
+              size='small'
+              bordered
+              columns={this.tableColumns}
+              dataSource={list}
+            />
+          </div>
         </Modal>
       </div>
     );
   }
 
   state = {
+    isSwitched: false,
+    disableSwitch: false,
     invalidItems: [],
     showModalForInvalidUploadedItems: false,
     fileList: [],
@@ -108,7 +116,7 @@ class Grid extends React.Component {
 
   downloadSampleTemplate = () => {
     const dummyData = [{
-      asin:'', upc:'', vendorUpc: '', sellerSku:'', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', constrSku: '', title: '', minPrice: '', maxPrice:''
+      asin: '', upc: '', vendorUpc: '', sellerSku: '', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', constrSku: '', title: '', minPrice: '', maxPrice: ''
     }];
     const headers = { asin: 'ASIN', upc: 'UPC', vendorUpc: 'Vendor UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', bundleQuantity: 'BUNDLE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
 
@@ -119,28 +127,28 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '140px', overflowY: 'auto' }}>
         <h4>Step 1: Please use this box to upload a New Purchase Order</h4>
-        <p style={{textAlign: 'center'}}>
+        <p style={{ textAlign: 'center' }}>
           Download Template <Button type='link' onClick={this.downloadSampleTemplate} style={{ marginRight: '-13px', marginLeft: '-13px' }}>Here</Button>. Paste your PO details into this sheet
           then upload it here. Choose your identity column such as asin.
           These choose the column which contains your asin. Please map out the
         </p>
-        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+        <p style={{ textAlign: 'center', marginTop: '-12px' }}>
           remaining header so the system contains the correct information.
         </p>
-        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+        <p style={{ textAlign: 'center', marginTop: '-12px' }}>
           <b>
-              If you want to generate a new SKU, please leave the SellerSKU column blank,
-              system will automatically create SKUs for those items!
+            If you want to generate a new SKU, please leave the SellerSKU column blank,
+            system will automatically create SKUs for those items!
           </b>
         </p>
-        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }} />
       </div>
     );
   }
 
   checkMultipleFileSelection = (file) => {
     const { fileList } = this.state;
-    if (fileList && fileList.length){
+    if (fileList && fileList.length) {
       notification.error({
         message: 'Upload File',
         description: 'Only single file upload allowed',
@@ -150,10 +158,10 @@ class Grid extends React.Component {
     return false;
   }
 
-  uploadFile = (info) =>{
-    if (info.fileList.length <= 1){
+  uploadFile = (info) => {
+    if (info.fileList.length <= 1) {
       let fileList = [...info.fileList];
-      fileList = fileList.splice(0,1);
+      fileList = fileList.splice(0, 1);
       this.setState({ fileList });
 
       message.config({ top: 60 });
@@ -168,15 +176,16 @@ class Grid extends React.Component {
 
     const reader = new FileReader();
     reader.readAsBinaryString(originFileObj);
-    reader.onload = (({target}) => {
+    reader.onload = (({ target }) => {
       const wb = XLSX.read(target.result, { type: 'binary', raw: true });
       wb.SheetNames.forEach((sheetName) => {
         const fileJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 2, defval: "" });
-        if (fileJson && fileJson.length){
+        if (fileJson && fileJson.length) {
           const fileColumns = Object.keys(fileJson[0]);
           this.setState({
             fileColumns,
-            fileData: fileJson
+            fileData: fileJson,
+            disableSwitch: true
           });
 
           fileColumns.forEach((column) => {
@@ -199,8 +208,10 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.resetFields();
     this.setState({
+      isSwitched: false,
+      disableSwitch: false,
       uploadedFileData: [],
-      fileList:[],
+      fileList: [],
       invalidItems: [],
       fileData: [],
       fileColumns: [],
@@ -212,12 +223,13 @@ class Grid extends React.Component {
 
   convertFormValuesIntoArray = (formValues) => {
     const mappedList = [];
+
     Object.entries(formValues).forEach((value) => {
       let fileColumn;
       let actualKey;
       fileColumn = value[1];
       actualKey = value[0];
-      if (actualKey !== 'identityType' && actualKey !== 'vendorId'){
+      if (actualKey !== 'identityType' && actualKey !== 'vendorId') {
         mappedList.push({
           fileColumn,
           actualKey
@@ -228,6 +240,7 @@ class Grid extends React.Component {
   }
 
   createUploadedFileJSON = (fileData, mappedList, identityType, vendorId) => {
+    const { isSwitched } = this.state;
     const uploadedFileData = [];
     const invalidItems = [];
     let error = null;
@@ -245,14 +258,14 @@ class Grid extends React.Component {
         if (error) break;
 
         const objectWithKeyFound = mappedList.find((obj) => {
-          if (obj.fileColumn === rowKeys){
+          if (obj.fileColumn === rowKeys) {
             return obj;
           }
         });
 
         if (objectWithKeyFound && objectWithKeyFound.actualKey) {
           let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
-          if (!(isEmpty(invalidItem))){
+          if (!(isEmpty(invalidItem))) {
             invalidItems.push(invalidItem);
             invalidValue = invalidItem;
           } else {
@@ -288,7 +301,7 @@ class Grid extends React.Component {
         break;
       }
 
-      if ((isEmpty(invalidValue)) && (!isEmpty(formattedObject))){
+      if ((isEmpty(invalidValue)) && (!isEmpty(formattedObject))) {
         uploadedFileData.push({
           identityType,
           vendorId,
@@ -308,31 +321,31 @@ class Grid extends React.Component {
 
     if (actualKey === 'identityColumn') {
       value = trim(value);
-      value = trim(value,'\\t');
+      value = trim(value, '\\t');
       value = value.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
     }
 
-    if (actualKey === 'identityColumn' && identityType === 'asin' && (!(/^[0-9A-Za-z]{10}$/.test(value)))){
+    if (actualKey === 'identityColumn' && identityType === 'asin' && (!(/^[0-9A-Za-z]{10}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
     }
-    else if (actualKey === 'identityColumn' && identityType === 'upc' && (!(/^[0-9]{12}$/.test(value)))){
+    else if (actualKey === 'identityColumn' && identityType === 'upc' && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
-    else if (actualKey === 'upc' && value && (!(/^[0-9]{12}$/.test(value)))){
+    else if (actualKey === 'upc' && value && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
-    else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof(value) === 'string'){
+    else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof (value) === 'string') {
       parsedValue = value.replace(/[$]/g, "");
       parsedValue = trim(parsedValue);
       parsedValue = (/^[.0-9]*$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
     }
-    else if (['buyQuantity', 'caseQuantity', 'bundleQuantity'].includes(actualKey) && typeof(value) === 'string'){
+    else if (['buyQuantity', 'caseQuantity', 'bundleQuantity'].includes(actualKey) && typeof (value) === 'string') {
       parsedValue = trim(parsedValue);
       parsedValue = (/^\d+$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
     }
@@ -354,13 +367,14 @@ class Grid extends React.Component {
   handleSubmit = (e) => {
     e.preventDefault();
     const { form, getSimplePurchaseOrders } = this.props;
+    const { isSwitched, fileList } = this.state;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const mappedList = this.convertFormValuesIntoArray(values);
         const { fileData } = this.state;
         const { identityType, vendorId } = values;
-        const { error, uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
 
+        const { error, uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
         if (error) {
           notification.error({
             message: 'Upload File',
@@ -371,7 +385,7 @@ class Grid extends React.Component {
           return;
         }
 
-        if (invalidItems && invalidItems.length){
+        if (invalidItems && invalidItems.length) {
           this.setState({
             invalidItems,
             uploadedFileData,
@@ -381,9 +395,14 @@ class Grid extends React.Component {
         } else {
           const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors } = this.props;
           const fileName = this.constructFileName();
-
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
-            saveFileName(fileName).then(() => {
+            const [{ name }] = fileList;
+            const [actualFileName] = name.split('.');
+
+            saveFileName({
+              fileName,
+              po_name: isSwitched ? actualFileName : null
+            }).then(() => {
               this.clearFieldsAndFileData();
               getSimplePurchaseOrders();
               getSimplePurchaseOrdersVendors();
@@ -391,7 +410,7 @@ class Grid extends React.Component {
               this.clearFieldsAndFileData();
             });
             // if (values.identityType === 'asin') {
-              // updateServerlessDB(fileName);
+            // updateServerlessDB(fileName);
             // }
           }).catch(() => {
             this.clearFieldsAndFileData();
@@ -409,7 +428,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -425,7 +444,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -441,7 +460,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -457,7 +476,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -473,7 +492,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -489,7 +508,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -505,7 +524,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -521,7 +540,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -537,7 +556,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -553,7 +572,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -569,7 +588,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -585,7 +604,7 @@ class Grid extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -594,11 +613,14 @@ class Grid extends React.Component {
   }
 
   validateFormValues = () => {
+    const { isSwitched } = this.state;
     const { form } = this.props;
     const { getFieldsValue } = form;
     const formValuesHash = getFieldsValue();
-    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'bundleQuantity' && value[1])));
-    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 5){
+    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => {
+      return ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'bundleQuantity' && value[1]));
+    });
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 5) {
       return true;
     } else if (isEmpty(formValuesHash)) {
       return false;
@@ -637,14 +659,14 @@ class Grid extends React.Component {
   renderUploadFormControls = () => {
     const { form, uploadPurchaseOrder } = this.props;
     const { fetchingForUploading, vendors, fetching } = uploadPurchaseOrder;
-    const { fileList, fileColumns } = this.state;
+    const { fileList, fileColumns, disableSwitch, isSwitched } = this.state;
     const { getFieldDecorator, getFieldValue } = form;
     let vendorNamesList = [];
 
     const identityType = getFieldValue('identityType');
 
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
+      vendorNamesList = vendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
     }
@@ -654,24 +676,30 @@ class Grid extends React.Component {
     const isValid = this.validateFormValues();
     return (
       <div>
-        <div>
-          <Upload
-            fileList={fileList}
-            onRemove={this.clearFieldsAndFileData}
-            onChange={this.uploadFile}
-            beforeUpload={this.checkMultipleFileSelection}
-            {...this.uploadFileProps}>
-            <Button>
-              <Icon type='upload' /> Click to Upload Vendor File
-            </Button>
-          </Upload>
-        </div>
-        <div style={{ textAlign: 'center', marginTop: '15px' }}>
-          <Form>
+        <Form>
+          <div>
+            <Row type='flex'>
+              <Col span={8}>
+                <Upload
+                  fileList={fileList}
+                  onRemove={this.clearFieldsAndFileData}
+                  onChange={this.uploadFile}
+                  beforeUpload={this.checkMultipleFileSelection}
+                  {...this.uploadFileProps}>
+                  <Button>
+                    <Icon type='upload' /> Click to Upload Vendor File
+              </Button>
+                </Upload>
+              </Col>
+              <Col span={5}>
+                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Use File Name as PO #' checkedChildren='Use File Name as PO #' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
+              </Col>
+            </Row>
+          </div>
+          <div style={{ textAlign: 'center', marginTop: '15px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-
               <div style={{ flexGrow: 1 }}>
-                <h5>Identity Type <span style={{color:'red'}}>*</span></h5>
+                <h5>Identity Type <span style={{ color: 'red' }}>*</span></h5>
                 <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('identityType')(
                     <Select placeholder='Select Identity type'>
@@ -683,8 +711,8 @@ class Grid extends React.Component {
               </div>
 
               <div style={{ flexGrow: 1 }}>
-              <h5>Identity Column <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <h5>Identity Column <span style={{ color: 'red' }}>*</span></h5>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('identityColumn')(
                     <Select
                       allowClear
@@ -714,7 +742,7 @@ class Grid extends React.Component {
 
               <div style={{ flexGrow: 1 }}>
                 <h5>SellerSKU</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('sellerSku')(
                     <Select
                       allowClear
@@ -729,7 +757,7 @@ class Grid extends React.Component {
 
               <div style={{ flexGrow: 1 }}>
                 <h5>Buy Qty (in Singles)</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('buyQuantity')(
                     <Select
                       allowClear
@@ -744,7 +772,7 @@ class Grid extends React.Component {
 
               <div style={{ flexGrow: 1 }}>
                 <h5>Case Quantity</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('caseQuantity')(
                     <Select
                       allowClear
@@ -758,8 +786,8 @@ class Grid extends React.Component {
               </div>
 
               <div style={{ flexGrow: 1 }}>
-                <h5>Bundle Quantity <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <h5>Bundle Quantity <span style={{ color: 'red' }}>*</span></h5>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('bundleQuantity')(
                     <Select
                       allowClear
@@ -775,8 +803,8 @@ class Grid extends React.Component {
             </div>
             <Row>
               <Col span={3}>
-                <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <h5>Unit Cost <span style={{ color: 'red' }}>*</span></h5>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('unitCost')(
                     <Select
                       allowClear
@@ -790,7 +818,7 @@ class Grid extends React.Component {
               </Col>
               <Col span={3}>
                 <h5>Ship Fee</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('shipFee')(
                     <Select
                       allowClear
@@ -803,8 +831,8 @@ class Grid extends React.Component {
                 </Form.Item>
               </Col>
               <Col span={4}>
-                <h5>Vendor <span style={{color:'red'}}>*</span></h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <h5>Vendor <span style={{ color: 'red' }}>*</span></h5>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('vendorId')(
                     <Select
                       loading={fetching}
@@ -819,13 +847,13 @@ class Grid extends React.Component {
 
               <Col span={4}>
                 <h5>Vendor SKU</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('vendorSku')(
                     <Select
-                    allowClear
-                    showSearch
-                    optionFilterProp='children'
-                    onChange={this.selectVendorSku}>
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectVendorSku}>
                       {columnOptions}
                     </Select>
                   )}
@@ -834,7 +862,7 @@ class Grid extends React.Component {
 
               <Col span={4}>
                 <h5>Product Title</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('productTitle')(
                     <Select
                       allowClear
@@ -849,7 +877,7 @@ class Grid extends React.Component {
 
               <Col span={3}>
                 <h5>Min Price</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('minPrice')(
                     <Select
                       allowClear
@@ -864,7 +892,7 @@ class Grid extends React.Component {
 
               <Col span={3}>
                 <h5>Max Price</h5>
-                <Form.Item style={{width: '90%', marginBottom: '3px'}}>
+                <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('maxPrice')(
                     <Select
                       allowClear
@@ -877,21 +905,21 @@ class Grid extends React.Component {
                 </Form.Item>
               </Col>
             </Row>
-            <div style={{textAlign: 'center'}}>
+            <div style={{ textAlign: 'center' }}>
               <Form.Item>
                 <Button
-                disabled={!isValid}
-                htmlType='submit'
-                icon='upload'
-                loading={fetchingForUploading}
-                onClick={this.handleSubmit}
-                type="primary">
+                  disabled={!isValid}
+                  htmlType='submit'
+                  icon='upload'
+                  loading={fetchingForUploading}
+                  onClick={this.handleSubmit}
+                  type="primary">
                   {fetchingForUploading ? 'Uploading' : 'Upload'}
                 </Button>
               </Form.Item>
             </div>
-          </Form>
-        </div>
+          </div>
+        </Form>
       </div>
     );
   }
@@ -911,8 +939,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Purchase Order'
         />
-        <div style={{ height: 'calc(100% - 54px)'}}>
-          <div style={{ height: '100%', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px'}}>
+        <div style={{ height: 'calc(100% - 54px)' }}>
+          <div style={{ height: '100%', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
             {this.renderContentForUploadPO()}
           </div>
         </div>

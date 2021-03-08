@@ -17,9 +17,6 @@
 case @environment
 
 when 'production'
-  every 5.minutes do
-    runner "PullAsinSellerWorker.perform_async()", :environment => :production
-  end
 
   every 4.hours do
     rake "reports:run_real_time", :environment => :production
@@ -145,17 +142,17 @@ when 'production'
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
 
-  # every '0 0 5 * *' do
-  #   rake "pay_invoices:storage_and_removal_invoices", :environment => :production
-  # end
+  every '0 0 5 * *' do
+    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  end
 
   every 1.day, at: '05:00 am' do
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
   end
 
-  # every 1.day, at: '09:00 am' do
-  #   runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
-  # end
+  every 1.day, at: '09:00 am' do
+    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+  end
 
   every 1.day, at: '12:00 pm' do
    runner "UserStatWorker.perform_async", :environment => :production
@@ -187,6 +184,18 @@ when 'production'
 
   every 1.day, at: '11:00 pm' do
     runner "WorkOrderStatsService.new.send_emails", environment: :production
+  end
+
+  every 1.day, at: '12:05 am' do
+    runner "ChargeSubscription.new.generate_workers", environment: :production
+  end
+
+  every 1.day, at: '11:45 pm' do
+    rake "quickbooks:stats_about_qb_charges", environment: :production
+  end
+
+  every 1.day, at: '11:40 pm' do
+    rake "quickbooks:stats_about_qb_active_users", environment: :production
   end
 
 when 'staging'

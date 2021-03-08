@@ -293,26 +293,25 @@ class Grid extends React.Component {
               );
             }
             else {
-              return;
-              // return (
-              //   <Tooltip title='Charge Amount'>
-              //     <Button
-              //       size='small'
-              //       onClick={() => {
-              //         if (id) {
-              //           this.calculateTotalInvoiceBalance(id);
-              //         } else {
-              //           notification.warning({
-              //             message: 'CHARGE INVOICE',
-              //             description: 'InvoiceID does not exist !',
-              //             top: 60
-              //           });
-              //         }
-              //       }}>
-              //       <Icon type='dollar' />
-              //     </Button>
-              //   </Tooltip>
-              // );
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    size='small'
+                    onClick={() => {
+                      if (id) {
+                        this.calculateTotalInvoiceBalance(id);
+                      } else {
+                        notification.warning({
+                          message: 'CHARGE INVOICE',
+                          description: 'InvoiceID does not exist !',
+                          top: 60
+                        });
+                      }
+                    }}>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
             }
           }
           return null;

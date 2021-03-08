@@ -31,19 +31,30 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
-export const getUserCards = ({ userId }) => (dispatch) => {
+export const getUserCards = (id) => (dispatch) => {
   dispatch({ type: 'GET_USER_CARDS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
+    url: `/api/v2/distro_charges/list_cards?user_id=${id}`
   }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      const { cards } = data;
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards.data });
+    const { success, cards } = data || {};
+    const { result, message, code } = cards || {};
+    let error = null;
+    if (code == 422) {
+      error = 'Not Authorized'
     }
-    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+    if (success && code !== 422) {
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: result });
+    } else {
+      notification.error({
+        message: 'GET USER CARDS FAILED',
+        description: error || 'Cards cannot be fetched',
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+    }
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
@@ -329,21 +340,18 @@ export const updatePendingPoIndices = ({ id, updateObj, changeWarehouse = null }
   });
 };
 
-export const addNewCard = ({ userId, token }) => (dispatch) => {
+export const addNewCard = ({ id, token }) => (dispatch) => {
   dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
 
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/add_card',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    params: {
+    data: {
       token,
-      user_id: userId
+      user_id: id
     }
   }).then(({ data }) => {
-    const { success, error, user } = data;
+    const { success, error } = data;
     if (success) {
       notification.success({
         message: 'Add New Card',
@@ -351,7 +359,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, user } });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, id } });
     }
     notification.error({
       message: 'Add New Card',
@@ -359,7 +367,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
       top: 65,
       duration: 4
     });
-    return dispatch({ type: 'ADD_NEW_CARD_FAILED', success });
+    return dispatch({ type: 'ADD_NEW_CARD_FAILED', payload: { success } });
   }).catch((error) => {
     notification.error({
       message: 'Add New Card',
@@ -376,9 +384,6 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/create_charge',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
     params: {
       amount,
       pending_po_index_id: pendingPoIndexId,
@@ -818,3 +823,49 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
     return dispatch({ type: 'UPDATE_VENDOR_INVOICE_AMOUNT_FAILED' });
   });
 };
+
+export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear }) => (dispatch) => {
+  dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    data: {
+      card: {
+        number: cardNumber,
+        expMonth: expiryMonth,
+        expYear: expiryYear,
+        cvc: cvc
+      }
+    }
+  }).then(({ data }) => {
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: "Access token has been successfully fetched",
+        top: 65
+      });
+      return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
+    }
+  })
+    .catch((error) => {
+      let errorMessage = null;
+      const { response } = error;
+      const { data } = response || {};
+      const { errors = [] } = data || {};
+
+      const errorMessages = errors.map(({ message }) => message);
+      if (errorMessages.length) errorMessage = errorMessages.join(', ');
+
+      notification.error({
+        message: 'GETTING TOKEN FAILED',
+        description: errorMessage || error.message,
+        top: 65
+      })
+      return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
+    })
+}

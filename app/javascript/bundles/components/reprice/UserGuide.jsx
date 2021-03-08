@@ -193,7 +193,7 @@ class Settings extends React.Component {
     const { is_repricer_enabled } = currentUser;
 
     const dontGoToDataSync =
-      !is_repricer_enabled && rest.title == "Tutn On Re-pricer";
+      !is_repricer_enabled && rest.title == "Turn On Repricer";
 
     return (
       <div id="mainDivForRepriceModule">

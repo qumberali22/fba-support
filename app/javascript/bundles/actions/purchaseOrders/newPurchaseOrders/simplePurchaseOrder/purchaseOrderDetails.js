@@ -219,7 +219,7 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
 
 export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
   dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST' });
-  
+
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/refresh',
@@ -347,7 +347,8 @@ export const createPurchaseOrder = (
   defaultCompanyAddress,
   defaultVendorAddress,
   vendorId
-) => (dispatch) => {
+) => (dispatch, getState) => {
+  const { po_name } = getState().purchaseOrderDetails;
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
   return axios({
     method: 'post',
@@ -356,10 +357,11 @@ export const createPurchaseOrder = (
       purchase_orders: JSON.stringify(purchaseOrderItemIds),
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
-      vendor_id: vendorId
+      vendor_id: vendorId,
+      po_code: po_name
     }
   }).then(({ data }) => {
-    const { success, pending_po_index: pendingPoIndex } = data;
+    const { success, pending_po_index: pendingPoIndex, message } = data;
 
     if (success) {
       notification.success({
@@ -371,14 +373,17 @@ export const createPurchaseOrder = (
     }
     notification.error({
       message: 'CREATE PURCHASE ORDER',
-      description: 'PO items could not be confirmed successfully',
+      description: message || 'PO items could not be confirmed successfully',
       top: 65
     });
     return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     notification.error({
       message: 'CREATE PURCHASE ORDER',
-      description: error.message,
+      description: message || error.message,
       top: 65
     });
 
@@ -773,3 +778,8 @@ export const getExportPurchaseOrderDetails = (vendorId, without_pagination) => (
       return { error };
     });
 };
+
+export const setPoName = (value) => (dispatch) => {
+
+  dispatch({ type: 'SET_PO_NAME', payload: { po_name: value } })
+}

@@ -19,5 +19,6 @@ Webpacker::Compiler.env['USER_ID']='5e79a4ea115fe3e9c8fce9ba'
 Webpacker::Compiler.env['PLAID_PUBLIC_KEY']='10df8d16a198ad29188d6ca695250b'
 Webpacker::Compiler.env['PLAID_PRODUCTS']='transactions'
 Webpacker::Compiler.env['PLAID_ENV']='sandbox'
+Webpacker::Compiler.env['INTUIT_URL']='https://sandbox.api.intuit.com'
 
 Webpacker::DevServerRunner.run(ARGV)

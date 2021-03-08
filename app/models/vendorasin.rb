@@ -75,9 +75,8 @@
 #  availability_amazon      :string(25)       default("")
 #  isbn                     :string(255)
 #  prep_instructions        :string(255)
-#  is_category_scraped      :boolean          default(FALSE)
-#  main_category            :string(255)
-#  sub_category             :string(255)
+#  dm_status                :string(255)
+#  dm_message               :text(65535)
 #
 # Indexes
 #
@@ -292,7 +291,7 @@ class Vendorasin < ApplicationRecord
   end
 
 
-  def as_json(options={order_id: "" })
+  def as_json(options={order_id: "", asin_seller_required: false })
     super.tap do |hash|
       if options[:order_id].present?
         hash["asin_with_cost"] = options[:order_id].present? ? asin_with_costs.find_by_order_id(options[:order_id]).as_json() : nil
@@ -300,6 +299,8 @@ class Vendorasin < ApplicationRecord
 
         hash["vendorskus"] = ppos.pluck("vendoritems.vendorsku").reject(&:blank?)
       end
+
+      hash["asin_seller"] = asin_sellers&.first if options[:asin_seller_required]
     end
   end
 
