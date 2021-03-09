@@ -36,6 +36,7 @@
 #  inactive           :boolean          default(FALSE)
 #  supplier_prefix    :string(255)      default("")
 #  po_refresh_at      :datetime
+#  file_as_po_name    :string(255)
 #
 # Indexes
 #
