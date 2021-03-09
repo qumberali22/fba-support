@@ -48,6 +48,17 @@ class SubscriptionInvoice < ApplicationRecord
     user.update(valid_subscription: !(invoice_expired))
   end
 
+  def update_information_by_qb(subscription, charge)
+    update(
+      invoice_name: "#{user.full_name} - Subscription Invoice - #{invoice_from.strftime('%d/%b/%y')} - #{invoice_to.strftime('%d/%b/%y')}",
+      invoice_type: "subscription_cycle",
+      amount_due: 0.0,
+      amount_paid: charge[:result]["amount"],
+      status: (charge[:result]["status"] == "CAPTURED") ? "paid" : charge[:result]["status"],
+      description: charge[:result]["description"]
+    )
+  end
+
   def unpaid?
     ["open", "uncollectible"].include?(status)
   end
