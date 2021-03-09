@@ -325,6 +325,7 @@ Rails.application.routes.draw do
           get :all_plans
           post :subscribe_to_plan
           delete :delete_card
+          post :charge_subscription_manually
         end
       end
       resources :distro_charges do
