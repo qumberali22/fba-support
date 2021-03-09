@@ -186,8 +186,8 @@ class AffiliateInvoiceService
       total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
     end
 
-    prep_fee, work_orders_quantity = order_prep_fee(principal_quantity_sum, work_orders_quantity, seller_sku.prep_fee)
-    beta_prep_fee, beta_work_orders_quantity = order_prep_fee(principal_quantity_sum, beta_work_orders_quantity, seller_sku.prep_fee)
+    prep_fee, work_orders_quantity = order_prep_fee(principal_quantity_sum, work_orders_quantity, seller_sku.prep_fee, order_type)
+    beta_prep_fee, beta_work_orders_quantity = order_prep_fee(principal_quantity_sum, beta_work_orders_quantity, seller_sku.prep_fee, order_type)
     prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
     sales_price_profit = (principal_amount_sum - total_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - prep_fee)
     beta_sales_price_profit = (principal_amount_sum - total_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - beta_prep_fee)
@@ -221,7 +221,7 @@ class AffiliateInvoiceService
     type
   end
 
-  def order_prep_fee(amz_order_quantity, work_orders_quantity, sku_prep_fee)
+  def order_prep_fee(amz_order_quantity, work_orders_quantity, sku_prep_fee, order_type)
     order_prep_fee = 0
     if work_orders_quantity >= amz_order_quantity
       order_prep_fee = amz_order_quantity * sku_prep_fee
@@ -229,6 +229,7 @@ class AffiliateInvoiceService
       order_prep_fee = work_orders_quantity * sku_prep_fee
     end
     work_orders_quantity -= amz_order_quantity
+    order_prep_fee = order_prep_fee * -1 if order_type == "Refund"
     [order_prep_fee, work_orders_quantity]
   end
 end
