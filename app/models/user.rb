@@ -60,11 +60,16 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
+#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
 #  qb_customer_id                   :string(255)
 #  default_qb_source_id             :string(255)
 #  distro_qb_customer_id            :string(255)
@@ -139,6 +144,8 @@ class User < ApplicationRecord
   has_one   :po_stat
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
+  validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
+  validates :walmart_secret_key,   uniqueness: true, allow_nil: true, allow_blank: true
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
@@ -744,5 +751,27 @@ class User < ApplicationRecord
         data: { user_id: id, error: "Error in Repricer #{e}"}
       )
     end
+  end
+
+  def account_title_for_lister(account_type='Walmart')
+    "#{account_type}-#{user_name}".upcase
+  end
+
+  def walmart_creds
+    {
+      consumer_key: walmart_consumer_key,
+      secret_key: walmart_secret_key
+    }
+  end
+
+  def amazon_creds
+    {
+      "seller_id": seller_id,
+      "mws_access_token": mws_access_token
+    }
+  end
+
+  def walmart_credentials_present?
+    walmart_consumer_key and walmart_secret_key
   end
 end

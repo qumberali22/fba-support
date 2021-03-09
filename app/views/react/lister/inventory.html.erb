@@ -1,0 +1,17 @@
+
+<style>
+	#inventory-grid{
+		height: 100%;
+	}
+
+	#inventory-grid .ant-spin-nested-loading {
+		height: calc(100%);
+	}
+	#inventory-grid .ant-spin-nested-loading .ant-spin-container{
+		height: 100%
+	}
+	#ListerApp-parent-component {
+		height: 100%
+	}
+</style>
+<%= react_component("ListerApp", props: { currentUser: { id: current_user.id } }, prerender: false, id: "ListerApp-parent-component") %>

@@ -255,6 +255,8 @@ Rails.application.routes.draw do
         collection do
           get :presiged_url
           post :initiate_file_processing
+          post :submit_walmart_file
+          post :potential_matches
         end
         member do
           get :processing
@@ -824,6 +826,9 @@ Rails.application.routes.draw do
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
   get '/react/reprice/user-guide' => 'react/reprice#user_guide'
   get '/react/reprice/walk-through' => 'react/reprice#walk_through'
+  get '/react/lister/upload' => 'react/lister#index'
+  get '/react/lister/inventory' => 'react/lister#inventory'
+  get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
   get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
