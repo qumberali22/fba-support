@@ -15,6 +15,8 @@ class ApplicationController < ActionController::Base
     return unless current_user
     if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?) || current_user.warehouse_worker?
       # DO NOTHING
+    elsif !(current_user.valid_subscription) && current_user.qb_subscription.present? && (current_user.qb_subscription.charge_status != "CAPTURED") && (current_user.default_qb_source_id.present?)
+      redirect_to react_payments_path, flash: { alert: "Your subscription payment is declined, please add a valid payment details (Credit Card)!"} if current_user.is_not_special_user?
     elsif !(current_user.valid_subscription) || current_user.qb_subscription.blank?
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"} if current_user.is_not_special_user?
       return

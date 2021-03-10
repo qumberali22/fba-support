@@ -775,4 +775,17 @@ class User < ApplicationRecord
   def walmart_credentials_present?
     walmart_consumer_key and walmart_secret_key
   end
+
+  def charge_subscription_if_declined
+    return unless qb_subscription
+    return if ((trial_start_at + 30.days) > DateTime.now) && trial_subscription_id == qb_subscription.id
+    if (qb_subscription.charge_status != "CAPTURED")
+      plan = qb_subscription.qb_plan
+      sales_stats = sales_data(Time.now - 1.month, Time.now)
+      amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
+      charge = ChargeSubscription.new.charge_from_qb(amount, self, qb_subscription, plan)
+      update_columns(valid_subscription: true) if charge[:result]["status"] == "CAPTURED"
+    end
+  end
+
 end
