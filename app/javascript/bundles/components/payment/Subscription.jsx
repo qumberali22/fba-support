@@ -139,7 +139,7 @@ class Subscription extends React.Component {
     if ((name == 'Premium' && qb_charge_id == null && todayDate > 0)) {
       return
     } else if (qb_charge_id) {
-      if (charge_status == 'DECLINED') {
+      if (charge_status !== 'CAPTURED') {
         return (
           <Button
             type="danger"
