@@ -123,4 +123,10 @@ class Api::V3::FilesController < ActionController::API
     render json: {message: "Progress and Status Updated!"}
   end
 
+  def update_ecs_task_id
+    @file_upload = FileUpload.where("file_url LIKE :search", search: "%#{params[:key]}%").first
+    @file_upload.update(ecs_task_id: params[:ecs_task_id])
+    render json: {message: "ECS Task Id Updated Successfully!"}
+  end
+
 end

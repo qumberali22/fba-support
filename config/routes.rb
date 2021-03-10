@@ -663,6 +663,7 @@ Rails.application.routes.draw do
           post :vendorasin_bulk_update_fees
           patch :update_file_progress
           patch :update_file_progress_status
+          patch :update_ecs_task_id
         end
       end
     end
