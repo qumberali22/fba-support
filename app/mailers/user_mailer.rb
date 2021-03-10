@@ -423,4 +423,10 @@ class UserMailer < ApplicationMailer
     mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Active Users Stats!")
   end
 
+  def qb_subscription_charge_failed_notifier(error_message, subscription)
+    @error_message = error_message
+    @subscription = subscription
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Subscription Charge Failed!")
+  end
+
 end

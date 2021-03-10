@@ -26,6 +26,7 @@
 #  inbound_fee                      :float(24)
 #  real_prep_fee                    :boolean          default(FALSE)
 #  prep_details_last_processed_at   :datetime
+#  ecs_task_id                      :string(255)
 #
 # Indexes
 #

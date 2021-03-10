@@ -111,7 +111,7 @@ class AffiliateInvoiceService
     sheet_1.add_row ["Total Sales", total_sales_by_merchant.round(2), total_sales_by_amazon.round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Refunded Sales", total_refunded_sales_by_merchant.round(2), total_refunded_sales_by_amazon.round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Product Cost", (total_product_cost_by_merchant * -1).round(2), (total_product_cost_by_amazon * -1).round(2)], b: true, sz: 15, a: true
-    sheet_1.add_row ["Total Refunded Cost", (total_refunded_product_cost_by_merchant.round(2) * -1), (total_refunded_product_cost_by_amazon.round(2) * -1)], b: true, sz: 15, a: true
+    sheet_1.add_row ["Total Refunded Cost", total_refunded_product_cost_by_merchant.round(2), total_refunded_product_cost_by_amazon.round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Amazon Fees", (total_stats_fulfilled_by_merchant[0].to_f + total_stats_fulfilled_by_merchant[1].to_f + total_stats_fulfilled_by_merchant[2].to_f).round(2), (total_stats_fulfilled_by_amazon[0].to_f + total_stats_fulfilled_by_amazon[1].to_f + total_stats_fulfilled_by_amazon[2].to_f).round(2) ], b: true, sz: 15, a: true
     sheet_1.add_row ["Shipping Fee", 0.0, ((pallet_charges + shipping_handling_charges) * -1).round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Prep and Pack Fee", 0.0, (total_stats[7].to_f * -1).round(2)], b: true, sz: 15, a: true
@@ -185,12 +185,16 @@ class AffiliateInvoiceService
     else
       total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
     end
-
+    t_pack_cost = if order_type == "Refund"
+                    total_pack_cost * - 1
+                  else
+                    total_pack_cost
+                  end
     prep_fee, work_orders_quantity = order_prep_fee(principal_quantity_sum, work_orders_quantity, seller_sku.prep_fee, order_type)
     beta_prep_fee, beta_work_orders_quantity = order_prep_fee(principal_quantity_sum, beta_work_orders_quantity, seller_sku.prep_fee, order_type)
     prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
-    sales_price_profit = (principal_amount_sum - total_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - prep_fee)
-    beta_sales_price_profit = (principal_amount_sum - total_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - beta_prep_fee)
+    sales_price_profit = (principal_amount_sum - t_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - prep_fee)
+    beta_sales_price_profit = (principal_amount_sum - t_pack_cost + amazon_fee_sum + amazon_promotions_sum + amazon_financials_sum - beta_prep_fee)
     { amazon_order_id: amazon_order_id, order_type: order_type,
       sales_units: principal_quantity_sum, sales_amount: principal_amount_sum.round(2),
       total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2),
