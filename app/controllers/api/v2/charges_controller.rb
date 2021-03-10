@@ -290,17 +290,17 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def charge_subscription_manually
-    subscription = QbSubscription.find_by_id(params[:subscription_id])
-    ((render json: {success: false, message: "Invalid Subscription ID!"}, status: 422);return) if subscription.blank?
+    subscription = QbSubscription.find_by_id(params[:charge][:subscription_id])
+    ((render json: {success: false, message: "Invalid Subscription ID!"}, status: 422);return) unless subscription
     user = subscription.user
     ((render json: {success: false, message: "Trial didn't complete yet!"}, status: 422);return) if ((user.trial_start_at + 30.days) > DateTime.now) && user.trial_subscription_id == subscription.id
     ((render json: {success: false, message: "Subscription is already charged!"}, status: 422);return) if (subscription.charge_status == "CAPTURED")
     plan = subscription.qb_plan
     sales_stats = user.sales_data(Time.now - 1.month, Time.now)
     amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
-    charge = ChargeSubscription.new.charge_from_qb(amount, user, subscription)
+    charge = ChargeSubscription.new.charge_from_qb(amount, user, subscription, plan)
     if charge[:result]["status"] == "CAPTURED"
-      update_columns(valid_subscription: true)
+      user.update_columns(valid_subscription: true)
       render json: {success: true, message: "Subscription Charged successfully!"}, status: 200
     else
       render json: {success: true, message: "#{charge[:result]['status']}, #{charge[:message]}"}, status: 422
