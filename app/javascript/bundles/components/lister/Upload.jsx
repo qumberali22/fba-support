@@ -239,13 +239,17 @@ class UploadForm extends React.Component {
     {
       headerName: 'Source Title',
       field: 'source_title',
-      // width : 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Destination Title',
       field: 'destination_title',
-      // width : '',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Listing Status',
+      field: 'listing_status',
+      width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }
   ]
