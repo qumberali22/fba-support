@@ -131,6 +131,31 @@ class Subscription extends React.Component {
     </Button>
   );
 
+  showRetryInvoice = (name, subscription_id, trial_end) => {
+    const { subscriptionProps } = this.props
+    const { retryInvoice } = subscriptionProps || {}
+    const todayDate = moment().diff(trial_end, 'minutes')
+    if (!(name == 'Premium' && subscription_id == null && todayDate > 0)) {
+      return
+    } else {
+      return (
+        <Button
+          type="danger"
+          style={{
+            hight: '40px',
+            marginTop: '20px',
+            marginLeft: '1.8rem',
+            backgroundColor: '#f5222d',
+            color: '#fff'
+          }}
+          onClick={() => { retryInvoice(subscription_id) }}
+        >
+          Retry Invoice
+        </Button>
+      )
+    }
+  }
+
   render() {
     const { subscriptionProps } = this.props;
     const { getSubscription, deleteSubscription, payment, current_user } = subscriptionProps || {};
@@ -139,7 +164,8 @@ class Subscription extends React.Component {
     const { trial_subscription_id } = current_user || {}
 
 
-    const { id: subscriptionId, loading, trial_end, trial_start, next_charge_on } = active_subscription == null ? cancelled_subscription || {} : active_subscription || {};
+    const { id: subscriptionId, loading, trial_end, trial_start, next_charge_on, plan } = active_subscription == null ? cancelled_subscription || {} : active_subscription || {};
+    const { name } = plan || {};
 
     if (loading) {
       return (
@@ -165,7 +191,11 @@ class Subscription extends React.Component {
                     ? (null)
                     : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
                 }
+                {
+                  this.showRetryInvoice(name, subscriptionId, trial_end)
+                }
               </div>
+
             </Col>
           </React.Fragment>
         </Row>
