@@ -117,7 +117,7 @@ class Subscription extends React.Component {
     const { retryInvoice, getSubscription } = subscriptionProps || {}
     const todayDate = moment().diff(trial_end, 'minutes')
 
-    if ((name == 'Premium' && qb_charge_id == null && todayDate > 0)) {
+    if ((name == 'Premium' && todayDate > 0 && (qb_charge_id == null || charge_status !== 'CAPTURED'))) {
       return (
         <Button
           type="danger"
@@ -133,26 +133,6 @@ class Subscription extends React.Component {
           Retry Invoice
         </Button>
       )
-    } else if (qb_charge_id) {
-      if (charge_status !== 'CAPTURED') {
-        return (
-          <Button
-            type="danger"
-            style={{
-              hight: '40px',
-              marginTop: '20px',
-              marginLeft: '1.8rem',
-              backgroundColor: '#f5222d',
-              color: '#fff'
-            }}
-            onClick={() => { retryInvoice(subscription_id).then((({ payload: { success } }) => success ? getSubscription() : null)) }}
-          >
-            Retry Invoice
-          </Button>
-        )
-      } else {
-        return
-      }
     } else {
       return
     }
