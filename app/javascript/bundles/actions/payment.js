@@ -768,14 +768,14 @@ export const retryInvoice = (subscription_id) => (dispatch, getState) => {
         description: message || 'Invoice Successfull',
         top: 65
       });
-      return dispatch({ type: 'RETRY_INVOICE_SUCCESS' })
+      return dispatch({ type: 'RETRY_INVOICE_SUCCESS', payload: { success } })
     } else {
       notification.error({
         message: 'RETRY INVOICE',
         description: message || 'Invoice Failed',
         top: 65
       });
-      dispatch({ type: 'RETRY_INVOICE_FAILED' })
+      dispatch({ type: 'RETRY_INVOICE_FAILED', payload: { success } })
     }
   }).catch((error) => {
     const { response } = error || {};
