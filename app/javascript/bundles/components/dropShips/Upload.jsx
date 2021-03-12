@@ -420,7 +420,7 @@ class UploadForm extends React.Component {
           ]}
         />
         <div style={{ height: 'calc(100% - 54px)', padding: '10px' }}>
-          <div style={{ height: '30%', padding: '0 23px' }}>
+          <div style={{ height: '20rem', padding: '0 23px' }}>
             {this.renderContentForUploadDropShip()}
           </div>
         </div>
