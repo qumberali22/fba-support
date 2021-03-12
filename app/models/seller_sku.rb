@@ -322,7 +322,7 @@ class SellerSku < ApplicationRecord
     @item_available_in_inventory_for_hash ||= {}
     return @item_available_in_inventory_for_hash[days] if !(@item_available_in_inventory_for_hash[days]).to_i.zero?
 
-    @item_available_in_inventory_for_hash[days] = inventory_histories.with_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
+    @item_available_in_inventory_for_hash[days] = days - inventory_histories.without_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
   end
 
   def re_order_amount(days = 30)

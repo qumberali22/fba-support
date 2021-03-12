@@ -26,6 +26,7 @@ class InventoryHistory < ApplicationRecord
 
   scope :within_days, -> (count = 30) { where(created_at: (Time.now - count.to_i.days)..(Time.now)) }
   scope :with_stock, -> { where.not(total_quantity: 0) }
+  scope :without_stock, -> { where(total_quantity: 0) }
 
   def self.generate_dummy_data
     days = []
