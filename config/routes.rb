@@ -833,10 +833,6 @@ Rails.application.routes.draw do
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
-  # get '/react/drop-ships' => 'react/drop_ships#upload_drop_ship'
-  # get '/react/drop-ships/orders' => 'react/drop_ships#upload_drop_ship'
-  # get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
-  # get '/react/drop-ships/orders' => 'react/drop_ships#index'
 
   namespace :react do
     resources :seller_skus do

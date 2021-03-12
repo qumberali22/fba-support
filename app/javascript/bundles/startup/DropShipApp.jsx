@@ -46,11 +46,7 @@ class DropShipApp extends Component {
               <TabPane tab="PRODUCT RESEARCH" key="Upload" forceRender={true} style={{ height: (this.state.componentHeight == 'Upload') ? '100%' : '0px' }}>
                 {this.state.componentHeight == 'Upload' ? <UploadDropShipContainer {...this.props} /> : null}
               </TabPane>
-
             </Tabs>
-            {/* <ContainerRoute exact path="/react/drop-ships/upload" component={UploadDropShipContainer} /> */}
-            {/* <ContainerRoute exact path="/react/drop-ships" component={DropShipsGridContainer} /> */}
-            {/* <ContainerRoute exact path="/react/drop-ships/orders" component={OrdersDropShip} /> */}
           </Switch>
         </BrowserRouter>
       </Provider>
