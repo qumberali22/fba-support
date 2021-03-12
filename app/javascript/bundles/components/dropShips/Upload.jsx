@@ -274,7 +274,7 @@ class UploadForm extends React.Component {
             </Button>
           </div>
         </div>
-        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+        <div style={{ textAlign: 'center', marginTop: '20px', height: '100%' }}>
           <Form layout='inline'>
             <Row>
               <Col span={6}>
@@ -292,7 +292,8 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={(columnName) => this.selectIdentifier(columnName, 'amazon_identifier')}>
+                      onChange={(columnName) => this.selectIdentifier(columnName, 'amazon_identifier')}
+                    >
                       {columnOptions}
                     </Select>
                   )}
@@ -419,7 +420,7 @@ class UploadForm extends React.Component {
           ]}
         />
         <div style={{ height: 'calc(100% - 54px)', padding: '10px' }}>
-          <div style={{ height: '10%' }}>
+          <div style={{ height: '20rem', padding: '0 23px' }}>
             {this.renderContentForUploadDropShip()}
           </div>
         </div>
