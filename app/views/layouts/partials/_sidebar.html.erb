@@ -270,23 +270,12 @@
 				</li>
 			<% end %>
 
-			<li class="<%= 'active' if controller?('react/drop_ships') %>">
-				<a href='#drop_ships' data-toggle="collapse">
-					<em class="fa fa-wpforms"></em>
-					<span>Drop Ship</span>
-				</a>
-				<ul id="drop_ships" class="nav sidebar-subnav collapse">
-					<li class="<%= 'active' if controller?('react/drop_ships') && action?('upload_drop_ship')%>">
-						<%= link_to 'Upload', react_drop_ships_upload_path %>
-					</li>
-					<li class="<%= 'active' if controller?('react/drop_ships') && action?('drop_ships_grid')%>">
-						<%= link_to 'Products', react_drop_ships_path %>
-					</li>
-					<li class="<%= 'active' if controller?('react/drop_ships') && action?('index')%>">
-						<%= link_to 'Orders', react_drop_ships_orders_path %>
-					</li>
-				</ul>
-			</li>
+				<li class="<%= 'active' if controller?('react/drop_ships') %>">
+					<%= link_to react_drop_ships_upload_path do  %>
+						<em class="fa fa-tags"></em>
+						<span>Drop Ships</span>
+					<% end %>
+				</li>
 
 			<li class="<%= 'active' if controller?('companies') || controller?('registrations') %>">
 				<a href="#setting" title="Setting" data-toggle="collapse">

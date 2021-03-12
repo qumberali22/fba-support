@@ -267,14 +267,13 @@ class Orders extends Component {
     getOrders()
   }
 
-
   render() {
     const { fetchingForOrders, orders, pagination, total_records, combine_stats, fetchingCombinedStats } = this.props;
 
     return (
       <Fragment>
 
-        <div style={{ height: 'calc(100% - 61px)', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ height: 'calc(100% - 55px)', marginLeft: '-20px', marginRight: '-20px' }}>
           <PageHeader
             style={{ height: '54px' }}
             title="Orders"
@@ -313,9 +312,9 @@ class Orders extends Component {
               />
             ]}
           />
-          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 125px )' }}>
+          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 180px )' }}>
             <Spin tip="Lodaing ....." spinning={fetchingForOrders} size="large">
-              <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
+              <div className="ag-theme-balham" style={{ height: '100%', padding: '0 23px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -335,7 +334,7 @@ class Orders extends Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginBottom: '3px', height: '23px' }}>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination
