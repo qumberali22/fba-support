@@ -71,25 +71,30 @@ class PaymentForm extends React.Component {
                 cvc
               } = values;
 
-              const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
-              const a = applyEncodingToValues({
-                value: cardNumber,
-                firstDigitOfUserId
-              });
-              const b = applyEncodingToValues({
-                value: expiryMonth,
-                firstDigitOfUserId
-              });
-              const c = applyEncodingToValues({
-                value: expiryYear,
-                firstDigitOfUserId
-              });
-              const d = applyEncodingToValues({
-                value: cvc,
-                firstDigitOfUserId
-              });
+              // const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
+              // const a = applyEncodingToValues({
+              //   value: cardNumber,
+              //   firstDigitOfUserId
+              // });
+              // const b = applyEncodingToValues({
+              //   value: expiryMonth,
+              //   firstDigitOfUserId
+              // });
+              // const c = applyEncodingToValues({
+              //   value: expiryYear,
+              //   firstDigitOfUserId
+              // });
+              // const d = applyEncodingToValues({
+              //   value: cvc,
+              //   firstDigitOfUserId
+              // });
 
-              const obj = JSON.stringify({ a, b, c, d });
+              const obj = JSON.stringify({ 
+                a: cardNumber,
+                b: expiryMonth, 
+                c: expiryYear, 
+                d: cvc 
+              });
               const misc = Buffer.from(obj).toString("base64");
 
               saveMisc({ userId: id, misc }).then(({ status }) => {
