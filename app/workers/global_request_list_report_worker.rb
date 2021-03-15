@@ -42,7 +42,12 @@ class GlobalRequestListReportWorker
             report_read_status = "ready"
           end
           if response["ReportProcessingStatus"].to_s == "_CANCELLED_" || response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
-            report_read_status = "read"
+            if report.report_type == "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_"
+              report_id = LatestAmazonReportService.new(user).get_report[:report_id]
+              report_read_status = report_id.present? ? "ready" : "read"
+            else
+              report_read_status = "read"
+            end
           end
           done_no_data = response["ReportProcessingStatus"].to_s == "_DONE_NO_DATA_"
           report.update(report_id: report_id, report_read_status: report_read_status, done_no_data: done_no_data, attempt: attempt)
