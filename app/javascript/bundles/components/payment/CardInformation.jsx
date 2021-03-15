@@ -187,7 +187,7 @@ class CardInformation extends React.Component {
                   actions={[
                     <Button
                       type='primary'
-                      // disabled={!selectedPlan}
+                      disabled={!selectedPlan}
                       loading={loading}
                       onClick={this.submit}>
                       {loading ? 'Submitting' : 'Submit'}
