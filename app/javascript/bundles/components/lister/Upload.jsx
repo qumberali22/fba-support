@@ -6,8 +6,6 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
 
-import upload from '../../actions/utils/uploadJsonToS3';
-
 const { Option } = Select;
 message.config({ top: 60 });
 
@@ -17,7 +15,8 @@ class UploadForm extends React.Component {
     uploadedFileData: [],
     fileColumns: [],
     fileData: [],
-    columnOptions: []
+    columnOptions: [],
+    source_type: ['Walmart', 'Amazon'],
   }
   componentDidMount() {
     const { getDataForGrid, currentUser } = this.props || {};
@@ -100,10 +99,15 @@ class UploadForm extends React.Component {
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
+        const { destinationUrl, sourceUrl, destination_type, source_type } = values || {};
+        const something = {
+          destinationUrl,
+          sourceUrl
+        }
 
         const dataToBeUploaded = fileData.map((data) => {
           const formattedObject = {};
-          Object.entries(values).forEach(([key, value]) => {
+          Object.entries(something).forEach(([key, value]) => {
             const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
             if (value == csvKey) {
               formattedObject[key] = csvValue;
@@ -121,7 +125,7 @@ class UploadForm extends React.Component {
           json: dataToBeUploaded,
           url: '/api/v2/file_uploads/presiged_url',
           onSuccess: ({ url }) => {
-            submitWalkmartFile({ url }).then(({ isSuccess }) => {
+            submitWalkmartFile({ url, source_type, destination_type }).then(({ isSuccess }) => {
               if (!isSuccess) return;
               this.clearFieldsAndFileData();
             })
@@ -270,16 +274,34 @@ class UploadForm extends React.Component {
     getDataForGrid(id)
   }
 
+  changeSourceTypeHandler = (columnName, mappingKey) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { source_type } = this.state;
+    const formValue = formValuesHash[mappingKey];
+    let excludedList = [];
+    excludedList = source_type.filter((col) => col !== columnName);
+
+    if (formValue) {
+      excludedList.push(formValue);
+    }
+    this.setState({ source_type: excludedList });
+  }
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    const { fileList, fileColumns } = this.state;
+    const { fileList, fileColumns, source_type } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
     });
+
+    const source_type_columns = source_type.map((column, index) => {
+      return <Option value={column} key={index}>{column}</Option>
+    })
 
     return (
       <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -314,7 +336,56 @@ class UploadForm extends React.Component {
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
                       <Row>
-                        <Col span={12}>
+                        <Col span={6}>
+                          <h5>Source Type <span style={{ color: 'red' }}>*</span></h5>
+                          <Form.Item style={{ width: '95%' }}>
+                            {
+                              getFieldDecorator('source_type', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select the Source Type'
+                                  }
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.changeSourceTypeHandler(columnName, 'source_type')}
+                                >
+                                  {source_type_columns}
+                                </Select>
+                              )
+                            }
+                          </Form.Item>
+                        </Col>
+                        <Col span={6}>
+                          <h5>Destination Type <span style={{ color: 'red' }}>*</span></h5>
+                          <Form.Item style={{ width: '95%' }}>
+                            {
+                              getFieldDecorator('destination_type', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select the Destination Type'
+                                  }
+                                ],
+
+                              })(
+                                <Select
+                                  allowClear
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'destination_type')}
+                                >
+                                  {source_type_columns}
+                                </Select>
+                              )
+                            }
+                          </Form.Item>
+                        </Col>
+                        <Col span={6}>
                           <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
                           <Form.Item style={{ width: '95%' }}>
                             {getFieldDecorator('sourceUrl', {
@@ -337,7 +408,7 @@ class UploadForm extends React.Component {
                           </Form.Item>
                         </Col>
 
-                        <Col span={12}>
+                        <Col span={6}>
                           <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
                           <Form.Item style={{ width: '95%' }}>
                             {getFieldDecorator('destinationUrl', {
@@ -358,7 +429,6 @@ class UploadForm extends React.Component {
                             )}
                           </Form.Item>
                         </Col>
-
                       </Row>
                       <div style={{ textAlign: 'center' }}>
                         <Form.Item>
