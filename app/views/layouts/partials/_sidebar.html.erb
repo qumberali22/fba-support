@@ -340,6 +340,13 @@
 						<% end %>
 					</li>
 
+					<li class="<%= 'active' if controller?('react/referal_users') %>">
+						<%= link_to react_referal_users_path do %>
+							<em class="fa fa-user"></em>
+							<span>Referals</span>
+						<% end %>
+					</li>
+
 					<% unless current_user.worker? %>
 						<li class="<%= 'active' if controller?('react/payments') %>">
 								<%= link_to react_payments_path do %>
