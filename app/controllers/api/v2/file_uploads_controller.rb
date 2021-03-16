@@ -38,12 +38,35 @@ class Api::V2::FileUploadsController < ActionController::API
     }
   end
 
+  def presigned_url_for_lister
+    Aws.config[:s3] = {
+      region: 'us-east-2',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_FOR_LISTER_FILE"],
+      key: params[:file_name],
+      content_type: 'application/json',
+      acl: 'public-read',
+      expires_in: 86400,
+    }
+
+    url = presigner.presigned_url(:put_object, amz_params)
+    render json: {
+      url: url,
+    }
+  end
+
   def initiate_file_processing
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     vendor = Vendor.find_by(id: params[:vendor_id])
     file_upload = user.file_uploads.create(
       file_name: params[:original_file_name],
-      file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
+      file_url: "#{ENV['AWS_BUCKET_FOR_CATALOG_FILE']}.s3.amazonaws.com/#{params[:uniqueId]}",
       vendor_id: vendor.id,
       inbound_fee: params[:inbound_fee],
       real_prep_fee: params[:real_prep_fee]

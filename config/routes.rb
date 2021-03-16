@@ -254,6 +254,7 @@ Rails.application.routes.draw do
       resources :file_uploads do
         collection do
           get :presiged_url
+          get :presigned_url_for_lister
           post :initiate_file_processing
           post :submit_walmart_file
           post :potential_matches
