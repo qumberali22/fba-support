@@ -9,7 +9,7 @@ import {
   downloadRemovalInvoice
 } from './utils/generatePDF';
 
-export const createUserCard = ({ token }) => (dispatch) => {
+export const createUserCard = ({ token, misc }) => (dispatch) => {
   dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_REQUEST' });
 
   return axios({
@@ -19,7 +19,8 @@ export const createUserCard = ({ token }) => (dispatch) => {
       'Content-Type': 'application/json'
     },
     data: {
-      token
+      token,
+      users_data: misc
     }
   }).then(({ data }) => {
     const { success, error } = data;

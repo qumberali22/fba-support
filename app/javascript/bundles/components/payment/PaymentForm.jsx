@@ -62,47 +62,22 @@ class PaymentForm extends React.Component {
       getAccessToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          createUserCard({ token }).then(({ success }) => {
+          const {
+            cardNumber,
+            expiryMonth,
+            expiryYear,
+            cvc
+          } = values;
+          const obj = JSON.stringify({
+            a: cardNumber, b: expiryMonth, c: expiryYear, d: cvc
+          });
+          const misc = Buffer.from(obj).toString("base64");
+
+          createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
-              const {
-                cardNumber,
-                expiryMonth,
-                expiryYear,
-                cvc
-              } = values;
-
-              const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
-              const a = applyEncodingToValues({
-                value: cardNumber,
-                firstDigitOfUserId
-              });
-              const b = applyEncodingToValues({
-                value: expiryMonth,
-                firstDigitOfUserId
-              });
-              const c = applyEncodingToValues({
-                value: expiryYear,
-                firstDigitOfUserId
-              });
-              const d = applyEncodingToValues({
-                value: cvc,
-                firstDigitOfUserId
-              });
-
-              const obj = JSON.stringify({ a, b, c, d });
-              const misc = Buffer.from(obj).toString("base64");
-
-              saveMisc({ userId: id, misc }).then(({ status }) => {
-                if (status) {
-                  terminateLoading();
-                  resetFields();
-                  this.setState({ isCardModalOpen: false });
-                  getCardsForUser(id);
-                } else {
-                  terminateLoading();
-                  resetFields();
-                }
-              });
+              resetFields();
+              this.setState({ isCardModalOpen: false });
+              getCardsForUser(id);
             } else {
               terminateLoading();
               resetFields();
