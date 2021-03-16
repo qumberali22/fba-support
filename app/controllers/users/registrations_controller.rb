@@ -15,6 +15,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # POST /resource
   def create
     super
+    #Working
+    user = User.find_by(referral_code: params[:user][:referral_code])
+    current_user.update(referral_id: user.id) if user.present?
   end
 
   # GET /resource/edit

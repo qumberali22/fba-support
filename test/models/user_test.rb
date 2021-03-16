@@ -73,12 +73,16 @@
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
 #  users_data                       :text(65535)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
+#  referral_id                      :integer
 #
 # Indexes
 #
 #  index_users_on_affiliate_manager_id  (affiliate_manager_id)
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
+#  index_users_on_referral_id           (referral_id)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_role_id               (role_id)
 #
