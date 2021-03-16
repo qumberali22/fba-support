@@ -73,13 +73,14 @@ class FinancialStatsGenerator < ApplicationService
   SUM(mws_order_items.retailer_purchase_cost * seller_skus.pack_count) AS cost
   SQL
 
-  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [])
+  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [], for_report: true)
     @user       = user
     @start_date = start_date
     @end_date   = end_date
     @exclude_without_cost = exclude_without_cost
     @for_invoices = for_invoices
     @seller_sku_ids = seller_sku_ids
+    @for_report = for_report
     @query_for_financial__data = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
     @query_for_financial__events = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
   end
@@ -127,52 +128,60 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
     margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100
-    total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus_fulfilled_by_merchant.map(&:sku))
-    charges = calculate_extra_charges
-    {
-      total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
-      total_units_sold_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_quantity_sum.to_i,
-      total_units_sold_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_quantity_sum.to_i,
-      total_units_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_units_sum.to_i,
-      total_units_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_units_sum.to_i,
+    combine_data = {}
 
+    combine_data.merge!({
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
-      total_sale_amount_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f,
-      total_sale_amount_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f,
-      total_sale_amount_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_sale_sum.to_f,
-      total_sale_amount_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_sale_sum.to_f,
-
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
-      total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant.to_f,
-      total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
-      total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant.to_f,
-      total_sale_cost_price_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price_refund.to_f,
-
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
-      total_amazon_fee_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_amazon_fee_sum.to_f,
-      total_amazon_fee_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_amazon_fee_sum.to_f,
-
       total_promotions: financials_with_sku_stats&.total_promotions_sum.to_f,
-      total_promotions_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_promotions_sum.to_f,
-      total_promotions_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_promotions_sum.to_f,
-
+      total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       prep_fee: prep_fee,
       beta_prep_fee: beta_prep_fee,
-      beta_prep_fee_for_invoices: calculate_beta_prep_fee,
+    })
 
-      total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
-      total_other_finances_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_other_finances_sum.to_f,
-      total_other_finances_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_other_finances_sum.to_f,
+    if @for_report
+      total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus_fulfilled_by_merchant.map(&:sku))
+      charges = calculate_extra_charges
+      combine_data.merge!({
+        total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
+        total_units_sold_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_quantity_sum.to_i,
+        total_units_sold_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_quantity_sum.to_i,
+        total_units_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_units_sum.to_i,
+        total_units_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_units_sum.to_i,
 
-      extra_charges_by_merchant: charges[:extra_charges_by_merchant],
-      extra_charges_by_amazon: charges[:extra_charges_by_amazon],
+        total_sale_amount_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f,
+        total_sale_amount_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f,
+        total_sale_amount_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_sale_sum.to_f,
+        total_sale_amount_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_sale_sum.to_f,
 
-      total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit,
-      sale_price_profit: sale_price_profit,
-      missing_cost_skus: missing_cost_skus.count,
-      margin: margin.nan? ? 0 : margin
-    }
+        total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant.to_f,
+        total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
+        total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant.to_f,
+        total_sale_cost_price_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price_refund.to_f,
+
+        total_amazon_fee_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_amazon_fee_sum.to_f,
+        total_amazon_fee_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_amazon_fee_sum.to_f,
+
+        total_promotions_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_promotions_sum.to_f,
+        total_promotions_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_promotions_sum.to_f,
+
+        beta_prep_fee_for_invoices: calculate_beta_prep_fee,
+
+        total_other_finances_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_other_finances_sum.to_f,
+        total_other_finances_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_other_finances_sum.to_f,
+
+        extra_charges_by_merchant: charges[:extra_charges_by_merchant],
+        extra_charges_by_amazon: charges[:extra_charges_by_amazon],
+
+        total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
+        total_net_profit: total_net_profit,
+        sale_price_profit: sale_price_profit,
+        missing_cost_skus: missing_cost_skus.count,
+        margin: margin.nan? ? 0 : margin
+      })
+    end
+    combine_data
   end
 
   def calculate_product_cost_for_merchant(skus)
