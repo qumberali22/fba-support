@@ -34,11 +34,7 @@
         <input type="checkbox" required/>
         <%= f.label "Agree to Terms and Conditions" %>
       </div>
-      <%
-=begin%>
- <%= f.hidden_field :referral_code, value: params[:code]%>
-<%
-=end%>
+      <%= f.hidden_field :referral_code, value: params[:code]%>
       <div class="improve-myself">
         <%= f.submit "Sign UP", class: "purple-btn" %>
       </div>

@@ -170,6 +170,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
+  after_save :manage_referral_code
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
@@ -809,9 +810,12 @@ class User < ApplicationRecord
     end
   end
 
-  # def generate_key_for_invitation
-  #   crypt = ActiveSupport::MessageEncryptor.new(ENV["ENCRYPTED_KEY"])
-  #   crypt.encrypt_and_sign(id)
-  # end
+  def manage_referral_code
+    return if referral_code.present?
 
+    first_character = first_name.try(:first).blank? ? "S" : first_name.try(:first).upcase
+    last_character = last_name.try(:first).blank? ? "S" : last_name.try(:first).upcase
+    parsed_id = id.to_s.rjust(5, '0')
+    update_columns(referral_code: "#{first_character}#{last_character}#{parsed_id}")
+  end
 end
