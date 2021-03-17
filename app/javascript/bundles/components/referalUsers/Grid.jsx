@@ -75,7 +75,7 @@ class ReferalUsersGrid extends Component {
 
 
   render() {
-    const { pagination, total, user_referrals, loading } = this.props;
+    const { pagination, total, user_referrals, loading, invitation_link } = this.props;
     return (
       <div id="referal-users" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -133,10 +133,10 @@ class ReferalUsersGrid extends Component {
         </div>
         <Modal title="Copy Referal Code" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null}>
 
-          <Input placeholder="Referal Code" value={this.state.referal_value} disabled />
+          <Input placeholder="Referal Code" value={invitation_link} disabled />
           <div style={{ marginTop: '1rem', textAlign: 'right' }}>
             <CopyToClipboard
-              text={this.state.referal_value}
+              text={invitation_link}
               onCopy={() => this.setState({ copied: true, showReferalCodeModal: false })}
             >
               <Button type="primary"  >Copy</Button>

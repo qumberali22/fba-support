@@ -9,6 +9,7 @@ const initialState = {
   },
   total: 0,
   user_referrals: [],
+  invitation_link: ''
 }
 
 
