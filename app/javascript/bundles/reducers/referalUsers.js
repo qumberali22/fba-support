@@ -8,8 +8,7 @@ const initialState = {
     per_page: 25
   },
   total: 0,
-  users: [],
-  filters: []
+  user_referrals: [],
 }
 
 

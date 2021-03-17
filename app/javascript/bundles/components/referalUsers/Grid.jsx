@@ -1,8 +1,15 @@
 import React, { Component } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button } from 'antd';
-import { AgGridReact } from 'ag-grid-react'
+import { PageHeader, Spin, Row, Col, Pagination, Button, Popconfirm, Input, Modal } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 
 class ReferalUsersGrid extends Component {
+
+  state = {
+    referal_value: 'referal',
+    showReferalCodeModal: false,
+    copied: false
+  }
 
   componentDidMount() {
     const { getReferals } = this.props;
@@ -62,14 +69,21 @@ class ReferalUsersGrid extends Component {
     getReferals()
   }
 
+  showReferalCode = () => {
+    this.setState({ showReferalCodeModal: true })
+  }
+
 
   render() {
-    const { pagination, total, users, loading } = this.props;
+    const { pagination, total, user_referrals, loading } = this.props;
     return (
       <div id="referal-users" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           title="Referal Users"
           style={{ height: '54px' }}
+          extra={[
+            <Button type="primary" onClick={this.showReferalCode} key="popUpButton">Show Referal Code</Button>
+          ]}
         />
 
         <div style={{ height: 'calc(100% - 54px - 32px)' }}>
@@ -82,7 +96,7 @@ class ReferalUsersGrid extends Component {
                 animateRows={true}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
-                rowData={users}
+                rowData={user_referrals}
                 rowHeight={30}
                 enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
@@ -115,9 +129,22 @@ class ReferalUsersGrid extends Component {
                 </div>
               </Col>
             </Row>
-
           </div>
         </div>
+        <Modal title="Copy Referal Code" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null}>
+
+          <Input placeholder="Referal Code" value={this.state.referal_value} disabled />
+          <div style={{ marginTop: '1rem', textAlign: 'right' }}>
+            <CopyToClipboard
+              text={this.state.referal_value}
+              onCopy={() => this.setState({ copied: true, showReferalCodeModal: false })}
+            >
+              <Button type="primary"  >Copy</Button>
+            </CopyToClipboard>
+
+          </div>
+
+        </Modal>
       </div>
     )
   }

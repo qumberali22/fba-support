@@ -10,20 +10,28 @@ export const getReferals = () => (dispatch, getState) => {
 
   return axios({
     method: 'GET',
-    url: '/api/v2/affiliates',
+    url: '/api/v2/users/referral_users',
     params: {
-      page: page_num,
-      per_page: per_page,
-      filters_hash: {
-        filters: [],
-        sortOptions: []
-      }
+      page: page_num || 1,
+      per_page: per_page || 25,
     }
   }).then(({ data }) => {
-    if (data) {
-      const { total_records, users } = data || {};
-      return dispatch({ type: 'REFERAL_USERS_SUCCESS', payload: { users, total: total_records } })
+    const { success, total_records, user_referrals, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'USER REFERALS FETCHED',
+        description: 'Successfully Fetched',
+        top: 65
+      });
+      return dispatch({ type: 'REFERAL_USERS_SUCCESS', payload: { user_referrals, total: total_records } })
     } else {
+
+      notification.error({
+        message: 'GET REFERAL USERS',
+        description: message || 'Fetching Failed',
+        top: 65
+      })
+
       return dispatch({ type: 'REFERAL_USERS_FAILED' })
     }
 
@@ -34,7 +42,7 @@ export const getReferals = () => (dispatch, getState) => {
 
     notification.error({
       message: 'GET REFERAL USERS',
-      description: error.message || message,
+      description: error.message || message || 'Fetching Failed',
       top: 65
     });
 
