@@ -813,9 +813,11 @@ class User < ApplicationRecord
   def manage_referral_code
     return if referral_code.present?
 
-    first_character = first_name.try(:first).blank? ? "S" : first_name.try(:first).upcase
-    last_character = last_name.try(:first).blank? ? "S" : last_name.try(:first).upcase
     parsed_id = id.to_s.rjust(5, '0')
-    update_columns(referral_code: "#{first_character}#{last_character}#{parsed_id}")
+    update_columns(referral_code: "#{initals}#{parsed_id}")
+  end
+
+  def initals
+    "#{(first_name.to_s.first.presence or 's').upcase}#{(last_name.to_s.first.presence or 's').upcase}"
   end
 end
