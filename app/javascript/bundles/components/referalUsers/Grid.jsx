@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button, Input, Modal } from 'antd';
+import { PageHeader, Spin, Row, Col, Pagination, Button, Input, Modal, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import moment from 'moment';
@@ -72,6 +72,16 @@ class ReferalUsersGrid extends Component {
   showReferalCode = () => {
     this.setState({ showReferalCodeModal: true })
   }
+  referalLinkCopied = () => {
+    this.setState({ copied: true, showReferalCodeModal: false });
+    if (this.state.copied) {
+      notification.success({
+        message: 'AFFILIATE LINK',
+        description: 'Copied successfully',
+        top: 65
+      })
+    }
+  }
 
 
   render() {
@@ -131,13 +141,13 @@ class ReferalUsersGrid extends Component {
             </Row>
           </div>
         </div>
-        <Modal title="Copy Affiliate Link" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null}>
+        <Modal title="Copy Affiliate Link" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null} maskClosable={false}>
 
           <Input placeholder="Referal Code" value={invitation_link} disabled />
           <div style={{ marginTop: '1rem', textAlign: 'right' }}>
             <CopyToClipboard
               text={invitation_link}
-              onCopy={() => this.setState({ copied: true, showReferalCodeModal: false })}
+              onCopy={this.referalLinkCopied}
             >
               <Button type="primary"  >Copy</Button>
             </CopyToClipboard>
