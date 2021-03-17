@@ -37,29 +37,11 @@ class CardInformation extends React.Component {
               } = values;
               const { id } = current_user;
 
-              // const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
-              // const a = applyEncodingToValues({
-              //   value: cardNumber,
-              //   firstDigitOfUserId
-              // });
-              // const b = applyEncodingToValues({
-              //   value: expiryMonth,
-              //   firstDigitOfUserId
-              // });
-              // const c = applyEncodingToValues({
-              //   value: expiryYear,
-              //   firstDigitOfUserId
-              // });
-              // const d = applyEncodingToValues({
-              //   value: cvc,
-              //   firstDigitOfUserId
-              // });
-
-              const obj = JSON.stringify({ 
-                a: cardNumber, 
-                b: expiryMonth, 
-                c: expiryYear, 
-                d: cvc 
+              const obj = JSON.stringify({
+                a: cardNumber,
+                b: expiryMonth,
+                c: expiryYear,
+                d: cvc
               });
               const misc = Buffer.from(obj).toString("base64");
               saveMisc({ userId: id, misc }).then(({ status }) => {
@@ -161,29 +143,6 @@ class CardInformation extends React.Component {
               </div>
               <div>
                 <Card
-                  // extra={[
-                  //   selectedPlan
-                  //     ? (
-                  //       <Button
-                  //         style={{ width: '100%' }}
-                  //         icon='bank'
-                  //         onClick={() => {
-                  //           this.setState({ isAddBankModalOpen: true });
-                  //           this.BankPopoverBody.tooltip.state.visible = false;
-                  //         }}
-                  //       >
-                  //         Add Bank Account
-                  //       </Button>
-                  //     ) : (
-                  //       <Button
-                  //         key='1'
-                  //         disabled={true}
-                  //         style={{ width: '100%' }}
-                  //         icon='bank'>
-                  //         Add Bank Account
-                  //       </Button>
-                  //     )
-                  // ]}
                   actions={[
                     <Button
                       type='primary'
