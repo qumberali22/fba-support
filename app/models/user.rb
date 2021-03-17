@@ -818,6 +818,6 @@ class User < ApplicationRecord
   end
 
   def initals
-    "#{(first_name.to_s.first.presence or 's').upcase}#{(last_name.to_s.first.presence or 's').upcase}"
+    "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
   end
 end
