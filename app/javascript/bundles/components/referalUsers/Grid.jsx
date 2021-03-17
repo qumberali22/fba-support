@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button, Popconfirm, Input, Modal } from 'antd';
+import { PageHeader, Spin, Row, Col, Pagination, Button, Input, Modal } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import moment from 'moment';
 
 class ReferalUsersGrid extends Component {
 
@@ -29,7 +30,6 @@ class ReferalUsersGrid extends Component {
     {
       headerName: 'Email',
       field: 'email',
-      width: 150,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
@@ -42,12 +42,12 @@ class ReferalUsersGrid extends Component {
       headerName: 'Status',
       field: 'active',
       width: 120,
-      cellRenderer: ({ value }) => value == true ? true : false
+      cellRenderer: ({ value }) => value == true ? 'Active' : 'Inactive'
     },
     {
       headerName: 'Sign Up At',
       field: 'created_at',
-      cellRenderer: ({ value }) => (value || 'N/A')
+      cellRenderer: ({ value }) => (value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A')
     }
   ]
 
@@ -82,7 +82,7 @@ class ReferalUsersGrid extends Component {
           title="Referal Users"
           style={{ height: '54px' }}
           extra={[
-            <Button type="primary" onClick={this.showReferalCode} key="popUpButton">Show Referal Code</Button>
+            <Button type="primary" onClick={this.showReferalCode} key="popUpButton">Copy Affiliate Link</Button>
           ]}
         />
 
@@ -131,7 +131,7 @@ class ReferalUsersGrid extends Component {
             </Row>
           </div>
         </div>
-        <Modal title="Copy Referal Code" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null}>
+        <Modal title="Copy Affiliate Link" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null}>
 
           <Input placeholder="Referal Code" value={invitation_link} disabled />
           <div style={{ marginTop: '1rem', textAlign: 'right' }}>
