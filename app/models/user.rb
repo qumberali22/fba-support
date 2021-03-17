@@ -60,13 +60,33 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
-#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
-#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+#  qb_customer_id                   :string(255)
+#  default_qb_source_id             :string(255)
+#  distro_qb_customer_id            :string(255)
+#  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
+#  users_data                       :text(65535)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
+#  referral_code                    :string(255)
+#  referral_id                      :integer
+#
+# Indexes
+#
+#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
+#  index_users_on_company_id            (company_id)
+#  index_users_on_email                 (email) UNIQUE
+#  index_users_on_referral_id           (referral_id)
+#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#  index_users_on_role_id               (role_id)
+#
 
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
@@ -124,6 +144,7 @@ class User < ApplicationRecord
   has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  has_many :referrals, class_name: "User", foreign_key: "referral_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
@@ -787,5 +808,10 @@ class User < ApplicationRecord
       update_columns(valid_subscription: true) if charge[:result]["status"] == "CAPTURED"
     end
   end
+
+  # def generate_key_for_invitation
+  #   crypt = ActiveSupport::MessageEncryptor.new(ENV["ENCRYPTED_KEY"])
+  #   crypt.encrypt_and_sign(id)
+  # end
 
 end

@@ -15,6 +15,15 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # POST /resource
   def create
     super
+    # crypt = ActiveSupport::MessageEncryptor.new(ENV["ENCRYPTED_KEY"])
+    # if params[:user][:referral_code].present?
+    #   begin
+    #     user_id = crypt.decrypt_and_verify(params[:user][:referral_code])
+    #     user = User.find_by(id: user_id)
+    #     current_user.update(referral_id: user.id) if user.present?
+    #   rescue => e
+    #   end
+    # end
   end
 
   # GET /resource/edit

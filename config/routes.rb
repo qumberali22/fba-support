@@ -302,6 +302,7 @@ Rails.application.routes.draw do
           delete :remove_account
           get :all_users
           post :add_lms_id
+          get :referral_users
         end
 
         member do
