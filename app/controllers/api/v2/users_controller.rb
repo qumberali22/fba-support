@@ -77,7 +77,7 @@ class Api::V2::UsersController < ActionController::API
   def referral_users
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     user_referrals = user.referrals
-    invitation_link = "https://www.sales.support/users/sign_up?code=#{user.referral_code}"
+    invitation_link = "#{ENV["WEBSITE_BASE_URL"]}#{new_user_registration_path}?code=#{user.referral_code}"
     render json: {
       success: true,
       total_records: user_referrals.count,
