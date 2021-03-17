@@ -75,6 +75,7 @@
 #  users_data                       :text(65535)
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  referral_code                    :string(255)
 #  referral_id                      :integer
 #
 # Indexes
@@ -808,9 +809,9 @@ class User < ApplicationRecord
     end
   end
 
-  def generate_key_for_invitation
-    crypt = ActiveSupport::MessageEncryptor.new(ENV["ENCRYPTED_KEY"])
-    crypt.encrypt_and_sign(id)
-  end
+  # def generate_key_for_invitation
+  #   crypt = ActiveSupport::MessageEncryptor.new(ENV["ENCRYPTED_KEY"])
+  #   crypt.encrypt_and_sign(id)
+  # end
 
 end

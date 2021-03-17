@@ -75,6 +75,7 @@
 #  users_data                       :text(65535)
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  referral_code                    :string(255)
 #  referral_id                      :integer
 #
 # Indexes
