@@ -808,4 +808,9 @@ class User < ApplicationRecord
     end
   end
 
+  def generate_key_for_invitation
+    crypt = ActiveSupport::MessageEncryptor.new(ENV["ENCRYPTED_KEY"])
+    crypt.encrypt_and_sign(id)
+  end
+
 end
