@@ -18,11 +18,6 @@ export const getReferals = () => (dispatch, getState) => {
   }).then(({ data }) => {
     const { success, total_records, user_referrals, message, invitation_link } = data || {};
     if (success) {
-      notification.success({
-        message: 'USER REFERALS FETCHED',
-        description: 'Successfully Fetched',
-        top: 65
-      });
       return dispatch({ type: 'REFERAL_USERS_SUCCESS', payload: { user_referrals, total: total_records, invitation_link } })
     } else {
 
