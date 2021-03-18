@@ -27,7 +27,8 @@ const initialState = {
     pageSize: 100
   },
   vendor: null,
-  po_name: ''
+  po_name: '',
+  invoice_number: ''
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -129,7 +130,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
       };
     }
     case 'SET_VENDOR_ID':
-    case 'SET_PO_NAME': {
+    case 'SET_PO_NAME':
+    case 'SET_INVOICE_NAME': {
       return {
         ...state,
         ...action.payload
