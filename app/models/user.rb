@@ -60,13 +60,33 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
-#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
-#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+#  qb_customer_id                   :string(255)
+#  default_qb_source_id             :string(255)
+#  distro_qb_customer_id            :string(255)
+#  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
+#  users_data                       :text(65535)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
+#  referral_code                    :string(255)
+#  referral_id                      :integer
+#
+# Indexes
+#
+#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
+#  index_users_on_company_id            (company_id)
+#  index_users_on_email                 (email) UNIQUE
+#  index_users_on_referral_id           (referral_id)
+#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#  index_users_on_role_id               (role_id)
+#
 
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
@@ -124,6 +144,7 @@ class User < ApplicationRecord
   has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  has_many :referrals, class_name: "User", foreign_key: "referral_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
@@ -142,6 +163,8 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  validates :first_name, presence: true, length: { maximum: 100 }
+  validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
@@ -149,6 +172,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
+  after_save :manage_referral_code
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
@@ -788,4 +812,14 @@ class User < ApplicationRecord
     end
   end
 
+  def manage_referral_code
+    return if referral_code.present?
+
+    parsed_id = id.to_s.rjust(5, '0')
+    update_columns(referral_code: "#{initals}#{parsed_id}")
+  end
+
+  def initals
+    "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
+  end
 end

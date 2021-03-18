@@ -112,6 +112,10 @@
       <%= javascript_pack_tag 'inbound-flow-bundle' %>
     <% end %>
 
+    <% if controller?("react/referal_users") %>
+      <%= javascript_pack_tag 'referalUsers-bundle' %>
+    <% end %>
+
     <% if controller?("react/vendors") %>
       <%= javascript_pack_tag 'vendors-bundle' %>
     <% end %>
