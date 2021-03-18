@@ -19,7 +19,6 @@ class FinancialStatsGenerator < ApplicationService
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
     SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
     SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price,
-    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.ship_fee) AS total_sale_ship_fee
   SQL
 
   FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
