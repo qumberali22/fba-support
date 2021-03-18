@@ -143,6 +143,29 @@ class CardInformation extends React.Component {
               </div>
               <div>
                 <Card
+                  // extra={[
+                  //   selectedPlan
+                  //     ? (
+                  //       <Button
+                  //         style={{ width: '100%' }}
+                  //         icon='bank'
+                  //         onClick={() => {
+                  //           this.setState({ isAddBankModalOpen: true });
+                  //           this.BankPopoverBody.tooltip.state.visible = false;
+                  //         }}
+                  //       >
+                  //         Add Bank Account
+                  //       </Button>
+                  //     ) : (
+                  //       <Button
+                  //         key='1'
+                  //         disabled={true}
+                  //         style={{ width: '100%' }}
+                  //         icon='bank'>
+                  //         Add Bank Account
+                  //       </Button>
+                  //     )
+                  // ]}
                   actions={[
                     <Button
                       type='primary'

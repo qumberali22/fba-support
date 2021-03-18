@@ -7,7 +7,6 @@ import moment from 'moment';
 class ReferalUsersGrid extends Component {
 
   state = {
-    referal_value: 'referal',
     showReferalCodeModal: false,
     copied: false
   }
