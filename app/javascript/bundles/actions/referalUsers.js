@@ -16,7 +16,6 @@ export const getReferals = () => (dispatch, getState) => {
       per_page: per_page || 25,
     }
   }).then(({ data }) => {
-    console.log('this is the data: ', data)
     const { success, total_records, user_referrals, message, invitation_link } = data || {};
     if (success) {
       notification.success({
