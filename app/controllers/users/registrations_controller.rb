@@ -17,7 +17,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     super
     if params[:user][:referral_code].present?
       user = User.find_by(referral_code: params[:user][:referral_code])
-      current_user.update(referral_id: user.id) if user.present?
+      current_user.update(referral_id: user.id) if user.present? && current_user.present?
     end
   end
 
