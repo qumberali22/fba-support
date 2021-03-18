@@ -163,6 +163,8 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  validates :first_name, presence: true, length: { maximum: 100 }
+  validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
