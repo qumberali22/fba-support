@@ -1115,7 +1115,6 @@ class Grid extends React.Component {
     const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
     const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor, form } = this.props;
     const { file_as_po_name: po_name } = vendor || {};
-    const { getFieldDecorator } = form;
 
     const tableData = processedFeedItems && processedFeedItems.map(({ asin, vendortitle, order_quantity, order_cost, id, sku_status }) => {
       return {
@@ -1633,4 +1632,4 @@ class Grid extends React.Component {
   }
 }
 
-export default Form.create({ name: 'detail-purchase-order-grid' })(Grid);
+export default Grid;
