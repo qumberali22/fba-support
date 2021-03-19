@@ -105,7 +105,8 @@ class Grid extends React.Component {
     sendEmail: true,
     isFeedModalVisible: false,
     childNodeToBeRefreshed: {},
-    isChildNodeCheckboxChecked: false
+    isChildNodeCheckboxChecked: false,
+    is_invoice_number: false
   }
 
   formatAmount = (amount) => {
@@ -1084,7 +1085,7 @@ class Grid extends React.Component {
 
   poNameHandler = ({ target: { value } }) => {
     const { setPoName } = this.props;
-    if (value == '' || value == null) {
+    if (value.trim() == '' || value == null) {
       notification.error({
         message: 'Validation',
         description: 'Please Enter valid value for PO #',
@@ -1095,10 +1096,26 @@ class Grid extends React.Component {
     }
   }
 
+  invoiceNumberHandler = ({ target: { value } }) => {
+    const { setInvoiceValue } = this.props;
+    if (value.trim() == '' || value == null) {
+      this.setState({ is_invoice_number: false })
+      notification.error({
+        message: 'Validation',
+        description: 'Please Enter valid value for Invoice #',
+        top: 65
+      })
+    } else {
+      this.setState({ is_invoice_number: true })
+      setInvoiceValue(value)
+    }
+  }
+
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor, form } = this.props;
     const { file_as_po_name: po_name } = vendor || {};
+    const { getFieldDecorator } = form;
 
     const tableData = processedFeedItems && processedFeedItems.map(({ asin, vendortitle, order_quantity, order_cost, id, sku_status }) => {
       return {
@@ -1175,13 +1192,20 @@ class Grid extends React.Component {
               <div style={{ height: 'calc(100% - 90px)' }}>
                 <div style={{ height: '100%' }}>
                   <div style={{ marginBottom: 20 }}>
-                    <Row>
+                    <Row gutter={12}>
                       <Col span={8}>
                         <h5>PO #:</h5>
                         <Input
                           placeholder="PO #"
                           defaultValue={po_name}
                           onChange={this.poNameHandler}
+                        />
+                      </Col>
+                      <Col span={13}>
+                        <h5>Invoice #:</h5>
+                        <Input
+                          placeholder="Invoice #"
+                          onChange={this.invoiceNumberHandler}
                         />
                       </Col>
                     </Row>
@@ -1298,14 +1322,12 @@ class Grid extends React.Component {
   }
 
   showConfirmButton = () => {
-    const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList } = this.state;
-    const { processedFeedItems } = this.props;
-
+    const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList, is_invoice_number } = this.state;
+    const { processedFeedItems, invoice_number, form } = this.props;
     let validator = false;
     if (processedFeedItems.length) {
       const count = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK')).length;
-
-      if (count === 0 && allowGatedProductList.length === 0) validator = true;
+      if (count === 0 && allowGatedProductList.length === 0 && (invoice_number.trim() == '' || invoice_number == null)) validator = true;
     }
     return (
       <div>
@@ -1322,7 +1344,7 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </div>
-            : (validator) ?
+            : (validator || !is_invoice_number) ?
               <div>
                 <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
                 <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
@@ -1611,4 +1633,4 @@ class Grid extends React.Component {
   }
 }
 
-export default Grid;
+export default Form.create({ name: 'detail-purchase-order-grid' })(Grid);
