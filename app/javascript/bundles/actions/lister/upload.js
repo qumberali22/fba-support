@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const submitWalkmartFile = ({ url, source_type, destination_type }) => (dispatch) => {
+export const submitWalkmartFile = ({ url }) => (dispatch) => {
+
   dispatch({
     type: 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST',
     payload: { fetching: true }
@@ -11,9 +12,7 @@ export const submitWalkmartFile = ({ url, source_type, destination_type }) => (d
     method: 'POST',
     url: '/api/v2/file_uploads/submit_walmart_file',
     data: {
-      url,
-      source_type,
-      destination_type
+      url
     }
   })
     .then(({ data }) => {
