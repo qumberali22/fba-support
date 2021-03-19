@@ -535,6 +535,12 @@ class OutboundShipment < ApplicationRecord
     vendoritem.seller_sku.sku
   end
 
+  def title_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.brand.blank?
+
+    work_order.vendoritem.vendorasin.brand.name
+  end
+
   def sku_status
     return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku_status.blank?
 
