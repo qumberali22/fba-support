@@ -685,8 +685,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def export_for_expiry_dates
-    inbound_shipment = InboundShipment.where(id: params[:shipment_id])
-    file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipment)
+    inbound_shipments = InboundShipment.where(id: params[:shipment_id])
+    file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipments)
     render json: {
       file_path: file_path
     }
