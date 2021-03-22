@@ -898,9 +898,9 @@ const generateStorageInvoicePDF = (invoice) => {
 
   const columns = [
     { title: 'Locations', dataKey: 'location' },
-    { title: 'Location Sku', dataKey: 'locationSku' },
-    { title: 'Location Asin', dataKey: 'locationAsin' },
-    { title: 'Location Quantity', dataKey: 'locationKey' },
+    { title: 'Sku', dataKey: 'locationSku' },
+    { title: 'Asin', dataKey: 'locationAsin' },
+    { title: 'Quantity', dataKey: 'locationKey' },
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
 
@@ -915,64 +915,46 @@ const generateStorageInvoicePDF = (invoice) => {
   totalAmount = formatValue(totalAmount);
   creditCardSurcharge = formatValue(creditCardSurcharge);
 
-  const locat = [
-    {
-      pallet: '5',
-      row: 's',
-    },
-    {
-      pallet: '5',
-      row: 's',
-
-    },
-    {
-      pallet: '5',
-      row: 's',
-    },
-    {
-      pallet: '5',
-      row: 's',
-    },
-    {
-      pallet: '6',
-      row: 's',
-    }
-  ]
-
   const totalDataRows = (locations && locations.length) || 0;
-  // const locationsList = locations && locations.map(({ pallet, row, user_id }, index) => {
-  let backupLocation = ''
-  const locationsList = locat && locat.map(({ pallet, row, user_id }, index) => {
-    if (backupLocation !== `${row}${pallet}`) {
-      backupLocation = `${row}${pallet}`;
-      return ({
-        location: `${row}${pallet}`,
-        costPerLocation: formatValue(35),
-        locationSku: 'something',
-        locationAsin: 'Asin',
-        locationKey: 'Key'
-      })
-    }
-    else {
-      return ({
-        location: `${row}${pallet}`,
-        locationSku: 'something',
-        locationAsin: 'Asin',
-        locationKey: 'Key'
-      })
-    }
+  let backupLocation = '';
+
+  const locationsList = [];
+  locations && locations.forEach(({ pallet, row, location_items }, index) => {
+    location_items.forEach(({ quantity, asin, sku }) => {
+      if (backupLocation !== `${row}${pallet}`) {
+        backupLocation = `${row}${pallet}`;
+        const some = {
+          location: `${row}${pallet}`,
+          costPerLocation: formatValue(35),
+          locationSku: sku,
+          locationAsin: asin,
+          locationKey: quantity
+        }
+        locationsList.push(some);
+      }
+      else {
+        const some = {
+          location: `${row}${pallet}`,
+          locationSku: sku,
+          locationAsin: asin,
+          locationKey: quantity
+        }
+        locationsList.push(some)
+      }
+    })
   });
+
 
   let tableHeight;
   pdfDoc.autoTable(columns, locationsList, {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      location: { cellWidth: 80 },
+      location: { cellWidth: 100 },
       costPerLocation: { cellWidth: 100 },
-      locationSku: { cellWidth: 80 },
-      locationAsin: { cellWidth: 100 },
-      locationKey: { cellWidth: 80 }
+      locationSku: { cellWidth: 120 },
+      locationAsin: { cellWidth: 120 },
+      locationKey: { cellWidth: 110 }
     },
     startY: 230,
     styles: {
@@ -1043,8 +1025,8 @@ const generateStorageInvoicePDF = (invoice) => {
   return pdfDoc;
 };
 
-export const getStorageInvoicePDF = (invoice) => {
-  const pdfDoc = generateStorageInvoicePDF(invoice);
+export const getStorageInvoicePDF = (invoice, storage_invoice_pdf_data) => {
+  const pdfDoc = generateStorageInvoicePDF(invoice, storage_invoice_pdf_data);
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF];
 };
