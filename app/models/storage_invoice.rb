@@ -69,7 +69,7 @@ class StorageInvoice < ApplicationRecord
     super.tap do |hash|
       hash[:locations] = locations.as_json(location_items_required: true)
       hash[:user_name] = user.full_name
-      hash[:location_names] = hash[:locations].map(&:name)
+      hash[:location_names] = locations&.map(&:name)
       next if options[:skip_stripe_details]
 
       hash[:current_default_source_bank] = current_default_source_bank
