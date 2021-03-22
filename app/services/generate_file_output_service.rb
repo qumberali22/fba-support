@@ -412,7 +412,7 @@ class GenerateFileOutputService
     directory_path = "shipment_export_files"
     FileUtils.mkdir_p directory_path
 
-    headers = ["Date Recieved", "Purchase order #", "Parent Sku", "ShipmentID", "Units In A Box", "Label Number", "Expiration Date", "Eaches Ordered", "Eaches Received", "How Sold", "Vendor", "Seller Sku", "ASIN", "Item Description"]
+    headers = ["Date Recieved", "Purchase order #", "Invoice Number","Parent Sku", "ShipmentID", "Units In A Box", "Label Number", "Expiration Date", "Eaches Ordered", "Eaches Received", "How Sold", "Vendor", "Seller Sku", "ASIN", "Item Description"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -446,8 +446,9 @@ class GenerateFileOutputService
 
           work_orders.each do |work_order|
             order_row = {
-              date_received: work_order.create_at.to_date,
+              date_received: work_order.created_at.to_date,
               purchase_order_number: work_order.po_code,
+              invoice_number: work_order.invoice_number,
               parent_sku: work_order&.vendoritem.upc,
               shipment_id: item.inbound_shipment.shipment_id,
               units_in_a_box: work_order.received_quantity,

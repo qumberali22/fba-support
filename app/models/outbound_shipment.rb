@@ -553,6 +553,12 @@ class OutboundShipment < ApplicationRecord
     workable.pending_po_index.warehouse_address
   end
 
+  def invoice_number
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
+
+    workable.pending_po_index.invoice_number
+  end
+
   def sku_stranded_reason
     return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || !(vendoritem.seller_sku.stranded)
     return "N/A" if vendoritem.seller_sku.stranded_reason.nil?
