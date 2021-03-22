@@ -144,6 +144,7 @@ class User < ApplicationRecord
   has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  has_many :referrals, class_name: "User", foreign_key: "referral_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
@@ -162,6 +163,8 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  validates :first_name, presence: true, length: { maximum: 100 }
+  validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
@@ -169,6 +172,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
+  after_save :manage_referral_code
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
@@ -808,4 +812,14 @@ class User < ApplicationRecord
     end
   end
 
+  def manage_referral_code
+    return if referral_code.present?
+
+    parsed_id = id.to_s.rjust(5, '0')
+    update_columns(referral_code: "#{initals}#{parsed_id}")
+  end
+
+  def initals
+    "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
+  end
 end
