@@ -538,7 +538,7 @@ class OutboundShipment < ApplicationRecord
   def title_name
     return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.brand.blank?
 
-    work_order.vendoritem.vendorasin.brand.name
+    vendoritem.vendorasin.brand.name
   end
 
   def sku_status
