@@ -79,11 +79,6 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
       return dispatch({ type: 'GET_LIST_MATCHES_FAILED' })
     }
   }).catch((error) => {
-    notification.error({
-      message: 'GET LIST MATCHES',
-      description: error.message || 'Getting List Failed',
-      top: 65
-    });
     return dispatch({ type: 'GET_LIST_MATCHES_FAILED' })
   })
 }

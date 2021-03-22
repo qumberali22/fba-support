@@ -249,7 +249,6 @@ class ProfitableMatchesGrid extends Component {
       fileList = fileList.splice(0, 1);
       this.setState({ fileList, file_name: `lister_${file_name[0]}-${file_id}` });
       message.config({ top: 65 });
-      message.success(`${info.file.name} file uploaded successfully. `);
       this.fileUploadtoS3(fileList);
     }
   }

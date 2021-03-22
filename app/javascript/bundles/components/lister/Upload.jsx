@@ -41,8 +41,6 @@ class UploadForm extends React.Component {
       let fileList = [...info.fileList];
       fileList = fileList.splice(0, 1);
       this.setState({ fileList });
-
-      message.success(`${info.file.name} file uploaded successfully.`);
       this.populateFormFieldsWithFileData(fileList);
     }
   }
