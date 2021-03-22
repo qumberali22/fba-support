@@ -150,6 +150,7 @@ class Location < ApplicationRecord
   def as_json(options = {})
     super.tap do |hash|
       hash["warehouse"] = User.find_by_id(warehouse_id).owner_warehouses if warehouse_id
+      hash["location_items"] = location_items if options[:location_items_required]
     end
   end
 
