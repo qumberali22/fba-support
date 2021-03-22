@@ -412,7 +412,7 @@ class GenerateFileOutputService
     directory_path = "shipment_export_files"
     FileUtils.mkdir_p directory_path
 
-    headers = ["Date Recieved", "Purchase order #", "Invoice Number","Parent Sku", "ShipmentID", "Units In A Box", "Label Number", "Expiration Date", "Eaches Ordered", "Eaches Received", "How Sold", "Vendor", "Seller Sku", "ASIN", "Item Description"]
+    headers = ["Date Recieved", "Purchase order #", "Invoice Number", "Parent Sku", "ShipmentID", "Units In A Box", "Label Number", "Expiration Date", "Eaches Ordered", "Eaches Received", "How Sold", "Vendor", "Seller Sku", "ASIN", "Item Description"]
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
