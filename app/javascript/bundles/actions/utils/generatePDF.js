@@ -920,7 +920,7 @@ const generateStorageInvoicePDF = (invoice) => {
 
   const locationsList = [];
   locations && locations.forEach(({ pallet, row, location_items }, index) => {
-    location_items.forEach(({ quantity, asin, sku }) => {
+    location_items.forEach(({ sellable_quantity, asin, sku }) => {
       if (backupLocation !== `${row}${pallet}`) {
         backupLocation = `${row}${pallet}`;
         const some = {
@@ -928,7 +928,7 @@ const generateStorageInvoicePDF = (invoice) => {
           costPerLocation: formatValue(35),
           locationSku: sku,
           locationAsin: asin,
-          locationKey: quantity
+          locationKey: sellable_quantity
         }
         locationsList.push(some);
       }
@@ -937,7 +937,7 @@ const generateStorageInvoicePDF = (invoice) => {
           location: `${row}${pallet}`,
           locationSku: sku,
           locationAsin: asin,
-          locationKey: quantity
+          locationKey: sellable_quantity
         }
         locationsList.push(some)
       }
