@@ -322,7 +322,8 @@ class ProfitableMatchesGrid extends Component {
           const preSignedUrl = url.split('?');
           saveToDataBase(preSignedUrl[0], uploadType).then(({ payload }) => {
             if (payload) {
-              getProfitableMatches(id)
+              getProfitableMatches(id);
+              this.clearFieldsAndFileData()
             }
           })
         })
