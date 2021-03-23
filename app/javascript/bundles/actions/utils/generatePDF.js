@@ -904,7 +904,32 @@ const generateStorageInvoicePDF = (invoice) => {
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
 
-  let totalAmount = ((locations && locations.length) || 0) * 35;
+  const totalDataRows = (locations && locations.length) || 0;
+
+  const locationsList = [];
+  const emptyLocations = 0;
+  locations && locations.forEach(({ pallet, row, location_items }) => {
+
+    if (location_items == []) {
+      emptyLocations = emptyLocations + 1;
+    } else {
+      location_items.forEach(({ sellable_quantity, asin, sku }, index) => {
+        const pdf_data = {
+          location: `${row}${pallet}`,
+          locationSku: sku,
+          locationAsin: asin,
+          locationQuantity: sellable_quantity
+        }
+        if (index == 0) {
+          extend(pdf_data, { costPerLocation: formatValue(35) });
+        }
+        locationsList.push(pdf_data);
+      })
+    }
+
+  });
+  let reduceAmount = locations ? locations.length - emptyLocations : 0
+  let totalAmount = ((reduceAmount) || 0) * 35;
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
 
   let balanceDue = totalAmount;
@@ -915,24 +940,6 @@ const generateStorageInvoicePDF = (invoice) => {
   totalAmount = formatValue(totalAmount);
   creditCardSurcharge = formatValue(creditCardSurcharge);
 
-  const totalDataRows = (locations && locations.length) || 0;
-
-  const locationsList = [];
-  locations && locations.forEach(({ pallet, row, location_items }) => {
-    location_items.forEach(({ sellable_quantity, asin, sku }, index) => {
-
-      const pdf_data = {
-        location: `${row}${pallet}`,
-        locationSku: sku,
-        locationAsin: asin,
-        locationQuantity: sellable_quantity
-      }
-      if (index == 0) {
-        extend(pdf_data, { costPerLocation: formatValue(35) });
-      }
-      locationsList.push(pdf_data);
-    })
-  });
 
 
   let tableHeight;
