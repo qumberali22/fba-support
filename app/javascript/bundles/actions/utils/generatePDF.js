@@ -2,7 +2,7 @@ import JsPDF from 'jspdf';
 import moment from 'moment';
 import 'jspdf-autotable';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { upperFirst, isEmpty, round } from 'lodash';
+import { upperFirst, isEmpty, round, extend } from 'lodash';
 
 const formatValue = (value) => {
   value = (value || 0);
@@ -900,7 +900,7 @@ const generateStorageInvoicePDF = (invoice) => {
     { title: 'Locations', dataKey: 'location' },
     { title: 'Sku', dataKey: 'locationSku' },
     { title: 'Asin', dataKey: 'locationAsin' },
-    { title: 'Quantity', dataKey: 'locationKey' },
+    { title: 'Quantity', dataKey: 'locationQuantity' },
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
 
@@ -920,27 +920,18 @@ const generateStorageInvoicePDF = (invoice) => {
 
   const locationsList = [];
   locations && locations.forEach(({ pallet, row, location_items }, index) => {
-    location_items.forEach(({ sellable_quantity, asin, sku }) => {
-      if (backupLocation !== `${row}${pallet}`) {
-        backupLocation = `${row}${pallet}`;
-        const some = {
-          location: `${row}${pallet}`,
-          costPerLocation: formatValue(35),
-          locationSku: sku,
-          locationAsin: asin,
-          locationKey: sellable_quantity
-        }
-        locationsList.push(some);
+    location_items.forEach(({ sellable_quantity, asin, sku }, index) => {
+
+      const pdf_data = {
+        location: `${row}${pallet}`,
+        locationSku: sku,
+        locationAsin: asin,
+        locationQuantity: sellable_quantity
       }
-      else {
-        const some = {
-          location: `${row}${pallet}`,
-          locationSku: sku,
-          locationAsin: asin,
-          locationKey: sellable_quantity
-        }
-        locationsList.push(some)
+      if (index == 0) {
+        extend(pdf_data, { costPerLocation: formatValue(35) });
       }
+      locationsList.push(pdf_data);
     })
   });
 
@@ -954,7 +945,7 @@ const generateStorageInvoicePDF = (invoice) => {
       costPerLocation: { cellWidth: 100 },
       locationSku: { cellWidth: 120 },
       locationAsin: { cellWidth: 120 },
-      locationKey: { cellWidth: 110 }
+      locationQuantity: { cellWidth: 110 }
     },
     startY: 230,
     styles: {
