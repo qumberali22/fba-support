@@ -916,10 +916,9 @@ const generateStorageInvoicePDF = (invoice) => {
   creditCardSurcharge = formatValue(creditCardSurcharge);
 
   const totalDataRows = (locations && locations.length) || 0;
-  let backupLocation = '';
 
   const locationsList = [];
-  locations && locations.forEach(({ pallet, row, location_items }, index) => {
+  locations && locations.forEach(({ pallet, row, location_items }) => {
     location_items.forEach(({ sellable_quantity, asin, sku }, index) => {
 
       const pdf_data = {
