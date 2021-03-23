@@ -156,3 +156,44 @@ export const saveCompanyAddress = ({
   });
 };
 
+export const saveNewVendors = (newVendorValue) => (dispatch) => {
+  dispatch({ type: 'ADD_VENDOR_FOR_UPLOAD_PO_REQUEST' });
+
+  const vendor = {
+    name: newVendorValue
+  };
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/users/add_vendor',
+    params: {
+      vendor: JSON.stringify(vendor)
+    }
+  }).then(({ data }) => {
+
+    const { status, message, vendor } = data;
+    const { name } = vendor;
+    if (status === 200) {
+      notification.success({
+        message: 'New Vendor',
+        description: `Vendor ${name} added successfully!`,
+        top: 60
+      });
+      return dispatch({ type: 'ADD_VENDOR_FOR_UPLOAD_PO_SUCCESS' });
+    } else {
+      notification.warning({
+        message: 'New Vendor',
+        description: message,
+        top: 60
+      });
+      return dispatch({ type: 'ADD_VENDOR_FOR_UPLOAD_PO_FAILED' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'New Vendor',
+      description: error.message,
+      top: 60
+    });
+    return dispatch({ type: 'ADD_VENDOR_UPLOAD_PO_FAILED' });
+  });
+}

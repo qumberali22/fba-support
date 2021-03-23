@@ -90,9 +90,6 @@ class ReferalUsersGrid extends Component {
         <PageHeader
           title="Referal Users"
           style={{ height: '54px' }}
-          extra={[
-            <Button type="primary" onClick={this.showReferalCode} key="popUpButton">Copy Affiliate Link</Button>
-          ]}
         />
 
         <div style={{ height: 'calc(100% - 54px - 32px)' }}>
@@ -140,20 +137,6 @@ class ReferalUsersGrid extends Component {
             </Row>
           </div>
         </div>
-        <Modal title="Copy Affiliate Link" visible={this.state.showReferalCodeModal} onCancel={() => this.setState({ showReferalCodeModal: false })} footer={null} maskClosable={false}>
-
-          <Input placeholder="Referal Code" value={invitation_link} disabled />
-          <div style={{ marginTop: '1rem', textAlign: 'right' }}>
-            <CopyToClipboard
-              text={invitation_link}
-              onCopy={this.referalLinkCopied}
-            >
-              <Button type="primary"  >Copy</Button>
-            </CopyToClipboard>
-
-          </div>
-
-        </Modal>
       </div>
     )
   }

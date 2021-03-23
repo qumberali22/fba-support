@@ -8,7 +8,8 @@ const initialState = {
 
 export const uploadPurchaseOrder = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST': {
+    case 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST':
+    case 'ADD_VENDOR_FOR_UPLOAD_PO_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -40,7 +41,9 @@ export const uploadPurchaseOrder = (state = initialState, action) => {
         fetchingForUploading: false
       };
     }
-    case 'GET_VENDORS_FOR_UPLOAD_PO_FAILED': {
+    case 'GET_VENDORS_FOR_UPLOAD_PO_FAILED':
+    case 'ADD_VENDOR_FOR_UPLOAD_PO_SUCCESS':
+    case 'ADD_VENDOR_FOR_UPLOAD_PO_FAILED': {
       return {
         ...state,
         fetching: false
