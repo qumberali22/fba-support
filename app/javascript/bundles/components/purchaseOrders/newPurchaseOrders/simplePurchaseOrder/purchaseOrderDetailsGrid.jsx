@@ -1328,6 +1328,12 @@ class Grid extends React.Component {
       const count = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK')).length;
       if (count === 0 && allowGatedProductList.length === 0 && (invoice_number.trim() == '' || invoice_number == null)) validator = true;
     }
+
+    let title = 'You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'
+    if (!is_invoice_number) {
+      title = 'Please enter Invoice # first to continue'
+    }
+
     return (
       <div>
         {
@@ -1346,7 +1352,7 @@ class Grid extends React.Component {
             : (validator || !is_invoice_number) ?
               <div>
                 <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
-                <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+                <Tooltip placement="leftTop" title={title}>
                   <Button
                     style={{ marginRight: '20px' }}
                     type='primary'
