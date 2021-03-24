@@ -208,6 +208,12 @@ class UploadForm extends React.Component {
 
     },
     {
+      headerName: 'Listing Sku',
+      field: "listing_sku",
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Soucrce Identifier',
       field: 'source_identifier',
       width: 150,
