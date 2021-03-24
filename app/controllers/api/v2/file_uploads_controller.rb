@@ -124,6 +124,7 @@ class Api::V2::FileUploadsController < ActionController::API
       walmart_public_key: current_user.walmart_consumer_key,
       walmart_secret_key: current_user.walmart_secret_key,
       user_id: current_user.id,
+      email: current_user.email,
       file_url: params[:url]
     }
     response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/start_listing", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
@@ -147,6 +148,7 @@ class Api::V2::FileUploadsController < ActionController::API
       walmart_public_key: current_user.walmart_consumer_key,
       walmart_secret_key: current_user.walmart_secret_key,
       user_id: current_user.id,
+      email: current_user.email,
       file_path: params[:url],
       source_type: params[:source_type] || "Walmart",
       destination_type: params[:destination_type] || "Amazon"
