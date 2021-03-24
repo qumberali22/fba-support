@@ -348,7 +348,7 @@ export const createPurchaseOrder = (
   defaultVendorAddress,
   vendorId
 ) => (dispatch, getState) => {
-  const { po_name } = getState().purchaseOrderDetails;
+  const { po_name, invoice_number } = getState().purchaseOrderDetails;
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
   return axios({
     method: 'post',
@@ -358,7 +358,8 @@ export const createPurchaseOrder = (
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
       vendor_id: vendorId,
-      po_code: po_name
+      po_code: po_name,
+      invoice_number
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex, message } = data;
@@ -780,6 +781,9 @@ export const getExportPurchaseOrderDetails = (vendorId, without_pagination) => (
 };
 
 export const setPoName = (value) => (dispatch) => {
-
   dispatch({ type: 'SET_PO_NAME', payload: { po_name: value } })
+}
+
+export const setInvoiceValue = (value) => (dispatch) => {
+  dispatch({ type: 'SET_INVOICE_NAME', payload: { invoice_number: value } })
 }
