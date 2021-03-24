@@ -913,12 +913,12 @@ const generateStorageInvoicePDF = (invoice) => {
     if (location_items == []) {
       emptyLocations = emptyLocations + 1;
     } else {
-      location_items.forEach(({ sellable_quantity, asin, sku }, index) => {
+      location_items.forEach(({ sellable_quantity, asin, sku, unsellable_quantity }, index) => {
         const pdf_data = {
           location: `${row}${pallet}`,
           locationSku: sku,
           locationAsin: asin,
-          locationQuantity: sellable_quantity
+          locationQuantity: (sellable_quantity || unsellable_quantity)
         }
         if (index == 0) {
           extend(pdf_data, { costPerLocation: formatValue(35) });
