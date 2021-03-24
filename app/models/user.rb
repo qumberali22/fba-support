@@ -789,6 +789,10 @@ class User < ApplicationRecord
     }
   end
 
+  def referral_code
+    warehouse_worker? ? warehouse_manager.referral_code : super
+  end
+
   def amazon_creds
     {
       "seller_id": seller_id,

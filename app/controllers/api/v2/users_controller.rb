@@ -77,11 +77,9 @@ class Api::V2::UsersController < ActionController::API
   def referral_users
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     user_referrals = user.referrals
-    invitation_link = "#{ENV["WEBSITE_BASE_URL"]}#{new_user_registration_path}?code=#{user.referral_code}"
     render json: {
       success: true,
       total_records: user_referrals.count,
-      invitation_link: invitation_link,
       user_referrals: user_referrals.page(params[:page] || 1).per(params[:per_page] || 10)}
   end
 
