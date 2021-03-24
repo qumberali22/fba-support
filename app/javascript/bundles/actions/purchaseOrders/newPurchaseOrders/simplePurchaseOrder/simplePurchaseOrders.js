@@ -99,3 +99,4 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_SIMPLE_PURCHASE_ORDERS', payload: { filters } });
 };
+

@@ -48,8 +48,10 @@
             <% end %>
           <% end %>
          <li class="hidden-xs"><%= link_to "Click to access our FREE training course for Sales.Support", ENV["TRANING_COURSE_LINK"], target: "_blank", class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin-top: 7px; border-radius: 19px;" %> </li>
-         <li class="hidden-xs"><%= link_to "Affiliate Tab", react_referal_users_url, class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin: 7px 0 0 7px; border-radius: 19px;" %> </li>
-
+         <li class="hidden-xs"><%= link_to "#{root_url}/users/sign_up?code=#{current_user.referral_code}", react_referal_users_url, class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin: 7px 0 0 7px; border-radius: 19px;" %> </li>
+         <button class="click-to-copy" id="copy-text" value= <%= "#{root_url}/users/sign_up?code=#{current_user.referral_code}" %> style= "background-color: #1890ff; padding: 8px 14px; margin: 8px 0 0 5px; border-radius: 15px; color: #fff; border: none">
+            Copy Link
+         </button>
          <!-- END lock screen-->
       </ul>
       <% if true_user != current_user %>
