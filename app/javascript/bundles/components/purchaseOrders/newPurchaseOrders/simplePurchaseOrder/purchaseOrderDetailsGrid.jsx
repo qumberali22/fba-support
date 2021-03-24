@@ -1330,9 +1330,9 @@ class Grid extends React.Component {
     }
 
     let title = 'You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'
-    if (!is_invoice_number) {
-      title = 'Please enter Invoice # first to continue'
-    }
+    // if (!is_invoice_number) {
+    //   title = 'Please enter Invoice # first to continue'
+    // }
 
     return (
       <div>
@@ -1349,7 +1349,7 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </div>
-            : (validator || !is_invoice_number) ?
+            : (validator) ?
               <div>
                 <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
                 <Tooltip placement="leftTop" title={title}>
