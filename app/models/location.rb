@@ -157,11 +157,13 @@ class Location < ApplicationRecord
   def location_items_record
     location_items_records = []
     location_items.each do |l_item|
+      next if l_item.storeditem.nil?
+
       location_items_records << {
         quantity: l_item.quantity,
         sellable_quantity: l_item.sellable_quantity,
         unsellable_quantity: l_item.unsellable_quantity,
-        asin: l_item&.storeditem&.asin,
+        asin: l_item&.storeditem&.vendorasin&.asin,
         sku: l_item&.storeditem&.seller_sku&.sku
       }
     end
