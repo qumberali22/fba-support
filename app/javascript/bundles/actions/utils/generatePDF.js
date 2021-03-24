@@ -2,7 +2,7 @@ import JsPDF from 'jspdf';
 import moment from 'moment';
 import 'jspdf-autotable';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { upperFirst, isEmpty, round } from 'lodash';
+import { upperFirst, isEmpty, round, extend } from 'lodash';
 
 const formatValue = (value) => {
   value = (value || 0);
@@ -198,7 +198,7 @@ const generatePDF = ({
 
   pdfDoc.setFillColor(255, 144, 43);
   pdfDoc.rect(228, 230, 234, 19, 'F');
-  pdfDoc.setFillColor(234 ,255 ,0);
+  pdfDoc.setFillColor(234, 255, 0);
   pdfDoc.rect(462, 230, 133, 19, 'F');
 
   pdfDoc.setFontSize(9);
@@ -209,7 +209,7 @@ const generatePDF = ({
 
   pdfDoc.setTextColor(0, 0, 0);
   pdfDoc.text('Product Costs', 467, 242);
-  
+
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
     headStyles: {
@@ -238,8 +238,8 @@ const generatePDF = ({
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
 
@@ -249,19 +249,19 @@ const generatePDF = ({
       }
       const { cell, column, section } = data;
       if (section == 'head'
-        && ( column.dataKey == 'prepRequired'
+        && (column.dataKey == 'prepRequired'
           || column.dataKey == 'quantityInCase'
           || column.dataKey == 'packQuantity'
-          || column .dataKey == 'packString')) {
+          || column.dataKey == 'packString')) {
         cell.styles.fillColor = [255, 144, 43];
       }
 
       if (section == 'head'
-        && ( column.dataKey == 'single'
+        && (column.dataKey == 'single'
           || column.dataKey == 'costPrice'
-          || column .dataKey == 'totalPrice')) {
-        cell.styles.fillColor = [234 ,255 ,0];
-        cell.styles.textColor = [0 ,0 ,0];
+          || column.dataKey == 'totalPrice')) {
+        cell.styles.fillColor = [234, 255, 0];
+        cell.styles.textColor = [0, 0, 0];
       }
     },
     didDrawCell(hookData) {
@@ -354,7 +354,7 @@ const generatePDF = ({
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
-  return {pdfDoc: pdfDoc, balanceDue: balanceDue};
+  return { pdfDoc: pdfDoc, balanceDue: balanceDue };
 };
 
 const generateRemovalInvoicePDF = (invoice) => {
@@ -456,8 +456,8 @@ const generateRemovalInvoicePDF = (invoice) => {
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
 
@@ -592,10 +592,10 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.setTextColor(255,0,0);
+  pdfDoc.setTextColor(255, 0, 0);
   pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${po_code}`], 50, 40);
 
-  pdfDoc.setTextColor(0,0,0);
+  pdfDoc.setTextColor(0, 0, 0);
   pdfDoc.setFillColor(245, 245, 245);
   pdfDoc.rect(25, 50, 561, 90, 'F');
 
@@ -648,9 +648,9 @@ const generatePurchaseOrderPDF = ({
   let t = 0;
   shipToList.forEach((line) => {
     if (t == 1) {
-      pdfDoc.setTextColor(255,0,0);
+      pdfDoc.setTextColor(255, 0, 0);
       pdfDoc.text(`PO #: ${po_code}`, 290, y, { maxWidth: 200 });
-      pdfDoc.setTextColor(0,0,0);
+      pdfDoc.setTextColor(0, 0, 0);
       y = y + 12;
     }
     pdfDoc.text(line, 290, y, { maxWidth: 200 });
@@ -716,8 +716,8 @@ const generatePurchaseOrderPDF = ({
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
 
@@ -898,10 +898,38 @@ const generateStorageInvoicePDF = (invoice) => {
 
   const columns = [
     { title: 'Locations', dataKey: 'location' },
+    { title: 'Sku', dataKey: 'locationSku' },
+    { title: 'Asin', dataKey: 'locationAsin' },
+    { title: 'Quantity', dataKey: 'locationQuantity' },
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
 
-  let totalAmount = ((locations && locations.length) || 0) * 35;
+  const totalDataRows = (locations && locations.length) || 0;
+
+  const locationsList = [];
+  const emptyLocations = 0;
+  locations && locations.forEach(({ pallet, row, location_items }) => {
+
+    if (location_items == []) {
+      emptyLocations = emptyLocations + 1;
+    } else {
+      location_items.forEach(({ sellable_quantity, asin, sku, unsellable_quantity }, index) => {
+        const pdf_data = {
+          location: `${row}${pallet}`,
+          locationSku: sku,
+          locationAsin: asin,
+          locationQuantity: (sellable_quantity || unsellable_quantity)
+        }
+        if (index == 0) {
+          extend(pdf_data, { costPerLocation: formatValue(35) });
+        }
+        locationsList.push(pdf_data);
+      })
+    }
+
+  });
+  let reduceAmount = locations ? locations.length - emptyLocations : 0
+  let totalAmount = ((reduceAmount) || 0) * 35;
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
 
   let balanceDue = totalAmount;
@@ -912,22 +940,18 @@ const generateStorageInvoicePDF = (invoice) => {
   totalAmount = formatValue(totalAmount);
   creditCardSurcharge = formatValue(creditCardSurcharge);
 
-  const totalDataRows = (locations && locations.length) || 0;
-  const locationsList = locations && locations.map(({ pallet, row }) => ({
-    location: `${row}${pallet}`,
-    costPerLocation: formatValue(35)
-  }));
+
 
   let tableHeight;
   pdfDoc.autoTable(columns, locationsList, {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      tracking_number: { cellWidth: 200 },
-      no_of_items: { cellWidth: 100 },
-      units: { cellWidth: 80 },
-      box_amount: { cellWidth: 100 },
-      units_amount: { cellWidth: 80 }
+      location: { cellWidth: 100 },
+      costPerLocation: { cellWidth: 100 },
+      locationSku: { cellWidth: 120 },
+      locationAsin: { cellWidth: 120 },
+      locationQuantity: { cellWidth: 110 }
     },
     startY: 230,
     styles: {
@@ -935,18 +959,6 @@ const generateStorageInvoicePDF = (invoice) => {
       fontSize: 12,
       minCellHeight: 'auto',
       font: 'Times'
-    },
-    didParseCell(data) {
-      if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
-        data.cell.colSpan = 2;
-      }
-
-      if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
-        data.cell.styles.halign = 'center';
-        data.cell.text = ['--'];
-      }
     },
     didDrawCell(hookData) {
       const { row } = hookData;
@@ -1010,8 +1022,8 @@ const generateStorageInvoicePDF = (invoice) => {
   return pdfDoc;
 };
 
-export const getStorageInvoicePDF = (invoice) => {
-  const pdfDoc = generateStorageInvoicePDF(invoice);
+export const getStorageInvoicePDF = (invoice, storage_invoice_pdf_data) => {
+  const pdfDoc = generateStorageInvoicePDF(invoice, storage_invoice_pdf_data);
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF];
 };
@@ -1097,8 +1109,8 @@ const generateSubscriptionInvoicePDF = ({
     },
     didParseCell(data) {
       if ((data.section === 'body')
-            && (data.row.index >= totalDataRows)
-              && (data.column.index === 0)) {
+        && (data.row.index >= totalDataRows)
+        && (data.column.index === 0)) {
         data.cell.colSpan = 2;
       }
 
