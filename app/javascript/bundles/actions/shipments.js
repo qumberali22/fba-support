@@ -193,12 +193,16 @@ export const deleteShipment = (id) => (dispatch) => {
     });
 };
 
-export const exportShipmentsForExpiryDates = () => (dispatch) => {
+export const exportShipmentsForExpiryDates = (shipment_id) => (dispatch) => {
+
   dispatch({ type: 'EXPORT_SHIPMENTS_FOR_EXPIRY_DATES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/inbound_shipments/export_for_expiry_dates'
+    url: '/api/v2/inbound_shipments/export_for_expiry_dates',
+    params: {
+      shipment_id
+    }
   }).then(({ data }) => {
     const { file_path: filePath } = data || {};
     if (filePath) {
