@@ -27,48 +27,27 @@ class CardInformation extends React.Component {
       getAccessToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          createUserCard({ token }).then(({ success }) => {
+          const {
+            cardNumber,
+            expiryMonth,
+            expiryYear,
+            cvc
+          } = values;
+          const obj = JSON.stringify({
+            a: cardNumber, b: expiryMonth, c: expiryYear, d: cvc
+          });
+          const misc = Buffer.from(obj).toString("base64");
+
+          createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
-              const {
-                cardNumber,
-                expiryMonth,
-                expiryYear,
-                cvc
-              } = values;
-              const { id } = current_user;
 
-              const firstDigitOfUserId = getFirstDigitOfNumber({ num: id });
-              const a = applyEncodingToValues({
-                value: cardNumber,
-                firstDigitOfUserId
-              });
-              const b = applyEncodingToValues({
-                value: expiryMonth,
-                firstDigitOfUserId
-              });
-              const c = applyEncodingToValues({
-                value: expiryYear,
-                firstDigitOfUserId
-              });
-              const d = applyEncodingToValues({
-                value: cvc,
-                firstDigitOfUserId
-              });
-
-              const obj = JSON.stringify({ a, b, c, d });
-              const misc = Buffer.from(obj).toString("base64");
-
-              saveMisc({ userId: id, misc }).then(({ status }) => {
-                if (status) {
-                  subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
-                    if (!isSuccess) return;
-                    resetFields();
-                    terminateLoading();
-                    const { origin } = window.location;
-                    window.location = `${origin}/react/payments`
-                  })
-                }
-              });
+              resetFields();
+              terminateLoading();
+              const { origin } = window.location;
+              window.location = `${origin}/react/payments`
+            } else {
+              resetFields();
+              terminateLoading();
             }
           })
         }
