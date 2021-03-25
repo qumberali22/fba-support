@@ -335,7 +335,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
-    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
+    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity, total_sellable_revenue, total_inbound_revenue } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -356,7 +356,7 @@ class Grid extends React.Component {
       },
       {
         key: '2',
-        Headers: <h5>Amount</h5>,
+        Headers: <h5>Revenue</h5>,
         day1: formatAmount(income_data && income_data.last1dayincome),
         day7: formatAmount(income_data && income_data.last7dayincome),
         day15: formatAmount(income_data && income_data.last15dayincome),
@@ -364,8 +364,8 @@ class Grid extends React.Component {
         day60: formatAmount(income_data && income_data.last60dayincome),
         day90: formatAmount(income_data && income_data.last90dayincome),
         day360: formatAmount(income_data && income_data.last360dayincome),
-        inbound: formatAmount(total_inbound_cost && total_inbound_cost),
-        sellable: formatAmount(total_sellable_cost && total_sellable_cost)
+        inbound: formatAmount(total_inbound_revenue && total_inbound_revenue),
+        sellable: formatAmount(total_sellable_revenue && total_sellable_revenue)
       },
       {
         key: '3',
@@ -377,8 +377,8 @@ class Grid extends React.Component {
         day60: formatAmount(inventory_cost_data && inventory_cost_data.last60daycost),
         day90: formatAmount(inventory_cost_data && inventory_cost_data.last90daycost),
         day360: formatAmount(inventory_cost_data && inventory_cost_data.last360daycost),
-        inbound: 'N/A',
-        sellable: 'N/A'
+        inbound: formatAmount(total_inbound_cost && total_inbound_cost),
+        sellable: formatAmount(total_sellable_cost && total_sellable_cost)
       }
     ];
     let dataForPO = [];
