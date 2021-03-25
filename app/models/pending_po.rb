@@ -40,6 +40,7 @@
 #  amazon_credit                :float(24)        default(0.0)
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
+#  deleted_at                   :datetime
 #
 # Indexes
 #
@@ -53,6 +54,8 @@
 #
 
 class PendingPo < ApplicationRecord
+  acts_as_paranoid
+
   belongs_to  :pending_po_index
   belongs_to  :vendoritem
   has_one     :vendorasin, through: :vendoritem
