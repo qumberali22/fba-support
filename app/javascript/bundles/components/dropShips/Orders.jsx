@@ -281,12 +281,12 @@ class Orders extends Component {
               <Row gutter={16}>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Purchased" value={combine_stats ? combine_stats['total_purchased'] : 'N/A'} />
+                    <Statistic title="Total Purchased" value={combine_stats ? `$${combine_stats['total_purchased']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Refunded" value={combine_stats ? combine_stats['total_refunded'] : 'N/A'} />
+                    <Statistic title="Total Refunded" value={combine_stats ? `$${combine_stats['total_refunded']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
