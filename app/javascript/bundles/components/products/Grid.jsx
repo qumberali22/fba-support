@@ -263,7 +263,7 @@ class Grid extends React.Component {
     const { placeOrder, clearPOData, vendor_items, getProducts } = this.props;
     const vendorItemForOrder = (Object.keys(selectedVendor).length !== 0) ? vendor_items.find((item) => (item.vendor_id === selectedVendor.vendor_id))
       : vendor_items.find((item) => (item.vendor_id === selectedVendorId));
-    if (vendorItemForOrder){
+    if (vendorItemForOrder) {
       const { id } = vendorItemForOrder;
       placeOrder({ id, reorder_quantity });
       clearPOData();
@@ -335,7 +335,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
-    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
+    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity, total_sellable_revenue, total_inbound_revenue } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -356,7 +356,7 @@ class Grid extends React.Component {
       },
       {
         key: '2',
-        Headers: <h5>Amount</h5>,
+        Headers: <h5>Revenue</h5>,
         day1: formatAmount(income_data && income_data.last1dayincome),
         day7: formatAmount(income_data && income_data.last7dayincome),
         day15: formatAmount(income_data && income_data.last15dayincome),
@@ -364,8 +364,8 @@ class Grid extends React.Component {
         day60: formatAmount(income_data && income_data.last60dayincome),
         day90: formatAmount(income_data && income_data.last90dayincome),
         day360: formatAmount(income_data && income_data.last360dayincome),
-        inbound: formatAmount(total_inbound_cost && total_inbound_cost),
-        sellable: formatAmount(total_sellable_cost && total_sellable_cost)
+        inbound: formatAmount(total_inbound_revenue),
+        sellable: formatAmount(total_sellable_revenue)
       },
       {
         key: '3',
@@ -377,8 +377,8 @@ class Grid extends React.Component {
         day60: formatAmount(inventory_cost_data && inventory_cost_data.last60daycost),
         day90: formatAmount(inventory_cost_data && inventory_cost_data.last90daycost),
         day360: formatAmount(inventory_cost_data && inventory_cost_data.last360daycost),
-        inbound: 'N/A',
-        sellable: 'N/A'
+        inbound: formatAmount(total_inbound_cost),
+        sellable: formatAmount(total_sellable_cost)
       }
     ];
     let dataForPO = [];
@@ -397,15 +397,15 @@ class Grid extends React.Component {
     const rowSelection = {
       type: 'radio',
       onChange: (selectedRowKeys, selectedRows) => {
-        if (!this.state.selectedVendorId){
+        if (!this.state.selectedVendorId) {
           const { key } = selectedRows[0];
           const { vendor_id } = selectedRows[0];
           this.setState({ selectedVendorId: vendor_id, selectedVendor: selectedRows[0], selectedRowKey: key });
         }
-         else {
+        else {
           const { key } = selectedRows[0];
           this.setState({ selectedVendor: selectedRows[0], selectedRowKey: key });
-         }
+        }
       },
       selectedRowKeys: (!this.state.selectedVendorId) ? [] : (this.state.selectedRowKey === -1) ? (dataForPO && dataForPO.length !== 0) && [dataForPO[0].key] : [this.state.selectedRowKey]
     };
@@ -452,7 +452,7 @@ class Grid extends React.Component {
               )
             ]}>
             <TabPane tab="Amazon" key="1">
-              <div style={{ height: 'calc(100vh - 256px)'}}>
+              <div style={{ height: 'calc(100vh - 256px)' }}>
                 <ProductGrid
                   {...this.props}
                   ref={(ref) => this.InventoryGrid = ref}
@@ -464,8 +464,8 @@ class Grid extends React.Component {
               <div style={{ height: 'calc(100vh - 257px)', margin: '-16px 20px 2px 20px' }}>
                 {
                   currentUser?.is_warehouse_owner_admin
-                    ? <MasterInternalStorage/>
-                    : <InternalStorage/>
+                    ? <MasterInternalStorage />
+                    : <InternalStorage />
                 }
               </div>
             </TabPane>
@@ -486,7 +486,7 @@ class Grid extends React.Component {
           visible={isModalVisible}
           okText='Place order'
           cancelText='Close'
-          okButtonProps={(this.isVendorAvailable) || (this.state.selectedRowKey !== -1)  ? { disabled: false } : { disabled: true }}
+          okButtonProps={(this.isVendorAvailable) || (this.state.selectedRowKey !== -1) ? { disabled: false } : { disabled: true }}
           closable={false}
           destroyOnClose={true}
           maskClosable={false}
@@ -494,12 +494,12 @@ class Grid extends React.Component {
           onCancel={this.closeModal}>
           <Spin tip="Loading..." spinning={fetchingDataForPO} style={{ height: '100%' }}>
             <div>
-              {dataForPO.length !==0 &&
+              {dataForPO.length !== 0 &&
                 <div>
                   <PageHeader
                     title={dataForPO[0].vendorasin_name}
                     extra={[
-                      <img key={1} style={{border: '1px solid'}} height={80} width={80} src={(dataForPO[0].small_image && dataForPO[0].small_image !== 'N/A') ? dataForPO[0].small_image : '/assets/no-image.png'} />
+                      <img key={1} style={{ border: '1px solid' }} height={80} width={80} src={(dataForPO[0].small_image && dataForPO[0].small_image !== 'N/A') ? dataForPO[0].small_image : '/assets/no-image.png'} />
                     ]}>
                     <div className="wrap">
                       <div className="content padding">{content}</div>
