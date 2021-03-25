@@ -2,7 +2,7 @@ require 'intuit-oauth'
 require 'rest-client'
 
 module ChargesHelper
-  def send_request(url, request_type, params={}, headers={}, creds_for="default")
+  def send_request(url, request_type, params={}, headers={}, creds_for="dd_llc")
   result = {}
     begin
       headers = {
@@ -36,7 +36,9 @@ module ChargesHelper
     if (creds.expires_at < DateTime.now)
       if creds_for == "distro"
         oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env )
-      else
+      elsif creds_for == "logistics"
+        oauth_client = IntuitOAuth::Client.new(ENV['LOGISTICS_OAUTH_CLIENT_ID'], ENV['LOGISTICS_OAUTH_CLIENT_SECRET'], ENV['LOGISTICS_QUICKBOOK_REDIRECT_URI'], Rails.env )
+      elsif creds_for == "dd_llc"
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
       result = oauth_client.token.refresh_tokens(creds.refresh_token)
@@ -53,7 +55,7 @@ module ChargesHelper
     (Rails.env.development? || Rails.env.staging?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
   end
 
-  def add_customer(user, creds_for="default")
+  def add_customer(user, creds_for="dd_llc")
     company_id = quickbooks_creds(creds_for).realm_id
     begin
       params = {
@@ -61,7 +63,7 @@ module ChargesHelper
       }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
       customer = send_request(url, 'post', params, {}, creds_for)
-      (creds_for == "distro") ? user.update_columns(distro_qb_customer_id: customer[:result]["Customer"]["Id"]) : user.update_columns(qb_customer_id: customer[:result]["Customer"]["Id"])
+      current_user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]["Customer"]["Id"])
     rescue Exception => ex
       puts ex.message
     end

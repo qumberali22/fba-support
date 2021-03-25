@@ -7,7 +7,8 @@ class ChargeInvoiceService
 
     users.each do |user|
       invoices = user.storage_invoices
-      unless user.default_qb_source_id.present?
+      qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
+      unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
       end
@@ -16,7 +17,7 @@ class ChargeInvoiceService
         amount = invoice.total
         (invoice.update(paid_at: Time.current);next) if amount < 0.5
         begin
-          if user.default_qb_source_type == "card"
+          if qb_creds&.source_type == "card"
             payloads = {
               amount: amount,
               currency: "USD",
@@ -25,7 +26,7 @@ class ChargeInvoiceService
                 isEcommerce: "true"
               },
               description: "Storage Invoice Payment #{invoice.id} #{invoice.name}",
-              cardOnFile: user.default_qb_source_id
+              cardOnFile: qb_creds&.source_id
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/charges")
           else
@@ -33,11 +34,11 @@ class ChargeInvoiceService
               description: "Storage Invoice Payment #{invoice.id} #{invoice.name}",
               paymentMode: "WEB",
               amount: amount,
-              bankAccountOnFile: user.default_qb_source_id
+              bankAccountOnFile: qb_creds&.source_id
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads)
+          charge = send_request(url, 'post', payloads, {}, c_name)
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],
@@ -69,7 +70,8 @@ class ChargeInvoiceService
     users = User.includes(:removal_invoices).where("removal_invoices.paid_at IS NULL AND removal_invoices.status = ? AND removal_invoices.payment_requested_at IS NULL", 'Closed').references(:removal_invoices).distinct
     users.each do |user|
       invoices = user.removal_invoices
-      unless user.default_qb_source_id.present?
+      qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
+      unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
       end
@@ -78,7 +80,7 @@ class ChargeInvoiceService
         amount = invoice.total
         (invoice.update(paid_at: Time.current);next) if amount < 0.5
         begin
-          if user.default_qb_source_type == "card"
+          if qb_creds&.source_type == "card"
             payloads = {
               amount: amount,
               currency: "USD",
@@ -87,7 +89,7 @@ class ChargeInvoiceService
                 isEcommerce: "true"
               },
               description: "Removal Invoice Payment #{invoice.id} #{invoice.name}",
-              cardOnFile: user.default_qb_source_id
+              cardOnFile: qb_creds&.source_id
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/charges")
           else
@@ -95,11 +97,11 @@ class ChargeInvoiceService
               description: "Removal Invoice Payment #{invoice.id} #{invoice.name}",
               paymentMode: "WEB",
               amount: amount,
-              bankAccountOnFile: user.default_qb_source_id
+              bankAccountOnFile: qb_creds&.source_id
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads)
+          charge = send_request(url, 'post', payloads, {}, c_name)
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],
