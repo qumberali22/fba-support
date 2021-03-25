@@ -195,7 +195,7 @@ class UpdateVendorForm extends React.Component {
                 getVendors();
             });
         }
-        
+
       }
     })
   };
@@ -204,7 +204,7 @@ class UpdateVendorForm extends React.Component {
     this.setState({
         isAddressModalVisible: false,
         selectedAddress: null
-    }) 
+    })
   }
 
   showCreateOrUpdateAddressForm = (address) => {
@@ -230,7 +230,7 @@ class UpdateVendorForm extends React.Component {
 
     this.setState({ addressList });
     this.closeAddressModal();
-    this.refreshGrid(addressList);  
+    this.refreshGrid(addressList);
   }
 
   addAddress = (addressObj) => {
@@ -247,8 +247,8 @@ class UpdateVendorForm extends React.Component {
         addressObj.default_address = true;
         addressList.push(addressObj);
         this.setState({ addressList });
-        this.closeAddressModal();    
-        this.refreshGrid(addressList);  
+        this.closeAddressModal();
+        this.refreshGrid(addressList);
     } else {
         notification.error({
             message: 'Add address',
@@ -481,8 +481,8 @@ class UpdateVendorForm extends React.Component {
                         </Form.Item>
                     </Col>
                 </Row>
-            </Card>            
-        </Form>          
+            </Card>
+        </Form>
         <div
             style={{
                 height: '90px',

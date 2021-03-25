@@ -237,6 +237,13 @@
 				</ul>
 			</li>
 
+         <li class="<%= 'active' if controller?('react/auto_ordering') %>">
+            <%= link_to react_auto_ordering_path do  %>
+					<em class="fa fa-universal-access"></em>
+					<span>Auto Ordering</span>
+            <% end %>
+         </li>
+
 			<!-- <li class="<%#= 'active' if controller?('outbound_shipments') %>">
 				<a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
 						<em class="fa fa-universal-access"></em>
