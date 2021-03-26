@@ -43,8 +43,6 @@ class UploadForm extends React.Component {
       let fileList = [...info.fileList];
       fileList = fileList.splice(0, 1);
       this.setState({ fileList });
-
-      message.success(`${info.file.name} file uploaded successfully.`);
       this.populateFormFieldsWithFileData(fileList);
     }
   }
@@ -205,6 +203,12 @@ class UploadForm extends React.Component {
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
 
+    },
+    {
+      headerName: 'Listing Sku',
+      field: "listing_sku",
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Soucrce Identifier',

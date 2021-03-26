@@ -24,11 +24,6 @@ export const getProfitableMatches = (userId) => (dispatch, getState) => {
       return dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_SUCCESS', payload: { gridData, total } })
     }
   }).catch((error) => {
-    notification.error({
-      message: 'FETCHING GRID DATA FAILED',
-      description: error.message || 'Fetching Data Failed',
-      top: 65
-    })
     dispatch({ type: 'FETCHING_PROFITABLE_MATCHES_FALSE' })
     return { error }
   })
