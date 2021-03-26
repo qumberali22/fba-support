@@ -38,6 +38,8 @@ module ChargesHelper
         oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env )
       elsif creds_for == "logistics"
         oauth_client = IntuitOAuth::Client.new(ENV['LOGISTICS_OAUTH_CLIENT_ID'], ENV['LOGISTICS_OAUTH_CLIENT_SECRET'], ENV['LOGISTICS_QUICKBOOK_REDIRECT_URI'], Rails.env )
+      elsif creds_for == "ss_new_jersey_inc"
+        oauth_client = IntuitOAuth::Client.new(ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_ID'], ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_SECRET'], ENV['NEW_JERSEY_LLC_QUICKBOOK_REDIRECT_URI'], Rails.env )
       elsif creds_for == "dd_llc"
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
@@ -55,7 +57,7 @@ module ChargesHelper
     (Rails.env.development? || Rails.env.staging?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
   end
 
-  def add_customer(user, creds_for="dd_llc")
+  def add_customer(user, creds_for)
     company_id = quickbooks_creds(creds_for).realm_id
     begin
       params = {
@@ -63,7 +65,11 @@ module ChargesHelper
       }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
       customer = send_request(url, 'post', params, {}, creds_for)
-      current_user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]["Customer"]["Id"])
+      if ["dd_llc", "ss_new_jersey_inc", "distro"].include? creds_for
+        current_user.qb_accounts.find_or_create_by(name: ["dd_llc", "ss_new_jersey_inc", "distro"]).update_columns(customer_id: customer[:result]["Customer"]["Id"])
+      else
+        current_user.qb_accounts.find_or_create_by(name: [creds_for]).update_columns(customer_id: customer[:result]["Customer"]["Id"])
+      end
     rescue Exception => ex
       puts ex.message
     end

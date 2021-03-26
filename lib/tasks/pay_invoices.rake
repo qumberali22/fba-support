@@ -7,7 +7,7 @@ namespace :pay_invoices do
     invoices_hash = []
     users.each do |user|
       invoices = ShipmentInvoice.where('paid_date IS NULL AND payment_requested_at IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
-      qb_creds = user.logistics
+      qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
       unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
@@ -38,8 +38,7 @@ namespace :pay_invoices do
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads, {}, "logistics")
-
+          charge = send_request(url, 'post', payloads, {}, c_name)
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_date: Time.current, qb_charge_id: charge[:result]["id"],
                            default_source_bank: false, source_last_four: charge[:result]["card"]["number"]&.split("x").last)

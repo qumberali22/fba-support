@@ -30,7 +30,7 @@ class ManageRequestedInvoicesService
   def parse_all_payment_sources invoice, current_charge
     invoice_successful = false
     # payment_sources = invoice.user.all_sources.select{|source| source.id != current_charge.source.id && source.object != "bank_account"}
-    qb_creds, c_name = (invoice.model_name.human.titleize == "ShipmentInvoice") ? [user.logistics, "logistics"] : user.qb_credentials()
+    qb_creds, c_name = (invoice.user.with_new_qb_account) ? [invoice.user.logistics, "logistics"] : [invoice.user.dd_llc, "dd_llc"]
 
     url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
     cards = send_request(url, 'get', {}, {}, c_name)
