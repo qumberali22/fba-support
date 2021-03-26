@@ -786,7 +786,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     rescue Exception => error
       puts "updateshipment_error #{error.message}"
       puts inbound_shipment_items
-      return {status: false, msg: error.message}
+      error_message = error.message
+      error_message = "This ITEM cannot be shipped to this location. Please create a NEW shipment" if error_message.include?("NOT_ELIGIBLE_FC_FOR_ITEM")
+      return {status: false, msg: error_message}
     end
     return {status: true, msg: ''}
   end
