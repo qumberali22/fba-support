@@ -15,27 +15,41 @@ class GraphDataService
     SUM(financials_data.refund_total_promotions) AS total_refund_promotions_sum, SUM(financials_data.refund_total_other_finances) AS total_refund_other_finances_sum
   SQL
 
+  FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
+    amazon_order_id AS amazon_order_id,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type <> 'RefundEventList', financial_events.quantity, 0)) AS principal_quantity_sum
+  SQL
+
+  COST_FULFILLED_BY_AMAZON = <<-SQL.squish
+    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price
+  SQL
+
   def self.generate(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
     data_hash = create_data_hash
     return if financial_data.count.zero?
 
     financials = financial_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_with_sku_stats = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
+    financials_with_skus = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation)
+    financials_with_sku_stats = financials_with_skus.group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
 
     (start_date..end_date).each do |date|
 
       financial_with_sku_stats = financials_with_sku_stats.find { |stats| stats.purchase_date.to_date == date }
-      date = date.strftime('%Q').to_i
 
       if financial_with_sku_stats
-        total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
-        total_gross_profit = (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price)
+
+        financials_with_sku_fulfilled_by_amazon = financials_with_skus.where(FiltersService.purchase_date_query_string_for_financials(date, date)).fulfilled_by_amazon.group('TO_DAYS(financials_data.purchase_date)').select(COST_FULFILLED_BY_AMAZON)
+        total_sale_cost_price_fulfilled_by_merchant = calculate_product_cost_for_merchant(financials_with_skus.where(FiltersService.purchase_date_query_string_for_financials(date, date)).fulfilled_by_merchant.map(&:sku), date, date)
+
+        total_sale_cost_price = financials_with_sku_fulfilled_by_amazon.first[:total_sale_cost_price].to_f + total_sale_cost_price_fulfilled_by_merchant
+        total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - total_sale_cost_price)
+        total_gross_profit = (financial_with_sku_stats.total_income_sum - total_sale_cost_price)
         #total_net_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f)  + (financial_with_sku_stats.total_fee_sum.to_f + financial_with_sku_stats.total_refund_amazon_fee_sum.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
         #total_gross_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
 
-        add_data_attributes!(data_hash, date: date, total_orders: financial_with_sku_stats.total_orders_count,
+        add_data_attributes!(data_hash, date: date.strftime('%Q').to_i, total_orders: financial_with_sku_stats.total_orders_count,
                                         total_sale_amount: financial_with_sku_stats.total_income_sum,
-                                        total_sale_cost_price: financial_with_sku_stats.total_sale_cost_price.to_f,
+                                        total_sale_cost_price: total_sale_cost_price,
                                         total_amazon_fee: financial_with_sku_stats.total_amazon_fee_sum.abs,
                                         total_taxes: financial_with_sku_stats.total_taxes_sum.abs,
                                         total_promotions: financial_with_sku_stats.total_promotions_sum.abs,
@@ -50,10 +64,29 @@ class GraphDataService
                                         total_refund_promotions: financial_with_sku_stats&.total_refund_promotions_sum.to_f,
                                         total_refund_other_finances: financial_with_sku_stats&.total_refund_other_finances_sum.to_f)
       else
-        add_data_attributes!(data_hash, date: date)
+        add_data_attributes!(data_hash, date: date.strftime('%Q').to_i)
       end
     end
     data_hash
+  end
+
+  def self.calculate_product_cost_for_merchant(skus, start_date, end_date, skip_from_calculation = false)
+    seller_skus = SellerSku.where(sku: skus)
+    affiliate_skus = seller_skus&.where(skip_from_calculation: skip_from_calculation).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
+    costs = []
+    affiliate_skus.each do |seller_sku|
+      financial_events = seller_sku.financial_events.with_orders.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).order("posted_date DESC")
+      financial_events.where(transaction_type: "ShipmentEventList").group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
+        total_pack_cost = 0
+        retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id, user_id: seller_sku.user.id})&.last&.retailer_purchase_cost.to_f
+        total_pack_cost = (seller_sku.pack_count * retailer_purchase_cost) * principal_quantity_sum
+        costs << {
+          sales_cost_by_merchant: total_pack_cost
+        }
+      end
+    end
+    total_sale_cost_price_fulfilled_by_merchant = costs.sum{|record| record[:sales_cost_by_merchant].to_f}
+    total_sale_cost_price_fulfilled_by_merchant
   end
 
   def self.generate_repricer_graph(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
