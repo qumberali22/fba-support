@@ -1,12 +1,13 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
 
 const { Option } = Select;
+const { Group } = Input;
 message.config({ top: 60 });
 
 class UploadForm extends React.Component {
@@ -199,6 +200,10 @@ class UploadForm extends React.Component {
     return value;
   }
 
+  removeItem = (listing_sku, userId) => {
+    console.log('this is happening in the end: ', listing_sku, userId)
+  }
+
   columnDefinitions = [
     {
       headerName: 'Id',
@@ -255,6 +260,32 @@ class UploadForm extends React.Component {
       field: 'destination_title',
       // width : '',
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Actions',
+      width: 100,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: ({ node }) => {
+        const { currentUser } = this.props || {};
+        const { id } = currentUser || {};
+        const { data } = node || {};
+        const { listing_sku } = data || {};
+        console.log('this is the listing sku of the row: ', listing_sku, id)
+        return (
+          <Group>
+            <Tooltip title="Remove Icon">
+              <Button
+                size="small"
+                onClick={() => this.removeItem(listing_sku, id)}
+              >
+                <Icon type='delete' />
+              </Button>
+            </Tooltip>
+          </Group>
+        )
+      }
+
     }
   ]
 

@@ -52,6 +52,10 @@ export const setFetching = ({ fetching }) => (dispatch) => {
   });
 }
 
+export const deleteItem = (listing_sku, id) => {
+  console.log('this is the listing sku: ', listing_sku, id);
+}
+
 export const getDataForGrid = (userId) => (dispatch, getState) => {
   const { pagination } = getState().upload;
   const { page_num, per_page } = pagination || {};
