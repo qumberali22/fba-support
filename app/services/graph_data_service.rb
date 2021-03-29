@@ -71,22 +71,13 @@ class GraphDataService
   end
 
   def self.calculate_product_cost_for_merchant(skus, start_date, end_date, skip_from_calculation = false)
-    seller_skus = SellerSku.where(sku: skus)
-    affiliate_skus = seller_skus&.where(skip_from_calculation: skip_from_calculation).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
+    affiliate_skus = SellerSku.where(sku: skus).where(skip_from_calculation: skip_from_calculation).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
     costs = []
+    total_pack_cost = 0
     affiliate_skus.each do |seller_sku|
-      financial_events = seller_sku.financial_events.with_orders.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).order("posted_date DESC")
-      financial_events.where(transaction_type: "ShipmentEventList").group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        total_pack_cost = 0
-        retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id, user_id: seller_sku.user.id})&.last&.retailer_purchase_cost.to_f
-        total_pack_cost = (seller_sku.pack_count * retailer_purchase_cost) * principal_quantity_sum
-        costs << {
-          sales_cost_by_merchant: total_pack_cost
-        }
-      end
+      total_pack_cost += seller_sku.merchant_pack_cost(start_date, end_date)
     end
-    total_sale_cost_price_fulfilled_by_merchant = costs.sum{|record| record[:sales_cost_by_merchant].to_f}
-    total_sale_cost_price_fulfilled_by_merchant
+    total_pack_cost
   end
 
   def self.generate_repricer_graph(financial_data, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
