@@ -15,11 +15,6 @@ class GraphDataService
     SUM(financials_data.refund_total_promotions) AS total_refund_promotions_sum, SUM(financials_data.refund_total_other_finances) AS total_refund_other_finances_sum
   SQL
 
-  FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
-    amazon_order_id AS amazon_order_id,
-    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type <> 'RefundEventList', financial_events.quantity, 0)) AS principal_quantity_sum
-  SQL
-
   COST_FULFILLED_BY_AMAZON = <<-SQL.squish
     SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price
   SQL
