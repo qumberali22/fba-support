@@ -733,4 +733,11 @@ class SellerSku < ApplicationRecord
     quantity_sold_between(start_date, end_date) * pack_count
   end
 
+  def merchant_pack_cost(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    f_events = financial_events.principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+    amazon_order_ids = f_events.pluck(:amazon_order_id)
+    merchant_cost = MwsOrderItem.joins(:mws_order).where(sku: sku).where(mws_orders: {amazon_order_id: amazon_order_ids, user_id: user.id}
+    puts merchant_cost
+  end
+
 end
