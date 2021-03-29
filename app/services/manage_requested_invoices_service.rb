@@ -11,6 +11,7 @@ class ManageRequestedInvoicesService
     @invoices.flatten.each do |invoice|
       begin
         url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{invoice.qb_charge_id}")
+        qb_creds, c_name = (user.with_new_qb_account) ? [invoice.user.logistics, "logistics"] : [invoice.user.dd_llc, "dd_llc"]
         charge = send_request(url, 'get', {}, {}, c_name)
         next if charge[:result]["status"] == "PENDING"
         if charge[:result]["status"] == "FAILED"

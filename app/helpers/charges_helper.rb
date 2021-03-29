@@ -2,7 +2,7 @@ require 'intuit-oauth'
 require 'rest-client'
 
 module ChargesHelper
-  def send_request(url, request_type, params={}, headers={}, creds_for="dd_llc")
+  def send_request(url, request_type, params={}, headers={}, creds_for)
   result = {}
     begin
       headers = {
@@ -65,11 +65,7 @@ module ChargesHelper
       }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
       customer = send_request(url, 'post', params, {}, creds_for)
-      if ["dd_llc", "ss_new_jersey_inc", "distro"].include? creds_for
-        current_user.qb_accounts.find_or_create_by(name: ["dd_llc", "ss_new_jersey_inc", "distro"]).update_columns(customer_id: customer[:result]["Customer"]["Id"])
-      else
-        current_user.qb_accounts.find_or_create_by(name: [creds_for]).update_columns(customer_id: customer[:result]["Customer"]["Id"])
-      end
+      current_user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]["Customer"]["Id"])
     rescue Exception => ex
       puts ex.message
     end
