@@ -53,7 +53,6 @@ export const setFetching = ({ fetching }) => (dispatch) => {
 }
 
 export const deleteItem = (listing_sku, userId) => (dispatch) => {
-  console.log('this is the listing sku: ', listing_sku, userId);
   dispatch({ type: 'DELETE_ITEM_REQUEST' });
 
   return axios({
@@ -61,13 +60,17 @@ export const deleteItem = (listing_sku, userId) => (dispatch) => {
     url: `${process.env.LISTER_BASE_URL}/api/remove_walmart_item`,
     data: {
       listing_sku,
-      userId
+      sales_support_user_id: userId
     }
   }).then(({ data }) => {
-    console.log('this the data comming from backend: ', data);
     return dispatch({ type: 'DELETE_ITEM_SUCCESS' })
   }).catch((error) => {
-    console.log('this is the error comming from back-end: ', { error })
+    const { response, message } = error || {}
+    notification.error({
+      message: 'DELETE ITEM',
+      description: message || response.message || 'Delete Item Failed',
+      top: 65
+    })
     return dispatch({ type: 'DELETE_ITEM_FAILED' })
   })
 }

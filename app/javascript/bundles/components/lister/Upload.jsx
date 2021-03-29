@@ -373,7 +373,7 @@ class UploadForm extends React.Component {
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
                       <Row>
-                        <Col span={6}>
+                        {/* <Col span={6}>
                           <h5>Source Type <span style={{ color: 'red' }}>*</span></h5>
                           <Form.Item style={{ width: '95%' }}>
                             {
@@ -421,8 +421,8 @@ class UploadForm extends React.Component {
                               )
                             }
                           </Form.Item>
-                        </Col>
-                        <Col span={6}>
+                        </Col> */}
+                        <Col span={12}>
                           <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
                           <Form.Item style={{ width: '95%' }}>
                             {getFieldDecorator('sourceUrl', {
@@ -445,7 +445,7 @@ class UploadForm extends React.Component {
                           </Form.Item>
                         </Col>
 
-                        <Col span={6}>
+                        <Col span={12}>
                           <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
                           <Form.Item style={{ width: '95%' }}>
                             {getFieldDecorator('destinationUrl', {
