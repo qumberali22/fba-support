@@ -52,8 +52,24 @@ export const setFetching = ({ fetching }) => (dispatch) => {
   });
 }
 
-export const deleteItem = (listing_sku, id) => {
-  console.log('this is the listing sku: ', listing_sku, id);
+export const deleteItem = (listing_sku, userId) => (dispatch) => {
+  console.log('this is the listing sku: ', listing_sku, userId);
+  dispatch({ type: 'DELETE_ITEM_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/remove_walmart_item`,
+    data: {
+      listing_sku,
+      userId
+    }
+  }).then(({ data }) => {
+    console.log('this the data comming from backend: ', data);
+    return dispatch({ type: 'DELETE_ITEM_SUCCESS' })
+  }).catch((error) => {
+    console.log('this is the error comming from back-end: ', { error })
+    return dispatch({ type: 'DELETE_ITEM_FAILED' })
+  })
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {

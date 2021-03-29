@@ -201,7 +201,10 @@ class UploadForm extends React.Component {
   }
 
   removeItem = (listing_sku, userId) => {
-    console.log('this is happening in the end: ', listing_sku, userId)
+    const { deleteItem, getDataForGrid } = this.props || {}
+    deleteItem(listing_sku, userId).then(() => {
+      getDataForGrid()
+    })
   }
 
   columnDefinitions = [
@@ -271,7 +274,6 @@ class UploadForm extends React.Component {
         const { id } = currentUser || {};
         const { data } = node || {};
         const { listing_sku } = data || {};
-        console.log('this is the listing sku of the row: ', listing_sku, id)
         return (
           <Group>
             <Tooltip title="Remove Icon">
