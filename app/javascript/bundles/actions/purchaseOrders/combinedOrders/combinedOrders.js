@@ -38,14 +38,13 @@ export const getUserCards = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/distro_charges/list_cards?user_id=${id}`
   }).then(({ data }) => {
-    const { success, cards } = data || {};
-    const { result, message, code } = cards || {};
-    let error = null;
+    const { success, cards, message, code } = data || {};
+    let error = message;
     if (code == 422) {
       error = 'Not Authorized'
     }
-    if (success && code !== 422) {
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: result });
+    if (success) {
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards });
     } else {
       notification.error({
         message: 'GET USER CARDS FAILED',
