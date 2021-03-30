@@ -56,7 +56,7 @@ class Api::V2::ChargesController < ActionController::API
     qb_creds, c_name = current_user.qb_credentials()
     add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
     qb_creds.reload
-    ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if qb_creds&.customer_id.blank?
+    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name)
     if result[:result].present? && result[:code] == 200
@@ -90,7 +90,7 @@ class Api::V2::ChargesController < ActionController::API
     qb_creds, c_name = current_user.qb_credentials()
     add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
     qb_creds.reload
-    ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if qb_creds&.customer_id.blank?
+    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name)
     qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'bank_account') if result[:result].present? && result[:code] == 200
