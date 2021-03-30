@@ -35,8 +35,8 @@ class GraphDataService
 
         financials_with_sku_fulfilled_by_amazon = financials_with_skus.where(FiltersService.purchase_date_query_string_for_financials(date, date)).fulfilled_by_amazon.group('TO_DAYS(financials_data.purchase_date)').select(COST_FULFILLED_BY_AMAZON)
         total_sale_cost_price_fulfilled_by_merchant = calculate_product_cost_for_merchant(financials_with_skus.where(FiltersService.purchase_date_query_string_for_financials(date, date)).fulfilled_by_merchant.map(&:sku), date, date)
-
-        total_sale_cost_price = financials_with_sku_fulfilled_by_amazon.first[:total_sale_cost_price].to_f + total_sale_cost_price_fulfilled_by_merchant
+        total_sale_cost_price_fulfilled_by_amazon = financials_with_sku_fulfilled_by_amazon.first.nil? ? 0 : financials_with_sku_fulfilled_by_amazon.first[:total_sale_cost_price].to_f
+        total_sale_cost_price = total_sale_cost_price_fulfilled_by_amazon + total_sale_cost_price_fulfilled_by_merchant
         total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - total_sale_cost_price)
         total_gross_profit = (financial_with_sku_stats.total_income_sum - total_sale_cost_price)
         #total_net_profit = (financial_with_sku_stats.total_income_sum.to_f + financial_with_sku_stats.refund_sale.to_f)  + (financial_with_sku_stats.total_fee_sum.to_f + financial_with_sku_stats.total_refund_amazon_fee_sum.to_f) - financial_with_sku_stats.total_sale_cost_price.to_f + financial_with_sku_stats.total_refund_sale_cost_price.to_f
@@ -67,7 +67,6 @@ class GraphDataService
 
   def self.calculate_product_cost_for_merchant(skus, start_date, end_date, skip_from_calculation = false)
     affiliate_skus = SellerSku.where(sku: skus).where(skip_from_calculation: skip_from_calculation).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
-    costs = []
     total_pack_cost = 0
     affiliate_skus.each do |seller_sku|
       total_pack_cost += seller_sku.merchant_pack_cost(start_date, end_date)
