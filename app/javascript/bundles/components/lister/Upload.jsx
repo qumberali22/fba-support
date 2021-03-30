@@ -277,7 +277,7 @@ class UploadForm extends React.Component {
         const { listing_sku } = data || {};
         return (
           <Group>
-            <Tooltip title="Remove Icon">
+            <Tooltip title="Remove Item">
               <Button
                 size="small"
                 onClick={() => this.removeItem(listing_sku, id)}
