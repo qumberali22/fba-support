@@ -275,6 +275,7 @@ class UserMailer < ApplicationMailer
   def invoice_attached_notification(user, pending_po_index)
     @user = user
     @pending_po_index = pending_po_index
+    attachments["#{@pending_po_index.po_code || @pending_po_index.po_name}.pdf"] = File.read("#{pending_po_index.invoice_file.file.path}")
     mail(to: get_to_address(user.email), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
