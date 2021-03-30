@@ -639,7 +639,7 @@ class SellerSku < ApplicationRecord
     products
   end
 
-  def total_pack_cost(start_date, end_date)
+  def total_pack_cost(items_sold_between_value, start_date, end_date)
     if fulfillment_channel == "AMAZON_NA"
       (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost
     else
@@ -726,7 +726,7 @@ class SellerSku < ApplicationRecord
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'refund_units' => quantity_sold_between_refund(start_date, end_date),
       'refund_sales' => sold_amount_between_refund(start_date, end_date),
-      'total_cost' => total_pack_cost(start_date, end_date),
+      'total_cost' => total_pack_cost(items_sold_between_value ,start_date, end_date),
       'total_refund_cost' => total_refund_cost(start_date, end_date),
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
       'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
