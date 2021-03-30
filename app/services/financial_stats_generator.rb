@@ -18,8 +18,7 @@ class FinancialStatsGenerator < ApplicationService
 
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
     SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
-    SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price,
-    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.ship_fee) AS total_sale_ship_fee
+    SUM(financials_data.refund_units * (seller_skus.pack_count * seller_skus.cost)) AS total_refund_sale_cost_price
   SQL
 
   FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
@@ -44,6 +43,24 @@ class FinancialStatsGenerator < ApplicationService
   SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.seller_sku_id IS NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
   SQL
 
+  FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
+    amazon_order_id AS amazon_order_id,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type <> 'RefundEventList', financial_events.quantity, 0)) AS principal_quantity_sum,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type <> 'RefundEventList', financial_events.amount, 0)) AS principal_amount_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type <> 'RefundEventList' AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type <> 'RefundEventList' AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type <> 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
+  SQL
+
+  REFUND_FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
+    amazon_order_id AS amazon_order_id,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type = 'RefundEventList', financial_events.quantity, 0)) AS refund_principal_quantity_sum,
+    SUM(IF(financial_events.amount_type = 'Principal' AND financial_events.transaction_type = 'RefundEventList', financial_events.amount, 0)) AS refund_principal_amount_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS refund_amazon_fee_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS refund_amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.transaction_type = 'RefundEventList' AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS refund_amazon_promotions_sum
+  SQL
+
   AMOUNT_TOTAL_SQL = <<-SQL.squish
   amazon_order_id AS amazon_order_id,
   transaction_type AS transaction_type,
@@ -55,13 +72,14 @@ class FinancialStatsGenerator < ApplicationService
   SUM(mws_order_items.retailer_purchase_cost * seller_skus.pack_count) AS cost
   SQL
 
-  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [])
+  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [], for_report: true)
     @user       = user
     @start_date = start_date
     @end_date   = end_date
     @exclude_without_cost = exclude_without_cost
     @for_invoices = for_invoices
     @seller_sku_ids = seller_sku_ids
+    @for_report = for_report
     @query_for_financial__data = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
     @query_for_financial__events = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
   end
@@ -109,64 +127,126 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
     margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100
-    total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus_fulfilled_by_merchant.map(&:sku))
-    charges = calculate_extra_charges
-    {
-      total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
-      total_units_sold_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_quantity_sum.to_i,
-      total_units_sold_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_quantity_sum.to_i,
-      total_units_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_units_sum.to_i,
-      total_units_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_units_sum.to_i,
+    combine_data = {}
 
+    combine_data.merge!({
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
-      total_sale_amount_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f,
-      total_sale_amount_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f,
-      total_sale_amount_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_sale_sum.to_f,
-      total_sale_amount_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_sale_sum.to_f,
-
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
-      total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant.to_f,
-      total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
-      total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant.to_f,
-      total_sale_cost_price_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price_refund.to_f,
-
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
-      total_amazon_fee_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_amazon_fee_sum.to_f,
-      total_amazon_fee_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_amazon_fee_sum.to_f,
-
       total_promotions: financials_with_sku_stats&.total_promotions_sum.to_f,
-      total_promotions_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_promotions_sum.to_f,
-      total_promotions_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_promotions_sum.to_f,
-
+      total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       prep_fee: prep_fee,
       beta_prep_fee: beta_prep_fee,
+    })
 
-      total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
-      total_other_finances_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_other_finances_sum.to_f,
-      total_other_finances_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_other_finances_sum.to_f,
+    if @for_report
+      total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus_fulfilled_by_merchant.map(&:sku))
+      charges = calculate_extra_charges
+      combine_data.merge!({
+        total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
+        total_units_sold_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_quantity_sum.to_i,
+        total_units_sold_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_quantity_sum.to_i,
+        total_units_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_units_sum.to_i,
+        total_units_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_units_sum.to_i,
 
-      extra_charges_by_merchant: charges[:extra_charges_by_merchant],
-      extra_charges_by_amazon: charges[:extra_charges_by_amazon],
+        total_sale_amount_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f,
+        total_sale_amount_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f,
+        total_sale_amount_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_sale_sum.to_f,
+        total_sale_amount_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_refund_sale_sum.to_f,
 
-      total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit,
-      sale_price_profit: sale_price_profit,
-      missing_cost_skus: missing_cost_skus.count,
-      margin: margin.nan? ? 0 : margin
-    }
+        total_sale_cost_price_fulfilled_by_merchant: total_sale_cost_price_fulfilled_by_merchant.to_f,
+        total_sale_cost_price_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f,
+        total_sale_cost_price_refund_by_merchant: total_sale_cost_price_refund_by_merchant.to_f,
+        total_sale_cost_price_refund_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price_refund.to_f,
+
+        total_amazon_fee_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_amazon_fee_sum.to_f,
+        total_amazon_fee_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_amazon_fee_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_amazon_fee_sum.to_f,
+
+        total_promotions_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_promotions_sum.to_f,
+        total_promotions_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_promotions_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_promotions_sum.to_f,
+
+        beta_prep_fee_for_invoices: calculate_beta_prep_fee,
+
+        total_other_finances_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_merchant&.total_refund_other_finances_sum.to_f,
+        total_other_finances_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_other_finances_sum.to_f,
+
+        extra_charges_by_merchant: charges[:extra_charges_by_merchant],
+        extra_charges_by_amazon: charges[:extra_charges_by_amazon],
+
+        total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
+        total_net_profit: total_net_profit,
+        sale_price_profit: sale_price_profit,
+        missing_cost_skus: missing_cost_skus.count,
+        margin: margin.nan? ? 0 : margin
+      })
+    end
+    combine_data
   end
 
   def calculate_product_cost_for_merchant(skus)
-    total_sale_cost_price_fulfilled_by_merchant = 0
-    total_sale_cost_price_refund_by_merchant = 0
-
-    MwsOrderItem.joins(:mws_order).left_outer_joins(:seller_sku).where(sku: skus, mws_orders: {user_id: @user.id}).group(:sku).select(MWS_ORDER_ITEM_COST_SQL).each do |order|
-      quantities = FinancialsDatum.where(@query_for_financial__data).where(sku: order[:sku]).map{|f| [f.total_quantity.to_i, f.refund_units.to_i]}.transpose.map{|x| x.reduce(:+)}
-      total_quantity_sum, total_refund_quantity_sum = quantities[0], quantities[1]
-      total_sale_cost_price_fulfilled_by_merchant += order[:cost].to_f * total_quantity_sum.to_i
-      total_sale_cost_price_refund_by_merchant += order[:cost].to_f * total_refund_quantity_sum.to_i
+    seller_skus = SellerSku.where(sku: skus)
+    affiliate_skus = seller_skus&.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
+    costs = []
+    affiliate_skus.each do |seller_sku|
+      total_pack_cost = 0
+      financial_events = seller_sku.financial_events.with_orders.where(@query_for_financial__events).order("posted_date DESC")
+      financial_events.where(transaction_type: "ShipmentEventList").group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
+        costs << {
+          sales_cost_by_merchant: calculate_cost(seller_sku, e[:amazon_order_id], e[:principal_quantity_sum].to_i)
+        }
+      end
+      financial_events.where(transaction_type: "RefundEventList").group(:amazon_order_id).select(REFUND_FINANCIALS_EVENTS_STATS_SQL).each do |e|
+        costs << {
+          refund_sales_cost_by_merchant: calculate_cost(seller_sku, e[:amazon_order_id], e[:refund_principal_quantity_sum].to_i)
+        }
+      end
     end
+    total_sale_cost_price_fulfilled_by_merchant = costs.sum{|record| record[:sales_cost_by_merchant].to_f}
+    total_sale_cost_price_refund_by_merchant = costs.sum{|record| record[:refund_sales_cost_by_merchant].to_f}
+
     [total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant]
+  end
+
+  def calculate_cost(seller_sku, amazon_order_id, principal_quantity_sum)
+    total_pack_cost = 0
+    if seller_sku.fulfillment_channel != "AMAZON_NA"
+      retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id, user_id: @user.id})&.last&.retailer_purchase_cost.to_f
+      total_pack_cost = (seller_sku.pack_count * retailer_purchase_cost) * principal_quantity_sum
+    else
+      total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
+    end
+  end
+
+  def calculate_beta_prep_fee
+    affiliate_skus = @user.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
+    skus = []
+    affiliate_skus.each do |seller_sku|
+      channel = fulfillment_channel(seller_sku.fulfillment_channel)
+      sku_data = {sku: seller_sku.sku, fulfillment_channel: channel, fees: []}
+      financial_events = seller_sku.financial_events.with_orders.where(@query_for_financial__events).order("posted_date DESC")
+      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, financial_events.last.posted_date - 1.month).sum(:case_qty)
+      beta_work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", seller_sku.sku).sum(:case_qty)
+      # next unless work_orders_quantity > 0
+      financial_events.where(transaction_type: "ShipmentEventList").group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
+        sku_data[:fees] << calculate_fee(e[:principal_quantity_sum].to_i, seller_sku, work_orders_quantity, beta_work_orders_quantity, "Order")
+      end
+
+      financial_events.where(transaction_type: "RefundEventList").group(:amazon_order_id).select(REFUND_FINANCIALS_EVENTS_STATS_SQL).each do |e|
+        sku_data[:fees] << calculate_fee(e[:refund_principal_quantity_sum].to_i, seller_sku, work_orders_quantity, beta_work_orders_quantity, "Refund")
+      end
+      skus << sku_data
+    end
+    beta_prep_fee = skus.map{|a| a[:fees].sum{|b| b[:beta_prep_fee].to_f}}.sum
+    beta_prep_fee
+  end
+
+  def calculate_fee(principal_quantity_sum, seller_sku, work_orders_quantity, beta_work_orders_quantity, order_type)
+    prep_fee, work_orders_quantity = order_prep_fee(principal_quantity_sum, work_orders_quantity, seller_sku.prep_fee, order_type)
+    beta_prep_fee, beta_work_orders_quantity = order_prep_fee(principal_quantity_sum, beta_work_orders_quantity, seller_sku.prep_fee, order_type)
+    prep_fee, beta_prep_fee = [0, 0] if seller_sku.fulfillment_channel != "AMAZON_NA"
+    {
+      beta_prep_fee: beta_prep_fee
+    }
   end
 
   def calculate_extra_charges
@@ -221,4 +301,17 @@ class FinancialStatsGenerator < ApplicationService
       total_refund_promotions: financials_stats&.total_refund_promotions_sum.to_f
     }
   end
+
+  def order_prep_fee(amz_order_quantity, work_orders_quantity, sku_prep_fee, order_type)
+    order_prep_fee = 0
+    if work_orders_quantity >= amz_order_quantity
+      order_prep_fee = amz_order_quantity * sku_prep_fee
+    elsif work_orders_quantity > 0 && amz_order_quantity > 0
+      order_prep_fee = work_orders_quantity * sku_prep_fee
+    end
+    work_orders_quantity -= amz_order_quantity
+    order_prep_fee = order_prep_fee * -1 if order_type == "Refund"
+    [order_prep_fee, work_orders_quantity]
+  end
+
 end

@@ -3,13 +3,14 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip } from 'antd';
+import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip, Modal } from 'antd';
 import pendingPoStatus from '../../../../constants/poStatuses';
 import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
 import PendingItemsDrawer from './pendingPOitems/PendingItemsDrawer';
 
 const { Option } = Select;
 const { Group } = Input;
+const { confirm } = Modal;
 
 const defaultColDef = {
   singleClickEdit: true,
@@ -38,6 +39,8 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
+
+let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -344,15 +347,45 @@ class Grid extends React.Component {
   }
 
   setPoName = (params) => {
-    const { data, newValue, oldValue } = params || {}
+    const { data, newValue, oldValue, node } = params || {}
     const { id } = data || {}
     const { setPendingPoName } = this.props;
+    nodeToBeUpdated = node;
     if (newValue !== oldValue) {
-      setPendingPoName(params.newValue, id);
-      params.data.po_code = newValue;
-      return true
+      const ref = this;
+
+      confirm({
+        okText: 'Yes',
+        cancelText: 'No',
+        title: 'Are you sure you want to rename this PO #?',
+        onOk() {
+          setPendingPoName(params.newValue, id).then(({ payload }) => {
+            const { success, pending_po_index } = payload || {};
+            if (success) {
+              nodeToBeUpdated.data = pending_po_index;
+              ref.gridApi.redrawRows({
+                rowNodes: [nodeToBeUpdated]
+              })
+            } else {
+              nodeToBeUpdated.data.po_code = oldValue;
+              ref.gridApi.redrawRows({
+                rowNodes: [nodeToBeUpdated]
+              })
+            }
+          });
+        },
+        onCancel() {
+          nodeToBeUpdated.data.po_code = oldValue;
+          ref.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          })
+        },
+      });
+
+      data.po_code = newValue;
+      return true;
     }
-    return false
+    return false;
   }
 
   columnDefinitions = [

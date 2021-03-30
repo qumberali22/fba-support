@@ -47,11 +47,10 @@
                <li class="hidden-xs"><%= link_to('Report', owner_steven_path) %></li>
             <% end %>
           <% end %>
-         <li class="hidden-xs"><%= link_to "Click to access our FREE training course for Sales.Support", "https://thefbamachine.com/learning-courses/", target: "_blank", class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin-top: 7px; border-radius: 19px;" %> </li>
-         <li class="hidden-xs">
-            <a class="click-to-copy hidden btn-success" style="padding: 10px 16px; margin-top: 7px; border-radius: 19px;">Click to Copy</a>
-         </li>
-
+         <li class="hidden-xs"><%= link_to "Click to access our FREE training course for Sales.Support", ENV["TRANING_COURSE_LINK"], target: "_blank", class: "course-btn", style: "background-color: #1890ff; padding: 10px 16px; margin-top: 7px; border-radius: 19px;" %> </li>
+         <button class="click-to-copy" id="copy-text" value= <%= "#{ENV["WEBSITE_BASE_URL"]}/users/sign_up?code=#{current_user.referral_code}" %> style= "background-color: #1890ff; padding: 8px 14px; margin: 8px 0 0 5px; border-radius: 15px; color: #fff; border: none">
+            Copy Affiliate Link
+         </button>
          <!-- END lock screen-->
       </ul>
       <% if true_user != current_user %>

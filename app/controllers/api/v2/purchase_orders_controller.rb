@@ -179,7 +179,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     po_code = params[:po_code] || vendor.file_as_po_name
     pending_po_index = vendor.pending_po_indices.create
     pending_po_index.generate_customer_code(po_code)
-    if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+    if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], invoice_number: params[:invoice_number])
       pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
       po_items.each do |po_item|
         hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]

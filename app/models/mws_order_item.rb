@@ -46,6 +46,7 @@ class MwsOrderItem < ApplicationRecord
     scope :records_within, -> (n) {joins(:mws_order).where(mws_orders: {purchase_date: n.day.ago..Date.today})}
     scope :last_day_sales, -> (n) {records_within(n).sum(:quantity)}
     scope :within_month, -> { joins(:mws_order).where(mws_orders: {purchase_date: 30.day.ago..Date.today}) }
+    scope :ordered, -> {where(user_status: "Ordered")}
     after_save  :set_sku_sales
 
     def set_sku_sales

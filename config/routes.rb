@@ -254,6 +254,7 @@ Rails.application.routes.draw do
       resources :file_uploads do
         collection do
           get :presiged_url
+          get :presigned_url_for_lister
           post :initiate_file_processing
           post :submit_walmart_file
           post :potential_matches
@@ -302,6 +303,7 @@ Rails.application.routes.draw do
           delete :remove_account
           get :all_users
           post :add_lms_id
+          get :referral_users
         end
 
         member do
@@ -325,6 +327,7 @@ Rails.application.routes.draw do
           get :all_plans
           post :subscribe_to_plan
           delete :delete_card
+          post :charge_subscription_manually
         end
       end
       resources :distro_charges do
@@ -663,6 +666,7 @@ Rails.application.routes.draw do
           post :vendorasin_bulk_update_fees
           patch :update_file_progress
           patch :update_file_progress_status
+          patch :update_ecs_task_id
         end
       end
     end
@@ -829,10 +833,10 @@ Rails.application.routes.draw do
   get '/react/lister/upload' => 'react/lister#index'
   get '/react/lister/inventory' => 'react/lister#inventory'
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
+  
+  get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
-  get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
-  get '/react/drop-ships/orders' => 'react/drop_ships#index'
 
   namespace :react do
     resources :seller_skus do

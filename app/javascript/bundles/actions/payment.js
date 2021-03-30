@@ -749,3 +749,47 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
     return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
   })
 }
+
+export const retryInvoice = (subscription_id) => (dispatch, getState) => {
+  dispatch({ type: 'RETRY_INVOICE_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: '/api/v2/charges/charge_subscription_manually',
+    data: {
+      charge: {
+        subscription_id
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'RETRY INVOICE',
+        description: message || 'Invoice Successfull',
+        top: 65
+      });
+      return dispatch({ type: 'RETRY_INVOICE_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'RETRY INVOICE',
+        description: message || 'Invoice Failed',
+        top: 65
+      });
+      dispatch({ type: 'RETRY_INVOICE_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'RETRY INVOICE',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'RETRY_INVOICE_FAILED' });
+    return { error };
+
+  })
+}

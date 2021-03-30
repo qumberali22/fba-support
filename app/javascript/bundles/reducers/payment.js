@@ -35,7 +35,8 @@ const payment = (state = initialState, action) => {
     case 'ADD_COUPON_REQUEST':
     case 'SAVE_MISC_REQUEST':
     case 'ACCESS_TOKEN_REQUEST':
-    case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
+    case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION':
+    case 'RETRY_INVOICE_REQUEST': {
       return {
         ...state,
         loading: true
@@ -50,7 +51,9 @@ const payment = (state = initialState, action) => {
     case 'ADD_COUPON_FAILED':
     case 'ACCESS_TOKEN_SUCCESSFUL':
     case 'ACCESS_TOKEN_FAILED':
-    case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
+    case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION':
+    case 'RETRY_INVOICE_SUCCESS':
+    case 'RETRY_INVOICE_FAILED': {
       return {
         ...state,
         loading: false,

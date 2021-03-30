@@ -188,11 +188,11 @@
             </td>
 
             <td class = "centered_text set_width">
-              $<%= sales_data[:cost_fulfilled_by_merchant].round(2) %>
+              $-<%= sales_data[:cost_fulfilled_by_merchant].round(2) %>
             </td>
 
             <td class = "centered_text set_width">
-              $<%= sales_data[:cost_fulfilled_by_amazon].round(2) %>
+              $-<%= sales_data[:cost_fulfilled_by_amazon].round(2) %>
             </td>
           </tr>
 
@@ -220,7 +220,7 @@
             </td>
 
             <td class = "centered_text set_width">
-              $<%= sales_data[:prep_fee].round(2) %>
+              $-<%= sales_data[:beta_prep_fee].round(2) %>
             </td>
           </tr>
 
@@ -234,7 +234,7 @@
             </td>
 
             <td class = "centered_text set_width">
-              $<%= sales_support_charges.to_f.round(2) %>
+              $-<%= sales_support_charges.to_f.round(2) %>
             </td>
           </tr>
 

@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { Modal, notification, Switch, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
+import { Modal, notification, Switch, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Tooltip, Input } from 'antd';
 import papa from 'papaparse';
 import { isEmpty, trim, find } from 'lodash';
 import moment from 'moment';
@@ -111,7 +111,9 @@ class Grid extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: [],
-    identityType: null
+    identityType: null,
+    isNewVendorModalOpen: false,
+    newVendorName: ''
   }
 
   downloadSampleTemplate = () => {
@@ -691,8 +693,19 @@ class Grid extends React.Component {
               </Button>
                 </Upload>
               </Col>
-              <Col span={5}>
-                <Switch style={{ marginTop: '5px' }} unCheckedChildren='Use File Name as PO #' checkedChildren='Use File Name as PO #' checked={isSwitched} onChange={(isSwitched) => this.setState({ isSwitched })} disabled={!disableSwitch} />
+              <Col span={5} >
+                <Switch
+                  className="switch-black"
+                  style={{
+                    marginTop: '5px',
+                    color: 'black'
+                  }}
+                  unCheckedChildren='Use File Name as PO #'
+                  checkedChildren='Use File Name as PO #'
+                  checked={isSwitched}
+                  onChange={(isSwitched) => this.setState({ isSwitched })}
+                  disabled={!disableSwitch}
+                />
               </Col>
             </Row>
           </div>
@@ -831,7 +844,12 @@ class Grid extends React.Component {
                 </Form.Item>
               </Col>
               <Col span={4}>
-                <h5>Vendor <span style={{ color: 'red' }}>*</span></h5>
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <h5>Vendor <span style={{ color: 'red' }}>*</span></h5>
+                  <Tooltip title='Add a new vendor'>
+                    <Button size="small" style={{ marginLeft: '1rem' }} onClick={() => this.setState({ isNewVendorModalOpen: true })} type='primary' icon='plus' />
+                  </Tooltip>
+                </div>
                 <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('vendorId')(
                     <Select
@@ -932,6 +950,34 @@ class Grid extends React.Component {
     );
   }
 
+  createNewVendor = () => {
+    const { newVendorName } = this.state;
+    const { saveNewVendors, getVendors } = this.props;
+    saveNewVendors(newVendorName).then(() => {
+      this.setState({ isNewVendorModalOpen: false });
+      getVendors()
+    })
+  }
+
+  showVendorModal = () => {
+    return (
+      <Modal
+        title='New Vendor'
+        visible={this.state.isNewVendorModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.createNewVendor}
+        okText='Create'
+        okButtonProps={(this.state.newVendorName && this.state.newVendorName.length) ? { disabled: false } : { disabled: true }}
+        onCancel={() => this.setState({ isNewVendorModalOpen: false })}
+        cancelText='Close'>
+        <b><p>Name:</p></b>
+        <Input onChange={(e) => this.setState({ newVendorName: e.target.value.trim() })}></Input>
+      </Modal>
+    )
+  }
+
   render() {
     return (
       <div id='mainDivForUploadPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -942,6 +988,7 @@ class Grid extends React.Component {
         <div style={{ height: 'calc(100% - 54px)' }}>
           <div style={{ height: '100%', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
             {this.renderContentForUploadPO()}
+            {this.showVendorModal()}
           </div>
         </div>
       </div>

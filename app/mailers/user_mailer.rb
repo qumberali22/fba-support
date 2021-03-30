@@ -319,7 +319,7 @@ class UserMailer < ApplicationMailer
   def affiliates_performance_report(manager_email, file_path)
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["usama.nasir@qbatch.com", "qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
+    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
   def notify_recieving_blocked(user)
@@ -405,7 +405,7 @@ class UserMailer < ApplicationMailer
     @total_error_items = total_stuck
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship error items count")
   end
-  
+
   def qb_exception_notifier(error_message)
     @error_message = error_message
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Exception Notifier")
@@ -421,6 +421,12 @@ class UserMailer < ApplicationMailer
   def qb_active_users_stats(users)
     @users = users
     mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Active Users Stats!")
+  end
+
+  def qb_subscription_charge_failed_notifier(error_message, subscription)
+    @error_message = error_message
+    @subscription = subscription
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Subscription Charge Failed!")
   end
 
 end

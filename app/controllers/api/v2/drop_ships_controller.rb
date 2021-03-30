@@ -111,8 +111,9 @@ class Api::V2::DropShipsController < ActionController::API
     order_items = MwsOrderItem.where(sku: skus).left_outer_joins(:mws_order).where(mws_orders: {user_id: current_user.id})
     stats = {
       total_refunded: order_items.where(user_status: "Refunded").sum(&:quantity),
-      total_purchased: order_items.where(user_status: "Ordered").sum(&:quantity),
-      total_profit: order_items.sum{|order_item| (order_item.item_price.to_f - order_item.retailer_purchase_cost.to_f - order_item.estimated_fees)}.round(2)
+      total_purchased: order_items.ordered.sum(&:quantity),
+      total_profit: order_items.ordered.sum{|order_item| (order_item.item_price.to_f - order_item.retailer_purchase_cost.to_f - order_item.estimated_fees)}.round(2),
+      total_sales: order_items.ordered.sum(&:item_price)
     }
     render json: {success: true, combine_stats: stats}, status: 200
   end

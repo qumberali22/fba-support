@@ -2,6 +2,7 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex, isEmpty, round } from 'lodash';
 import { notification } from 'antd';
+import { extend } from 'lodash';
 
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_REQUEST' });
@@ -269,7 +270,7 @@ export const getStorageInvoice = (invoiceId) => (dispatch, getState) => {
     method: 'get',
     url: `/api/v2/storage_invoices/${invoiceId}`
   }).then(({ data }) => {
-    const { storage_invoice } = data;
+    const { storage_invoice } = data || {};
 
     return dispatch({ type: 'GET_STORAGE_INVOICE_SUCCESS', payload: { storage_invoice } });
   }).catch((error) => {

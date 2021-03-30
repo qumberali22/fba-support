@@ -322,7 +322,7 @@ class SellerSku < ApplicationRecord
     @item_available_in_inventory_for_hash ||= {}
     return @item_available_in_inventory_for_hash[days] if !(@item_available_in_inventory_for_hash[days]).to_i.zero?
 
-    @item_available_in_inventory_for_hash[days] = inventory_histories.with_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
+    @item_available_in_inventory_for_hash[days] = days - inventory_histories.without_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
   end
 
   def re_order_amount(days = 30)
@@ -377,7 +377,7 @@ class SellerSku < ApplicationRecord
 
     def sale_price_profit(start_date = nil, end_date = nil)
       if start_date.present? && end_date.present?
-        (sold_amount_between(start_date, end_date).to_f + sold_amount_between_refund(start_date, end_date).to_f) - pack_cost_of_sales(start_date, end_date).to_f + total_refund_cost(start_date, end_date).to_f + (total_amazon_fee(start_date, end_date).to_f + total_amazon_fee_refund(start_date, end_date).to_f) + (amazon_promotions(start_date, end_date).to_f + amazon_promotions_refund(start_date, end_date).to_f) + (others_amazon_financials(start_date, end_date).to_f + others_amazon_financials_refund(start_date, end_date).to_f)
+        sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
       else
         price - pack_cost - gross_fba_fee
       end
@@ -639,6 +639,25 @@ class SellerSku < ApplicationRecord
     products
   end
 
+  def total_pack_cost(items_sold_between_value, start_date, end_date)
+    if fulfillment_channel == "AMAZON_NA"
+      (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost
+    else
+      merchant_pack_cost(start_date, end_date)
+    end
+  end
+
+  def merchant_pack_cost(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    f_events = financial_events.principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+    amazon_order_ids = f_events.map(&:amazon_order_id)
+    mws_order_items = MwsOrderItem.joins(:mws_order).where(sku: sku).where(mws_orders: {amazon_order_id: amazon_order_ids, user_id: user.id})
+    cost = 0
+    mws_order_items.each do |mws_order_item|
+      cost += f_events.find{|f_event| f_event.amazon_order_id == mws_order_item.mws_order.amazon_order_id}.quantity.to_i * mws_order_item.retailer_purchase_cost.to_f * pack_count
+    end
+    cost
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -707,13 +726,13 @@ class SellerSku < ApplicationRecord
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'refund_units' => quantity_sold_between_refund(start_date, end_date),
       'refund_sales' => sold_amount_between_refund(start_date, end_date),
-      'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
+      'total_cost' => total_pack_cost(items_sold_between_value ,start_date, end_date),
       'total_refund_cost' => total_refund_cost(start_date, end_date),
-      'percentage_profit' => (sale_price_profit(start_date, end_date) / (sold_amount_between(start_date, end_date) + sold_amount_between_refund(start_date, end_date)) ) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / (pack_cost_of_sales(start_date, end_date) - total_refund_cost(start_date, end_date)) ) * 100,
-      'total_fees' => (total_amazon_fee(start_date, end_date) + total_amazon_fee_refund(start_date, end_date)),
-      'others' => (others_amazon_financials(start_date, end_date) + others_amazon_financials_refund(start_date, end_date)),
-      'promotions' => (amazon_promotions(start_date, end_date) + amazon_promotions_refund(start_date, end_date)),
+      'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
+      'total_fees' => total_amazon_fee(start_date, end_date),
+      'others' => others_amazon_financials(start_date, end_date),
+      'promotions' => amazon_promotions(start_date, end_date),
       'bundle_cost' => pack_cost,
       "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
       "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),

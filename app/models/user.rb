@@ -60,13 +60,33 @@
 #  coupon_code                      :string(255)
 #  warehouse_manager_id             :integer
 #  warehouse_id                     :integer
-#  allow_editing_of_costs           :boolean          default(TRUE)
 #  additional_cost                  :float(24)        default(0.0)
-#  users_data                       :text(65535)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
+#  qb_customer_id                   :string(255)
+#  default_qb_source_id             :string(255)
+#  distro_qb_customer_id            :string(255)
+#  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
+#  users_data                       :text(65535)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
+#  referral_code                    :string(255)
+#  referral_id                      :integer
+#
+# Indexes
+#
+#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
+#  index_users_on_company_id            (company_id)
+#  index_users_on_email                 (email) UNIQUE
+#  index_users_on_referral_id           (referral_id)
+#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#  index_users_on_role_id               (role_id)
+#
 
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
@@ -124,6 +144,7 @@ class User < ApplicationRecord
   has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  has_many :referrals, class_name: "User", foreign_key: "referral_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
@@ -142,6 +163,8 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  validates :first_name, presence: true, length: { maximum: 100 }
+  validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
@@ -149,6 +172,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
+  after_save :manage_referral_code
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
@@ -330,8 +354,8 @@ class User < ApplicationRecord
         user_affiliates = affiliates.load
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
-        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false)
-        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true)
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false, for_report: false)
+        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true, for_report: false)
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
@@ -372,12 +396,13 @@ class User < ApplicationRecord
       cost_refund_by_amazon:                  sales_data[:total_sale_cost_price_refund_by_amazon],
 
       profit_with_cost:                       sales_data[:total_sale_amount].to_f - sales_data[:total_sale_cost_price].to_f + sales_data[:total_amazon_fee].to_f + sales_data[:total_promotions].to_f + sales_data[:total_other_finances].to_f - sales_data[:prep_fee],
-      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant].to_f + sales_data[:total_sale_amount_refund_by_merchant].to_f - sales_data[:total_sale_cost_price_fulfilled_by_merchant].to_f - sales_data[:total_sale_cost_price_refund_by_merchant].to_f + sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f + sales_data[:total_promotions_fulfilled_by_merchant].to_f + sales_data[:total_other_finances_fulfilled_by_merchant].to_f + sales_data[:extra_charges_by_merchant].to_f,
-      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon].to_f +  sales_data[:total_sale_amount_refund_by_amazon].to_f - sales_data[:total_sale_cost_price_fulfilled_by_amazon].to_f - sales_data[:total_sale_cost_price_refund_by_amazon] + sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f + sales_data[:total_promotions_fulfilled_by_amazon].to_f + sales_data[:total_other_finances_fulfilled_by_amazon].to_f + sales_data[:extra_charges_by_amazon].to_f - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant].to_f + sales_data[:total_sale_amount_refund_by_merchant].to_f - sales_data[:total_sale_cost_price_fulfilled_by_merchant].to_f + sales_data[:total_sale_cost_price_refund_by_merchant].to_f + sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f + sales_data[:total_promotions_fulfilled_by_merchant].to_f + sales_data[:total_other_finances_fulfilled_by_merchant].to_f + sales_data[:extra_charges_by_merchant].to_f,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon].to_f +  sales_data[:total_sale_amount_refund_by_amazon].to_f - sales_data[:total_sale_cost_price_fulfilled_by_amazon].to_f + sales_data[:total_sale_cost_price_refund_by_amazon] + sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f + sales_data[:total_promotions_fulfilled_by_amazon].to_f + sales_data[:total_other_finances_fulfilled_by_amazon].to_f + sales_data[:extra_charges_by_amazon].to_f - sales_data[:beta_prep_fee_for_invoices],
 
       extra_charges_by_merchant:              sales_data[:extra_charges_by_merchant],
       extra_charges_by_amazon:                sales_data[:extra_charges_by_amazon],
-      prep_fee:                               sales_data[:prep_fee]
+      prep_fee:                               sales_data[:prep_fee],
+      beta_prep_fee:                          sales_data[:beta_prep_fee_for_invoices]
     }
   end
 
@@ -764,6 +789,10 @@ class User < ApplicationRecord
     }
   end
 
+  def referral_code
+    warehouse_worker? ? warehouse_manager.referral_code : super
+  end
+
   def amazon_creds
     {
       "seller_id": seller_id,
@@ -773,5 +802,28 @@ class User < ApplicationRecord
 
   def walmart_credentials_present?
     walmart_consumer_key and walmart_secret_key
+  end
+
+  def charge_subscription_if_declined
+    return unless qb_subscription
+    return if ((trial_start_at + 30.days) > DateTime.now) && trial_subscription_id == qb_subscription.id
+    if (qb_subscription.charge_status != "CAPTURED")
+      plan = qb_subscription.qb_plan
+      sales_stats = sales_data(Time.now - 1.month, Time.now)
+      amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
+      charge = ChargeSubscription.new.charge_from_qb(amount, self, qb_subscription, plan)
+      update_columns(valid_subscription: true) if charge[:result]["status"] == "CAPTURED"
+    end
+  end
+
+  def manage_referral_code
+    return if referral_code.present?
+
+    parsed_id = id.to_s.rjust(5, '0')
+    update_columns(referral_code: "#{initals}#{parsed_id}")
+  end
+
+  def initals
+    "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
   end
 end

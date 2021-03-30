@@ -74,6 +74,15 @@ class Api::V2::UsersController < ActionController::API
     render json: {success: true, users: users.as_json({for_drop_down: true})}
   end
 
+  def referral_users
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    user_referrals = user.referrals
+    render json: {
+      success: true,
+      total_records: user_referrals.count,
+      user_referrals: user_referrals.page(params[:page] || 1).per(params[:per_page] || 10)}
+  end
+
   def add_credit
     ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:credit_amount].nil?
     user = User.find(params[:id])

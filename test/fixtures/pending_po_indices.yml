@@ -35,6 +35,8 @@
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
 #  distro_qb_charge_id        :string(255)
+#  invoice_number             :string(255)
+#  deleted_at                 :datetime
 #
 # Indexes
 #

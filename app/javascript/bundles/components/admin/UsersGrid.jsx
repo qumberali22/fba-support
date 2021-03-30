@@ -124,12 +124,12 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Role',
       field: 'role.name',
       width: 100,
       cellRendererFramework: ({ value }) => {
-        if (value){
+        if (value) {
           return (
             <div>
               <Tag color={value === 'Manager' ? 'red' : (value === 'Buyer' ? 'blue' : 'green')}>{value}</Tag>
@@ -146,7 +146,7 @@ class Grid extends React.Component {
           field: 'is_affiliate_manager',
           width: 140,
           cellRendererFramework: ({ value }) => {
-            if (value){
+            if (value) {
               return (
                 <div style={{ textAlign: 'center' }}>
                   <Icon style={{ fontSize: '18px', marginTop: '5px' }} type="check-square" />
@@ -157,7 +157,7 @@ class Grid extends React.Component {
               <div style={{ textAlign: 'center' }}>
                 <Icon style={{ fontSize: '18px', marginTop: '5px' }} type="close-square" />
               </div>
-            );    
+            );
           }
         }, {
           headerName: 'Total Users',
@@ -227,37 +227,37 @@ class Grid extends React.Component {
             <Tooltip title="Impersonate">
               <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
                 <Button
-                  style={{width:40, marginRight:5}}
+                  style={{ width: 40, marginRight: 5 }}
                   size='small'>
                   <Icon type='user' />
                 </Button>
               </a>
             </Tooltip>
             {is_affiliate_manager
-            ? (
-              <Tooltip title='Generate Affliate Link'>
-                <Button
-                  style={{width:40, marginRight:5}}
-                  size='small'
-                  onClick={() => this.downloadCSVFile(id)}
+              ? (
+                <Tooltip title='Generate Affliate Link'>
+                  <Button
+                    style={{ width: 40, marginRight: 5 }}
+                    size='small'
+                    onClick={() => this.downloadCSVFile(id)}
                   >
-                  <Icon type='copy' />
-                </Button>
-              </Tooltip>
-            )
-            : null}
+                    <Icon type='copy' />
+                  </Button>
+                </Tooltip>
+              )
+              : null}
             {affiliate_manager_id
-            ? (
-              <Tooltip title='Remove From Affiliate'>
-                <Button
-                  style={{width:40, marginRight:5}}
-                  size='small'
-                  onClick={() => this.showRemoveFromAffiliate(id)}>
-                  <Icon type='close-square'/>
-                </Button>
-              </Tooltip>
-            )
-            : null}
+              ? (
+                <Tooltip title='Remove From Affiliate'>
+                  <Button
+                    style={{ width: 40, marginRight: 5 }}
+                    size='small'
+                    onClick={() => this.showRemoveFromAffiliate(id)}>
+                    <Icon type='close-square' />
+                  </Button>
+                </Tooltip>
+              )
+              : null}
           </div>
         );
       }
@@ -339,7 +339,7 @@ class Grid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getUsers();
-  }, 500)
+  }, 1000)
 
   selectUsersRow = () => {
     const selectedUserIdList = [];
@@ -372,13 +372,13 @@ class Grid extends React.Component {
   }
 
   selectUsersFilter = (selectedUserIds) => {
-    this.setState({selectedUserIds});
+    this.setState({ selectedUserIds });
   }
 
   toggleAffiliate = (showAffilate) => {
     const { getUsers, setShowAffiliateFilter } = this.props;
 
-    if (showAffilate){
+    if (showAffilate) {
       this.setState({ affiliateText: 'Show All' });
       setShowAffiliateFilter(true);
       getUsers();
@@ -418,11 +418,11 @@ class Grid extends React.Component {
           placeholder='Attach Users To Affiliate Manager'
           value={undefined}
           onChange={this.handleAttachToAffiliate}>
-            {
-              affiliate_managers.map(({ id, email }) => {
-                return (<Option key={id} value={id}>{email}</Option>)
-              })
-            }
+          {
+            affiliate_managers.map(({ id, email }) => {
+              return (<Option key={id} value={id}>{email}</Option>)
+            })
+          }
         </Select>
       );
     }
@@ -434,11 +434,11 @@ class Grid extends React.Component {
           placeholder='Attach Users To Affiliate Manager'
           value={undefined}
           disabled={true}>
-            {
-              affiliate_managers.map(({ id, email }) => {
-                return (<Option key={id} value={id}>{email}</Option>)
-              })
-            }
+          {
+            affiliate_managers.map(({ id, email }) => {
+              return (<Option key={id} value={id}>{email}</Option>)
+            })
+          }
         </Select>
       </Tooltip>
     );
@@ -486,129 +486,129 @@ class Grid extends React.Component {
           </Sider>
           <Layout>
             <Content> */}
-            <PageHeader
-                style={{ height: '54px' }}
-                title='Admin / Users'
-                extra={[
-                  this.showAttachToAffiliateSelect(),
-                    <Text key='1' strong style={{marginRight:10}}>{affiliateText}</Text>,
-                  <Switch key='2' style={{marginRight:5}} onChange={this.toggleAffiliate}/>,
-                  <Tooltip key='3' title="Add a new affiliate Manager">
-                    <Button
-                      style={{marginRight: 5}}
-                      onClick={() => this.setState({ isModalForAffiliatesOpen: true })}
-                      icon='user-add'
-                      type='primary'>
-                        Affiliate Manager
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Admin / Users'
+          extra={[
+            this.showAttachToAffiliateSelect(),
+            <Text key='1' strong style={{ marginRight: 10 }}>{affiliateText}</Text>,
+            <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleAffiliate} />,
+            <Tooltip key='3' title="Add a new affiliate Manager">
+              <Button
+                style={{ marginRight: 5 }}
+                onClick={() => this.setState({ isModalForAffiliatesOpen: true })}
+                icon='user-add'
+                type='primary'>
+                Affiliate Manager
                     </Button>
-                  </Tooltip>,
-                  <Select
-                    key='4'
-                    allowClear
-                    style={{ width: '130px', marginRight: 10 }}
-                    placeholder='Search Role'
-                    onChange={this.handleRoleFilter}>
-                      {
-                        roles.map(({ id, name }) => {
-                          return (<Option key={id} value={id}>{name}</Option>)
-                        })
-                      }
-                  </Select>,
-                  <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 200 }} />
-                ]}
+            </Tooltip>,
+            <Select
+              key='4'
+              allowClear
+              style={{ width: '130px', marginRight: 10 }}
+              placeholder='Search Role'
+              onChange={this.handleRoleFilter}>
+              {
+                roles.map(({ id, name }) => {
+                  return (<Option key={id} value={id}>{name}</Option>)
+                })
+              }
+            </Select>,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 200 }} />
+          ]}
+        />
+        <div style={{ textAlign: 'center' }}>
+          <Divider style={{ backgroundColor: '#FFFFFF', margin: '0px 0px -1px 0px' }}>
+            <h4 style={{ backgroundColor: '#FFFFFF', marginBottom: '0px' }}>{`Now is ${moment().format('LL, hh:mm')}`}</h4>
+          </Divider>
+        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={users}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onSelectionChanged={this.selectUsersRow}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+              getRowClass={this.rowClassRules}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
-              <div style={{textAlign:'center'}}>
-                <Divider style={{backgroundColor:'#FFFFFF', margin: '0px 0px -1px 0px'}}>
-                  <h4 style={{backgroundColor:'#FFFFFF', marginBottom: '0px'}}>{`Now is ${moment().format('LL, hh:mm')}`}</h4>
-                </Divider>
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
               </div>
-              <Spin tip='Loading...' spinning={fetching}>
-                <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
-                  <AgGridReact
-                    reactNext={true}
-                    onGridReady={this.gridReady}
-                    rowSelection='multiple'
-                    deltaRowDataMode={false}
-                    animateRows={true}
-                    columnDefs={this.columnDefinitions}
-                    rowData={users}
-                    rowHeight={30}
-                    enableCellTextSelection={true}
-                    getRowNodeId={({ id }) => id}
-                    pagination={false}
-                    suppressRowClickSelection={true}
-                    suppressPaginationPanel={true}
-                    suppressScrollOnNewData={true}
-                    sideBar={sideBar}
-                    onSelectionChanged={this.selectUsersRow}
-                    defaultColDef={this.defaultColDef}
-                    onSortChanged={this.onSortChange}
-                    onFilterChanged={this.onFilterChange}
-                    getRowClass={this.rowClassRules}
-                  />
-                </div>
-              </Spin>
-              <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-                <Row gutter={24}>
-                  <Col span={22}>
-                    <Pagination
-                      style={{ float: 'right' }}
-                      current={pagination.pageNumber}
-                      defaultPageSize={pagination.pageSize}
-                      pageSizeOptions={['25', '50', '100']}
-                      showSizeChanger
-                      onShowSizeChange={this.onPageSizeChange}
-                      showQuickJumper
-                      total={total_records}
-                      onChange={this.onPageChange}
-                      showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-                    />
-                  </Col>
-                  <Col span={1}>
-                    <div>
-                      <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
-                    </div>
-                  </Col>
-                </Row>
-              </div>
-              <Modal
-                width='50%'
-                title='Add an Affiliate Manager'
-                visible={isModalForAffiliatesOpen}
-                closable={false}
-                destroyOnClose={true}
-                maskClosable={false}
-                onOk={this.addAffiliate}
-                okText={fetching ? 'Adding' : 'ADD'}
-                okButtonProps={fetching ? 'loading' : (affiliateEmail && (affiliateFirstName || affiliateLastName) && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? {disabled: false} : {disabled: true}}
-                onCancel={this.clearLocalState}
-                cancelText='Close'>
-                  <div style={{textAlign: 'center'}}>
-                    <Row>
-                      <Col span={12}>
-                        <Input
-                          key='1'
-                          style={{ marginBottom: 10 }}
-                          onChange={( { target }) => this.setState({ affiliateFirstName: target.value.trim() })}
-                          addonBefore='First Name:'>
-                        </Input>
-                      </Col>
-                      <Col span={12}>
-                        <Input key='2'
-                          style={{ marginBottom: 10, marginLeft: 5 }}
-                          onChange={( { target }) => this.setState({ affiliateLastName: target.value.trim() })}
-                          addonBefore='Last Name:'>
-                        </Input>
-                      </Col>
-                      <Col span={24}>
-                        <Input key='3'
-                          onChange={({ target }) => this.setState({ affiliateEmail: target.value.trim() })}
-                          addonBefore='Email:'></Input>
-                      </Col>
-                    </Row>
-                  </div>
-              </Modal>
-            {/* </Content>
+            </Col>
+          </Row>
+        </div>
+        <Modal
+          width='50%'
+          title='Add an Affiliate Manager'
+          visible={isModalForAffiliatesOpen}
+          closable={false}
+          destroyOnClose={true}
+          maskClosable={false}
+          onOk={this.addAffiliate}
+          okText={fetching ? 'Adding' : 'ADD'}
+          okButtonProps={fetching ? 'loading' : (affiliateEmail && (affiliateFirstName || affiliateLastName) && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? { disabled: false } : { disabled: true }}
+          onCancel={this.clearLocalState}
+          cancelText='Close'>
+          <div style={{ textAlign: 'center' }}>
+            <Row>
+              <Col span={12}>
+                <Input
+                  key='1'
+                  style={{ marginBottom: 10 }}
+                  onChange={({ target }) => this.setState({ affiliateFirstName: target.value.trim() })}
+                  addonBefore='First Name:'>
+                </Input>
+              </Col>
+              <Col span={12}>
+                <Input key='2'
+                  style={{ marginBottom: 10, marginLeft: 5 }}
+                  onChange={({ target }) => this.setState({ affiliateLastName: target.value.trim() })}
+                  addonBefore='Last Name:'>
+                </Input>
+              </Col>
+              <Col span={24}>
+                <Input key='3'
+                  onChange={({ target }) => this.setState({ affiliateEmail: target.value.trim() })}
+                  addonBefore='Email:'></Input>
+              </Col>
+            </Row>
+          </div>
+        </Modal>
+        {/* </Content>
           </Layout>
         </Layout> */}
       </div>

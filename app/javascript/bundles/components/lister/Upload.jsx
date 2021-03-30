@@ -6,6 +6,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
 
+import upload from '../../actions/utils/uploadJsonToS3';
+
 const { Option } = Select;
 const { Group } = Input;
 message.config({ top: 60 });
@@ -98,15 +100,10 @@ class UploadForm extends React.Component {
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
-        const { destinationUrl, sourceUrl, destination_type, source_type } = values || {};
-        const something = {
-          destinationUrl,
-          sourceUrl
-        }
 
         const dataToBeUploaded = fileData.map((data) => {
           const formattedObject = {};
-          Object.entries(something).forEach(([key, value]) => {
+          Object.entries(values).forEach(([key, value]) => {
             const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
             if (value == csvKey) {
               formattedObject[key] = csvValue;
@@ -122,9 +119,9 @@ class UploadForm extends React.Component {
         upload({
           name: filename,
           json: dataToBeUploaded,
-          url: '/api/v2/file_uploads/presiged_url',
+          url: '/api/v2/file_uploads/presigned_url_for_lister',
           onSuccess: ({ url }) => {
-            submitWalkmartFile({ url, source_type, destination_type }).then(({ isSuccess }) => {
+            submitWalkmartFile({ url }).then(({ isSuccess }) => {
               if (!isSuccess) return;
               this.clearFieldsAndFileData();
             })
@@ -255,13 +252,17 @@ class UploadForm extends React.Component {
     {
       headerName: 'Source Title',
       field: 'source_title',
-      // width : 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Destination Title',
       field: 'destination_title',
-      // width : '',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Listing Status',
+      field: 'listing_status',
+      width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
@@ -373,55 +374,6 @@ class UploadForm extends React.Component {
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
                       <Row>
-                        {/* <Col span={6}>
-                          <h5>Source Type <span style={{ color: 'red' }}>*</span></h5>
-                          <Form.Item style={{ width: '95%' }}>
-                            {
-                              getFieldDecorator('source_type', {
-                                rules: [
-                                  {
-                                    required: true,
-                                    message: 'Please select the Source Type'
-                                  }
-                                ]
-                              })(
-                                <Select
-                                  allowClear
-                                  showSearch
-                                  optionFilterProp='children'
-                                  onChange={(columnName) => this.changeSourceTypeHandler(columnName, 'source_type')}
-                                >
-                                  {source_type_columns}
-                                </Select>
-                              )
-                            }
-                          </Form.Item>
-                        </Col>
-                        <Col span={6}>
-                          <h5>Destination Type <span style={{ color: 'red' }}>*</span></h5>
-                          <Form.Item style={{ width: '95%' }}>
-                            {
-                              getFieldDecorator('destination_type', {
-                                rules: [
-                                  {
-                                    required: true,
-                                    message: 'Please select the Destination Type'
-                                  }
-                                ],
-
-                              })(
-                                <Select
-                                  allowClear
-                                  showSearch
-                                  optionFilterProp='children'
-                                  onChange={(columnName) => this.selectIdentifier(columnName, 'destination_type')}
-                                >
-                                  {source_type_columns}
-                                </Select>
-                              )
-                            }
-                          </Form.Item>
-                        </Col> */}
                         <Col span={12}>
                           <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
                           <Form.Item style={{ width: '95%' }}>
