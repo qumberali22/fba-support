@@ -2,6 +2,7 @@ import axios from 'axios';
 import { notification } from 'antd';
 
 export const submitWalkmartFile = ({ url }) => (dispatch) => {
+
   dispatch({
     type: 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST',
     payload: { fetching: true }
@@ -10,7 +11,9 @@ export const submitWalkmartFile = ({ url }) => (dispatch) => {
   return axios({
     method: 'POST',
     url: '/api/v2/file_uploads/submit_walmart_file',
-    data: { url }
+    data: {
+      url
+    }
   })
     .then(({ data }) => {
       dispatch({
@@ -75,11 +78,6 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
       return dispatch({ type: 'GET_LIST_MATCHES_FAILED' })
     }
   }).catch((error) => {
-    notification.error({
-      message: 'GET LIST MATCHES',
-      description: error.message || 'Getting List Failed',
-      top: 65
-    });
     return dispatch({ type: 'GET_LIST_MATCHES_FAILED' })
   })
 }

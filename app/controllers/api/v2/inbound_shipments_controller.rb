@@ -685,12 +685,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def export_for_expiry_dates
-    if current_user.admin? || current_user.owner_worker?
-      inbound_shipments = InboundShipment.all
-    else
-      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-      inbound_shipments = user.inbound_shipments_for_work_order
-    end
+    inbound_shipments = InboundShipment.where(id: params[:shipment_id])
     file_path = GenerateFileOutputService.generate_shipments_export(inbound_shipments)
     render json: {
       file_path: file_path
@@ -791,7 +786,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     rescue Exception => error
       puts "updateshipment_error #{error.message}"
       puts inbound_shipment_items
-      return {status: false, msg: error.message}
+      error_message = error.message
+      error_message = "This ITEM cannot be shipped to this location. Please create a NEW shipment" if error_message.include?("NOT_ELIGIBLE_FC_FOR_ITEM")
+      return {status: false, msg: error_message}
     end
     return {status: true, msg: ''}
   end

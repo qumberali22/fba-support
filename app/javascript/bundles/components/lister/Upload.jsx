@@ -17,7 +17,8 @@ class UploadForm extends React.Component {
     uploadedFileData: [],
     fileColumns: [],
     fileData: [],
-    columnOptions: []
+    columnOptions: [],
+    source_type: ['Walmart', 'Amazon'],
   }
   componentDidMount() {
     const { getDataForGrid, currentUser } = this.props || {};
@@ -42,8 +43,6 @@ class UploadForm extends React.Component {
       let fileList = [...info.fileList];
       fileList = fileList.splice(0, 1);
       this.setState({ fileList });
-
-      message.success(`${info.file.name} file uploaded successfully.`);
       this.populateFormFieldsWithFileData(fileList);
     }
   }
@@ -119,7 +118,7 @@ class UploadForm extends React.Component {
         upload({
           name: filename,
           json: dataToBeUploaded,
-          url: '/api/v2/file_uploads/presiged_url',
+          url: '/api/v2/file_uploads/presigned_url_for_lister',
           onSuccess: ({ url }) => {
             submitWalkmartFile({ url }).then(({ isSuccess }) => {
               if (!isSuccess) return;
@@ -206,6 +205,12 @@ class UploadForm extends React.Component {
 
     },
     {
+      headerName: 'Listing Sku',
+      field: "listing_sku",
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Soucrce Identifier',
       field: 'source_identifier',
       width: 150,
@@ -239,13 +244,17 @@ class UploadForm extends React.Component {
     {
       headerName: 'Source Title',
       field: 'source_title',
-      // width : 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Destination Title',
       field: 'destination_title',
-      // width : '',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Listing Status',
+      field: 'listing_status',
+      width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }
   ]
@@ -270,16 +279,34 @@ class UploadForm extends React.Component {
     getDataForGrid(id)
   }
 
+  changeSourceTypeHandler = (columnName, mappingKey) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { source_type } = this.state;
+    const formValue = formValuesHash[mappingKey];
+    let excludedList = [];
+    excludedList = source_type.filter((col) => col !== columnName);
+
+    if (formValue) {
+      excludedList.push(formValue);
+    }
+    this.setState({ source_type: excludedList });
+  }
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    const { fileList, fileColumns } = this.state;
+    const { fileList, fileColumns, source_type } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
     });
+
+    const source_type_columns = source_type.map((column, index) => {
+      return <Option value={column} key={index}>{column}</Option>
+    })
 
     return (
       <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -358,7 +385,6 @@ class UploadForm extends React.Component {
                             )}
                           </Form.Item>
                         </Col>
-
                       </Row>
                       <div style={{ textAlign: 'center' }}>
                         <Form.Item>

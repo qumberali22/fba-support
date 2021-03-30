@@ -77,12 +77,15 @@
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
 #  with_new_qb_account              :boolean          default(TRUE)
+#  referral_code                    :string(255)
+#  referral_id                      :integer
 #
 # Indexes
 #
 #  index_users_on_affiliate_manager_id  (affiliate_manager_id)
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
+#  index_users_on_referral_id           (referral_id)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_role_id               (role_id)
 #
@@ -143,6 +146,7 @@ class User < ApplicationRecord
   has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  has_many :referrals, class_name: "User", foreign_key: "referral_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
@@ -161,6 +165,8 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  validates :first_name, presence: true, length: { maximum: 100 }
+  validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
@@ -168,6 +174,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
+  after_save :manage_referral_code
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
@@ -376,8 +383,8 @@ class User < ApplicationRecord
         user_affiliates = affiliates.load
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
-        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false)
-        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true)
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false, for_report: false)
+        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true, for_report: false)
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
@@ -811,6 +818,10 @@ class User < ApplicationRecord
     }
   end
 
+  def referral_code
+    warehouse_worker? ? warehouse_manager.referral_code : super
+  end
+
   def amazon_creds
     {
       "seller_id": seller_id,
@@ -834,4 +845,14 @@ class User < ApplicationRecord
     end
   end
 
+  def manage_referral_code
+    return if referral_code.present?
+
+    parsed_id = id.to_s.rjust(5, '0')
+    update_columns(referral_code: "#{initals}#{parsed_id}")
+  end
+
+  def initals
+    "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
+  end
 end

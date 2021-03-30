@@ -199,6 +199,9 @@ class FiltersService
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
 
+      total_sellable_revenue: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_revenue: inventories.sum('seller_skus.inbound_quantity * seller_skus.price').to_f.round(2),
+
       total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
       total_inbound_cost: inventories.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
     }
