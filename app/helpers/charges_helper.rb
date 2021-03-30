@@ -25,6 +25,7 @@ module ChargesHelper
       error_response = result["errors"] || result["Fault"]["Error"]
       error_response = error_response.present? ? error_response[0]["message"] || error_response[0]["Message"] : ""
       message = ex.message + " " + error_response.to_s
+      message = message + "\n" + creds_for + "\n" + url
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
       {result: result, message: message, code: 422}
