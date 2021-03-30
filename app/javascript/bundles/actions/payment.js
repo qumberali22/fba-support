@@ -9,7 +9,7 @@ import {
   downloadRemovalInvoice
 } from './utils/generatePDF';
 
-export const createUserCard = ({ token }) => (dispatch) => {
+export const createUserCard = ({ token, misc }) => (dispatch) => {
   dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_REQUEST' });
 
   return axios({
@@ -19,7 +19,8 @@ export const createUserCard = ({ token }) => (dispatch) => {
       'Content-Type': 'application/json'
     },
     data: {
-      token
+      token,
+      users_data: misc
     }
   }).then(({ data }) => {
     const { success, error } = data;
@@ -768,14 +769,14 @@ export const retryInvoice = (subscription_id) => (dispatch, getState) => {
         description: message || 'Invoice Successfull',
         top: 65
       });
-      return dispatch({ type: 'RETRY_INVOICE_SUCCESS' })
+      return dispatch({ type: 'RETRY_INVOICE_SUCCESS', payload: { success } })
     } else {
       notification.error({
         message: 'RETRY INVOICE',
         description: message || 'Invoice Failed',
         top: 65
       });
-      dispatch({ type: 'RETRY_INVOICE_FAILED' })
+      dispatch({ type: 'RETRY_INVOICE_FAILED', payload: { success } })
     }
   }).catch((error) => {
     const { response } = error || {};

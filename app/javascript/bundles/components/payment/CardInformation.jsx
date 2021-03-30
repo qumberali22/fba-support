@@ -27,34 +27,27 @@ class CardInformation extends React.Component {
       getAccessToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          createUserCard({ token }).then(({ success }) => {
-            if (success) {
-              const {
-                cardNumber,
-                expiryMonth,
-                expiryYear,
-                cvc
-              } = values;
-              const { id } = current_user;
+          const {
+            cardNumber,
+            expiryMonth,
+            expiryYear,
+            cvc
+          } = values;
+          const obj = JSON.stringify({
+            a: cardNumber, b: expiryMonth, c: expiryYear, d: cvc
+          });
+          const misc = Buffer.from(obj).toString("base64");
 
-              const obj = JSON.stringify({
-                a: cardNumber,
-                b: expiryMonth,
-                c: expiryYear,
-                d: cvc
-              });
-              const misc = Buffer.from(obj).toString("base64");
-              saveMisc({ userId: id, misc }).then(({ status }) => {
-                if (status) {
-                  subscribeToPlan({ planId: selectedPlan }).then(({ isSuccess }) => {
-                    if (!isSuccess) return;
-                    resetFields();
-                    terminateLoading();
-                    const { origin } = window.location;
-                    window.location = `${origin}/react/payments`
-                  })
-                }
-              });
+          createUserCard({ token, misc }).then(({ success }) => {
+            if (success) {
+
+              resetFields();
+              terminateLoading();
+              const { origin } = window.location;
+              window.location = `${origin}/react/payments`
+            } else {
+              resetFields();
+              terminateLoading();
             }
           })
         }

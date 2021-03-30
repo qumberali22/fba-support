@@ -63,6 +63,7 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
@@ -75,6 +76,7 @@
 #  users_data                       :text(65535)
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  with_new_qb_account              :boolean          default(TRUE)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
 #
@@ -177,6 +179,7 @@ class User < ApplicationRecord
 
   has_many :file_uploads
   has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
+  has_many :qb_accounts
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
   scope :active_users, -> {where(active: true)}
@@ -190,6 +193,31 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+
+
+  def qb_credentials
+    if with_new_qb_account
+      [qb_accounts.find_or_create_by(name: 'ss_new_jersey_inc'), "ss_new_jersey_inc"]
+    else
+      [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
+    end
+  end
+
+  def distro
+    qb_accounts.find_by(name: "distro")
+  end
+
+  def logistics
+    qb_accounts.find_by(name: "logistics")
+  end
+
+  def dd_llc
+    qb_accounts.find_by(name: "dd_llc")
+  end
+
+  def ss_new_jersey_inc
+    qb_accounts.find_by(name: "ss_new_jersey_inc")
+  end
 
   def qb_subscription
     qb_subscriptions.find_by_status("active")
@@ -341,6 +369,7 @@ class User < ApplicationRecord
       hash[:full_name] = full_name
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
+      hash[:qb_accounts] = qb_accounts
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?

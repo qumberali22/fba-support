@@ -8,10 +8,11 @@ class Api::V2::DistroChargesController < ActionController::API
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     begin
-      add_customer(user, "distro") if user.distro_qb_customer_id.blank?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards/createFromToken")
+      user.qb_accounts.find_or_create_by(name: 'distro')
+      add_customer(user, "distro") if user.distro&.customer_id.blank?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards/createFromToken")
       result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
-      user.update_columns(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present? && result[:code] == 200
+      user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
       render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, error: e.message}, status: 200
@@ -21,11 +22,12 @@ class Api::V2::DistroChargesController < ActionController::API
   def list_cards
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
-    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro_qb_customer_id.blank?
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro&.customer_id.blank?
     begin
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards")
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards")
       cards = send_request(url, 'get', {}, {}, "distro")
-      render json: {success: true, message: "Cards fetched Successfully!", cards: cards}, status: 200
+      cards = (cards[:result].blank?) ? [] : cards[:result]
+      render json: {success: true, message: "Cards fetched Successfully!", cards: cards.to_a}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
@@ -33,7 +35,7 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def create_charge
     begin
-      unless @user.distro_qb_customer_id.present?
+      unless @user.distro&.customer_id.present?
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
@@ -65,7 +67,7 @@ class Api::V2::DistroChargesController < ActionController::API
           isEcommerce: "true"
         },
         description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
-        cardOnFile: @user.distro_default_qb_card_id
+        cardOnFile: @user.distro&.source_id
       }
 
       payloads[:cardOnFile] = params[:source] if params[:source].present?
