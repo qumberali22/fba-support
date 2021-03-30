@@ -748,8 +748,6 @@ class SellerSku < ApplicationRecord
     )
   end
 
-
-
   def units_sold_between(start_date, end_date)
     quantity_sold_between(start_date, end_date) * pack_count
   end
