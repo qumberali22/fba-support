@@ -61,8 +61,8 @@ class Api::V2::ChargesController < ActionController::API
     result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name)
     if result[:result].present? && result[:code] == 200
       qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card')
-      current_user.charge_subscription_if_declined() if current_user.with_new_qb_account
-      replicate_card_on_other_accounts()
+      current_user.charge_subscription_if_declined()
+      replicate_card_on_other_accounts() if current_user.with_new_qb_account
     end
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end

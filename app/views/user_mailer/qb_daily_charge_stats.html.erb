@@ -20,7 +20,8 @@
         <td><b><%= subscription.user.email %></b></td>
         <td><b><%= subscription.status %></b></td>
         <td><b><%= subscription.qb_plan.name %></b></td>
-        <td><b><%= subscription.qb_plan.amount %></b></td>
+        <% sales_stats = subscription.user.sales_data(Time.now - 1.month, Time.now) %>
+        <td><b><%= (sales_stats[:sales_cost].to_f > 100000) ? subscription.qb_plan.amount + 200 : subscription.qb_plan.amount  %></b></td>
         <td><b><%= subscription.last_charged_at %></b></td>
         <td><b><%= subscription.qb_charge_id %></b></td>
         <td><b><%= subscription.charge_status %></b></td>
