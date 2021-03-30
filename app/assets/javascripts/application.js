@@ -37,34 +37,34 @@ $.fn.dataTable.ext.errMode = 'none';
 $.fn.DataTable.ext.pager.numbers_length = 5;
 var input_timer, input_delay = 500;
 $(document).ready(function () {
- 	$("#loading").dialog({
-        hide: 'slide',
-        show: 'slide',
-        autoOpen: false
-    });
+  $("#loading").dialog({
+    hide: 'slide',
+    show: 'slide',
+    autoOpen: false
+  });
 });
 
 function delay(callback, ms) {
-    var timer = 0;
-    return function() {
-      var context = this, args = arguments;
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        callback.apply(context, args);
-      }, ms || 0);
-    };
+  var timer = 0;
+  return function () {
+    var context = this, args = arguments;
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      callback.apply(context, args);
+    }, ms || 0);
+  };
 }
 function stopPropagation(evt) {
-    if (evt.stopPropagation !== undefined) {
-        evt.stopPropagation();
-    } else {
-        evt.cancelBubble = true;
-    }
+  if (evt.stopPropagation !== undefined) {
+    evt.stopPropagation();
+  } else {
+    evt.cancelBubble = true;
+  }
 }
-function asin_link(asin){
-    return '<a href="'+"https://sellercentral.amazon.com/productsearch?q="+asin+ '" target="_blank">' + asin + '</a>';
+function asin_link(asin) {
+  return '<a href="' + "https://sellercentral.amazon.com/productsearch?q=" + asin + '" target="_blank">' + asin + '</a>';
 }
-$('.copy-link-btn').on("click", function(){
+$('.copy-link-btn').on("click", function () {
   var value = $(this).siblings("input").val();
   var temp = $("<input>");
   $("body").append(temp);
@@ -77,20 +77,20 @@ $('.copy-link-btn').on("click", function(){
 })
 
 $('.copy-text').click(function (e) {
-   e.preventDefault();
-   $(".click-to-copy").removeClass("hidden")
-   $(this).text($(this).attr('href'))
- });
-
-$('.click-to-copy').click(function (e) {
   e.preventDefault();
-  var copyText = $(".copy-text").attr('href');
+  $(".click-to-copy").removeClass("hidden")
+  $(this).text($(this).attr('href'))
+});
 
-   document.addEventListener('copy', function(e) {
-      e.clipboardData.setData('text/plain', copyText);
-      e.preventDefault();
-   }, true);
+$('.click-to-copy').on("click", function (e) {
+  e.preventDefault();
+  var copyText = $("#copy-text").attr('value');
 
-   document.execCommand('copy');
-   alert("Copied")
+  document.addEventListener('copy', function (e) {
+    e.clipboardData.setData('text/plain', copyText);
+    e.preventDefault();
+  }, true);
+
+  document.execCommand('copy');
+  alert("Copied")
 });

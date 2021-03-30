@@ -8,11 +8,9 @@ export const getFirstDigitOfNumber = ({ num }) => {
 export const applyEncodingToValues = ({ value, firstDigitOfUserId }) => {
   let result = '';
   for (let index = 0; index < value.length; index += 1) {
-    let enc = Number(value[index]) + firstDigitOfUserId;
-    while (enc > 9) {
-      enc /= 10;
-    }
-    result += parseInt(enc).toString();
+    const enc = Number(value[index]) + firstDigitOfUserId;
+    const lastDigit = enc.toString().slice(-1);
+    result += lastDigit.toString();
   }
   return result;
 };

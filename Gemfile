@@ -154,3 +154,6 @@ gem 'sidekiq-limit_fetch'
 
 gem 'plaid'
 gem 'pretender'
+
+# For Soft delete from database
+gem "paranoia"

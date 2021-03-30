@@ -179,6 +179,7 @@ class Orders extends Component {
     {
       headerName: 'User Status',
       field: 'user_status',
+      pinned: 'right',
       width: 170,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data || {}
@@ -197,6 +198,7 @@ class Orders extends Component {
     {
       headerName: 'Credit Card',
       field: 'credit_card',
+      pinned: 'right',
       width: 170,
       editable: true,
       valueSetter: this.creditCardHandler,
@@ -211,8 +213,9 @@ class Orders extends Component {
     },
     {
       headerName: 'Retailer Purchase Cost',
-      pinned: 'right',
       field: 'retailer_purchase_cost',
+      pinned: 'right',
+      width: 100,
       editable: true,
       valueSetter: this.setRetailCost,
       cellRendererFramework: ({ value }) => {
@@ -267,14 +270,38 @@ class Orders extends Component {
     getOrders()
   }
 
-
   render() {
     const { fetchingForOrders, orders, pagination, total_records, combine_stats, fetchingCombinedStats } = this.props;
 
     return (
       <Fragment>
-
-        <div style={{ height: 'calc(100% - 61px)', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ height: 'calc(100% - 55px)', marginLeft: '-20px', marginRight: '-20px' }}>
+          <div style={{ padding: '0 23px', marginBottom: '13px' }}>
+            <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
+              <Row gutter={16}>
+                <Col span={6}>
+                  <Card size="small">
+                    <Statistic title="Total Purchased" value={combine_stats ? `$${combine_stats['total_purchased']}` : 'N/A'} />
+                  </Card>
+                </Col>
+                <Col span={6}>
+                  <Card size="small">
+                    <Statistic title="Total Refunded" value={combine_stats ? `$${combine_stats['total_refunded']}` : 'N/A'} />
+                  </Card>
+                </Col>
+                <Col span={6}>
+                  <Card size="small">
+                    <Statistic title="Total Profit" value={combine_stats ? `$${combine_stats['total_profit']}` : 'N/A'} />
+                  </Card>
+                </Col>
+                <Col span={6}>
+                  <Card size="small">
+                    <Statistic title="Total Sales" value={combine_stats ? `$${combine_stats['total_sales']}` : 'N/A'} />
+                  </Card>
+                </Col>
+              </Row>
+            </Spin>
+          </div>
           <PageHeader
             style={{ height: '54px' }}
             title="Orders"
@@ -313,9 +340,9 @@ class Orders extends Component {
               />
             ]}
           />
-          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 125px )' }}>
+          <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 192px )' }}>
             <Spin tip="Lodaing ....." spinning={fetchingForOrders} size="large">
-              <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
+              <div className="ag-theme-balham" style={{ height: '100%', padding: '0 23px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -335,7 +362,7 @@ class Orders extends Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginBottom: '3px', height: '23px' }}>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination
@@ -358,28 +385,7 @@ class Orders extends Component {
               </Col>
             </Row>
           </div>
-          <div style={{ marginTop: '1.4rem', padding: '0 10px' }}>
-            <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
-              <Row gutter={16}>
-                <Col span={8}>
-                  <Card size="small">
-                    <Statistic title="Total Purchased" value={combine_stats ? combine_stats['total_purchased'] : 'N/A'} />
-                  </Card>
-                </Col>
-                <Col span={8}>
-                  <Card size="small">
-                    <Statistic title="Total Refunded" value={combine_stats ? combine_stats['total_refunded'] : 'N/A'} />
-                  </Card>
-                </Col>
 
-                <Col span={8}>
-                  <Card size="small">
-                    <Statistic title="Total Profit" value={combine_stats ? `$${combine_stats['total_profit']}` : 'N/A'} />
-                  </Card>
-                </Col>
-              </Row>
-            </Spin>
-          </div>
         </div>
       </Fragment>
     );
