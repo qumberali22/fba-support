@@ -653,7 +653,7 @@ class SellerSku < ApplicationRecord
     mws_order_items = MwsOrderItem.joins(:mws_order).where(sku: sku).where(mws_orders: {amazon_order_id: amazon_order_ids, user_id: user.id})
     cost = 0
     mws_order_items.each do |mws_order_item|
-      cost += f_events.find{|f_event| f_event.amazon_order_id == mws_order_item.mws_order.amazon_order_id}.quantity.to_i * mws_order_item.retailer_purchase_cost.to_fs * pack_count
+      cost += f_events.find{|f_event| f_event.amazon_order_id == mws_order_item.mws_order.amazon_order_id}.quantity.to_i * mws_order_item.retailer_purchase_cost.to_f * pack_count
     end
     cost
   end
