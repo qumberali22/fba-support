@@ -63,7 +63,17 @@ export const deleteItem = (listing_sku, userId) => (dispatch) => {
       sales_support_user_id: userId
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'DELETE_ITEM_SUCCESS' })
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'DELETE_ITEM_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'DELETE ITEM',
+        description: message || 'Delete Item Failed',
+        top: 65
+      })
+      return dispatch({ type: 'DELETE_ITEM_FAILED' });
+    }
   }).catch((error) => {
     const { response, message } = error || {}
     notification.error({
