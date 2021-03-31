@@ -126,7 +126,10 @@ class UploadForm extends React.Component {
               this.clearFieldsAndFileData();
             })
           },
-          onError: (data) => console.log('......', data)
+          onError: (data) => {
+            setFetching({ fetching: false })
+            console.log('......', data)
+          }
         });
 
         if (error) {
@@ -274,17 +277,20 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku } = data || {};
+        const { listing_sku, listing_status } = data || {};
         return (
           <Group>
-            <Tooltip title="Remove Item">
-              <Button
-                size="small"
-                onClick={() => this.removeItem(listing_sku, id)}
-              >
-                <Icon type='delete' />
-              </Button>
-            </Tooltip>
+            {
+              listing_status === 'pending' ? null :
+                <Tooltip title="Remove Item">
+                  <Button
+                    size="small"
+                    onClick={() => this.removeItem(listing_sku, id)}
+                  >
+                    <Icon type='delete' />
+                  </Button>
+                </Tooltip>
+            }
           </Group>
         )
       }
