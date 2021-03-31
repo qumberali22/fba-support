@@ -66,6 +66,10 @@ when 'production'
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '11:00 pm' do
+    rake "location_items_information_in_warehouse:daily", :environment => :production
+  end
+
   # every 1.day, at: '12:00 am' do
   #   rake "remove:old_logs", :environment => :production
   # end
