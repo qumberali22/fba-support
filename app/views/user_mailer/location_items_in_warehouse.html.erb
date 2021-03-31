@@ -13,16 +13,16 @@
       <th>Sellable Quantity</th>
       <th>Unsellable Quantity</th>
     </tr>
-    <% @location_items_records.each_with_index do |location_items, index|%>
+    <% @location_items_records.each_with_index do |location_item, index|%>
       <tr>
         <td><%= index + 1 %></td>
-        <td><%= location_item_record[:warehouse_title] %></td>
-        <td><%= location_item_record[:warehouse_address] %></td>
-        <td><%= location_item_record[:location_name] %></td>
-        <td><%= location_item_record[:asin] %></td>
-        <td><%= location_item_record[:sku] || "N/A" %></td>
-        <td><%= location_item_record[:sellable_quantity] %></td>
-        <td><%= location_item_record[:unsellable_quantity] %></td>
+        <td><%= location_item[:warehouse_title] %></td>
+        <td><%= location_item[:warehouse_address] %></td>
+        <td><%= location_item[:location_name] %></td>
+        <td><%= location_item[:asin] %></td>
+        <td><%= location_item[:sku] || "N/A" %></td>
+        <td><%= location_item[:sellable_quantity] %></td>
+        <td><%= location_item[:unsellable_quantity] %></td>
       </tr>
     <% end %>
   <tbody>
