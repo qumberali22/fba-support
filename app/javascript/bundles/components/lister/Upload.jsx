@@ -201,9 +201,10 @@ class UploadForm extends React.Component {
   }
 
   removeItem = (listing_sku, userId) => {
-    const { deleteItem, getDataForGrid } = this.props || {}
+    const { deleteItem, getDataForGrid, currentUser } = this.props || {}
+    const { id } = currentßUser;
     deleteItem(listing_sku, userId).then(() => {
-      getDataForGrid()
+      getDataForGrid(id)
     })
   }
 
