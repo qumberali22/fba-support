@@ -12,7 +12,7 @@ namespace :location_items_information_in_warehouse do
           warehouse = warehouses.find{|warehouse| warehouse.id == location.warehouse_id}.owner_warehouses
           location_items_records << {
             warehouse_title: warehouse[:name],
-            warehouse_address: "#{warehouse[:name]} - #{warehouse[:address_line_1]}, #{warehouse[:address_line_2]}",
+            warehouse_address: "#{warehouse[:address_line1]}, #{warehouse[:address_line2]}, #{warehouse[:state_or_province_code]} #{warehouse[:postal_code]}, #{warehouse[:country_code]}",
             location_name: "#{location.pallet} #{location.row}",
             asin: location_item&.storeditem&.vendorasin&.asin,
             sku: location_item&.storeditem&.seller_sku&.sku,
