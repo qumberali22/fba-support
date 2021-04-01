@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton } from 'antd';
+import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton, Spin } from 'antd';
 import moment from 'moment';
 
 class Subscription extends React.Component {
@@ -92,25 +92,6 @@ class Subscription extends React.Component {
     </Col>
   )
 
-  retryInvoice = (
-    <Button
-      type='dashed'
-      style={{
-        marginLeft: '10px',
-        backgroundColor: '#f0750f',
-        border: '1px solid #f0750f'
-      }}
-      onClick={() => {
-        const { origin } = window.location;
-        window.location = `${origin}/stripe/retry_invoice`
-      }}
-      type="primary"
-    >
-      <Icon type='reload' />
-      <span> Retry Invoice</span>
-    </Button>
-  )
-
   btnCancelSubscription = (deleteSubscription, getSubscription, subscriptionId) => (
     <Button
       style={{
@@ -133,31 +114,25 @@ class Subscription extends React.Component {
 
   showRetryInvoice = (name, subscription_id, trial_end, qb_charge_id, charge_status) => {
     const { subscriptionProps } = this.props
-    const { retryInvoice } = subscriptionProps || {}
+    const { retryInvoice, getSubscription } = subscriptionProps || {}
     const todayDate = moment().diff(trial_end, 'minutes')
 
-    if ((name == 'Premium' && qb_charge_id == null && todayDate > 0)) {
-      return
-    } else if (qb_charge_id) {
-      if (charge_status !== 'CAPTURED') {
-        return (
-          <Button
-            type="danger"
-            style={{
-              hight: '40px',
-              marginTop: '20px',
-              marginLeft: '1.8rem',
-              backgroundColor: '#f5222d',
-              color: '#fff'
-            }}
-            onClick={() => { retryInvoice(subscription_id) }}
-          >
-            Retry Invoice
-          </Button>
-        )
-      } else {
-        return
-      }
+    if ((name == 'Premium' && todayDate > 0 && (qb_charge_id == null || charge_status !== 'CAPTURED'))) {
+      return (
+        <Button
+          type="danger"
+          style={{
+            hight: '40px',
+            marginTop: '20px',
+            marginLeft: '1.8rem',
+            backgroundColor: '#f5222d',
+            color: '#fff'
+          }}
+          onClick={() => { retryInvoice(subscription_id).then((({ payload: { success } }) => success ? getSubscription() : null)) }}
+        >
+          Retry Invoice
+        </Button>
+      )
     } else {
       return
     }
@@ -165,8 +140,8 @@ class Subscription extends React.Component {
 
   render() {
     const { subscriptionProps } = this.props;
-    const { getSubscription, deleteSubscription, payment, current_user } = subscriptionProps || {};
-    const { subscription } = payment || {};
+    const { getSubscription, deleteSubscription, payment, current_user, } = subscriptionProps || {};
+    const { subscription, subscriptionLoading } = payment || {};
     const { active_subscription, cancelled_subscription } = subscription || {};
     const { trial_subscription_id } = current_user || {}
 
@@ -182,30 +157,31 @@ class Subscription extends React.Component {
 
     return (
       <div>
-        <Row type='flex'>
-          <React.Fragment>
-            <Col span={24}>
-              {active_subscription !== null ?
-                this.allStats({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, false)
-                :
-                this.allStats({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, true)
-              }
-            </Col>
-            <Col span={24}>
-              <div style={{ textAlign: "center" }}>
-                {
-                  (active_subscription == null)
-                    ? (null)
-                    : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
+        <Spin tip="Loading ..." spinning={subscriptionLoading}>
+          <Row type='flex'>
+            <React.Fragment>
+              <Col span={24}>
+                {active_subscription !== null ?
+                  this.allStats({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, false)
+                  :
+                  this.allStats({ trial_start, trial_end, next_charge_on, subscriptionId, trial_subscription_id, active_subscription, cancelled_subscription }, true)
                 }
-                {
-                  this.showRetryInvoice(name, subscriptionId, trial_end, qb_charge_id, charge_status)
-                }
-              </div>
-
-            </Col>
-          </React.Fragment>
-        </Row>
+              </Col>
+              <Col span={24}>
+                <div style={{ textAlign: "center" }}>
+                  {
+                    (active_subscription == null)
+                      ? (null)
+                      : this.btnCancelSubscription(deleteSubscription, getSubscription, subscriptionId)
+                  }
+                  {
+                    this.showRetryInvoice(name, subscriptionId, trial_end, qb_charge_id, charge_status)
+                  }
+                </div>
+              </Col>
+            </React.Fragment>
+          </Row>
+        </Spin>
       </div>
     );
   }

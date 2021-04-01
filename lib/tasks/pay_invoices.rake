@@ -7,7 +7,8 @@ namespace :pay_invoices do
     invoices_hash = []
     users.each do |user|
       invoices = ShipmentInvoice.where('paid_date IS NULL AND payment_requested_at IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
-      unless user.default_qb_source_id.present?
+      qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
+      unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
       end
@@ -16,7 +17,7 @@ namespace :pay_invoices do
         amount = invoice.total
         # (invoice.update(paid_date: Time.current);next) if amount < 0.5
          begin
-          if user.default_qb_source_type == "card"
+          if qb_creds.source_type == "card"
             payloads = {
               amount: amount,
               currency: "USD",
@@ -25,7 +26,7 @@ namespace :pay_invoices do
                 isEcommerce: "true"
               },
               description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
-              cardOnFile: user.default_qb_source_id
+              cardOnFile: qb_creds&.source_id
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/charges")
           else
@@ -33,12 +34,11 @@ namespace :pay_invoices do
               description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
               paymentMode: "WEB",
               amount: amount,
-              bankAccountOnFile: user.default_qb_source_id
+              bankAccountOnFile: qb_creds&.source_id
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads)
-
+          charge = send_request(url, 'post', payloads, {}, c_name)
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_date: Time.current, qb_charge_id: charge[:result]["id"],
                            default_source_bank: false, source_last_four: charge[:result]["card"]["number"]&.split("x").last)

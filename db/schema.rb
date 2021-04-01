@@ -981,6 +981,18 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.index ["vendor_id"], name: "index_pull_inventories_on_vendor_id", using: :btree
   end
 
+
+  create_table "qb_accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "name"
+    t.string   "customer_id"
+    t.string   "source_id"
+    t.string   "source_type"
+    t.integer  "user_id"
+    t.datetime "created_at",  null: false
+    t.datetime "updated_at",  null: false
+    t.index ["user_id"], name: "index_qb_accounts_on_user_id", using: :btree
+  end
+
   create_table "qb_plans", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "name"
     t.float    "amount",     limit: 24
@@ -1512,6 +1524,7 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.datetime "trial_start_at"
     t.integer  "trial_subscription_id"
     t.text     "users_data",                       limit: 65535
+    t.boolean  "with_new_qb_account",                            default: true
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

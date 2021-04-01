@@ -24,7 +24,8 @@ const initialState = {
   coupon_code: null,
   bankAccount: {
     loading: false
-  }
+  },
+  subscriptionLoading: false
 };
 
 const payment = (state = initialState, action) => {
@@ -35,8 +36,7 @@ const payment = (state = initialState, action) => {
     case 'ADD_COUPON_REQUEST':
     case 'SAVE_MISC_REQUEST':
     case 'ACCESS_TOKEN_REQUEST':
-    case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION':
-    case 'RETRY_INVOICE_REQUEST': {
+    case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
         loading: true
@@ -51,14 +51,26 @@ const payment = (state = initialState, action) => {
     case 'ADD_COUPON_FAILED':
     case 'ACCESS_TOKEN_SUCCESSFUL':
     case 'ACCESS_TOKEN_FAILED':
-    case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION':
-    case 'RETRY_INVOICE_SUCCESS':
-    case 'RETRY_INVOICE_FAILED': {
+    case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
         loading: false,
         ...action.payload
       };
+    }
+    case 'RETRY_INVOICE_REQUEST': {
+      return {
+        ...state,
+        subscriptionLoading: true
+      }
+    }
+    case 'RETRY_INVOICE_SUCCESS':
+    case 'RETRY_INVOICE_FAILED': {
+      return {
+        ...state,
+        subscriptionLoading: false,
+        ...action.payload
+      }
     }
     case 'DELETE_CARD_SUCCESS':
     case 'DELETE_CARD_FAILED': {

@@ -28,11 +28,11 @@ class SubscriptionsController < ApplicationController
     begin
       @stripe_list = Stripe::Plan.all
       @plans = @stripe_list[:data]
-      @plans = @plans.reverse  
+      @plans = @plans.reverse
     rescue Exception => e
-      
+
     end
-  	
+
   end
 
   def welcome
@@ -42,7 +42,7 @@ class SubscriptionsController < ApplicationController
   end
 
   def stripe_notification
-    
+
   end
 
   def stripe_checkout
@@ -55,7 +55,7 @@ class SubscriptionsController < ApplicationController
     if !@code.blank?
       @discount = get_discount(@code)
       if @discount.nil?
-        redirect_to '/plans', :flash => { :coupon_error => "Coupon code is not valid or expired." } 
+        redirect_to '/plans', :flash => { :coupon_error => "Coupon code is not valid or expired." }
         return
         @discount = 0
         @code=""
@@ -73,7 +73,7 @@ class SubscriptionsController < ApplicationController
     begin
       @plan_id = params[:plan_id]
       @plan = Stripe::Plan.retrieve(@plan_id)
-      
+
       puts "************* PLAN ****************"
       puts @plan
 
@@ -82,10 +82,10 @@ class SubscriptionsController < ApplicationController
         :source => params[:stripeToken],
         :email => current_user.email
       )
-      
+
       puts "************* customer ****************"
       puts customer
-      
+
       charge = Stripe::Charge.create(
         :customer    => customer.id,
         :amount => @amount,
@@ -101,9 +101,9 @@ class SubscriptionsController < ApplicationController
         @created =  stripe_subscription.items.data[0].plan.created
         subscription = Subscription.where(:subscriptionid => stripe_subscription.id,:interval=>@interval, :amount=>@amount,:created=>@created).first_or_create
         current_user.subscription_id = stripe_subscription.id
-        current_user.active = 1  
+        current_user.active = 1
       end
-      
+
       if current_user.save
         redirect_to '/skynets/new'
       else
@@ -116,11 +116,11 @@ class SubscriptionsController < ApplicationController
       if params[:charge]
         redirect_to '/stripe_charge', :flash => { :coupon_error => "Failed to charge."}
       else
-        redirect_to '/plans', :flash => { :coupon_error => "Failed to charge." }   
+        redirect_to '/plans', :flash => { :coupon_error => "Failed to charge." }
       end
-      
+
     end
-  
+
   end
   def subscription_checkout
 
@@ -145,7 +145,7 @@ class SubscriptionsController < ApplicationController
         redirect_to '/skynets/new'
     else
       return
-    end    
+    end
   end
 
   def stripe_charge_check
@@ -156,8 +156,8 @@ class SubscriptionsController < ApplicationController
           :source => params[:stripeToken],
           :email => params[:stripeEmail]
         )
-       
-        
+
+
         charge = Stripe::Charge.create(
           :customer    => customer.id,
           :amount => params[:amount],
@@ -168,30 +168,30 @@ class SubscriptionsController < ApplicationController
         if current_user.save
           redirect_to '/skynets/new'
           return
-        end  
+        end
       rescue Exception => e
-          redirect_to '/stripe_charge', :flash => { :coupon_error => "e.message" }    
+          redirect_to '/stripe_charge', :flash => { :coupon_error => "e.message" }
           return
       end
-      
+
     end
     redirect_to '/stripe_charge', :flash => { :coupon_error => "Failed to charge." }
   end
 
   def stripe_charge
-    
+
   end
 
   def stripe_mini_charge
-    
+
   end
 
-  private 
+  private
   COUPONS = {
     '1233020020073056' => 1,
     '816554411748126' => 1
   }
-  
+
   def get_discount(code)
   # Normalize user input
     code = code.gsub(/\s+/, '')

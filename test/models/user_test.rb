@@ -77,6 +77,7 @@
 #  walmart_secret_key               :string(255)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
+#  with_new_qb_account              :boolean          default(TRUE)
 #
 # Indexes
 #
