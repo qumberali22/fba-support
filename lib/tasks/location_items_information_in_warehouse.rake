@@ -2,7 +2,7 @@ namespace :location_items_information_in_warehouse do
   desc "Let user know about the items in the warehouse"
   task daily: :environment do
     warehouses = User.joins(company: :addresses).where(addresses: {owner_address: true})
-    locations = Location.where(warehouse_id: warehouses.ids)
+    locations = Location.where(warehouse_id: warehouses.ids).joins(location_items: :storeditem)
     users = User.where(id: locations.pluck(:user_id))
     users.each do |user|
       user_locations = locations.select{|location| location.user_id == user.id}
