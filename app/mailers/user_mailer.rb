@@ -430,4 +430,10 @@ class UserMailer < ApplicationMailer
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Subscription Charge Failed!")
   end
 
+  def location_items_in_warehouse(user, location_items_records, quantities_in_warehouse_csv)
+    @user = user
+    @location_items_records = location_items_records
+    attachments["#{@user.full_name}.csv"] = {mime_type: 'text/csv', content: quantities_in_warehouse_csv}
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Items Waiting in Warehouses")
+  end
 end
