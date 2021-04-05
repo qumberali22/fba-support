@@ -128,7 +128,6 @@ class UploadForm extends React.Component {
           },
           onError: (data) => {
             setFetching({ fetching: false })
-            console.log('......', data)
           }
         });
 
