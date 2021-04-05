@@ -44,6 +44,10 @@ class FiltersService
     order_string
   end
 
+  def self.loged_in_expected_time
+    "2021/01/01".to_date
+  end
+
   def self.get_order_string_for_files sortOptions
     order_string = ''
     sortOptions.each do |key, value|
