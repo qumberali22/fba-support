@@ -51,6 +51,39 @@ export const setFetching = ({ fetching }) => (dispatch) => {
   });
 }
 
+export const deleteItem = (listing_sku, userId) => (dispatch) => {
+  dispatch({ type: 'DELETE_ITEM_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/remove_walmart_item`,
+    data: {
+      listing_sku,
+      sales_support_user_id: userId
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'DELETE_ITEM_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'DELETE ITEM',
+        description: message || 'Delete Item Failed',
+        top: 65
+      })
+      return dispatch({ type: 'DELETE_ITEM_FAILED' });
+    }
+  }).catch((error) => {
+    const { response, message } = error || {}
+    notification.error({
+      message: 'DELETE ITEM',
+      description: message || response.message || 'Delete Item Failed',
+      top: 65
+    })
+    return dispatch({ type: 'DELETE_ITEM_FAILED' })
+  })
+}
+
 export const getDataForGrid = (userId) => (dispatch, getState) => {
   const { pagination } = getState().upload;
   const { page_num, per_page } = pagination || {};
