@@ -4,7 +4,7 @@ class PullInboundShipmentWorker
 
   sidekiq_options retry: false, backtrace: true, queue: :critical
   def perform()
-    User.where(mws_key_valid: true).find_each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).find_each do |user|
       parse_user_shipments(user)
     end
   end
@@ -47,12 +47,20 @@ class PullInboundShipmentWorker
 
   def parse_shipment(shipment_data, user)
     members = shipment_data["member"].ensure_array
+    inbound_shipment_data = []
+    inbound_shipment_columns = [:id, :shipment_id, :destination_fulfillment_center_id, :shipment_name, :shipment_status, :are_cases_required,
+                                :label_prep_type, :city, :country_code, :postal_code, :name, :address_line1, :address_line2,
+                                :state_or_province_code]
+    inbound_shipment_items_data = []
+    inbound_shipment_items_columns = [:id, :quantity_shipped, :quantity_received, :quantity_in_case]
     members.each do |member|
       shipment_id = member["ShipmentId"]
       next if shipment_id.blank?
 
       inbound_shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
-      inbound_shipment.update(
+      inbound_shipment_data << {
+        id: inbound_shipment.id,
+        shipment_id: inbound_shipment.shipment_id,
         destination_fulfillment_center_id: member["DestinationFulfillmentCenterId"],
         shipment_name: member["ShipmentName"],
         shipment_status: member["ShipmentStatus"],
@@ -64,16 +72,24 @@ class PullInboundShipmentWorker
         name: member["ShipFromAddress"]["Name"],
         address_line1: member["ShipFromAddress"]["AddressLine1"],
         address_line2: member["ShipFromAddress"]["AddressLine2"] || "",
-        state_or_province_code: member["ShipFromAddress"]["StateOrProvinceCode"],
-      )
-      if inbound_shipment.save
-        puts shipment_id
-        add_inbound_shipment_item(inbound_shipment, user)
-      end
+        state_or_province_code: member["ShipFromAddress"]["StateOrProvinceCode"]
+      }
+      inbound_shipment_items_data << add_inbound_shipment_item(inbound_shipment, user)
+    end
+
+    inbound_shipment_data.each_slice(1000) do |inbound_shipment_batch|
+      InboundShipment.import(inbound_shipment_columns, inbound_shipment_batch, on_duplicate_key_update: [:destination_fulfillment_center_id, :shipment_name, :shipment_status, :are_cases_required,
+                                                                                            :label_prep_type, :city, :country_code, :postal_code, :name, :address_line1, :address_line2,
+                                                                                            :state_or_province_code])
+    end
+
+    inbound_shipment_items_data.flatten.each_slice(1000) do |inbound_shipment_item_batch|
+      InboundShipmentItem.import(inbound_shipment_items_columns, inbound_shipment_item_batch, on_duplicate_key_update: [:quantity_shipped, :quantity_received, :quantity_in_case])
     end
   end
 
   def add_inbound_shipment_item(inbound_shipment, user)
+    items_records = []
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -83,27 +99,31 @@ class PullInboundShipmentWorker
     response = client.list_inbound_shipment_items({
       shipment_id: inbound_shipment.shipment_id
     }).parse
-    add_item(response["ItemData"], inbound_shipment) unless response["ItemData"].nil?
+    items_records << add_item(response["ItemData"], inbound_shipment) unless response["ItemData"].nil?
     token = response["NextToken"]
     while token
       response = client.list_inbound_shipment_items_by_next_token(token).parse
-      add_item(response["ItemData"], inbound_shipment) unless response["ItemData"].nil?
+      items_records << add_item(response["ItemData"], inbound_shipment) unless response["ItemData"].nil?
       token = response["NextToken"]
     end
+    items_records.flatten
   end
 
   def add_item(item_data, shipment)
     members = item_data["member"].ensure_array
+    inbound_shipment_items_data = []
     members.each do |member|
       shipment_id = member["ShipmentId"]
       next unless shipment_id == shipment.shipment_id
 
       item = shipment.inbound_shipment_items.find_or_create_by(seller_sku: member["SellerSKU"])
-      item.update(
+      inbound_shipment_items_data << {
+        id: item.id,
         quantity_shipped: member["QuantityShipped"].to_i,
         quantity_received: member["QuantityReceived"].to_i,
         quantity_in_case: member["QuantityInCase"].to_i
-      )
+      }
     end
+    inbound_shipment_items_data
   end
 end
