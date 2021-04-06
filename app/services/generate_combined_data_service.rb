@@ -22,8 +22,8 @@ class GenerateCombinedDataService
   end
 
   def generate_data
+    @values = []
     @date_range.each do |range|
-      @values = []
       skus_sold_between_range = @financial_events.where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date)).pluck(:seller_sku_id) - [nil]
       seller_skus = SellerSku.where(id: skus_sold_between_range.uniq)
       next unless seller_skus.present?
@@ -55,29 +55,19 @@ class GenerateCombinedDataService
           financial_events.refund_others_for_financials.sum('amount').round(2)
         ]
       end
+    end
 
-      FinancialsDatum.import(
-        @columns,
-        @values,
-        on_duplicate_key_update: [:total_amazon_fee,
-                                  :total_sale_price_profit,
-                                  :total_buy_box_profit,
-                                  :total_income,
-                                  :total_orders,
-                                  :total_taxes,
-                                  :total_promotions,
-                                  :total_other_finances,
-                                  :user_id,
-                                  :seller_sku_id,
-                                  :total_quantity,
-                                  :refund_sale,
-                                  :refund_units,
-                                  :refund_total_amazon_fee,
-                                  :refund_total_orders,
-                                  :refund_total_taxes,
-                                  :refund_total_promotions,
-                                  :refund_total_other_finances
-                                ])
+    @values.each_slice(1000) do |financial_data_batch|
+      FinancialsDatum.import(@columns, financial_data_batch, on_duplicate_key_update: [:total_amazon_fee, :total_sale_price_profit,
+                                                                                       :total_buy_box_profit, :total_income,
+                                                                                       :total_orders, :total_taxes,
+                                                                                       :total_promotions, :total_other_finances,
+                                                                                       :user_id, :seller_sku_id,
+                                                                                       :total_quantity, :refund_sale,
+                                                                                       :refund_units, :refund_total_amazon_fee,
+                                                                                       :refund_total_orders, :refund_total_taxes,
+                                                                                       :refund_total_promotions, :refund_total_other_finances
+      ])
     end
   end
 end
