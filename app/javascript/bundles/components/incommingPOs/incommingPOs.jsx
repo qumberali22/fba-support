@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input } from 'antd';
+import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 
@@ -43,6 +43,29 @@ class IncommingPosComponent extends Component {
       }
     },
     {
+      headerName: 'Vendor',
+      field: 'vendor.name',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Ship From',
+      children: [
+        {
+          headerName: "Name",
+          field: 'ship_from.title',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Address',
+          field: 'ship_from.address_line_1',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Username',
       field: 'vendor.user.full_name',
       width: 120,
@@ -57,7 +80,7 @@ class IncommingPosComponent extends Component {
     {
       headerName: 'Order ID',
       field: 'order_id',
-      width: 80,
+      width: 100,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
@@ -132,7 +155,7 @@ class IncommingPosComponent extends Component {
   }, 500);
 
   refreshGrid = () => {
-    const {getAddresses} =this.props;
+    const { getAddresses } = this.props;
     getAddresses();
   }
   defaultColDef = {
@@ -143,6 +166,33 @@ class IncommingPosComponent extends Component {
     const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ margin: '1rem 0', padding: '0 0.2rem' }}>
+          <Spin spinning={false} tip="Loading ....." size="small">
+            <Row gutter={12}>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Units Checked In (Not Received)" value={'N/A'} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="PO Checked In (Not Received)" value={'N/A'} />
+                </Card>
+              </Col>
+
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Daily Received" value={'N/A'} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Daily Checked In Units" value={'N/A'} />
+                </Card>
+              </Col>
+            </Row>
+          </Spin>
+        </div>
         <PageHeader
           style={{ height: '90px' }}
           title="Incomming POS"
@@ -150,7 +200,7 @@ class IncommingPosComponent extends Component {
             [
               <Select
                 key='1'
-                style={{ width: '95%', marginRight: 5  }}
+                style={{ width: '95%', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
@@ -164,28 +214,28 @@ class IncommingPosComponent extends Component {
                   })
                 }
               </Select>,
-              <div style={{ marginTop : '5px' }}>
-                <div style={{ float : 'right' }}>
+              <div style={{ marginTop: '5px' }}>
+                <div style={{ float: 'right' }}>
                   <Input
-                      suffix={
-                        <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
-                          <Icon type="question-circle" />
-                        </Tooltip>
-                      }
-                      key='2'
-                      placeholder="Search"
-                      style={{ width: '95%', marginRight: 5 }}
-                      onChange={(e) => {
-                        e.persist();
-                        this.setKeywordFilter(e);
-                      }}
-                    />
+                    suffix={
+                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    }
+                    key='2'
+                    placeholder="Search"
+                    style={{ width: '95%', marginRight: 5 }}
+                    onChange={(e) => {
+                      e.persist();
+                      this.setKeywordFilter(e);
+                    }}
+                  />
                 </div>
               </div>
             ]
           }
         />
-        <div style={{ height: 'calc(100% - 90px)' }}>
+        <div style={{ height: 'calc(100% - 90px - 102px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
@@ -231,7 +281,7 @@ class IncommingPosComponent extends Component {
             </Row>
           </div>
         </div>
-      </div>
+      </div >
     )
   }
 };
