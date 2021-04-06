@@ -33,7 +33,6 @@ export const getReceivingStats = () => (dispatch, getState) => {
     method: 'GET',
     url: '/api/v2/pending_po_indices/po_data_stats',
   }).then(({ data }) => {
-    console.log('this is the data: ', data);
     const { status, stats, message } = data || {};
     if (status == 200) {
       return dispatch({ type: 'GET_RECEIVING_STATS_SUCCESS', payload: { stats } })
@@ -47,7 +46,6 @@ export const getReceivingStats = () => (dispatch, getState) => {
 
     }
   }).catch((error) => {
-    console.log('this is the error: ', error);
     notification.error({
       message: 'GET RECEIVING STATS',
       description: error.message || 'GET RECEIVING STATS FAILED',
