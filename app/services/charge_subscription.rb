@@ -11,8 +11,8 @@ class ChargeSubscription
         next if (user.qb_subscription && user.qb_subscription.last_charged_at.present?) && (user.qb_subscription.last_charged_at > 30.days.ago)
 
         subscription = pick_subscription(user)
-        invoice_from = subscription.last_charged_at
         next unless subscription
+        invoice_from = subscription.last_charged_at
         plan = subscription.qb_plan
         sales_stats = user.sales_data(Time.now - 1.month, Time.now)
         amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
