@@ -2,7 +2,7 @@ require 'intuit-oauth'
 require 'rest-client'
 
 module ChargesHelper
-  def send_request(url, request_type, params={}, headers={}, creds_for, user=nil)
+  def send_request(url, request_type, params={}, headers={}, creds_for, user)
   result = {}
     begin
       headers = {
