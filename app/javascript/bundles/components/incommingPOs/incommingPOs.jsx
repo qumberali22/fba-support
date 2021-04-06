@@ -10,8 +10,9 @@ const { confirm } = Modal
 class IncommingPosComponent extends Component {
 
   componentDidMount() {
-    const { getAddresses } = this.props;
-    getAddresses()
+    const { getAddresses, getReceivingStats } = this.props;
+    getAddresses();
+    getReceivingStats();
   }
 
   markAsReceiveHandler = (poId, po_code) => {
@@ -163,11 +164,11 @@ class IncommingPosComponent extends Component {
   }
 
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats } = this.props;
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div style={{ margin: '1rem 0', padding: '0 0.2rem' }}>
-          <Spin spinning={false} tip="Loading ....." size="small">
+          <Spin spinning={fetchingStats} tip="Loading ....." size="small">
             <Row gutter={12}>
               <Col span={6}>
                 <Card size="small">
