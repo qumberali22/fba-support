@@ -164,7 +164,8 @@ class IncommingPosComponent extends Component {
   }
 
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats, stats } = this.props;
+    const { checked_in_pos, checked_in_today, checked_in_units, received_today } = stats || {};
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div style={{ margin: '1rem 0', padding: '0 0.2rem' }}>
@@ -172,23 +173,22 @@ class IncommingPosComponent extends Component {
             <Row gutter={12}>
               <Col span={6}>
                 <Card size="small">
-                  <Statistic title="Units Checked In (Not Received)" value={'N/A'} />
+                  <Statistic title="Units Checked In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
                 </Card>
               </Col>
               <Col span={6}>
                 <Card size="small">
-                  <Statistic title="PO Checked In (Not Received)" value={'N/A'} />
-                </Card>
-              </Col>
-
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic title="Daily Received" value={'N/A'} />
+                  <Statistic title="PO Checked In (Not Received)" value={checked_in_pos ? checked_in_pos : 0} />
                 </Card>
               </Col>
               <Col span={6}>
                 <Card size="small">
-                  <Statistic title="Daily Checked In Units" value={'N/A'} />
+                  <Statistic title="Daily Received" value={received_today ? received_today : 0} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Daily Checked In Units" value={checked_in_today ? checked_in_today : 0} />
                 </Card>
               </Col>
             </Row>
