@@ -134,10 +134,37 @@ class SaveMwsReportData < BaseService
   end
 
   def fba_fulfillment_removal_order_detail(csv_rows)
+    fba_fulfillment_removal_order_detail_recrods = []
+    columns = [:id, :request_date, :order_id, :order_type, :order_status, :last_updated_date,
+               :sku, :fnsku, :disposition, :requested_quantity, :cancelled_quantity,
+               :disposed_quantity, :shipped_quantity, :in_process_quantity, :removal_fee, :currency]
     csv_rows.each do |row|
-      fr_data = format_row(row)
-      record = @current_user.fba_fulfillment_removal_order_details.where(sku: fr_data.delete('sku'), order_id: fr_data.delete('order_id')).first_or_create
-      record.update_columns(fr_data)
+      record = @current_user.fba_fulfillment_removal_order_details.where(sku: row['sku'], order_id: row['order-id']).first_or_create
+      next if record.blank?
+
+      fba_fulfillment_removal_order_detail_recrods << {
+        id: record.id,
+        request_date: row["request-date"],
+        order_id: row["order-id"],
+        order_type: row["order-type"],
+        order_status: row["order-status"],
+        last_updated_date: row["last-updated-date"],
+        sku:  row["sku"],
+        fnsku: row["fnsku"],
+        disposition: row["disposition"],
+        requested_quantity: row["requested-quantity"],
+        cancelled_quantity: row["cancelled-quantity"],
+        disposed_quantity: row["disposed-quantity"],
+        shipped_quantity: row["shipped-quantity"],
+        in_process_quantity: row["in-process-quantity"],
+        removal_fee: row["removal-fee"],
+        currency: row["currency"]
+      }
+    end
+    fba_fulfillment_removal_order_detail_recrods.each_slice(500) do |removal_orders_batch|
+      FbaFulfillmentRemovalOrderDetail.import(columns, removal_orders_batch, on_duplicate_key_update: [:request_date, :order_id, :order_type, :order_status, :last_updated_date,
+                                                                                   :sku, :fnsku, :disposition, :requested_quantity, :cancelled_quantity,
+                                                                                   :disposed_quantity, :shipped_quantity, :in_process_quantity, :removal_fee, :currency])
     end
     @total_count = csv_rows.count
   end
