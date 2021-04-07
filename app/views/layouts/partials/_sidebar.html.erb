@@ -15,13 +15,6 @@
 				</div>
 			</li>
 
-			# <li class="<%= 'active' if controller?('react/referal_users') && action?('index') %>">
-			# 	<%= link_to react_referal_users_url do  %>
-			# 		<em class="fa fa-user"></em>
-			# 		<span>Referral Users</span>
-			# 	<% end %>
-			# </li>
-
 			<% if current_user.is_owner? %>
 				<li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
 						<%= link_to admin_users_path do  %>
