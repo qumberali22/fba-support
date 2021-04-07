@@ -177,6 +177,7 @@ class Api::V2::FileUploadsController < ActionController::API
       destination_type: params[:destination_type] || "Amazon"
     }
     response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/potential_matches/identify_profitable_products", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    puts response.parsed_response
     if response.parsed_response["success"]
       render json: {
         success: true,
