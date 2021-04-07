@@ -9,6 +9,10 @@
 #ReferalUsersApp-parent-component .ant-spin-container{
   height:100%;
 }
+#ReferalUsersApp-parent-component .ant-page-header-heading-sub-title {
+  display: block;
+  margin: 10px 0 0 0;
+}
 
 </style>
 <%= react_component("ReferalUsersApp",props: {
@@ -16,4 +20,5 @@
       email: current_user.email,
       name: current_user.full_name,
       id: current_user.id,
+      referal_code: current_user.referral_code
   }} , prerender: false, id: "ReferalUsersApp-parent-component") %>

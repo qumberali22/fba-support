@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button, Input, Modal, notification } from 'antd';
+import { PageHeader, Spin, Row, Col, Pagination, Button, Input, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import moment from 'moment';
@@ -8,12 +8,16 @@ class ReferalUsersGrid extends Component {
 
   state = {
     showReferalCodeModal: false,
-    copied: false
+    copied: false,
+    code: ''
   }
 
   componentDidMount() {
-    const { getReferals } = this.props;
-    getReferals()
+    const { getReferals, currentUser } = this.props;
+    const { referal_code } = currentUser || {};
+    getReferals().then(() => {
+      this.setState({ code: `${window.location}/users/sign_up?code=${referal_code}` })
+    })
   }
 
   gridReady = (params) => {
@@ -47,6 +51,24 @@ class ReferalUsersGrid extends Component {
       headerName: 'Sign Up At',
       field: 'created_at',
       cellRenderer: ({ value }) => (value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A')
+    },
+    {
+      headerName: 'Mothly Plan',
+      field: '',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Shipment Invoice Units',
+      field: '',
+      width: 160,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Total Dollars',
+      field: '',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     }
   ]
 
@@ -84,15 +106,33 @@ class ReferalUsersGrid extends Component {
 
 
   render() {
-    const { pagination, total, user_referrals, loading, invitation_link } = this.props;
+    const { pagination, total, user_referrals, loading, currentUser } = this.props;
+    const { referal_code } = currentUser || {}
     return (
       <div id="referal-users" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          title="Referal Users"
-          style={{ height: '54px' }}
+          title="Affiliate Users"
+          style={{ height: '70px' }}
+          subTitle={"Make 20% Monthly Subscription PLUS $0.01 per unit prepped!"}
+          extra={[
+            <Input
+              value={`${window.location}/users/sign_up?code=${referal_code}`}
+              disabled
+              style={{ width: '50rem' }}
+              key="1"
+            />,
+            <CopyToClipboard
+              text={this.state.code}
+              onCopy={() => {
+                alert('Referal Code Copied');
+                return this.setState({ copied: true, showReferalCodeModal: false })
+              }}
+            >
+              <Button type="primary">Copy</Button>
+            </CopyToClipboard>
+          ]}
         />
-
-        <div style={{ height: 'calc(100% - 54px - 32px)' }}>
+        <div style={{ height: 'calc(100% - 70px - 32px)' }}>
           <Spin tip="Loading ..." spinning={loading}>
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
