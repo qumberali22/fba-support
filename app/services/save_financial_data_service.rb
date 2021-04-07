@@ -149,7 +149,7 @@ class SaveFinancialDataService < BaseService
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
-    record = @user.financial_events.where(posted_date: @datetime.to_time,
+    record = @user.financial_events.where(posted_date: @datetime.to_datetime,
                                   amount_type: financial_event["amount_type"],
                                   amazon_order_id: financial_event['amazon_order_id'],
                                   transaction_type: financial_event['transaction_type'],
