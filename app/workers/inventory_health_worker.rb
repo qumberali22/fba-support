@@ -8,7 +8,7 @@ class InventoryHealthWorker
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
-    User.where(mws_key_valid: true).find_each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).find_each do |user|
       begin
         reports = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_')
         report = reports.last

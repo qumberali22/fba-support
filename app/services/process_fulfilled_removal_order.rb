@@ -1,7 +1,7 @@
 class ProcessFulfilledRemovalOrder
 
   def start
-    User.where(mws_key_valid: true).each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       removal_orders = user.fba_fulfillment_removal_order_details.where(order_status: 'Completed', inventory_action: FbaFulfillmentRemovalOrderDetail::INVENTORY_ACTIONS, fulfilled: false)
 
       removal_orders.each do |removal_order|

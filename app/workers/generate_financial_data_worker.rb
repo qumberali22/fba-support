@@ -5,7 +5,7 @@ class GenerateFinancialDataWorker
   sidekiq_options :retry => false, :backtrace => true
 
   def perform()
-    users = User.where(mws_key_valid: true).each do |user|
+    users = User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       log = user.report_logs.latest_financial_log
       unless log.present?
         log = user.report_logs.create(report_type: "FinancialEvent", last_ran_at: (DateTime.now - 1.month).beginning_of_day)

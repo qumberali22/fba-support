@@ -8,9 +8,9 @@ class GlobalRequestListReportWorker
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
     users = if user_id.present?
-              User.where(id: user_id)
+              User.joins(:qb_subscriptions).where(id: user_id)
             else
-              User.where(mws_key_valid: true)
+              User.joins(:qb_subscriptions).where(mws_key_valid: true)
             end
     users.find_each do |user|
       reports = if report_type.present?
