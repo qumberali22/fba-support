@@ -28,8 +28,8 @@ namespace :amazon do
 
   desc "Update Seller sku id in order items"
   task update_order_item_ref: :environment do
-    puts User.where(mws_key_valid: true).count
-    User.where(mws_key_valid: true, mws_access_acces_key: nil).each_with_index do |user, index|
+    puts User.joins(:qb_subscriptions).where(mws_key_valid: true).count
+    User.joins(:qb_subscriptions).where(mws_key_valid: true, mws_access_acces_key: nil).each_with_index do |user, index|
       puts "User index: #{index}"
       puts "Total Orders: #{user.mws_orders.count}"
       user.mws_orders.each_with_index do |mws_order, o_index|

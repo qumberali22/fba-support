@@ -38,7 +38,7 @@ class ChargeInvoiceService
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads, {}, c_name)
+          charge = send_request(url, 'post', payloads, {}, c_name, user)
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],
@@ -101,7 +101,7 @@ class ChargeInvoiceService
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads, {}, c_name)
+          charge = send_request(url, 'post', payloads, {}, c_name, user)
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],

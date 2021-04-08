@@ -11,7 +11,7 @@ class Api::V2::DistroChargesController < ActionController::API
       user.qb_accounts.find_or_create_by(name: 'distro')
       add_customer(user, "distro") if user.distro&.customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards/createFromToken")
-      result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
+      result = send_request(url, 'post', {value: params[:token]}, {}, "distro", user)
       user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
       render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     rescue => e
@@ -25,7 +25,7 @@ class Api::V2::DistroChargesController < ActionController::API
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro&.customer_id.blank?
     begin
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards")
-      cards = send_request(url, 'get', {}, {}, "distro")
+      cards = send_request(url, 'get', {}, {}, "distro", user)
       cards = (cards[:result].blank?) ? [] : cards[:result]
       render json: {success: true, message: "Cards fetched Successfully!", cards: cards.to_a}, status: 200
     rescue => e
@@ -72,7 +72,7 @@ class Api::V2::DistroChargesController < ActionController::API
 
       payloads[:cardOnFile] = params[:source] if params[:source].present?
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-      charge = send_request(url, 'post', payloads, {}, "distro")
+      charge = send_request(url, 'post', payloads, {}, "distro", @user)
 
       if charge[:result]["status"] == "CAPTURED"
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)

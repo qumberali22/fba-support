@@ -33,7 +33,7 @@ export const getPreSignedUrl = (file_name, uploadedItems) => (dispatch) => {
   dispatch({ type: 'GET_PRESIGNED_URL' });
   return axios({
     method: 'GET',
-    url: '/api/v2/pos/presiged_url',
+    url: '/api/v2/file_uploads/presigned_url_for_lister',
     params: {
       file_name
     }

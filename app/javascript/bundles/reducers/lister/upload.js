@@ -18,7 +18,8 @@ const reducer = (state = initialState, action) => {
         ...action.payload
       }
     }
-    case 'GET_LIST_MATCHES_REQUEST': {
+    case 'GET_LIST_MATCHES_REQUEST':
+    case 'DELETE_ITEM_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -32,7 +33,9 @@ const reducer = (state = initialState, action) => {
         total: action.payload.total
       }
     }
-    case 'GET_LIST_MATCHES_FAILED': {
+    case 'GET_LIST_MATCHES_FAILED':
+    case 'DELETE_ITEM_SUCCESS':
+    case 'DELETE_ITEM_FAILED': {
       return {
         ...state,
         fetching: false

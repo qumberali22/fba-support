@@ -2,7 +2,7 @@ require 'intuit-oauth'
 require 'rest-client'
 
 module ChargesHelper
-  def send_request(url, request_type, params={}, headers={}, creds_for)
+  def send_request(url, request_type, params={}, headers={}, creds_for, user)
   result = {}
     begin
       headers = {
@@ -25,7 +25,7 @@ module ChargesHelper
       error_response = result["errors"] || result["Fault"]["Error"]
       error_response = error_response.present? ? error_response[0]["message"] || error_response[0]["Message"] : ""
       message = ex.message + " " + error_response.to_s
-      message = message + "\n" + creds_for + "\n" + url
+      message = "User: #{user&.email.to_s}" + message + "\n" + creds_for + "\n" + url
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
       {result: result, message: message, code: 422}
@@ -65,7 +65,7 @@ module ChargesHelper
         "DisplayName" => user.email
       }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
-      customer = send_request(url, 'post', params, {}, creds_for)
+      customer = send_request(url, 'post', params, {}, creds_for, user)
       current_user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]["Customer"]["Id"])
     rescue Exception => ex
       puts ex.message

@@ -1,7 +1,7 @@
 class SubscribeOldUsersService
 
   def initialize()
-    @users = User.where(stripe_subscription_id: nil)
+    @users = User.joins(:qb_subscriptions).where(stripe_subscription_id: nil)
     @users = @users.where(mws_key_valid: true) if Rails.env.development?
   end
 

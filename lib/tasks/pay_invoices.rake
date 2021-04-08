@@ -38,7 +38,7 @@ namespace :pay_invoices do
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads, {}, c_name)
+          charge = send_request(url, 'post', payloads, {}, c_name, user)
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_date: Time.current, qb_charge_id: charge[:result]["id"],
                            default_source_bank: false, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
