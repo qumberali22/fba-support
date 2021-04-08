@@ -5,7 +5,7 @@ class GenerateRepricerCsvsWorker
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform()
-    users = User.where(mws_key_valid: true)
+    users = User.joins(:qb_subscriptions).where(mws_key_valid: true)
     directory_path = "public/repricers_csvs"
     FileUtils.mkdir_p directory_path
 

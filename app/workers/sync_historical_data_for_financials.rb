@@ -5,7 +5,7 @@ class SyncHistoricalDataForFinancials
   sidekiq_options retry: false, backtrace: true, queue: :default
   def perform(user_id, start_time, end_time, create_log = true)
     report_type = "list_financial_events"
-    users = user_id.present? ? User.where(id: user_id) : User.where(mws_key_valid: true)
+    users = user_id.present? ? User.joins(:qb_subscriptions).where(id: user_id) : User.joins(:qb_subscriptions).where(mws_key_valid: true)
     users.each do |user|
       begin
         if create_log

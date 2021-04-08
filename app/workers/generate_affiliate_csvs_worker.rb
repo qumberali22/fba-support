@@ -5,7 +5,7 @@ class GenerateAffiliateCsvsWorker
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform()
-    User.where(mws_key_valid: true).each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       user.generate_csv_for_affiliates
     end
   end

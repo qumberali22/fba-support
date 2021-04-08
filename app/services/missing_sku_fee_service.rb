@@ -1,7 +1,7 @@
 class MissingSkuFeeService
 
   def initialize
-    @users = User.where(mws_key_valid: true)
+    @users = User.joins(:qb_subscriptions).where(mws_key_valid: true)
   end
 
   def schedule_workers
