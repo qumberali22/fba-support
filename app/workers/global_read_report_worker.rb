@@ -6,7 +6,7 @@ class GlobalReadReportWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(user_id = nil)
-    users = User.where(mws_key_valid: true)
+    users = User.joins(:qb_subscriptions).where(mws_key_valid: true)
 
     unless user_id.nil?
       users = users.where(id: user_id)

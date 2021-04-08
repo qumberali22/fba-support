@@ -24,7 +24,7 @@ class RequestReportService
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
-    User.where(mws_key_valid: true).find_each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).find_each do |user|
       begin
         client = MWS.reports(marketplace: user.mws_market_place_id,
           merchant_id: user.seller_id.to_s.upcase,

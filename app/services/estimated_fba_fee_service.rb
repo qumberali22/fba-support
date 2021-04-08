@@ -5,7 +5,7 @@ class EstimatedFbaFeeService
   end
 
   def parse_report
-    User.where(mws_key_valid: true).find_each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).find_each do |user|
       user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_').each do |report|
         @client = MWS.reports(marketplace: user.mws_market_place_id,
           merchant_id: user.seller_id.to_s.upcase,

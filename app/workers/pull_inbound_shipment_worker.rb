@@ -4,7 +4,7 @@ class PullInboundShipmentWorker
 
   sidekiq_options retry: false, backtrace: true, queue: :critical
   def perform()
-    User.where(mws_key_valid: true).find_each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).find_each do |user|
       parse_user_shipments(user)
     end
   end

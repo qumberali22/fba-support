@@ -6,7 +6,7 @@ namespace :reports do
 
   desc "Run Stranded Reports"
   task process_stranded_reports: :environment do
-    User.where(mws_key_valid: true).each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       ProcessStrandedReportWorker.perform_async(user.id)
     end
   end
