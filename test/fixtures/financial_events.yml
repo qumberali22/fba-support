@@ -24,6 +24,7 @@
 #  index_financial_events_on_seller_sku_id     (seller_sku_id)
 #  index_financial_events_on_transaction_type  (transaction_type)
 #  index_financial_events_on_user_id           (user_id)
+#  unique_record                               (amazon_order_id,amount_type,posted_date,seller_sku_id,transaction_type,user_id) UNIQUE
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
