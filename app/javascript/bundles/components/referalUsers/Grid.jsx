@@ -9,15 +9,11 @@ class ReferalUsersGrid extends Component {
   state = {
     showReferalCodeModal: false,
     copied: false,
-    code: ''
   }
 
   componentDidMount() {
-    const { getReferals, currentUser } = this.props;
-    const { referal_code } = currentUser || {};
-    getReferals().then(() => {
-      this.setState({ code: `${window.location}/users/sign_up?code=${referal_code}` })
-    })
+    const { getReferals } = this.props;
+    getReferals()
   }
 
   gridReady = (params) => {
@@ -106,8 +102,7 @@ class ReferalUsersGrid extends Component {
 
 
   render() {
-    const { pagination, total, user_referrals, loading, currentUser } = this.props;
-    const { referal_code } = currentUser || {}
+    const { pagination, total, user_referrals, loading, currentUser, invitation_link } = this.props;
     return (
       <div id="referal-users" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -116,13 +111,13 @@ class ReferalUsersGrid extends Component {
           subTitle={"Make 20% Monthly Subscription PLUS $0.01 per unit prepped!"}
           extra={[
             <Input
-              value={`${window.location}/users/sign_up?code=${referal_code}`}
+              value={invitation_link}
               disabled
               style={{ width: '50rem' }}
               key="1"
             />,
             <CopyToClipboard
-              text={this.state.code}
+              text={invitation_link}
               onCopy={() => {
                 alert('Referal Code Copied');
                 return this.setState({ copied: true, showReferalCodeModal: false })
