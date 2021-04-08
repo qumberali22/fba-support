@@ -201,4 +201,8 @@ class ShipmentInvoice < ApplicationRecord
   def set_declined_status
     update_columns(declined: false) if paid_date.present?
   end
+
+  def total_units
+    shipment_invoice_items.sum(:pack_quantity)
+  end
 end

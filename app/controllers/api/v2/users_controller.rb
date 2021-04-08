@@ -80,6 +80,9 @@ class Api::V2::UsersController < ActionController::API
     invitation_link = "#{ENV['WEBSITE_BASE_URL']}#{new_user_registration_path}?code=#{user.referral_code}"
     render json: {
       success: true,
+      qb_plan: user.qb_subscription&.qb_plan,
+      total_units: user.shipment_invoices.map(&:total_units).sum,
+      total_dollars: user.shipment_invoices.map(&:total_units).sum * 0.01,
       total_records: user_referrals.count,
       invitation_link: invitation_link,
       user_referrals: user_referrals.page(params[:page] || 1).per(params[:per_page] || 10)}
