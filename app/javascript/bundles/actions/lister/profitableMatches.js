@@ -84,7 +84,7 @@ export const saveToDataBase = (url, uploadType) => (dispatch, getState) => {
     url: '/api/v2/file_uploads/potential_matches',
     data: {
       url: url,
-      source_type: uploadType
+      destination_type: uploadType
     }
   }).then(({ data }) => {
     const { message, success } = data || {}
