@@ -129,11 +129,11 @@ class Api::V2::PendingPosController < ActionController::API
 
       user = seller_sku.user
       ((render json: {status: false, msg: "Can't receive for user with Basic plan."}, status: 422);return) if !(current_user.company.addresses.find_by(owner_address: true)) && ( (user.qb_subscription&.qb_plan&.name == "Basic") || (user.cancelled_qb_subscription&.qb_plan&.name == "Basic") )
-      # if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
-      #   UserMailer.notify_recieving_blocked(user).deliver_now
-      #   render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
-      #   return
-      # end
+      if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
+        UserMailer.notify_recieving_blocked(user).deliver_now
+        render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
+        return
+      end
       unless seller_sku.user.mws_key_valid
         render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
         return
