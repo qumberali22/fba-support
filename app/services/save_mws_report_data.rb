@@ -123,11 +123,11 @@ class SaveMwsReportData < BaseService
         promotion_ids: row[30].to_s
       }
     end
-    orders_records.each_slice(1000) do |order_batch|
+    orders_records.each_slice(300) do |order_batch|
       MwsOrder.import(order_columns, order_batch, on_duplicate_key_update: [:merchant_order_id, :purchase_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status])
     end
 
-    order_items_records.each_slice(1000) do |order_items_batch|
+    order_items_records.each_slice(100) do |order_items_batch|
       MwsOrderItem.import(order_items_columns, order_items_batch, on_duplicate_key_update: [:product_name, :sku, :asin, :item_status, :quantity, :currency, :item_price, :item_tax, :shipping_price, :shipping_tax, :gift_wrap_price, :gift_wrap_tax, :item_promotion_discount, :ship_promotion_discount, :promotion_ids])
     end
     @total_count = csv_rows.count
@@ -161,7 +161,7 @@ class SaveMwsReportData < BaseService
         currency: row["currency"]
       }
     end
-    fba_fulfillment_removal_order_detail_recrods.each_slice(500) do |removal_orders_batch|
+    fba_fulfillment_removal_order_detail_recrods.each_slice(300) do |removal_orders_batch|
       FbaFulfillmentRemovalOrderDetail.import(columns, removal_orders_batch, on_duplicate_key_update: [:request_date, :order_id, :order_type, :order_status, :last_updated_date,
                                                                                    :sku, :fnsku, :disposition, :requested_quantity, :cancelled_quantity,
                                                                                    :disposed_quantity, :shipped_quantity, :in_process_quantity, :removal_fee, :currency])
