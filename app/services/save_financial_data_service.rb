@@ -32,7 +32,7 @@ class SaveFinancialDataService < BaseService
       @user.report_logs.create(report_type: "FinancialEvent", status: "Done", message: "Completed Successfully!", start_time: options[:posted_after], end_time: options[:posted_before], last_ran_at: @datetime) if financial_type == "list_financial_events"
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
-      error_mail(error_details, @user)
+      error_mail(error_details, @user) unless e.message.include?("throttled")
       puts error_details
     end
   end
