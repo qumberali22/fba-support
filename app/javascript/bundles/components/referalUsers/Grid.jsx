@@ -3,6 +3,7 @@ import { PageHeader, Spin, Row, Col, Pagination, Button, Input, notification } f
 import { AgGridReact } from 'ag-grid-react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import moment from 'moment';
+import {round} from 'lodash';
 
 class ReferalUsersGrid extends Component {
 
@@ -25,6 +26,17 @@ class ReferalUsersGrid extends Component {
   defaultColDef = {
     resizable: true
   }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+
   columnDefinitions = [
     {
       headerName: 'Email',
@@ -49,22 +61,22 @@ class ReferalUsersGrid extends Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A')
     },
     {
-      headerName: 'Mothly Plan',
+      headerName: 'Monthly Plan',
       field: 'qb_plan.name',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Shipment Invoice Units',
+      headerName: 'Total Units Prepped',
       field: 'total_units',
       width: 160,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => (value || value === 0) ? value : 'N/A'
     },
     {
       headerName: 'Total Dollars',
       field: 'total_dollars',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => this.formatAmount(value)
     }
   ]
 
