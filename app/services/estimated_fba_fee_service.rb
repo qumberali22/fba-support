@@ -32,7 +32,7 @@ class EstimatedFbaFeeService
               expected_weight_handling_fee: row["estimated-weight-handling-fee-per-unit"].to_f
             }
           end
-          seller_skus_records.each_slice(1000) do |sku_batch|
+          seller_skus_records.each_slice(300) do |sku_batch|
             SellerSku.import(columns, sku_batch, on_duplicate_key_update: [:my_price, :total_fba_fee, :expected_fullfillment_fee, :expected_order_handling_fee, :expected_pick_pack_fee, :expected_referral_fee, :expected_weight_handling_fee])
           end
         rescue => e

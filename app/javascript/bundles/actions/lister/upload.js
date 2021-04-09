@@ -16,17 +16,27 @@ export const submitWalkmartFile = ({ url }) => (dispatch) => {
     }
   })
     .then(({ data }) => {
-      dispatch({
-        type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
-        payload: { fetching: false }
-      });
-
-      notification.success({
-        message: 'SUBMIT WALMART FILE',
-        description: data.message,
-        top: 65
-      });
-      return { isSuccess: true };
+      const {success} = data || {};
+      if(success){
+        dispatch({
+          type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
+          payload: { fetching: false }
+        });
+  
+        notification.success({
+          message: 'SUBMIT WALMART FILE',
+          description: data.message,
+          top: 65
+        });
+        return { isSuccess: true };
+      }else {
+        notification.error({
+          message:'SUBMIT WALMART FILE',
+          description: data.message || 'Submit Walmart File Failed',
+          top: 65
+        })
+        return { isSuccess: true }
+      }
     })
     .catch(({ response, message }) => {
       notification.error({

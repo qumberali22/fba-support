@@ -30,10 +30,8 @@ const getPresignedURL = ({ name, url }) => {
 };
 
 export default ({ name, json, onError, onProgress, onSuccess, url }) => {
-
   getPresignedURL({ name, url })
     .then(({ url }) => {
-
       uploadToS3({
         url,
         json,

@@ -36,7 +36,7 @@ class InventoryHealthWorker
             age_365_plus: line["inv-age-365-plus-days"]
           }
         end
-        seller_skus_records.each_slice(500) do |sku_batch|
+        seller_skus_records.each_slice(300) do |sku_batch|
           SellerSku.import(columns, sku_batch, on_duplicate_key_update: [:age_0_90, :age_91_180, :age_181_270, :age_271_360, :age_365_plus])
         end
         reports.update_all(report_read_status: "read")
