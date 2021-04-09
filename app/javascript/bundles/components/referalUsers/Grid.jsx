@@ -50,19 +50,19 @@ class ReferalUsersGrid extends Component {
     },
     {
       headerName: 'Mothly Plan',
-      field: '',
+      field: 'qb_plan.name',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Shipment Invoice Units',
-      field: '',
+      field: 'total_units',
       width: 160,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Total Dollars',
-      field: '',
+      field: 'total_dollars',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }
