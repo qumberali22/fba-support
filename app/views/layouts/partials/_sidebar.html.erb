@@ -215,7 +215,7 @@
 					<% end %>
 					<% if !(current_user.warehouse_worker?) %>
 						<li class="<%= 'active' if controller?('incomming_pos') && action?('index') %>">
-							<%= link_to 'Incomming POs', react_incomming_pos_path %>
+							<%= link_to 'Receiving', react_incomming_pos_path %>
 						</li>
 					<% end %>
 
