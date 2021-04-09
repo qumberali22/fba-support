@@ -363,7 +363,7 @@ class User < ApplicationRecord
     end
   end
 
-  def as_json(options={for_drop_down: false})
+  def as_json(options={for_drop_down: false, set_stats: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
@@ -378,6 +378,12 @@ class User < ApplicationRecord
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
       end
+      if options[:set_stats]
+        hash[:qb_plan] = qb_subscription&.qb_plan
+        hash[:total_units] = shipment_invoices.map(&:total_units).sum
+        hash[:total_dollars] =  qb_subscription&.qb_plan&.amount.to_f * 0.20 + shipment_invoices.map(&:total_units).sum * 0.01
+      end
+
       if options[:affiliates].present?
         user_affiliates = affiliates.load
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
