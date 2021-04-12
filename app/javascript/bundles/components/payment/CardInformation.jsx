@@ -20,6 +20,7 @@ class CardInformation extends React.Component {
     const { cardInformationProps, form } = this.props;
     const { current_user, createUserCard, saveMisc, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
     const { validateFieldsAndScroll, resetFields } = form;
+    const {id} = current_user
 
     validateFieldsAndScroll((err, values) => {
       if (err) return;
@@ -40,8 +41,8 @@ class CardInformation extends React.Component {
 
           createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
-
               resetFields();
+              saveMisc({userId:id, misc});
               terminateLoading();
               const { origin } = window.location;
               window.location = `${origin}/react/payments`
