@@ -42,7 +42,7 @@ class CardInformation extends React.Component {
           createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
               resetFields();
-              saveMisc({ userId:id, misc });
+              saveMisc({ userId: id, misc });
               terminateLoading();
               const { origin } = window.location;
               window.location = `${origin}/react/payments`
