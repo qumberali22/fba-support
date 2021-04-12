@@ -144,11 +144,11 @@ class SaveMwsReportData < BaseService
 
       fba_fulfillment_removal_order_detail_recrods << {
         id: record.id,
-        request_date: row["request-date"],
+        request_date: row["request-date"].to_datetime,
         order_id: row["order-id"],
         order_type: row["order-type"],
         order_status: row["order-status"],
-        last_updated_date: row["last-updated-date"],
+        last_updated_date: row["last-updated-date"].to_datetime,
         sku:  row["sku"],
         fnsku: row["fnsku"],
         disposition: row["disposition"],
