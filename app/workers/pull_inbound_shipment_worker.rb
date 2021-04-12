@@ -127,3 +127,4 @@ class PullInboundShipmentWorker
     inbound_shipment_items_data
   end
 end
+

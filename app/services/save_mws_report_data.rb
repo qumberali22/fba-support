@@ -74,7 +74,7 @@ class SaveMwsReportData < BaseService
     orders_records = []
     order_items_records = []
     order_columns = [:id, :merchant_order_id, :purchase_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status]
-    order_items_columns = [:id, :seller_sku_id, :product_name, :sku, :asin, :item_status, :quantity, :currency, :item_price, :item_tax, :shipping_price, :shipping_tax, :gift_wrap_price, :gift_wrap_tax, :item_promotion_discount, :ship_promotion_discount, :promotion_ids]
+    order_items_columns = [:mws_order_id, :seller_sku_id, :product_name, :sku, :asin, :item_status, :quantity, :currency, :item_price, :item_tax, :shipping_price, :shipping_tax, :gift_wrap_price, :gift_wrap_tax, :item_promotion_discount, :ship_promotion_discount, :promotion_ids]
     csv_rows.each do |row|
       order = @current_user.mws_orders.where(amazon_order_id: row['amazon-order-id'].to_s).first_or_create
       next if order.nil?
@@ -99,12 +99,12 @@ class SaveMwsReportData < BaseService
 
       sku = row['sku'].to_s
       seller_sku = @current_user.seller_skus.where(sku: sku).first_or_create
-      order_item = order.mws_order_items.where(seller_sku_id: seller_sku.id).first_or_create
-      next if order_item.nil?
+      # order_item = order.mws_order_items.where(seller_sku_id: seller_sku.id).first_or_create
+      # next if order_item.nil?
 
       item_hash = csv_rows.select { |item| item['amazon-order-id'] == order.amazon_order_id && item['sku'] == sku }
       order_items_records << {
-        id: order_item.id,
+        mws_order_id: order.id,
         seller_sku_id: seller_sku.id,
         product_name: row['product-name'].to_s,
         sku: sku,
@@ -144,11 +144,11 @@ class SaveMwsReportData < BaseService
 
       fba_fulfillment_removal_order_detail_recrods << {
         id: record.id,
-        request_date: row["request-date"],
+        request_date: row["request-date"].to_datetime,
         order_id: row["order-id"],
         order_type: row["order-type"],
         order_status: row["order-status"],
-        last_updated_date: row["last-updated-date"],
+        last_updated_date: row["last-updated-date"].to_datetime,
         sku:  row["sku"],
         fnsku: row["fnsku"],
         disposition: row["disposition"],

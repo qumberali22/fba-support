@@ -15,13 +15,6 @@
 				</div>
 			</li>
 
-			<li class="<%= 'active' if controller?('react/referal_users') && action?('index') %>">
-				<%= link_to react_referal_users_url do  %>
-					<em class="fa fa-user"></em>
-					<span>Referral Users</span>
-				<% end %>
-			</li>
-
 			<% if current_user.is_owner? %>
 				<li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
 						<%= link_to admin_users_path do  %>
@@ -215,7 +208,7 @@
 					<% end %>
 					<% if !(current_user.warehouse_worker?) %>
 						<li class="<%= 'active' if controller?('incomming_pos') && action?('index') %>">
-							<%= link_to 'Incomming POs', react_incomming_pos_path %>
+							<%= link_to 'Receiving', react_incomming_pos_path %>
 						</li>
 					<% end %>
 

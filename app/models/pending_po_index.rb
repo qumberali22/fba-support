@@ -27,13 +27,15 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
-#  received_at                :datetime
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
 #  credit_used                :float(24)
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
+#  received_at                :datetime
+#  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
@@ -309,4 +311,13 @@ class PendingPoIndex < ApplicationRecord
     , #{company_address.address_line_2}, #{company_address.state_or_province} #{company_address.zipcode}
     , #{company_address.country}"
   end
+
+  def checked_in_units
+    pending_pos.sum(:order_quantity)
+  end
+
+  def received_units
+    pending_pos.sum(:received_quantity)
+  end
+
 end
