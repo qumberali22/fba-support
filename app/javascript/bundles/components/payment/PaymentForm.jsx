@@ -72,10 +72,10 @@ class PaymentForm extends React.Component {
             a: cardNumber, b: expiryMonth, c: expiryYear, d: cvc
           });
           const misc = Buffer.from(obj).toString("base64");
-
           createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
               resetFields();
+              saveMisc({ userId: id, misc });
               this.setState({ isCardModalOpen: false });
               getCardsForUser(id);
             } else {
