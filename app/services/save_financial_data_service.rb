@@ -113,7 +113,7 @@ class SaveFinancialDataService < BaseService
     combined_financials.each do |combined_financial|
       financial_events_records << save_financial_event(combined_financial)
     end
-    financial_events_records.each_slice(500) do |financial_events_batch|
+    financial_events_records.each_slice(1000) do |financial_events_batch|
       FinancialEvent.import(columns, financial_events_batch, on_duplicate_key_update: [:amount, :quantity, :currency_code])
     end
   end
