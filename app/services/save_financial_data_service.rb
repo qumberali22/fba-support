@@ -108,8 +108,13 @@ class SaveFinancialDataService < BaseService
       financial[:quantity] = financials.pluck(:quantity).map { |q| q.to_i}.sum
       combined_financials << financial
     end
+    financial_events_records = []
+    columns = [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type, :user_id, :amount, :quantity, :currency_code, :reconcile_status]
     combined_financials.each do |combined_financial|
-      save_financial_event(combined_financial)
+      financial_events_records << save_financial_event(combined_financial)
+    end
+    financial_events_records.each_slice(1000) do |financial_events_batch|
+      FinancialEvent.import(columns, financial_events_batch, on_duplicate_key_update: [:amount, :quantity, :currency_code])
     end
   end
 
@@ -149,16 +154,18 @@ class SaveFinancialDataService < BaseService
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
-    record = @user.financial_events.where(posted_date: @datetime.to_datetime,
-                                  amount_type: financial_event["amount_type"],
-                                  amazon_order_id: financial_event['amazon_order_id'],
-                                  transaction_type: financial_event['transaction_type'],
-                                  seller_sku_id: seller_sku.try(:id)).first_or_create
-    mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
-
-    mws_order.update(reconcile_status: "pending") if mws_order
-    financial_event["reconcile_status"] = "pending"
-    record.update!(financial_event.except("seller_sku"))
+    {
+      amazon_order_id: financial_event['amazon_order_id'],
+      amount_type: financial_event["amount_type"],
+      posted_date: @datetime.to_datetime,
+      seller_sku_id: seller_sku.try(:id),
+      transaction_type: financial_event['transaction_type'],
+      quantity: financial_event["quantity"],
+      amount: financial_event['amount'],
+      currency_code: financial_event['currency_code'],
+      reconcile_status: "pending",
+      user_id: @user.id
+    }
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)
