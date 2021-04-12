@@ -20,7 +20,7 @@ class CardInformation extends React.Component {
     const { cardInformationProps, form } = this.props;
     const { current_user, createUserCard, saveMisc, initializeLoading, terminateLoading, subscribeToPlan, getAccessToken } = cardInformationProps;
     const { validateFieldsAndScroll, resetFields } = form;
-    const {id} = current_user
+    const { id } = current_user
 
     validateFieldsAndScroll((err, values) => {
       if (err) return;
