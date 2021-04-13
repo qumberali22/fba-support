@@ -94,6 +94,16 @@ class Orders extends Component {
 
   columnDefinition = [
     {
+      headerName: 'Title',
+      feild: 'item_name',
+      width: 280,
+      cellRenderer: ({ data}) => {
+        const { small_image, item_name } = data || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name}`;
+      },
+      exportRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: 'Order Id',
       field: 'id',
       width: 170,
@@ -175,6 +185,18 @@ class Orders extends Component {
           </div>
         )
       }
+    },
+    {
+      headerName: 'Ship By Date',
+      field: 'shipped_date',
+      width: 150,
+      cellRenderer: ({value}) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Ship To Address',
+      field: 'shipped_address',
+      width: 160,
+      cellRenderer: ({value}) => value ? value : 'N/A' 
     },
     {
       headerName: 'User Status',
