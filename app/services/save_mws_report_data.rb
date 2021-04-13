@@ -91,10 +91,10 @@ class SaveMwsReportData < BaseService
         order_channel: row['order-channel'].to_s,
         url: row['url'].to_s,
         ship_service_level: row['ship-service-level'].to_s,
-        ship_city: row[26].to_s,
-        ship_state: row[27].to_s,
-        ship_postal_code: row[28].to_s,
-        ship_country: row[29].to_s,
+        ship_city: row['ship-city'].to_s,
+        ship_state: row['ship-state'].to_s,
+        ship_postal_code: row['ship-postal-code'].to_s,
+        ship_country: row['ship-country'].to_s,
         reconcile_status: 'pending'
       }
 
