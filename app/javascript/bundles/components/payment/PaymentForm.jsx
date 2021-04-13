@@ -75,7 +75,7 @@ class PaymentForm extends React.Component {
           createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
               resetFields();
-              saveMisc({userId:id, misc});
+              saveMisc({ userId: id, misc });
               this.setState({ isCardModalOpen: false });
               getCardsForUser(id);
             } else {
