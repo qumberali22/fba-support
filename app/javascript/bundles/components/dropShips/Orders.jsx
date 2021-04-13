@@ -92,6 +92,15 @@ class Orders extends Component {
     }
   }
 
+  shipToAddress = ({ship_city, ship_country, ship_postal_code, ship_state}) => {
+    let addressStr = '';
+    ship_city ? (addressStr = addressStr + `${ship_city},`) : addressStr;
+    ship_state ? (addressStr = addressStr + `${ship_state} `) : addressStr;
+    ship_postal_code ? (addressStr = addressStr + `${ship_postal_code},`) : addressStr;
+    ship_country ? (addressStr = addressStr + `${ship_country}`) : addressStr;
+    return addressStr;
+  }
+
   columnDefinition = [
     {
       headerName: 'Title',
@@ -188,15 +197,18 @@ class Orders extends Component {
     },
     {
       headerName: 'Ship By Date',
-      field: 'shipped_date',
+      field: 'mws_order.shipped_date',
       width: 150,
-      cellRenderer: ({value}) => value ? value : 'N/A'
+      cellRenderer: ({value}) => value ? moment(value).format('YYYY-MM-DD') : 'N/A'
     },
     {
       headerName: 'Ship To Address',
       field: 'shipped_address',
-      width: 160,
-      cellRenderer: ({value}) => value ? value : 'N/A' 
+      width: 200,
+      cellRenderer: ({ data: { mws_order }}) => {
+        const { ship_city, ship_country, ship_postal_code, ship_state } = mws_order || {};
+        return this.shipToAddress({ship_city, ship_state, ship_postal_code, ship_country})
+      } 
     },
     {
       headerName: 'User Status',
