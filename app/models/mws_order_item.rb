@@ -74,6 +74,8 @@ class MwsOrderItem < ApplicationRecord
     def as_json(options = {})
       super.except("created_at, updated_at").tap do |hash|
         hash[:mws_order] = mws_order
+        hash[:item_name] = seller_sku&.item_name || seller_sku&.vendorasin.try(:name)
+        hash[:small_image] = seller_sku&.vendorasin.try(:small_image)
       end
     end
 end

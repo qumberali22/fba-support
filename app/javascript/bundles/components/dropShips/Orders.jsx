@@ -92,7 +92,26 @@ class Orders extends Component {
     }
   }
 
+  shipToAddress = ({ship_city, ship_country, ship_postal_code, ship_state}) => {
+    let addressStr = '';
+    ship_city ? (addressStr = addressStr + `${ship_city},`) : addressStr;
+    ship_state ? (addressStr = addressStr + `${ship_state} `) : addressStr;
+    ship_postal_code ? (addressStr = addressStr + `${ship_postal_code},`) : addressStr;
+    ship_country ? (addressStr = addressStr + `${ship_country}`) : addressStr;
+    return addressStr;
+  }
+
   columnDefinition = [
+    {
+      headerName: 'Title',
+      feild: 'item_name',
+      width: 280,
+      cellRenderer: ({ data}) => {
+        const { small_image, item_name, product_name } = data || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name || product_name}`;
+      },
+      exportRenderer: ({ value }) => value || 'N/A'
+    },
     {
       headerName: 'Order Id',
       field: 'id',
@@ -175,6 +194,21 @@ class Orders extends Component {
           </div>
         )
       }
+    },
+    {
+      headerName: 'Ship By Date',
+      field: 'mws_order.shipped_date',
+      width: 150,
+      cellRenderer: ({value}) => value ? moment(value).format('YYYY-MM-DD') : 'N/A'
+    },
+    {
+      headerName: 'Ship To Address',
+      field: 'shipped_address',
+      width: 200,
+      cellRenderer: ({ data: { mws_order }}) => {
+        const { ship_city, ship_country, ship_postal_code, ship_state } = mws_order || {};
+        return this.shipToAddress({ship_city, ship_state, ship_postal_code, ship_country})
+      } 
     },
     {
       headerName: 'User Status',
