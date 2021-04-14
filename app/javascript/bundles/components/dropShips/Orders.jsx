@@ -107,8 +107,8 @@ class Orders extends Component {
       feild: 'item_name',
       width: 280,
       cellRenderer: ({ data}) => {
-        const { small_image, item_name } = data || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name}`;
+        const { small_image, item_name, product_name } = data || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name || product_name}`;
       },
       exportRenderer: ({ value }) => value || 'N/A'
     },
