@@ -78,7 +78,7 @@ class SaveMwsReportData < BaseService
     csv_rows.each do |row|
       order = @current_user.mws_orders.where(amazon_order_id: row['amazon-order-id'].to_s).first_or_create
       next if order.nil?
-      shipped_date = order_shipped_date(row['purchase-date'], row['amazon-order-id'].to_s)
+      shipped_date = order_shipped_date(row['purchase-date'], row['merchant-order-id'].to_s)
       orders_records << {
         id: order.id,
         merchant_order_id: row['merchant-order-id'].to_s,
