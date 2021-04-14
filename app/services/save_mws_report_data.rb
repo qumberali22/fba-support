@@ -147,7 +147,7 @@ class SaveMwsReportData < BaseService
 
       response = client.list_orders(client.marketplace.id, created_after: created_after, seller_order_id: merchant_order_id).parse
       shipped_date = response["Orders"]["Order"]["LatestShipDate"].to_datetime
-      sleep(2)
+      sleep(3)
     rescue Exception => e
       puts e.message
       retries += 1
