@@ -53,7 +53,7 @@ class Api::V2::ChargesController < ActionController::API
 
   def add_card
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
-    qb_creds, c_name = current_user.qb_credentials()
+    qb_creds, c_name = user.qb_credentials()
     add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
     qb_creds.reload
     ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
