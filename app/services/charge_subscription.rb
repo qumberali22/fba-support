@@ -26,8 +26,9 @@ class ChargeSubscription
   end
 
   def generate_subscription_invoice(user, charge, invoice_from, subscription)
-    invoice_from = invoice_from || subscription.created_at
-    invoice_to = (charge[:result]["amount"] == "CAPTURED") ? subscription.last_charged_at : invoice_from + 30.days
+    invoice_from = (invoice_from || subscription.created_at)
+    invoice_from = (charge[:result]["amount"] == "CAPTURED") ? subscription.last_charged_at : invoice_from + 30.days
+    invoice_to = invoice_from + 30.days
     invoice = user.subscription_invoices.where(invoice_from: invoice_from, invoice_to: invoice_to).first_or_create
     invoice.update_information_by_qb(subscription, charge)
   end

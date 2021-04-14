@@ -665,7 +665,7 @@ class User < ApplicationRecord
   end
 
   def declined_invoices_present?
-    shipment_invoices.declined.present?
+    shipment_invoices.approved_and_declined
   end
 
   def is_affiliate?
