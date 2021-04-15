@@ -120,6 +120,12 @@ const getColumnDefinitions = (props) => {
       width: 220,
       cellRenderer: ({ value }) => value && value.length ? uniq(value).toString() : 'N/A'
     },
+    {
+      headerName: 'UPC',
+      field: 'upc',
+      width: 130,
+      cellRenderer: ({value}) => value ? value : 'N/A'
+    }
   ];
 };
 
