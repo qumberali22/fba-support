@@ -78,7 +78,7 @@ class SaveMwsReportData < BaseService
     csv_rows.each do |row|
       order = @current_user.mws_orders.where(amazon_order_id: row['amazon-order-id'].to_s).first_or_create
       next if order.nil?
-      shipped_date = order_shipped_date(row['purchase-date'], row['merchant-order-id'].to_s)
+      shipped_date = order_shipped_date(row['purchase-date'], row['amazon-order-id'].to_s)
       orders_records << {
         id: order.id,
         merchant_order_id: row['merchant-order-id'].to_s,
@@ -134,8 +134,9 @@ class SaveMwsReportData < BaseService
     @total_count = csv_rows.count
   end
 
-  def order_shipped_date(purchase_date, merchant_order_id)
-    created_after = (purchase_date.to_time - 1.days).to_time.iso8601
+  def order_shipped_date(purchase_date, amazon_order_id)
+    created_after = (purchase_date.to_time - 1.minute).to_time.iso8601
+    created_before = (purchase_date.to_time + 1.minute).to_time.iso8601
     retries = 0
     begin
       client = MWS.orders(
@@ -145,8 +146,9 @@ class SaveMwsReportData < BaseService
         aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
         auth_token: @current_user.mws_access_token)
 
-      response = client.list_orders(client.marketplace.id, created_after: created_after, seller_order_id: merchant_order_id).parse
-      shipped_date = response["Orders"]["Order"]["LatestShipDate"].to_datetime
+      response = client.list_orders(client.marketplace.id, created_after: created_after, created_before: created_before).parse
+      orders = response["Orders"]["Order"].is_a?(Array) ? response["Orders"]["Order"] : [response["Orders"]["Order"]]
+      shipped_date = orders.find{|order| order["AmazonOrderId"] == amazon_order_id}["LatestShipDate"].to_datetime
       sleep(3)
     rescue Exception => e
       puts e.message
