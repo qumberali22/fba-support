@@ -147,7 +147,8 @@ class SaveMwsReportData < BaseService
         auth_token: @current_user.mws_access_token)
 
       response = client.list_orders(client.marketplace.id, created_after: created_after, created_before: created_before).parse
-      shipped_date = response["Orders"]["Order"].find{|order| order["AmazonOrderId"] == amazon_order_id}["LatestShipDate"].to_datetime
+      orders = response["Orders"]["Order"].is_a?(Array) ? response["Orders"]["Order"] : [response["Orders"]["Order"]]
+      shipped_date = orders.find{|order| order["AmazonOrderId"] == amazon_order_id}["LatestShipDate"].to_datetime
       sleep(3)
     rescue Exception => e
       puts e.message
