@@ -66,8 +66,8 @@ class SubscriptionInvoice < ApplicationRecord
   def set_invoice_reference
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
     invoice_ref.update(
-      amount_due: amount_due.to_f / 100,
-      amount_paid: amount_paid.to_f / 100,
+      amount_due: amount_due.to_f,
+      amount_paid: amount_paid.to_f,
       tax: 0.0,
       invoice_name: invoice_name,
       paid_at: status == "paid" ? invoice_from : nil,
