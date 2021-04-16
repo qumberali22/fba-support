@@ -73,17 +73,17 @@ class SaveMwsReportData < BaseService
   def flat_file_all_orders_data_by_order_date(csv_rows)
     orders_records = []
     order_items_records = []
-    order_columns = [:id, :merchant_order_id, :purchase_date, :shipped_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status]
+    order_columns = [:id, :merchant_order_id, :purchase_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status]
     order_items_columns = [:mws_order_id, :seller_sku_id, :product_name, :sku, :asin, :item_status, :quantity, :currency, :item_price, :item_tax, :shipping_price, :shipping_tax, :gift_wrap_price, :gift_wrap_tax, :item_promotion_discount, :ship_promotion_discount, :promotion_ids]
     csv_rows.each do |row|
       order = @current_user.mws_orders.where(amazon_order_id: row['amazon-order-id'].to_s).first_or_create
       next if order.nil?
-      shipped_date = order_shipped_date(row['purchase-date'], row['amazon-order-id'].to_s)
+      #shipped_date = order_shipped_date(row['purchase-date'], row['amazon-order-id'].to_s)
       orders_records << {
         id: order.id,
         merchant_order_id: row['merchant-order-id'].to_s,
         purchase_date: Time.parse(row['purchase-date']),
-        shipped_date: shipped_date,
+        #shipped_date: shipped_date,
         last_updated_date: Time.parse(row['last-updated-date']),
         order_status: row['order-status'].to_s,
         fulfillment_channel: row['fulfillment-channel'].to_s,
@@ -125,7 +125,7 @@ class SaveMwsReportData < BaseService
       }
     end
     orders_records.each_slice(300) do |order_batch|
-      MwsOrder.import(order_columns, order_batch, on_duplicate_key_update: [:merchant_order_id, :purchase_date, :shipped_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status])
+      MwsOrder.import(order_columns, order_batch, on_duplicate_key_update: [:merchant_order_id, :purchase_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status])
     end
 
     order_items_records.each_slice(100) do |order_items_batch|
