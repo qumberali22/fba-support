@@ -96,9 +96,16 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
+      headerName: 'UPC',
+      field: 'upc',
+      width: 130,
+      cellRenderer: ({value}) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Distro Cost',
       field: 'asin_with_cost.cost',
       width: 140,
+      pinned: 'right',
       editable: true,
       filter: false,
       cellRendererFramework: ({ value }) => {
@@ -120,12 +127,6 @@ const getColumnDefinitions = (props) => {
       width: 220,
       cellRenderer: ({ value }) => value && value.length ? uniq(value).toString() : 'N/A'
     },
-    {
-      headerName: 'UPC',
-      field: 'upc',
-      width: 130,
-      cellRenderer: ({value}) => value ? value : 'N/A'
-    }
   ];
 };
 
@@ -152,7 +153,7 @@ const PendingPoDrawer = (props) => {
             Edit Distro Cost for <b>{drawerTitle}</b>
           </div>
         }
-        width='70%'
+        width='80%'
         maskClosable={false}
         onClose={closeDrawer}
         visible={isPendingPoDrawerOpen}>
