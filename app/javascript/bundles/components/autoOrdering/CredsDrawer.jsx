@@ -18,33 +18,37 @@ import {
 
 const { Option } = Select;
 
-// import { AgGridReact } from "ag-grid-react";
-// import { createVendor } from "../../actions/vendors";
-
 const { Panel } = Collapse;
 class CredentialsForm extends React.Component {
   state = {
     visible: true,
     formFilled: false,
     addressList: [],
-    selectedAddress: null,
-    isAddressModalVisible: false
+    selectedCred: null,
+    isAddressModalVisible: false,
+    isPrime: false,
+    isAdmin: false
   }
 
   componentDidMount() {
-    const { selectedVendor } = this.props;
+    const { selectedCred, getCreditCards } = this.props;
     const { formFilled } = this.state;
 
-    // getVendorCategories();
+    getCreditCards();
 
-    if (selectedVendor && !formFilled) {
+    if (selectedCred && !formFilled) {
         const { setFieldsValue } = this.props.form;
+        console.log({ selectedCred });
 
-        setFieldsValue({
-            ...selectedVendor
+        this.setState({
+            isPrime: selectedCred.prime,
+            isAdmin: selectedCred.admin
         });
 
-        this.setState({ formFilled: true, addressList: (selectedVendor.addresses || []) });
+        setFieldsValue({
+            ...selectedCred,
+            email: selectedCred.userEmail.email
+        });
     }
   }
 
@@ -168,29 +172,23 @@ class CredentialsForm extends React.Component {
   };
 
   updateOrCreateCred = () => {
-    const { form, updateVendor, createVendor, selectedVendor, clearLocalState, getVendors } = this.props;
+    const { form, updateCredential, addCredential, selectedCred, clearLocalState, getCredentials } = this.props;
+    const { isPrime, isAdmin } = this.state;
 
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-          console.log({ CredsDrawer: values });
-        // const { addressList } = this.state;
-
-        // if (addressList.length) {
-        //     values.addresses_attributes = addressList;
-        // }
-        // if (!selectedVendor) {
-        //     createVendor(values).then(() => {
-        //         clearLocalState();
-        //         getVendors();
-        //     });
-        // } else {
-        //     const { id } = selectedVendor;
-        //     updateVendor(id, values).then(() => {
-        //         clearLocalState();
-        //         getVendors();
-        //     });
-        // }
-
+        if (!selectedCred) {
+            addCredential({ ...values, prime: isPrime, admin: isAdmin }).then(() => {
+                clearLocalState();
+                getCredentials();
+            });
+        } else {
+            const { id } = selectedCred;
+            updateCredential({ id, ...values, prime: isPrime, admin: isAdmin }).then(() => {
+                clearLocalState();
+                getCredentials();
+            });
+        }
       }
     })
   };
@@ -198,14 +196,7 @@ class CredentialsForm extends React.Component {
   closeAddressModal = () => {
     this.setState({
         isAddressModalVisible: false,
-        selectedAddress: null
-    })
-  }
-
-  showCreateOrUpdateAddressForm = (address) => {
-    this.setState({
-        isAddressModalVisible: true,
-        selectedAddress: address
+        selectedCred: null
     })
   }
 
@@ -318,28 +309,44 @@ class CredentialsForm extends React.Component {
     this.columnApi = params.columnApi;
   };
 
+  formItemLayout = {
+    labelCol: {
+      xs: { span: 24 },
+      sm: { span: 8 },
+    },
+    wrapperCol: {
+      xs: { span: 24 },
+      sm: { span: 16 },
+    },
+  };
+
   render() {
-    const { getFieldDecorator } = this.props.form;
-    let { categories } = this.props;
-    const { isAddressModalVisible, selectedAddress, addressList } = this.state;
+    const { form, creditCard, selectedCred } = this.props;
+    const { getFieldDecorator } = form;
+    const { cards } = creditCard;
+    const { isPrime, isAdmin } = this.state;
 
     return (
       <div  style={{height: '100%'}}>
-        <Form layout="vertical" style={{height: 'calc(100% - 90px)', overflowY: 'auto'}}>
+        <Form
+            layout="vertical"
+            style={{height: 'calc(100% - 90px)', overflowY: 'auto'}}
+            { ...this.formItemLayout }
+        >
             <Card size='small' >
                 <Row gutter={24}>
-                    <Col span={6} />
-                    <Col span={12}>
+                    <Col span={3} />
+                    <Col span={18}>
                         <Form.Item label="Email: ">
                             {getFieldDecorator('email', {
                                 rules: [{ required: true, message: 'Please enter Email' }],
-                            })(<Input placeholder="Please enter Email" />)}
+                            })(<Input disabled={selectedCred} placeholder="Please enter Email" />)}
                         </Form.Item>
                     </Col>
                 </Row>
                 <Row gutter={24}>
-                    <Col span={6} />
-                    <Col span={12}>
+                    <Col span={3} />
+                    <Col span={18}>
                         <Form.Item label="Password: ">
                             {getFieldDecorator('password')(
                                 <Input placeholder="Please enter password " type="password"/>
@@ -347,65 +354,57 @@ class CredentialsForm extends React.Component {
                         </Form.Item>
                     </Col>
                 </Row>
-                {/* <Row gutter={24}>
-                    <Col span={6} />
-                    <Col span={12}>
-                        <Form.Item label="Retype Password: ">
-                            {getFieldDecorator('retypePassword')(
-                                <Input style={{ width: '100%' }}  placeholder="Please re-enter password" type="password" />
-                            )}
-                        </Form.Item>
-                    </Col>
-                </Row> */}
                 <Row gutter={24}>
-                    <Col span={6} />
-                    <Col span={12}>
-                        <Form.Item label="2FA Secret: ">
-                            {getFieldDecorator('phone')(
-                                <Input placeholder="Please enter 2fa Secret" />
-                            )}
-                        </Form.Item>
-                    </Col>
-                </Row>
-                <Row gutter={24}>
-                    <Col span={6} />
-                    <Col span={12}>
-                        <Form.Item label="Assosiate Credit Card: ">
-                            {getFieldDecorator('assosiatedCC', { initialValue: '1' })(
+                    <Col span={3} />
+                    <Col span={18}>
+                        <Form.Item label="MarketPlace: ">
+                            {getFieldDecorator('marketPlace', {
+                                initialValue: 'amazon'
+                            })(
                                 <Select>
-                                    <Option value='1'> Credit Card 1</Option>
-                                    <Option value='2'> Credit Card 2</Option>
-                                    <Option value='3'> Credit Card 3</Option>
+                                    <Option value='amazon'> Amazon </Option>
                                 </Select>
                             )}
                         </Form.Item>
                     </Col>
                 </Row>
                 <Row gutter={24}>
-                    <Col span={6} />
-                    <Col span={4}>
+                    <Col span={3} />
+                    <Col span={18}>
+                        <Form.Item label="2FA Secret: ">
+                            {getFieldDecorator('2fa_Secret')(
+                                <Input placeholder="Please enter 2fa Secret" />
+                            )}
+                        </Form.Item>
+                    </Col>
+                </Row>
+                <Row gutter={24}>
+                    <Col span={3} />
+                    <Col span={18}>
+                        <Form.Item label="Assosiate Credit Card: ">
+                            {getFieldDecorator('creditCardId', {})(
+                                <Select>
+                                    { cards.map((card) => <Option value={card.id}>{card.cardHolderName}</Option>) }
+                                </Select>
+                            )}
+                        </Form.Item>
+                    </Col>
+                </Row>
+                <Row gutter={24}>
+                    <Col span={3} />
+                    <Col span={6}>
                         <Form.Item label="Prime Account:">
-                        {/* {getFieldDecorator('email', { rules: [{
-                                type: 'email',
-                                message: 'The input is not valid Email!',
-                            }] })( */}
-                        {getFieldDecorator('isPrime')(
-                            <Switch />
-                        )}
+                            <Switch checked={isPrime} onChange={() => this.setState({ isPrime: !isPrime })} />
                         </Form.Item>
                     </Col>
-                    <Col span={4}>
+                    <Col span={6}>
                         <Form.Item label="Admin Account:">
-                        {getFieldDecorator('isAdmin')(
-                            <Switch />
-                        )}
+                            <Switch checked={isAdmin} onChange={() => this.setState({ isAdmin: !isAdmin })}/>
                         </Form.Item>
                     </Col>
-                    <Col span={4}>
+                    <Col span={6}>
                         <Form.Item label="Block Account: ">
-                        {getFieldDecorator('isBlocked')(
                             <Switch disabled />
-                        )}
                         </Form.Item>
                     </Col>
                 </Row>
@@ -425,7 +424,7 @@ class CredentialsForm extends React.Component {
               Cancel
             </Button>
             <Button onClick={this.updateOrCreateCred}>
-              Submit
+              { selectedCred ? 'Update' : 'Submit' }
             </Button>
         </div>
       </div>

@@ -1,9 +1,10 @@
 import { connect } from 'react-redux';
 import BuyingCredentials from '../../components/autoOrdering/BuyingCredentials.jsx';
-import * as actions from '../../actions/autoOrdering/credentials.js';
+import * as credentialActions from '../../actions/autoOrdering/buyingCredentials.js';
+import * as cardActions from '../../actions/autoOrdering/creditCards.js';
 
-const mapStateToProps = ({ upload, currentUser }) => {
-  return ({ ...upload, currentUser })
+const mapStateToProps = ({ creditCard, credentials, currentUser }) => {
+  return ({ creditCard, credentials, currentUser });
 };
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(BuyingCredentials);
+export default connect(mapStateToProps, { ...cardActions, ...credentialActions }, null, { forwardRef: true })(BuyingCredentials);

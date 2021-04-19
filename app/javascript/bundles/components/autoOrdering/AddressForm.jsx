@@ -13,7 +13,6 @@ class AddressModal extends React.Component {
   }
 
   componentDidMount() {
- 
   }
 
   componentDidUpdate(prevProps) {
@@ -35,15 +34,18 @@ class AddressModal extends React.Component {
     e.preventDefault();
     const { form, address } = this.props;
     form.validateFieldsAndScroll((err, values) => {
-      const { updateAddress, addAddress } = this.props;
+      const { updateAddress, addAddress, getAddresses } = this.props;
       if (!err) {
         if (address) {
-            const { title } = address;
-            updateAddress(title, values);
-            this.setState({ formFilled: false });
+          updateAddress({ ...values, id: address.id }).then(() => {
+            getAddresses();
+            this.cancelAddressUpdate();
+        });
         } else {
-            addAddress(values)
-            this.setState({ formFilled: false });
+          addAddress(values).then(() => {
+              getAddresses();
+              this.cancelAddressUpdate();
+          });
         }
       }
     });
@@ -53,14 +55,14 @@ class AddressModal extends React.Component {
     const statesOptions = STATES.map(({value, name}, index) => {
       return <Option value={value} key={index}>{name}</Option>;
     });
-    const { fetching, form } = this.props;
+    const { fetching, form, address } = this.props;
     const { getFieldDecorator } = form;
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
           <Row gutter={24}>
             <Col span={24}>
-              <Form.Item label="Name">
+              <Form.Item label="Address Title">
                 {getFieldDecorator('title', {
                     rules: [
                     {
@@ -79,8 +81,8 @@ class AddressModal extends React.Component {
           <Row gutter={24}>
             <Col span={24}>
               <Form.Item label="Address Line 1">
-                {getFieldDecorator('address_line_1', {
-                    rules: [
+                {getFieldDecorator('addressLine1', {
+                  rules: [
                     {
                       required: true,
                       max: 180,
@@ -97,8 +99,8 @@ class AddressModal extends React.Component {
           <Row gutter={24}>
             <Col span={14}>
               <Form.Item label="Address Line 2">
-                {getFieldDecorator('address_line_2', {
-                    rules: [
+                {getFieldDecorator('addressLine2', {
+                  rules: [
                     {
                       max: 60,
                       type: 'string',
@@ -112,14 +114,14 @@ class AddressModal extends React.Component {
               </Form.Item>
             </Col>
             <Col span={10}>
-              <Form.Item label="City">
-                {getFieldDecorator('city', {
-                    rules: [
+              <Form.Item label="Phone No">
+                {getFieldDecorator('phoneNo', {
+                  rules: [
                     {
                       required: true,
                       type: 'string',
                       max: 30,
-                      message: 'Enter a valid city'
+                      message: 'Enter a valid Phone Number'
                     },
                   ],
                 })(
@@ -131,7 +133,7 @@ class AddressModal extends React.Component {
           <Row gutter={24}>
             <Col span={8}>
               <Form.Item className="state-select" label="State">
-                {getFieldDecorator('state_or_province', {
+                {getFieldDecorator('state', {
                     rules: [
                     {
                       required: true,
@@ -150,7 +152,7 @@ class AddressModal extends React.Component {
             </Col>
             <Col span={8}>
               <Form.Item label="Postal Code">
-                {getFieldDecorator('zipcode', {
+                {getFieldDecorator('zipCode', {
                     rules: [
                     {
                       required: false,
@@ -185,7 +187,7 @@ class AddressModal extends React.Component {
           <Divider />
           <Row style={{ marginBottom: '-20px'}}>
             <Form.Item>
-              <Button icon="save" size='large' htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
+              <Button icon="save" size='large' htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{address ? 'Update' : 'Save'}</Button>
             </Form.Item>
           </Row>
         </Form>
@@ -204,15 +206,15 @@ class AddressModal extends React.Component {
     return (
       <div>
         <Modal
-        title={ address ? `Edit Address -> ${address.title}: ` : 'Add Address: '}
-        visible={isAddressModalVisible}
-        style={{ width: '55%' }}
-        bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
-        width="55%"
-        maskClosable={false}
-        footer={null}
-        destroyOnClose={true}
-        onCancel={this.cancelAddressUpdate}
+          title={ address ? `Edit Address -> ${address.title}: ` : 'Add Address: '}
+          visible={isAddressModalVisible}
+          style={{ width: '55%' }}
+          bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
+          width="55%"
+          maskClosable={false}
+          footer={null}
+          destroyOnClose={true}
+          onCancel={this.cancelAddressUpdate}
         >
           {this.renderFormForAddresses()}
         </Modal>

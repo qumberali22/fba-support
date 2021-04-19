@@ -7,42 +7,18 @@ import {
   PageHeader,
   Row,
   Col,
-  Drawer
+  Drawer,
+  Tooltip,
+  Icon,
+  Modal
 } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
 import CredsDrawer from './CredsDrawer.jsx';
 
+const { confirm } = Modal;
 message.config({ top: 60 });
-
-const dummyData = [{
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}];
-
-// class Orders extends React.Component {
-//   render() {
-//     return (
-//       <div>I am in ORDERS.</div>
-//     );
-//   }
-// }
 
 class BuyingCredentialsGrid extends React.Component {
   state = {
@@ -52,11 +28,33 @@ class BuyingCredentialsGrid extends React.Component {
     fileData: [],
     columnOptions: []
   }
+
   componentDidMount() {
-    console.log(' DID MOUNT ');
-    const { getDataForGrid, currentUser } = this.props || {};
-    const { id } = currentUser || {};
-    // getDataForGrid(id);
+    const { getCredentials } = this.props;
+    getCredentials();
+  }
+
+  handleCredentialDelete = (id) => {
+    const { deleteCredential, getCredentials } = this.props;
+
+    confirm({
+      okText: 'Delete',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to remove this Purchasing Site Account?',
+      onOk() {
+        deleteCredential(id).then(() => {
+          getCredentials();
+        });
+      },
+      onCancel() {},
+    });
+  };
+
+  showCredsCreateOrUpdateDrawer = (cred) => {
+    this.setState({
+      isDrawerVisible: true,
+      selectedcred: card
+    });
   }
 
   gridReady = (params) => {
@@ -85,44 +83,70 @@ class BuyingCredentialsGrid extends React.Component {
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Soucrce Identifier',
-      field: 'source_identifier',
+      headerName: 'Email',
+      field: 'userEmail.email',
       width: 150,
-      cellRendererFramework: ({ value, data }) => {
-        const { source_path } = data || {};
-        return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
-      }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+      // cellRendererFramework: ({ value, data }) => {
+      //   const { source_path } = data || {};
+      //   return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
+      // }
     }, {
-      headerName: 'Destination Identifier',
-      field: 'destination_identifier',
+      headerName: 'Password',
+      field: 'password',
       width: 150,
       cellRendererFramework: ({ value, data }) => {
         const { destination_path } = data || {};
         return value ? <a href={destination_path} target='_blank'>{value}</a> : 'N/A'
       }
     }, {
-      headerName: 'Source Price',
-      field: 'source_price',
+      headerName: '2FA Secret',
+      field: '2fa_Secret',
       width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Destination Price',
-      field: 'destination_price',
-      width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Source Title',
-      field: 'source_title',
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Destination Title',
-      field: 'destination_title',
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
-      headerName: 'Listing Status',
-      field: 'listing_status',
+      headerName: 'Marketplace',
+      field: 'marketPlace',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Is Admin',
+      field: 'admin',
+      cellRenderer: ({ value }) => value ? 'YES' : 'NO'
+    }, {
+      headerName: 'Is Prime',
+      field: 'prime',
+      cellRenderer: ({ value }) => value ? 'YES' : 'NO'
+    }, {
+      headerName: 'Actions',
+      width: 130,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { id, title } = params.data;
+        return (
+          <div>
+            <Tooltip title='Edit Address'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => this.showCredsCreateOrUpdateDrawer(params.data)}
+              >
+                <Icon type='edit' style={{ marginLeft: '-5px' }} />
+              </Button>
+            </Tooltip>
+            <Tooltip title='Delete Address'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => this.handleCredentialDelete(id)}
+              >
+                <Icon type='delete' style={{ marginLeft: '-5px' }} />
+              </Button>
+            </Tooltip>
+          </div>
+        )
+      }
     }
   ]
 
@@ -163,15 +187,15 @@ class BuyingCredentialsGrid extends React.Component {
 
   renderDrawerForCredCreateOrUpdate = () => {
     const { isDrawerVisible, selectedCred } = this.state;
-    const { vendors } = this.props;
-    let credObj = null;
+    // const { vendors } = this.props;
+    // let credObj = null;
     // if (selectedCred) {
     //   credObj = find(vendors, { id: selectedCred });
     // }
 
     return (
       <Drawer
-        title={selectedCred ? `Edit Purchasing Site Credentials => ${credObj.name}` : 'Add Purchasing Site Credentials '}
+        title={selectedCred ? `Edit Purchasing Site Credentials => ${selectedCred.userEmail.email}` : 'Add Purchasing Site Credentials '}
         width='60%'
         bodyStyle={{height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5', margin: '-15px'}}
         style={{ marginTop:'55px' }}
@@ -184,7 +208,7 @@ class BuyingCredentialsGrid extends React.Component {
         visible={isDrawerVisible}
       >
         <CredsDrawer
-          selectedCred={credObj}
+          selectedCred={selectedCred}
           clearLocalState={this.clearLocalState}
           {...this.props}
         />
@@ -193,7 +217,8 @@ class BuyingCredentialsGrid extends React.Component {
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
+    const { form, currentUser, credentials: credentialsReducer } = this.props;
+    const { credentials, pagination, total } = credentialsReducer;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
 
@@ -220,7 +245,7 @@ class BuyingCredentialsGrid extends React.Component {
                 animateRows={false}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
-                rowData={dummyData}
+                rowData={credentials}
                 rowHeight={30}
                 enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}

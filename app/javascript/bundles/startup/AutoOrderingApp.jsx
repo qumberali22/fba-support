@@ -1,9 +1,8 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Route, Switch } from 'react-router-dom';
-import configureStore from '../store/listerStore';
-import { PageHeader, Tabs, Radio, Button } from 'antd';
-const { TabPane } = Tabs;
+import configureStore from '../store/autoOrderingStore';
+import { PageHeader, Button } from 'antd';
 import OrdersContainer from '../containers/autoOrdering/OrdersContainer';
 import BuyingCredentialsContainer from '../containers/autoOrdering/BuyingCredentialsContainer';
 import CreditCardsContainer from '../containers/autoOrdering/CreditCardsContainer';
@@ -15,31 +14,6 @@ import SuppliersContainer from '../containers/autoOrdering/SuppliersContainer';
 const AutoOrderingApp = (props) => (
   <Provider store={configureStore(props)}>
     <AO />
-    {/* <BrowserRouter>
-      <Switch>
-        <Route exact path="/react/auto_ordering" render={() =>
-          <div id='auto-ordering-tabs' style={{ height: '100%' }}>
-            <PageHeader
-              style={{ height: '98px', width: '103%', marginLeft: '-20px' }}
-              title={
-                <div>
-                  <h4 style={{ marginBottom: '19px'}}>Auto Ordering</h4>
-                  <Button.Group value='large' onChange={handleChange}>
-                    <Button value="large">Large</Button>
-                    <Button value="default">Default</Button>
-                    <Button value="small">Small</Button>
-                  </Button.Group>
-                </div>
-              }
-            />
-          </div>
-        } /> */}
-
-        {/* <Route exact path="/react/lister/inventory" component={InventoryContainer} />
-        <Route exact path="/react/lister/profitable_matches" component={ProfitableMatches} /> */}
-
-      {/* </Switch>
-    </BrowserRouter> */}
   </Provider>
 );
 
@@ -47,6 +21,19 @@ class AO extends React.Component {
   state = {
     activeTab: 'orders',
   }
+
+  // componentDidMount() {
+  //   const { getSupplierSetting } = this.props;
+
+  //   getSupplierSetting().then(() => {
+  //     const { setting } = this.props.suppliers;
+  //     console.log({ setting });
+
+  //     if (setting) {
+  //       this.setState({ activeTab: 'supplier' });
+  //     }
+  //   });
+  // }
 
   getContainer = () => {
     const { activeTab } = this.state;
@@ -88,5 +75,18 @@ class AO extends React.Component {
     );
   }
 }
+
+
+// import { connect } from 'react-redux';
+// import * as actions from '../actions/autoOrdering/suppliers.js';
+
+// console.log({ actions });
+
+// const mapStateToProps = ({ suppliers, currentUser }) => {
+//   return ({ suppliers, currentUser })
+// };
+
+// connect(mapStateToProps, actions, null, { forwardRef: true })(AO);
+
 
 export default AutoOrderingApp;

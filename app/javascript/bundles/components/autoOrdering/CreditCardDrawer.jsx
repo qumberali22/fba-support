@@ -13,14 +13,14 @@ import {
   Icon,
   Tooltip,
   notification,
-  Switch,
+  Modal,
   DatePicker
 } from "antd";
 
 const { Option } = Select;
+const { confirm } = Modal;
 
 import { AgGridReact } from "ag-grid-react";
-import { createVendor } from "../../actions/vendors";
 import AddressForm from './AddressForm';
 
 const { Panel } = Collapse;
@@ -28,75 +28,60 @@ class UpdateVendorForm extends React.Component {
   state = {
     visible: true,
     formFilled: false,
-    addressList: [],
     selectedAddress: null,
     isAddressModalVisible: false
   }
 
   componentDidMount() {
-    const { selectedVendor } = this.props;
+    const { selectedCard, getAddresses } = this.props;
     const { formFilled } = this.state;
 
-    // getVendorCategories();
+    getAddresses();
 
-    if (selectedVendor && !formFilled) {
+    if (selectedCard && !formFilled) {
       const { setFieldsValue } = this.props.form;
+      const { cardHolderName, addressId } = selectedCard;
+      const { cardNo, cardCVC, cardExpiryDate } = JSON.parse(selectedCard.encryptedData);
 
       setFieldsValue({
-        ...selectedVendor
+        cardHolderName, cardNo, cardCVC, addressId,
+        cardExpiryDate: moment(cardExpiryDate)
       });
-
-      this.setState({ formFilled: true, addressList: (selectedVendor.addresses || []) });
+      this.setState({ formFilled: true });
     }
   }
 
   columnDefinitions = [
     {
-      headerName: "Name",
-      field: "title",
-      width: 150,
+      headerName: "ID",
+      field: "id",
+      width: 50,
       filter: false
     },
     {
-      headerName: "Default",
-      field: "default_address",
+      headerName: "Address Title",
+      field: "title",
       width: 100,
       filter: false,
-      cellRendererFramework: ({ value }) => {
-        const type = value ? 'check-circle' : 'close-circle';
-        return (
-          <div style={{ textAlign: 'center' }}>
-            <Icon type={type}></Icon>
-          </div>
-        );
-      }
+      // cellRendererFramework: ({ value }) => {
+      //   const type = value ? 'check-circle' : 'close-circle';
+      //   return (
+      //     <div style={{ textAlign: 'center' }}>
+      //       <Icon type={type}></Icon>
+      //     </div>
+      //   );
+      // }
     },
     {
       headerName: "Address Line 1",
-      field: "address_line_1",
+      field: "addressLine1",
       width: 150,
       filter: false
     },
     {
       headerName: "Address Line 2",
-      field: "address_line_2",
+      field: "addressLine2",
       width: 150,
-      filter: false,
-      cellRenderer: (params) => {
-        let { value } = params;
-        return (value || 'N/A');
-      },
-    },
-    {
-      headerName: "City",
-      field: "city",
-      width: 100,
-      filter: false
-    },
-    {
-      headerName: "Postal Code",
-      field: "zipcode",
-      width: 120,
       filter: false,
       cellRenderer: (params) => {
         let { value } = params;
@@ -105,7 +90,7 @@ class UpdateVendorForm extends React.Component {
     },
     {
       headerName: "State",
-      field: "state_or_province",
+      field: "state",
       width: 120,
       filter: false,
       cellRenderer: (params) => {
@@ -116,6 +101,22 @@ class UpdateVendorForm extends React.Component {
     {
       headerName: "Country",
       field: "country",
+      width: 120,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+        return (value || 'N/A');
+      },
+    },
+    {
+      headerName: "Phone No",
+      field: "phoneNo",
+      width: 100,
+      filter: false
+    },
+    {
+      headerName: "Postal Code",
+      field: "zipCode",
       width: 120,
       filter: false,
       cellRenderer: (params) => {
@@ -138,25 +139,16 @@ class UpdateVendorForm extends React.Component {
                 size='small'
                 onClick={() => this.showCreateOrUpdateAddressForm(params.data)}
               >
-                <Icon type='edit' />
+                <Icon type='edit' style={{ marginLeft: '-5px' }} />
               </Button>
             </Tooltip>
             <Tooltip title='Delete Address'>
               <Button
                 style={{ width: 35, marginRight: '5px' }}
                 size='small'
-                onClick={() => this.handleAddressDelete(title)}
+                onClick={() => this.handleAddressDelete(id)}
               >
-                <Icon type='delete' />
-              </Button>
-            </Tooltip>
-            <Tooltip title='Mark Default Address'>
-              <Button
-                style={{ width: 35 }}
-                size='small'
-                onClick={() => this.handleDefaultAddress(title)}
-              >
-                <Icon type='check' />
+                <Icon type='delete' style={{ marginLeft: '-5px' }} />
               </Button>
             </Tooltip>
           </div>
@@ -170,28 +162,21 @@ class UpdateVendorForm extends React.Component {
   };
 
   updateOrCreateCred = () => {
-    const { form, updateVendor, createVendor, selectedVendor, clearLocalState, getVendors } = this.props;
+    const { form, updateCreditCard, addCreditCard, selectedCard, clearLocalState, getCreditCards } = this.props;
 
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { addressList } = this.state;
-
-        if (addressList.length) {
-          values.addresses_attributes = addressList;
-        }
-        if (!selectedVendor) {
-          createVendor(values).then(() => {
+        if (!selectedCard) {
+          addCreditCard(values).then(() => {
             clearLocalState();
-            getVendors();
+            getCreditCards();
           });
         } else {
-          const { id } = selectedVendor;
-          updateVendor(id, values).then(() => {
+            updateCreditCard({ ...values, id: selectedCard.id }).then(() => {
             clearLocalState();
-            getVendors();
+            getCreditCards();
           });
         }
-
       }
     })
   };
@@ -210,103 +195,21 @@ class UpdateVendorForm extends React.Component {
     })
   }
 
-  refreshGrid = (addressList) => {
-    addressList = addressList.filter(({ _destroy }) => (!_destroy));
-    this.gridApi.setRowData(addressList);
-  }
+  handleAddressDelete = (id) => {
+    const { deleteAddress, getAddresses } = this.props;
 
-  updateAddress = (title, addressObj) => {
-    const { addressList } = this.state;
-
-    const index = findIndex(addressList, { title });
-    addressList[index] = {
-      ...addressList[index],
-      ...addressObj
-    }
-
-    this.setState({ addressList });
-    this.closeAddressModal();
-    this.refreshGrid(addressList);
-  }
-
-  addAddress = (addressObj) => {
-    const { addressList } = this.state;
-
-    const index = findIndex(addressList, { title: addressObj.title });
-
-    if (index === -1) {
-      const dIndex = findIndex(addressList, { default_address: true });
-      if (dIndex !== -1) {
-        addressList[dIndex].default_address = false;
-      }
-
-      addressObj.default_address = true;
-      addressList.push(addressObj);
-      this.setState({ addressList });
-      this.closeAddressModal();
-      this.refreshGrid(addressList);
-    } else {
-      notification.error({
-        message: 'Add address',
-        description: 'You cannot create multiple address with same title',
-        top: 65
-      });
-    }
-  }
-
-  handleAddressDelete = (title) => {
-    const { addressList } = this.state;
-    const index = findIndex(addressList, { title });
-    if (addressList[index].id) {
-      addressList[index]._destroy = true;
-
-      if (addressList[index].default_address) {
-        let addresses_attributes = addressList.filter(
-          ({ _destroy }) => !_destroy
-        );
-        const dIndex = findIndex(addresses_attributes, {
-          default_address: false
+    confirm({
+      okText: 'Delete',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to remove this Address?',
+      onOk() {
+        deleteAddress(id).then(() => {
+          getAddresses();
         });
-        if (dIndex !== -1) {
-          addresses_attributes[dIndex].default_address = true;
-        }
-        addressList[index].default_address = false;
-      }
-    } else {
-      if (addressList[index].default_address) {
-        let addresses_attributes = addressList.filter(
-          ({ _destroy }) => !_destroy
-        );
-        const dIndex = findIndex(addresses_attributes, {
-          default_address: false
-        });
-        if (dIndex !== -1) {
-          addresses_attributes[dIndex].default_address = true;
-        }
-        addressList[index].default_address = false;
-      }
-      addressList.splice(index, 1);
-    }
-
-    this.setState({ addressList });
-    this.refreshGrid(addressList);
+      },
+      onCancel() {},
+    });
   };
-
-  handleDefaultAddress = (title) => {
-    const { addressList } = this.state;
-
-    const index = findIndex(addressList, { title });
-    if (addressList[index]) {
-      const dIndex = findIndex(addressList, { default_address: true });
-      if (dIndex !== -1) {
-        addressList[dIndex].default_address = false;
-      }
-
-      addressList[index].default_address = true;
-    }
-    this.setState({ addressList });
-    this.refreshGrid(addressList);
-  }
 
   defaultColDef = {
     singleClickEdit: true,
@@ -319,18 +222,30 @@ class UpdateVendorForm extends React.Component {
     this.columnApi = params.columnApi;
   };
 
+  formItemLayout = {
+    labelCol: {
+      xs: { span: 24 },
+      sm: { span: 8 },
+    },
+    wrapperCol: {
+      xs: { span: 24 },
+      sm: { span: 16 },
+    },
+  };
+
   render() {
     const { getFieldDecorator } = this.props.form;
-    let { categories } = this.props;
-    const { isAddressModalVisible, selectedAddress, addressList } = this.state;
+    let { creditCard, addAddress, getAddresses, updateAddress, selectedCard } = this.props;
+    let { addresses } = creditCard;
+    const { isAddressModalVisible, selectedAddress } = this.state;
 
     return (
       <div style={{ height: '100%' }}>
-        <Form layout="vertical" style={{ height: 'calc(100% - 90px)', overflowY: 'auto' }}>
+        <Form layout="vertical" style={{ height: 'calc(100% - 90px)', overflowY: 'auto' }} { ...this.formItemLayout }>
           <Card size='small' >
             <Row gutter={24}>
-              <Col span={6} />
-              <Col span={12}>
+              <Col span={3} />
+              <Col span={18}>
                 <Form.Item label="Card Holder Name: ">
                   {getFieldDecorator('cardHolderName', {
                     rules: [{ required: true, message: 'Please enter Card Holder Name' }],
@@ -339,44 +254,50 @@ class UpdateVendorForm extends React.Component {
               </Col>
             </Row>
             <Row gutter={24}>
-              <Col span={6} />
-              <Col span={12}>
+              <Col span={3} />
+              <Col span={18}>
                 <Form.Item label="Card No: ">
-                  {getFieldDecorator('cardNo')(
+                  {getFieldDecorator('cardNo', {
+                    rules: [{ required: true, message: 'Please enter an Card NO' }]
+                  })(
                     <Input placeholder="Please enter password " />
                   )}
                 </Form.Item>
               </Col>
             </Row>
             <Row gutter={24}>
-              <Col span={6} />
-              <Col span={12}>
+              <Col span={3} />
+              <Col span={18}>
                 <Form.Item label="Card's CVC: ">
-                  {getFieldDecorator('cardCVC')(
+                  {getFieldDecorator('cardCVC', {
+                    rules: [{ required: true, message: 'Please enter an Card CVC NO' }]
+                  })(
                     <Input style={{ width: '100%' }} placeholder="Please enter CVC"  type="password"/>
                   )}
                 </Form.Item>
               </Col>
             </Row>
             <Row gutter={24}>
-              <Col span={6} />
-              <Col span={12}>
+              <Col span={3} />
+              <Col span={18}>
                 <Form.Item label="Card's Expiry Date: ">
-                  {getFieldDecorator('cardExpiryDate')(
+                  {getFieldDecorator('cardExpiryDate', {
+                    rules: [{ required: true, message: 'Please select an card expiry date' }]
+                  })(
                     <DatePicker style={{ width: '100%' }} />
                   )}
                 </Form.Item>
               </Col>
             </Row>
             <Row gutter={24}>
-              <Col span={6} />
-              <Col span={12}>
+              <Col span={3} />
+              <Col span={18}>
                 <Form.Item label="Assosiate Address: ">
-                  {getFieldDecorator('assosiatedAddress', { initialValue: '1' })(
+                  {getFieldDecorator('addressId', {
+                    rules: [{ required: true, message: 'Please select an address' }]
+                  })(
                     <Select>
-                      <Option value='1'> Address 1</Option>
-                      <Option value='2'> Address 2</Option>
-                      <Option value='3'> Address 3</Option>
+                      { addresses.map(address => <Option value={address.id}> {address.title}</Option> )}
                     </Select>
                   )}
                 </Form.Item>
@@ -398,7 +319,7 @@ class UpdateVendorForm extends React.Component {
                 deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
-                rowData={this.state.addressList}
+                rowData={addresses}
                 rowHeight={30}
                 enableCellTextSelection={true}
                 getRowNodeId={({ title }) => title}
@@ -425,7 +346,7 @@ class UpdateVendorForm extends React.Component {
             Cancel
             </Button>
           <Button onClick={this.updateOrCreateCred}>
-            Submit
+            { selectedCard ? 'Update' : 'Submit' }
             </Button>
         </div>
 
@@ -433,14 +354,15 @@ class UpdateVendorForm extends React.Component {
           address={selectedAddress}
           closeAddressModal={this.closeAddressModal}
           isAddressModalVisible={isAddressModalVisible}
-          updateAddress={this.updateAddress}
-          addAddress={this.addAddress}
+          updateAddress={updateAddress}
+          getAddresses={getAddresses}
+          addAddress={addAddress}
         />
       </div>
     );
   }
 }
 
-const UpdateVendor = Form.create()(UpdateVendorForm);
+const CardForm = Form.create()(UpdateVendorForm);
 
-export default UpdateVendor;
+export default CardForm;
