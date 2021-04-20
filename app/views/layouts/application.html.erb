@@ -146,6 +146,10 @@
     <% if controller?("react/lister") %>
       <%= javascript_pack_tag 'lister-bundle' %>
     <% end %>
+
+    <% if controller?("react/auto_ordering") %>
+      <%= javascript_pack_tag 'autoOrdering-bundle' %>
+    <% end %>
   </head>
   <body>
     <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
