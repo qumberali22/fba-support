@@ -193,7 +193,7 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
-
+  before_update :update_auto_ordering_auth_token
 
   def qb_credentials
     if with_new_qb_account
@@ -770,6 +770,22 @@ class User < ApplicationRecord
       true
     else
       return true
+    end
+  end
+
+  def update_auto_ordering_auth_token
+    payload = {
+      email: email,
+      walmart_public_key: walmart_consumer_key,
+      walmart_secret_key: walmart_secret_key
+    }
+    response = HTTParty.post(ENV["LISTER_APPURL"] + "/api/validate_credentials", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    if response.parsed_response["success"]
+      update_columns(auto_ordering_auth_token: )
+      return true
+    else
+      errors.add(:base, response.parsed_response["message"])
+      return false
     end
   end
 
