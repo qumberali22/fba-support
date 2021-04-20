@@ -795,6 +795,10 @@ class User < ApplicationRecord
     email != "test@sales.support.com"
   end
 
+  def walmart_credentials_present?
+    !(walmart_consumer_key.blank? && walmart_secret_key.blank?)
+  end
+
   def update_crendetial_over_repricer
     begin
       url = "#{ACTION_URL_FOR_REPRICER}user/#{id.to_s}"
