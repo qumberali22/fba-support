@@ -340,6 +340,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {success: true, users: users}, status: 200
   end
 
+  def invoice_url
+    ppo_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
+    ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) unless params[:file_link]
+    ppo_index.invoice_urls << params[:file_link]
+    ppo_index.save
+    render json: {success: true, pending_po_index: ppo_index}, status: 200
+  end
+
   private
 
   def pending_po_indices_params
