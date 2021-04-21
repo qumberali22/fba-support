@@ -1113,8 +1113,9 @@ const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, se
 };
 
 
-const setReAprovedFilter = (val, setReAprovedFilterAction) => {
+const setReAprovedFilter = (val, setReAprovedFilterAction, getCombinedOrders) => {
   setReAprovedFilterAction(val);
+  getCombinedOrders();
 }
 
 const Grid = (props) => {
@@ -1155,7 +1156,7 @@ const Grid = (props) => {
         style={{ height: '54px' }}
         title='Combined Orders'
         extra={[
-          <Switch key="switch" checkedChildren="Re-Aproved Invoices" unCheckedChildren="Re-Aproved Invoices" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction)} />,
+          <Switch key="switch" checkedChildren="Re-Aproved Invoices" unCheckedChildren="Re-Aproved Invoices" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getCombinedOrders)} />,
           <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);
