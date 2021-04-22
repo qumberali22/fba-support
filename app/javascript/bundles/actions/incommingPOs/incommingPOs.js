@@ -20,12 +20,40 @@ export const getAddresses = () => (dispatch, getState) => {
     dispatch({ type: "GOT_ADDRESSES", payload: { data } });
   }).catch((error) => {
     notification.error({
-      message: "Get Request",
+      message: "GET REQUEST",
       description: error.message,
       top: 65,
     });
   });
 };
+
+export const getReceivingStats = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_RECEIVING_STATS_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/po_data_stats',
+  }).then(({ data }) => {
+    const { status, stats, message } = data || {};
+    if (status == 200) {
+      return dispatch({ type: 'GET_RECEIVING_STATS_SUCCESS', payload: { stats } })
+    } else {
+      notification.error({
+        message: 'GET RECEIVING STATS',
+        description: message || 'GET RECEIVING STATS FAILED',
+        top: 65
+      });
+      return dispatch({ type: 'GET_RECEIVING_STATS_FAILED' })
+
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'GET RECEIVING STATS',
+      description: error.message || 'GET RECEIVING STATS FAILED',
+      top: 65
+    });
+    return dispatch({ type: 'GET_RECEIVING_STATS_FAILED' })
+  })
+}
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   const page = pageNumber;
@@ -37,18 +65,18 @@ export const setPageSize = (perPage) => (dispatch) => {
 };
 
 export const setFilter = (field, keyword) => (dispatch, getState) => {
-  const {filters} = getState().incommingPOs;
-  const filterIndex = findIndex(filters, {field});
-  if(filterIndex !== -1){
-    if(!keyword){
-      filters.splice(filterIndex , 1)
-    }else{
+  const { filters } = getState().incommingPOs;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex !== -1) {
+    if (!keyword) {
+      filters.splice(filterIndex, 1)
+    } else {
       filters[filterIndex].value = keyword;
     }
-  }else if(keyword){
-    filters.push({field, value: keyword});
+  } else if (keyword) {
+    filters.push({ field, value: keyword });
   }
-  dispatch({type: 'SET_FILTER'})
+  dispatch({ type: 'SET_FILTER' })
 }
 
 export const addPOSIndecies = (poId) => (dispatch) => {
@@ -68,7 +96,7 @@ export const addPOSIndecies = (poId) => (dispatch) => {
     dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
   }).catch((error) => {
     notification.error({
-      message: "PATCH Request",
+      message: "PATCH REQUEST",
       description: error.message,
       top: 65,
     });

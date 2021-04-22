@@ -254,7 +254,10 @@ Rails.application.routes.draw do
       resources :file_uploads do
         collection do
           get :presiged_url
+          get :presigned_url_for_lister
           post :initiate_file_processing
+          post :submit_walmart_file
+          post :potential_matches
         end
         member do
           get :processing
@@ -300,27 +303,31 @@ Rails.application.routes.draw do
           delete :remove_account
           get :all_users
           post :add_lms_id
+          get :referral_users
         end
 
         member do
           put :add_credit
           get :credit_summary
+          put :cc_info
         end
       end
       resources :charges do
         member do
           get :by_user
-          delete :delete_card
         end
         collection do
           post :update_default_card
           post :create_customer
           post :update_customer
           post :add_card
+          post :add_bank
           post :create_charge
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
+          delete :delete_card
+          post :charge_subscription_manually
         end
       end
       resources :distro_charges do
@@ -343,6 +350,11 @@ Rails.application.routes.draw do
           post :generate_bank_account
         end
       end
+
+      get '/quickbooks_auth' => 'users#quickbooks_auth'
+      get '/distro_quickbooks_auth' => 'users#distro_quickbooks_auth'
+      get '/logistics_quickbooks_auth' => 'users#logistics_quickbooks_auth'
+      get '/ss_new_jersey_inc_quickbooks_auth' => 'users#ss_new_jersey_inc_quickbooks_auth'
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
@@ -426,6 +438,7 @@ Rails.application.routes.draw do
           get :items_after_approval
           get :presigned_url
           get :users
+          get :po_data_stats
         end
         member do
           post :send_email
@@ -613,9 +626,57 @@ Rails.application.routes.draw do
           get :users
         end
       end
-      resources :drop_ships,  only: [:index, :create, :update, :destroy]
+      resources :drop_ships,  only: [:index, :create, :update, :destroy] do
+        collection do
+          get :orders
+          get :combine_stats
+          patch :update_user_status_and_card
+        end
+        member do
+          put :walmart_account_status
+        end
+      end
 
+      resources :mws_order_items,  only: [:update]
       resources :order_invoices, only: [:update]
+      resources :qb_subscriptions, only: [:index, :create, :update, :destroy] do
+        collection do
+          get :plans
+        end
+      end
+
+      resources :vendor_items do
+        member do
+          put :dimensions
+        end
+      end
+
+    end
+    namespace :v3 do
+      resources :files do
+        collection do
+          get :fetch_all_users_clients
+          patch :update_mws_key_status
+          post :vendorasin_bulk_import
+          get :vendorasins_without_outter_category
+          get :vendorasins_with_outter_category
+          get :vendorasins
+          get :file_object
+          patch :update_service_time
+          patch :update_error_message
+          get :vendorasin_using_id_values
+          post :vendoritem_bulk_import
+          get :vendoritems
+          patch :update_output_url
+          post :brand_bulk_import
+          post :product_type_bulk_import
+          post :vendorasin_bulk_import_igonre
+          post :vendorasin_bulk_update_fees
+          patch :update_file_progress
+          patch :update_file_progress_status
+          patch :update_ecs_task_id
+        end
+      end
     end
   end
 
@@ -753,6 +814,7 @@ Rails.application.routes.draw do
 
   get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
   get '/api/v2/repricer/product/user/:user_id/seller-sku/:seller_sku' => 'api/v2/repricer#product_details_graph'
+  put '/api/v2/repricer/strategy/:strategy_id/user/:user_id' => 'api/v2/repricer#assign_default_strategy'
   get '/api/v2/repricer/product/user/:user_id/stats' => 'api/v2/repricer#all_product_stats'
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
@@ -775,9 +837,15 @@ Rails.application.routes.draw do
   get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
   get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
+  get '/react/reprice/user-guide' => 'react/reprice#user_guide'
+  get '/react/reprice/walk-through' => 'react/reprice#walk_through'
+  get '/react/lister/upload' => 'react/lister#index'
+  get '/react/lister/inventory' => 'react/lister#inventory'
+  get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
+
+  get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
-  get '/react/drop-ships' => 'react/drop_ships#drop_ships_grid'
 
   namespace :react do
     resources :seller_skus do

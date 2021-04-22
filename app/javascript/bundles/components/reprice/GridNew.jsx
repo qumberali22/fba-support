@@ -1,6 +1,6 @@
 import React from 'react';
 import { Steps, Icon, PageHeader, Input, Select, Switch, Button, Form, Spin, Card } from 'antd';
-import { round } from 'lodash';
+import { round, isEmpty } from 'lodash';
 
 const { Step } = Steps;
 const { Option } = Select;
@@ -21,6 +21,7 @@ const MONTHLY_STORAGE_FEE = {
 
 class Grid extends React.Component {
   state = {
+    disableDone: false,
     showSyncSpin: false,
     currentStep: 0,
     allShown: false,
@@ -58,9 +59,7 @@ class Grid extends React.Component {
 
   componentDidMount() {
     this.props.getProduct();
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    strategyID = formattedQueryString[4];
+    strategyID = this.props.match.params.id;
 
     if (strategyID !== '+') {
       this.props.getStrategy(strategyID)
@@ -99,77 +98,77 @@ class Grid extends React.Component {
     //   fieldsData.buyboxOffer = hashFromBackend.buyBoxThenLowest.buyBox;
     //   fieldsData.lowestOffer = hashFromBackend.buyBoxThenLowest.lowest;
     // }
-
-    // Particular Competition
-    fieldsData.defaultRepricingStrategy = hashFromBackend.settings.default.operator;
-    if(hashFromBackend.settings.default.operator !== '=') {
-      this.setState({ defaultCompetitorFieldFlag: true });
-      fieldsData.defaultRepricingValue = hashFromBackend.settings.default.changePrice;
-      fieldsData.defaultRepricingUnit = hashFromBackend.settings.default.priceType;
-    } else {
-      this.setState({ defaultCompetitorFieldFlag: false });
-    }
-
-    if(hashFromBackend.settings.amazon) {
-      this.setState({ competeDifferentlyWithAmazon: true });
-      fieldsData.amazonRepricingStrategy = hashFromBackend.settings.amazon.operator;
-      if(hashFromBackend.settings.amazon.operator !== '=') {
-        this.setState({ amazonCompetitorFieldFlag: true });
-        fieldsData.amazonRepricingValue = hashFromBackend.settings.amazon.changePrice;
-        fieldsData.amazonRepricingUnit = hashFromBackend.settings.amazon.priceType;
+    if (!['binarySearch', 'algVersionII'].includes(hashFromBackend.competitionType)) {
+      // Particular Competition
+      fieldsData.defaultRepricingStrategy = hashFromBackend.settings.default.operator;
+      if (hashFromBackend.settings.default.operator !== '=') {
+        this.setState({ defaultCompetitorFieldFlag: true });
+        fieldsData.defaultRepricingValue = hashFromBackend.settings.default.changePrice;
+        fieldsData.defaultRepricingUnit = hashFromBackend.settings.default.priceType;
       } else {
-        this.setState({ amazonCompetitorFieldFlag: false });
+        this.setState({ defaultCompetitorFieldFlag: false });
       }
-    }
 
-    if(hashFromBackend.settings.fba) {
-      this.setState({ competeDifferentlyWithFBA: true });
-      fieldsData.fbaRepricingStrategy = hashFromBackend.settings.fba.operator;
-      if(hashFromBackend.settings.fba.operator !== '=') {
-        this.setState({ fbaCompetitorFieldFlag: true });
-        fieldsData.fbaRepricingValue = hashFromBackend.settings.fba.changePrice;
-        fieldsData.fbaRepricingUnit = hashFromBackend.settings.fba.priceType;
-      } else {
-        this.setState({ fbaCompetitorFieldFlag: false });
+      if (hashFromBackend.settings.amazon) {
+        this.setState({ competeDifferentlyWithAmazon: true });
+        fieldsData.amazonRepricingStrategy = hashFromBackend.settings.amazon.operator;
+        if (hashFromBackend.settings.amazon.operator !== '=') {
+          this.setState({ amazonCompetitorFieldFlag: true });
+          fieldsData.amazonRepricingValue = hashFromBackend.settings.amazon.changePrice;
+          fieldsData.amazonRepricingUnit = hashFromBackend.settings.amazon.priceType;
+        } else {
+          this.setState({ amazonCompetitorFieldFlag: false });
+        }
       }
-    }
 
-    if(hashFromBackend.settings.fbm) {
-      this.setState({ competeDifferentlyWithFBM: true });
-      fieldsData.fbmRepricingStrategy = hashFromBackend.settings.fbm.operator;
-      if(hashFromBackend.settings.fbm.operator !== '=') {
-        this.setState({ fbmCompetitorFieldFlag: true });
-        fieldsData.fbmRepricingValue = hashFromBackend.settings.fbm.changePrice;
-        fieldsData.fbmRepricingUnit = hashFromBackend.settings.fbm.priceType;
-      } else {
-        this.setState({ fbmCompetitorFieldFlag: false });
+      if (hashFromBackend.settings.fba) {
+        this.setState({ competeDifferentlyWithFBA: true });
+        fieldsData.fbaRepricingStrategy = hashFromBackend.settings.fba.operator;
+        if (hashFromBackend.settings.fba.operator !== '=') {
+          this.setState({ fbaCompetitorFieldFlag: true });
+          fieldsData.fbaRepricingValue = hashFromBackend.settings.fba.changePrice;
+          fieldsData.fbaRepricingUnit = hashFromBackend.settings.fba.priceType;
+        } else {
+          this.setState({ fbaCompetitorFieldFlag: false });
+        }
       }
-    }
 
-    // Buybox Winner
-    // fieldsData.competeWith = hashFromBackend.buyBoxWinner.type;
-    // if(hashFromBackend.buyBoxWinner.type === 'dontReprice') {
-    //   this.setState({ repricingFieldsInBuyboxWinnerSectionFlag: false });
-    // } else {
+      if (hashFromBackend.settings.fbm) {
+        this.setState({ competeDifferentlyWithFBM: true });
+        fieldsData.fbmRepricingStrategy = hashFromBackend.settings.fbm.operator;
+        if (hashFromBackend.settings.fbm.operator !== '=') {
+          this.setState({ fbmCompetitorFieldFlag: true });
+          fieldsData.fbmRepricingValue = hashFromBackend.settings.fbm.changePrice;
+          fieldsData.fbmRepricingUnit = hashFromBackend.settings.fbm.priceType;
+        } else {
+          this.setState({ fbmCompetitorFieldFlag: false });
+        }
+      }
 
-    //   if(hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.dontReprice) {
-    //     this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: false });
-    //     fieldsData.offerBelowEqualToBuyBoxStrategy = 'dontReprice'
-    //   } else if (hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.competeAccordingToSeller) {
-    //     this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: false });
-    //     fieldsData.offerBelowEqualToBuyBoxStrategy = 'competeToHigherCompetition'
-    //   } else {
-    //     fieldsData.offerBelowEqualToBuyBoxStrategy = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.operator;
-    //     if(hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.operator !== '=') {
-    //       this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: true });
-    //       fieldsData.offerBelowEqualToBuyBoxValue = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.changePrice;
-    //       fieldsData.offerBelowEqualToBuyBoxUnit = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.priceType;
-    //     } else {
-    //       this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: false });
-    //     }
-    //   }
+      // Buybox Winner
+      // fieldsData.competeWith = hashFromBackend.buyBoxWinner.type;
+      // if(hashFromBackend.buyBoxWinner.type === 'dontReprice') {
+      //   this.setState({ repricingFieldsInBuyboxWinnerSectionFlag: false });
+      // } else {
 
-      if(hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.dontReprice) {
+      //   if(hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.dontReprice) {
+      //     this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: false });
+      //     fieldsData.offerBelowEqualToBuyBoxStrategy = 'dontReprice'
+      //   } else if (hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.competeAccordingToSeller) {
+      //     this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: false });
+      //     fieldsData.offerBelowEqualToBuyBoxStrategy = 'competeToHigherCompetition'
+      //   } else {
+      //     fieldsData.offerBelowEqualToBuyBoxStrategy = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.operator;
+      //     if(hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.operator !== '=') {
+      //       this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: true });
+      //       fieldsData.offerBelowEqualToBuyBoxValue = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.changePrice;
+      //       fieldsData.offerBelowEqualToBuyBoxUnit = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxExists.priceType;
+      //     } else {
+      //       this.setState({ buyboxWinnerSectionAnyBuyboxOfferFieldFlag: false });
+      //     }
+      //   }
+
+      if (hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.dontReprice) {
         this.setState({ acquiredBuyBoxFieldFlag: false });
         fieldsData.noOfferBelowEqualToBuyBoxStrategy = 'dontReprice'
       } else if (hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.competeAccordingToSeller) {
@@ -177,7 +176,7 @@ class Grid extends React.Component {
         fieldsData.noOfferBelowEqualToBuyBoxStrategy = 'competeToHigherCompetition'
       } else {
         fieldsData.noOfferBelowEqualToBuyBoxStrategy = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.operator;
-        if(hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.operator !== '=') {
+        if (hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.operator !== '=') {
           this.setState({ acquiredBuyBoxFieldFlag: true });
           fieldsData.noOfferBelowEqualToBuyBoxValue = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.changePrice;
           fieldsData.noOfferBelowEqualToBuyBoxUnit = hashFromBackend.buyBoxWinner.byCompetition.competitionBelowBuyBoxNotExists.priceType;
@@ -185,118 +184,115 @@ class Grid extends React.Component {
           this.setState({ acquiredBuyBoxFieldFlag: false });
         }
       }
-    // }
+      // }
 
-    // Exclude Sellers
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ratingLessThan){
-    //   fieldsData.sellerRating = hashFromBackend.excludeSeller.ratingLessThan;
-    // }
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.feedbackCountLessThan){
-    //   fieldsData.sellerFeedbackCount = hashFromBackend.excludeSeller.feedbackCountLessThan;
-    // }
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.byIds && hashFromBackend.excludeSeller.byIds.length !== 0) {
-    //   let idsString = '';
-    //   for(let i = 0; i < hashFromBackend.excludeSeller.byIds.length; i++) {
-    //     idsString = idsString + hashFromBackend.excludeSeller.byIds[i];
-    //     if(i !== hashFromBackend.excludeSeller.byIds.length - 1) {
-    //       idsString = idsString + ', ';
-    //     }
-    //   }
-    //   fieldsData.sellerIdWantToCompeteWith = idsString;
-    //   // fieldsData.sellerIdWantToCompeteWith = hashFromBackend.excludeSeller.byIds.toString();
-    // }
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ifAmazon) {
-    //   fieldsData.ifAmazon = true;
-    //   this.setState({ excludeSellerSectionIfAmazon: true });
-    // }
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ifAmazonWarehouse) {
-    //   fieldsData.amazonWarehouseDeals = true;
-    //   this.setState({ excludeSellerSectionAmazonWarehouseDeals: true });
-    // }
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.withFreeShipping) {
-    //   fieldsData.withFreeShipping = true;
-    //   this.setState({ excludeSellerSectionWithFreeShipping: true });
-    // }
-    // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ignoreBackordered) {
-    //   fieldsData.ignoreBackordered = true;
-    //   this.setState({ excludeSellerSectionIgnoreBackordered: true });
-    // }
+      // Exclude Sellers
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ratingLessThan){
+      //   fieldsData.sellerRating = hashFromBackend.excludeSeller.ratingLessThan;
+      // }
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.feedbackCountLessThan){
+      //   fieldsData.sellerFeedbackCount = hashFromBackend.excludeSeller.feedbackCountLessThan;
+      // }
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.byIds && hashFromBackend.excludeSeller.byIds.length !== 0) {
+      //   let idsString = '';
+      //   for(let i = 0; i < hashFromBackend.excludeSeller.byIds.length; i++) {
+      //     idsString = idsString + hashFromBackend.excludeSeller.byIds[i];
+      //     if(i !== hashFromBackend.excludeSeller.byIds.length - 1) {
+      //       idsString = idsString + ', ';
+      //     }
+      //   }
+      //   fieldsData.sellerIdWantToCompeteWith = idsString;
+      //   // fieldsData.sellerIdWantToCompeteWith = hashFromBackend.excludeSeller.byIds.toString();
+      // }
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ifAmazon) {
+      //   fieldsData.ifAmazon = true;
+      //   this.setState({ excludeSellerSectionIfAmazon: true });
+      // }
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ifAmazonWarehouse) {
+      //   fieldsData.amazonWarehouseDeals = true;
+      //   this.setState({ excludeSellerSectionAmazonWarehouseDeals: true });
+      // }
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.withFreeShipping) {
+      //   fieldsData.withFreeShipping = true;
+      //   this.setState({ excludeSellerSectionWithFreeShipping: true });
+      // }
+      // if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ignoreBackordered) {
+      //   fieldsData.ignoreBackordered = true;
+      //   this.setState({ excludeSellerSectionIgnoreBackordered: true });
+      // }
 
-    // Extremes
+      // Extremes
 
-    // belowMinimum
-    this.setState({ extremeSectionOfferBelowYourMinimumPrice: hashFromBackend.belowMinimum.type });
-    if(hashFromBackend.belowMinimum.type === 'byCompetition') {
-      if(hashFromBackend.belowMinimum.byCompetition.competeAccordingToSeller) {
-        this.setState({ extremeSectionBelowMinimumPriceFieldFlag: false });
-        fieldsData.offerBelowYourMinimumPriceStrategy = 'competeAccordingToCompetitor';
-      } else if(hashFromBackend.belowMinimum.byCompetition.operator === '=') {
-        this.setState({ extremeSectionBelowMinimumPriceFieldFlag: false });
-        fieldsData.offerBelowYourMinimumPriceStrategy = '=';
-      } else {
-        this.setState({ extremeSectionBelowMinimumPriceFieldFlag: true });
-        fieldsData.offerBelowYourMinimumPriceStrategy = hashFromBackend.belowMinimum.byCompetition.operator;
-        fieldsData.offerBelowYourMinimumPriceValue = hashFromBackend.belowMinimum.byCompetition.changePrice;
-        fieldsData.offerBelowYourMinimumPriceUnit = hashFromBackend.belowMinimum.byCompetition.priceType;
+      // belowMinimum
+      this.setState({ extremeSectionOfferBelowYourMinimumPrice: hashFromBackend.belowMinimum.type });
+      if (hashFromBackend.belowMinimum.type === 'byCompetition') {
+        if (hashFromBackend.belowMinimum.byCompetition.competeAccordingToSeller) {
+          this.setState({ extremeSectionBelowMinimumPriceFieldFlag: false });
+          fieldsData.offerBelowYourMinimumPriceStrategy = 'competeAccordingToCompetitor';
+        } else if (hashFromBackend.belowMinimum.byCompetition.operator === '=') {
+          this.setState({ extremeSectionBelowMinimumPriceFieldFlag: false });
+          fieldsData.offerBelowYourMinimumPriceStrategy = '=';
+        } else {
+          this.setState({ extremeSectionBelowMinimumPriceFieldFlag: true });
+          fieldsData.offerBelowYourMinimumPriceStrategy = hashFromBackend.belowMinimum.byCompetition.operator;
+          fieldsData.offerBelowYourMinimumPriceValue = hashFromBackend.belowMinimum.byCompetition.changePrice;
+          fieldsData.offerBelowYourMinimumPriceUnit = hashFromBackend.belowMinimum.byCompetition.priceType;
+        }
       }
-    }
 
-    // aboveMaximum
-    this.setState({ extremeSectionOfferAboveYourMaximumPrice: hashFromBackend.aboveMaximum.type });
-    if(hashFromBackend.aboveMaximum.type === 'byCompetition') {
-      if(hashFromBackend.aboveMaximum.byCompetition.competeAccordingToSeller) {
-        this.setState({ extremeSectionAboveMaximumPriceFieldFlag: false });
-        fieldsData.offerAboveYourMaximumPriceStrategy = 'competeAccordingToCompetitor';
-      } else if(hashFromBackend.aboveMaximum.byCompetition.operator === '=') {
-        this.setState({ extremeSectionAboveMaximumPriceFieldFlag: false });
-        fieldsData.offerAboveYourMaximumPriceStrategy = '=';
-      } else {
-        this.setState({ extremeSectionAboveMaximumPriceFieldFlag: true });
-        fieldsData.offerAboveYourMaximumPriceStrategy = hashFromBackend.aboveMaximum.byCompetition.operator;
-        fieldsData.offerAboveYourMaximumPriceValue = hashFromBackend.aboveMaximum.byCompetition.changePrice;
-        fieldsData.offerAboveYourMaximumPriceUnit = hashFromBackend.aboveMaximum.byCompetition.priceType;
+      // aboveMaximum
+      this.setState({ extremeSectionOfferAboveYourMaximumPrice: hashFromBackend.aboveMaximum.type });
+      if (hashFromBackend.aboveMaximum.type === 'byCompetition') {
+        if (hashFromBackend.aboveMaximum.byCompetition.competeAccordingToSeller) {
+          this.setState({ extremeSectionAboveMaximumPriceFieldFlag: false });
+          fieldsData.offerAboveYourMaximumPriceStrategy = 'competeAccordingToCompetitor';
+        } else if (hashFromBackend.aboveMaximum.byCompetition.operator === '=') {
+          this.setState({ extremeSectionAboveMaximumPriceFieldFlag: false });
+          fieldsData.offerAboveYourMaximumPriceStrategy = '=';
+        } else {
+          this.setState({ extremeSectionAboveMaximumPriceFieldFlag: true });
+          fieldsData.offerAboveYourMaximumPriceStrategy = hashFromBackend.aboveMaximum.byCompetition.operator;
+          fieldsData.offerAboveYourMaximumPriceValue = hashFromBackend.aboveMaximum.byCompetition.changePrice;
+          fieldsData.offerAboveYourMaximumPriceUnit = hashFromBackend.aboveMaximum.byCompetition.priceType;
+        }
+      }
+
+      // noCompetitor
+      this.setState({ extremeSectionNoCompetitor: hashFromBackend.noCompetitor.type });
+      if (hashFromBackend.noCompetitor.type === 'byCompetition') {
+        if (hashFromBackend.noCompetitor.byCompetition.competeAccordingToSeller) {
+          this.setState({ extremeSectionNoCompetitorFieldFlag: false });
+          fieldsData.noCompetitorPriceStrategy = 'competeAccordingToCompetitor';
+        } else if (hashFromBackend.noCompetitor.byCompetition.operator === '=') {
+          this.setState({ extremeSectionNoCompetitorFieldFlag: false });
+          fieldsData.noCompetitorPriceStrategy = '=';
+        } else {
+          this.setState({ extremeSectionNoCompetitorFieldFlag: true });
+          fieldsData.noCompetitorPriceStrategy = hashFromBackend.noCompetitor.byCompetition.operator;
+          fieldsData.noCompetitorPriceValue = hashFromBackend.noCompetitor.byCompetition.changePrice;
+          fieldsData.noCompetitorPriceUnit = hashFromBackend.noCompetitor.byCompetition.priceType;
+        }
+      }
+      // You Are Only Seller
+      if (hashFromBackend.ifYouAreOnlySeller) {
+        this.setState({ extremeSectionOnlySeller: hashFromBackend.ifYouAreOnlySeller });
       }
     }
     
-    // noCompetitor
-    this.setState({ extremeSectionNoCompetitor: hashFromBackend.noCompetitor.type });
-    if(hashFromBackend.noCompetitor.type === 'byCompetition') {
-      if(hashFromBackend.noCompetitor.byCompetition.competeAccordingToSeller) {
-        this.setState({ extremeSectionNoCompetitorFieldFlag: false });
-        fieldsData.noCompetitorPriceStrategy = 'competeAccordingToCompetitor';
-      } else if(hashFromBackend.noCompetitor.byCompetition.operator === '=') {
-        this.setState({ extremeSectionNoCompetitorFieldFlag: false });
-        fieldsData.noCompetitorPriceStrategy = '=';
-      } else {
-        this.setState({ extremeSectionNoCompetitorFieldFlag: true });
-        fieldsData.noCompetitorPriceStrategy = hashFromBackend.noCompetitor.byCompetition.operator;
-        fieldsData.noCompetitorPriceValue = hashFromBackend.noCompetitor.byCompetition.changePrice;
-        fieldsData.noCompetitorPriceUnit = hashFromBackend.noCompetitor.byCompetition.priceType;
-      }
-    }
-    // You Are Only Seller
-    if(hashFromBackend.ifYouAreOnlySeller) {
-      this.setState({ extremeSectionOnlySeller: hashFromBackend.ifYouAreOnlySeller });
-    }
-
     // Min Max Pricing Section
     if (hashFromBackend.minMaxPricing) {
       this.setState({ profitType: hashFromBackend.minMaxPricing.profitType });
       if(hashFromBackend.minMaxPricing.profitType !== 'manualPricing') {
         fieldsData.minimumProfit = hashFromBackend.minMaxPricing.minimumProfit;
         fieldsData.maximumProfit = hashFromBackend.minMaxPricing.maximumProfit;
-        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee ? hashFromBackend.minMaxPricing.fixedFee : '';
+        fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee;
       }
     } else {
       this.setState({ profitType: null });
     }
 
     // Assign All Product Section
-    if (hashFromBackend.assignAllProduct) {
-      this.setState({ assignAllProduct: true });
-    } else {
-      this.setState({ assignAllProduct: false });
-    }
+    this.setState({ assignAllProduct: !!hashFromBackend.assignAllProduct });
 
     return fieldsData;
   }
@@ -338,10 +334,11 @@ class Grid extends React.Component {
     //   modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
     //   modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
     } else {
+      const { minimumProfit, maximumProfit , fixedFee } = values;
       modifiedValues.minMaxPricingOperator = '%';
-      modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
-      modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
-      modifiedValues.fixedFee = parseFloat(values.fixedFee);
+      modifiedValues.minimumProfit = parseFloat(minimumProfit);
+      modifiedValues.maximumProfit = parseFloat(maximumProfit);
+      modifiedValues.fixedFee = isEmpty(fixedFee) ? 0 : parseFloat(fixedFee);
     }
 
     if (assignAllProduct) {
@@ -360,194 +357,195 @@ class Grid extends React.Component {
       name: values.strategyName,
       competitionType: values.competitionType,
     }
-    
-    // Competition
-    if(values.competitionType === 'onlyBuyBox') {
-      hashForBackend.onlyBuyBox = { buyBox: 'all'/*values.buyboxOffer*/ };
-    } else if(values.competitionType === 'onlyLowest') {
-    hashForBackend.onlyLowest = { lowest: 'all'/*values.lowestOffer*/ };
-    // } else if(values.competitionType === 'buyBoxThenLowest') {
-    //   hashForBackend.buyBoxThenLowest = {
-    //     buyBox: values.buyboxOffer,
-    //     lowest: values.lowestOffer
-    //   }
-    }
 
-    // Particular Competition
-    const settings = {};
-    const defaults = {
-      operator: values.defaultRepricingStrategy
-    };
+    if (!['binarySearch', 'algVersionII'].includes(values.competitionType)) {
+      // Competition
+      if (values.competitionType === 'onlyBuyBox') {
+        hashForBackend.onlyBuyBox = { buyBox: 'all'/*values.buyboxOffer*/ };
+      } else if (values.competitionType === 'onlyLowest') {
+        hashForBackend.onlyLowest = { lowest: 'all'/*values.lowestOffer*/ };
+        // } else if(values.competitionType === 'buyBoxThenLowest') {
+        //   hashForBackend.buyBoxThenLowest = {
+        //     buyBox: values.buyboxOffer,
+        //     lowest: values.lowestOffer
+        //   }
+      }
 
-    if(values.defaultRepricingStrategy !== '=') {
-      defaults.changePrice = parseFloat(values.defaultRepricingValue);
-      defaults.priceType = values.defaultRepricingUnit;
-    }
-    settings.default = { ...defaults };
-    if(values.amazonRepricingStrategy) {
-      const amazon = {
-        operator: values.amazonRepricingStrategy
-      }
-      if(values.amazonRepricingStrategy !== '=') {
-        amazon.changePrice = parseFloat(values.amazonRepricingValue);
-        amazon.priceType = values.amazonRepricingUnit;
-      }
-      settings.amazon = amazon;
-    }
-    if(values.fbaRepricingStrategy) {
-      const fba = {
-        operator: values.fbaRepricingStrategy
-      }
-      if(values.fbaRepricingStrategy !== '=') {
-        fba.changePrice = parseFloat(values.fbaRepricingValue);
-        fba.priceType = values.fbaRepricingUnit;
-      }
-      settings.fba = fba;
-    }
-    if(values.fbmRepricingStrategy) {
-      const fbm = {
-        operator: values.fbmRepricingStrategy
-      }
-      if(values.fbmRepricingStrategy !== '=') {
-        fbm.changePrice = parseFloat(values.fbmRepricingValue);
-        fbm.priceType = values.fbmRepricingUnit;
-      }
-      settings.fbm = fbm;
-    }
-    
-    hashForBackend.settings = settings;
-    
-    // Buy Box Winner
-    const buyBoxWinner = {
-      // type: values.competeWith
-      type: 'All'
-    };
-    if(values.competeWith !== 'dontReprice') {
-      const byCompetition = {};
-      const competitionBelowBuyBoxExists = {};
-      const competitionBelowBuyBoxNotExists = {};
+      // Particular Competition
+      const settings = {};
+      const defaults = {
+        operator: values.defaultRepricingStrategy
+      };
 
-      // if(values.offerBelowEqualToBuyBoxStrategy === 'dontReprice') {
-      //   competitionBelowBuyBoxExists.dontReprice = true;
-      // } else if(values.offerBelowEqualToBuyBoxStrategy === 'competeToHigherCompetition') {
-      //   competitionBelowBuyBoxExists.competeAccordingToSeller = true;
-      // } else {
-      //   competitionBelowBuyBoxExists.operator = values.offerBelowEqualToBuyBoxStrategy;
-      //   if(values.offerBelowEqualToBuyBoxStrategy !== '=') {
-      //     competitionBelowBuyBoxExists.changePrice = parseFloat(values.offerBelowEqualToBuyBoxValue);
-      //     competitionBelowBuyBoxExists.priceType = values.offerBelowEqualToBuyBoxUnit;
-      //   }
-      // }
-
-      competitionBelowBuyBoxExists.dontReprice = true;
-      byCompetition.competitionBelowBuyBoxExists = competitionBelowBuyBoxExists;
-
-      if(values.noOfferBelowEqualToBuyBoxStrategy === 'dontReprice') {
-        competitionBelowBuyBoxNotExists.dontReprice = true;
-      } else if(values.noOfferBelowEqualToBuyBoxStrategy === 'competeToHigherCompetition') {
-        competitionBelowBuyBoxNotExists.competeAccordingToSeller = true;
-      } else {
-        competitionBelowBuyBoxNotExists.operator = values.noOfferBelowEqualToBuyBoxStrategy;
-        if(values.noOfferBelowEqualToBuyBoxStrategy !== '=') {
-          competitionBelowBuyBoxNotExists.changePrice = parseFloat(values.noOfferBelowEqualToBuyBoxValue);
-          competitionBelowBuyBoxNotExists.priceType = values.noOfferBelowEqualToBuyBoxUnit;
+      if (values.defaultRepricingStrategy !== '=') {
+        defaults.changePrice = parseFloat(values.defaultRepricingValue);
+        defaults.priceType = values.defaultRepricingUnit;
+      }
+      settings.default = { ...defaults };
+      if (values.amazonRepricingStrategy) {
+        const amazon = {
+          operator: values.amazonRepricingStrategy
         }
+        if (values.amazonRepricingStrategy !== '=') {
+          amazon.changePrice = parseFloat(values.amazonRepricingValue);
+          amazon.priceType = values.amazonRepricingUnit;
+        }
+        settings.amazon = amazon;
       }
-      byCompetition.competitionBelowBuyBoxNotExists = competitionBelowBuyBoxNotExists;
-      buyBoxWinner.byCompetition = byCompetition;
-    }
-    hashForBackend.buyBoxWinner = buyBoxWinner;
-
-    // Exclude Sellers
-    // const excludeSeller = {};
-    
-    // if(values.sellerRating){
-    //   excludeSeller.ratingLessThan = parseFloat(values.sellerRating);
-    // }
-    // if(values.sellerFeedbackCount){
-    //   excludeSeller.feedbackCountLessThan = parseFloat(values.sellerFeedbackCount);
-    // }
-    // if(values.sellerIdWantToCompeteWith){
-    //   const splitedIds = values.sellerIdWantToCompeteWith.split(',');
-    //   const trimedIds = splitedIds.map((id) => id.trim());
-    //   const filteredIds = trimedIds.filter((id) => { if(id) return true; });
-    //   excludeSeller.byIds = filteredIds;
-    // }
-    // if(values.ifAmazon){
-    //   excludeSeller.ifAmazon = true;
-    // }
-    // if(values.amazonWarehouseDeals){
-    //   excludeSeller.ifAmazonWarehouse = true;
-    // }
-    // if(values.withFreeShipping){
-    //   excludeSeller.withFreeShipping = true;
-    // }
-    // if(values.ignoreBackordered){
-    //   excludeSeller.ignoreBackordered = true;
-    // }
-    // hashForBackend.excludeSeller = excludeSeller;
-
-    // Extremes
-    // belowMinimum
-    const belowMinimum = {
-      type: values.offerBelowYourMinimumPrice
-    };
-    if(values.offerBelowYourMinimumPrice === 'byCompetition') {
-      const byCompetition = {}
-      if(values.offerBelowYourMinimumPriceStrategy === 'competeAccordingToCompetitor') {
-        byCompetition.competeAccordingToSeller = true;
-      } else if(values.offerBelowYourMinimumPriceStrategy === '=') {
-        byCompetition.operator = values.offerBelowYourMinimumPriceStrategy;
-      } else {
-        byCompetition.operator = values.offerBelowYourMinimumPriceStrategy;
-        byCompetition.changePrice = parseFloat(values.offerBelowYourMinimumPriceValue);
-        byCompetition.priceType = values.offerBelowYourMinimumPriceUnit;
+      if (values.fbaRepricingStrategy) {
+        const fba = {
+          operator: values.fbaRepricingStrategy
+        }
+        if (values.fbaRepricingStrategy !== '=') {
+          fba.changePrice = parseFloat(values.fbaRepricingValue);
+          fba.priceType = values.fbaRepricingUnit;
+        }
+        settings.fba = fba;
       }
-      belowMinimum.byCompetition = byCompetition;
-    }
-    hashForBackend.belowMinimum = belowMinimum;
-
-    // aboveMaximum
-    const aboveMaximum = {
-      type: values.offerAboveYourMaximumPrice
-    };
-    if(values.offerAboveYourMaximumPrice === 'byCompetition') {
-      const byCompetition = {}
-      if(values.offerAboveYourMaximumPriceStrategy === 'competeAccordingToCompetitor') {
-        byCompetition.competeAccordingToSeller = true;
-      } else if(values.offerAboveYourMaximumPriceStrategy === '=') {
-        byCompetition.operator = values.offerAboveYourMaximumPriceStrategy;
-      } else {
-        byCompetition.operator = values.offerAboveYourMaximumPriceStrategy;
-        byCompetition.changePrice = parseFloat(values.offerAboveYourMaximumPriceValue);
-        byCompetition.priceType = values.offerAboveYourMaximumPriceUnit;
+      if (values.fbmRepricingStrategy) {
+        const fbm = {
+          operator: values.fbmRepricingStrategy
+        }
+        if (values.fbmRepricingStrategy !== '=') {
+          fbm.changePrice = parseFloat(values.fbmRepricingValue);
+          fbm.priceType = values.fbmRepricingUnit;
+        }
+        settings.fbm = fbm;
       }
-      aboveMaximum.byCompetition = byCompetition;
-    }
-    hashForBackend.aboveMaximum = aboveMaximum;
 
-    // noCompetitor
-    const noCompetitor = {
-      type: values.extremeSectionNoCompetitor
-    };
-    if(values.extremeSectionNoCompetitor === 'byCompetition') {
-      const byCompetition = {}
-      if(values.noCompetitorPriceStrategy === 'competeAccordingToCompetitor') {
-        byCompetition.competeAccordingToSeller = true;
-      } else if(values.noCompetitorPriceStrategy === '=') {
-        byCompetition.operator = values.noCompetitorPriceStrategy;
-      } else {
-        byCompetition.operator = values.noCompetitorPriceStrategy;
-        byCompetition.changePrice = parseFloat(values.noCompetitorPriceValue);
-        byCompetition.priceType = values.noCompetitorPriceUnit;
+      hashForBackend.settings = settings;
+
+      // Buy Box Winner
+      const buyBoxWinner = {
+        // type: values.competeWith
+        type: 'All'
+      };
+      if (values.competeWith !== 'dontReprice') {
+        const byCompetition = {};
+        const competitionBelowBuyBoxExists = {};
+        const competitionBelowBuyBoxNotExists = {};
+
+        // if(values.offerBelowEqualToBuyBoxStrategy === 'dontReprice') {
+        //   competitionBelowBuyBoxExists.dontReprice = true;
+        // } else if(values.offerBelowEqualToBuyBoxStrategy === 'competeToHigherCompetition') {
+        //   competitionBelowBuyBoxExists.competeAccordingToSeller = true;
+        // } else {
+        //   competitionBelowBuyBoxExists.operator = values.offerBelowEqualToBuyBoxStrategy;
+        //   if(values.offerBelowEqualToBuyBoxStrategy !== '=') {
+        //     competitionBelowBuyBoxExists.changePrice = parseFloat(values.offerBelowEqualToBuyBoxValue);
+        //     competitionBelowBuyBoxExists.priceType = values.offerBelowEqualToBuyBoxUnit;
+        //   }
+        // }
+
+        competitionBelowBuyBoxExists.dontReprice = true;
+        byCompetition.competitionBelowBuyBoxExists = competitionBelowBuyBoxExists;
+
+        if (values.noOfferBelowEqualToBuyBoxStrategy === 'dontReprice') {
+          competitionBelowBuyBoxNotExists.dontReprice = true;
+        } else if (values.noOfferBelowEqualToBuyBoxStrategy === 'competeToHigherCompetition') {
+          competitionBelowBuyBoxNotExists.competeAccordingToSeller = true;
+        } else {
+          competitionBelowBuyBoxNotExists.operator = values.noOfferBelowEqualToBuyBoxStrategy;
+          if (values.noOfferBelowEqualToBuyBoxStrategy !== '=') {
+            competitionBelowBuyBoxNotExists.changePrice = parseFloat(values.noOfferBelowEqualToBuyBoxValue);
+            competitionBelowBuyBoxNotExists.priceType = values.noOfferBelowEqualToBuyBoxUnit;
+          }
+        }
+        byCompetition.competitionBelowBuyBoxNotExists = competitionBelowBuyBoxNotExists;
+        buyBoxWinner.byCompetition = byCompetition;
       }
-      noCompetitor.byCompetition = byCompetition;
-    }
-    hashForBackend.noCompetitor = noCompetitor;
+      hashForBackend.buyBoxWinner = buyBoxWinner;
 
-    // You Are Only Seller
-    hashForBackend.ifYouAreOnlySeller = values.extremeSectionOnlySeller;
-    
+      // Exclude Sellers
+      // const excludeSeller = {};
+
+      // if(values.sellerRating){
+      //   excludeSeller.ratingLessThan = parseFloat(values.sellerRating);
+      // }
+      // if(values.sellerFeedbackCount){
+      //   excludeSeller.feedbackCountLessThan = parseFloat(values.sellerFeedbackCount);
+      // }
+      // if(values.sellerIdWantToCompeteWith){
+      //   const splitedIds = values.sellerIdWantToCompeteWith.split(',');
+      //   const trimedIds = splitedIds.map((id) => id.trim());
+      //   const filteredIds = trimedIds.filter((id) => { if(id) return true; });
+      //   excludeSeller.byIds = filteredIds;
+      // }
+      // if(values.ifAmazon){
+      //   excludeSeller.ifAmazon = true;
+      // }
+      // if(values.amazonWarehouseDeals){
+      //   excludeSeller.ifAmazonWarehouse = true;
+      // }
+      // if(values.withFreeShipping){
+      //   excludeSeller.withFreeShipping = true;
+      // }
+      // if(values.ignoreBackordered){
+      //   excludeSeller.ignoreBackordered = true;
+      // }
+      // hashForBackend.excludeSeller = excludeSeller;
+
+      // Extremes
+      // belowMinimum
+      const belowMinimum = {
+        type: values.offerBelowYourMinimumPrice
+      };
+      if (values.offerBelowYourMinimumPrice === 'byCompetition') {
+        const byCompetition = {}
+        if (values.offerBelowYourMinimumPriceStrategy === 'competeAccordingToCompetitor') {
+          byCompetition.competeAccordingToSeller = true;
+        } else if (values.offerBelowYourMinimumPriceStrategy === '=') {
+          byCompetition.operator = values.offerBelowYourMinimumPriceStrategy;
+        } else {
+          byCompetition.operator = values.offerBelowYourMinimumPriceStrategy;
+          byCompetition.changePrice = parseFloat(values.offerBelowYourMinimumPriceValue);
+          byCompetition.priceType = values.offerBelowYourMinimumPriceUnit;
+        }
+        belowMinimum.byCompetition = byCompetition;
+      }
+      hashForBackend.belowMinimum = belowMinimum;
+
+      // aboveMaximum
+      const aboveMaximum = {
+        type: values.offerAboveYourMaximumPrice
+      };
+      if (values.offerAboveYourMaximumPrice === 'byCompetition') {
+        const byCompetition = {}
+        if (values.offerAboveYourMaximumPriceStrategy === 'competeAccordingToCompetitor') {
+          byCompetition.competeAccordingToSeller = true;
+        } else if (values.offerAboveYourMaximumPriceStrategy === '=') {
+          byCompetition.operator = values.offerAboveYourMaximumPriceStrategy;
+        } else {
+          byCompetition.operator = values.offerAboveYourMaximumPriceStrategy;
+          byCompetition.changePrice = parseFloat(values.offerAboveYourMaximumPriceValue);
+          byCompetition.priceType = values.offerAboveYourMaximumPriceUnit;
+        }
+        aboveMaximum.byCompetition = byCompetition;
+      }
+      hashForBackend.aboveMaximum = aboveMaximum;
+
+      // noCompetitor
+      const noCompetitor = {
+        type: values.extremeSectionNoCompetitor
+      };
+      if (values.extremeSectionNoCompetitor === 'byCompetition') {
+        const byCompetition = {}
+        if (values.noCompetitorPriceStrategy === 'competeAccordingToCompetitor') {
+          byCompetition.competeAccordingToSeller = true;
+        } else if (values.noCompetitorPriceStrategy === '=') {
+          byCompetition.operator = values.noCompetitorPriceStrategy;
+        } else {
+          byCompetition.operator = values.noCompetitorPriceStrategy;
+          byCompetition.changePrice = parseFloat(values.noCompetitorPriceValue);
+          byCompetition.priceType = values.noCompetitorPriceUnit;
+        }
+        noCompetitor.byCompetition = byCompetition;
+      }
+      hashForBackend.noCompetitor = noCompetitor;
+
+      // You Are Only Seller
+      hashForBackend.ifYouAreOnlySeller = values.extremeSectionOnlySeller;
+    }
 
     // Minimum Maximum Pricing Technique
     const minMaxPricing = {
@@ -670,9 +668,12 @@ class Grid extends React.Component {
     });
   }
 
-  handleUpdate = () => {
+  handleUpdate = (e) => {
+    e.preventDefault();
     // const isStep5Valid = this.onStep5();
     // if (isStep5Valid) {
+      this.setState({ disableDone: true });
+
       const { form, updateStrategy } = this.props;
       form.validateFieldsAndScroll((err, values) => {
         if (!err) {
@@ -682,18 +683,30 @@ class Grid extends React.Component {
           
           updateStrategy(hashForBackend)
             .then((move) => {
-              if (move) {
+              this.setState({ disableDone: false });
+              if (move.type != 'UPDATE_STRATEGY_FAILED') {
                 window.location.assign('/react/reprice/strategies');
                 // form.resetFields();
                 // this.resetFormState();
               }
+              else {
+                loading = false;
+                this.setState((state) => ({ ...state }));
+              }
+
+            })
+            .catch(() => {
+              this.setState({ disableDone: false });
             });
         }
       });
     // }
   }
 
-  handleSubmit = () => {
+  handleSubmit = (e) => {
+    e.preventDefault();
+
+    this.setState({ disableDone: true });
     // const isStep5Valid = this.onStep5();
     // if (isStep5Valid) {
       const { form } = this.props;
@@ -701,9 +714,11 @@ class Grid extends React.Component {
         if (!err) {
           const modifiedValues = this.prepareValuesForHashGenerator(values);
           const hashForBackend = this.generateHashForBackend(modifiedValues);
+
           this.props.addStrategy(hashForBackend)
             .then((move) => {
               loading = true;
+              this.setState({ disableDone: false });
               if (move.type !== 'ADD_STRATEGY_FAILED') {
                 window.location.assign('/react/reprice/strategies');
                 // form.resetFields();
@@ -711,6 +726,9 @@ class Grid extends React.Component {
               } else {
                 loading = false;
               }
+            })
+            .catch(() => {
+              this.setState({ disableDone: false });
             });
         } else {
           console.log(err);
@@ -736,7 +754,7 @@ class Grid extends React.Component {
       maximumSellPrice: round(maximumPrice, 2)
     };
   }
-
+x
   calculateMinMaxByProfitMargin = ({ operator, minimumProfit, maximumProfit, costPrice, fee }) => {
     let { feePercentage } = fee;
     feePercentage = (feePercentage * 0.01);
@@ -867,7 +885,12 @@ class Grid extends React.Component {
   step2To3 = () => {
     const { currentStep } = this.state;
     if (this.state.strategyType !== null) {
-      this.setState({ currentStep: currentStep + 1 });
+      if (['binarySearch', 'algVersionII'].includes(this.state.strategyType)) {
+        this.setState({ currentStep: currentStep + 3 })
+      }
+      else {
+        this.setState({ currentStep: currentStep + 1 });
+      }
     }
   }
 
@@ -934,12 +957,12 @@ class Grid extends React.Component {
       const { form } = this.props;
       form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
         if (!err) {
-          const { fixedFee, minimumProfit, maximumProfit } = values;
+          let { minimumProfit, maximumProfit } = values;
 
-          if (fixedFee === 0 || minimumProfit === 0 || maximumProfit === 0) {
-            if (fixedFee === 0) {
-              this.setState({ inputFixedFeeError: true });
-            }
+          minimumProfit = minimumProfit && parseFloat(minimumProfit);
+          maximumProfit = maximumProfit && parseFloat(maximumProfit);
+
+          if (minimumProfit === 0 || maximumProfit === 0) {
             if (minimumProfit === 0 || minimumProfit > maximumProfit) {
               this.setState({ inputMinimumProfitError: true });
             }
@@ -973,13 +996,12 @@ class Grid extends React.Component {
       const { form } = this.props;
       form.validateFieldsAndScroll(['fixedFee', 'minimumProfit', 'maximumProfit'], (err, values) => {
         if (!err) {
-          const { fixedFee, minimumProfit, maximumProfit } = values;
+          const { minimumProfit, maximumProfit } = values;
 
-          if (fixedFee === 0 || minimumProfit === 0 || maximumProfit === 0) {
-            if (fixedFee === 0) {
-              this.setState({ inputFixedFeeError: true });
-              errorFlag = true;
-            }
+          minimumProfit = minimumProfit && parseFloat(minimumProfit);
+          maximumProfit = maximumProfit && parseFloat(maximumProfit);
+
+          if (minimumProfit === 0 || maximumProfit === 0) {
             if (minimumProfit === 0 || minimumProfit > maximumProfit) {
               this.setState({ inputMinimumProfitError: true });
               errorFlag = true;
@@ -1015,7 +1037,7 @@ class Grid extends React.Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-    const { currentStep, profitType, strategyType, showSyncSpin } = this.state;
+    const { currentStep, profitType, strategyType, showSyncSpin, disableDone } = this.state;
     const activeBoxStyle = { border: '1px solid #39CCFC', boxShadow: '3px 3px 10px #39CCFC' };
 
     return (
@@ -1038,11 +1060,14 @@ class Grid extends React.Component {
               <Steps>
                   <Step status={this.getStepState(0)}/>
                   <Step status={this.getStepState(1)}/>
-                  <Step status={this.getStepState(2)}/>
-                  <Step status={this.getStepState(3)}/>
-                  <Step status={this.getStepState(4)}/>
-                  <Step status={this.getStepState(5)}/>
-              </Steps>
+                    {!['binarySearch', 'algVersionII'].includes(this.state.strategyType)
+                      && <Step status={this.getStepState(2)} />}
+
+                    {!['binarySearch', 'algVersionII'].includes(this.state.strategyType)
+                      && <Step status={this.getStepState(3)} />}
+                    <Step status={this.getStepState(4)} />
+                    <Step status={this.getStepState(5)} />
+                  </Steps>
               {/* 
               <div className="steps complete">1</div>
               <div className="steps active">2</div>
@@ -1091,27 +1116,27 @@ class Grid extends React.Component {
                   <div className="let-thumbnail">
                     <div className="box-section">
                       <div className="wrap ML">
-                        <div className="top-title">Coming Soon</div>
-                        <div className="box">
+                        <div className="top-title" style={{ color: 'black' }}>OUR RECOMENDATION</div>
+                        <div className="box" onClick={() => this.setState({ strategyType: 'binarySearch' })} style={(strategyType === 'binarySearch') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/ML.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="title">Machine Learning</div>
-                            <div className="sub-heading">Automatical researches of competitors</div>
+                          <div className="text-wrapper" style={{ opacity: 1 }}>
+                            <div className="title">Machine Learning (Aggressive)</div>
+                            <div className="sub-heading">The algorithm will go aggressively down to a minimum price to achieve buy box and then in minimal steps will reach the highest profitable point.</div>
                           </div>
                         </div>
                       </div>
                       <div className="wrap FV">
-                        <div className="top-title">CUSTOMERS SELECTION</div>
-                        <div className="box" style={{opacity: '0.4'}} /*onClick={() => this.setState({ strategyType: 'featureVendor' })} style={(strategyType === 'featureVendor') ? activeBoxStyle : {}}*/>
+                        <div className="top-title" style={{ color: 'black' }}>Best Choice</div>
+                        <div className="box" onClick={() => this.setState({ strategyType: 'algVersionII' })} style={(strategyType === 'algVersionII') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/FV.svg")}/></div>
                           <div className="text-wrapper">
-                            <div className="title"> Featured Vendors</div>
-                            <div className="sub-heading">Competition with Featured Vendors</div>
+                            <div className="title">Machine Learning</div>
+                            <div className="sub-heading">The algorithm will keep going down by a percentage of price until to achieve a buy box and then keep raising once have a buy box</div>
                           </div>
                         </div>
                       </div>
                       <div className="wrap BB">
-                        <div className="top-title">OUR RECOMENDATION</div>
+                        <div className="top-title">CUSTOMERS SELECTION</div>
                         <div className="box" onClick={() => this.setState({ strategyType: 'onlyBuyBox' })} style={(strategyType === 'onlyBuyBox') ? activeBoxStyle : {}} >
                           <div className="icon"><img src={require("../../../../assets/images/repricer/BB.svg")}/></div>
                           <div className="text-wrapper">
@@ -1121,6 +1146,7 @@ class Grid extends React.Component {
                         </div>
                       </div>
                       <div className="wrap LP">
+                        <div className="top-title">CUSTOMERS SELECTION</div>
                         <div className="top-title d-none d-lg-block"></div>
                         <div className="box" onClick={() => this.setState({ strategyType: 'onlyLowest' })} style={(strategyType === 'onlyLowest') ? activeBoxStyle : {}}>
                           <div className="icon"><img src={require("../../../../assets/images/repricer/LP.svg")}/></div>
@@ -1593,10 +1619,10 @@ class Grid extends React.Component {
                             <label>Fixed Fee</label>
                             <div className="input-group">
                               {getFieldDecorator('fixedFee', {
-                                rules: [{
-                                  required: true,
+                                // rules: [{
+                                  // required: true,
                                   // validator: this.isNumberValidator,
-                                }],
+                                // }],
                                 initialValue: ''
                               })(
                                 <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}}/>
@@ -1698,7 +1724,7 @@ class Grid extends React.Component {
                       </div>
                     </div>
                     <div className="btn-section">
-                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>Go back</a>
+                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: ['binarySearch', 'algVersionII'].includes(this.state.strategyType) ? (currentStep - 3) : (currentStep - 1) })}>Go back</a>
                       <a href="#" className="btn btn-primary" onClick={() => this.step5To6() }>Continue</a>
                     </div>
                   </div>
@@ -1727,8 +1753,8 @@ class Grid extends React.Component {
                       <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
                       {/* <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a> */}
                       {(strategyID !== '+') ?
-                        <a href="#" className="btn btn-primary" onClick={() => this.handleUpdate()}>Update Startegy</a> :
-                        <a href="#" className="btn btn-primary" onClick={() => this.handleSubmit()}>Done!</a>
+                        <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleUpdate(e)}>Update Startegy</a> :
+                        <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleSubmit(e)}>Done!</a>
                       }
                     </div>
                   </div>

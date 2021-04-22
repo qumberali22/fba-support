@@ -1,225 +1,286 @@
 <html lang="en">
   <head>
-      <meta charset="utf-8">
-      <title>Shipment Invoice</title>
+    <meta charset="utf-8">
+    <title>Shipment Invoice</title>
 
-      <style>
+    <style>
       .invoice-box {
-          max-width: 80%;
-          margin: auto;
+        max-width: 80%;
+        margin: auto;
 
-          padding: 100px 0 0 0;
-          font-size: 20px!important;
-          line-height: 24px;
-          font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
-          color: #555;
+        padding: 100px 0 0 0;
+        font-size: 20px!important;
+        line-height: 24px;
+        font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+        color: #555;
       }
 
       .invoice-box table {
-          width: 100%;
-          line-height: inherit;
-          text-align: left;
-      }
-
-      .invoice-box table {
-          width: 100%;
-          line-height: inherit;
-          text-align: left;
+        width: 100%;
+        line-height: inherit;
       }
 
       .invoice-box table td {
-          padding: 5px;
-          vertical-align: top;
+        padding: 5px;
+        vertical-align: top;
       }
 
-      .invoice-box table tr td:nth-child(2) {
-          text-align: right;
+      .right_text{
+        text-align: right;
       }
 
       .invoice-box table tr.top table td {
-          padding-bottom: 20px;
+        padding-bottom: 20px;
       }
 
       .invoice-box table tr.top table td.title {
-          font-size: 45px;
-          line-height: 45px;
-          color: #333;
+        font-size: 45px;
+        line-height: 45px;
+        color: #333;
       }
 
       .invoice-box table tr.information table td {
-          padding-bottom: 40px;
+        padding-bottom: 40px;
       }
 
       .invoice-box table tr.heading td {
-          background: #eee;
-          border-bottom: 1px solid #ddd;
-          font-weight: bold;
+        background: #eee;
+        border-bottom: 1px solid #ddd;
+        font-weight: bold;
       }
 
       .invoice-box table tr.details td {
-          padding-bottom: 20px;
+        padding-bottom: 20px;
       }
 
       .invoice-box table tr.item td{
-          border-bottom: 1px solid #eee;
+        border-bottom: 1px solid #eee;
       }
 
       .invoice-box table tr.item.last td {
-          border-bottom: none;
+        border-bottom: none;
+      }
+
+      .set_width {
+        width: 30%;
+      }
+
+      .centered_text{
+        text-align: center;
       }
 
       .invoice-box table tr.total td:nth-child(2) {
-          border-top: 2px solid #eee;
-          font-weight: bold;
+        border-top: 2px solid #eee;
+        font-weight: bold;
       }
 
       @media only screen and (max-width: 600px) {
-          .invoice-box table tr.top table td {
-              width: 100%;
-              display: block;
-              text-align: center;
-          }
+        .invoice-box table tr.top table td {
+          width: 100%;
+          display: block;
+        }
 
-          .invoice-box table tr.information table td {
-              width: 100%;
-              display: block;
-              text-align: center;
-          }
+        .invoice-box table tr.information table td {
+          width: 100%;
+          display: block;
+        }
       }
-
       /** RTL **/
       .rtl {
-          direction: rtl;
-          font-family: Tahoma, 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+        direction: rtl;
+        font-family: Tahoma, 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
       }
 
-      .rtl table {
-          text-align: right;
-      }
-
-      .rtl table tr td:nth-child(2) {
-          text-align: left;
-      }
-      </style>
+    </style>
   </head>
 
   <body>
-      <div class="invoice-box">
-          <table cellpadding="0" cellspacing="0" style="width: 80%; margin: 0 auto; margin-bottom:20px">
-              <tr>
-                  <td colspan="2">
-                      <table >
-                          <tr>
-                              <td>
-                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:130px;">
-                              </td>
-
-                              <td style="padding-top: 140px; text-align:right;">
-                                  Invoice: <%= invoice.invoice_number %><br>
-                                  Date: <%= invoice.month %>, <%= invoice.year %>
-                              </td>
-                          </tr>
-                      </table>
-                  </td>
-              </tr>
-
-              <tr>
-                  <td colspan="2">
-                      <table>
-                          <tr>
-                              <td>
-
-                              </td>
-
-                              <td>
-                                  <%= affiliate.full_name %><br>
-                                  <%= affiliate.email %>
-                              </td>
-                          </tr>
-                      </table>
-                  </td>
-              </tr>
-
-              <tr class="heading">
-                  <td>
-                      Description
-                  </td>
-
-                  <td>
-
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Sales Units
-                  </td>
-
-                  <td>
-                      <%= sales_data[:sales_unit].round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Sales Amount
-                  </td>
-
-                  <td>
-                      $<%= sales_data[:sales_cost].round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Total Pack Cost
-                  </td>
-
-                  <td>
-                      $<%= (sales_data[:cost]).round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Prep Fee
-                  </td>
-
-                  <td>
-                      $<%= (sales_data[:prep_fee]).round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Sales.Support Charges
-                  </td>
-
-                  <td>
-                      $<%= sales_support_charges.to_f.round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Profit
-                  </td>
-
-                  <td>
-                      $<%= (sales_data[:profit_with_cost] - sales_support_charges.to_f).round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item last">
-                  <td>
-                      30% profit of included SKUs
-                  </td>
-
-                  <td>
-                      $<%= ((sales_data[:profit_with_cost] - sales_support_charges.to_f) * 0.3).round(2) %>
-                  </td>
-              </tr>
-          </table>
+    <div class="invoice-box">
+      <div class="d-flex">
+        <div class="p-2 flex-fill">
+          <img src="<%=Rails.root%>/app/assets/images/sales_supports_logo.png" style="max-width:55%;">
+        </div>
+        <div class="p-2 flex-fill" style="text-align:right;">
+          Invoice: <%= invoice.invoice_number %><br>
+          Date: <%= invoice.month %>, <%= invoice.year %><br><br>
+          <%= affiliate.full_name %><br>
+          <%= affiliate.email %><br><br>
+        </div>
       </div>
+
+      <table>
+        <thead>
+            <tr class="heading">
+              <td class = "set_width">
+                Description
+              </td>
+
+              <td class = "centered_text set_width">
+                FBM
+              </td>
+
+              <td class = "centered_text set_width">
+                FBA
+              </td>
+            </tr>
+        </thead>
+
+        <tbody>
+          <tr class="item">
+            <td class = "set_width">
+              Sales Units
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data[:sales_unit_fulfilled_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data[:sales_unit_fulfilled_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Sales Units (Refunded)
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data[:sales_unit_refund_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data[:sales_unit_refund_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Sales Amount
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:sales_cost_fulfilled_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:sales_cost_fulfilled_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+           <tr class="item">
+            <td class = "set_width">
+              Sales Amount (Refunded)
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:sales_cost_refund_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:sales_cost_refund_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Total Pack Cost
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data[:cost_fulfilled_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data[:cost_fulfilled_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Total Pack Cost (Refunded)
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:cost_refund_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:cost_refund_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Prep Fee
+            </td>
+
+            <td class = "centered_text set_width">
+              $0.0
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data[:beta_prep_fee].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Sales Support Charges
+            </td>
+
+            <td class = "centered_text set_width">
+              $0.0
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_support_charges.to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Other Account Charges
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:extra_charges_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:extra_charges_by_amazon].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Profit
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data[:profit_with_cost_fulfilled_by_merchant].round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= (sales_data[:profit_with_cost_fulfilled_by_amazon] - sales_support_charges.to_f).round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item last">
+            <td class = "set_width">
+              30% profit of included SKUs (by fba)
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= (sales_data[:profit_with_cost_fulfilled_by_merchant] * 0.3).round(2) %>
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= ((sales_data[:profit_with_cost_fulfilled_by_amazon] - sales_support_charges.to_f) * 0.3).round(2) %>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </body>
 </html>

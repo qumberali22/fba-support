@@ -79,22 +79,9 @@ const Products = (state = initialState, action) => {
       };
     }
     case 'UPDATE_PRODUCT_SUCCESS': {
-      const { product } = action.payload;
-      const proDup = product;
-      if (!product.reprice) {
-        proDup.reprice = {};
-      }
-      const { products } = state;
-      const duplicateProducts = products;
-      for (let i = 0; i < products.length; i += 1) {
-        if (products[i]._id === product._id) {
-          duplicateProducts.splice(i, 1, proDup);
-        }
-      }
       return {
         ...state,
-        fetching: false,
-        products: [...duplicateProducts]
+        fetching: false
       };
     }
     case 'UPDATE_PRODUCT_FAILED': {

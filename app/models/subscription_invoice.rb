@@ -48,6 +48,17 @@ class SubscriptionInvoice < ApplicationRecord
     user.update(valid_subscription: !(invoice_expired))
   end
 
+  def update_information_by_qb(subscription, charge)
+    update(
+      invoice_name: "#{user.full_name} - Subscription Invoice - #{invoice_from.strftime('%d/%b/%y')} - #{invoice_to.strftime('%d/%b/%y')}",
+      invoice_type: "subscription_cycle",
+      amount_due: 0.0,
+      amount_paid: charge[:result]["amount"],
+      status: (charge[:result]["status"] == "CAPTURED") ? "paid" : charge[:result]["status"],
+      description: charge[:result]["description"]
+    )
+  end
+
   def unpaid?
     ["open", "uncollectible"].include?(status)
   end
@@ -55,8 +66,8 @@ class SubscriptionInvoice < ApplicationRecord
   def set_invoice_reference
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
     invoice_ref.update(
-      amount_due: amount_due.to_f / 100,
-      amount_paid: amount_paid.to_f / 100,
+      amount_due: amount_due.to_f,
+      amount_paid: amount_paid.to_f,
       tax: 0.0,
       invoice_name: invoice_name,
       paid_at: status == "paid" ? invoice_from : nil,
@@ -69,8 +80,13 @@ class SubscriptionInvoice < ApplicationRecord
   def as_json(attrs = {})
     super.tap do |hash|
       hash["user"] = user
-      hash["amount_due"] = amount_due.to_f / 100
-      hash["amount_paid"] = amount_paid.to_f / 100
+      if description&.include? "Plan:"
+        hash["amount_due"] = amount_due.to_f
+        hash["amount_paid"] = amount_paid.to_f
+      else
+        hash["amount_due"] = amount_due.to_f / 100
+        hash["amount_paid"] = amount_paid.to_f / 100
+      end
     end
   end
 end

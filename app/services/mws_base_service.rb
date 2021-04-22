@@ -10,7 +10,7 @@ class MwsBaseService
   end
 
   def schedule_jobs(reports)
-    User.where(mws_key_valid: true).each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       next if (user.mws_access_token.blank?) || (user.seller_id.blank?)
       add_to_queue(reports, user.id)
     end

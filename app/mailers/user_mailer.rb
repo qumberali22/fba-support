@@ -275,6 +275,7 @@ class UserMailer < ApplicationMailer
   def invoice_attached_notification(user, pending_po_index)
     @user = user
     @pending_po_index = pending_po_index
+    attachments["#{@pending_po_index.po_code || @pending_po_index.po_name}.pdf"] = File.read("#{pending_po_index.invoice_file.file.path}")
     mail(to: get_to_address(user.email), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
@@ -319,7 +320,7 @@ class UserMailer < ApplicationMailer
   def affiliates_performance_report(manager_email, file_path)
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["usama.nasir@qbatch.com", "qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
+    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
   def notify_recieving_blocked(user)
@@ -367,6 +368,13 @@ class UserMailer < ApplicationMailer
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
   end
 
+  def feed_error_to_developers(feed, error_sku_create, result)
+    @feed = feed
+    @error_sku_create = error_sku_create
+    @errored_skus = result[:error_skus] unless result.nil?
+    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
+  end
+
   def enqueued_feeds(feeds)
     @feeds = feeds
     mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
@@ -377,9 +385,55 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
   end
 
+  def stripe_acive_users(user)
+    @user = user
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Notfication about Payments Sources!")
+  end
+
   def notify_missing_lms_accounts(users)
     @users = users
     mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
   end
 
+  def drop_ship_stuck_items(user, total_stuck)
+    @user = user
+    @total_stuck = total_stuck
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship stuck items count")
+  end
+
+  def walmart_specific_error_notifier(user, total_stuck)
+    @user = user
+    @total_error_items = total_stuck
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship error items count")
+  end
+
+  def qb_exception_notifier(error_message)
+    @error_message = error_message
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Exception Notifier")
+  end
+
+  def qb_daily_charge_stats(subscriptions, shipment_invoices, ppois)
+    @subscriptions = subscriptions
+    @shipment_invoices = shipment_invoices
+    @ppois = ppois
+    mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Charge Stats!")
+  end
+
+  def qb_active_users_stats(users)
+    @users = users
+    mail(to: ADMIN_EMAIL, from: "info@sales.support", subject: "Quickbook Daily Active Users Stats!")
+  end
+
+  def qb_subscription_charge_failed_notifier(error_message, subscription)
+    @error_message = error_message
+    @subscription = subscription
+    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Subscription Charge Failed!")
+  end
+
+  def location_items_in_warehouse(user, location_items_records, quantities_in_warehouse_csv)
+    @user = user
+    @location_items_records = location_items_records
+    attachments["#{@user.full_name}.csv"] = {mime_type: 'text/csv', content: quantities_in_warehouse_csv}
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Items Waiting in Warehouses")
+  end
 end

@@ -1,4 +1,5 @@
 const initialState = {
+  fetchingDimensions: false,
   fetching: false,
   fetchingCompanies: false,
   receiving: [],
@@ -30,6 +31,20 @@ const initialState = {
 
 const inboundFlow = (state = initialState, action) => {
   switch (action.type) {
+    case 'ADDING_DIMESIONS_REQUEST': {
+      return {
+        ...state,
+        fetchingDimensions: true
+      }
+    }
+    case 'ADDING_DIMENSIONS_SUCCESSFUL':
+    case 'ADDING_DIMENSIONS_FAILED': {
+      return {
+        ...state,
+        fetchingDimensions: false
+      }
+    }
+
     case 'GET_USERS_FOR_RECEIVING_REQUEST': {
       return {
         ...state

@@ -34,7 +34,7 @@ const confirmFeedDeletion = (props, vendorFeedId, jobName) => {
 }
 
 const handleFeedDelete = (props, vendorFeedId) => {
-  const { deleteFeedJob, getFeedJobs, getPurchaseOrderDetails,vendorId } = props;
+  const { deleteFeedJob, getFeedJobs, getPurchaseOrderDetails, vendorId } = props;
   deleteFeedJob(vendorFeedId).then(() => {
     getFeedJobs(vendorId);
     getPurchaseOrderDetails();
@@ -51,8 +51,8 @@ const handleConfirmPo = (props, vendorFeedId) => {
 const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisible, setPoItems) => {
   const { name, status, pos, id: vendorFeedId, error_message } = vendorFeed || {};
   const dataSource = [{
-    name, 
-    status, 
+    name,
+    status,
     poItems: pos,
     vendorFeedId,
     error_message,
@@ -87,7 +87,7 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
       key: 'error_message',
       width: 170,
       render: (errorMessage) => {
-        if (errorMessage){
+        if (errorMessage) {
           const shortErrorMessage = errorMessage.length > 27 ? `${errorMessage.substring(0, 27)}...` : errorMessage;
           return (
             <div>
@@ -119,13 +119,13 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
         return (
           <div style={{ textAlign: 'center' }}>
             {
-              vendorFeedId ? 
+              vendorFeedId ?
                 <div>
                   <Tooltip title='Refresh'>
                     <Button style={{ marginRight: 3 }} onClick={() => handleFeedRefresh(props)} size='small' icon='reload' type='primary' />
                   </Tooltip>
                   <Tooltip title='View PO Items'>
-                    <Button style={{ marginRight: 3 }} onClick={() => handleViewPoItems(poItems, setPoItemsDrawerVisible, setPoItems)} size='small' icon='exclamation-circle' type='primary'/>
+                    <Button style={{ marginRight: 3 }} onClick={() => handleViewPoItems(poItems, setPoItemsDrawerVisible, setPoItems)} size='small' icon='exclamation-circle' type='primary' />
                   </Tooltip>
                   <Tooltip placement='topLeft' title={status === 'processed' ? 'Ready' : (status === 'processing' ? 'PO is under confirmation process' : 'Cannot confirm an errored PO')}>
                     <Button disabled={status !== 'processed' || false} style={{ marginRight: 3, backgroundColor: 'teal', color: 'white' }} onClick={() => handleConfirmPo(props, vendorFeedId)} size='small' icon='login' type='primary'>
@@ -133,10 +133,10 @@ const getDataAndColumnsForFeedTable = (vendorFeed, props, setPoItemsDrawerVisibl
                     </Button>
                   </Tooltip>
                   <Tooltip title='Discard'>
-                    <Button onClick={() => confirmFeedDeletion(props, vendorFeedId, jobName)} size='small' icon='delete' type='danger'/>
+                    <Button onClick={() => confirmFeedDeletion(props, vendorFeedId, jobName)} size='small' icon='delete' type='danger' />
                   </Tooltip>
                 </div>
-              : 'N/A'
+                : 'N/A'
             }
           </div>
         );
@@ -163,12 +163,12 @@ const ScheduledFeedJob = (props) => {
       </h4>
       <Spin tip='Loading...' spinning={fetchingFeedJobs}>
         <Table
-          style={{ border: '1px solid' }} 
+          style={{ border: '1px solid' }}
           pagination={false}
           bordered
           size='small'
-          dataSource={dataSource} 
-          columns={columns} 
+          dataSource={dataSource}
+          columns={columns}
         />
       </Spin>
       <PoItemsDrawer

@@ -46,6 +46,7 @@ class MwsOrderItem < ApplicationRecord
     scope :records_within, -> (n) {joins(:mws_order).where(mws_orders: {purchase_date: n.day.ago..Date.today})}
     scope :last_day_sales, -> (n) {records_within(n).sum(:quantity)}
     scope :within_month, -> { joins(:mws_order).where(mws_orders: {purchase_date: 30.day.ago..Date.today}) }
+    scope :ordered, -> {where(user_status: "Ordered")}
     after_save  :set_sku_sales
 
     def set_sku_sales
@@ -61,6 +62,20 @@ class MwsOrderItem < ApplicationRecord
         self.seller_sku.last360daysales = sales.one_year
 
         self.seller_sku.save
+      end
+    end
+
+    def estimated_fees
+      return 0 if seller_sku.blank? || seller_sku.vendorasin.blank?
+
+      seller_sku.vendorasin.fbafee.to_f + seller_sku.vendorasin.commissiionfee.to_f + seller_sku.vendorasin.storagefee.to_f + seller_sku.vendorasin.variableclosingfee.to_f
+    end
+
+    def as_json(options = {})
+      super.except("created_at, updated_at").tap do |hash|
+        hash[:mws_order] = mws_order
+        hash[:item_name] = seller_sku&.item_name || seller_sku&.vendorasin.try(:name)
+        hash[:small_image] = seller_sku&.vendorasin.try(:small_image)
       end
     end
 end

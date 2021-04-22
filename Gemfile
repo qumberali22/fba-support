@@ -46,6 +46,9 @@ gem 'rswag'
 gem 'rspec-core'
 gem 'rspec-rails'
 gem 'combine_pdf'
+gem 'quickbooks-ruby'
+gem "intuit-oauth"
+gem "rest-client"
 
 group :development do
   gem 'web-console', '>= 3.3.0'
@@ -151,3 +154,6 @@ gem 'sidekiq-limit_fetch'
 
 gem 'plaid'
 gem 'pretender'
+
+# For Soft delete from database
+gem "paranoia"

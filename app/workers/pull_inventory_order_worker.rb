@@ -7,7 +7,7 @@ class PullInventoryOrderWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform
-    User.where(mws_key_valid: true).pluck(:id).each do |user_id|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).pluck(:id).each do |user_id|
       UserPullInventoryOrderWorker.perform_async(user_id)
     end
   end

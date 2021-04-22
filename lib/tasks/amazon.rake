@@ -28,8 +28,8 @@ namespace :amazon do
 
   desc "Update Seller sku id in order items"
   task update_order_item_ref: :environment do
-    puts User.where(mws_key_valid: true).count
-    User.where(mws_key_valid: true, mws_access_acces_key: nil).each_with_index do |user, index|
+    puts User.joins(:qb_subscriptions).where(mws_key_valid: true).count
+    User.joins(:qb_subscriptions).where(mws_key_valid: true, mws_access_acces_key: nil).each_with_index do |user, index|
       puts "User index: #{index}"
       puts "Total Orders: #{user.mws_orders.count}"
       user.mws_orders.each_with_index do |mws_order, o_index|
@@ -58,7 +58,7 @@ namespace :amazon do
   def init_obj(type)
     @client = Object.const_get(type).new(
       marketplace: @current_user.mws_market_place_id,
-      merchant_id: @current_user.seller_id,
+      merchant_id: @current_user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       auth_token: @current_user.mws_access_token,

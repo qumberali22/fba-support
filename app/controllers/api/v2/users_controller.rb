@@ -1,5 +1,6 @@
 class Api::V2::UsersController < ActionController::API
   before_action :authenticate_user!
+  before_action :set_user, only: [:update, :cc_info]
   impersonates :user
 
   def index
@@ -19,6 +20,18 @@ class Api::V2::UsersController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def update
+    @user.update(user_params)
+    render json: {status: true, message: "Updated Successfully!", user: @user.as_json}, status: 200
+  end
+
+  def cc_info
+    ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:users_data].blank?
+    users_data = @user.users_data
+    @user.update_columns(users_data: users_data.present? ? users_data + ",#{params[:users_data].to_s}" : params[:users_data].to_s)
+    render json: {status: true, message: "Updated Successfully!", user: @user}, status: 200
   end
 
   def add_vendor
@@ -61,6 +74,18 @@ class Api::V2::UsersController < ActionController::API
     render json: {success: true, users: users.as_json({for_drop_down: true})}
   end
 
+  def referral_users
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    user_referrals = user.referrals
+    invitation_link = "#{ENV['WEBSITE_BASE_URL']}#{new_user_registration_path}?code=#{user.referral_code}"
+    returnable_referrals = user_referrals.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      success: true,
+      total_records: user_referrals.count,
+      invitation_link: invitation_link,
+      user_referrals: returnable_referrals.as_json(set_stats: true) }
+  end
+
   def add_credit
     ((render json: {status: false, message: 'Missing Parameter!'}, status: 422);return) if params[:credit_amount].nil?
     user = User.find(params[:id])
@@ -86,6 +111,34 @@ class Api::V2::UsersController < ActionController::API
     render json: {status: true, summary_data: summary_data}, status: 200
   end
 
+  def quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'dd_llc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
+  def distro_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'distro', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
+  def logistics_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['LOGISTICS_OAUTH_CLIENT_ID'], ENV['LOGISTICS_OAUTH_CLIENT_SECRET'], ENV['LOGISTICS_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'logistics', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
+  def ss_new_jersey_inc_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_ID'], ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_SECRET'], ENV['NEW_JERSEY_LLC_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'ss_new_jersey_inc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
   private
 
   def vendor_params
@@ -93,4 +146,14 @@ class Api::V2::UsersController < ActionController::API
     params.require(:vendor).permit(:name)
   end
 
+  def set_user
+    @user = User.find_by(id: params[:id])
+    ((render json: {success: false, message: "User is not valid."}, status: 422);return) unless @user
+  end
+
+  def user_params
+    params.require(:user).permit(
+      :is_walmart_plus_account
+    )
+  end
 end

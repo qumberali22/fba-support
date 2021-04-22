@@ -1,0 +1,85 @@
+<p>Hi <b>Steven</b></p>
+<p>Following stats for payments charged today.</p>
+
+<h4>Subscriptions:</h4>
+<table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>User Name</th>
+      <th>Email</th>
+      <th>Subscription Status</th>
+      <th>Plan</th>
+      <th>Amount</th>
+      <th>Charged At</th>
+      <th>Charged ID</th>
+      <th>Charged Status</th>
+    </tr>
+    <% @subscriptions.each_with_index do |subscription|%>
+      <tr>
+        <td><b><%= subscription.user.full_name %></b></td>
+        <td><b><%= subscription.user.email %></b></td>
+        <td><b><%= subscription.status %></b></td>
+        <td><b><%= subscription.qb_plan.name %></b></td>
+        <% sales_stats = subscription.user.sales_data(Time.now - 1.month, Time.now) %>
+        <td><b><%= (sales_stats[:sales_cost].to_f > 100000) ? subscription.qb_plan.amount + 200 : subscription.qb_plan.amount  %></b></td>
+        <td><b><%= subscription.last_charged_at %></b></td>
+        <td><b><%= subscription.qb_charge_id %></b></td>
+        <td><b><%= subscription.charge_status %></b></td>
+        <td><b></b></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
+
+<h4>Shipment Invoices:</h4>
+<table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>User Name</th>
+      <th>Email</th>
+      <th>Name</th>
+      <th>Shipment ID</th>
+      <th>Amount</th>
+      <th>Charged At</th>
+      <th>Charged ID</th>
+    </tr>
+    <% @shipment_invoices.each_with_index do |shipment_invoice|%>
+      <tr>
+        <td><b><%= shipment_invoice.user.full_name %></b></td>
+        <td><b><%= shipment_invoice.user.email %></b></td>
+        <td><b><%= shipment_invoice.name %></b></td>
+        <td><b><%= shipment_invoice.shipment_id %></b></td>
+        <td><b><%= shipment_invoice.total %></b></td>
+        <td><b><%= shipment_invoice.paid_date %></b></td>
+        <td><b><%= shipment_invoice.qb_charge_id %></b></td>
+        <td><b></b></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
+
+<h4>Distro:</h4>
+<table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>User Name</th>
+      <th>Email</th>
+      <th>PO #</th>
+      <th>Charged At</th>
+      <th>Charged ID</th>
+    </tr>
+    <% @ppois.each_with_index do |ppoi|%>
+      <tr>
+        <td><b><%= ppoi.vendor.user.full_name %></b></td>
+        <td><b><%= ppoi.vendor.user.email %></b></td>
+        <td><b><%= ppoi.formatted_po_name %></b></td>
+        <td><b><%= ppoi.charged_at %></b></td>
+        <td><b><%= ppoi.distro_qb_charge_id %></b></td>
+        <td><b></b></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
+
+<p>Regards</p>
+<p>Sales Support!</p>

@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input } from 'antd';
+import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 
@@ -10,8 +10,9 @@ const { confirm } = Modal
 class IncommingPosComponent extends Component {
 
   componentDidMount() {
-    const { getAddresses } = this.props;
-    getAddresses()
+    const { getAddresses, getReceivingStats } = this.props;
+    getAddresses();
+    getReceivingStats();
   }
 
   markAsReceiveHandler = (poId, po_code) => {
@@ -43,6 +44,29 @@ class IncommingPosComponent extends Component {
       }
     },
     {
+      headerName: 'Vendor',
+      field: 'vendor.name',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Ship From',
+      children: [
+        {
+          headerName: "Name",
+          field: 'ship_from.title',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Address',
+          field: 'ship_from.address_line_1',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Username',
       field: 'vendor.user.full_name',
       width: 120,
@@ -57,7 +81,7 @@ class IncommingPosComponent extends Component {
     {
       headerName: 'Order ID',
       field: 'order_id',
-      width: 80,
+      width: 100,
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
@@ -141,9 +165,36 @@ class IncommingPosComponent extends Component {
   }
 
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats, stats } = this.props;
+    const { checked_in_pos, checked_in_today, checked_in_units, received_today } = stats || {};
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ margin: '1rem 0', padding: '0 0.2rem' }}>
+          <Spin spinning={fetchingStats} tip="Loading ....." size="small">
+            <Row gutter={12}>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Units Checked In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="PO Checked In (Not Received)" value={checked_in_pos ? checked_in_pos : 0} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Daily Received" value={received_today ? received_today : 0} />
+                </Card>
+              </Col>
+              <Col span={6}>
+                <Card size="small">
+                  <Statistic title="Daily Checked In Units" value={checked_in_today ? checked_in_today : 0} />
+                </Card>
+              </Col>
+            </Row>
+          </Spin>
+        </div>
         <PageHeader
           style={{ height: '90px' }}
           title="Incomming POS"
@@ -186,7 +237,7 @@ class IncommingPosComponent extends Component {
             ]
           }
         />
-        <div style={{ height: 'calc(100% - 90px)' }}>
+        <div style={{ height: 'calc(100% - 90px - 102px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
@@ -232,7 +283,7 @@ class IncommingPosComponent extends Component {
             </Row>
           </div>
         </div>
-      </div>
+      </div >
     )
   }
 };

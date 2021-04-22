@@ -2,24 +2,25 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import {
   downloadSubscriptionInvoicePDF,
   downloadCustomerInvoice,
   downloadRemovalInvoice
 } from './utils/generatePDF';
 
-export const createUserSubscription = ({ token }) => (dispatch) => {
-  dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST' });
+export const createUserCard = ({ token, misc }) => (dispatch) => {
+  dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_REQUEST' });
 
   return axios({
     method: 'post',
     url: '/api/v2/charges/add_card',
     headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
+      'Content-Type': 'application/json'
     },
-    params: {
-      token
+    data: {
+      token,
+      users_data: misc
     }
   }).then(({ data }) => {
     const { success, error } = data;
@@ -29,61 +30,28 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
         description: 'Card created successfully and set as default payment method!',
         top: 65
       });
-      return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS', success });
+      return dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_SUCCESS', success });
     }
     notification.error({
       message: 'Create Card',
       description: error,
       top: 65
     });
-    return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED', success });
+    return dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_FAILED', success });
   }).catch((error) => {
+    let errorMessage = null;
+    const { response } = error;
+    const { data } = response || {};
+    errorMessage = data && data.message;
+
     notification.error({
       message: 'Create Card',
-      description: error.message,
+      description: errorMessage || error.message,
       top: 65
     });
 
-    return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED' });
+    return dispatch({ type: 'CREATE_USER_CARD_FOR_PAYMENT_FAILED' });
   });
-};
-
-export const addBankAccount = (public_token, account_id) => (dispatch) => {
-  dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: '/api/v2/plaid/generate_access_token',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    data: {
-      public_token,
-      account_id
-    }
-  })
-    .then(({ data }) => {
-      const { success, response } = data;
-      dispatch({
-        type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS',
-        payload: { success, response }
-      });
-      return { isSuccess: true }
-    })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-
-      notification.error({
-        message: 'Add Account',
-        description: data.response || error.message,
-        top: 70
-      });
-
-      dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
-
-      return { error }
-    });
 };
 
 export const initializeLoading = () => (dispatch) => {
@@ -96,12 +64,16 @@ export const terminateLoading = () => (dispatch) => {
 
 export const removeCardFromCustomer = (cardId, object) => (dispatch) => {
   dispatch({ type: 'DELETE_CARD_REQUEST' });
-
-  const text = ((object === 'card' )? 'Credit Card' : 'Account');
+  const { cardType } = object || {};
+  const text = (cardType ? 'card' : 'bank_account');
 
   return axios({
     method: 'delete',
-    url: `/api/v2/charges/${cardId}/delete_card`
+    url: `/api/v2/charges/delete_card`,
+    params: {
+      "source_id": cardId,
+      "source_type": text
+    }
   }).then(({ data }) => {
     const { success, error } = data;
     if (success) {
@@ -137,10 +109,9 @@ export const getCardsForUser = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
-    const { cards, customer, coupon_code, success } = data;
-    if (success) {
-      const { default_source } = customer;
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, coupon_code, default_card: default_source } });
+    const { success, sources, default_card } = data;
+    if (success === true) {
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: sources, default_card } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',
@@ -150,9 +121,13 @@ export const getCardsForUser = (id) => (dispatch) => {
 
     return dispatch({ type: 'GET_CUSTOMER_CARDS_FAILED' });
   }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
     notification.error({
       message: 'GET CUSTOMER CARDS',
-      description: error.message,
+      description: message || error.message,
       top: 65
     });
 
@@ -160,31 +135,27 @@ export const getCardsForUser = (id) => (dispatch) => {
   });
 };
 
-export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
+export const updateCustomersDefaultCard = (card_id, card) => (dispatch) => {
   dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST' });
+  const source_type = card.cardType ? 'card' : 'bank_account'
 
   axios({
     method: 'post',
     url: '/api/v2/charges/update_default_card',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
     params: {
-      card_id
+      'source_id': card_id,
+      'source_type': source_type
     }
   }).then(({ data }) => {
     const { success, customer, error } = data;
 
     if (success) {
-      const { default_source } = customer;
-
       notification.success({
         message: 'Update Customer Default Payment Source',
         description: 'Default Payment Source successfully updated !',
         top: 65
       });
-
-      return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: { default_source } });
+      return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: { default_source: card_id } })
     }
 
     notification.error({
@@ -205,43 +176,54 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
   });
 };
 
+export const deleteSubscription = (subscriptionId) => (dispatch) => {
+  dispatch({ type: 'CANCEL_SUBSCRIPTION_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/qb_subscriptions/${subscriptionId}`
+  }).then(({ data }) => {
+    const { sources } = data;
+
+    const { success, cards, banks } = data;
+    if (success) {
+      notification.success({
+        message: 'DELETE NOTIFICATION',
+        description: 'Subscription Cancellation Succeeded',
+        top: 65
+      })
+      return dispatch({ type: 'CANCEL_SUBSCRIPTION_SUCCESS' });
+    } else {
+      notification.error({
+        message: 'DELETE NOTIFICATION',
+        description: 'Subscription Cancellation Failed',
+        top: 65,
+      })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'GET CUSTOMER CARDS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CANCEL_SUBSCRIPTION_FAILED' });
+  });
+}
+
 export const getSubscription = () => (dispatch) => {
   dispatch({ type: 'GET_SUBSCRIPTION_REQUEST' });
 
   axios({
     method: 'get',
-    url: '/stripe/get_subscription'
+    url: '/api/v2/qb_subscriptions'
   }).then(({ data }) => {
-    const { status, error } = data;
+    const { status = 200, error, cancelled_subscription, active_subscription } = data;
 
     if (status === 200) {
-      const {
-        trial_start: trialStart,
-        trial_end: trialEnd,
-        next_charge_on: nextChargeOn,
-        cancelled,
-        cancel_at: cancelAt,
-        user: {
-          valid_subscription: validSubscription,
-          payable_invoice: payableInvoice
-        } = {},
-        subscription: {
-          plan: { id } = {}
-        } = {}
-      } = data;
-
       return dispatch({
         type: 'GET_SUBSCRIPTION_SUCCESS',
-        payload: {
-          trialStart,
-          trialEnd,
-          nextChargeOn,
-          cancelled,
-          cancelAt,
-          validSubscription,
-          payableInvoice,
-          planId: id
-        }
+        payload: { active_subscription, cancelled_subscription }
       });
     }
 
@@ -536,40 +518,39 @@ export const deleteAcount = () => (dispatch) => {
     });
 };
 
-export const addBankAccountWithStripe = ({ token }) => (dispatch) => {
-  dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST' });
+export const addBankAccountWithIntuit = (token) => (dispatch) => {
+  dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_REQUEST' });
 
   return axios({
     method: 'POST',
-    url: '/api/v2/charges/verify_bank_account',
+    url: '/api/v2/charges/add_bank',
     data: {
-      bank_account_token: token
+      token
     }
-  })
-    .then(() => {
+  }).then(({ data }) => {
+    const { success } = data || {};
+    if (success) {
       notification.success({
         message: 'ADD BANK ACCOUNT',
         description: 'Bank Account has been saved successfully',
         top: 65
       });
-      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS' });
+      return dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_SUCCESS', payload: { isAdded: true } });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
 
-      return { isAdded: true };
-    })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-      const { message } = data || {};
-
-      notification.error({
-        message: 'ADD BANK ACCOUNT',
-        description: error.message || message,
-        top: 65
-      });
-
-      dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED' });
-      return { error };
+    notification.error({
+      message: 'ADD BANK ACCOUNT',
+      description: error.message || message,
+      top: 65
     });
+
+    dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_FAILED' });
+    return { error };
+  })
 };
 
 export const getPlans = () => (dispatch) => {
@@ -577,7 +558,7 @@ export const getPlans = () => (dispatch) => {
 
   return axios({
     method: 'GET',
-    url: '/api/v2/charges/all_plans'
+    url: '/api/v2/qb_subscriptions/plans'
   })
     .then(({ data }) => {
       const { plans } = data;
@@ -612,16 +593,25 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
       plan_id: planId
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { success, message } = data || {};
       dispatch({ type: 'SUBDCRIBE_TO_PLAN_SUCCESS' });
 
-      notification.success({
-        message: 'SUBSCRIBE TO PLAN',
-        description: 'Plan has been subscribed successfully.',
-        top: 65
-      });
-
-      return { isSuccess: true };
+      if (success) {
+        notification.success({
+          message: 'SUBSCRIBE TO PLAN',
+          description: message || 'Plan has been subscribed successfully.',
+          top: 65
+        });
+        return { isSuccess: success || true };
+      } else {
+        notification.error({
+          message: 'SUBSCRIBE TO PLAN',
+          description: message || 'Plan cannot be subscribed',
+          top: 65
+        })
+        return { isSuccess: success || false }
+      }
     })
     .catch((error) => {
       const { response } = error || {};
@@ -638,3 +628,169 @@ export const subscribeToPlan = ({ planId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => (dispatch) => {
+  dispatch({ type: 'ACCESS_TOKEN_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    data: {
+      card: {
+        number: cardNumber,
+        expMonth: expiryMonth,
+        expYear: expiryYear,
+        cvc: cvc
+      }
+    }
+  }).then(({ data }) => {
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: 'Access token has been successfully fetched',
+        top: 65
+      })
+      return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
+    }
+  }).catch((error) => {
+
+    let errorMessage = null;
+    const { response } = error;
+    const { data } = response || {};
+    const { errors = [] } = data || {};
+
+    const errorMessages = errors.map(({ message }) => message);
+    if (errorMessages.length) errorMessage = errorMessages.join(', ');
+
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: errorMessage || error.message,
+      top: 65
+    })
+    return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
+  })
+}
+
+export const saveMisc = ({ userId, misc }) => (dispatch) => {
+  dispatch({ type: 'SAVE_MISC_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/users/${userId}/cc_info`,
+    data: {
+      users_data: misc
+    }
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status) {
+      return dispatch({ type: 'SAVE_MISC_SUCCESS', status });
+    }
+    notification.error({
+      message: 'Save User Info',
+      description: 'Unable to save.',
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_MISC_FAILED', status });
+  }).catch(() => {
+    notification.error({
+      message: 'Save User Info',
+      description: 'Unable to save.',
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_MISC_FAILED' });
+  });
+};
+
+export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, type }) => (dispatch) => {
+  dispatch({ type: 'ACCESS_TOKEN_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    data: {
+      bankAccount: {
+        name: name,
+        accountNumber: accountNo,
+        phone: phoneNo,
+        accountType: type.toUpperCase(),
+        routingNumber: rountingNumber
+      }
+    }
+  }).then(({ data }) => {
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: 'Access token has been successfully fetched',
+        top: 65
+      })
+      return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
+    }
+  }).catch((error) => {
+
+    let errorMessage = null;
+    const { response } = error;
+    const { data } = response || {};
+    const { errors = [] } = data || {};
+
+    const errorMessages = errors.map(({ message }) => message);
+    if (errorMessages.length) errorMessage = errorMessages.join(', ');
+
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: errorMessage || error.message,
+      top: 65
+    })
+    return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
+  })
+}
+
+export const retryInvoice = (subscription_id) => (dispatch, getState) => {
+  dispatch({ type: 'RETRY_INVOICE_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: '/api/v2/charges/charge_subscription_manually',
+    data: {
+      charge: {
+        subscription_id
+      }
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'RETRY INVOICE',
+        description: message || 'Invoice Successfull',
+        top: 65
+      });
+      return dispatch({ type: 'RETRY_INVOICE_SUCCESS', payload: { success } })
+    } else {
+      notification.error({
+        message: 'RETRY INVOICE',
+        description: message || 'Invoice Failed',
+        top: 65
+      });
+      dispatch({ type: 'RETRY_INVOICE_FAILED', payload: { success } })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'RETRY INVOICE',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'RETRY_INVOICE_FAILED' });
+    return { error };
+
+  })
+}

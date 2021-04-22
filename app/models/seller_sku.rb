@@ -204,7 +204,7 @@ class SellerSku < ApplicationRecord
   def total_amazon_fee(start_date, end_date)
     @total_amazon_fee ||= {}
     @total_amazon_fee["#{start_date}_#{end_date}"] ||=
-      financial_events.with_orders
+      financial_events.with_orders.where.not(transaction_type: 'RefundEventList')
                       .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                       .total_amount_for_financials.sum(:amount)
   end
@@ -212,7 +212,7 @@ class SellerSku < ApplicationRecord
   def others_amazon_financials(start_date, end_date)
     @others_amazon_financials ||= {}
     @others_amazon_financials["#{start_date}_#{end_date}"] ||=
-      financial_events.with_orders
+      financial_events.with_orders.where.not(transaction_type: 'RefundEventList')
                       .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                       .others_for_financials.sum(:amount)
   end
@@ -220,7 +220,31 @@ class SellerSku < ApplicationRecord
   def amazon_promotions(start_date, end_date)
     @amazon_promotions ||= {}
     @amazon_promotions["#{start_date}_#{end_date}"] ||=
-      financial_events.with_orders
+      financial_events.with_orders.where.not(transaction_type: 'RefundEventList')
+                      .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+                      .promotional_for_financials.sum(:amount)
+  end
+
+  def total_amazon_fee_refund(start_date, end_date)
+    @total_amazon_fee_refund ||= {}
+    @total_amazon_fee_refund["#{start_date}_#{end_date}"] ||=
+      financial_events.with_orders.where(transaction_type: 'RefundEventList')
+                      .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+                      .total_amount_for_financials.sum(:amount)
+  end
+
+  def others_amazon_financials_refund(start_date, end_date)
+    @others_amazon_financials_refund ||= {}
+    @others_amazon_financials_refund["#{start_date}_#{end_date}"] ||=
+      financial_events.with_orders.where(transaction_type: 'RefundEventList')
+                      .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+                      .others_for_financials.sum(:amount)
+  end
+
+  def amazon_promotions_refund(start_date, end_date)
+    @amazon_promotions_refund ||= {}
+    @amazon_promotions_refund["#{start_date}_#{end_date}"] ||=
+      financial_events.with_orders.where(transaction_type: 'RefundEventList')
                       .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                       .promotional_for_financials.sum(:amount)
   end
@@ -298,7 +322,7 @@ class SellerSku < ApplicationRecord
     @item_available_in_inventory_for_hash ||= {}
     return @item_available_in_inventory_for_hash[days] if !(@item_available_in_inventory_for_hash[days]).to_i.zero?
 
-    @item_available_in_inventory_for_hash[days] = inventory_histories.with_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
+    @item_available_in_inventory_for_hash[days] = days - inventory_histories.without_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
   end
 
   def re_order_amount(days = 30)
@@ -351,13 +375,13 @@ class SellerSku < ApplicationRecord
     CONDITIONS[item_condition]
   end
 
-  def sale_price_profit(start_date = nil, end_date = nil)
-    if start_date.present? && end_date.present?
-      sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
-    else
-      price - pack_cost - gross_fba_fee
+    def sale_price_profit(start_date = nil, end_date = nil)
+      if start_date.present? && end_date.present?
+        sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
+      else
+        price - pack_cost - gross_fba_fee
+      end
     end
-  end
 
   def pack_sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? && end_date.present?
@@ -427,11 +451,15 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
+    joins(:financial_events).where.not(transaction_type: 'RefundEventList').where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
   end
 
   def items_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     financial_events.principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+  end
+
+  def refunds_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    financial_events.refund_principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
   end
 
   def quantity_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -439,19 +467,9 @@ class SellerSku < ApplicationRecord
     @quantity_sold_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('quantity')
   end
 
-  def self.total_gross_profit_between(start_date = (DateTime.now - 3.month), end_date = DateTime.now)
-    sold_in_range = sold_between(start_date, end_date)
-    sale_amount = sold_in_range.total_sales_amount
-    total_cost = sold_in_range.sold_items_cost
-    (sale_amount - total_cost).round(2)
-  end
-
-  def self.total_net_profit_between(financial_data, start_date = (DateTime.now - 3.month), end_date = DateTime.now)
-    sold_in_range = sold_between(start_date, end_date)
-    sale_amount = sold_in_range.total_sales_amount
-    total_cost = sold_in_range.sold_items_cost
-    total_fee = financial_data.sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sale_amount - total_fee.abs) - total_cost).round(2)
+  def quantity_sold_between_refund(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    @quantity_sold_between_refund ||= {}
+    @quantity_sold_between_refund["#{start_date}_#{end_date}"] ||= refunds_between(start_date, end_date).sum('quantity')
   end
 
   def self.total_sales_amount
@@ -472,9 +490,18 @@ class SellerSku < ApplicationRecord
     (pack_cost * quantity_sold).round(2)
   end
 
+  def total_refund_cost(start_date, end_date)
+    (quantity_sold_between_refund(start_date, end_date) * pack_cost).round(2)
+  end
+
   def sold_amount_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     @sold_amount_between ||= {}
     @sold_amount_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('amount')
+  end
+
+  def sold_amount_between_refund(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    @sold_amount_between_refund ||= {}
+    @sold_amount_between_refund["#{start_date}_#{end_date}"] ||= refunds_between(start_date, end_date).sum('amount')
   end
 
   def memorize_inventory_history_stats(inventory_history_stats)
@@ -491,7 +518,7 @@ class SellerSku < ApplicationRecord
   def set_fnsku
     return fnsku if fnsku.present?
     client = MWS.fulfillment_inventory(
-      merchant_id: user.try(:seller_id).try(:presence),
+      merchant_id: user.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -526,7 +553,7 @@ class SellerSku < ApplicationRecord
       if prepinstruction.downcase.include? "Bubble".downcase
         fee += BUBBLE_CHARGES
       end
-      if prepinstruction.downcase.include? "Polybag".downcase
+      if prepinstruction.downcase.include? "Polybag".downcase and pack_count.to_i <= 1
         fee += POLYBAG_CHARGES
       end
       if prepinstruction.downcase.include? "Box".downcase
@@ -556,7 +583,7 @@ class SellerSku < ApplicationRecord
     elsif gating_code.include?("ITEM_EXCLUDED_FROM_COMMINGLING_FOR_EXISTING_MAP")
       gating_code = "Item not eligible for Stickerless Commingled Inventory"
     elsif gating_code.include?("ITEM_WITH_NO_VALID_FC")
-      gating_code = "Item has no eligible Fulfillment Center as it is hazmat (hazardous material) so you cannot send it to FBA."
+      gating_code = "Item has no eligible Fulfillment Center, so you cannot send it to FBA."
     elsif gating_code.include?("NO_EXTERNAL_IDENTIFIER_FOR_EXISTING_MAP")
       gating_code = "Product is missing the UPC on Seller Central."
     elsif gating_code.include?("UNKNOWN_SKU")
@@ -612,6 +639,25 @@ class SellerSku < ApplicationRecord
     products
   end
 
+  def total_pack_cost(items_sold_between_value, start_date, end_date)
+    if fulfillment_channel == "AMAZON_NA"
+      (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost
+    else
+      merchant_pack_cost(start_date, end_date)
+    end
+  end
+
+  def merchant_pack_cost(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    f_events = financial_events.principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
+    amazon_order_ids = f_events.map(&:amazon_order_id)
+    mws_order_items = MwsOrderItem.joins(:mws_order).where(sku: sku).where(mws_orders: {amazon_order_id: amazon_order_ids, user_id: user.id})
+    cost = 0
+    mws_order_items.each do |mws_order_item|
+      cost += f_events.find{|f_event| f_event.amazon_order_id == mws_order_item.mws_order.amazon_order_id}.quantity.to_i * mws_order_item.retailer_purchase_cost.to_f * pack_count
+    end
+    cost
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -622,6 +668,13 @@ class SellerSku < ApplicationRecord
     @amazon_promotions = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_promotions_sum }
     @sold_amount_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_amount_sum }
     @quantity_sold_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_quantity_sum }
+
+    @total_amazon_fee_refund = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_fee_sum_refund }
+    @others_amazon_financials_refund = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_financials_sum_refund }
+    @amazon_promotions_refund = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_promotions_sum_refund }
+    @quantity_sold_between_refund = { "#{start_date}_#{end_date}" => financial_events_stats.total_refund_units_sum }
+    @sold_amount_between_refund = { "#{start_date}_#{end_date}" => financial_events_stats.total_refund_sale_sum }
+
   end
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:)
@@ -671,7 +724,10 @@ class SellerSku < ApplicationRecord
       'sold_units' => quantity_sold_between(start_date, end_date),
       'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
-      'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
+      'refund_units' => quantity_sold_between_refund(start_date, end_date),
+      'refund_sales' => sold_amount_between_refund(start_date, end_date),
+      'total_cost' => total_pack_cost(items_sold_between_value ,start_date, end_date),
+      'total_refund_cost' => total_refund_cost(start_date, end_date),
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
       'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),

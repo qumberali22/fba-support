@@ -3,13 +3,14 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip } from 'antd';
+import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip, Modal } from 'antd';
 import pendingPoStatus from '../../../../constants/poStatuses';
 import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
 import PendingItemsDrawer from './pendingPOitems/PendingItemsDrawer';
 
 const { Option } = Select;
 const { Group } = Input;
+const { confirm } = Modal;
 
 const defaultColDef = {
   singleClickEdit: true,
@@ -39,8 +40,10 @@ const sideBar = {
   defaultToolPanel: false
 };
 
+let nodeToBeUpdated;
+
 class Grid extends React.Component {
-  componentDidMount(){
+  componentDidMount() {
     const { getPendingPurchaseOrders, getVendors } = this.props;
     getPendingPurchaseOrders();
     getVendors();
@@ -78,7 +81,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getPendingPurchaseOrders,setPageNumber } = this.props;
+    const { getPendingPurchaseOrders, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getPendingPurchaseOrders();
   }
@@ -88,14 +91,14 @@ class Grid extends React.Component {
       <div style={{ height: '80px' }}>
         <h4>Step 3: Pending</h4>
 
-        <p style={{textAlign: 'center', marginTop: '20px'}}>
+        <p style={{ textAlign: 'center', marginTop: '20px' }}>
           This is the confirmed PO. Once you have clicked <b>Send </b> in previous table, it will show here.
         </p>
-        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+        <p style={{ textAlign: 'center', marginTop: '-12px' }}>
           Now your products can be processed within Inbound Page by
           sales.support warehouse or your own warehouse.
         </p>
-        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }} />
       </div>
     );
   }
@@ -140,7 +143,7 @@ class Grid extends React.Component {
       return <Option key={key}>{value}</Option>;
     });
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
+      vendorNamesList = vendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
     }
@@ -165,7 +168,7 @@ class Grid extends React.Component {
           style={{ width: '150px', marginRight: '5px' }}
           placeholder='Select PO Status'
           onChange={this.selectPoStatus}>
-            {statuses}
+          {statuses}
         </Select>
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
         <Input
@@ -262,11 +265,11 @@ class Grid extends React.Component {
       });
     }
 
-    if (pending_pos && pending_pos.length){
+    if (pending_pos && pending_pos.length) {
       const { getBase64Image } = this.props;
 
       if (logoUrl) {
-        getBase64Image().then(({payload}) => {
+        getBase64Image().then(({ payload }) => {
           ({ base64Image } = payload);
 
           sendToDownloadPOPDF();
@@ -294,7 +297,7 @@ class Grid extends React.Component {
     const { fetching } = this.props;
     const { showDrawerForPos, pendingPoItem } = this.state;
     const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
-    let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
+    let tableData = pendingPos && pendingPos.map(({ order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id }) => {
       const { vendortitle, upc } = vendoritem || {};
       return {
         key: id,
@@ -313,25 +316,25 @@ class Grid extends React.Component {
         <Drawer
           title={`Pending PO Items for ${poName}`}
           width='75%'
-          style={{marginTop:'55px'}}
+          style={{ marginTop: '55px' }}
           closable={true}
           onClose={this.clearLocalState}
           maskClosable={false}
           destroyOnClose={true}
           visible={showDrawerForPos}>
-            <div style={{height: '100%'}}>
-              <Button onClick={this.handleDownloadPDF} loading={fetching} type='primary' style={{marginBottom: '10px'}} icon='file-pdf'>Download Order PDF</Button>
-              <div style={{height:'80%', overflowY: 'auto'}}>
-                <Table
-                  style={{border: '2px solid'}}
-                  pagination={false}
-                  bordered
-                  size='small'
-                  dataSource={tableData}
-                  columns={this.tableColumns}
-                />
-              </div>
+          <div style={{ height: '100%' }}>
+            <Button onClick={this.handleDownloadPDF} loading={fetching} type='primary' style={{ marginBottom: '10px' }} icon='file-pdf'>Download Order PDF</Button>
+            <div style={{ height: '80%', overflowY: 'auto' }}>
+              <Table
+                style={{ border: '2px solid' }}
+                pagination={false}
+                bordered
+                size='small'
+                dataSource={tableData}
+                columns={this.tableColumns}
+              />
             </div>
+          </div>
         </Drawer>
       </div>
     );
@@ -341,6 +344,48 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+  }
+
+  setPoName = (params) => {
+    const { data, newValue, oldValue, node } = params || {}
+    const { id } = data || {}
+    const { setPendingPoName } = this.props;
+    nodeToBeUpdated = node;
+    if (newValue !== oldValue) {
+      const ref = this;
+
+      confirm({
+        okText: 'Yes',
+        cancelText: 'No',
+        title: 'Are you sure you want to rename this PO #?',
+        onOk() {
+          setPendingPoName(params.newValue, id).then(({ payload }) => {
+            const { success, pending_po_index } = payload || {};
+            if (success) {
+              nodeToBeUpdated.data = pending_po_index;
+              ref.gridApi.redrawRows({
+                rowNodes: [nodeToBeUpdated]
+              })
+            } else {
+              nodeToBeUpdated.data.po_code = oldValue;
+              ref.gridApi.redrawRows({
+                rowNodes: [nodeToBeUpdated]
+              })
+            }
+          });
+        },
+        onCancel() {
+          nodeToBeUpdated.data.po_code = oldValue;
+          ref.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          })
+        },
+      });
+
+      data.po_code = newValue;
+      return true;
+    }
+    return false;
   }
 
   columnDefinitions = [
@@ -359,6 +404,8 @@ class Grid extends React.Component {
       field: 'po_code',
       width: 210,
       filter: false,
+      editable: true,
+      valueSetter: this.setPoName,
       cellRendererFramework: ({ value, data }) => {
         const { id, po_name } = data;
 
@@ -367,7 +414,8 @@ class Grid extends React.Component {
 
         return (
           <div>
-            <a target="_blank" href={href}> {value} </a>
+            <Icon type="edit" />
+            <a style={{ marginleft: 3 }} target="_blank" href={href}> {value} </a>
           </div>
         );
       },
@@ -391,7 +439,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Quantity',
       field: 'order_qty',
       width: 120,
@@ -401,7 +449,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Cost',
       field: 'order_e_cost',
       width: 120,
@@ -416,13 +464,13 @@ class Grid extends React.Component {
             <Tag
               color={
                 value === 'Completed' ? '#23C220' :
-                value === 'Rep Payout' ? '#EA9604' :
-                value === 'Invoice' ? '#3033F7' :
-                value === 'Inbound' ? '#E53838' :
-                value === 'Payment' ? '#9A34EA' :
-                value === 'Confirmed' ? '#EF62DE' :
-                '#40A2FF'}>
-                {value}
+                  value === 'Rep Payout' ? '#EA9604' :
+                    value === 'Invoice' ? '#3033F7' :
+                      value === 'Inbound' ? '#E53838' :
+                        value === 'Payment' ? '#9A34EA' :
+                          value === 'Confirmed' ? '#EF62DE' :
+                            '#40A2FF'}>
+              {value}
             </Tag>
           </div>;
         }

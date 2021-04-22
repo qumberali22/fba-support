@@ -1,6 +1,6 @@
 class Api::V2::RepricerController < ActionController::API
   impersonates :user
-  
+
   def strategies
     query_params = request_url.split('/strategies')[1]
     url = action_url + "strategies/" + query_params
@@ -267,7 +267,7 @@ class Api::V2::RepricerController < ActionController::API
   def update_product
     url = action_url  + "products/" + params[:id]
     begin
-      response = HTTParty.patch(url, body: params[:product])
+      response = HTTParty.patch(url, body: params[:product].to_json)
 
       if response['error']
         render json: {
@@ -393,7 +393,12 @@ class Api::V2::RepricerController < ActionController::API
   def subscribe_repricer
     url = action_url  + "users/subscribe-to-repricer"
     begin
-      response = HTTParty.post(url, body: params[:user])
+      params[:user][:mws] = {
+        authToken: current_user.mws_access_token,
+        marketplaceId: current_user.mws_market_place_id,
+        sellerId: current_user.seller_id
+      }
+      response = HTTParty.post(url, body: params[:user].to_json)
       if response['error']
         render json: {
           success: false,
@@ -541,6 +546,35 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def assign_default_strategy
+    request_url = request.original_fullpath
+    query_params = request_url.split('?')[1]
+    url = action_url + "default-strategy/" + params[:strategy_id] + "/user/" + params[:user_id] + "?" + query_params
+
+    begin
+      response = HTTParty.put(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          message: response['error']
+        },
+        :status => 400
+      else
+        render json: {
+          success: true,
+          message: response['message']
+        },
+        :status => 200
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def all_product_stats
     request_url = request.original_fullpath
     url = action_url + "product/user/" + params[:user_id] + "/stats"
@@ -581,7 +615,7 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def action_url
-    Rails.env.development? ? "http://localhost:3300/local/" : "https://0i0xs9l037.execute-api.us-west-2.amazonaws.com/prod/"
+    ENV["REPRICER_BASE_URL"]
   end
 
   def formatted_params

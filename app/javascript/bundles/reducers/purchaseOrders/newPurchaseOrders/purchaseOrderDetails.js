@@ -25,7 +25,10 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 100
-  }
+  },
+  vendor: null,
+  po_name: '',
+  invoice_number: ''
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -126,7 +129,9 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SET_VENDOR_ID': {
+    case 'SET_VENDOR_ID':
+    case 'SET_PO_NAME':
+    case 'SET_INVOICE_NAME': {
       return {
         ...state,
         ...action.payload
@@ -241,7 +246,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         vendor_addresses,
         company
       } = action.payload;
-      const { id: vendorId, name: vendorName, user } = vendor;
+      const { id: vendorId, name: vendorName, user, file_as_po_name } = vendor;
       const vendorUserEmail = user && user.email ? user.email : '';
       const { id, name, logo } = company;
       return {
@@ -253,7 +258,9 @@ const purchaseOrderDetails = (state = initialState, action) => {
         vendorUserEmail,
         purchaseOrders: purchase_orders,
         vendorAddresses: vendor_addresses,
-        company: { id, name, logo }
+        company: { id, name, logo },
+        vendor,
+        po_name: file_as_po_name
       };
     }
     case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {

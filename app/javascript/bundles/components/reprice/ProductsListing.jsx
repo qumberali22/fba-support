@@ -1,13 +1,14 @@
 import React from 'react';
-import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox } from 'antd';
+import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, find } from 'lodash';
+import { round, find, set } from 'lodash';
 import queryString from 'query-string';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faArrowCircleUp, faCaretSquareDown, faTimesCircle, faCaretSquareUp, faDollarSign, faTrophy } from "@fortawesome/free-solid-svg-icons";
 
 import ProductDetailModal from './ProductListing/ProductDetailModal';
+import { DECIMAL } from '../../../utils/regex';
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -53,126 +54,35 @@ class Products extends React.Component {
       value: (error && error == 'true'),
       operator: 'boolen'
     });
+      getProducts();
+  }
 
-    isDataSynced().then(() => {
-      const { dataSynced } = this.props.Setting;
-      if (dataSynced === true) {
-        getProducts();
-      } else if (dataSynced === false) {
-        this.setState({ showSyncSpin: true });
+  handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
+    const { updateProduct } = this.props;
+    const { field } = colDef;
+
+    const { data } = node;
+    const { reprice, _id } = data;
+
+    const toBeUpdated = { reprice, _id };
+    set(toBeUpdated, field, newValue);
+
+    updateProduct(toBeUpdated).then(({ payload }) => {
+      if (!payload) {
+        set(node.data, field, oldValue);
+        this.gridApi.refreshCells({
+          rowNodes: [node],
+          force: true
+        });
+        return;
       }
+
+      node.data = payload;
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true
+      });
     });
-  }
-
-  costPriceSetter = (params) => {
-    let { data, newValue, oldValue } = params;
-    let { _id } = data;
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseFloat(newValue);
-      oldValue = parseFloat(oldValue);
-      if (newValue >= 0 && newValue !== oldValue) {
-        // save node
-        rowNodeToBeRemembered = params.node;
-
-        params.data.costPrice = newValue;
-        isValueChanged = true;
-        this.props.updateProduct({ _id, costPrice: newValue })
-          .then(() => {
-            const product = find(this.props.Products.products, { _id });
-            rowNodeToBeRemembered.data = product;
-            this.gridApi.redrawRows({
-              rowNodes: [rowNodeToBeRemembered]
-            });
-            rowNodeToBeRemembered = undefined;
-          });
-      }
-    }
-    return isValueChanged;
-  }
-
-  minimumSellPriceSetter = (params) => {
-    let { data, newValue, oldValue } = params;
-    let { _id } = data;
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseFloat(newValue);
-      oldValue = parseFloat(oldValue);
-      if (newValue > 0 && newValue !== oldValue) {
-        // save node
-        rowNodeToBeRemembered = params.node;
-
-        params.data.reprice.minimumSellPrice = newValue;
-        isValueChanged = true;
-        this.props.updateProduct({ _id, minimumSellPrice: newValue })
-          .then(() => {
-            const product = find(this.props.Products.products, { _id });
-            rowNodeToBeRemembered.data = product;
-            this.gridApi.redrawRows({
-              rowNodes: [rowNodeToBeRemembered]
-            });
-            rowNodeToBeRemembered = undefined;
-          });
-      }
-    }
-    return isValueChanged;
-  }
-
-  maximumSellPriceSetter = (params) => {
-    let { data, newValue, oldValue } = params;
-    let { _id } = data;
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseFloat(newValue);
-      oldValue = parseFloat(oldValue);
-      if (newValue > 0 && newValue !== oldValue) {
-        // save node
-        rowNodeToBeRemembered = params.node;
-
-        params.data.reprice.maximumSellPrice = newValue;
-        isValueChanged = true;
-        this.props.updateProduct({ _id, maximumSellPrice: newValue })
-          .then(() => {
-            const product = find(this.props.Products.products, { _id });
-            rowNodeToBeRemembered.data = product;
-            this.gridApi.redrawRows({
-              rowNodes: [rowNodeToBeRemembered]
-            });
-            rowNodeToBeRemembered = undefined;
-          });
-      }
-    }
-    return isValueChanged;
-  }
-
-  strategySetter = (_id, strategyId, params) => {
-    // save node
-    rowNodeToBeRemembered = params.node;
-
-    this.props.updateProduct({ _id, strategyId })
-      .then(() => {
-        const product = find(this.props.Products.products, { _id });
-        rowNodeToBeRemembered.data = product;
-        this.gridApi.redrawRows({
-          rowNodes: [rowNodeToBeRemembered]
-        });
-        rowNodeToBeRemembered = undefined;
-      });
-  }
-
-  repriceStatusSetter = (newValue, params) => {
-    let { _id } = params.data;
-    rowNodeToBeRemembered = params.node;
-
-    this.props.updateProduct({ _id, active: newValue })
-      .then(() => {
-        const product = find(this.props.Products.products, { _id });
-        rowNodeToBeRemembered.data = product;
-        this.gridApi.redrawRows({
-          rowNodes: [rowNodeToBeRemembered]
-        });
-        rowNodeToBeRemembered = undefined;
-      });
   }
 
   formatAmount = (amount) => {
@@ -221,22 +131,20 @@ class Products extends React.Component {
     getProducts();
   }
 
+  setBuyboxFilter = ({ target: { checked }}) => {
+    const { setFilter, getProducts } = this.props;
+
+    setFilter({
+      field: 'buybox',
+      value: checked,
+      operator: 'boolen'
+    });
+
+    getProducts();
+  }
+
   columnDefinitions = [
     {
-      //   headerName: '',
-      //   field: '',
-      //   menuTabs: [],
-      //   pinned: 'left',
-      //   width: 40,
-      //   checkboxSelection: true,
-      //   headerCheckboxSelection: true,
-      //   sortable: false,
-      //   cellRenderer: (params) => {
-      //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-      //       params.node.setSelected(true);
-      //     }
-      //   }
-      // }, {
       headerName: 'Title',
       field: 'title',
       width: 270,
@@ -324,7 +232,38 @@ class Products extends React.Component {
 
         return icons.map((icon) => <span style={{ marginLeft: '5px' }}>{icon}</span>);
       }
-    }, {
+    },
+    {
+      headerName: 'Margin Increased',
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        const { isBuyBoxWinner, reprice, listPrice } = data || {};
+        const { minimumSellPrice = listPrice } = reprice || {};
+        const style = { fontSize: 'initial' };
+
+        const value = `${round((((listPrice / (minimumSellPrice)) * 100) - 100), 2)}%`;
+
+        return (
+          <div>
+            {isBuyBoxWinner
+              ? (
+                <Statistic
+                  style={{ marginTop: '-7px' }}
+                  value={value}
+                  prefix={
+                    <FontAwesomeIcon
+                      style={{ ...style }}
+                      icon='caret-square-up'
+                    />
+                  }
+                />
+              )
+              : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'ASIN',
       field: 'asin',
       width: 100,
@@ -345,12 +284,15 @@ class Products extends React.Component {
       sortable: false
     }, {
       headerName: 'Quantity',
-      field: 'afnFulfillableQuantity',
       width: 100,
       filter: false,
       sortable: false,
-      cellRenderer: ({ value }) => {
-        return value ? value : 'N/A';
+      cellRenderer: ({ data }) => {
+        const { fulfilmentType, afnFulfillableQuantity, mfnFulfillableQuantity } = data;
+        let quatity = 0;
+        if (fulfilmentType === 'AFN') quatity = afnFulfillableQuantity;
+        if (fulfilmentType === 'MFN') quatity = mfnFulfillableQuantity;
+        return quatity || 'N/A';
       }
     }, {
       headerName: 'Price',
@@ -455,69 +397,83 @@ class Products extends React.Component {
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => value || 'N/A'
-    }, {
+    },
+    {
       headerName: 'Price',
-      children: [{
-        headerName: 'Min',
-        field: 'reprice.minimumSellPrice',
-        width: 100,
-        filter: false,
-        pinned: 'right',
-        editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
-        valueSetter: this.minimumSellPriceSetter,
-        cellRendererFramework: (params) => {
-          return (
-            <div style={{ float: 'right' }}>
-              {this.formatAmount(params.value)}
-              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null}
-            </div>
-          );
+      children: [
+        {
+          headerName: 'Min',
+          field: 'reprice.minimumSellPrice',
+          width: 100,
+          filter: false,
+          pinned: 'right',
+          editable: ({ data }) => this.manualPricingChecker(data.reprice.strategyId),
+          valueSetter: ({ oldValue, newValue, data }) => {
+            if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+            data.reprice.minimumSellPrice = Number(newValue);
+            return true;
+          },
+          cellRendererFramework: ({ data, value }) => {
+            const { reprice } = data || {};
+            const { strategyId } = reprice || {};
+            return (
+              <div style={{ float: 'right' }}>
+                {this.formatAmount(value)}
+                {this.manualPricingChecker(strategyId) && <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />}
+              </div>
+            );
+          }
+        },
+        {
+          headerName: 'Max',
+          field: 'reprice.maximumSellPrice',
+          width: 100,
+          filter: false,
+          pinned: 'right',
+          editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
+          valueSetter: ({ oldValue, newValue, data }) => {
+            if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
+            data.reprice.maximumSellPrice = Number(newValue);
+            return true;
+          },
+          cellRendererFramework: ({ data, value }) => {
+            const { reprice } = data || {};
+            const { strategyId } = reprice || {};
+            return (
+              <div style={{ float: 'right' }}>
+                {this.formatAmount(value)}
+                {this.manualPricingChecker(strategyId) && <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />}
+              </div>
+            );
+          }
         }
-      }, {
-        headerName: 'Max',
-        field: 'reprice.maximumSellPrice',
-        width: 100,
-        filter: false,
-        // sortable: true,
-        pinned: 'right',
-        editable: (params) => this.manualPricingChecker(params.data.reprice.strategyId),
-        valueSetter: this.maximumSellPriceSetter,
-        cellRendererFramework: (params) => {
-          return (
-            <div style={{ float: 'right' }}>
-              {this.formatAmount(params.value)}
-              { this.manualPricingChecker(params.data.reprice.strategyId) ? <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} /> : null}
-            </div>
-          );
-        }
-      }]
-    }, {
+      ]
+    },
+    {
       headerName: 'Strategy',
       field: 'reprice.strategyId',
       width: 170,
       filter: true,
       filterParams: {
-        // values: this.props.Products.strategiesNames,
         cellHeight: 20,
         newRowsAction: 'keep'
       },
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { _id, reprice } = params.data;
+      cellRendererFramework: ({ node, value, colDef }) => {
         return (
           <Select
-            key='1'
-            defaultValue={(reprice && reprice.strategyId) ? reprice.strategyId : 'N/A'}
+            size='small'
+            value={value || ''}
             style={{ width: '100%' }}
             bordered={false}
-            onChange={(value) => this.strategySetter(_id, value, params)}
-          >
+            onChange={(newValue) => this.handleOnChangedCell({ colDef, newValue, node, oldValue: value })}>
             {this.getOptions()}
           </Select>
         );
       }
-    }, {
+    },
+    {
       headerName: 'Reprice',
       field: 'reprice.active',
       width: 150,
@@ -528,44 +484,28 @@ class Products extends React.Component {
       },
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { reprice } = params.data;
-        if (reprice && reprice.minimumSellPrice && reprice.maximumSellPrice && reprice.strategyId && reprice.strategyId !== 'N/A') {
-          return (
+      cellRendererFramework: ({ node, value, colDef, data }) => {
+
+        const ConditionalWrapper = ({ condition, wrapper, children }) => condition ? wrapper(children) : children
+        const { reprice = {} } = data;
+        const { minimumSellPrice, maximumSellPrice, strategyId } = reprice || {};
+        const isActive = !(minimumSellPrice && maximumSellPrice && strategyId);
+
+        return (
+          <ConditionalWrapper
+            condition={isActive}
+            wrapper={children => <Tooltip placement='left' title='Please attach Min, Max and Strategy to Enable Repricer.'>{children}</Tooltip>}>
             <Select
-              key='1'
-              defaultValue={(reprice && reprice.active) ? reprice.active.toString() : 'false'}
+              size='small'
               style={{ width: '100%' }}
-              bordered={false}
-              onChange={(value) => this.repriceStatusSetter(value, params)}
-            >
-              <Option
-                value='true'
-              >
-                Enable
-              </Option>
-              <Option
-                value='false'
-              >
-                Disable
-              </Option>
+              value={value || false}
+              disabled={isActive}
+              onChange={(newValue) => this.handleOnChangedCell({ colDef, newValue, node, oldValue: value })}>
+              <Option value={true}>Enable</Option>
+              <Option value={false}>Disable</Option>
             </Select>
-          );
-        } else {
-          return (
-            <Tooltip placement="left" title='Please attach Min, Max and Strategy to Enable Repricer.'>
-              <Select
-                key='1'
-                disabled={true}
-                defaultValue='false'
-                style={{ width: '100%' }}
-                bordered={false}
-              >
-                <Option value='false'>Disabled</Option>
-              </Select>
-            </Tooltip>
-          );
-        }
+          </ConditionalWrapper>
+        );
       }
     },
     {
@@ -589,15 +529,10 @@ class Products extends React.Component {
   ];
 
   getOptions = () => {
-    const { strategies } = this.props.Products;
-    if (strategies && strategies.length > 0) {
-      const options = strategies.map(strg => (
-        <Option key={strg._id} value={strg._id}>{strg.name}</Option>
-      ));
-      options.push(<Option key='N/A' value='N/A'>Not Attached</Option>);
-      return options;
-    }
-    return (<Option key='N/A' value='N/A'>Not Attached</Option>);
+    const { strategies = [] } = this.props.Products;
+    const options = strategies.map(({ _id, name }) => (<Option key={_id} value={_id}>{name}</Option>));
+    options.push(<Option key='' value=''>Not Attached</Option>);
+    return options;
   }
 
   gridReady = (params) => {
@@ -720,13 +655,18 @@ class Products extends React.Component {
               <Row>
                 <Col key='col1'>
                   <Checkbox
+                    checked={filters.some(({ field }) => field === 'buybox')}
+                    onChange={this.setBuyboxFilter}>
+                    BuyBox Winner
+                  </Checkbox>
+                  <Checkbox
                     checked={filters.some(({ field }) => field === 'error')}
                     onChange={this.setErrorFilter}>
                     Only Errors
                   </Checkbox>
                   <Select
                     key='strategy'
-                    style={{ width: '200px', padding: '0px 8px' }}
+                    style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Select Strategy'
                     bordered={false}
                     allowClear={true}
@@ -747,7 +687,7 @@ class Products extends React.Component {
                   </Select>
                   <Select
                     key='reprice2'
-                    style={{ width: '200px', padding: '0px 8px' }}
+                    style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Product Status'
                     bordered={false}
                     allowClear={true}
@@ -765,7 +705,7 @@ class Products extends React.Component {
                     key='filter'
                     style={{ borderRadius: '8px' }}
                     placeholder='Search'
-                    style={{ width: '200px' }}
+                    style={{ width: '150px' }}
                     onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
                   />
                 </Col>
@@ -789,6 +729,7 @@ class Products extends React.Component {
                   columnDefs={this.columnDefinitions}
                   enableCellTextSelection={true}
                   rowData={products}
+                  onCellValueChanged={this.handleOnChangedCell}
                   rowHeight={30}
                   getRowNodeId={({ _id }) => _id}
                   pagination={false}

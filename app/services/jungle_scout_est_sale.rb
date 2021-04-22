@@ -62,8 +62,17 @@ class JungleScoutEstSale < BaseService
 
   def process_query(agent, vendor_asin)
     headers = {
-      "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36",
-      "Referer"  => "http://www.junglescout.com/estimator/"
+      "authority" => "api.junglescout.com",
+      "method" => "GET",
+      "scheme" => "https",
+      "accept" => "application/json, text/javascript, */*; q=0.01",
+      "accept-encoding" => "gzip, deflate, br",
+      "accept-language" => "en-GB,en;q=0.9",
+      "origin" => "https://www.junglescout.com",
+      "referer" => "https://www.junglescout.com/",
+      "sec-fetch-dest" => "empty",
+      "sec-fetch-mode" => "cors",
+      "sec-fetch-site" => "same-site"
     }
     outer_category = vendor_asin.outer_category.to_s.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
     url = "https://api.junglescout.com/api/v1/sales_estimator?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"

@@ -6,6 +6,7 @@ import { Spin, Tooltip, Input, Pagination, Icon, Checkbox, PageHeader, Row, Col,
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
+const { Group } = Input;
 
 const sideBar = {
   toolPanels: [{
@@ -167,7 +168,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: 'Actions',
-      width: 85,
+      width: 120,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({
@@ -175,28 +176,42 @@ class Grid extends React.Component {
           id,
           shipment_status: status
         }
-      }) => (
-        <div style={{ textAlign: 'center' }}>
-          <Popconfirm
-            placement="left"
-            disabled={status !== 'WORKING'}
-            title="Do you want to delete this shipment?"
-            onConfirm={() => this.handleDeleteShipment(id)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title='Delete shipment'>
+      }) => {
+        const { fetchingForExport } = this.props;
+        return (
+          <Group>
+            <Popconfirm
+              placement="left"
+              disabled={status !== 'WORKING'}
+              title="Do you want to delete this shipment?"
+              onConfirm={() => this.handleDeleteShipment(id)}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Tooltip title='Delete shipment'>
+                <Button
+                  style={{ width: 35, marginRight: 2 }}
+                  size='small'
+                  disabled={status !== 'WORKING'}
+                >
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+            <Tooltip title="Export Expiration Date">
               <Button
-                style={{ width: 35, marginRight: 5 }}
-                size='small'
-                disabled={status !== 'WORKING'}
+                size="small"
+                style={{ width: 35, marginLeft: 2 }}
+                disabled={fetchingForExport}
+                loading={fetchingForExport}
+                onClick={() => this.handleExportForExpiryDates(id)}
               >
-                <Icon type='delete' />
+                <Icon type="file-excel" />
               </Button>
             </Tooltip>
-          </Popconfirm>
-        </div>
-      )
+          </Group>
+        )
+      }
     }
   ];
 
@@ -206,9 +221,9 @@ class Grid extends React.Component {
       .then(() => getShipments());
   }
 
-  handleExportForExpiryDates = () => {
+  handleExportForExpiryDates = (id) => {
     const { exportShipmentsForExpiryDates } = this.props;
-    exportShipmentsForExpiryDates().then(({ payload: filePath }) => {
+    exportShipmentsForExpiryDates(id).then(({ payload: filePath }) => {
       if (filePath) {
         window.open(filePath, '_self');
       }
@@ -326,18 +341,8 @@ class Grid extends React.Component {
         checked={isEnabled}
         style={{ marginRight: '5px' }}
         onChange={this.handleFBAFilter}>
-          On Sales Support
+        On Sales Support
       </Checkbox>,
-      <Button 
-        style={{ marginRight: 5 }} 
-        key='2'
-        disabled={fetchingForExport}
-        loading={fetchingForExport}
-        onClick={this.handleExportForExpiryDates}
-        icon='file-excel' 
-        type='primary'>
-          Export Expiration Date
-      </Button>,
       <Input key='3'
         onChange={(e) => {
           e.persist();

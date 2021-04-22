@@ -50,6 +50,8 @@
 
 class PendingPoIndex < ApplicationRecord
   serialize :invoice_urls, Array
+  acts_as_paranoid
+  validates_uniqueness_of :po_code, on: :create
 
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
@@ -62,7 +64,7 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :warehouse
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
-  before_save :generate_customer_code, unless: :customer_code
+  # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
   has_one :order_invoice, foreign_key: "order_id", primary_key: "order_id"
   has_many :distro_histories, dependent: :delete_all
@@ -262,12 +264,12 @@ class PendingPoIndex < ApplicationRecord
     end
   end
 
-  def generate_customer_code
+  def generate_customer_code(ppoi_code = nil)
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
 
     self.customer_code = generate_po_code
-    self.po_code = random_str
+    self.po_code = ppoi_code || random_str
   end
 
   def generate_po_code
@@ -303,4 +305,13 @@ class PendingPoIndex < ApplicationRecord
     , #{company_address.address_line_2}, #{company_address.state_or_province} #{company_address.zipcode}
     , #{company_address.country}"
   end
+
+  def checked_in_units
+    pending_pos.sum(:order_quantity)
+  end
+
+  def received_units
+    pending_pos.sum(:received_quantity)
+  end
+
 end

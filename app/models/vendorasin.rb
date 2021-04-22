@@ -294,7 +294,7 @@ class Vendorasin < ApplicationRecord
   end
 
 
-  def as_json(options={order_id: "" })
+  def as_json(options={order_id: "", asin_seller_required: false })
     super.tap do |hash|
       if options[:order_id].present?
         hash["asin_with_cost"] = options[:order_id].present? ? asin_with_costs.find_by_order_id(options[:order_id]).as_json() : nil
@@ -302,6 +302,8 @@ class Vendorasin < ApplicationRecord
 
         hash["vendorskus"] = ppos.pluck("vendoritems.vendorsku").reject(&:blank?)
       end
+
+      hash["asin_seller"] = asin_sellers&.first if options[:asin_seller_required]
     end
   end
 

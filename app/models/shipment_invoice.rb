@@ -49,6 +49,7 @@ class ShipmentInvoice < ApplicationRecord
 
   scope :requested, -> { where.not(payment_requested_at: nil).where(paid_date: nil) }
   scope :declined, -> { where(declined: true) }
+  scope :approved_and_declined, -> { where(declined: true).where.not(approval_date: nil) }
   scope :not_declined, -> { where(declined: false) }
   scope :approved, -> { where.not(approval_date: nil) }
   scope :not_charged, -> { where(paid_date: nil) }
@@ -179,7 +180,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def set_charge charge_id
-    update(paid_date: Time.now, stripe_charge_id: charge_id)
+    update(paid_date: Time.now, qb_charge_id: charge_id)
   end
 
 
@@ -200,5 +201,9 @@ class ShipmentInvoice < ApplicationRecord
 
   def set_declined_status
     update_columns(declined: false) if paid_date.present?
+  end
+
+  def total_units
+    shipment_invoice_items.sum(:pack_quantity)
   end
 end

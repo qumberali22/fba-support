@@ -88,7 +88,7 @@ class RemovalInvoice < ApplicationRecord
   end
 
   def set_charge charge_id
-    update(paid_at: Time.now, stripe_charge_id: charge_id)
+    update(paid_at: Time.now, qb_charge_id: charge_id)
   end
 
   def set_paid_date valid_charge
