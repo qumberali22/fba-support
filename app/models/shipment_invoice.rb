@@ -33,6 +33,7 @@
 #  archived              :boolean          default(FALSE)
 #  bol_date              :date
 #  notes                 :string(255)
+#  qb_charge_id          :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord

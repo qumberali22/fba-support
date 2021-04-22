@@ -19,6 +19,7 @@
 #  chargeable_total     :float(24)
 #  declined             :boolean          default(FALSE)
 #  warehouse_id         :integer
+#  qb_charge_id         :string(255)
 #
 # Indexes
 #

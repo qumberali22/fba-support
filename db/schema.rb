@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210107083928) do
+ActiveRecord::Schema.define(version: 20210420064356) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -157,6 +157,17 @@ ActiveRecord::Schema.define(version: 20210107083928) do
     t.index ["pending_po_index_id"], name: "index_customer_invoices_on_pending_po_index_id", using: :btree
     t.index ["user_id"], name: "index_customer_invoices_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_customer_invoices_on_vendor_id", using: :btree
+  end
+
+  create_table "distro_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.datetime "action_time"
+    t.string   "action_type"
+    t.integer  "pending_po_index_id"
+    t.text     "credit",              limit: 65535
+    t.text     "charged_amount",      limit: 65535
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
   end
 
   create_table "drop_ship_mappings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|

@@ -39,7 +39,7 @@ class Api::V2::DistroChargesController < ActionController::API
 
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
-
+      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
       if credit > 0.0
         if credit >= amount
           @user.update(credit_amount: (credit - amount))
@@ -50,13 +50,15 @@ class Api::V2::DistroChargesController < ActionController::API
           amount = amount - credit
           credit_used = credit
         end
-
       else
         @user.update(credit_amount: 0.0)
         amount = amount + credit.abs
       end
+      distro_history.charged_amount = amount
+      distro_history.credit_used = credit_used
       if amount <= 0
         @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        distro_history.save
         ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
       end
 
@@ -74,6 +76,7 @@ class Api::V2::DistroChargesController < ActionController::API
       payloads[:source] = params[:source] if params[:source].present?
       charge = Stripe::Charge.create(payloads, distro_stripe_account_creds)
       @pending_po_index.update(charged: true, charged_at: Time.now, distro_stripe_charge_id: charge.id, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+      distro_history.save
 
       render json: {success: true, charge: charge, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
     rescue => e
