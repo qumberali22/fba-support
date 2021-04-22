@@ -436,7 +436,7 @@ Rails.application.routes.draw do
           get :stats
           delete :remove_ppoi_from_order_id
           post :send_invoice_confirmation_email
-          post :invoice_url
+          post :add_invoice_url
         end
       end
 
