@@ -1,5 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   before_action :authenticate_user!
+  before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
   impersonates :user
 
   def index
@@ -342,12 +343,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def add_invoice_url
-    ppo_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
     ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) unless params[:file_link]
-    ppo_index.invoice_urls << params[:file_link]
-    ppo_index.save
-    render json: {success: true, pending_po_index: ppo_index}, status: 200
+    @ppo_index.invoice_urls << params[:file_link]
+    @ppo_index.save
+    render json: {success: true, pending_po_index: @ppo_index}, status: 200
+  end
+
+  def payment_history
+    render json: {success: true, payment_history: @ppo_index.distro_histories}, status: 200
   end
 
   def po_data_stats
@@ -365,6 +368,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   private
+
+  def set_pending_po_index
+    @ppo_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @ppo_index
+  end
 
   def pending_po_indices_params
     params[:pending_po_index] = (JSON.parse(params[:pending_po_index]) rescue params[:pending_po_index])
