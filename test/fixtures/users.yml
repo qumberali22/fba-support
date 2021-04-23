@@ -72,13 +72,12 @@
 #  default_qb_source_type           :string(255)
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
-#  users_data                       :text(65535)
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  users_data                       :text(65535)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
 #  with_new_qb_account              :boolean          default(FALSE)
-#  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
 #
 # Indexes

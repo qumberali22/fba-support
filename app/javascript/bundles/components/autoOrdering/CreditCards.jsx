@@ -75,18 +75,11 @@ class CreditCardsGrid extends React.Component {
       headerName: 'Card Holder Name',
       field: 'cardHolderName',
       width: 150,
-      cellRendererFramework: ({ value, data }) => {
-        const { source_path } = data || {};
-        return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
-      }
-    // }, {
-    //   headerName: 'Encrypted Data',
-    //   field: 'encryptedData',
-    //   width: 350,
-    //   cellRendererFramework: ({ value, data }) => {
-    //     const { destination_path } = data || {};
-    //     return value ? <a href={destination_path} target='_blank'>{value}</a> : 'N/A'
-    //   }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+      // cellRendererFramework: ({ value, data }) => {
+      //   const { source_path } = data || {};
+      //   return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
+      // }
     }, {
       headerName: 'Address Line 1',
       field: 'address.title',

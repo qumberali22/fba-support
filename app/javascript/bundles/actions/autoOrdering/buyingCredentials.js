@@ -2,12 +2,13 @@ import axios from 'axios';
 import { notification } from 'antd';
 
 export const getCredentials = () => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
   dispatch({ type: 'FETCHING_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'GET',
     url: `http://localhost:4000/api/v1/target_account/all`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
     if (data) {
@@ -26,17 +27,17 @@ export const getCredentials = () => (dispatch, getState) => {
 }
 
 export const addCredential = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
 
   dispatch({ type: 'ADDING_BUYING_CREDENTIALS_REQUEST' });
   return axios({
     method: 'POST',
     url: `http://localhost:4000/api/v1/target_account/add`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -55,16 +56,17 @@ export const addCredential = (values) => (dispatch, getState) => {
 }
 
 export const updateCredential = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'UPDATING_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'PUT',
     url: `http://localhost:4000/api/v1/target_account/update/${values.id}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -83,19 +85,16 @@ export const updateCredential = (values) => (dispatch, getState) => {
 }
 
 export const deleteCredential = (cardId) => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'DELETE_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'DELETE',
     url: `http://localhost:4000/api/v1/target_account/${cardId}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
-    },
-    // data: {
-    //   userId: id,
-    //   ...values
-    // }
+      'Authorization': `Bearer ${authToken}`
+    }
   }).then(({ data }) => {
-    console.log({ del: data });
     if (data) {
       notification.success({
         message: 'Delete Buying Credential',

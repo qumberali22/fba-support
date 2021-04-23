@@ -141,4 +141,4 @@
 
 
 </style>
-<%= react_component("AutoOrderingApp", props: { currentUser: { id: current_user.id } }, prerender: false, id: "AutoOrderingApp-parent-component") %>
+<%= react_component("AutoOrderingApp", props: { currentUser: { id: current_user.id, authToken: current_user.auto_ordering_auth_token } }, prerender: false, id: "AutoOrderingApp-parent-component") %>

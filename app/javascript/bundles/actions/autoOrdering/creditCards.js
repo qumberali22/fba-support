@@ -2,13 +2,14 @@ import axios from 'axios';
 import { notification } from 'antd';
 
 export const getCreditCards = () => (dispatch, getState) => {
-  // const { pagination, search_term } = getState().profitableMatches;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'FETCHING_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'GET',
     url: `http://localhost:4000/api/v1/credit_card/all`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
     if (data) {
@@ -27,7 +28,8 @@ export const getCreditCards = () => (dispatch, getState) => {
 }
 
 export const addCreditCard = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   const { cardHolderName, cardNo, cardCVC, cardExpiryDate, addressId } = values;
   const settledValues = { cardHolderName, encryptedData: JSON.stringify({ cardNo, cardCVC, cardExpiryDate }), addressId };
 
@@ -36,10 +38,10 @@ export const addCreditCard = (values) => (dispatch, getState) => {
     method: 'POST',
     url: `http://localhost:4000/api/v1/credit_card/add`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...settledValues
     }
   }).then(({ data }) => {
@@ -58,16 +60,17 @@ export const addCreditCard = (values) => (dispatch, getState) => {
 }
 
 export const updateCreditCard = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'UPDATING_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'PUT',
     url: `http://localhost:4000/api/v1/credit_card/update/${values.id}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -86,19 +89,16 @@ export const updateCreditCard = (values) => (dispatch, getState) => {
 }
 
 export const deleteCreditCard = (cardId) => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'DELETE_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'DELETE',
     url: `http://localhost:4000/api/v1/credit_card/${cardId}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
-    },
-    // data: {
-    //   userId: id,
-    //   ...values
-    // }
+      'Authorization': `Bearer ${authToken}`
+    }
   }).then(({ data }) => {
-    console.log({ del: data });
     if (data) {
       notification.success({
         message: 'Delete Credit Card',
@@ -119,12 +119,14 @@ export const deleteCreditCard = (cardId) => (dispatch, getState) => {
 }
 
 export const getAddresses = () => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'FETCHING_ADDRESS_REQUEST' })
   return axios({
     method: 'GET',
     url: `http://localhost:4000/api/v1/address/all`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     // params: {
     //   per_page: per_page || 25,
@@ -148,16 +150,17 @@ export const getAddresses = () => (dispatch, getState) => {
 }
 
 export const addAddress = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'CREATING_ADDRESS_REQUEST' })
   return axios({
     method: 'POST',
     url: `http://localhost:4000/api/v1/address/add`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -176,16 +179,17 @@ export const addAddress = (values) => (dispatch, getState) => {
 }
 
 export const updateAddress = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'UPDATING_ADDRESS_REQUEST' })
   return axios({
     method: 'PUT',
     url: `http://localhost:4000/api/v1/address/update/${values.id}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -204,20 +208,20 @@ export const updateAddress = (values) => (dispatch, getState) => {
 }
 
 export const deleteAddress = (addressId) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'DELETE_ADDRESS_REQUEST' })
   return axios({
     method: 'DELETE',
     url: `http://localhost:4000/api/v1/address/${addressId}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     // data: {
     //   userId: id,
     //   ...values
     // }
   }).then(({ data }) => {
-    console.log({ del: data });
     if (data) {
       notification.success({
         message: 'Delete Address',

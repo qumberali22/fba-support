@@ -102,8 +102,6 @@ class SuppliersDetailForm extends Component {
         getSupplierSetting().then(() => {
             const { setting } = this.props.suppliers;
 
-            console.log({ setting });
-
             if (setting) {
                 setFieldsValue({
                     ...setting
@@ -117,7 +115,6 @@ class SuppliersDetailForm extends Component {
 
         form.validateFieldsAndScroll((err, values) => {
             if (!err) {
-                console.log({ WalmartCreds: values });
                 if (suppliers.setting) {
                     updateSupplierSetting({ ...values, id: suppliers.setting.id }).then(() => {
                         getSupplierSetting();
@@ -140,8 +137,8 @@ class SuppliersDetailForm extends Component {
 
         return (
             <div id='strange' style={{ height: '100%', backgroundColor: '#fff', width: '103%', marginLeft: '-20px' }}>
-                <WalmartCredsForm {...dumpProps} />
-                <hr />
+                {/* <WalmartCredsForm {...dumpProps} /> */}
+                {/* <hr /> */}
                 <Card size='small' >
                     <Form layout="vertical" style={{ height: 'calc(100% - 90px)', overflowY: 'auto' }}>
 

@@ -22,19 +22,6 @@ class AO extends React.Component {
     activeTab: 'orders',
   }
 
-  // componentDidMount() {
-  //   const { getSupplierSetting } = this.props;
-
-  //   getSupplierSetting().then(() => {
-  //     const { setting } = this.props.suppliers;
-  //     console.log({ setting });
-
-  //     if (setting) {
-  //       this.setState({ activeTab: 'supplier' });
-  //     }
-  //   });
-  // }
-
   getContainer = () => {
     const { activeTab } = this.state;
     if (activeTab === 'orders') return <OrdersContainer key='1' />;
@@ -58,8 +45,8 @@ class AO extends React.Component {
                   <div>
                     <Button.Group value='orders' onClick={(e) => this.setState({ activeTab: e.target.value}) }>
                       <Button style={activeTab === 'orders' ? activeStyle : {}} value="orders">Orders</Button>
-                      <Button style={activeTab === 'buyingAccounts' ? activeStyle : {}} value="buyingAccounts">Purchasing Site Credentials</Button>
                       <Button style={activeTab === 'creditCard' ? activeStyle : {}} value="creditCard">Credit Card and Address</Button>
+                      <Button style={activeTab === 'buyingAccounts' ? activeStyle : {}} value="buyingAccounts">Purchasing Site Credentials</Button>
                       <Button style={activeTab === 'supplier' ? activeStyle : {}} value="supplier">Supplier Details</Button>
                     </Button.Group>
                   </div>
@@ -75,18 +62,5 @@ class AO extends React.Component {
     );
   }
 }
-
-
-// import { connect } from 'react-redux';
-// import * as actions from '../actions/autoOrdering/suppliers.js';
-
-// console.log({ actions });
-
-// const mapStateToProps = ({ suppliers, currentUser }) => {
-//   return ({ suppliers, currentUser })
-// };
-
-// connect(mapStateToProps, actions, null, { forwardRef: true })(AO);
-
 
 export default AutoOrderingApp;

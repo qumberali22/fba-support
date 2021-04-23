@@ -94,15 +94,17 @@ class BuyingCredentialsGrid extends React.Component {
     }, {
       headerName: 'Password',
       field: 'password',
-      width: 150,
-      cellRendererFramework: ({ value, data }) => {
-        const { destination_path } = data || {};
-        return value ? <a href={destination_path} target='_blank'>{value}</a> : 'N/A'
-      }
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: '2FA Secret',
       field: '2fa_Secret',
       width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Assosiated Card',
+      field: 'creditCard.cardHolderName',
+      width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Marketplace',

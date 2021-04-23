@@ -38,7 +38,6 @@ class CredentialsForm extends React.Component {
 
     if (selectedCred && !formFilled) {
         const { setFieldsValue } = this.props.form;
-        console.log({ selectedCred });
 
         this.setState({
             isPrime: selectedCred.prime,

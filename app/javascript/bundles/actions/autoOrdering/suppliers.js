@@ -2,12 +2,14 @@ import axios from 'axios';
 import { notification } from 'antd';
 
 export const getSuppliers = () => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'FETCHING_SUPPLIER_REQUEST' })
   return axios({
     method: 'GET',
     url: `http://localhost:4000/api/v1/supplier/all`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
     if (data) {
@@ -26,17 +28,17 @@ export const getSuppliers = () => (dispatch, getState) => {
 }
 
 export const addSupplier = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
 
   dispatch({ type: 'ADDING_SUPPLIER_REQUEST' });
   return axios({
     method: 'POST',
     url: `http://localhost:4000/api/v1/supplier/add`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       marketPlace: 'amazon',
       ...values
     }
@@ -56,16 +58,17 @@ export const addSupplier = (values) => (dispatch, getState) => {
 }
 
 export const updateSupplier = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'UPDATING_SUPPLIER_REQUEST' })
   return axios({
     method: 'PUT',
     url: `http://localhost:4000/api/v1/supplier/update/${values.id}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -84,12 +87,14 @@ export const updateSupplier = (values) => (dispatch, getState) => {
 }
 
 export const getSupplierSetting = () => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'FETCHING_SUPPLIER_SETTING_REQUEST' })
   return axios({
     method: 'GET',
     url: `http://localhost:4000/api/v1/supplier_setting/all`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
     if (data) {
@@ -108,17 +113,17 @@ export const getSupplierSetting = () => (dispatch, getState) => {
 }
 
 export const addSupplierSetting = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
 
   dispatch({ type: 'ADDING_SUPPLIER_SETTING_REQUEST' });
   return axios({
     method: 'POST',
     url: `http://localhost:4000/api/v1/supplier_setting/add`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       marketPlace: 'amazon',
       ...values
     }
@@ -138,16 +143,17 @@ export const addSupplierSetting = (values) => (dispatch, getState) => {
 }
 
 export const updateSupplierSetting = (values) => (dispatch, getState) => {
-  const { id } = getState().currentUser;
+  const { authToken } = getState().currentUser;
+
   dispatch({ type: 'UPDATING_SUPPLIER_SETTING_REQUEST' })
   return axios({
     method: 'PUT',
     url: `http://localhost:4000/api/v1/supplier_setting/update/${values.id}`,
     headers: {
-      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFiY0BxYmF0Y2guY29tIiwicGFzc3dvcmQiOiIxMjM0NTY3ODkiLCJpYXQiOjE2MTYxNTQ4MzF9.OuhZjwJGfqdIACvgJPNQZw1Eql70VHf_3v1HPklfSj0`
+      'Authorization': `Bearer ${authToken}`
     },
     data: {
-      userId: id,
+      // userId: id,
       ...values
     }
   }).then(({ data }) => {

@@ -12,23 +12,23 @@ const { Option } = Select;
 message.config({ top: 60 });
 
 const dummyData = [{
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-09-2020', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-06-2020', destination_identifier: '7654321', source_price: 23, destination_price: 42, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-10-2020', destination_identifier: '7654321', source_price: 23, destination_price: 13, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-01-2021', destination_identifier: '7654321', source_price: 23, destination_price: 21, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-04-2021', destination_identifier: '7654321', source_price: 23, destination_price: 31, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-07-2020', destination_identifier: '7654321', source_price: 23, destination_price: 5, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-09-2020', destination_identifier: '7654321', source_price: 23, destination_price: 14, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-04-2021', destination_identifier: '7654321', source_price: 23, destination_price: 9, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }, {
-  id: 1, source_identifier: '1234567', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
+  id: 1, source_identifier: 'walmart', orderDate: '20-05-2020', destination_identifier: '7654321', source_price: 23, destination_price: 4, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
 }];
 
 // class Orders extends React.Component {
@@ -48,7 +48,6 @@ class OrdersGrid extends React.Component {
     columnOptions: []
   }
   componentDidMount() {
-    console.log(' DID MOUNT ');
     const { getDataForGrid, currentUser } = this.props || {};
     const { id } = currentUser || {};
     // getDataForGrid(id);
@@ -127,41 +126,59 @@ class OrdersGrid extends React.Component {
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Soucrce Identifier',
+      headerName: 'Platform',
       field: 'source_identifier',
-      width: 150,
-      cellRendererFramework: ({ value, data }) => {
-        const { source_path } = data || {};
-        return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
-      }
+      width: 90,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+      // cellRendererFramework: ({ value, data }) => {
+      //   const { source_path } = data || {};
+      //   return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
+      // }
     }, {
-      headerName: 'Destination Identifier',
+      headerName: 'Source Order Id',
       field: 'destination_identifier',
       width: 150,
-      cellRendererFramework: ({ value, data }) => {
-        const { destination_path } = data || {};
-        return value ? <a href={destination_path} target='_blank'>{value}</a> : 'N/A'
-      }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Source Price',
-      field: 'source_price',
+      headerName: 'Order Date',
+      field: 'orderDate',
       width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Expected Shipped Date',
+      field: 'destination_price',
+      width: 180,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Order Details',
+      field: 'source_title',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Ship Name and Address',
+      field: 'destination_title',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Total Price',
+      field: 'source_price',
+      width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
-      headerName: 'Destination Price',
+      headerName: 'Estimated Profit',
       field: 'destination_price',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
-      headerName: 'Source Title',
-      field: 'source_title',
+      headerName: 'Internal Status',
+      field: 'listing_status',
+      width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Destination Title',
-      field: 'destination_title',
+      headerName: 'Marketplace Status',
+      field: 'listing_status',
+      width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Listing Status',
+      headerName: 'Suppliers',
       field: 'listing_status',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
