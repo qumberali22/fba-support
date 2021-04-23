@@ -1,4 +1,5 @@
 import React from 'react';
+import DimensionModal from './DimensionModal';
 import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
@@ -81,7 +82,9 @@ class Grid extends React.Component {
     isModalOpen: false,
     selectedId: '',
     selectedNode: '',
-    isInternalStorageModalOpen: false
+    isInternalStorageModalOpen: false,
+    showDimensionModal: false,
+    vendorItemId: null
   }
 
   columnDefinitions = [{
@@ -119,7 +122,7 @@ class Grid extends React.Component {
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Order ID',
-    field: 'pending_po.pending_po_index.order_id', 
+    field: 'pending_po.pending_po_index.order_id',
     width: 170,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -227,16 +230,63 @@ class Grid extends React.Component {
     field: 'pending_po.vendoritem.seller_sku.prepinstruction',
     width: 150,
     cellRenderer: ({ value }) => value || 'N/A'
-  }, {
+  },
+  {
+    headerName: 'Dimension Status',
+    field: 'pending_po.vendoritem.vendorasin.dm_status',
+    width: 150,
+    cellRendererFramework: ({ value }) => {
+      if (value == null) {
+        return <div>N/A</div>
+      } else if (value == 'Pending') {
+        return <Tag color="red">{value}</Tag>
+      } else {
+        return <Tag color="green">{value}</Tag>
+      }
+
+    }
+  },
+  {
+    headerName: 'Dimension Message',
+    field: 'pending_po.vendoritem.vendorasin.dm_message',
+    width: 170,
+    cellRendererFramework: ({ value }) => (value ? <div>{value}</div> : <div>N/A</div>)
+  },
+  {
+    headerName: 'Package Length',
+    field: 'pending_po.vendoritem.vendorasin.packagelength',
+    width: 150,
+    cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
+  },
+  {
+    headerName: 'Package Width',
+    field: 'pending_po.vendoritem.vendorasin.packagewidth',
+    width: 150,
+    cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
+  },
+  {
+    headerName: 'Package Height',
+    field: 'pending_po.vendoritem.vendorasin.packageheight',
+    width: 150,
+    cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
+  },
+  {
+    headerName: 'Package Weight',
+    field: 'pending_po.vendoritem.vendorasin.packageweight',
+    width: 150,
+    cellRenderer: ({ value }) => value ? `${value} lb` : 'N/A'
+  },
+  {
     colId: 'allActions',
     headerName: 'Actions',
     pinned: 'right',
-    width: 160,
+    width: 220,
     cellRendererFramework: ({ node, data }) => {
       const { checkSku } = this.props;
       const { pending_po } = data;
       const { id, vendoritem, bundle_quantity } = pending_po || {};
-      const { seller_sku } = vendoritem || {};
+      const { seller_sku, id: vendorItemId, vendorasin } = vendoritem || {};
+      const { dm_status } = vendorasin || {};
       const { fnsku } = seller_sku || {};
 
       let expiryDate;
@@ -328,6 +378,16 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popover>
+            <Tooltip title={dm_status == 'Pending' ? 'Previous dimension submission is in progress' : "Add Dimensions"}>
+              <Button
+                disabled={dm_status == 'Pending'}
+                style={{ width: 35 }}
+                size="small"
+                onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}
+              >
+                <Icon type="edit" />
+              </Button>
+            </Tooltip>
           </Group>
         </div>
       );
@@ -681,6 +741,9 @@ class Grid extends React.Component {
       setIsLocationPanelOpen(false);
     });
   }
+  closeDimensionModel = () => {
+    this.setState({ showDimensionModal: false })
+  }
 
   render() {
     const {
@@ -696,7 +759,8 @@ class Grid extends React.Component {
       getVendors,
       getLocations,
       internalStorage,
-      addIntoInternalStorage
+      addIntoInternalStorage,
+      getReceivings
     } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
@@ -802,7 +866,7 @@ class Grid extends React.Component {
                   />
                 </Button>
               </Tooltip>
-              <div style={{ marginTop: '5px'}}>
+              <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
                   <Input
                     suffix={
@@ -887,7 +951,7 @@ class Grid extends React.Component {
 
         <InternalStorageModal
           isVisible={isInternalStorageModalOpen}
-          onClose={() => this.setState({ isInternalStorageModalOpen: false})}
+          onClose={() => this.setState({ isInternalStorageModalOpen: false })}
           users={users}
           onChangeUser={(userId) => {
             getVendors({ userId });
@@ -908,6 +972,7 @@ class Grid extends React.Component {
             });
           }}
         />
+        <DimensionModal {...this.props} {...this.state} onCancel={this.closeDimensionModel} rerender={() => getReceivings()} />
       </div>
     );
   }

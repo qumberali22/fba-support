@@ -548,7 +548,7 @@ class Grid extends React.Component {
         field: 'vendorasin.small_image',
         cellRendererFramework: ({data}) => {
           const { vendorasin } = data;
-          const { small_image, large_image } = vendorasin;
+          const { small_image, large_image } = vendorasin || {};
 
           return (
             <div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>

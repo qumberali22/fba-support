@@ -1,0 +1,35 @@
+<style>
+    #DropShipApp-parent-component{
+        height: 100%;
+    }
+
+    #mainDivForDropShipsOrdersGrid .ant-spin-nested-loading {
+        height: calc(100%);
+    }
+    #mainDivForDropShipsOrdersGrid .ant-spin-nested-loading .ant-spin-container{
+        height: 100%
+    }
+
+    .ant-col.ant-form-item-control-wrapper {
+        width: 100%
+    }
+    #DropShipApp-parent-component{
+        height: 100%;
+    }
+
+    #mainDivForDropShipsGrid .ant-spin-nested-loading {
+        height: 100%;
+    }
+
+    #mainDivForDropShipsGrid .ant-spin-container {
+        height: 100%;
+    }
+
+
+</style>
+<%= react_component("DropShipApp", props: {
+        currentUser: {
+            id: current_user.id
+        }
+    }, prerender: false, id: "DropShipApp-parent-component")
+%>

@@ -2,11 +2,14 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   loading: false,
+  cardsLoading: false,
   cards: [],
   plans: [],
   default_card: '',
   subscription: {
     loading: false,
+    active_subscription: {},
+    cancelled_subscription: {},
     status: ''
   },
   invoice: {
@@ -21,26 +24,33 @@ const initialState = {
   coupon_code: null,
   bankAccount: {
     loading: false
-  }
+  },
+  subscriptionLoading: false
 };
 
 const payment = (state = initialState, action) => {
   switch (action.type) {
+    case 'CANCEL_SUBSCRIPTION_REQUEST':
     case 'SUBDCRIBE_TO_PLAN_REQUEST':
     case 'GET_SUBSCRIPTION_PLANS_REQUEST':
     case 'ADD_COUPON_REQUEST':
+    case 'SAVE_MISC_REQUEST':
+    case 'ACCESS_TOKEN_REQUEST':
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
         loading: true
       };
     }
+    case 'SAVE_MISC_SUCCESS':
     case 'SUBDCRIBE_TO_PLAN_FAILED':
     case 'SUBDCRIBE_TO_PLAN_SUCCESS':
     case 'GET_SUBSCRIPTION_PLANS_FAILED':
     case 'GET_SUBSCRIPTION_PLANS_SUCCESS':
     case 'ADD_COUPON_SUCCESS':
     case 'ADD_COUPON_FAILED':
+    case 'ACCESS_TOKEN_SUCCESSFUL':
+    case 'ACCESS_TOKEN_FAILED':
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
@@ -48,28 +58,31 @@ const payment = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'DELETE_CARD_REQUEST': {
+    case 'RETRY_INVOICE_REQUEST': {
       return {
         ...state,
-        loading: true
-      };
+        subscriptionLoading: true
+      }
     }
-    case 'DELETE_CARD_SUCCESS': {
+    case 'RETRY_INVOICE_SUCCESS':
+    case 'RETRY_INVOICE_FAILED': {
       return {
         ...state,
-        loading: false
-      };
+        subscriptionLoading: false,
+        ...action.payload
+      }
     }
+    case 'DELETE_CARD_SUCCESS':
     case 'DELETE_CARD_FAILED': {
       return {
         ...state,
-        loading: false
+        cardsLoading: false
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
       return {
         ...state,
-        loading: true
+        cardsLoading: true,
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
@@ -77,74 +90,59 @@ const payment = (state = initialState, action) => {
 
       return {
         ...state,
-        loading: false,
+        cardsLoading: false,
         default_card: default_source
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
       return {
         ...state,
-        loading: false
+        cardsLoading: false
       };
     }
-    case 'GET_CUSTOMER_CARDS_REQUEST': {
+    case 'GET_CUSTOMER_CARDS_REQUEST':
+    case 'DELETE_CARD_REQUEST': {
       return {
         ...state,
-        loading: true
+        cardsLoading: true
       };
     }
     case 'GET_CUSTOMER_CARDS_SUCCESS': {
-      const { cards, default_card, coupon_code } = action.payload;
+      const { cards, default_card } = action.payload;
       return {
         ...state,
-        loading: false,
+        cardsLoading: false,
         cards,
-        default_card,
-        coupon_code
+        default_card
+      };
+    }
+    case 'SAVE_MISC_FAILED':
+    case 'CANCEL_SUBSCRIPTION_SUCCESS':
+    case 'CANCEL_SUBSCRIPTION_FAILED': {
+      return {
+        ...state,
+        loading: false
       };
     }
     case 'GET_CUSTOMER_CARDS_FAILED': {
       return {
         ...state,
-        loading: false
+        cardsLoading: false
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {
+    case 'CREATE_USER_CARD_FOR_PAYMENT_REQUEST': {
       return {
         ...state,
         loading: true
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS': {
+    case 'CREATE_USER_CARD_FOR_PAYMENT_SUCCESS': {
       return {
         ...state,
         loading: false
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
-      return {
-        ...state,
-        loading: false
-      };
-    }
-    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST': {
-      return {
-        ...state,
-        loading: true
-      };
-    }
-    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS': {
-      const { success, response } = action.payload;
-      const { cards } = state;
-      cards.push(response);
-      return {
-        ...state,
-        cards,
-        success,
-        loading: false
-      };
-    }
-    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED': {
+    case 'CREATE_USER_CARD_FOR_PAYMENT_FAILED': {
       return {
         ...state,
         loading: false
@@ -288,7 +286,7 @@ const payment = (state = initialState, action) => {
         loading: false
       };
     }
-    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_REQUEST': {
+    case 'ADD_BANK_ACCOUNT_WITH_INTUIT_REQUEST': {
       return {
         ...state,
         bankAccount: {
@@ -297,8 +295,8 @@ const payment = (state = initialState, action) => {
         }
       };
     }
-    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_FAILED':
-    case 'ADD_BANK_ACCOUNT_WITH_STRIPE_SUCCESS': {
+    case 'ADD_BANK_ACCOUNT_WITH_INTUIT_FAILED':
+    case 'ADD_BANK_ACCOUNT_WITH_INTUIT_SUCCESS': {
       return {
         ...state,
         bankAccount: {

@@ -104,8 +104,8 @@ class Grid extends React.Component {
     const { current_default_source_bank, removal_box_invoices } = invoice;
     let totalUnitsAmount = 0;
     let totalBoxAmount = 0;
-    
-    removal_box_invoices.map(({ units_amount, box_amount}) => {
+
+    removal_box_invoices.map(({ units_amount, box_amount }) => {
       totalUnitsAmount = totalUnitsAmount + units_amount;
       totalBoxAmount = totalBoxAmount + box_amount;
     });
@@ -143,7 +143,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'User',
       field: 'user_name',
       width: 150,
@@ -183,22 +183,22 @@ class Grid extends React.Component {
       sortable: true,
       width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    }, {
       headerName: 'Actions',
       width: 155,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
         const { id, status, paid_at, removal_box_invoices, name, user_name, created_at, payment_requested_at } = data;
-        
+
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  if (id){
+                  if (id) {
                     this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
@@ -208,16 +208,16 @@ class Grid extends React.Component {
                     });
                   }
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
           );
         }
-      
+
         const previewPDF = () => {
           const [pdfDoc, previewPDF] = getRemovalInvoicePDF(data);
-    
+
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
         }
@@ -226,23 +226,23 @@ class Grid extends React.Component {
           return (
             <Tooltip title='View invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
+                  if (id) {
+                    previewPDF();
+                    this.setState({
+                      isDrawerVisible: true
+                    })
+                  } else {
+                    notification.error({
+                      message: 'DOWNLOAD INVOICE',
+                      description: 'InvoiceID does not exist !',
+                      top: 60
+                    });
+                  }
+                }}>
+                <Icon type='file-text' />
               </Button>
             </Tooltip>
           );
@@ -250,7 +250,7 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if (status === 'Closed' && (!paid_at)) {
-            if( payment_requested_at ){
+            if (payment_requested_at) {
               return (
                 <Tooltip title='You already requested charge for this invoice.'>
                   <Button
@@ -261,15 +261,15 @@ class Grid extends React.Component {
                 </Tooltip>
               );
             }
-            else{
+            else {
               return (
                 <Tooltip title='Charge Amount'>
                   <Button
                     size='small'
                     onClick={() => {
-                      if (id){
+                      if (id) {
                         const totalAmount = this.calculateTotalInvoiceBalance(data);
-                        if (totalAmount !== -1){
+                        if (totalAmount !== -1) {
                           this.setState({
                             openModalForAmountCharge: true,
                             selectedRow: node,
@@ -323,7 +323,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getRemovalInvoices,setPageNumber } = this.props;
+    const { getRemovalInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getRemovalInvoices();
   }
@@ -373,8 +373,8 @@ class Grid extends React.Component {
         <Drawer
           title='Invoice'
           width='50%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
-          style={{marginTop:'55px'}}
+          bodyStyle={{ height: 'calc(100% - 56px - 110px)' }}
+          style={{ marginTop: '55px' }}
           placement='right'
           closable={true}
           mask={false}
@@ -382,34 +382,34 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
-            <div style={{height:'100%'}}>
-              <iframe src={ previewPDF } type='application/pdf' style={{
-                  overflow: 'auto',
-                  width: '100%',
-                  height: '100%'
-                }} internalinstanceid='30' >
-              </iframe>              
-            </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                onClick={this.clearLocalState}>
-                Close
+          <div style={{ height: '100%' }}>
+            <iframe src={previewPDF} type='application/pdf' style={{
+              overflow: 'auto',
+              width: '100%',
+              height: '100%'
+            }} internalinstanceid='30' >
+            </iframe>
+          </div>
+          <div
+            style={{
+              height: '110px',
+              position: 'absolute',
+              bottom: 0,
+              width: '100%',
+              borderTop: '1px solid #e8e8e8',
+              padding: '10px 16px',
+              textAlign: 'right',
+              left: 0,
+              background: '#fff',
+              borderRadius: '0 0 4px 4px',
+            }}>
+            <Button
+              style={{ marginRight: '20px' }}
+              type='primary'
+              onClick={this.clearLocalState}>
+              Close
               </Button>
-            </div>
+          </div>
         </Drawer>
       </div>
     );
@@ -434,7 +434,7 @@ class Grid extends React.Component {
 
   onMonthChange = (date) => {
     const { setMonthFilter, setYearFilter, setPageNumber, getRemovalInvoices } = this.props;
-    if (date){
+    if (date) {
       setMonthFilter(moment(date).format('MMMM'));
       setYearFilter(moment(date).year());
     } else {
@@ -456,7 +456,7 @@ class Grid extends React.Component {
   confirmChargePayment = () => {
     const { confirmPayment, getRemovalInvoices } = this.props;
     const { totalBalanceToCharge, selectedRow } = this.state;
-  
+
     const { data } = selectedRow;
     const { id, user_id, current_default_source_bank } = data || {};
 
@@ -490,12 +490,12 @@ class Grid extends React.Component {
           okButtonProps={fetching && { loading: true, disabled: true }}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
-            <div>	
-              <p> <strong> User: </strong> {user_name || 'N/A'}</p>	
-              {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
-              <Divider />
-              <p> <strong> Amount to be Charged: </strong> {this.formatAmountForBalance(totalBalanceToCharge)}</p>
-            </div>
+          <div>
+            <p> <strong> User: </strong> {user_name || 'N/A'}</p>
+            {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
+            <Divider />
+            <p> <strong> Amount to be Charged: </strong> {this.formatAmountForBalance(totalBalanceToCharge)}</p>
+          </div>
         </Modal>
       </div>
     );
@@ -525,26 +525,26 @@ class Grid extends React.Component {
           title='Removal Invoices'
           extra={[
             <Select
-                key='1'
-                allowClear
-                style={{ width: '125px' }}
-                placeholder='Select Status'
-                onChange={this.changeInvoiceStatus}>
-                  <Option value='Open'>Open</Option>
-                  <Option value='Closed'>Closed</Option>
+              key='1'
+              allowClear
+              style={{ width: '125px' }}
+              placeholder='Select Status'
+              onChange={this.changeInvoiceStatus}>
+              <Option value='Open'>Open</Option>
+              <Option value='Closed'>Closed</Option>
             </Select>,
             <Select
-                key='2'
-                maxTagTextLength={10}
-                showSearch
-                allowClear
-                optionFilterProp='label'
-                style={{ width: '200px', marginRight: 5 }}
-                placeholder='Search by Users'
-                onChange={this.selectUserFilter}>
-                {usersList && usersList}
+              key='2'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='label'
+              style={{ width: '200px', marginRight: 5 }}
+              placeholder='Search by Users'
+              onChange={this.selectUserFilter}>
+              {usersList && usersList}
             </Select>,
-            <MonthPicker key='3' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:160, marginRight:5}} placeholder='Select month' />,
+            <MonthPicker key='3' format='MMMM/YYYY' onChange={this.onMonthChange} style={{ width: 160, marginRight: 5 }} placeholder='Select month' />,
             <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />

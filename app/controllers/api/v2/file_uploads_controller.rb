@@ -4,7 +4,8 @@ class Api::V2::FileUploadsController < ActionController::API
   impersonates :user
 
   def index
-    @file_uploads = current_user.file_uploads.order(created_at: :desc)
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    @file_uploads = user.file_uploads.order(created_at: :desc)
     filter_records
     sort_records
 
@@ -24,7 +25,30 @@ class Api::V2::FileUploadsController < ActionController::API
     }
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
     amz_params = {
-      bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
+      bucket: ENV["AWS_BUCKET_FOR_CATALOG_FILE"],
+      key: params[:file_name],
+      content_type: 'application/json',
+      acl: 'public-read',
+      expires_in: 86400,
+    }
+
+    url = presigner.presigned_url(:put_object, amz_params)
+    render json: {
+      url: url,
+    }
+  end
+
+  def presigned_url_for_lister
+    Aws.config[:s3] = {
+      region: 'us-east-2',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_FOR_LISTER_FILE"],
       key: params[:file_name],
       content_type: 'application/json',
       acl: 'public-read',
@@ -38,10 +62,11 @@ class Api::V2::FileUploadsController < ActionController::API
   end
 
   def initiate_file_processing
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     vendor = Vendor.find_by(id: params[:vendor_id])
-    file_upload = current_user.file_uploads.create(
+    file_upload = user.file_uploads.create(
       file_name: params[:original_file_name],
-      file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
+      file_url: "#{ENV['AWS_BUCKET_FOR_CATALOG_FILE']}.s3.amazonaws.com/#{params[:uniqueId]}",
       vendor_id: vendor.id,
       inbound_fee: params[:inbound_fee],
       real_prep_fee: params[:real_prep_fee]
@@ -113,6 +138,57 @@ class Api::V2::FileUploadsController < ActionController::API
     render json: response
     else
       redirect_to @file_upload.output_file_url
+    end
+  end
+
+  def submit_walmart_file
+    payload = {
+      account_title: current_user.account_title_for_lister,
+      walmart_public_key: current_user.walmart_consumer_key,
+      walmart_secret_key: current_user.walmart_secret_key,
+      user_id: current_user.id,
+      email: current_user.email,
+      file_url: params[:url]
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/start_listing", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    if response.parsed_response["success"]
+      render json: {
+        success: true,
+        message: "File processing started!"
+      }, code: 200
+    else
+      puts response.parsed_response
+      render json: {
+        success: false,
+        message: "There was some problem uploading data! Please try again later"
+      }, code: 422
+    end
+  end
+
+  def potential_matches
+    payload = {
+      account_title: current_user.account_title_for_lister,
+      walmart_public_key: current_user.walmart_consumer_key,
+      walmart_secret_key: current_user.walmart_secret_key,
+      user_id: current_user.id,
+      email: current_user.email,
+      file_path: params[:url],
+      source_type: params[:source_type] || "Walmart",
+      destination_type: params[:destination_type] || "Amazon"
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/potential_matches/identify_profitable_products", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    puts response.parsed_response
+    if response.parsed_response["success"]
+      render json: {
+        success: true,
+        message: "File processing started!"
+      }, code: 200
+    else
+      message = response.parsed_response["message"]
+      render json: {
+        success: false,
+        message: message || "There was some problem uploading data! Please try again later"
+      }, code: 422
     end
   end
 

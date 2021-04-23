@@ -80,7 +80,6 @@ class VendoritemsController < ApplicationController
       asin_text = item[:asin]
       cost = item[:cost]
       vendorsku = item[:vendorsku]
-       # binding.pry
       vendoritem = vendor.vendoritems.where(:asin => asin_text).first_or_create
       vendoritem.vendorsku = vendorsku
       if !asin_text.empty?
@@ -126,7 +125,7 @@ class VendoritemsController < ApplicationController
         :msg => "OK"
       }
     end
-    
+
   end
 
   private

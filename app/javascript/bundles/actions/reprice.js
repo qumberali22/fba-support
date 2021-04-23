@@ -86,24 +86,16 @@ export const addStrategy = (strategy) => (dispatch, getState) => {
       strategy
     }
   }).then(({ data }) => {
-    const { success, error, strategy } = data;
-    if (success) {
-      notification.success({
-        message: 'Create Strategy',
-        description: 'Strategy has been Created Successfully.',
-        top: 65
-      });
+    const { error, strategy } = data;
+    if (error) throw new Error(error);
 
-      return dispatch({ type: 'ADD_STRATEGY_SUCCESS', payload: { strategy } });
-    }
-
-    notification.error({
+    notification.success({
       message: 'Create Strategy',
-      description: error,
+      description: 'Strategy has been Created Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'ADD_STRATEGY_FAILED' });
+    return dispatch({ type: 'ADD_STRATEGY_SUCCESS', payload: { strategy } });
   }).catch((error) => {
     notification.error({
       message: 'Create Strategy',
@@ -124,24 +116,17 @@ export const updateStrategy = (strategy) => (dispatch, getState) => {
       strategy
     }
   }).then(({ data }) => {
-    const { success, strategy, error } = data;
-    if (success) {
-      notification.success({
-        message: 'Update Strategy',
-        description: 'Strategy has been updated Successfully.',
-        top: 65
-      });
-
-      return dispatch({ type: 'UPDATE_STRATEGY_SUCCESS', payload: { strategy } });
-    }
-
-    notification.error({
+    const { strategy, error } = data;
+    if (error) throw new Error(error);
+    
+    notification.success({
       message: 'Update Strategy',
-      description: error,
+      description: 'Strategy has been updated Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_STRATEGY_FAILED' });
+    return dispatch({ type: 'UPDATE_STRATEGY_SUCCESS', payload: { strategy } });
+
   }).catch((error) => {
     notification.error({
       message: 'Update Strategy',
@@ -207,12 +192,14 @@ export const getProducts = () => (dispatch, getState) => {
   }).then(({ data }) => {
     const { success, error } = data;
     if (success) {
-      return dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: {
-        totalProducts: data.total_records,
-        products: data.products,
-        strategies: data.strategies,
-        allExistingProducts: data.allExistingProducts
-      } });
+      return dispatch({
+        type: 'GET_PRODUCTS_SUCCESS', payload: {
+          totalProducts: data.total_records,
+          products: data.products,
+          strategies: data.strategies,
+          allExistingProducts: data.allExistingProducts
+        }
+      });
     }
 
     notification.error({
@@ -269,69 +256,39 @@ export const getDailyHistoriesGraphData = (startDate, endDate) => (dispatch, get
   });
 };
 
-export const updateProduct = ({
-  _id,
-  costPrice,
-  minMaxRule,
-  minimumSellPrice,
-  maximumSellPrice,
-  strategyId,
-  active
-}) => (dispatch, getState) => {
-  const product = {};
-  if (costPrice) {
-    product.costPrice = costPrice;
-  }
-  if (minMaxRule) {
-    product.minMaxRule = minMaxRule;
-  }
-  if (minimumSellPrice) {
-    product.minimumSellPrice = minimumSellPrice;
-  }
-  if (maximumSellPrice) {
-    product.maximumSellPrice = maximumSellPrice;
-  }
-  if (strategyId) {
-    product.strategyId = strategyId;
-  }
-  if (active !== undefined) {
-    product.active = active;
-  }
-
+export const updateProduct = ({ _id, ...rest }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PRODUCT_REQUEST' });
+
   return axios({
     method: 'patch',
     url: `/api/v2/repricer/${_id}/update_product`,
-    params: {
-      product
+    data: {
+      product: { ...rest }
     }
-  }).then(({ data }) => {
-    const { success, error, product } = data;
-    if (success) {
+  })
+    .then(({ data }) => {
+      const { error, product } = data;
+      if (error) throw new Error(error);
+
       notification.success({
         message: 'Update Product',
         description: 'Product has been updated Successfully.',
         top: 65
       });
 
-      return dispatch({ type: 'UPDATE_PRODUCT_SUCCESS', payload: { product } });
-    }
-    notification.error({
-      message: 'Update Product',
-      description: error,
-      top: 65
-    });
+      dispatch({ type: 'UPDATE_PRODUCT_SUCCESS' });
+      return { payload: product };
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'Update Product',
+        description: error.message,
+        top: 65
+      });
 
-    return dispatch({ type: 'UPDATE_PRODUCT_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'Update Product',
-      description: error.message,
-      top: 65
+      dispatch({ type: 'UPDATE_PRODUCT_FAILED' });
+      return { error };
     });
-
-    return dispatch({ type: 'UPDATE_PRODUCT_FAILED' });
-  });
 };
 
 export const getStrategiesForDropdown = () => (dispatch, getState) => {
@@ -387,13 +344,13 @@ export const getPriceHistories = () => (dispatch, getState) => {
 
 export const getRepricerStatus = () => (dispatch, getState) => {
   dispatch({ type: 'GET_REPRICER_STATUS_REQUEST' });
-  const { _id } = getState().currentUser;
+  const { id } = getState().currentUser;
 
   return axios({
     method: 'get',
     url: '/api/v2/repricer/get_repricer_status',
     params: {
-      _id
+      _id: id
     }
   }).then(({ data }) => {
     const { success, error, user } = data;
@@ -480,29 +437,26 @@ export const enableRepricer = (user) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/repricer/subscribe_repricer',
-    params: {
+    data: {
       user
     }
   }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      notification.success({
-        message: 'Enable Repricer',
-        description: 'Repricer has been Enabled Successfully.',
-        top: 65
-      });
-
-      return dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
-    }
-
     const { error } = data;
-    notification.error({
+    if (error) throw new Error(error);
+
+    notification.success({
       message: 'Enable Repricer',
-      description: error,
+      description: 'Repricer has been Enabled Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+    dispatch({
+      type: 'CHANGE_CURRENT_USER_VALUE',
+      payload: { is_repricer_enabled: true }
+    });
+
+    return dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
+
   }).catch((error) => {
     notification.error({
       message: 'Enable Repricer',
@@ -513,7 +467,7 @@ export const enableRepricer = (user) => (dispatch) => {
   });
 };
 
-export const setRepricerMode = (_id, mode) => (dispatch) => {
+export const setRepricerMode = (id, mode) => (dispatch) => {
   dispatch({ type: 'SET_REPRICER_MODE_REQUEST' });
 
   return axios({
@@ -521,30 +475,27 @@ export const setRepricerMode = (_id, mode) => (dispatch) => {
     url: '/api/v2/repricer/set_repricer_mode',
     params: {
       repricer: {
-        _id,
+        id,
         mode
       }
     }
   }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      notification.success({
-        message: 'Repricer Mode',
-        description: 'Repricer Mode has been Changed Successfully.',
-        top: 65
-      });
-
-      return dispatch({ type: 'SET_REPRICER_MODE_SUCCESS', payload: { isRepricerLive: (mode ==='live') } });
-    }
-
     const { error } = data;
-    notification.error({
+    if (error) throw new Error(error);
+
+    notification.success({
       message: 'Repricer Mode',
-      description: error,
+      description: 'Repricer Mode has been Changed Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'SET_REPRICER_MODE_FAILED' });
+    dispatch({
+      type: 'CHANGE_CURRENT_USER_VALUE',
+      payload: { is_repricer_live: mode == 'live' ? true : false }
+    });
+
+    return dispatch({ type: 'SET_REPRICER_MODE_SUCCESS', payload: { isRepricerLive: (mode === 'live') } });
+
   }).catch((error) => {
     notification.error({
       message: 'Repricer Mode',
@@ -600,30 +551,27 @@ export const assignStrategy = (strategyId, productsList) => (dispatch) => {
 
 export const disableRepricer = () => (dispatch, getState) => {
   dispatch({ type: 'DISABLE_REPRICER_REQUEST' });
-  const { _id } = getState().currentUser;
+  const { id } = getState().currentUser;
 
   return axios({
     method: 'delete',
-    url: `/api/v2/repricer/${_id}/unsubscribe_repricer`
+    url: `/api/v2/repricer/${id}/unsubscribe_repricer`
   }).then(({ data }) => {
-    const { success, error } = data;
-    if (success) {
-      notification.success({
-        message: 'Disable Repricer',
-        description: 'Repricer has been Disabled Successfully.',
-        top: 65
-      });
+    const { error } = data;
+    if (error) throw new Error(error);
 
-      return dispatch({ type: 'DISABLE_REPRICER_SUCCESS' });
-    }
-
-    notification.error({
+    notification.success({
       message: 'Disable Repricer',
-      description: error,
+      description: 'Repricer has been Disabled Successfully.',
       top: 65
     });
 
-    return dispatch({ type: 'DISABLE_REPRICER_FAILED' });
+    dispatch({
+      type: 'CHANGE_CURRENT_USER_VALUE',
+      payload: { is_repricer_enabled: false }
+    });
+
+    return dispatch({ type: 'DISABLE_REPRICER_SUCCESS' });
   }).catch((error) => {
     notification.error({
       message: 'Disable Repricer',
@@ -797,7 +745,7 @@ export const getProductDetail = ({ userId, sellerSku }) => (dispatch, getState) 
         description: error.message,
         top: 65
       });
-      
+
       return dispatch({ type: 'GET_PRODUCT_DETAILS_GRAPH_ERROR' });
     });
 }
@@ -823,14 +771,14 @@ export const getAllProductStats = ({ userId }) => (dispatch, getState) => {
         description: error.message,
         top: 65
       });
-      
+
       return dispatch({ type: 'GET_ALL_PRODUCT_STATS_GRAPH_ERROR' });
     });
 }
 
 export const setGraphFilter = ({ key, value }) => (dispatch, getState) => {
   const { graphFilter } = getState().Products
-  
+
   if (!value) delete graphFilter[key];
   else graphFilter[key] = value;
 
@@ -860,7 +808,35 @@ export const getSaleStats = () => (dispatch) => {
         description: error.message,
         top: 65
       });
-      
+
       return dispatch({ type: 'GET_SALE_STAT_FOR_REPRICER_DASHBOARD_ERROR' });
+    });
+}
+
+export const assignToDefault = ({ strategyId, userId, assignToAllProducts }) => (dispatch) => {
+  dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_REQUEST' });
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/repricer/strategy/${strategyId}/user/${userId}`,
+    params: { assignToAllProducts }
+  })
+    .then(({ data }) => {
+      notification.success({
+        message: 'ASSIGN TO DEFAULT',
+        description: data.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'ASSIGN TO DEFAULT',
+        description: error?.response?.data?.message ?? error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ASSIGN_TO_DEFAULT_STRATEGY_ERROR' });
     });
 }

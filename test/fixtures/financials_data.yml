@@ -23,7 +23,6 @@
 #  seller_sku_id               :bigint
 #  total_quantity              :integer
 #  refund_units                :integer
-#  refund_cost                 :float(24)
 #  refund_sale                 :float(24)
 #  refund_total_amazon_fee     :float(24)
 #  refund_total_orders         :integer

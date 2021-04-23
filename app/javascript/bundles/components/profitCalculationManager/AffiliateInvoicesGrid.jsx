@@ -42,7 +42,7 @@ class Grid extends React.Component {
 
     setMonthFilter(exportMonth);
     setYearFilter(exportYear);
-    
+
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
         const { affiliate_managers } = payload;
@@ -60,7 +60,7 @@ class Grid extends React.Component {
           this.onUserDropDownChange(null, true);
         }
         const [currentAffiliate] = affiliate_managers.length && affiliate_managers.filter((mngr) => mngr.name === currentUser.name);
-        if(currentAffiliate) {
+        if (currentAffiliate) {
           setAffiliateManagerId(currentAffiliate.id);
         }
       });
@@ -89,34 +89,87 @@ class Grid extends React.Component {
     {
       headerName: 'Name',
       field: 'name',
-      width: 270,
+      width: 200,
       cellRenderer: ({ value }) => value
     }, {
       headerName: 'Sales',
-      field: 'sales',
-      width: 100,
-      cellRenderer: ({ value }) => value
-    },{
-      headerName: 'Profit with cost',
-      field: 'profit_with_cost',
-      width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    // },{
-    //   headerName: 'Profit without cost',
-    //   field: 'profit_without_cost',
-    //   width: 160,
-    //   cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+      children: [
+        {
+          headerName: 'FBM',
+          field: "sales_by_fbm",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'FBA',
+          field: "sales_by_fba",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Refund',
+          field: "refund_sales",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ],
+    },
+    {
       headerName: 'Cost',
-      field: 'cost',
-      width: 100,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+      children: [
+        {
+          headerName: 'FBM',
+          field: 'cost_by_fbm',
+          width: 120,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'FBA',
+          field: 'cost_by_fba',
+          width: 120,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Refund',
+          field: "refund_cost",
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+    {
+      headerName: 'Profit with cost',
+      children: [
+        {
+          headerName: 'FBM',
+          field: 'profit_with_cost_by_fbm',
+          width: 180,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'FBA',
+          field: 'profit_with_cost_by_fba',
+          width: 180,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ],
+    }, {
       headerName: '30% Profit with cost',
-      field: 'tirty_percent_profit_with_cost',
-      width: 170,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+      children: [
+        {
+          headerName: 'FBM',
+          field: 'tirty_percent_profit_with_cost_by_fbm',
+          width: 200,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'FBA',
+          field: 'tirty_percent_profit_with_cost_by_fma',
+          width: 200,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ]
+    }, {
       headerName: 'Invoice Month',
       field: 'month',
       width: 140,
@@ -126,7 +179,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Invoice Year',
       field: 'year',
       width: 130,
@@ -136,12 +189,12 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Created At',
       field: 'created_at',
       width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    }, {
       headerName: 'Updated At',
       field: 'updated_at',
       width: 160,
@@ -217,7 +270,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getAffiliateInvoices,setPageNumber, affiliateInvoices } = this.props;
+    const { getAffiliateInvoices, setPageNumber, affiliateInvoices } = this.props;
     const { selectedUser } = affiliateInvoices;
 
     setPageNumber(pageNumber);
@@ -296,8 +349,8 @@ class Grid extends React.Component {
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}
-            >
-              {managerOptions}
+          >
+            {managerOptions}
           </Select>
         </Tooltip>
       );
@@ -320,11 +373,11 @@ class Grid extends React.Component {
     const { setSelectedUser, getAffiliateInvoices, setPageNumber, setUserFilter } = this.props;
     setSelectedUser(value);
     setPageNumber(1);
-    if (value){
+    if (value) {
       setUserFilter(value);
       getAffiliateInvoices(value);
     } else {
-      if(notify) {
+      if (notify) {
         notification.warning({
           top: 65,
           message: 'GET SKUS',
@@ -347,7 +400,7 @@ class Grid extends React.Component {
   onMonthChange = (date) => {
     const { setMonthFilter, setYearFilter, setPageNumber, getAffiliateInvoices, affiliateInvoices } = this.props;
     const { selectedUser } = affiliateInvoices;
-    if (date){
+    if (date) {
       setMonthFilter(moment(date).format('MMMM'));
       setYearFilter(moment(date).year());
       this.setState({ exportMonth: moment(date).format('MMMM'), exportYear: moment(date).year() });
@@ -366,23 +419,23 @@ class Grid extends React.Component {
   }
 
   canExportAll = (noOfInvoices) => {
-    if(this.state.exportMonth && this.state.exportYear && noOfInvoices) {
+    if (this.state.exportMonth && this.state.exportYear && noOfInvoices) {
       return false;
     }
     return true;
   }
 
   getExportAllToolTipTitle = (noOfInvoices) => {
-    if(!noOfInvoices) {
+    if (!noOfInvoices) {
       return 'No Invoices to Export';
-    } else if(!this.state.exportMonth && !this.state.exportYear) {
+    } else if (!this.state.exportMonth && !this.state.exportYear) {
       return 'Please Select Month';
     }
     return 'Export All Invoices';
   }
 
   render() {
-    const { affiliateInvoices, regeneratePreviousMonthInvoices }  = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices } = this.props;
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
 
@@ -419,7 +472,7 @@ class Grid extends React.Component {
                   {userOptions}
                 </Select>
               </Tooltip>
-            <MonthPicker
+              <MonthPicker
                 key='4'
                 format='MMMM/YYYY'
                 defaultValue={moment().subtract(1, 'month')}
@@ -431,8 +484,8 @@ class Grid extends React.Component {
                 }}
                 placeholder='Select month'
               />
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
-            <Tooltip key='6' placement='top' title={this.getExportAllToolTipTitle(totalInvoices)}>
+              <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
+              <Tooltip key='6' placement='top' title={this.getExportAllToolTipTitle(totalInvoices)}>
                 <Button
                   key='exportAll'
                   style={{ marginLeft: 5 }}
@@ -444,7 +497,7 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
-                  <Popconfirm
+                  {/* <Popconfirm
                     title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
                     onConfirm={regeneratePreviousMonthInvoices}
                     placement='left'
@@ -452,12 +505,13 @@ class Grid extends React.Component {
                     cancelText='No'
                     disabled={!isRegenerateInvoice}>
                     <Button
-                      disabled={!isRegenerateInvoice}
+                      disabled={true}
+                      //disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
                   </Button>
-                  </Popconfirm>
+                  </Popconfirm> */}
                 </div>
               </div>
             </div>

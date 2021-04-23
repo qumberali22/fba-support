@@ -1,0 +1,68 @@
+const initialState = {
+  fetching: false,
+  pagination: {
+    page_num: 1,
+    per_page: 25
+  },
+  total: 0,
+  profitableProducts: []
+};
+
+const reducer = (state = initialState, action) => {
+  switch (action.type) {
+    case 'SUBMIT_WALMART_FILE_FOR_JSON_FAILED':
+    case 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS':
+    case 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+    case 'GET_LIST_MATCHES_REQUEST':
+    case 'DELETE_ITEM_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'GET_LIST_MATCHES_SUCCESSFULL': {
+      return {
+        ...state,
+        fetching: false,
+        profitableProducts: action.payload.list,
+        total: action.payload.total
+      }
+    }
+    case 'GET_LIST_MATCHES_FAILED':
+    case 'DELETE_ITEM_SUCCESS':
+    case 'DELETE_ITEM_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+    case 'SET_PAGE_NUMBER': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+    case 'SET_PER_PAGE': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+
+    default:
+      return state;
+  }
+};
+
+export default reducer;

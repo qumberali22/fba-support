@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { extend } from 'lodash';
 import { notification } from 'antd';
 
 export const getVendors = () => (dispatch) => {
@@ -51,14 +52,20 @@ export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
   });
 };
 
-export const saveFileName = (fileName) => (dispatch) => {
+export const saveFileName = ({ fileName, po_name }) => (dispatch) => {
+  const params = {
+    file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
+  };
+  if (po_name) {
+    extend(params, {
+      po_name
+    });
+  }
   dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/pos',
-    params: {
-      file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
-    }
+    params
   }).then(() => {
     notification.success({
       top: 65,
@@ -148,3 +155,45 @@ export const saveCompanyAddress = ({
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
   });
 };
+
+export const saveNewVendors = (newVendorValue) => (dispatch) => {
+  dispatch({ type: 'ADD_VENDOR_FOR_UPLOAD_PO_REQUEST' });
+
+  const vendor = {
+    name: newVendorValue
+  };
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/users/add_vendor',
+    params: {
+      vendor: JSON.stringify(vendor)
+    }
+  }).then(({ data }) => {
+
+    const { status, message, vendor } = data;
+    const { name } = vendor;
+    if (status === 200) {
+      notification.success({
+        message: 'New Vendor',
+        description: `Vendor ${name} added successfully!`,
+        top: 60
+      });
+      return dispatch({ type: 'ADD_VENDOR_FOR_UPLOAD_PO_SUCCESS' });
+    } else {
+      notification.warning({
+        message: 'New Vendor',
+        description: message,
+        top: 60
+      });
+      return dispatch({ type: 'ADD_VENDOR_FOR_UPLOAD_PO_FAILED' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'New Vendor',
+      description: error.message,
+      top: 60
+    });
+    return dispatch({ type: 'ADD_VENDOR_UPLOAD_PO_FAILED' });
+  });
+}

@@ -1,15 +1,38 @@
 <style>
-    #DropShipApp-parent-component-parent-component{
-        height: 100%;
-    }
+   #DropShipApp-parent-component{
+    height: 100%;
+}
 
-    .ant-col.ant-form-item-control-wrapper {
-        width: 100%
-    }
+#DropShipApp-parent-component .ant-tabs-card {
+    height: 100%;
+}
 
+#DropShipApp-parent-component .ant-tabs-content {
+    height: 100%;
+}
+
+#mainDivForDropShipsOrdersGrid .ant-spin-nested-loading {
+    height: 100%;
+}
+
+#mainDivForDropShipsOrdersGrid .ant-spin-container {
+    height: 100%;
+}
+#mainDivForDropShipsGrid .ant-spin-container{
+    height: 100%;
+}
+#mainDivForDropShipsGrid .ant-spin-nested-loading {
+    height: 100%;
+}
+
+
+#mainDivForUploadPurchaseOrder .ant-form-item-control-wrapper{
+    width : 100%;
+}
 </style>
 <%= react_component("DropShipApp", props: {
         currentUser: {
-            id: current_user.id
+            id: current_user.id,
+            is_walmart_plus_account: current_user.is_walmart_plus_account
         }
     }, prerender: false, id: "DropShipApp-parent-component") %>

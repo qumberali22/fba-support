@@ -19,6 +19,7 @@
 #  chargeable_total     :float(24)
 #  declined             :boolean          default(FALSE)
 #  warehouse_id         :integer
+#  qb_charge_id         :string(255)
 #
 # Indexes
 #
@@ -66,9 +67,9 @@ class StorageInvoice < ApplicationRecord
 
   def as_json(options={})
     super.tap do |hash|
-      hash[:locations] = locations
+      hash[:locations] = locations.as_json(location_items_required: true)
       hash[:user_name] = user.full_name
-      hash[:location_names] = hash[:locations].map(&:name)
+      hash[:location_names] = locations&.map(&:name)
       next if options[:skip_stripe_details]
 
       hash[:current_default_source_bank] = current_default_source_bank
@@ -87,7 +88,7 @@ class StorageInvoice < ApplicationRecord
   end
 
   def set_charge charge_id
-    update(paid_at: Time.now, stripe_charge_id: charge_id)
+    update(paid_at: Time.now, qb_charge_id: charge_id)
   end
 
   def set_paid_date valid_charge

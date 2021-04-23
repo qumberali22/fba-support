@@ -164,7 +164,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       label_prep_preference: "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
@@ -590,17 +590,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true})) if @pending_gated == "only_gated"
     total_work_orders = work_orders.size
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
-
-    {
+    work_orders = {
       work_orders: work_orders.as_json(current_user: current_user,
-        methods: %i[received_quantity received_quantity_pack],
-        include: [{
-          vendoritem: { include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }], methods: [:title]
-          }
-        }]
+        methods: %i[received_quantity received_quantity_pack]
       ),
       total_records: total_work_orders
     }
+    work_orders
   end
 
   def user_work_orders
@@ -678,7 +674,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     user = shipment.user
 
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)

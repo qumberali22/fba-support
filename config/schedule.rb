@@ -17,9 +17,6 @@
 case @environment
 
 when 'production'
-  every 5.minutes do
-    runner "PullAsinSellerWorker.perform_async()", :environment => :production
-  end
 
   every 4.hours do
     rake "reports:run_real_time", :environment => :production
@@ -67,6 +64,10 @@ when 'production'
 
   every 1.day, at: '10:00 am' do
     runner "InventoryHealthWorker.perform_async()", :environment => :production
+  end
+
+  every 1.day, at: '11:00 pm' do
+    rake "location_items_information_in_warehouse:daily", :environment => :production
   end
 
   # every 1.day, at: '12:00 am' do
@@ -181,12 +182,24 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 1.hour do
+  every 4.hour do
     rake "drop_ship:fill_sqs_queue", :environment => :production
   end
 
   every 1.day, at: '11:00 pm' do
     runner "WorkOrderStatsService.new.send_emails", environment: :production
+  end
+
+  every 1.day, at: '12:05 am' do
+    runner "ChargeSubscription.new.generate_workers", environment: :production
+  end
+
+  every 1.day, at: '11:45 pm' do
+    rake "quickbooks:stats_about_qb_charges", environment: :production
+  end
+
+  every 1.day, at: '11:40 pm' do
+    rake "quickbooks:stats_about_qb_active_users", environment: :production
   end
 
 when 'staging'

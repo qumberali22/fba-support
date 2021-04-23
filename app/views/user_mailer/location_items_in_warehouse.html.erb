@@ -1,0 +1,29 @@
+<p>Hey <strong><%= @user.full_name %></strong>,</p>
+<p>You have the following items at Warehouses. Waiting for your action!</p>
+
+<table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>S.No</th>
+      <th>Warehouse Title</th>
+      <th>Warehouse Address</th>
+      <th>Location</th>
+      <th>ASIN</th>
+      <th>SKU</th>
+      <th>Sellable Quantity</th>
+      <th>Unsellable Quantity</th>
+    </tr>
+    <% @location_items_records.each_with_index do |location_item, index|%>
+      <tr>
+        <td><%= index + 1 %></td>
+        <td><%= location_item[:warehouse_title] %></td>
+        <td><%= location_item[:warehouse_address] %></td>
+        <td><%= location_item[:location_name] %></td>
+        <td><%= location_item[:asin] %></td>
+        <td><%= location_item[:sku] || "N/A" %></td>
+        <td><%= location_item[:sellable_quantity] %></td>
+        <td><%= location_item[:unsellable_quantity] %></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>

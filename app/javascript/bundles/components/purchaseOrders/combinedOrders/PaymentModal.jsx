@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Steps, Alert } from 'antd';
+import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Steps, Alert, Form, Input } from 'antd';
 import { round, isEmpty } from 'lodash';
 import { Elements, StripeProvider } from 'react-stripe-elements';
 
@@ -16,60 +16,165 @@ const formatAmount = (amount) => {
   return value;
 }
 
+const submit = (props) => {
+  const { form, getCardAccessToken, drawerExtras, addNewCard, getUserCards, setisAddNewCard, closeModal } = props;
+  const { user } = drawerExtras || {};
+  const { id } = user || {};
+  const { validateFieldsAndScroll, resetFields } = form;
+
+  validateFieldsAndScroll((err, values) => {
+    if (err) return;
+
+    getCardAccessToken(values).then(({ payload }) => {
+      const { token } = payload || {};
+      addNewCard({ id, token }).then(({ payload }) => {
+        const { success, id } = payload || {};
+        if (success) {
+          getUserCards(id);
+          setisAddNewCard(false);
+        }
+      });
+    })
+
+  })
+}
+
+const validateMonth = (rule, value, callback) => {
+  if (!(value > 0 && value < 13)) {
+    callback('Please Enter a valid Month !')
+  } else {
+    callback()
+  }
+}
+
 const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep) => {
   const {
     cards,
-    fetchingForCards
+    fetchingForCards,
+    fetchingForNewCard,
+    form
   } = props;
+  const { getFieldDecorator } = form;
   return (
     <div style={{ marginTop: '19px' }}>
-      <StripeProvider apiKey={process.env.DISTRO_STRIPE_PUBLISHABLE_KEY}>
-        <div className="example" style={{ height:'100%' }}>
-          <Elements>
-            <NewCardPayment
-              {...props}
-            />
-          </Elements>
-        </div>
-      </StripeProvider>
+      <Card
+        actions={[
+          <Button type='primary' loading={fetchingForNewCard} onClick={() => submit(props)}>{fetchingForNewCard ? 'Adding card' : 'Add Card'}</Button>
+        ]}
+      >
+        <Card.Grid style={{ 'width': '100%' }}>
+          <div className='checkout'>
+            <Form
+              layout="vertical"
+              name="basic"
+              hideRequiredMark={true}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ width: '30%' }}>
+                  <Form.Item
+                    name="cardNumber"
+                  >
+                    {getFieldDecorator('cardNumber', {
+                      rules: [
+                        { required: true, message: 'Please Enter the Card Number' }
+                      ]
+                    })(
+                      <Input placeholder="Card Number" />
+                    )}
+                  </Form.Item>
+                </div>
+                <div style={{ width: "22%" }}>
+                  <Form.Item
+                    name="cardDate"
+                  >
+                    {getFieldDecorator('expiryMonth', {
+                      rules: [
+                        { required: true, message: 'Please enter the correct card expiry Month !' },
+                        { min: 2, max: 2 },
+                        { validator: validateMonth }
+                      ]
+                    })(
+                      <Input placeholder="Expiry Month (MM)" />
+                    )}
+                  </Form.Item>
+                </div>
+                <div style={{ width: '22%' }}>
+                  <Form.Item
+                    name="cardDate"
+                  >
+                    {getFieldDecorator('expiryYear', {
+                      rules: [
+                        { required: true, message: 'Please enter the card expiry Year !' },
+                        { min: 4, max: 4 }
+                      ]
+                    })(
+                      <Input placeholder="Expiry Year (YYYY)" />
+                    )}
+                  </Form.Item>
+                </div>
+                <div style={{ width: '22%' }}>
+                  <Form.Item
+                    name="cvc"
+                  >
+                    {
+                      getFieldDecorator('cvc', {
+                        rules: [
+                          { required: true, message: 'Please enter the cvc number' },
+                          { min: 3, max: 4 }
+                        ]
+                      })(
+                        <Input placeholder="CVC (Three Digit number)" />
+                      )
+                    }
+                  </Form.Item>
+                </div>
+              </div>
+            </Form>
+          </div>
+        </Card.Grid>
+      </Card>
       <div style={{ marginTop: '20px' }}>
         <Spin tip='Loading...' spinning={fetchingForCards}>
           <List
             style={{ maxHeight: '200px', overflow: 'auto' }}
             grid={{ column: 1 }}
             dataSource={cards}
-            renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
-              <List.Item>
-                <Card
-                  headStyle={{ height: 0 }}
-                  bodyStyle={{ padding: 10 }}
-                  title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
-                  extra={[
-                    <div key='1' style={{ marginTop: '-7px' }}>
-                      <Button 
-                        onClick={() => {
-                          setSelectedCard({ 
-                            id,
-                            last4
-                          });
-                          setCurrentStep(1);
-                        }} 
-                        size='small' 
-                        type='primary'>
+            renderItem={(item, index) => {
+              const { id, object, bank_name, cardType, expYear, expMonth, accountNumber, number } = item || {};
+              let last4 = accountNumber ? accountNumber.substr(-4) : number.substr(-4);
+              return (
+                <List.Item>
+                  <Card
+                    headStyle={{ height: 0 }}
+                    bodyStyle={{ padding: 10 }}
+                    title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
+                    extra={[
+                      <div key='1' style={{ marginTop: '-7px' }}>
+                        <Button
+                          onClick={() => {
+                            setSelectedCard({
+                              id,
+                              last4
+                            });
+                            setCurrentStep(1);
+                          }}
+                          size='small'
+                          type='primary'>
                           Select Card
-                      </Button>
-                    </div>
-                  ]}
+                        </Button>
+                      </div>
+                    ]}
                   >
-                  <Row type="flex" justify="start">
-                    <Col span={6}><b>{`Type: `}</b>{(object === 'card') ? 'Credit Card' : 'Bank Account'}</Col>
-                    {bank_name ? <Col span={6}><b>Bank Name: </b>{bank_name}</Col> : null}
-                    {brand ? <Col span={6}><b>Card Brand: </b>{brand}</Col> : null}
-                    {(object === 'card') ? <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col> : null}
-                  </Row>
-                </Card>
-              </List.Item>
-            )}
+                    <Row type="flex" justify="start">
+                      <Col span={6}><b>{`Type: `}</b>{cardType ? 'Credit Card' : 'Bank Account'}</Col>
+                      {bank_name ? <Col span={6}><b>Bank Name: </b>{bank_name}</Col> : null}
+                      {cardType ? <Col span={6}><b>Card Brand: </b>{cardType}</Col> : null}
+                      {cardType ? <Col span={6}><b>{`Expiry date: `}</b>{`${expMonth}/${expYear}`}</Col> : null}
+                    </Row>
+                  </Card>
+                </List.Item>
+              )
+            }}
           />
         </Spin>
       </div>
@@ -131,10 +236,10 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
     pendingPoIndexId,
     cardId: selectedCard.id
   }).then(({ payload }) => {
-    const { success, pendingPoIndex, orderData } = payload;
-    const { charged_amount: amountCharged } = orderData;
-    const { vendor, charged_amount, charged_at, charged } = pendingPoIndex;
-    const { user: updatedUser } = vendor;
+    const { success, pendingPoIndex, orderData } = payload || {};
+    const { charged_amount: amountCharged } = orderData || {};
+    const { vendor, charged_amount, charged_at, charged } = pendingPoIndex || {};
+    const { user: updatedUser } = vendor || {};
     if (success) {
       mainGridNodeReference.data.charged_amount = amountCharged;
       gridApi.refreshCells({
@@ -162,7 +267,7 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
         force: true
       });
     }
-    closeModal(false);
+    closeModal();
     setSelectedCard({});
     setCurrentStep(0);
   });
@@ -184,7 +289,7 @@ const PaymentModal = (props) => {
         maskClosable={false}
         visible={isAddNewCard}
         onCancel={() => {
-          closeModal(false);
+          closeModal();
           setSelectedCard({});
           setCurrentStep(0);
         }}
@@ -204,4 +309,4 @@ const PaymentModal = (props) => {
   );
 };
 
-export default PaymentModal;
+export default Form.create({ name: 'chargeCardForm' })(PaymentModal);

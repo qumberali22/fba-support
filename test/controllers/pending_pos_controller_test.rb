@@ -40,10 +40,12 @@
 #  amazon_credit                :float(24)        default(0.0)
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
+#  deleted_at                   :datetime
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
+#  index_pending_pos_on_deleted_at           (deleted_at)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_invoice_number       (invoice_number)
 #  index_pending_pos_on_location_item_id     (location_item_id)

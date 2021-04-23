@@ -26,6 +26,7 @@
 #  inbound_fee                      :float(24)
 #  real_prep_fee                    :boolean          default(FALSE)
 #  prep_details_last_processed_at   :datetime
+#  ecs_task_id                      :string(255)
 #
 # Indexes
 #
@@ -79,7 +80,7 @@ class FileUpload < ApplicationRecord
       hash["processing_entries"] = count_by_status("processing")
       hash["processed_entries"] = count_by_status("processed")
       hash["errored_entries"] = count_by_status("error")
-      hash["current_progress"] = current_progress
+      hash["current_progress"] = progress
     end
   end
 

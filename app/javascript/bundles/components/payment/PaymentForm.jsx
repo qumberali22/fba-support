@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Icon, Popover } from 'antd';
+import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Icon, Popover, Form, Tooltip } from 'antd';
 import SubscriptionInfo from './Subscription';
 import InvoiceGrid from './InvoiceGrid';
 import PlaidLink from "react-plaid-link";
@@ -9,10 +9,30 @@ import Plaid from "plaid";
 import BankAccountModal from './BankAccountModal';
 import ChangePlanModal from './ChangePlanModal';
 
+import { getFirstDigitOfNumber, applyEncodingToValues } from '../../../utils/helpers';
+
+
+const layout = {
+  labelCol: {
+    span: 4,
+  },
+  wrapperCol: {
+    span: 16,
+  },
+};
+
+const tailLayout = {
+  wrapperCol: {
+    offset: 8,
+    span: 16,
+  },
+}
+
+
 class PaymentForm extends React.Component {
   componentDidMount() {
     const { paymentFormProps } = this.props;
-    const { getCardsForUser, current_user, getPlans } = paymentFormProps;
+    const { getCardsForUser, current_user, getPlans, gettingChargesList } = paymentFormProps;
     const { id } = current_user;
 
     getCardsForUser(id);
@@ -23,48 +43,56 @@ class PaymentForm extends React.Component {
     isCardModalOpen: false,
     isAddBankModalOpen: false,
     isChangePlanOpen: false,
+    cardNumber: '',
+    cardDate: '',
+    cvc: '',
+    allowOnSuccessFlag: false
   }
 
   submit = (e) => {
-    const { stripe, paymentFormProps } = this.props;
-    const { createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading } = paymentFormProps;
+    const { paymentFormProps, form } = this.props;
+    const { createUserCard, getCardsForUser, current_user, initializeLoading, terminateLoading, getAccessToken, saveMisc } = paymentFormProps;
     const { id } = current_user;
+    const { validateFieldsAndScroll, resetFields } = form;
 
-    initializeLoading();
-    stripe.createToken()
-      .then((response) => {
-        terminateLoading();
-        if (response && response.token) {
-          const token = response.token.id;
-          createUserSubscription({ token }).then(({ success }) => {
-            this.setState({ isCardModalOpen: false });
+    validateFieldsAndScroll((err, values) => {
+      if (err) return;
+      initializeLoading();
+
+      getAccessToken(values).then(({ payload }) => {
+        const { token } = payload || {};
+        if (token) {
+          const {
+            cardNumber,
+            expiryMonth,
+            expiryYear,
+            cvc
+          } = values;
+          const obj = JSON.stringify({
+            a: cardNumber, b: expiryMonth, c: expiryYear, d: cvc
+          });
+          const misc = Buffer.from(obj).toString("base64");
+          createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
+              resetFields();
+              saveMisc({ userId: id, misc });
+              this.setState({ isCardModalOpen: false });
               getCardsForUser(id);
+            } else {
+              terminateLoading();
+              resetFields();
             }
-          });
-        } else {
-          notification.error({
-            message: 'Subscription',
-            top: 65,
-            description: 'Invalid Card. Please try different card !',
-          });
+          })
         }
       })
-      .catch((err) => {
-        terminateLoading();
-        notification.error({
-          message: 'Subscription',
-          description: err.message,
-          top: 65
-        });
-      })
+    })
   }
 
-  markCardAsDefault = (card_id) => {
+  markCardAsDefault = (card_id, item) => {
     if (card_id) {
       const { paymentFormProps } = this.props;
       const { updateCustomersDefaultCard } = paymentFormProps;
-      updateCustomersDefaultCard(card_id);
+      updateCustomersDefaultCard(card_id, item);
     } else {
       notification.warning({
         message: 'Update Default Card',
@@ -81,11 +109,6 @@ class PaymentForm extends React.Component {
       const { id } = current_user;
       getCardsForUser(id);
     });
-  }
-
-  handleOnSuccess = (public_token, metadata) => {
-    const { addBankAccount } = this.props.paymentFormProps;
-    addBankAccount(public_token, metadata.account_id);
   }
 
   handleOnExit = (err, metadata) => {
@@ -114,25 +137,24 @@ class PaymentForm extends React.Component {
     const { subscription, coupon_code, loading } = payment;
     const { validSubscription } = subscription;
 
-    if (validSubscription) {
-      return (
-        <div style={{ background: 'white' }}>
-          <Row gutter={24} style={{ marginBottom: '10px' }}>
-            <Col span={6}>
-            </Col>
-            <Col span={12}>
-              {
-                coupon_code
-                  ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
-                  : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
-              }
-            </Col>
-            <Col span={6}>
-            </Col>
-          </Row>
-        </div>
-      );
-    }
+    // if (validSubscription) {
+    //   return (
+    //     <div style={{ background: 'white' }}>
+    //       <Row gutter={24} style={{ marginBottom: '10px' }}>
+    //         <Col span={6}>
+    //         </Col>
+    //         {/* <Col span={12}>
+    //           {
+    //             coupon_code ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
+    //               : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
+    //           }
+    //         </Col> */}
+    //         <Col span={6}>
+    //         </Col>
+    //       </Row>
+    //     </div>
+    //   );
+    // }
 
     return null;
   }
@@ -145,18 +167,47 @@ class PaymentForm extends React.Component {
     else if (status === 'errored') return <Tag color="red">Errored:Something Went Wrong</Tag>;
   }
 
+  onChange = (e, value) => {
+    if (value === 'cardDate') {
+      this.setState({ cardDate: e.target.value });
+    } else if (value === 'cardNumber') {
+      this.setState({ cardNumber: e.target.value })
+    } else if (value === 'cvc') {
+      this.setState({ cvc: e.target.value })
+    }
+  }
+
+  validateMonth = (rule, value, callback) => {
+    if (!(value > 0 && value < 13)) {
+      callback('Please Enter a valid Month !')
+    } else {
+      callback()
+    }
+  }
+
+  subscriptionStat = ({ active_subscription, cancelled_subscription, planId, planName }) => {
+    if (active_subscription == null && cancelled_subscription !== null) {
+      return <div>You have currently subscribed <strong>{planName}</strong> and will be cancelled after current billing cycle.</div>
+    } else if (planId) {
+      return <div>You have currently subscribed <strong>{planName}</strong></div>
+    } else {
+      return <div>
+        You are not subscribed to any plan!
+    </div>
+    }
+  }
+
   render() {
     const { isCardModalOpen } = this.state;
-    const { paymentFormProps } = this.props;
+    const { paymentFormProps, form } = this.props;
     const { current_user, payment, deleteAcount } = paymentFormProps;
-    const { loading, cards, default_card, plans = [], subscription } = payment;
+    const { cardsLoading, loading, cards, default_card, plans = [], subscription } = payment;
+    const { active_subscription, cancelled_subscription } = subscription || {};
     const { email, name } = current_user;
 
-    const  { planId } = subscription || {};
-
-    const { product } = plans.find(({ plan_id }) => plan_id == planId) || {};
-    const { name: planName } = product || {};
-
+    const { qb_plan_id: planId } = active_subscription ? active_subscription || {} : cancelled_subscription || {};
+    const { getFieldDecorator } = form;
+    const { name: planName } = plans.find(({ id }) => id == planId) || {};
     return (
       <div
         id='mainDivForPaymentForm'
@@ -186,43 +237,14 @@ class PaymentForm extends React.Component {
                     onClick={() => this.setState({ isCardModalOpen: true })}>
                     Add Card
                   </Button>
-                  <div style={{ marginRight: '10px' }}>OR</div>
-                  <Popover
-                    ref={(ref) => this.BankPopoverHeader = ref}
-                    title='How would you like to add your Bank Account using with...?'
-                    trigger='click'
-                    placement='bottomLeft'
-                    content={
-                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <PlaidLink
-                          key='3'
-                          style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                          clientName="Sales.Support"
-                          env={process.env.PLAID_ENV}
-                          selectAccount
-                          product={[process.env.PLAID_PRODUCTS]}
-                          publicKey={process.env.PLAID_PUBLIC_KEY}
-                          onExit={this.handleOnExit}
-                          onSuccess={this.handleOnSuccess}>
-                          Plaid
-                        </PlaidLink>
-                        <Button
-                          key='4'
-                          onClick={() => {
-                            this.setState({ isAddBankModalOpen: true })
-                            this.BankPopoverHeader.tooltip.state.visible = false;
-                          }}
-                          style={{ marginLeft: '10px' }}>
-                          Manual
-                        </Button>
-                      </div>
-                    }>
-                    <Button
-                      key='4'
-                      icon='bank'>
-                      Add Bank Account
-                    </Button>
-                  </Popover>
+                  {/* <div style={{ marginRight: '10px' }}>OR</div>
+                  <Button
+                    key='4'
+                    icon='bank'
+                    onClick={() => this.setState({ isAddBankModalOpen: true })}
+                  >
+                    Add Bank Account
+                    </Button> */}
                 </div>
               )
             }
@@ -231,67 +253,68 @@ class PaymentForm extends React.Component {
         {this.showCouponTemplate()}
         <div style={{ backgroundColor: '#fff', textAlign: 'center' }}>
           {
-            planId ?
-            <div>You have currently subscribed <strong>{planName}</strong></div>
-            :
-            <div>You are not subscribed to any plan!</div>
+            this.subscriptionStat({ active_subscription, cancelled_subscription, planId, planName })
           }
-          <Button
-            type='link'
-            onClick={() => this.setState({ isChangePlanOpen: true })}>
-            {planId ? 'Change Plan' : 'Subscribe to Plan'}
-          </Button>
+          <Tooltip title={!cards.length ? "Add Payment Details First" : ''}>
+            <Button
+              type='link'
+              disabled={cards && !cards.length}
+              onClick={() => this.setState({ isChangePlanOpen: true })}>
+              {planId ? 'Change Plan' : 'Subscribe to Plan'}
+            </Button>
+          </Tooltip>
         </div>
         <div style={{ padding: '10px' }}>
           <SubscriptionInfo subscriptionProps={paymentFormProps} />
         </div>
-        <div style={{ height: '45%', padding: '10px' }}>
-          <Spin tip='Loading...' spinning={loading}>
+        <div className="cards-box" style={{ height: '45%', padding: '10px' }}>
+          <Spin tip='Loading...' spinning={cardsLoading}>
             <div>
               {cards && cards.length ?
                 <List
                   style={{ maxHeight: '160px', overflow: 'auto' }}
                   grid={{ column: 1 }}
                   dataSource={cards}
-                  renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
-                    <List.Item>
+                  renderItem={(item, index) => {
+                    const { id, object, bank_name, status, cardType, expYear, expMonth, accountNumber, number } = item || {};
+                    let last4 = accountNumber ? accountNumber.substr(-4) : number.substr(-4);
+                    return (<List.Item>
                       <Card
                         title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                         extra={[
                           id === default_card ?
                             <div key='1'>
                               <Tag style={{ height: '30px', padding: '5px' }} color='teal'>DEFAULT</Tag>
-                              <Button type='primary' disabled>
-                                {(object === 'card') ? 'Select Card' : 'Select Account'}
-                              </Button>
                             </div>
                             :
                             <div key='2'>
-                              <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id)}>
+                              <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id, item)}>
                                 Make Default
                             </Button>
                               <Popconfirm
-                                title={`Are you sure you want to remove this ${object === 'card' ? 'Credit Card' : 'Bank Account'}?`}
-                                onConfirm={() => this.deleteCard(id, object)}
+                                title={`Are you sure you want to remove this ${cardType ? 'Credit Card' : 'Bank Account'}?`}
+                                onConfirm={() => this.deleteCard(id, item)}
                                 okText='Yes'
                                 placement='bottomLeft'
                                 cancelText='No'>
                                 <Button type='danger' icon='delete'>
-                                  {(object === 'card') ? 'Remove Card' : 'Remove Account'}
+                                  {cardType ? 'Remove Card' : 'Remove Account'}
                                 </Button>
                               </Popconfirm>
                             </div>
                         ]}>
                         <Row type="flex" justify="start">
-                          <Col span={6}><b>{`Type: `}</b>{(object === 'card') ? 'Credit Card' : 'Bank Account'}</Col>
+                          <Col span={6}><b>{`Type: `}</b>{cardType ? 'Credit Card' : 'Bank Account'}</Col>
                           {bank_name ? <Col span={6}><b>Bank Name: </b>{bank_name}</Col> : null}
-                          {brand ? <Col span={6}><b>Card Brand: </b>{brand}</Col> : null}
-                          {(object === 'card') ? <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col> : null}
+                          {cardType ? <Col span={6}><b>Card Brand: </b>{cardType}</Col> : null}
+                          {cardType ? <Col span={6}><b>{`Expiry date: `}</b>{`${expMonth}/${expYear}`}</Col> : null}
+
                           {(object === 'bank_account' && status) ? <Col span={6}><b>{`Status: `}</b>{this.getStatus(status)}</Col> : null}
                         </Row>
                       </Card>
                     </List.Item>
-                  )}
+                    )
+                  }}
                 /> :
                 <div>
                   <Row>
@@ -309,48 +332,21 @@ class PaymentForm extends React.Component {
                         Add Card
 										</Button>
                     </Col>
-                    <Col style={{ textAlign: 'center' }} span={6} offset={9}>
+                    {/* <Col style={{ textAlign: 'center' }} span={6} offset={9}>
                       <Tag color="volcano">OR</Tag>
                     </Col>
                     <Col span={6} offset={9}>
                       {!(cards && cards.length)
-                        ? <Popover
-                          title='How would you like to add your Bank Account using with...?'
-                          trigger='click'
-                          placement='bottomLeft'
-                          ref={(ref) => this.BankPopoverBody = ref}
-                          content={
-                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                              <PlaidLink
-                                key='3'
-                                style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-                                clientName="Sales.Support"
-                                env={process.env.PLAID_ENV}
-                                selectAccount
-                                product={[process.env.PLAID_PRODUCTS]}
-                                publicKey={process.env.PLAID_PUBLIC_KEY}
-                                onExit={this.handleOnExit}
-                                onSuccess={this.handleOnSuccess}>
-                                Plaid
-                            </PlaidLink>
-                              <Button
-                                key='4'
-                                onClick={() => {
-                                  this.setState({ isAddBankModalOpen: true });
-                                  this.BankPopoverBody.tooltip.state.visible = false;
-                                }}
-                                style={{ marginLeft: '10px' }}>
-                                Manual
-                            </Button>
-                            </div>
-                          }>
-                          <Button
-                            style={{ width: '100%'}}
-                            icon='bank'>
-                            Add Bank Account
+                        ?
+                        <Button
+                          style={{ width: '100%' }}
+                          icon='bank'
+                          onClick={() => this.setState({ isAddBankModalOpen: true })}
+                        >
+                          Add Bank Account
                           </Button>
-                        </Popover> : null}
-                    </Col>
+                        : null}
+                    </Col> */}
                   </Row>
                 </div>
               }
@@ -366,7 +362,7 @@ class PaymentForm extends React.Component {
               <div>
                 <Card
                   actions={[
-                    <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Adding card' : 'Add Card'}</Button>
+                    <Button type='primary' loading={loading} onClick={() => this.submit()}>{loading ? 'Adding card' : 'Add Card'}</Button>
                   ]}
                   style={{ width: '100%' }}>
 
@@ -386,7 +382,72 @@ class PaymentForm extends React.Component {
 
                   <Card.Grid style={{ 'width': '100%' }}>
                     <div className='checkout'>
-                      <CardElement />
+                      <Form
+                        layout="vertical"
+                        name="basic"
+                        hideRequiredMark={true}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <div style={{ width: '30%' }}>
+                            <Form.Item
+                              name="cardNumber"
+                            >
+                              {getFieldDecorator('cardNumber', {
+                                rules: [
+                                  { required: true, message: 'Please Enter the Card Number' }
+                                ]
+                              })(
+                                <Input placeholder="Card Number" />
+                              )}
+                            </Form.Item>
+                          </div>
+                          <div style={{ width: "22%" }}>
+                            <Form.Item
+                              name="cardDate"
+                            >
+                              {getFieldDecorator('expiryMonth', {
+                                rules: [
+                                  { required: true, message: 'Please enter the correct card expiry Month !' },
+                                  { min: 2, max: 2 },
+                                  { validator: this.validateMonth }
+                                ]
+                              })(
+                                <Input placeholder="Expiry Month (MM)" />
+                              )}
+                            </Form.Item>
+                          </div>
+                          <div style={{ width: '22%' }}>
+                            <Form.Item
+                              name="cardDate"
+                            >
+                              {getFieldDecorator('expiryYear', {
+                                rules: [
+                                  { required: true, message: 'Please enter the card expiry Year !' },
+                                  { min: 4, max: 4 }
+                                ]
+                              })(
+                                <Input placeholder="Expiry Year (YYYY)" />
+                              )}
+                            </Form.Item>
+                          </div>
+                          <div style={{ width: '22%' }}>
+                            <Form.Item
+                              name="cvc"
+                            >
+                              {
+                                getFieldDecorator('cvc', {
+                                  rules: [
+                                    { required: true, message: 'Please enter the cvc number' },
+                                    { min: 3, max: 4 }
+                                  ]
+                                })(
+                                  <Input placeholder="CVC (Three Digit number)" />
+                                )
+                              }
+                            </Form.Item>
+                          </div>
+                        </div>
+                      </Form>
                     </div>
                   </Card.Grid>
                 </Card>
@@ -409,9 +470,9 @@ class PaymentForm extends React.Component {
           {...paymentFormProps}
           onClose={() => this.setState({ isChangePlanOpen: false })}
         />
-      </div>
+      </div >
     );
   }
 }
 
-export default injectStripe(PaymentForm);
+export default Form.create({ name: 'CardForm' })(injectStripe(PaymentForm));

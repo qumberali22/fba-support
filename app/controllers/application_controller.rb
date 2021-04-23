@@ -7,15 +7,18 @@ class ApplicationController < ActionController::Base
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
-  before_action :check_mws_keys, :check_basic_plan, :check_company
+  before_action :check_mws_keys, :check_basic_plan, :check_company, :is_data_synced
 
   impersonates :user
 
   def check_mws_keys
     return unless current_user
+    qb_creds, c_name = current_user.qb_credentials()
     if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?) || current_user.warehouse_worker?
       # DO NOTHING
-    elsif !(current_user.valid_subscription) || current_user.stripe_subscription_id.blank?
+    elsif !(current_user.valid_subscription) && current_user.qb_subscription.present? && (current_user.qb_subscription.charge_status != "CAPTURED") && (qb_creds&.source_id.present?)
+      redirect_to react_payments_path, flash: { alert: "Your subscription payment is declined, please add a valid payment details (Credit Card)!"} if current_user.is_not_special_user?
+    elsif !(current_user.valid_subscription) || current_user.qb_subscription.blank?
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"} if current_user.is_not_special_user?
       return
     elsif !(current_user.mws_key_valid)
@@ -31,6 +34,25 @@ class ApplicationController < ActionController::Base
     if (current_user.normal_user? and current_user.with_basic_plan? and current_user.is_not_special_user?)
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
       return
+    end
+  end
+
+  def is_data_synced
+    return unless current_user
+    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        @is_repricer_data_synced = false
+      else
+        @is_repricer_data_synced = response['dataSynced']
+        @is_repricer_enabled = response['repricerEnabled']
+        @is_repricer_live = response['isRepricerLive']
+      end
+    rescue => e
+      @is_repricer_data_synced = false
     end
   end
 
@@ -146,7 +168,8 @@ class ApplicationController < ActionController::Base
 
   def check_company
     return unless current_user
-    redirect_to react_companies_path if current_user.company_id.nil? and current_user.is_not_special_user?
+
+    redirect_to react_companies_path if current_user.company.blank? and current_user.is_not_special_user?
   end
 
 end

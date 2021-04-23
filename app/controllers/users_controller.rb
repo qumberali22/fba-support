@@ -143,9 +143,14 @@ class UsersController < ApplicationController
   def user_params
     page = params[:page]
     if page.nil? && page != 'profile'
-      params.require(:user).permit(:email, :password, :password_confirmation, :role_id)
+      params.require(:user).permit(:email, :password, :password_confirmation,
+                                   :role_id, :walmart_consumer_key,
+                                   :walmart_secret_key)
     else
-      params.require(:user).permit(:email, :password, :password_confirmation, :seller_id, :mws_access_token,  :first_name, :last_name)
+      params.require(:user).permit(:email, :password, :password_confirmation,
+                                   :seller_id, :mws_access_token,
+                                   :first_name, :last_name,
+                                   :walmart_consumer_key, :walmart_secret_key)
     end
 
   end
@@ -153,9 +158,12 @@ class UsersController < ApplicationController
   def user_params_without_password
     page = params[:page]
     if page.nil? && page != 'profile'
-      params.require(:user).permit(:email, :role_id)
+      params.require(:user).permit(:email, :role_id, :walmart_consumer_key,
+                                   :walmart_secret_key)
     else
-      params.require(:user).permit(:email, :seller_id, :mws_access_token, :first_name, :last_name)
+      params.require(:user).permit(:email, :seller_id, :mws_access_token,
+                                   :first_name, :last_name,
+                                   :walmart_consumer_key, :walmart_secret_key)
     end
 
   end
@@ -165,16 +173,21 @@ class UsersController < ApplicationController
   end
 
   def set_flash_for_user(data_updated)
-    mws_token_updated = @user.mws_token_updated
-    @user.reload
-    if @user.mws_key_valid
-      flash[:notice] = "Edit Successful."
-      session[:display_mws_instructions] = mws_token_updated
-    elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
-      flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
+    if params[:user][:walmart_consumer_key] || params[:user][:walmart_secret_key]
+      flash[:notice] = "Walmart Credentials Update Successful."
     else
-      message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with the correct credentials. If you created your amazon account less than 24 hours ago, please come back after a full 24 hours has past." : "Please provide valid MWS credentials before proceeding to next steps."
-      flash[:error] = message
+      mws_token_updated = @user.mws_token_updated
+      @user.reload
+      if @user.mws_key_valid
+        flash[:notice] = "Edit Successful."
+        session[:display_mws_instructions] = mws_token_updated
+        @user.update_crendetial_over_repricer
+      elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
+        flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
+      else
+        message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with the correct credentials. If you created your amazon account less than 24 hours ago, please come back after a full 24 hours has past." : "Please provide valid MWS credentials before proceeding to next steps."
+        flash[:error] = message
+      end
     end
   end
 end

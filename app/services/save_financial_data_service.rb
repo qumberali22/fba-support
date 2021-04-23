@@ -3,7 +3,7 @@ class SaveFinancialDataService < BaseService
 
   def initialize(user)
     @client = MWS::Finances::Client.new(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -15,8 +15,8 @@ class SaveFinancialDataService < BaseService
     options[:posted_after] = start_time.to_time.iso8601
     options[:posted_before] = end_time.to_time.iso8601
     @temp_time = Time.now
-    data = fetch_and_parse(financial_type, options)
     begin
+      data = fetch_and_parse(financial_type, options)
       case financial_type
       when 'list_financial_event_groups'
         save_financial_event_groups(data)
@@ -32,7 +32,7 @@ class SaveFinancialDataService < BaseService
       @user.report_logs.create(report_type: "FinancialEvent", status: "Done", message: "Completed Successfully!", start_time: options[:posted_after], end_time: options[:posted_before], last_ran_at: @datetime) if financial_type == "list_financial_events"
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
-      error_mail(error_details, @user)
+      error_mail(error_details, @user) unless e.message.include?("throttled")
       puts error_details
     end
   end
@@ -108,8 +108,13 @@ class SaveFinancialDataService < BaseService
       financial[:quantity] = financials.pluck(:quantity).map { |q| q.to_i}.sum
       combined_financials << financial
     end
+    financial_events_records = []
+    columns = [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type, :user_id, :amount, :quantity, :currency_code, :reconcile_status]
     combined_financials.each do |combined_financial|
-      save_financial_event(combined_financial)
+      financial_events_records << save_financial_event(combined_financial)
+    end
+    financial_events_records.each_slice(300) do |financial_events_batch|
+      FinancialEvent.import(columns, financial_events_batch, on_duplicate_key_update: [:amount, :quantity, :currency_code])
     end
   end
 
@@ -135,8 +140,10 @@ class SaveFinancialDataService < BaseService
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     if (financial_event['seller_sku']) && (financial_event['seller_sku'].include? "&")
-      special_ch_string = extract_string(financial_event['seller_sku'], "&", ";")
-      financial_event['seller_sku'].slice!(special_ch_string.to_s+";")
+      special_ch_string = extract_string(financial_event['seller_sku'], "&", ";").to_s + ";"
+      financial_event['seller_sku'][financial_event['seller_sku'].index(special_ch_string) - 1] = "'" if special_ch_string.present? && financial_event['seller_sku'].include?(special_ch_string) && special_ch_string == "amp;apos;"
+      financial_event['seller_sku'][financial_event['seller_sku'].index(special_ch_string) - 1] = %Q|\"| if special_ch_string.present? && financial_event['seller_sku'].include?(special_ch_string) && special_ch_string == "quot;"
+      financial_event['seller_sku'].slice!(special_ch_string)
     end
     seller_sku = @user.seller_skus.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
@@ -147,16 +154,18 @@ class SaveFinancialDataService < BaseService
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
-    record = @user.financial_events.where(posted_date: @datetime.to_time,
-                                  amount_type: financial_event["amount_type"],
-                                  amazon_order_id: financial_event['amazon_order_id'],
-                                  transaction_type: financial_event['transaction_type'],
-                                  seller_sku_id: seller_sku.try(:id)).first_or_create
-    mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
-
-    mws_order.update(reconcile_status: "pending") if mws_order
-    financial_event["reconcile_status"] = "pending"
-    record.update!(financial_event.except("seller_sku"))
+    {
+      amazon_order_id: financial_event['amazon_order_id'],
+      amount_type: financial_event["amount_type"],
+      posted_date: @datetime.to_datetime,
+      seller_sku_id: seller_sku.try(:id),
+      transaction_type: financial_event['transaction_type'],
+      quantity: financial_event["quantity"],
+      amount: financial_event['amount'],
+      currency_code: financial_event['currency_code'],
+      reconcile_status: "pending",
+      user_id: @user.id
+    }
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)
@@ -457,7 +466,7 @@ class SaveFinancialDataService < BaseService
   end
 
   def extract_string(string, start_f, end_t)
-    string[/#{start_f}(.*?)#{end_t}/m, 1]
+    string[/#{start_f}(.*.)#{end_t}/m, 1]
   end
 
 end

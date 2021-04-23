@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Checkbox, Drawer, Button, notification, Modal } from 'antd';
+import { Checkbox, Drawer, Button, notification, Modal, Tooltip } from 'antd';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
@@ -39,7 +39,7 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     setisAddNewCard(true);
-    getUserCards({ userId });
+    getUserCards(userId);
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
@@ -323,15 +323,17 @@ const InvoicePdfPreview = (props) => {
                   />
                   {fetchingForEmail ? 'Sending Email' : 'Send Email'}
                 </Button>
-                <Button
-                  style={{ marginLeft: 5 }}
-                  onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)}
-                  disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
-                  icon='dollar'
-                  loading={fetchingForCharging}
-                  type="primary">
-                  {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge')}
-                </Button>
+                <Tooltip>
+                  <Button
+                    style={{ marginLeft: 5 }}
+                    onClick={() => handleCharge(distroStripeId, pendingPoIndexId, setisAddNewCard, getUserCards, confirmPaymentForSalesConfirmationInvoice, savePaymentData, closeDrawer, balanceDue, creditAmount, userId)}
+                    disabled={fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
+                    icon='dollar'
+                    loading={fetchingForCharging}
+                    type="primary">
+                    {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge')}
+                  </Button>
+                </Tooltip>
                 <Button
                   disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
                   type='primary'

@@ -49,7 +49,7 @@ module SellerSkusHelper
 
     if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
@@ -163,7 +163,7 @@ module SellerSkusHelper
       return
     end
     client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
@@ -345,9 +345,10 @@ module SellerSkusHelper
         result[:msg] = "There is no  new SellerSku."
         return result
     end
+
     if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -374,7 +375,10 @@ module SellerSkusHelper
       success = false
       loop do
           begin
-              break if tried > 7 || success
+              if tried > 7 || success
+                error_message = "\nYour SKU's can't be created right now because of delay from amazon, we waited 30 minutes for response of listing creation from amazon. Please try later on."
+                break
+              end
               feed_result = client.get_feed_submission_result(feed_submission_id)
               if feed_result.valid?
                   success = true
@@ -399,8 +403,8 @@ module SellerSkusHelper
                             error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
                             unless (error_msg.include? 'seller account is not approved to offer seller-fulfilled')
-                              item.po.update(sku_status: error_msg) if item && item.po
-                              item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
+                              item.po.update(sku_status: error_msg.first(200)) if item && item.po
+                              item.seller_sku.update(sku_status: error_msg.first(200)) if item.seller_sku.present?
                               error_message = "#{error_message}#{sku}: #{error_msg}\n"
                               puts "sku_feed#{error_message}"
                               error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
@@ -414,14 +418,14 @@ module SellerSkusHelper
 
                   break
               else
-                  sleep(tried * 30)
+                  sleep(tried * 60)
                   tried = tried + 1
               end
           rescue => error
             tried += 1
             if tried < retries
               puts tried
-              sleep(tried * 30)
+              sleep(tried * 60)
               retry
             end
             result[:status] = 500;
@@ -522,7 +526,7 @@ module SellerSkusHelper
     end
     if (Rails.env.production? || Rails.env.staging?)
       client = MWS.feeds(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
@@ -633,7 +637,7 @@ module SellerSkusHelper
       return
     end
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
@@ -756,7 +760,7 @@ module SellerSkusHelper
       label_prep_preference: "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
-      merchant_id: user.seller_id,
+      merchant_id: user.seller_id.to_s.upcase,
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)

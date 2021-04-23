@@ -9,7 +9,7 @@ namespace :financials do
     start_time = log.last_ran_at
     end_time = start_time + 1.hours
     end_time = end_time - 20.minutes if end_time > DateTime.now
-    users = User.where(mws_key_valid: true).each do |user|
+    users = User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       begin
         SaveFinancialDataService.new(user)
                                 .save_financial_report_data("list_financial_events",

@@ -23,7 +23,6 @@
 #  seller_sku_id               :bigint
 #  total_quantity              :integer
 #  refund_units                :integer
-#  refund_cost                 :float(24)
 #  refund_sale                 :float(24)
 #  refund_total_amazon_fee     :float(24)
 #  refund_total_orders         :integer
@@ -53,22 +52,13 @@ class FinancialsDatum < ApplicationRecord
   belongs_to :user
   belongs_to :seller_sku
 
+  scope :fulfilled_by_merchant, -> { where.not(seller_skus: {fulfillment_channel: "AMAZON_NA"}) }
+  scope :fulfilled_by_amazon, -> { where(seller_skus: {fulfillment_channel: "AMAZON_NA"}) }
+
   def as_json(*)
     super.tap do |hash|
       hash["purchase_date"] = purchase_date.in_time_zone("Pacific Time (US & Canada)")
     end
-  end
-
-  def self.total_gross_profit_between()
-    total_cost = left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost')
-    (sum(:total_income) - total_cost).round(2)
-  end
-
-
-  def self.total_net_profit_between
-    total_cost = left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost')
-    total_fee = sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sum(:total_income) - (total_fee).abs) - total_cost).round(2)
   end
 
 end

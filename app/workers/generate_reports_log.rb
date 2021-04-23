@@ -13,7 +13,7 @@ class GenerateReportsLog
     file_path = Rails.root.join("public/reports_log/csvs","#{month}_#{year}_financials.csv")
     csv = CSV.open(file_path, "w") do |csv|
       csv << ["Date", "Email", "Name", "Last Run At", "Created At", "Total Import Count", "Report Type", "Status", "Total Records", "Start Time", "End Time"]
-      users = User.where(mws_key_valid: true).each do |user|
+      users = User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
         logs = user.report_logs.financial_logs_for_last
         if logs
           count = logs.count

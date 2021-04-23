@@ -22,6 +22,7 @@
 #  updated_at          :datetime         not null
 #  user_id             :integer
 #  reconcile_status    :string(255)      default("pending")
+#  shipped_date        :datetime
 #
 # Indexes
 #

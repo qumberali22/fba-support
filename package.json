@@ -2,7 +2,8 @@
   "scripts": {
     "start": "concurrently --kill-others \"yarn back-end\" \"yarn front-end\"",
     "front-end": "ruby ./bin/webpack-dev-server",
-    "back-end": "rails s"
+    "back-end": "rails s",
+    "migrate": "bundle exec rake db:migrate"
   },
   "dependencies": {
     "@babel/core": "^7.5.4",
@@ -26,6 +27,7 @@
     "babel-plugin-import": "^1.12.0",
     "babel-preset-react": "^6.24.1",
     "compressorjs": "^1.0.6",
+    "dotenv-webpack": "^6.0.2",
     "download-csv": "^1.1.1",
     "file-saver": "^2.0.5",
     "fixed-data-table": "^0.6.5",
@@ -44,6 +46,7 @@
     "prop-types": "^15.7.2",
     "quagga": "^0.12.1",
     "react": "^16.8.6",
+    "react-copy-to-clipboard": "^5.0.3",
     "react-dom": "^16.8.6",
     "react-on-rails": "11.3.0",
     "react-plaid-link": "^1.5.1",

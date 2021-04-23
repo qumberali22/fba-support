@@ -28,33 +28,37 @@ class StripeController < ApplicationController
   end
 
   def resubscribe
-    cards = Stripe::Customer.list_sources(current_user.stripe_id)
-    if cards.data.length == 0
-      redirect_to react_payments_path, flash: {
-        error: "Please add a valid payment information to re-subscribe"
-      }
-      return
-    else
-      current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
-      message = current_user.valid_subscription ? current_subscription[:message] : "Seems like you have a pending Invoice to be paid, pleae update your payment information to proceed!"
-      redirect_to react_payments_path, flash: {
-        notice: message
-      }
-    end
+    render json: { success: true }
+
+    # cards = Stripe::Customer.list_sources(current_user.stripe_id)
+    # if cards.data.length == 0
+    #   redirect_to react_payments_path, flash: {
+    #     error: "Please add a valid payment information to re-subscribe"
+    #   }
+    #   return
+    # else
+    #   current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
+    #   message = current_user.valid_subscription ? current_subscription[:message] : "Seems like you have a pending Invoice to be paid, pleae update your payment information to proceed!"
+    #   redirect_to react_payments_path, flash: {
+    #     notice: message
+    #   }
+    # end
   end
 
   def cancel_subscription
-    current_subscription = SubscriptionPlansManagementService.new(current_user).cancel_subscription
-    if current_subscription[:status] == 401
-      current_user.update(stripe_subscription_id: nil)
-      redirect_to react_payments_path, flash: {
-        notice: "No valid subscription found! Please subscribe again!"
-      }
-    else
-      redirect_to react_payments_path, flash: {
-        error: "Your subscription will be cancelled on #{current_subscription[:cancel_at].strftime("%d-%B-%Y")}!, you still have #{distance_of_time_in_words(current_subscription[:cancel_at], Time.now)} left!"
-      }
-    end
+    render json: { success: true }
+
+    # current_subscription = SubscriptionPlansManagementService.new(current_user).cancel_subscription
+    # if current_subscription[:status] == 401
+    #   current_user.update(stripe_subscription_id: nil)
+    #   redirect_to react_payments_path, flash: {
+    #     notice: "No valid subscription found! Please subscribe again!"
+    #   }
+    # else
+    #   redirect_to react_payments_path, flash: {
+    #     error: "Your subscription will be cancelled on #{current_subscription[:cancel_at].strftime("%d-%B-%Y")}!, you still have #{distance_of_time_in_words(current_subscription[:cancel_at], Time.now)} left!"
+    #   }
+    # end
   end
 
   def invoices
@@ -68,15 +72,17 @@ class StripeController < ApplicationController
   end
 
   def retry_invoice
-    recent_unpaid_invoice = current_user.recent_unpaid_invoice
-    stripe_invoice = Stripe::Invoice.retrieve(recent_unpaid_invoice.stripe_id)
-    if recent_unpaid_invoice.unpaid? || !(stripe_invoice.paid)
-      response = SubscriptionPlansManagementService.new(current_user).retry_payment(stripe_invoice.id)
-      flash[:notice] = response[:message]
-    else
-      flash[:notice] = "Invoice Paid!"
-    end
-    redirect_to react_payments_path
+    render json: { success: true }
+
+    # recent_unpaid_invoice = current_user.recent_unpaid_invoice
+    # stripe_invoice = Stripe::Invoice.retrieve(recent_unpaid_invoice.stripe_id)
+    # if recent_unpaid_invoice.unpaid? || !(stripe_invoice.paid)
+    #   response = SubscriptionPlansManagementService.new(current_user).retry_payment(stripe_invoice.id)
+    #   flash[:notice] = response[:message]
+    # else
+    #   flash[:notice] = "Invoice Paid!"
+    # end
+    # redirect_to react_payments_path
   end
 
   def check_valid_coupon

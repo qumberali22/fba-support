@@ -118,7 +118,7 @@ class Stats extends React.Component {
     const { users, selectedUser, dateRange, saleStats, fetching, inventoryStats, poStats, currentUser } = this.props;
     const { startDate, endDate } = dateRange;
     const { total_pending_pos, received_pending_pos } = poStats;
-    const { 
+    const {
       total_orders,
       total_units_sold,
       total_sale_amount,

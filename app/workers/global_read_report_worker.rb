@@ -6,7 +6,7 @@ class GlobalReadReportWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(user_id = nil)
-    users = User.where(mws_key_valid: true)
+    users = User.joins(:qb_subscriptions).where(mws_key_valid: true)
 
     unless user_id.nil?
       users = users.where(id: user_id)
@@ -24,7 +24,7 @@ class GlobalReadReportWorker
 
       client = MWS.reports(
         marketplace: user.mws_market_place_id,
-        merchant_id: user.seller_id,
+        merchant_id: user.seller_id.to_s.upcase,
         aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
         auth_token: user.mws_access_token,
         aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"]

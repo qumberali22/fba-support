@@ -1,5 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   before_action :authenticate_user!
+  before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
   impersonates :user
 
   def index
@@ -147,7 +148,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def destroy
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "You cannot delete this Pending Po Index because it's already charged!"});return) if @pending_po_index.charged
+    ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if @pending_po_index.nil?
+    ((render json: {success: false, message: "You cannot delete this Pending Po Index because it's already charged!"}, status: 422);return) if @pending_po_index.charged
     if @pending_po_index.pending_pos.where.not(received_quantity: 0).present?
       render json: {
         success: false,
@@ -341,20 +343,42 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def add_invoice_url
-    ppo_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
     ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) unless params[:file_link]
-    ppo_index.invoice_urls << params[:file_link]
-    ppo_index.save
-    render json: {success: true, pending_po_index: ppo_index}, status: 200
+    @ppo_index.invoice_urls << params[:file_link]
+    @ppo_index.save
+    render json: {success: true, pending_po_index: @ppo_index}, status: 200
+  end
+
+  def payment_history
+    render json: {success: true, payment_history: @ppo_index.distro_histories}, status: 200
+  end
+
+  def po_data_stats
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
+    ppos_today = pending_po_indices.where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")
+    stats = {
+      checked_in_units: (pending_po_indices.map(&:checked_in_units).sum - pending_po_indices.map(&:received_units).sum),
+      checked_in_pos: pending_po_indices.count - pending_po_indices.joins(:pending_pos).where("received_quantity > 0").distinct.count,
+      received_today: ppos_today.map(&:received_units).sum,
+      checked_in_today: (ppos_today.map(&:checked_in_units).sum)
+    }
+    render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}
   end
 
   private
+
+  def set_pending_po_index
+    @ppo_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @ppo_index
+  end
 
   def pending_po_indices_params
     params[:pending_po_index] = (JSON.parse(params[:pending_po_index]) rescue params[:pending_po_index])
     params.require(:pending_po_index).permit(
       :po_name,
+      :po_code,
       :tracking_number,
       :company_address_id,
       :order_id,

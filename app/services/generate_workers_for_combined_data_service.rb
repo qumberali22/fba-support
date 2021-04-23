@@ -5,7 +5,7 @@ class GenerateWorkersForCombinedDataService
   end
 
   def generate_workers
-    User.where(mws_key_valid: true).each do |user|
+    User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|
       GenerateCombinedDataWorker.perform_async(user.id, @start_time)
     end
   end

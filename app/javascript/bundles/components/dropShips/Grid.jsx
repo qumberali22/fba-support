@@ -132,7 +132,7 @@ const getColumnDefinitions = (props) => {
       field: 'site_name',
       width: 140,
       cellRenderer: ({ value }) => {
-        if (value){
+        if (value) {
           return value;
         }
         return 'N/A';
@@ -145,7 +145,7 @@ const getColumnDefinitions = (props) => {
           field: 'site_identifier',
           width: 160,
           cellRenderer: ({ value }) => {
-            if (value){
+            if (value) {
               return value;
             }
             return 'N/A';
@@ -156,7 +156,7 @@ const getColumnDefinitions = (props) => {
           field: 'amazon_identifier',
           width: 160,
           cellRenderer: ({ value }) => {
-            if (value){
+            if (value) {
               return value;
             }
             return 'N/A';
@@ -171,10 +171,10 @@ const getColumnDefinitions = (props) => {
         return (
           <div>
             {
-              value ? 
+              value ?
                 <Tag color={
-                  value === 'Added' ? '#2B3BFF' : 
-                  (value === 'Done' ? '#00A32C' : '#EE3E3E')}>
+                  value === 'Added' ? '#2B3BFF' :
+                    (value === 'Done' ? '#00A32C' : '#EE3E3E')}>
                   {value === 'Added' ? 'Processing' : value}
                 </Tag> : 'N/A'
             }
@@ -220,12 +220,12 @@ const getColumnDefinitions = (props) => {
           }
         }
       ]
-    },{
+    }, {
       headerName: 'Error Message',
       field: 'error_message',
       width: 180,
       cellRendererFramework: ({ value }) => {
-        if (value){
+        if (value) {
           return (
             <Tooltip placement="topLeft" title={value}>
               {value}
@@ -259,7 +259,7 @@ const getColumnDefinitions = (props) => {
         const { id } = data;
         return (
           <div style={{ textAlign: 'center' }}>
-            <Button onClick={() => handleDeleteDropShip(id, props)} size='small' icon='delete' type='danger'/>
+            <Button onClick={() => handleDeleteDropShip(id, props)} size='small' icon='delete' type='danger' />
           </div>
         );
       }
@@ -299,7 +299,7 @@ const Grid = (props) => {
     getDropShips();
   }, []);
   return (
-    <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+    <div style={{ height: 'calc(100% )', marginLeft: '-20px', marginRight: '-20px' }}>
       <PageHeader
         style={{ height: '54px' }}
         title='Drop Ships'
@@ -316,20 +316,20 @@ const Grid = (props) => {
             <Option value='Error'>Error</Option>
           </Select>,
           <Input
-            key='keyword' 
-            placeholder='Search by Site/Amazon Identifier' 
+            key='keyword'
+            placeholder='Search by Site/Amazon Identifier'
             style={{ width: 232 }}
-            onChange={(e) => { 
-              e.persist(); 
-              setKeywordFilter(e, props); 
+            onChange={(e) => {
+              e.persist();
+              setKeywordFilter(e, props);
             }}
           />
         ]}
       />
-      <div style={{ height: 'calc(100% - 54px)' }}>
-        <div id='mainDivForDropShipsGrid' style={{ height: 'calc(100% - 28px)' }}>
+      <div style={{ height: 'calc(100% - 113px - 33px)' }}>
+        <div id='mainDivForDropShipsGrid' style={{ height: 'calc(100%)' }}>
           <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <div className='ag-theme-balham' style={{ height: '100%', padding: '0 23px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={gridReady}
@@ -350,7 +350,7 @@ const Grid = (props) => {
             </div>
           </Spin>
         </div>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '28px' }}>
+        <div style={{ marginTop: '2px', marginBottom: '3px', height: '28px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination

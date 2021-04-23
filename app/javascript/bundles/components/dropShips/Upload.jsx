@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip } from 'antd';
 import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
 
@@ -27,7 +27,7 @@ class UploadForm extends React.Component {
 
   checkMultipleFileSelection = (file) => {
     const { fileList } = this.state;
-    if (fileList && fileList.length){
+    if (fileList && fileList.length) {
       notification.error({
         message: 'Upload File',
         description: 'Only single file upload allowed',
@@ -37,10 +37,10 @@ class UploadForm extends React.Component {
     return false;
   }
 
-  uploadFile = (info) =>{
-    if (info.fileList.length <= 1){
+  uploadFile = (info) => {
+    if (info.fileList.length <= 1) {
       let fileList = [...info.fileList];
-      fileList = fileList.splice(0,1);
+      fileList = fileList.splice(0, 1);
       this.setState({ fileList });
 
       message.config({ top: 60 });
@@ -54,11 +54,11 @@ class UploadForm extends React.Component {
 
     const reader = new FileReader();
     reader.readAsBinaryString(originFileObj);
-    reader.onload = (({target}) => {
+    reader.onload = (({ target }) => {
       const wb = XLSX.read(target.result, { type: 'binary', raw: true });
       wb.SheetNames.forEach((sheetName) => {
         const fileJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 2, defval: "" });
-        if (fileJson && fileJson.length){
+        if (fileJson && fileJson.length) {
           const fileColumns = Object.keys(fileJson[0]);
           this.setState({
             fileColumns,
@@ -82,7 +82,7 @@ class UploadForm extends React.Component {
     form.resetFields();
     this.setState({
       uploadedFileData: [],
-      fileList:[],
+      fileList: [],
       fileData: [],
       fileColumns: [],
       columnOptions: []
@@ -120,7 +120,7 @@ class UploadForm extends React.Component {
         if (error) break;
         const siteNameObject = mappedList.find(({ actualKey }) => actualKey === 'site_name');
         const objectWithKeyFound = mappedList.find((obj) => {
-          if (obj.fileColumn === rowKeys){
+          if (obj.fileColumn === rowKeys) {
             return obj;
           }
         });
@@ -131,10 +131,10 @@ class UploadForm extends React.Component {
         }
       };
       if ((!isEmpty(formattedObject))
-            && formattedObject.amazon_identifier
-              && formattedObject.site_name
-                && formattedObject.site_identifier
-                  && formattedObject.bundle_quantity) {
+        && formattedObject.amazon_identifier
+        && formattedObject.site_name
+        && formattedObject.site_identifier
+        && formattedObject.bundle_quantity) {
         uploadedFileData.push({
           ...formattedObject
         });
@@ -151,7 +151,7 @@ class UploadForm extends React.Component {
 
     if (actualKey === 'amazon_identifier' || actualKey === 'site_identifier') {
       value = trim(value);
-      value = trim(value,'\\t');
+      value = trim(value, '\\t');
       return value;
     }
 
@@ -214,7 +214,7 @@ class UploadForm extends React.Component {
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
-    if (formValue){
+    if (formValue) {
       excludedList.push(formValue);
     }
     this.setState({
@@ -250,7 +250,7 @@ class UploadForm extends React.Component {
     const columnOptions = fileColumns && fileColumns.length && fileColumns.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
     });
-    const columnOptionsForWebsites = WEBSITE_NAMES.map(({name, value}, index) => {
+    const columnOptionsForWebsites = WEBSITE_NAMES.map(({ name, value }, index) => {
       return <Option value={value} key={index}>{name}</Option>;
     });
     return (
@@ -274,11 +274,11 @@ class UploadForm extends React.Component {
             </Button>
           </div>
         </div>
-        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+        <div style={{ textAlign: 'center', marginTop: '20px', height: '100%' }}>
           <Form layout='inline'>
             <Row>
               <Col span={6}>
-                <h5>Amazon Seller SKU <span style={{color:'red'}}>*</span></h5>
+                <h5>Amazon Seller SKU <span style={{ color: 'red' }}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('amazon_identifier', {
                     rules: [
@@ -292,7 +292,8 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={(columnName) => this.selectIdentifier(columnName, 'amazon_identifier')}>
+                      onChange={(columnName) => this.selectIdentifier(columnName, 'amazon_identifier')}
+                    >
                       {columnOptions}
                     </Select>
                   )}
@@ -300,7 +301,7 @@ class UploadForm extends React.Component {
               </Col>
 
               <Col span={6}>
-                <h5>Website <span style={{color:'red'}}>*</span></h5>
+                <h5>Website <span style={{ color: 'red' }}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('site_name', {
                     rules: [
@@ -322,7 +323,7 @@ class UploadForm extends React.Component {
               </Col>
 
               <Col span={6}>
-                <h5>Website Identifier <span style={{color:'red'}}>*</span></h5>
+                <h5>Website Identifier <span style={{ color: 'red' }}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('site_identifier', {
                     rules: [
@@ -344,7 +345,7 @@ class UploadForm extends React.Component {
               </Col>
 
               <Col span={6}>
-                <h5>Bundle Quantity <span style={{color:'red'}}>*</span></h5>
+                <h5>Bundle Quantity <span style={{ color: 'red' }}>*</span></h5>
                 <Form.Item style={{ width: '95%' }}>
                   {getFieldDecorator('bundle_quantity', {
                     rules: [
@@ -365,14 +366,14 @@ class UploadForm extends React.Component {
                 </Form.Item>
               </Col>
             </Row>
-            <div style={{textAlign: 'center'}}>
+            <div style={{ textAlign: 'center' }}>
               <Form.Item>
                 <Button
-                htmlType='submit'
-                icon='upload'
-                loading={fetchingForUploading}
-                onClick={this.handleSubmit}
-                type="primary">
+                  htmlType='submit'
+                  icon='upload'
+                  loading={fetchingForUploading}
+                  onClick={this.handleSubmit}
+                  type="primary">
                   {fetchingForUploading ? 'Uploading' : 'Upload'}
                 </Button>
               </Form.Item>
@@ -391,15 +392,35 @@ class UploadForm extends React.Component {
     );
   }
 
+  checkChange = (value) => {
+    const { updateWalMartStatus, currentUser } = this.props || {};
+    const { id } = currentUser || {}
+    updateWalMartStatus(value, id);
+  }
+
   render() {
+    const { currentUser } = this.props;
     return (
       <div id='mainDivForUploadPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Drop Ship'
+          extra={[
+            <Tooltip key="1" title="We will ignore 6$(< 35$ price products) shippping fee if walmart Plus account.">
+              <Switch
+                key="2"
+                checkedChildren="Walmart Plus Account"
+                unCheckedChildren="Walmart Plus Account"
+                defaultChecked={currentUser.is_walmart_plus_account}
+                style={{ marginRight: '10px' }}
+                onChange={this.checkChange}
+              />
+            </Tooltip>
+
+          ]}
         />
         <div style={{ height: 'calc(100% - 54px)', padding: '10px' }}>
-          <div style={{ height: '10%' }}>
+          <div style={{ height: '20rem', padding: '0 23px' }}>
             {this.renderContentForUploadDropShip()}
           </div>
         </div>

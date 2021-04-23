@@ -1,3 +1,5 @@
+const Dotenv = require('dotenv-webpack')
+
 const COMMON_MODULES = [
   'react',
   'react-dom',
@@ -33,5 +35,8 @@ module.exports = {
         }
       }
     }
-  }
+  },
+  plugins: [
+    new Dotenv()
+  ]
 }

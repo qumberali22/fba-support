@@ -64,14 +64,28 @@
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
 #  allow_editing_of_costs           :boolean          default(TRUE)
-#  users_data                       :text(65535)
 #  lms_student_id                   :integer
+#  is_walmart_plus_account          :boolean          default(FALSE)
+#  qb_customer_id                   :string(255)
+#  default_qb_source_id             :string(255)
+#  distro_qb_customer_id            :string(255)
+#  distro_default_qb_card_id        :string(255)
+#  default_qb_source_type           :string(255)
+#  trial_start_at                   :datetime
+#  trial_subscription_id            :integer
+#  users_data                       :text(65535)
+#  walmart_consumer_key             :string(255)
+#  walmart_secret_key               :string(255)
+#  with_new_qb_account              :boolean          default(FALSE)
+#  referral_code                    :string(255)
+#  referral_id                      :integer
 #
 # Indexes
 #
 #  index_users_on_affiliate_manager_id  (affiliate_manager_id)
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
+#  index_users_on_referral_id           (referral_id)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_role_id               (role_id)
 #
@@ -84,6 +98,7 @@ class User < ApplicationRecord
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
+  has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
@@ -111,6 +126,7 @@ class User < ApplicationRecord
   has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  has_many :referrals, class_name: "User", foreign_key: "referral_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
@@ -129,15 +145,21 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  validates :first_name, presence: true, length: { maximum: 100 }
+  validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
+  validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
+  validates :walmart_secret_key,   uniqueness: true, allow_nil: true, allow_blank: true
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
+  after_save :manage_referral_code
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
   has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
+  has_many :qb_accounts
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
   scope :active_users, -> {where(active: true)}
@@ -149,8 +171,45 @@ class User < ApplicationRecord
 
 
   after_save :validate_mws_credentials
-  after_destroy :cancel_subscription
+  # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+
+
+  def qb_credentials
+    if with_new_qb_account
+      [qb_accounts.find_or_create_by(name: 'ss_new_jersey_inc'), "ss_new_jersey_inc"]
+    else
+      [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
+    end
+  end
+
+  def distro
+    qb_accounts.find_by(name: "distro")
+  end
+
+  def logistics
+    qb_accounts.find_by(name: "logistics")
+  end
+
+  def dd_llc
+    qb_accounts.find_by(name: "dd_llc")
+  end
+
+  def ss_new_jersey_inc
+    qb_accounts.find_by(name: "ss_new_jersey_inc")
+  end
+
+  def qb_subscription
+    qb_subscriptions.find_by_status("active")
+  end
+
+  def cancelled_qb_subscription
+    qb_subscriptions.find_by_status("cancelled")
+  end
+
+  def stand_by_qb_subscription
+    qb_subscriptions.find_by_status('stand_by')
+  end
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -285,11 +344,12 @@ class User < ApplicationRecord
     end
   end
 
-  def as_json(options={for_drop_down: false})
+  def as_json(options={for_drop_down: false, set_stats: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
+      hash[:qb_accounts] = qb_accounts
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -299,12 +359,18 @@ class User < ApplicationRecord
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
       end
+      if options[:set_stats]
+        hash[:qb_plan] = qb_subscription&.qb_plan
+        hash[:total_units] = shipment_invoices.map(&:total_units).sum
+        hash[:total_dollars] =  qb_subscription&.qb_plan&.amount.to_f * 0.20 + shipment_invoices.map(&:total_units).sum * 0.01
+      end
+
       if options[:affiliates].present?
         user_affiliates = affiliates.load
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
-        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false)
-        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true)
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false, for_report: false)
+        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true, for_report: false)
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
@@ -316,9 +382,9 @@ class User < ApplicationRecord
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:prep_fee] = sales_data[:prep_fee]
         hash[:beta_prep_fee] = sales_data[:beta_prep_fee]
-        hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee]
-        hash[:beta_sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:beta_prep_fee]
-        hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs - sales_data_without_cost[:prep_fee]
+        hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:prep_fee]
+        hash[:beta_sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:total_other_finances].to_f.abs - sales_data[:beta_prep_fee]
+        hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:total_other_finances].to_f.abs - sales_data_without_cost[:prep_fee]
       end
     end
   end
@@ -326,11 +392,32 @@ class User < ApplicationRecord
   def sales_data(start_date, end_date)
     sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true)
     {
-      sales_unit: sales_data[:total_units_sold],
-      sales_cost: sales_data[:total_sale_amount],
-      cost: sales_data[:total_sale_cost_price],
-      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee],
-      prep_fee: sales_data[:prep_fee]
+      sales_unit:                             sales_data[:total_units_sold],
+      sales_unit_fulfilled_by_merchant:       sales_data[:total_units_sold_fulfilled_by_merchant],
+      sales_unit_refund_by_merchant:          sales_data[:total_units_refund_by_merchant],
+      sales_unit_fulfilled_by_amazon:         sales_data[:total_units_sold_fulfilled_by_amazon],
+      sales_unit_refund_by_amazon:            sales_data[:total_units_refund_by_amazon],
+
+      sales_cost:                             sales_data[:total_sale_amount],
+      sales_cost_fulfilled_by_merchant:       sales_data[:total_sale_amount_fulfilled_by_merchant],
+      sales_cost_refund_by_merchant:          sales_data[:total_sale_amount_refund_by_merchant],
+      sales_cost_fulfilled_by_amazon:         sales_data[:total_sale_amount_fulfilled_by_amazon],
+      sales_cost_refund_by_amazon:            sales_data[:total_sale_amount_refund_by_amazon],
+
+      cost:                                   sales_data[:total_sale_cost_price],
+      cost_fulfilled_by_merchant:             sales_data[:total_sale_cost_price_fulfilled_by_merchant],
+      cost_refund_by_merchant:                sales_data[:total_sale_cost_price_refund_by_merchant],
+      cost_fulfilled_by_amazon:               sales_data[:total_sale_cost_price_fulfilled_by_amazon],
+      cost_refund_by_amazon:                  sales_data[:total_sale_cost_price_refund_by_amazon],
+
+      profit_with_cost:                       sales_data[:total_sale_amount].to_f - sales_data[:total_sale_cost_price].to_f + sales_data[:total_amazon_fee].to_f + sales_data[:total_promotions].to_f + sales_data[:total_other_finances].to_f - sales_data[:prep_fee],
+      profit_with_cost_fulfilled_by_merchant: sales_data[:total_sale_amount_fulfilled_by_merchant].to_f + sales_data[:total_sale_amount_refund_by_merchant].to_f - sales_data[:total_sale_cost_price_fulfilled_by_merchant].to_f + sales_data[:total_sale_cost_price_refund_by_merchant].to_f + sales_data[:total_amazon_fee_fulfilled_by_merchant].to_f + sales_data[:total_promotions_fulfilled_by_merchant].to_f + sales_data[:total_other_finances_fulfilled_by_merchant].to_f + sales_data[:extra_charges_by_merchant].to_f,
+      profit_with_cost_fulfilled_by_amazon:   sales_data[:total_sale_amount_fulfilled_by_amazon].to_f +  sales_data[:total_sale_amount_refund_by_amazon].to_f - sales_data[:total_sale_cost_price_fulfilled_by_amazon].to_f + sales_data[:total_sale_cost_price_refund_by_amazon] + sales_data[:total_amazon_fee_fulfilled_by_amazon].to_f + sales_data[:total_promotions_fulfilled_by_amazon].to_f + sales_data[:total_other_finances_fulfilled_by_amazon].to_f + sales_data[:extra_charges_by_amazon].to_f - sales_data[:beta_prep_fee_for_invoices],
+
+      extra_charges_by_merchant:              sales_data[:extra_charges_by_merchant],
+      extra_charges_by_amazon:                sales_data[:extra_charges_by_amazon],
+      prep_fee:                               sales_data[:prep_fee],
+      beta_prep_fee:                          sales_data[:beta_prep_fee_for_invoices]
     }
   end
 
@@ -386,7 +473,7 @@ class User < ApplicationRecord
 
   def set_client
     @client = MWS.products(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -395,7 +482,7 @@ class User < ApplicationRecord
 
   def set_client_for_products
     @client = MWS.fulfillment_inbound_shipment(
-      merchant_id: self.try(:seller_id).try(:presence),
+      merchant_id: self.try(:seller_id).try(:presence).to_s.upcase,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -465,10 +552,6 @@ class User < ApplicationRecord
 
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
-  end
-
-  def current_subscription
-    SubscriptionPlansManagementService.new(self).get_subscription
   end
 
   def recent_unpaid_invoice
@@ -562,7 +645,7 @@ class User < ApplicationRecord
   end
 
   def declined_invoices_present?
-    shipment_invoices.declined.present?
+    shipment_invoices.approved_and_declined.present?
   end
 
   def is_affiliate?
@@ -647,7 +730,7 @@ class User < ApplicationRecord
   end
 
   def with_basic_plan?
-    current_plan&.amount.to_i <= 2000
+    (qb_subscription || cancelled_qb_subscription)&.qb_plan&.name == "Basic"
   end
 
   def normal_user?
@@ -692,4 +775,70 @@ class User < ApplicationRecord
     email != "test@sales.support.com"
   end
 
+  def update_crendetial_over_repricer
+    begin
+      url = "#{ACTION_URL_FOR_REPRICER}user/#{id.to_s}"
+      body = {
+        "set": {
+          "mws.authToken": mws_access_token
+        }
+      }
+
+      response = HTTParty.put(url, body: body.to_json)
+    rescue => e
+      ExceptionNotifier.notify_exception(
+        e,
+        data: { user_id: id, error: "Error in Repricer #{e}"}
+      )
+    end
+  end
+
+  def account_title_for_lister(account_type='Walmart')
+    "#{account_type}-#{user_name}".upcase
+  end
+
+  def walmart_creds
+    {
+      consumer_key: walmart_consumer_key,
+      secret_key: walmart_secret_key
+    }
+  end
+
+  def referral_code
+    warehouse_worker? ? warehouse_manager.referral_code : super
+  end
+
+  def amazon_creds
+    {
+      "seller_id": seller_id,
+      "mws_access_token": mws_access_token
+    }
+  end
+
+  def walmart_credentials_present?
+    walmart_consumer_key.present? and walmart_secret_key.present?
+  end
+
+  def charge_subscription_if_declined
+    return unless qb_subscription
+    return if ((trial_start_at + 30.days) > DateTime.now) && trial_subscription_id == qb_subscription.id
+    if (qb_subscription.charge_status != "CAPTURED")
+      plan = qb_subscription.qb_plan
+      sales_stats = sales_data(Time.now - 1.month, Time.now)
+      amount = (sales_stats[:sales_cost].to_f > 100000) ? plan.amount + 200 : plan.amount
+      charge = ChargeSubscription.new.charge_from_qb(amount, self, qb_subscription, plan)
+      update_columns(valid_subscription: true) if charge[:result]["status"] == "CAPTURED"
+    end
+  end
+
+  def manage_referral_code
+    return if referral_code.present?
+
+    parsed_id = id.to_s.rjust(5, '0')
+    update_columns(referral_code: "#{initals}#{parsed_id}")
+  end
+
+  def initals
+    "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
+  end
 end

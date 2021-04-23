@@ -159,8 +159,7 @@ class OutboundShipment < ApplicationRecord
             # hash["damaged_qty"] = pending_po.damaged_qty
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
-
-            hash["vendoritem"] = vendoritem.present? ? vendoritem : pending_po.vendoritem
+            hash["vendoritem"] = vendoritem ? vendoritem : pending_po.vendoritem
             hash["workable"] = workable
             hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity
@@ -536,6 +535,12 @@ class OutboundShipment < ApplicationRecord
     vendoritem.seller_sku.sku
   end
 
+  def title_name
+    return "N/A" if vendoritem.blank? || vendoritem.vendorasin.blank? || vendoritem.vendorasin.brand.blank?
+
+    vendoritem.vendorasin.brand.name
+  end
+
   def sku_status
     return "N/A" if vendoritem.blank? || vendoritem.seller_sku.blank? || vendoritem.seller_sku.sku_status.blank?
 
@@ -546,6 +551,12 @@ class OutboundShipment < ApplicationRecord
     return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
 
     workable.pending_po_index.warehouse_address
+  end
+
+  def invoice_number
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
+
+    workable.pending_po_index.invoice_number
   end
 
   def sku_stranded_reason
