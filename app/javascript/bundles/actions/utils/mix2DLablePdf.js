@@ -67,14 +67,9 @@ const generateMix2DLabelPdf = ({
 
   if (printLocation) {
     pdfDoc.line(x, height - 37, width - 1, height - 37);
-
-    pdfDoc.setFontSize(70);
-    pdfDoc.setFontStyle('bold');
-    pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
-
     pdfDoc.setFontStyle('normal');
     pdfDoc.setFontSize(20);
-    pdfDoc.text(dateCreated, centerX, height - 5, 'center');
+    pdfDoc.text(dateCreated, centerX, height - 24, 'center');
   }
 
   return pdfDoc;
@@ -82,26 +77,26 @@ const generateMix2DLabelPdf = ({
 
 const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
   y += 5;
-    pdfDoc.setFontSize(10);
-    let count = list.length;
+  pdfDoc.setFontSize(10);
+  let count = list.length;
 
+  if (count > 6) {
+    const leftList = list.splice(0, 6);
+    pdfDoc.text(leftList, x + 1, y);
+
+    count = list.length;
     if (count > 6) {
-      const leftList = list.splice(0, 6);
-      pdfDoc.text(leftList, x + 1, y);
-
-      count = list.length;
-      if (count > 6) {
-        const rightList = list.splice(0, 5);
-        rightList.push(`${count - 5} more items`);
-        pdfDoc.text(rightList, centerX, y);
-      } else {
-        pdfDoc.text(list, centerX, y);
-      }
+      const rightList = list.splice(0, 5);
+      rightList.push(`${count - 5} more items`);
+      pdfDoc.text(rightList, centerX, y);
     } else {
-      pdfDoc.text(list, x + 1, y);
+      pdfDoc.text(list, centerX, y);
     }
+  } else {
+    pdfDoc.text(list, x + 1, y);
+  }
 
-    return pdfDoc;
+  return pdfDoc;
 }
 
 const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
@@ -112,7 +107,7 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
   const titleLines = pdfDoc.splitTextToSize(title, width - 3);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(titleLines, x + 1, y);
-  y += (pdfDoc.getTextDimensions(title).h + 0.4) * titleLines.length;  
+  y += (pdfDoc.getTextDimensions(title).h + 0.4) * titleLines.length;
 
   y += 2;
   pdfDoc.setFontSize(10);
