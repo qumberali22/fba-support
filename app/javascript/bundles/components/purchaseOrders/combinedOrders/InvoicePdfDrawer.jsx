@@ -5,6 +5,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { round, extend } from 'lodash';
 import moment from 'moment';
+import axios from 'axios';
 
 library.add(faEnvelope);
 const { confirm } = Modal;
@@ -50,29 +51,24 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
 };
 
 const getPreSignedUrl = (invoice_name, invoice_type) => {
-  console.log('the name and type of invoice is this : ', invoice_name, invoice_type);
-  return null;
 
-  // return axios({
-  //   method: 'POST',
-  //   // url: `/api/v2/outbound_shipments/presigned_urls`,
-  //   data: {
-  //     file_list: JSON.stringify([
-  //       {
-  //         file_name: name,
-  //         content_type: type
-  //       }
-  //     ])
-  //   }
-  //     .then(({ data }) => {
-  //       const { urls } = data || {};
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/presigned_url`,
+    params: {
+      file_name: invoice_name
+    }
+  })
+    .then(({ data }) => {
 
-  //       if (!urls || !urls.length) {
-  //         throw new Error('Presigned URL not found');
-  //       }
-  //       return { presignedUrl: urls[0] };
-  //     })
-  // })
+      const { url } = data || {};
+      const urls = url.split('?');
+
+      if (!urls || !urls.length) {
+        throw new Error('Presigned URL not found');
+      }
+      return { presignedUrl: urls[0] };
+    })
 }
 
 const handleFileObjectToBuffer = (invoicePdf) => {
@@ -91,78 +87,73 @@ const handleFileObjectToBuffer = (invoicePdf) => {
 }
 
 const uploadToS3 = ({ url, buffer, type, name }) => {
+  const { presignedUrl } = url || {};
   return axios({
     method: 'PUT',
-    url,
+    url: presignedUrl,
     data: buffer,
     headers: { 'Content-Type': type },
-    // onUploadProgress: ({ loaded, total }) => onProgress({ percent: (loaded / total) * 100 })
-  }).then(() => {
-
   })
-    .catch((error) => {
-
+    .then(({ data }) => {
+      return true
     })
-  // .then(() => onSuccess({
-  //   url: url.split(/[?#]/)[0],
-  //   name
-  // }))
-  // .catch((error) => onError(error));
+    .catch((error) => {
+      return false
+    });
 };
 
-const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name) => {
-  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
+const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer) => {
+  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, saveApprovedInvoiceUrl, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
   let name = `${userId}_${po_name}_1.pdf`;
   let type = 'application/pdf';
+  let invoice_version = invoice_urls.length + 1;
 
-  // approveInvoice(pendingPoIndexId).then(({ payload }) => {
-  //   const { poData, orderData } = payload;
-  //   const { invoice_approved_at } = poData;
-  //   const updatedDrawerExtras = {
-  //     ...drawerExtras,
-  //     invoice_approved_at
-  //   };
+  approveInvoice(pendingPoIndexId).then(({ payload }) => {
+    const { poData, orderData } = payload;
+    const { invoice_approved_at } = poData;
+    const updatedDrawerExtras = {
+      ...drawerExtras,
+      invoice_approved_at
+    };
 
-  Promise.all([
-    getPreSignedUrl(`${userId}_${po_name}_1.pdf`, 'application/pdf'),
-    handleFileObjectToBuffer(invoicePdf)
-  ]).then(([url, buffer]) => {
-    console.log('this is the buffer: ', buffer);
+    Promise.all([
+      getPreSignedUrl(`${userId}_${po_name}_${invoice_version}.pdf`, 'application/pdf'),
+      handleFileObjectToBuffer(invoicePdf)
+    ]).then(([url, buffer]) => {
 
-    this.uploadToS3({
-      url,
-      buffer,
-      type,
-      // onProgress,
-      // onError,
-      // onSuccess,
-      name
+      uploadToS3({
+        url,
+        buffer,
+        type,
+        name
+      });
+      saveApprovedInvoiceUrl({ url, pendingPoIndexId, invoice_urls });
+    }).catch(error => {
+      console.log({ error })
+    })
+
+    setDrawerExtras(updatedDrawerExtras);
+
+    const updatedSubGridNodeReference = nodeReference;
+    extend(updatedSubGridNodeReference.data, {
+      ...poData
     });
-  })
+    subGridApi.refreshCells({
+      rowNode: [updatedSubGridNodeReference],
+      force: true
+    });
 
-
-  //   setDrawerExtras(updatedDrawerExtras);
-
-  //   const updatedSubGridNodeReference = nodeReference;
-  //   extend(updatedSubGridNodeReference.data, {
-  //     ...poData
-  //   });
-  //   subGridApi.refreshCells({
-  //     rowNode: [updatedSubGridNodeReference],
-  //     force: true
-  //   });
-
-  //   const updatedMainGridNodeReference = mainGridNodeReference;
-  //   extend(updatedMainGridNodeReference.data, {
-  //     ...orderData
-  //   });
-  //   gridApi.refreshCells({
-  //     rowNode: [updatedMainGridNodeReference],
-  //     force: true
-  //   });
-  // });
-
-};
+    const updatedMainGridNodeReference = mainGridNodeReference;
+    extend(updatedMainGridNodeReference.data, {
+      ...orderData
+    });
+    gridApi.refreshCells({
+      rowNode: [updatedMainGridNodeReference],
+      force: true
+    });
+    closeDrawer()
+  });
+}
 
 const handleChargeForCredit = (props) => {
   const {
@@ -263,7 +254,8 @@ const InvoicePdfPreview = (props) => {
     is_credit_added: isCreditAdded,
     sales_confirmation_sent_at: salesConfirmationEmailSentAt,
     invoice_approved_at: invoiceApprovedAt,
-    is_skip_surcharge: isSkipSurcharged
+    is_skip_surcharge: isSkipSurcharged,
+    invoice_urls
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
@@ -360,7 +352,7 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name)} type='primary' icon='check-circle'>
+                <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
                   {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
                 </Button>)
           }

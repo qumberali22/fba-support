@@ -63,7 +63,6 @@ export const getCreditSummary = ({ userId }) => (dispatch) => {
     method: 'GET',
     url: `/api/v2/users/${userId}/credit_summary`
   }).then(({ data }) => {
-    console.log('this is the data comming from the request: ', data);
     const { status } = data;
     if (status) {
       const { summary_data: creditSummaryData } = data;
@@ -154,7 +153,8 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${pendingPoIndexId}`,
     params: {
       pending_po_index: {
-        invoice_approved_at: moment().toDate()
+        invoice_approved_at: moment().toDate(),
+
       }
     }
   }).then(({ data }) => {
@@ -183,6 +183,40 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
     dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED' });
   });
 };
+
+export const saveApprovedInvoiceUrl = ({ url, pendingPoIndexId, invoice_urls }) => (dispatch) => {
+  const { presignedUrl } = url || {};
+  dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}/add_invoice_url`,
+    data: {
+      file_link: presignedUrl
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {}
+    if (success) {
+      return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_SUCCESS' })
+    } else {
+      notification.error({
+        top: 65,
+        message: 'SAVE INVOICE',
+        description: message || 'Save Invoice Failed'
+      });
+      return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED' });
+    }
+  }).catch((error) => {
+    notification.error({
+      top: 65,
+      message: 'SAVE INVOICE',
+      description: error.message || 'Save Invoice Failed'
+    });
+    return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED' });
+  })
+
+
+}
 
 export const sendEmailForSalesConfirmation = (
   pendingPoIndexId, invoicePdf, emailAttachmentName
@@ -675,7 +709,6 @@ export const getStatsByOrderId = (orderId) => (dispatch) => {
       order_id: orderId
     }
   }).then(({ data }) => {
-    console.log('this is the data comming from ppoi_based api: ', data);
     return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -841,30 +874,6 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
   });
 };
 
-export const downloadFile = (urls) => (dispatch, getState) => {
-
-  const promises = urls.map((url) =>
-    axios({
-      method: 'GET',
-      url: url,
-      responseType: 'blob'
-    })
-  )
-
-  console.log('these are the promises: ', promises)
-
-  Promise.all(promises).then((reponses) => {
-    reponses.forEach(({ data }, index) => {
-      const blob = new Blob([data], { type: 'arraybuffer' });
-      const link = document.createElement('a');
-      link.href = window.URL.createObjectURL(blob);
-      link.setAttribute('download', `invoice_${index}.pdf`);
-      link.click();
-    });
-  })
-
-}
-
 export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
 
   dispatch({ type: 'GET_APPROVED_INVOICE_REQUEST' })
@@ -877,7 +886,6 @@ export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
     }
   })
     .then(({ data }) => {
-      console.log('this is the data comming from the api for pdf preveiw: ', data);
       return dispatch({ type: 'GET_APPROVED_INVOICE_SUCCESS', payload: data })
     })
     .catch((error) => {

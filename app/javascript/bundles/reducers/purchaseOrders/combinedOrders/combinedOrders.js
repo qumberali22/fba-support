@@ -111,14 +111,17 @@ const combinedOrders = (state = initialState, action) => {
         asins: []
       };
     }
-    case 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST': {
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST':
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,
         fetchingForApprove: true
       };
     }
     case 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED':
-    case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS': {
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS':
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_SUCCESS':
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED': {
       return {
         ...state,
         fetchingForApprove: false

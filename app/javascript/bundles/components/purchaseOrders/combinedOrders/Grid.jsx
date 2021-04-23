@@ -3,6 +3,7 @@ import { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch } from 'antd';
 import FileSaver from 'file-saver'
+import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -419,12 +420,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           pinned: 'right',
           width: 180,
           cellRendererFramework: (params) => {
-            console.log('these are the parmas: ', params);
             const { data, node } = params;
-            const { charged, invoice_approved_at, user, po_name } = data;
+            const { charged, invoice_approved_at, user, po_name, invoice_urls } = data;
             const { id } = user;
-            console.log('po_code', po_name + 'userId', id);
-            console.log('this is the data: ', data);
             const { getApprovedData, fetchingApprovedInvoices } = props;
             let pdfData = data;
             return (
@@ -450,14 +448,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                               const { items } = payload;
                               // pdfData = { items };
                               pdfData.pending_pos = items;
-                              console.log('these are the payloads: ', payload);
                               setNodeReference(node);
-                              console.log('this is the pdfData: ', pdfData);
-                              handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras);
+                              handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
                             })
                           } else {
                             setNodeReference(node);
-                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras);
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
                           }
                         }}
                         size='small'>
@@ -473,7 +469,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Tooltip>
                     }
                     <Tooltip title="Download Approved Invoices">
-                      <Button size="small" icon="download" onClick={() => { const { downloadFile } = props; return handleClicked(downloadFile) }} />
+                      <Button size="small" icon="download" onClick={handleClicked} />
                     </Tooltip>
 
                     {/* {
@@ -522,10 +518,43 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
 };
 
 
-const handleClicked = (downloadFile) => {
-  const b = ['https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'];
-  downloadFile(b);
+const handleClicked = () => {
+
+  const urls = [
+    'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf',
+    'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf',
+    'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf',
+    // '  https://s3.us-west-1.amazonaws.com/fba.support-dev/8_H7HXUQ_1.pdf',
+    // 'https://s3-us-west-1.amazonaws.com/fba.support-dev/0008_GJR784_LRGBPHUKCQ_1605269651157.pdf'
+  ]
+
+  const promises = urls.map((url) => {
+    return axios({
+      method: 'GET',
+      url,
+      responseType: 'blob',
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Access-Control-Allow-Origin': '*'
+      }
+    }).catch(() => null)
+  })
+
+  axios.all(promises).then((reponses) => {
+    reponses.forEach((res, index) => {
+
+      const { data } = res || {};
+      // if()
+      if (data) {
+        const blob = new Blob([data], { type: 'arraybuffer' });
+        FileSaver.saveAs(blob, `invoice_${index}.pdf`);
+      }
+    });
+  })
+
 }
+
+
 // const handleViewCreditMemoPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
 //   const pdfType = 'credit'
 //   const pendingPoData = {
@@ -641,8 +670,7 @@ const handleDeleteOrder = (data, props) => {
   });
 };
 
-const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras) => {
-  console.log('data in pdf: ', data);
+const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls) => {
   const pdfType = 'simple'
   const pendingPoData = {
     ...data,
@@ -650,16 +678,14 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   }
   const { previewPDF, balanceDue } = getPreviewForPDF({
     pendingPoData,
-    isPdfSimple: true
+    isPdfSimple: true,
   });
   setDrawerExtras({
     ...data,
     pdfType,
     balanceDue,
+    invoice_urls
   });
-  // console.log('this is the pdfPreveiw: ', previewPDF);
-  // const some = previewPDF.split('/');
-  // console.log('pdf preveiw splitting: ', some[]);
   setInvoicePDF(previewPDF);
   setIsPdfDrawerVisible(true);
 }
