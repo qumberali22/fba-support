@@ -279,7 +279,13 @@ class PendingPo < ApplicationRecord
       hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
+      hash["available_quantity"] = available_quantity
     end
+  end
+
+  def available_quantity
+    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(vendorasins: {asin: vendoritem&.vendorasin&.asin}).first&.sellable_quantity
+    sellable_quantity = sellable_quantity > order_quantity ? order_quantity : sellable_quantity
   end
 
   def profit
