@@ -264,7 +264,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
     pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
-    #pending_po_indices = PendingPoIndex.all.where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 
