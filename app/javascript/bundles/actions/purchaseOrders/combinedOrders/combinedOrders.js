@@ -32,29 +32,19 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
-export const getUserCards = (id) => (dispatch) => {
+export const getUserCards = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_USER_CARDS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: `/api/v2/distro_charges/list_cards?user_id=${id}`
+    url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
   }).then(({ data }) => {
-    const { success, cards, message, code } = data || {};
-    let error = message;
-    if (code == 422) {
-      error = 'Not Authorized'
-    }
+    const { success } = data;
     if (success) {
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards });
-    } else {
-      notification.error({
-        message: 'GET USER CARDS FAILED',
-        description: error || 'Cards cannot be fetched',
-        top: 65
-      });
-
-      return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+      const { cards } = data;
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards.data });
     }
+    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
@@ -217,6 +207,7 @@ export const saveApprovedInvoiceUrl = ({ url, pendingPoIndexId, invoice_urls }) 
       return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED' });
     }
   }).catch((error) => {
+
     notification.error({
       top: 65,
       message: 'SAVE INVOICE',
@@ -224,8 +215,6 @@ export const saveApprovedInvoiceUrl = ({ url, pendingPoIndexId, invoice_urls }) 
     });
     return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED' });
   })
-
-
 }
 
 export const sendEmailForSalesConfirmation = (
@@ -375,18 +364,21 @@ export const updatePendingPoIndices = ({ id, updateObj, changeWarehouse = null }
   });
 };
 
-export const addNewCard = ({ id, token }) => (dispatch) => {
+export const addNewCard = ({ userId, token }) => (dispatch) => {
   dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
 
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/add_card',
-    data: {
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
       token,
-      user_id: id
+      user_id: userId
     }
   }).then(({ data }) => {
-    const { success, error } = data;
+    const { success, error, user } = data;
     if (success) {
       notification.success({
         message: 'Add New Card',
@@ -394,7 +386,7 @@ export const addNewCard = ({ id, token }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, id } });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, user } });
     }
     notification.error({
       message: 'Add New Card',
@@ -402,7 +394,7 @@ export const addNewCard = ({ id, token }) => (dispatch) => {
       top: 65,
       duration: 4
     });
-    return dispatch({ type: 'ADD_NEW_CARD_FAILED', payload: { success } });
+    return dispatch({ type: 'ADD_NEW_CARD_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'Add New Card',
@@ -419,6 +411,9 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/create_charge',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
     params: {
       amount,
       pending_po_index_id: pendingPoIndexId,
@@ -878,48 +873,26 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
   });
 };
 
-export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear }) => (dispatch) => {
-  dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
+export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
 
+  dispatch({ type: 'GET_APPROVED_INVOICE_REQUEST' })
   return axios({
-    method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    data: {
-      card: {
-        number: cardNumber,
-        expMonth: expiryMonth,
-        expYear: expiryYear,
-        cvc: cvc
-      }
-    }
-  }).then(({ data }) => {
-    const { value } = data || {};
-    if (value) {
-      notification.success({
-        message: 'GETTING TOKEN SUCCESS',
-        description: "Access token has been successfully fetched",
-        top: 65
-      });
-      return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/items_after_approval',
+    params: {
+      po_code,
+      user_id: userId
     }
   })
+    .then(({ data }) => {
+      return dispatch({ type: 'GET_APPROVED_INVOICE_SUCCESS', payload: data })
+    })
     .catch((error) => {
-      let errorMessage = null;
-      const { response } = error;
-      const { data } = response || {};
-      const { errors = [] } = data || {};
-
-      const errorMessages = errors.map(({ message }) => message);
-      if (errorMessages.length) errorMessage = errorMessages.join(', ');
-
       notification.error({
-        message: 'GETTING TOKEN FAILED',
-        description: errorMessage || error.message,
+        message: 'UPDATE VENDOR INVOICE AMOUNT',
+        description: error.message,
         top: 65
-      })
-      return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
+      });
+      return dispatch({ type: 'GET_APPROVED_INVOICE_FAILED' })
     })
 }

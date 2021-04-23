@@ -156,9 +156,7 @@ const getMappedInvoiceItems = ({
   isPdfSimple,
   isSubChargeSkipped
 }) => {
-  console.log('these are the pending pos: ', pendingPos);
   const mappedData = pendingPos.map((invoiceItem) => {
-    console.log('in this');
     const {
       vendoritem,
       cost,
@@ -487,6 +485,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   let tableHeight;
   let balanceDueForOrder;
   let balanceDueForReceived;
+
   if (mappedData.length > 0) {
     pdfDoc.autoTable(columns, mappedData, {
       headStyles: {
@@ -601,7 +600,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
     pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
-  } else {
+  } else if (mappedData.length > 0) {
     const formattedBalanceDueForReceived = formatAmount(balanceDueForReceived);
 
     const aggregateValueList = [
@@ -642,7 +641,6 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
 export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge }) => {
   const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
   // const re = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
-  // console.log('this is ...........: ', re);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };

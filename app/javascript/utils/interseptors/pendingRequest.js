@@ -6,17 +6,18 @@ export const pendingRequestInterceptors = [
   (req) => {
     const { url } = req;
     const method = req.method.toUpperCase();
+    const s = url.toString();
 
     // HANDLING PREVIOUS REQUEST AND CANCELLING IF STILL PANDING
     const index = findIndex(requests, (request) => request.url == url && request.method == method);
-    if (index != '-1' && method == 'GET') {
+    if (index != '-1' && method == 'GET' && !(s.includes('s3'))) {
       const { cancel } = requests[index];
       requests.splice(index, 1);
       cancel('Pending Request cancel due to new request');
     }
 
     // HANDLING CURRENT REQUEST AND CREATING CANCEL TOKEN
-    if (method == 'GET') {
+    if (method == 'GET' && !(s.includes('s3'))) {
       req.cancelToken = new axios.CancelToken((cancel) => {
         requests.push({
           url,
