@@ -27,6 +27,40 @@ export const getAddresses = () => (dispatch, getState) => {
   });
 };
 
+export const hideRowPermanently = ({ pending_po_indices_id }) => (dispatch) => {
+  dispatch({ type: 'HIDE_INCOMMING_PO_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    url: `/api/v2/pending_po_indices/${pending_po_indices_id}/mark_as_hide`
+  }).then(({ data }) => {
+
+    const { status, message } = data || {};
+    if (status == 200) {
+      notification.success({
+        message: 'HIDE PO',
+        description: message || 'PO hidden successfully',
+        top: 65
+      })
+      return dispatch({ type: 'HIDE_INCOMMING_PO_SUCCESS', payload: { status } })
+    } else {
+      notification.error({
+        message: 'HIDE PO',
+        description: message || 'Unable to hide PO.',
+        top: 65
+      });
+      return dispatch({ type: 'HIDE_INCOMMING_PO_FAILED' })
+    }
+
+  }).catch((error) => {
+    notification.error({
+      message: 'HIDE PO',
+      description: error.message || 'Unable to hide PO.',
+      top: 65
+    });
+    dispatch({ type: 'HIDE_INCOMMING_PO_FAILED' })
+  })
+}
+
 export const getReceivingStats = () => (dispatch, getState) => {
   dispatch({ type: 'GET_RECEIVING_STATS_REQUEST' })
   return axios({
