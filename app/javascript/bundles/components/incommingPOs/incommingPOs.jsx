@@ -5,6 +5,7 @@ import moment from 'moment';
 
 const { Option } = Select;
 const { confirm } = Modal
+const { Group } = Input;
 
 
 class IncommingPosComponent extends Component {
@@ -86,7 +87,7 @@ class IncommingPosComponent extends Component {
     },
     {
       headerName: 'Actions',
-      width: 70,
+      width: 120,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -94,7 +95,7 @@ class IncommingPosComponent extends Component {
         const { id, received_at, po_code, po_name } = data;
         let value = po_code || po_name;
         return (
-          <div>
+          <Group>
             {received_at ?
               <Tooltip title="Already marked as Received">
                 <Button
@@ -116,7 +117,17 @@ class IncommingPosComponent extends Component {
                 </Button>
               </Tooltip>
             }
-          </div>
+            <Tooltip title="Mark As Hide">
+              <Button
+                size="small"
+                style={{ width: 40, marginRight: 5 }}
+                onClick={() => this.hideRow(data)}
+              >
+                <Icon type="eye-invisible" />
+              </Button>
+            </Tooltip>
+
+          </Group>
         )
       }
     },
@@ -125,8 +136,25 @@ class IncommingPosComponent extends Component {
       width: 170,
       field: 'received_at',
       cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss') : 'N/A')
+    },
+    {
+      headerName: 'Created At',
+      field: 'created_at',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     }
   ]
+
+  hideRow = (data) => {
+    const { hideRowPermanently, getAddresses } = this.props;
+    const { id } = data || {};
+    hideRowPermanently({ pending_po_indices_id: id }).then(({ payload }) => {
+      const { status } = payload || {}
+      if (status == 200) {
+        getAddresses();
+      }
+    })
+  }
+
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
