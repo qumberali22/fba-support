@@ -221,7 +221,7 @@ class PendingPo < ApplicationRecord
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index
+      hash["pending_po_index"] = pending_po_index unless [:all_info]
       hash["inbound_shipment_items"] = inbound_shipment_items.as_json
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
@@ -285,7 +285,7 @@ class PendingPo < ApplicationRecord
 
   def available_quantity
     sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(vendorasins: {asin: vendoritem&.vendorasin&.asin}).first&.sellable_quantity
-    sellable_quantity = sellable_quantity > order_quantity ? order_quantity : sellable_quantity
+    sellable_quantity = sellable_quantity.to_i > order_quantity ? order_quantity : sellable_quantity
   end
 
   def profit
