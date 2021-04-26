@@ -282,6 +282,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def add_items_to_internal_storage
+    params[:location_items].to_a.each do |location_item|
+      location = Location.find_by(id: location_item[:location_id])
+      location.add_location_item(location_item[:location_item])
+    end
+    render json: {status: 200, message: "Location Items Added Successfully!"}
+  end
+
   def mark_as_hide
     pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless pending_po_index

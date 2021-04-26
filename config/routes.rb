@@ -435,6 +435,7 @@ Rails.application.routes.draw do
           get :incomplete
           patch :received
           get :po_data_stats
+          post :add_items_to_internal_storage
         end
         member do
           post :send_email
