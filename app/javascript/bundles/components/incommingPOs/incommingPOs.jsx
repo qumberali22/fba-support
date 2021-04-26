@@ -122,6 +122,15 @@ class IncommingPosComponent extends Component {
                 </Button>
               </Tooltip>
             }
+            <Tooltip title="Add To Internal Storage">
+              <Button
+                icon="unordered-list"
+                size="small"
+                onClick={this.openAddToInternalStorageModal}
+              >
+              </Button>
+            </Tooltip>
+
             <Tooltip title="Mark As Hide">
               <Button
                 size="small"
@@ -129,15 +138,6 @@ class IncommingPosComponent extends Component {
                 onClick={() => this.hideRow(data)}
               >
                 <Icon type="eye-invisible" />
-              </Button>
-            </Tooltip>
-
-            <Tooltip title="Add To Internal Storage">
-              <Button
-                icon="unordered-list"
-                size="small"
-                onClick={this.openAddToInternalStorageModal}
-              >
               </Button>
             </Tooltip>
           </Group>
@@ -155,7 +155,14 @@ class IncommingPosComponent extends Component {
       field: 'created_at',
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }
-  ]
+  ];
+
+  openAddToInternalStorageModal = () => {
+    this.setState({
+      addToWorkModalOpen: true
+    })
+  }
+
 
   hideRow = (data) => {
     const { hideRowPermanently, getAddresses } = this.props;
