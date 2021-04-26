@@ -92,7 +92,7 @@ class IncommingPosComponent extends Component {
     },
     {
       headerName: 'Actions',
-      width: 120,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
