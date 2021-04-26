@@ -283,10 +283,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def add_items_to_internal_storage
+    columns = [:location_id, :user_id, :storeditem_id, :warehouse_id, :outbound_shipment_id, :item_status, :sellable_quantity]
+    location_items_record = []
     params[:location_items].to_a.each do |location_item|
-      location = Location.find_by(id: location_item[:location_id])
-      location.add_location_item(location_item[:location_item])
+      location_items_record << {
+        location_id: location_item[:location_id],
+        user_id: location_item[:user_id],
+        storeditem_id: location_item[:storeditem_id],
+        warehouse_id: location_item[:warehouse_id],
+        item_status: location_item[:item_status],
+        sellable_quantity: location_item[:sellable_quantity],
+        outbound_shipment_id: nil
+      }
     end
+    LocationItem.import(columns, location_items_record, on_duplicate_key_update: [:sellable_quantity, :item_status])
     render json: {status: 200, message: "Location Items Added Successfully!"}
   end
 
