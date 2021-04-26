@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
 import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import AddToInternalStorageGrid from './addToInternalStorage';
 import moment from 'moment';
 
 const { Option } = Select;
-const { confirm } = Modal
+const { confirm } = Modal;
 const { Group } = Input;
 
 
@@ -14,6 +15,10 @@ class IncommingPosComponent extends Component {
     const { getAddresses, getReceivingStats } = this.props;
     getAddresses();
     getReceivingStats();
+  }
+
+  state = {
+    addToWorkModalOpen: false
   }
 
   markAsReceiveHandler = (poId, po_code) => {
@@ -127,6 +132,14 @@ class IncommingPosComponent extends Component {
               </Button>
             </Tooltip>
 
+            <Tooltip title="Add To Internal Storage">
+              <Button
+                icon="unordered-list"
+                size="small"
+                onClick={this.openAddToInternalStorageModal}
+              >
+              </Button>
+            </Tooltip>
           </Group>
         )
       }
@@ -154,6 +167,13 @@ class IncommingPosComponent extends Component {
       }
     })
   }
+
+  openAddToInternalStorageModal = () => {
+    this.setState({
+      addToWorkModalOpen: true
+    })
+  }
+
 
   gridReady = (params) => {
     window.grid = params;
@@ -310,6 +330,7 @@ class IncommingPosComponent extends Component {
             </Row>
           </div>
         </div>
+        <AddToInternalStorageGrid {...this.state} {...this.props} closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })} />
       </div >
     )
   }
