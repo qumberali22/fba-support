@@ -17,10 +17,16 @@ class AddToInternalStorageGrid extends Component {
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
+    // {
+    //   headerName: 'Item Id',
+    //   field: '',
+    //   width: 100,
+    //   cellRenderer: ({ value }) => value ? value : 'N/A'
+    // },
     {
-      headerName: 'Item Id',
+      headerName: 'Item Status',
       field: '',
-      width: 100,
+      width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {

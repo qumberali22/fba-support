@@ -17,7 +17,8 @@ const incommingPOs = (state = initialState, action) => {
   switch (action.type) {
     case "FETCHING_INCOMING_POS":
     case "MARKED_AS_RECEIVED_SUCCEED":
-    case "MARKED_AS_RECEIVED_FAILED": {
+    case "MARKED_AS_RECEIVED_FAILED":
+    case "HIDE_INCOMMING_PO_REQUEST": {
       return {
         ...state,
         fetching: true,
