@@ -67,9 +67,12 @@ const generateMix2DLabelPdf = ({
 
   if (printLocation) {
     pdfDoc.line(x, height - 37, width - 1, height - 37);
+    pdfDoc.setFontSize(70);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
     pdfDoc.setFontStyle('normal');
     pdfDoc.setFontSize(20);
-    pdfDoc.text(dateCreated, centerX, height - 24, 'center');
+    pdfDoc.text(dateCreated, centerX, height - 5, 'center');
   }
 
   return pdfDoc;
