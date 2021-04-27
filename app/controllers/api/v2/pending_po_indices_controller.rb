@@ -278,8 +278,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       status: 200,
       addresses: addresses,
       total: pending_po_indices.count,
-      pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10).as_json(include_pending_po: true)
+      pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
     }
+  end
+
+  def pending_pos
+    pending_po_index = PendingPoIndex.find_by(params[:id])
+    ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
+
+    render json: {status: true, pending_po_index: pending_po_index.as_json(include_pending_po: true)}
   end
 
   def add_items_to_internal_storage
