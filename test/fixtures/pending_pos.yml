@@ -41,6 +41,7 @@
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
 #  deleted_at                   :datetime
+#  fulfillment_error_message    :string(255)
 #
 # Indexes
 #
