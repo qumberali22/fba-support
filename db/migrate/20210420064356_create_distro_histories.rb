@@ -4,9 +4,9 @@ class CreateDistroHistories < ActiveRecord::Migration[5.0]
       t.datetime    :action_time
       t.string      :action_type
       t.belongs_to  :pending_po_index
-      t.float       :credit
-      t.float       :credit_used
-      t.float       :charged_amount
+      t.float       :credit, default: 0.0
+      t.float       :credit_used, default: 0.0
+      t.float       :amount, default: 0.0
       t.timestamps
     end
   end

@@ -170,6 +170,18 @@ ActiveRecord::Schema.define(version: 20210420064356) do
     t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
   end
 
+  create_table "distro_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.datetime "action_time"
+    t.string   "action_type"
+    t.integer  "pending_po_index_id"
+    t.float    "credit",              limit: 24, default: 0.0
+    t.float    "credit_used",         limit: 24, default: 0.0
+    t.float    "amount",              limit: 24, default: 0.0
+    t.datetime "created_at",                                   null: false
+    t.datetime "updated_at",                                   null: false
+    t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
+  end
+
   create_table "drop_ship_mappings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "site_name"
     t.string   "site_identifier"

@@ -6,8 +6,9 @@
 #  action_time         :datetime
 #  action_type         :string(255)
 #  pending_po_index_id :integer
-#  credit              :text(65535)
-#  charged_amount      :text(65535)
+#  credit              :float(24)        default(0.0)
+#  credit_used         :float(24)        default(0.0)
+#  amount              :float(24)        default(0.0)
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
