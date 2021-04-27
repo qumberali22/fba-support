@@ -300,7 +300,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         warehouse_id: params[:user_id],
         item_status: location_item[:item_status],
         sellable_quantity: location_item[:sellable_quantity],
-        unsellable_quantity: location_item[:unsellable_quantity,]
+        unsellable_quantity: location_item[:unsellable_quantity],
         outbound_shipment_id: nil
       }
     end
