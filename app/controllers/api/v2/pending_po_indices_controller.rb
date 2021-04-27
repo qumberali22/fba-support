@@ -128,7 +128,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
           user.update_attributes(credit_amount: credit)
         else
           user.update_attributes(credit_amount: user.credit_amount.to_f - params[:new_received_amount].to_f)
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount.to_f - params[:new_received_amount].to_f, credit_used, amount: params[:new_received_amount].to_f)
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: (user.credit_amount.to_f - params[:new_received_amount].to_f), credit_used: params[:new_received_amount].to_f, amount: params[:new_received_amount].to_f)
         end
       end
 
