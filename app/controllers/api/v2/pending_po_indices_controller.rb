@@ -329,7 +329,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     amz_params = {
       bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
       key: params[:file_name],
-      content_type: 'application/json',
+      content_type: 'application/pdf',
       acl: 'public-read',
       expires_in: 86400,
     }

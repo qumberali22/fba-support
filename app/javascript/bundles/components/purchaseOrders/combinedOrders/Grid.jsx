@@ -469,7 +469,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Tooltip>
                     }
                     <Tooltip title="Download Approved Invoices">
-                      <Button size="small" icon="download" onClick={handleClicked} />
+                      <Button size="small" icon="download" onClick={() => handleClicked(invoice_urls)} />
                     </Tooltip>
 
                     {/* {
@@ -518,17 +518,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
 };
 
 
-const handleClicked = () => {
+const handleClicked = (invoice_urls) => {
 
-  const urls = [
-    'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf',
-    'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf',
-    'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf',
-    // '  https://s3.us-west-1.amazonaws.com/fba.support-dev/8_H7HXUQ_1.pdf',
-    // 'https://s3-us-west-1.amazonaws.com/fba.support-dev/0008_GJR784_LRGBPHUKCQ_1605269651157.pdf'
-  ]
-
-  const promises = urls.map((url) => {
+  const promises = invoice_urls && invoice_urls.map((url) => {
     return axios({
       method: 'GET',
       url,
@@ -539,19 +531,16 @@ const handleClicked = () => {
       }
     }).catch(() => null)
   })
-
   axios.all(promises).then((reponses) => {
     reponses.forEach((res, index) => {
 
       const { data } = res || {};
-      // if()
       if (data) {
         const blob = new Blob([data], { type: 'arraybuffer' });
         FileSaver.saveAs(blob, `invoice_${index}.pdf`);
       }
     });
   })
-
 }
 
 
