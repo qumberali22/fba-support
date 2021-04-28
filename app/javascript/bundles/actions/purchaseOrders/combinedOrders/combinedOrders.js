@@ -868,3 +868,38 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
       return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
     })
 }
+
+export const addPendingPosToWorkOrder = (pending_po_index_id, pending_pos) => (dispatch) => {
+  dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/purchase_orders/${pending_po_index_id}/add_items_to_work_order`,
+    data: {
+      pending_pos
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'ADD ITEMS TO WORK ORDER',
+        description: message || 'Items added successfull',
+        top: 65
+      }),
+        dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'ADD ITEMS TO WORK ORDER',
+        description: message || 'Failed to add items',
+        top: 65
+      });
+      return dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'ADD ITEMS TO WORK ORDER',
+      description: error.message || 'Failed to add items',
+      top: 65
+    });
+    return dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_FAILED' })
+  })
+}

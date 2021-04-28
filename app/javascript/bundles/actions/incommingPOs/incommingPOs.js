@@ -201,11 +201,11 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
     });
 };
 
-export const getPendingPoIndexes = (pending_pos_id) => (dispatch) => {
+export const getPendingPoIndexes = (id) => (dispatch) => {
   dispatch({ type: 'GET_PENDING_POS_ID_REQUEST' })
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${pending_pos_id}/pending_pos`
+    url: `/api/v2/pending_po_indices/${id}/pending_pos`
   }).then(({ data }) => {
     const { pending_po_index, status, message } = data || {};
     const { pending_pos } = pending_po_index.length > 0 ? pending_po_index[0] : {};
