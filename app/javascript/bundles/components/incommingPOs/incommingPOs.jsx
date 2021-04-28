@@ -18,7 +18,9 @@ class IncommingPosComponent extends Component {
   }
 
   state = {
-    addToWorkModalOpen: false
+    addToWorkModalOpen: false,
+    addToInternalStorageGridData: [],
+    locationsForSecondGrid: []
   }
 
   markAsReceiveHandler = (poId, po_code) => {
@@ -97,7 +99,9 @@ class IncommingPosComponent extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id, received_at, po_code, po_name } = data;
+        const { id, received_at, po_code, po_name, vendor } = data || {};
+        const { user } = vendor || {};
+        const { email } = user || {};
         let value = po_code || po_name;
         return (
           <Group>
@@ -122,14 +126,15 @@ class IncommingPosComponent extends Component {
                 </Button>
               </Tooltip>
             }
-            <Tooltip title="Add To Internal Storage">
+
+            { email == 'steven@dailydistro.com' ? <Tooltip title="Add To Internal Storage">
               <Button
                 icon="unordered-list"
                 size="small"
-                onClick={this.openAddToInternalStorageModal}
+                onClick={() => this.openAddToInternalStorageModal(data)}
               >
               </Button>
-            </Tooltip>
+            </Tooltip> : null}
 
             <Tooltip title="Mark As Hide">
               <Button
@@ -157,10 +162,21 @@ class IncommingPosComponent extends Component {
     }
   ];
 
-  openAddToInternalStorageModal = () => {
-    this.setState({
-      addToWorkModalOpen: true
+  openAddToInternalStorageModal = (data) => {
+    const { getLocations, getPendingPoIndexes } = this.props
+    const { pending_pos, vendor, id } = data || {};
+    const { user } = vendor || {};
+    getPendingPoIndexes(id)
+    getLocations(user.id).then((res) => {
+      const { payload } = res || {};
+      const { locations } = payload || {};
+      this.setState({
+        addToWorkModalOpen: true,
+        addToInternalStorageGridData: data,
+        locationsForSecondGrid: locations
+      })
     })
+
   }
 
 
@@ -174,13 +190,6 @@ class IncommingPosComponent extends Component {
       }
     })
   }
-
-  openAddToInternalStorageModal = () => {
-    this.setState({
-      addToWorkModalOpen: true
-    })
-  }
-
 
   gridReady = (params) => {
     window.grid = params;
@@ -337,7 +346,11 @@ class IncommingPosComponent extends Component {
             </Row>
           </div>
         </div>
-        <AddToInternalStorageGrid {...this.state} {...this.props} closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })} />
+        <AddToInternalStorageGrid
+          {...this.state}
+          {...this.props}
+          closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
+        />
       </div >
     )
   }
