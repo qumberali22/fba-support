@@ -264,7 +264,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
     #pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
-    ids = [1365, 1366, 1367, 1370, 1376, 1377, 1382, 1384, 1389, 1390, 1391, 1392, 1393, 1397, 1400, 1429, 1457, 1486, 1489, 1490]
+    ids = [1393, 1397, 1400, 1429, 1457, 1486, 1489, 1490]
     pending_po_indices = PendingPoIndex.where(id: ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
@@ -290,18 +290,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def add_items_to_internal_storage
-    columns = [:location_id, :user_id, :storeditem_id, :warehouse_id, :outbound_shipment_id, :item_status, :sellable_quantity, :unsellable_quantity]
+    columns = [:id, :item_status, :sellable_quantity, :unsellable_quantity]
     location_items_record = []
-    params[:location_items].to_a.each do |location_item|
+    params[:location_items].to_a.each do |item|
+      location_item = LocationItem.where(location_id: item[:location_id], user_id: params[:user_id],  storeditem_id: item[:storeditem_id],  warehouse_id: params[:user_id], outbound_shipment_id: nil).first_or_create
       location_items_record << {
-        location_id: location_item[:location_id],
-        user_id: params[:user_id],
-        storeditem_id: location_item[:storeditem_id],
-        warehouse_id: params[:user_id],
+        id: location_item.id,
         item_status: location_item[:item_status],
-        sellable_quantity: location_item[:sellable_quantity],
-        unsellable_quantity: location_item[:unsellable_quantity],
-        outbound_shipment_id: nil
+        sellable_quantity: location_item.sellable_quantity.to_i + item[:sellable_quantity],
+        unsellable_quantity: location_item.unsellable_quantity.to_i + item[:unsellable_quantity].to_i,
       }
     end
     LocationItem.import(columns, location_items_record, on_duplicate_key_update: [:sellable_quantity, :unsellable_quantity, :item_status])
