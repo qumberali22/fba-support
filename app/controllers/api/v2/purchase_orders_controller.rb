@@ -279,11 +279,10 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     user = User.find_by_id(param[:user_id])
     return render json: {success: false, message: 'Please check the Amazon Key on your profile.'} unless user.mws_key_valid
 
-    params[:location_items].to_a.each do |location_item|
-      pending_po  = PendingPo.find_by_id(location_item[:pending_po_id])
-      quantity = location_item[:quantity].to_i
-      loose_box = params[:loose_box]
-      ppo_bundle_quantity = (params[:bundle_quantity].to_i < 1) ? 1 : params[:bundle_quantity].to_i
+    params[:pending_pos].to_a.each do |pending_po|
+      pending_po  = PendingPo.find_by_id(pending_po[:pending_po_id])
+      quantity = pending_po[:quantity].to_i
+      ppo_bundle_quantity = pending_po&.bundle_quantity
       vendoritem = pending_po&.vendoritem
       seller_sku = pending_po&.vendoritem&.seller_sku
 
@@ -297,7 +296,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         seller_sku.reload
       end
 
-      if loose_box && (quantity > 0)
+      if quantity > 0
         location_item = LocationItem.joins(:storeditem).where(vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).first
 
         if location_item.blank?
