@@ -275,13 +275,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def add_items_to_work_order
+    pending_po_index = PendingPoIndex.find_by(params[:i])
+    ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
 
-    user = User.find_by_id(param[:user_id])
+    user = pending_po_index&.vendor.user
     return render json: {success: false, message: 'Please check the Amazon Key on your profile.'} unless user.mws_key_valid
 
     params[:pending_pos].to_a.each do |pending_po|
-      pending_po  = PendingPo.find_by_id(pending_po[:pending_po_id])
-      quantity = pending_po[:quantity].to_i
+      pending_po  = PendingPo.find_by_id(pending_po[:id])
+      quantity = pending_po[:quantity_in_storage].to_i
       ppo_bundle_quantity = pending_po&.bundle_quantity
       vendoritem = pending_po&.vendoritem
       seller_sku = pending_po&.vendoritem&.seller_sku
@@ -315,7 +317,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
         UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku, location_item&.storeditem&.vendorasin&.asin, quantity, location_item.location).deliver_now
         return
-      else
+      end
     end
     render json: {success: true, message: 'Added to Work Orders successfully! '}
   end
