@@ -58,7 +58,7 @@ class ChargeSubscription
   end
 
   def charge_from_qb(amount, user, subscription, plan)
-    return {result: {}, message: "plan amount is 0.0", code: 200} if amount == 0.0
+    return {result: {}, message: "plan amount is 0.0", code: 200} if (amount == 0.0) || (plan.name == "Basic")
     qb_creds, c_name = user.qb_credentials()
     payloads = {
       amount: amount,
