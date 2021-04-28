@@ -274,6 +274,53 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     }
   end
 
+  def add_items_to_work_order
+
+    user = User.find_by_id(param[:user_id])
+    return render json: {success: false, message: 'Please check the Amazon Key on your profile.'} unless user.mws_key_valid
+
+    params[:location_items].to_a.each do |location_item|
+      pending_po  = PendingPo.find_by_id(location_item[:pending_po_id])
+      quantity = location_item[:quantity].to_i
+      loose_box = params[:loose_box]
+      ppo_bundle_quantity = (params[:bundle_quantity].to_i < 1) ? 1 : params[:bundle_quantity].to_i
+      vendoritem = pending_po&.vendoritem
+      seller_sku = pending_po&.vendoritem&.seller_sku
+
+      if seller_sku.needed_refresh_prep
+        update_prepinstructions(seller_sku.id)
+        seller_sku.reload
+      end
+
+      if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
+        update_shipplaninformation(seller_sku.id)
+        seller_sku.reload
+      end
+
+      if loose_box && (quantity > 0)
+        location_item = LocationItem.joins(:storeditem).where(vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).first
+
+        if location_item.blank?
+          pending_po.update(fulfillment_error_message: "There is no Item exist against this Po")
+          next
+        end
+
+        stag_qty = quantity * ppo_bundle_quantity
+        unless location_item.update_staging_quantity(stag_qty)
+          pending_po.update(fulfillment_error_message: "The quantity you want to add to work order should be less than or equal to sellable quantity!")
+          next
+        end
+
+        warehouse_id = (current_user.id == location_item.warehouse_id) ? location_item.user_id : location_item.warehouse_id
+        warehouse = User.find_by_id(warehouse_id)
+        work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
+        UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku, location_item&.storeditem&.vendorasin&.asin, quantity, location_item.location).deliver_now
+        return
+      else
+    end
+    render json: {success: true, message: 'Added to Work Orders successfully! '}
+  end
+
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:order_id], params[:po_names]].any?(&:blank?)
     pending_po_indices = PendingPoIndex.where(po_code: params[:po_names]).or(PendingPoIndex.where(po_name: params[:po_names]))
