@@ -29,16 +29,25 @@ class AddToInternalStorageGrid extends Component {
       headerName: 'Title',
       field: 'vendoritem.seller_sku.item_name',
       width: 160,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const { vendoritem } = data || {};
+        const { vendorasin } = vendoritem || {};
+        const { small_image } = vendorasin || {};
+        return (
+          `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value || 'N/A'}`
+        )
+      }
     },
     {
       headerName: 'Asin',
       field: 'vendoritem.vendorasin.asin',
       width: 100,
-      cellRenderer: ({ value, data }) => {
+      cellRendererFramework: ({ value, data }) => {
         const { vendoritem } = data || {};
         const { asin } = vendoritem || {};
-        return (value ? value : asin);
+        return (
+          <a href={`https://www.amazon.com/dp/asin`} target={'_blank'}>{value ? value : asin}</a>
+        )
       }
     },
     {
@@ -90,6 +99,12 @@ class AddToInternalStorageGrid extends Component {
               />
             )
           }
+        },
+        {
+          headerName: 'Order',
+          field: 'order_quantity',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
         }
       ]
     },

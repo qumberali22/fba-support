@@ -70,19 +70,18 @@ const PendingPoDrawer = (props) => {
 
   const addItemsToWorkOrder = (
     pending_po_index_id,
-    pending_pos,
     addPendingPosToWorkOrder,
     closePendingPosDrawer
   ) => {
 
-    const dataToSubmit = pending_pos.map((item) => {
-      let itemObj = {
-        id: item.id,
-        quantity_in_storage: item.available_quantity
-      }
-      return itemObj;
-    });
-    addPendingPosToWorkOrder(pending_po_index_id, dataToSubmit).then(() => {
+    // const dataToSubmit = pending_pos.map((item) => {
+    //   let itemObj = {
+    //     id: item.id,
+    //     quantity_in_storage: item.available_quantity
+    //   }
+    //   return itemObj;
+    // });
+    addPendingPosToWorkOrder(pending_po_index_id).then(() => {
       closePendingPosDrawer();
     })
   }
@@ -128,7 +127,6 @@ const PendingPoDrawer = (props) => {
             onClick={
               () => addItemsToWorkOrder(
                 props.pendingPOS.pending_po_index_id,
-                props.pendingPOS.pending_pos,
                 props.addPendingPosToWorkOrder,
                 props.closePendingPosDrawer
               )
