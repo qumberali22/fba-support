@@ -869,14 +869,11 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
     })
 }
 
-export const addPendingPosToWorkOrder = (pending_po_index_id, pending_pos) => (dispatch) => {
+export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
   dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_REQUEST' });
   return axios({
     method: 'POST',
     url: `/api/v2/purchase_orders/${pending_po_index_id}/add_items_to_work_order`,
-    data: {
-      pending_pos
-    }
   }).then(({ data }) => {
     const { success, message } = data || {};
     if (success) {
