@@ -275,18 +275,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def add_items_to_work_order
-    pending_po_index = PendingPoIndex.find_by(params[:i])
+    pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
 
     user = pending_po_index&.vendor.user
     return render json: {success: false, message: 'Please check the Amazon Key on your profile.'} unless user.mws_key_valid
-
-    params[:pending_pos].to_a.each do |pending_po|
-      pending_po  = PendingPo.find_by_id(pending_po[:id])
-      quantity = pending_po[:quantity_in_storage].to_i
-      ppo_bundle_quantity = pending_po&.bundle_quantity
-      vendoritem = pending_po&.vendoritem
-      seller_sku = pending_po&.vendoritem&.seller_sku
+    pending_pos = pending_po_index.pending_pos
+    pending_pos.each do |pending_po|
+      vendoritem = pending_po.vendoritem
+      seller_sku = pending_po.vendoritem&.seller_sku
+      quantity = pending_po.available_quantity
+      ppo_bundle_quantity = pending_po.bundle_quantity
 
       if seller_sku.needed_refresh_prep
         update_prepinstructions(seller_sku.id)
@@ -300,18 +299,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
       if quantity > 0
         location_item = LocationItem.joins(:storeditem).where(vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).first
-
-        if location_item.blank?
-          pending_po.update(fulfillment_error_message: "There is no Item exist against this Po")
-          next
-        end
-
         stag_qty = quantity * ppo_bundle_quantity
-        unless location_item.update_staging_quantity(stag_qty)
-          pending_po.update(fulfillment_error_message: "The quantity you want to add to work order should be less than or equal to sellable quantity!")
-          next
-        end
-
+        location_item.update_staging_quantity(stag_qty)
         warehouse_id = (current_user.id == location_item.warehouse_id) ? location_item.user_id : location_item.warehouse_id
         warehouse = User.find_by_id(warehouse_id)
         work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
