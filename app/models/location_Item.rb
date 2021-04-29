@@ -85,7 +85,7 @@ class LocationItem < ApplicationRecord
     if total_staging_quantity > sellable_quantity
       false
     else
-      update(staging_quantity: total_staging_quantity)
+      update(sellable_quantity: sellable_quantity - total_staging_quantity, staging_quantity: total_staging_quantity)
     end
   end
 
