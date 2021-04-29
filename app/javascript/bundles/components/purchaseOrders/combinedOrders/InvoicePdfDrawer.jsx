@@ -51,7 +51,6 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
 };
 
 const getPreSignedUrl = (invoice_name, invoice_type) => {
-
   return axios({
     method: 'get',
     url: `/api/v2/pending_po_indices/presigned_url`,
@@ -60,39 +59,34 @@ const getPreSignedUrl = (invoice_name, invoice_type) => {
     }
   })
     .then(({ data }) => {
-
       const { url } = data || {};
       const urls = url.split('?');
 
       if (!urls || !urls.length) {
         throw new Error('Presigned URL not found');
       }
+
       return { presignedUrl: urls[0] };
     })
 }
 
 const handleFileObjectToBuffer = (invoicePdf) => {
-  const lts = invoicePdf.split(',');
-
-  const blob = new Blob([lts], {
-    type: 'application/pdf'
-  });
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsArrayBuffer(blob);
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = (error) => reject(error);
-  });
+  const lts = invoicePdf.split(',')[1];
+  const buffer = Buffer.from(lts, 'base64')
+  return buffer;
 }
 
 const uploadToS3 = ({ url, buffer, type, name }) => {
   const { presignedUrl } = url || {};
+
   return axios({
     method: 'PUT',
     url: presignedUrl,
     data: buffer,
-    headers: { 'Content-Type': type },
+    headers: {
+      'ContentEncoding': 'base64',
+      'Content-Type': type
+    },
   })
     .then(({ data }) => {
       return true
@@ -118,9 +112,8 @@ const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_
 
     Promise.all([
       getPreSignedUrl(`${userId}_${po_name}_${invoice_version}.pdf`, 'application/pdf'),
-      handleFileObjectToBuffer(invoicePdf)
-    ]).then(([url, buffer]) => {
-
+    ]).then(([url]) => {
+      const buffer = handleFileObjectToBuffer(invoicePdf);
       uploadToS3({
         url,
         buffer,
