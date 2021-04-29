@@ -3,7 +3,6 @@ import ReactOnRails from 'react-on-rails';
 import moment from 'moment';
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
-import FileSaver from 'file-saver';
 
 export const getCombinedOrders = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().combinedOrders.pagination;
@@ -925,7 +924,4 @@ export const getPaymentHistoryDetails = (pending_po_index_id) => (dispatch) => {
     });
     return dispatch({ type: 'GET_PAYMENT_HISTORY_FAILED' })
   })
-
-
-
 }
