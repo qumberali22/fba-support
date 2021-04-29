@@ -896,3 +896,36 @@ export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
       return dispatch({ type: 'GET_APPROVED_INVOICE_FAILED' })
     })
 }
+
+
+export const getPaymentHistoryDetails = (pending_po_index_id) => (dispatch) => {
+
+  dispatch({ type: 'GET_PAYMENT_HISTORY_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`
+  }).then(({ data }) => {
+    const { payment_history, success, message } = data || {}
+    if (success) {
+      dispatch({ type: 'GET_PAYMENT_HISTORY_SUCCESS', payload: { payment_history } })
+    } else {
+      notification.error({
+        message: 'FETCHING PAYMENT HISTORY',
+        description: message || 'Payment History Failed',
+        top: 65
+      });
+      return dispatch({ type: 'GET_PAYMENT_HISTORY_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING PAYMENT HISTORY',
+      description: error.message || 'Payment History Failed',
+      top: 65
+    });
+    return dispatch({ type: 'GET_PAYMENT_HISTORY_FAILED' })
+  })
+
+
+
+}

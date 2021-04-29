@@ -5,6 +5,7 @@ const initialState = {
   cards: [],
   asins: [],
   creditSummaryData: [],
+  payment_history: [],
   fetching: false,
   fetchingUsers: false,
   fetchingForCreditSummary: false,

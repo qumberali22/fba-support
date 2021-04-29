@@ -16,6 +16,7 @@ import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
+import PaymentHistoryDrawer from './PaymentHistroyDrawer';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -164,7 +165,14 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
   }
 };
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible) => {
+const openPaymentHistory = (props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, pending_po_index_id, setPaymentHistory, payment_history) => {
+  setOpenPaymentHistoryDrawer(true);
+  getPaymentHistoryDetails(pending_po_index_id).then(() => {
+    setPaymentHistory(payment_history);
+  })
+}
+
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setPaymentHistory, payment_history) => {
   return {
     detailGridOptions: {
       defaultColDef: {
@@ -418,10 +426,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'Actions',
           field: 'actions',
           pinned: 'right',
-          width: 180,
+          width: 220,
           cellRendererFramework: (params) => {
             const { data, node } = params;
-            const { charged, invoice_approved_at, user, po_name, invoice_urls } = data;
+            const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id } = data;
             const { id } = user;
             const { getApprovedData, fetchingApprovedInvoices } = props;
             let pdfData = data;
@@ -470,6 +478,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     }
                     <Tooltip title="Download Approved Invoices">
                       <Button size="small" icon="download" onClick={() => handleClicked(invoice_urls)} />
+                    </Tooltip>
+                    <Tooltip title="View Payment History">
+                      <Button size="small" icon="unordered-list" onClick={() => openPaymentHistory(props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, pending_po_index_id, setPaymentHistory, payment_history)} />
                     </Tooltip>
 
                     {/* {
@@ -1150,7 +1161,9 @@ const Grid = (props) => {
     getStatsByOrderId,
     updatePendingPoIndices,
     resetCards,
-    setReAprovedFilterAction
+    setReAprovedFilterAction,
+    getPaymentHistoryDetails,
+    payment_history
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1160,6 +1173,9 @@ const Grid = (props) => {
   const [drawerExtras, setDrawerExtras] = useState({});
   const [nodeReference, setNodeReference] = useState({});
   const [mainGridNodeReference, setMainGridNodeReference] = useState({});
+
+  const [openPaymentHistoryDrawer, setOpenPaymentHistoryDrawer] = useState(false);
+  const [paymentHistory, setPaymentHistory] = useState([]);
 
   const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
   useEffect(() => {
@@ -1206,7 +1222,7 @@ const Grid = (props) => {
               <AgGridReact
                 reactNext={true}
                 masterDetail
-                detailCellRendererParams={() => detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility)}
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setPaymentHistory, payment_history)}
                 icons={{
                   groupExpanded: '<i class="fa fa-minus-circle"/>',
                   groupContracted: '<i class="fa fa-plus-circle"/>'
@@ -1286,6 +1302,12 @@ const Grid = (props) => {
           drawerExtras={drawerExtras}
           closeDrawer={setCreditSummaryDrawerVisibility}
           isCreditSummaryDrawerVisible={isCreditSummaryDrawerVisible}
+          {...props}
+        />
+        <PaymentHistoryDrawer
+          visible={openPaymentHistoryDrawer}
+          closeDrawer={setOpenPaymentHistoryDrawer}
+          paymentHistoryData={paymentHistory}
           {...props}
         />
         <InvoicePdfDrawer
