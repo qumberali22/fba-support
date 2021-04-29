@@ -8,6 +8,7 @@ const initialState = {
   payment_history: [],
   fetching: false,
   fetchingUsers: false,
+  fetchingForPaymentHistory: false,
   fetchingForCreditSummary: false,
   fetchingPendingPoIndices: false,
   fetchingForAttachingPo: false,
@@ -333,6 +334,22 @@ const combinedOrders = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_PAYMENT_HISTORY_REQUEST': {
+      return {
+        ...state,
+        fetchingForPaymentHistory: true
+      }
+    }
+    case 'GET_PAYMENT_HISTORY_SUCCESS':
+    case 'GET_PAYMENT_HISTORY_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingForPaymentHistory: false
+      }
+    }
+
+
     default:
       return state;
   }

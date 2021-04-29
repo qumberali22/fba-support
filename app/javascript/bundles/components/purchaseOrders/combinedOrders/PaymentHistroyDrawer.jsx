@@ -22,12 +22,6 @@ const formatAmount = (amount) => {
 const getColumnDefinitions = (props) => {
   return [
     {
-      headerName: 'Id',
-      field: 'pending_po_index_id',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
       headerName: 'Action Type',
       field: 'action_type',
       width: 150,
@@ -64,7 +58,8 @@ const PaymentHistroyDrawer = (props) => {
   const {
     closeDrawer,
     visible,
-    paymentHistoryData
+    paymentHistoryData,
+    fetchingForPaymentHistory
   } = props;
 
   const columnDefinitions = getColumnDefinitions(props);
@@ -98,7 +93,7 @@ const PaymentHistroyDrawer = (props) => {
       }}
       visible={visible}>
       <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
-        <Spin tip='Loading...' spinning={false}>
+        <Spin tip='Loading...' spinning={fetchingForPaymentHistory}>
           <div className='ag-theme-balham' style={{ height: 'calc(100% - 24px)' }}>
             <AgGridReact
               reactNext={true}
