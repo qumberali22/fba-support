@@ -40,9 +40,9 @@ const getColumnDefinitions = () => {
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
-          headerName: 'Available',
+          headerName: 'Available in Storage',
           field: 'available_quantity',
-          width: 120,
+          width: 165,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         }
       ]
