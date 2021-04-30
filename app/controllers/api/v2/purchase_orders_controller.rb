@@ -305,7 +305,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         warehouse = User.find_by_id(warehouse_id)
         work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
         UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku, location_item&.storeditem&.vendorasin&.asin, quantity, location_item.location).deliver_now
-        return
       end
     end
     render json: {success: true, message: 'Added to Work Orders successfully! '}
