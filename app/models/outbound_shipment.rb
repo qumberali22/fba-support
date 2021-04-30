@@ -255,9 +255,9 @@ class OutboundShipment < ApplicationRecord
           changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
           shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
         end
-        sellable_quantity = sellable_quantity - shipment_quantity
+        # sellable_quantity = sellable_quantity - shipment_quantity
         staging_quantity = (staging_quantity - shipment_quantity)
-        workable.update(sellable_quantity: (sellable_quantity < 0) ? 0 : sellable_quantity , staging_quantity:  (staging_quantity < 0) ? 0 : staging_quantity)
+        workable.update(staging_quantity:  (staging_quantity < 0) ? 0 : staging_quantity)
       end
       update_columns(working_status: 'Completed')
     end

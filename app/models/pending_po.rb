@@ -41,7 +41,6 @@
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
 #  deleted_at                   :datetime
-#  fulfillment_error_message    :string(255)
 #
 # Indexes
 #
@@ -285,8 +284,8 @@ class PendingPo < ApplicationRecord
   end
 
   def available_quantity
-    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(vendoritems: {vendorsku: vendoritem.vendorsku}).first&.sellable_quantity
-    sellable_quantity = sellable_quantity.to_i > order_quantity ? order_quantity : sellable_quantity
+    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(vendoritems: {vendorsku: vendoritem.vendorsku}).first&.sellable_quantity.to_i
+    sellable_quantity = sellable_quantity > order_quantity ? order_quantity : sellable_quantity
   end
 
   def profit

@@ -67,6 +67,12 @@ class AddToInternalStorageGrid extends Component {
       headerName: 'Quantity',
       children: [
         {
+          headerName: 'Order',
+          field: 'order_quantity',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
           headerName: 'Sellable',
           field: '',
           width: 130,
@@ -100,12 +106,6 @@ class AddToInternalStorageGrid extends Component {
               />
             )
           }
-        },
-        {
-          headerName: 'Order',
-          field: 'order_quantity',
-          width: 130,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
         }
       ]
     },
