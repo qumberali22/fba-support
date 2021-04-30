@@ -613,14 +613,13 @@ export const getUsers = () => (dispatch) => {
   });
 };
 
-export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
+export const attachMultiplePo = (poNames) => (dispatch) => {
   dispatch({ type: 'ATTACH_MULTIPLE_POS_REQUEST' });
   return axios({
     method: 'put',
     url: '/api/v2/purchase_orders/attach_pos_with_order_id',
     params: {
-      po_names: poNames,
-      order_id: orderId
+      po_names: poNames
     }
   }).then(({ data }) => {
     const { success, message } = data;

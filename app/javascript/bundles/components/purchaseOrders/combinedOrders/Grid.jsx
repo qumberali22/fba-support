@@ -445,9 +445,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     onClick={() => {
                       if (invoice_approved_at !== null) {
                         getApprovedData(po_name, id).then(({ payload }) => {
-                          console.log('this is the data: ', { payload });
                           const { items } = payload;
-                          // pdfData = { items };
                           pdfData.pending_pos = items;
                           setNodeReference(node);
                           handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
@@ -711,9 +709,9 @@ const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, s
   setNodeReference({});
 };
 
-const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, orderId, poList) => {
+const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
   const { attachMultiplePo, getCombinedOrders } = props;
-  attachMultiplePo(poList, orderId).then(() => {
+  attachMultiplePo(poList).then(() => {
     setIsAttachPoModalOpen(false);
     getCombinedOrders();
   }).catch(() => {
@@ -964,7 +962,7 @@ const Grid = (props) => {
       <div>
         <AttachPoModal
           fetchingForSaving={fetchingForAttachingPo}
-          saveAttachedPosWithOrderId={(orderId, posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, orderId, posList)}
+          saveAttachedPosWithOrderId={(posList) => saveAttachedPosWithOrderId(setIsAttachPoModalOpen, props, posList)}
           isAttachPoModalOpen={isAttachPoModalOpen}
           closeModal={setIsAttachPoModalOpen}
         />
