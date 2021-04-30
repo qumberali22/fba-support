@@ -608,7 +608,7 @@ class Grid extends React.Component {
 
     const { vendoritem, bundle_quantity } = workOrder;
     const { seller_sku, vendortitle } = vendoritem || {};
-    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
+    const { fnsku, prepinstruction, user, item_name, item_condition } = seller_sku || {};
     const { full_name, company } = user || {};
     const { name: companyName } = company || {};
 
@@ -619,7 +619,7 @@ class Grid extends React.Component {
 
     generateFnskuLabels({
       fnsku: fnsku,
-      title: vendortitle,
+      title: (item_name || vendortitle),
       condition: label,
       expiryDate: expiryDate ? expiryDate : 'N/A',
       packageQuantity: bundle_quantity,
