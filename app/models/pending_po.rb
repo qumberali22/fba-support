@@ -284,8 +284,9 @@ class PendingPo < ApplicationRecord
   end
 
   def available_quantity
-    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(vendoritems: {vendorsku: vendoritem.vendorsku}).first&.sellable_quantity.to_i
-    sellable_quantity = sellable_quantity > order_quantity ? order_quantity : sellable_quantity
+    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(vendoritems: {vendorsku: vendoritem.vendorsku}).first&.sellable_quantity
+    return 0 if sellable_quantity.nil?
+    sellable_quantity = sellable_quantity.to_i > order_quantity ? order_quantity : sellable_quantity.to_i
   end
 
   def profit
