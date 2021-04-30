@@ -451,6 +451,7 @@ Rails.application.routes.draw do
           post :send_invoice_confirmation_email
           post :add_invoice_url
           get :payment_history
+          patch :mark_as_hide
         end
       end
 

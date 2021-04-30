@@ -274,7 +274,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def incomplete
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
-    pending_po_indices = PendingPoIndex.incomplete(address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 
@@ -289,6 +289,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       total: pending_po_indices.count,
       pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
     }
+  end
+
+  def mark_as_hide
+    pending_po_index = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless pending_po_index
+    pending_po_index.update(marked_as_hide: true)
+    render json: {status: 200, message: "Hide Successfully!"}
   end
 
   def received
