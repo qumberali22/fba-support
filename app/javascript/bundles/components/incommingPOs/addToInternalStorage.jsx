@@ -45,8 +45,9 @@ class AddToInternalStorageGrid extends Component {
       cellRendererFramework: ({ value, data }) => {
         const { vendoritem } = data || {};
         const { asin } = vendoritem || {};
+        const finalAsin = value ? value : asin;
         return (
-          <a href={`https://www.amazon.com/dp/asin`} target={'_blank'}>{value ? value : asin}</a>
+          <a href={`https://www.amazon.com/dp/${finalAsin}`} target={'_blank'}>{finalAsin}</a>
         )
       }
     },
