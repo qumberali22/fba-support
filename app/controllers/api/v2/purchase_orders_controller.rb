@@ -226,6 +226,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def stats_by_order_id_ppoi_based
     ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
     filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where.not(pending_po_indices: {order_id: [nil, ""]}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
+
+    filters_array["filters"].each do |filter|
+      filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
+    end
+    final_data = filtered_records.page(params[:page]).per(params[:per])
     final_data = filtered_records.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
     render json: { records: parsed_data }, status: 200
