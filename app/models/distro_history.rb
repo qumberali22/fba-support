@@ -18,4 +18,5 @@
 #
 
 class DistroHistory < ApplicationRecord
+  belongs_to :pending_po_index
 end
