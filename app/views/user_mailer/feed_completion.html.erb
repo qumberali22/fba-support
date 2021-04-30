@@ -12,7 +12,7 @@
       <th>BuyBox Price</th>
       <th>Sku Status</th>
     </tr>
-    <% @feed.pos.joins(vendoritem: :seller_sku).sort_by { |po| po&.vendoritem&.seller_sku&.sku_status != "OK" ? 0 : 1 }.each do |po| %>
+    <% @feed.pos.joins(vendoritem: :seller_sku).sort_by { |po| po.vendoritem.seller_sku.sku_status != "OK" ? 0 : 1 }.each do |po| %>
       <tr>
         <td><%= po.vendoritem.asin %></td>
         <td><%= po.vendoritem.cost.to_f %></td>
