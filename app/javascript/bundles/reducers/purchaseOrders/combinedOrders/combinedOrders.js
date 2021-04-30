@@ -227,19 +227,23 @@ const combinedOrders = (state = initialState, action) => {
     }
     case 'GET_STATS_BY_ORDER_ID_REQUEST': {
       return {
-        ...state
+        ...state,
+        fetching: true
       };
     }
     case 'GET_STATS_BY_ORDER_ID_SUCCESS': {
-      const { records } = action.payload;
+      const { records, total_records } = action.payload;
       return {
         ...state,
-        pendingPoStats: records
+        fetching: false,
+        pendingPoStats: records,
+        total_records
       };
     }
     case 'GET_STATS_BY_ORDER_ID_FAILED': {
       return {
         ...state,
+        fetching: false,
         pendingPoStats: []
       };
     }

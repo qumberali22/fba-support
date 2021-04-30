@@ -410,7 +410,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(['9-4PM(M-F)', '10 Milltown court Unit B', 'union NJ 07083', 'sales@1hrdelivery.com', '(973) 860-3860'], 75, 90);
-  pdfDoc.text([poName, orderId], 450, 90);
+  pdfDoc.text([poName], 450, 90);
 
   pdfDoc.line(25, 175, 585, 175);
 
@@ -640,7 +640,6 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
 
 export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge }) => {
   const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
-  // const re = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };

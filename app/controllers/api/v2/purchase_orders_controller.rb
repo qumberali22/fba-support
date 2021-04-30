@@ -229,12 +229,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
 
     filters_array["filters"].each do |filter|
+      filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
+      filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ?', "%#{filter["value"]}%") if filter["field"] == "keyword"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
+      filtered_records = filtered_records.where(pending_po_indices: {po_code: filter["value"]}) if filter["field"] == "po_code"
     end
     final_data = filtered_records.page(params[:page]).per(params[:per])
     final_data = filtered_records.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
-    render json: { records: parsed_data }, status: 200
+    render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
   end
 
   def cost_by_order_id

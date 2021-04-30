@@ -698,14 +698,22 @@ export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = (orderId) => (dispatch) => {
+export const getStatsByOrderId = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().combinedOrders.pagination;
+  const { filters, sortOptions } = getState().combinedOrders;
+
   dispatch({ type: 'GET_STATS_BY_ORDER_ID_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/purchase_orders/stats_by_order_id_ppoi_based',
-    // params: {
-    //   order_id: orderId
-    // }
+    params: {
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
   }).catch((error) => {
