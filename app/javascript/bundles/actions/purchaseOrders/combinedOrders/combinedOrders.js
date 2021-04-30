@@ -703,9 +703,9 @@ export const getStatsByOrderId = (orderId) => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/purchase_orders/stats_by_order_id_ppoi_based',
-    params: {
-      order_id: orderId
-    }
+    // params: {
+    //   order_id: orderId
+    // }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
   }).catch((error) => {
