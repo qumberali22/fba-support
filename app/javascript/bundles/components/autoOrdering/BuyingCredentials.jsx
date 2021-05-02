@@ -50,12 +50,12 @@ class BuyingCredentialsGrid extends React.Component {
     });
   };
 
-  showCredsCreateOrUpdateDrawer = (cred) => {
-    this.setState({
-      isDrawerVisible: true,
-      selectedcred: card
-    });
-  }
+  // showCredsCreateOrUpdateDrawer = (cred) => {
+  //   this.setState({
+  //     isDrawerVisible: true,
+  //     selectedcred: cred
+  //   });
+  // }
 
   gridReady = (params) => {
     window.grid = params;
@@ -102,8 +102,8 @@ class BuyingCredentialsGrid extends React.Component {
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Assosiated Card',
-      field: 'creditCard.cardHolderName',
+      headerName: 'Assosiated Card Ids',
+      field: 'creditCards',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
@@ -132,7 +132,7 @@ class BuyingCredentialsGrid extends React.Component {
               <Button
                 style={{ width: 35, marginRight: '5px' }}
                 size='small'
-                onClick={() => this.showCredsCreateOrUpdateDrawer(params.data)}
+                onClick={() => this.showCredsCreateOrUpdateDrawer(params.data.id)}
               >
                 <Icon type='edit' style={{ marginLeft: '-5px' }} />
               </Button>
@@ -174,9 +174,11 @@ class BuyingCredentialsGrid extends React.Component {
   }
 
   showCredsCreateOrUpdateDrawer = (credId) => {
+    const { credentials } = this.props.credentials;
+    const [cred] = credentials.filter((c) => c.id === credId);
     this.setState({
       isDrawerVisible: true,
-      selectedCred: credId
+      selectedCred: cred
     });
   }
 

@@ -48,56 +48,8 @@ class OrdersGrid extends React.Component {
     columnOptions: []
   }
   componentDidMount() {
-    const { getDataForGrid, currentUser } = this.props || {};
-    const { id } = currentUser || {};
-    // getDataForGrid(id);
-  }
-
-  handleSubmit = (e) => {
-    e.preventDefault();
-    const { form, submitWalkmartFile, setFetching } = this.props;
-    form.validateFieldsAndScroll((err, values) => {
-      if (!err) {
-        const { fileData } = this.state;
-
-        const dataToBeUploaded = fileData.map((data) => {
-          const formattedObject = {};
-          Object.entries(values).forEach(([key, value]) => {
-            const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
-            if (value == csvKey) {
-              formattedObject[key] = csvValue;
-            }
-          });
-
-          return formattedObject;
-        });
-
-        const filename = this.constructFileName();
-
-        setFetching({ fetching: true });
-        upload({
-          name: filename,
-          json: dataToBeUploaded,
-          url: '/api/v2/file_uploads/presiged_url',
-          onSuccess: ({ url }) => {
-            submitWalkmartFile({ url }).then(({ isSuccess }) => {
-              if (!isSuccess) return;
-              this.clearFieldsAndFileData();
-            })
-          },
-          onError: (data) => console.log('......', data)
-        });
-
-        if (error) {
-          notification.error({
-            message: 'Upload File',
-            description: error,
-            top: 65
-          });
-          return;
-        }
-      }
-    });
+    const { getOrders } = this.props || {};
+    getOrders();
   }
 
   gridReady = (params) => {
@@ -119,6 +71,17 @@ class OrdersGrid extends React.Component {
     return value;
   }
 
+    // createdAt: "2021-05-01T14:59:09.853Z"
+    // estimatedDeliveryDate: "2021-05-03T19:00:00.000Z"
+    // estimatedShipDate: "2021-04-29T03:00:00.000Z"
+    // id: 1231
+    // marketplaceCustomerOrderId: "abcdefghi"
+    // marketplaceOrderId: "7148857116120"
+    // orderDate: "2021-04-28T06:26:45.000Z"
+    // shipNode: "SellerFulfilled"
+    // updatedAt: "2021-05-01T14:59:09.853Z"
+    // userId: 8
+
   columnDefinitions = [
     {
       headerName: 'Id',
@@ -126,61 +89,33 @@ class OrdersGrid extends React.Component {
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Platform',
-      field: 'source_identifier',
-      width: 90,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-      // cellRendererFramework: ({ value, data }) => {
-      //   const { source_path } = data || {};
-      //   return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
-      // }
-    }, {
-      headerName: 'Source Order Id',
-      field: 'destination_identifier',
+      headerName: 'Marketplace OrderId',
+      field: 'marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Order Date',
-      field: 'orderDate',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
-      headerName: 'Expected Shipped Date',
-      field: 'destination_price',
+      headerName: 'Marketplace Customer Order Id',
+      field: 'marketplaceCustomerOrderId',
       width: 180,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Order Details',
-      field: 'source_title',
+      headerName: 'Estimated Delivery Date',
+      field: 'estimatedDeliveryDate',
+      width: 180,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Ship Name and Address',
-      field: 'destination_title',
+      headerName: 'Expected Shipped Date',
+      field: 'estimatedShipDate',
+      width: 180,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Total Price',
-      field: 'source_price',
-      width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Estimated Profit',
-      field: 'destination_price',
-      width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Internal Status',
-      field: 'listing_status',
-      width: 130,
+      headerName: 'Order Date',
+      width: 180,
+      field: 'orderDate',
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Marketplace Status',
-      field: 'listing_status',
-      width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
-      headerName: 'Suppliers',
-      field: 'listing_status',
-      width: 130,
+      headerName: 'Ship Node',
+      field: 'shipNode',
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }
   ]
@@ -207,7 +142,8 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
+    const { form, currentUser, orders: redOrder } = this.props;
+    const { pagination, total, orders } = redOrder;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
     // const { fileList, fileColumns } = this.state;
@@ -229,7 +165,7 @@ class OrdersGrid extends React.Component {
                 animateRows={false}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
-                rowData={dummyData}
+                rowData={orders}
                 rowHeight={30}
                 enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}

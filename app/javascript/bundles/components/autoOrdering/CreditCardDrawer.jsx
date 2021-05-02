@@ -233,6 +233,26 @@ class UpdateVendorForm extends React.Component {
     },
   };
 
+  validateCardNo = (rule, value, callback) => {
+    if (value.length === 15 || value.length === 16) {
+      callback();
+    } else {
+      callback('Please enter valid Card No');
+    }
+  }
+
+  validateCVC = (rule, value, callback) => {
+    if (value.length === 3 || value.length === 4) {
+      callback();
+    } else {
+      callback('Please enter valid CVC');
+    }
+  }
+
+  disabledDate = (current) => {
+    return current && current < moment().endOf('day');
+  }
+
   render() {
     const { getFieldDecorator } = this.props.form;
     let { creditCard, addAddress, getAddresses, updateAddress, selectedCard } = this.props;
@@ -258,9 +278,12 @@ class UpdateVendorForm extends React.Component {
               <Col span={18}>
                 <Form.Item label="Card No: ">
                   {getFieldDecorator('cardNo', {
-                    rules: [{ required: true, message: 'Please enter an Card NO' }]
+                    rules: [
+                      { required: true, message: 'Please enter an Card NO' },
+                      { validator: this.validateCardNo }
+                    ]
                   })(
-                    <Input placeholder="Please enter password " />
+                    <Input placeholder="Please enter Card NO " />
                   )}
                 </Form.Item>
               </Col>
@@ -270,7 +293,10 @@ class UpdateVendorForm extends React.Component {
               <Col span={18}>
                 <Form.Item label="Card's CVC: ">
                   {getFieldDecorator('cardCVC', {
-                    rules: [{ required: true, message: 'Please enter an Card CVC NO' }]
+                    rules: [
+                      { required: true, message: 'Please enter an Card CVC NO' },
+                      { validator: this.validateCVC }
+                    ]
                   })(
                     <Input style={{ width: '100%' }} placeholder="Please enter CVC"  type="password"/>
                   )}
@@ -284,7 +310,7 @@ class UpdateVendorForm extends React.Component {
                   {getFieldDecorator('cardExpiryDate', {
                     rules: [{ required: true, message: 'Please select an card expiry date' }]
                   })(
-                    <DatePicker style={{ width: '100%' }} />
+                    <DatePicker disabledDate={this.disabledDate} style={{ width: '100%' }} />
                   )}
                 </Form.Item>
               </Col>

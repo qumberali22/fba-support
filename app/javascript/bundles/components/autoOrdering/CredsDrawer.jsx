@@ -32,21 +32,24 @@ class CredentialsForm extends React.Component {
 
   componentDidMount() {
     const { selectedCred, getCreditCards } = this.props;
+    const selectedCredDump = { ...selectedCred };
     const { formFilled } = this.state;
 
     getCreditCards();
 
     if (selectedCred && !formFilled) {
+        delete selectedCredDump.creditCards;
         const { setFieldsValue } = this.props.form;
 
         this.setState({
-            isPrime: selectedCred.prime,
-            isAdmin: selectedCred.admin
+            isPrime: selectedCredDump.prime,
+            isAdmin: selectedCredDump.admin
         });
 
         setFieldsValue({
-            ...selectedCred,
-            email: selectedCred.userEmail.email
+            ...selectedCredDump,
+            creditCards: selectedCred.creditCards.split(',').map((cid) => parseInt(cid)),
+            email: selectedCredDump.userEmail.email
         });
     }
   }
@@ -176,14 +179,17 @@ class CredentialsForm extends React.Component {
 
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
+          let dumpValues = values;
+          dumpValues.creditCards = dumpValues.creditCards.toString();
+
         if (!selectedCred) {
-            addCredential({ ...values, prime: isPrime, admin: isAdmin }).then(() => {
+            addCredential({ ...dumpValues, prime: isPrime, admin: isAdmin }).then(() => {
                 clearLocalState();
                 getCredentials();
             });
         } else {
             const { id } = selectedCred;
-            updateCredential({ id, ...values, prime: isPrime, admin: isAdmin }).then(() => {
+            updateCredential({ id, ...dumpValues, prime: isPrime, admin: isAdmin }).then(() => {
                 clearLocalState();
                 getCredentials();
             });
@@ -381,8 +387,8 @@ class CredentialsForm extends React.Component {
                     <Col span={3} />
                     <Col span={18}>
                         <Form.Item label="Assosiate Credit Card: ">
-                            {getFieldDecorator('creditCardId', {})(
-                                <Select>
+                            {getFieldDecorator('creditCards', {})(
+                                <Select mode='multiple'>
                                     { cards.map((card) => <Option value={card.id}>{card.cardHolderName}</Option>) }
                                 </Select>
                             )}
