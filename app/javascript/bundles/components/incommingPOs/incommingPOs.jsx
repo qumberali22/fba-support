@@ -127,14 +127,14 @@ class IncommingPosComponent extends Component {
               </Tooltip>
             }
 
-            { email == 'steven@dailydistro.com' ? <Tooltip title="Add To Internal Storage">
+            <Tooltip title="Add To Internal Storage">
               <Button
                 icon="unordered-list"
                 size="small"
                 onClick={() => this.openAddToInternalStorageModal(data)}
               >
               </Button>
-            </Tooltip> : null}
+            </Tooltip>
 
             <Tooltip title="Mark As Hide">
               <Button
