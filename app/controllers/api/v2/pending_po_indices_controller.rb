@@ -290,7 +290,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def add_items_to_internal_storage
-    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     columns = [:location_id, :user_id, :storeditem_id, :warehouse_id, :outbound_shipment_id, :item_status, :sellable_quantity, :unsellable_quantity]
     location_items_record = []
     params[:location_items].to_a.each do |location_item|
@@ -298,7 +297,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         location_id: location_item[:location_id],
         user_id: params[:user_id],
         storeditem_id: location_item[:storeditem_id],
-        warehouse_id: @warehouse.id,
+        warehouse_id: location_item[:warehouse_id],
         item_status: location_item[:item_status],
         sellable_quantity: location_item[:sellable_quantity],
         unsellable_quantity: location_item[:unsellable_quantity],
