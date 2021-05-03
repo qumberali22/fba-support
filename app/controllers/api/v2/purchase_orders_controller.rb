@@ -302,7 +302,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       if quantity > 0
         location_item = LocationItem.joins(:storeditem).where(vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).first
         location_item.update_staging_quantity(stag_qty = quantity * ppo_bundle_quantity)
-        work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, loose_box: true, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
+        work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, receiver_id: location_item.warehouse_id, loose_box: true, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
       end
     end
     render json: {success: true, message: 'Added to Work Orders successfully! '}
