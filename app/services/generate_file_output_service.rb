@@ -371,7 +371,7 @@ class GenerateFileOutputService
     data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
     data_set["vendor"] = ppoi&.vendor
     data_set["user"] = ppoi&.vendor&.user
-    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true, available_quantity_required: true })
     data_set
   end
 

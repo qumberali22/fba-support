@@ -213,7 +213,7 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={all_info: false })
+  def as_json(options={all_info: false, available_quantity_required: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
       hash["quantity_available_for_shipment"] = quantity_available_for_shipment
@@ -279,7 +279,7 @@ class PendingPo < ApplicationRecord
       hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
-      hash["available_quantity"] = available_quantity unless [:all_info]
+      hash["available_quantity"] = available_quantity if options[:available_quantity_required]
     end
   end
 
