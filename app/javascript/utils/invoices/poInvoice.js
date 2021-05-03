@@ -156,88 +156,115 @@ const getMappedInvoiceItems = ({
   isPdfSimple,
   isSubChargeSkipped
 }) => {
-  const mappedData = pendingPos.map((invoiceItem) => {
-    const {
-      vendoritem,
-      cost,
-      order_quantity: orderQuantity,
-      order_cost: orderCost,
-      warehouse_received_cost_in_units: warehouseReceivedCost,
-      warehouse_received_quantity_in_units: warehouseReceivedQuantity
-    } = invoiceItem;
-    const {
-      upc,
-      vendorasin,
-      seller_sku: sellerSku
-    } = vendoritem;
-    let {
-      vendorsku: vendorSku,
-      vendor: vendorName
-    } = vendoritem;
-    let title;
 
-    if (sellerSku && sellerSku.item_name) {
-      title = sellerSku.item_name;
-    } else if (vendorasin && vendorasin.name) {
-      title = vendorasin.name;
-    } else if (vendoritem && vendoritem.vendortitle) {
-      title = vendoritem.vendortitle;
-    } else {
-      title = 'N/A';
+  const validProducts = pendingPos.filter((invoiceItem) => {
+    const { warehouse_received_quantity_in_units } = invoiceItem;
+    if (warehouse_received_quantity_in_units > 0) {
+      return invoiceItem;
     }
-
-    vendorSku = vendorSku || '--';
-    vendorName = vendorName || '--';
-    const tableRow = {
-      title,
-      vendorSku: `${vendorSku}\n${upc || '--'}`,
-      vendorName,
-      cost: `${formatAmount(cost)}`
-    };
-    if (isPdfSimple) {
-      extend(tableRow, {
-        warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
-        warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
-      });
-    } else {
-      extend(tableRow, {
-        orderQuantity: (orderQuantity || 0),
-        orderCost: `${formatAmount(orderCost)}`
-      });
-    }
-    return tableRow;
   });
+
+  let tableRow = {};
 
   let totalOrder = 0.0;
   let totalReceived = 0.0;
-  pendingPos.map((invoiceItem) => {
-    const {
-      order_cost: orderCost,
-      warehouse_received_cost_in_units: warehouseReceivedCost
-    } = invoiceItem;
-    if (!isNaN(Number(orderCost))) {
-      totalOrder += round(Number(orderCost), 2);
-    } else {
-      totalOrder += 0.0;
-    }
+  let totalDifference = 0.0;
+  let mappedData = []
 
-    if (isPdfSimple) {
-      if (!isNaN(Number(warehouseReceivedCost))) {
-        totalReceived += round(Number(warehouseReceivedCost), 2);
+  if (validProducts.length == 0) {
+    const defaultData = {
+      title: '',
+      cost: '$0.00',
+      vendorName: '',
+      vendorSku: '--\n--',
+      warehouseReceivedCost: '$0.00',
+      warehouseReceivedQuantity: 0
+    }
+    extend(tableRow, defaultData);
+    mappedData.push(tableRow);
+  } else if (validProducts.length > 0) {
+    const mappedData = validProducts.map((invoiceItem) => {
+      const {
+        vendoritem,
+        cost,
+        order_quantity: orderQuantity,
+        order_cost: orderCost,
+        warehouse_received_cost_in_units: warehouseReceivedCost,
+        warehouse_received_quantity_in_units: warehouseReceivedQuantity
+      } = invoiceItem;
+      const {
+        upc,
+        vendorasin,
+        seller_sku: sellerSku
+      } = vendoritem;
+      let {
+        vendorsku: vendorSku,
+        vendor: vendorName
+      } = vendoritem;
+      let title;
+
+      if (sellerSku && sellerSku.item_name) {
+        title = sellerSku.item_name;
+      } else if (vendorasin && vendorasin.name) {
+        title = vendorasin.name;
+      } else if (vendoritem && vendoritem.vendortitle) {
+        title = vendoritem.vendortitle;
       } else {
-        totalReceived += 0.0;
+        title = 'N/A';
       }
-    }
-  });
 
-  if (!isPdfSimple) {
-    if (isSubChargeSkipped) {
-      return [mappedData, totalOrder];
+      vendorSku = vendorSku || '--';
+      vendorName = vendorName || '--';
+      const tableRow = {
+        title,
+        vendorSku: `${vendorSku}\n${upc || '--'}`,
+        vendorName,
+        cost: `${formatAmount(cost)}`
+      };
+      if (isPdfSimple) {
+        extend(tableRow, {
+          warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
+          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
+        });
+      } else {
+        extend(tableRow, {
+          orderQuantity: (orderQuantity || 0),
+          orderCost: `${formatAmount(orderCost)}`
+        });
+      }
+      return tableRow;
+    });
+
+    validProducts.map((invoiceItem) => {
+      const {
+        order_cost: orderCost,
+        warehouse_received_cost_in_units: warehouseReceivedCost
+      } = invoiceItem;
+      if (!isNaN(Number(orderCost))) {
+        totalOrder += round(Number(orderCost), 2);
+      } else {
+        totalOrder += 0.0;
+      }
+
+      if (isPdfSimple) {
+        if (!isNaN(Number(warehouseReceivedCost))) {
+          totalReceived += round(Number(warehouseReceivedCost), 2);
+        } else {
+          totalReceived += 0.0;
+        }
+      }
+    });
+
+    if (!isPdfSimple) {
+      if (isSubChargeSkipped) {
+        return [mappedData, totalOrder];
+      }
+      const cardSubCharge = totalOrder * 3.5 * 0.01;
+      return [mappedData, totalOrder, cardSubCharge];
     }
-    const cardSubCharge = totalOrder * 3.5 * 0.01;
-    return [mappedData, totalOrder, cardSubCharge];
+    totalDifference = totalOrder - totalReceived;
   }
-  const totalDifference = totalOrder - totalReceived;
+
   return [mappedData, totalOrder, totalReceived, totalDifference];
 };
 
@@ -380,11 +407,12 @@ const generateCreditMemoPDF = (poData) => {
 
 const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
   const {
-    order_id: orderId,
+    // order_id: orderId,
     user,
     po_name: poName,
     pending_pos: pendingPos
   } = pendingPoData;
+
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 

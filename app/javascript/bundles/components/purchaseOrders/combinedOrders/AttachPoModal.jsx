@@ -22,7 +22,7 @@ const AttachPoModal = (props) => {
   return (
     <div>
       <Modal
-        title="Attach Multiple POs"
+        title="Add POs to Distro"
         destroyOnClose
         maskClosable={false}
         closable={false}

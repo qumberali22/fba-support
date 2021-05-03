@@ -51,7 +51,10 @@ let orderIdValue;
 let parentGridNodeReference;
 
 const formatAmount = (amount) => {
-  let value = 'N/A';
+  let value = 0;
+  if (amount == null) {
+    value = `$${round(value, 2).toFixed(2)}`;
+  }
   if (amount || amount === 0) {
     value = round(amount, 2).toFixed(2);
     value = `$${value}`;
@@ -323,31 +326,37 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       width: 210,
       cellRenderer: ({ value }) => value ? moment(value).format('LL - hh:mm A') : 'N/A'
     },
+    // {
+    //   headerName: 'Credit Memo Issued',
+    //   field: 'is_credit_added',
+    //   width: 160,
+    //   exportRenderer: ({ value }) => value ? 'TRUE' : 'FALSE',
+    //   cellRendererFramework: ({ value }) => {
+    //     return (
+    //       <div>
+    //         <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'TRUE' : 'FALSE'}</Tag>
+    //       </div>
+    //     );
+    //   }
+    // },
     {
-      headerName: 'Credit Memo Issued',
-      field: 'is_credit_added',
-      width: 160,
-      exportRenderer: ({ value }) => value ? 'TRUE' : 'FALSE',
-      cellRendererFramework: ({ value }) => {
-        return (
-          <div>
-            <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'TRUE' : 'FALSE'}</Tag>
-          </div>
-        );
-      }
+      headerName: 'Vendor Order',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'order_cost',
+          width: 120,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'order_quantity',
+          width: 125,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+      ]
     },
-    {
-      headerName: 'Vendor Order Cost',
-      field: 'order_cost',
-      width: 150,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-    },
-    {
-      headerName: 'Vendor Order Quantity',
-      field: 'order_quantity',
-      width: 175,
-      cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-    },
+
     {
       headerName: 'Stripe Fees',
       field: 'order_cost',
@@ -355,64 +364,89 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value: value * 3.5 * 0.01 }) : 'N/A'
     },
     {
-      headerName: 'Vendor Invoice Cost',
-      field: 'invoiced_cost',
-      width: 160,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+      headerName: 'Vendor Invoice',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'invoiced_cost',
+          width: 120,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'invoiced_quantity',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+      ]
     },
     {
-      headerName: 'Vendor Invoice Quantity',
-      field: 'invoiced_quantity',
-      width: 190,
-      cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+      headerName: 'Warehouse Pending',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'warehouse_pending_cost_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'warehouse_pending_quantity_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+      ]
     },
     {
-      headerName: 'Warehouse Pending Cost',
-      field: 'warehouse_pending_cost_in_units',
-      width: 190,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+      headerName: 'Warehouse Received',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'warehouse_received_cost_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'warehouse_received_quantity_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+      ]
     },
     {
-      headerName: 'Warehouse Pending Quantity',
-      field: 'warehouse_pending_quantity_in_units',
-      width: 220,
-      cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+      headerName: 'Warehouse Shipped',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'shipped_to_amz_cost_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'shipped_to_amz_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+      ]
     },
     {
-      headerName: 'Warehouse Received Cost',
-      field: 'warehouse_received_cost_in_units',
-      width: 200,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-    },
-    {
-      headerName: 'Warehouse Received Quantity',
-      field: 'warehouse_received_quantity_in_units',
-      width: 220,
-      cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-    },
-    {
-      headerName: 'Warehouse Shipped Cost',
-      field: 'shipped_to_amz_cost_in_units',
-      width: 190,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-    },
-    {
-      headerName: 'Warehouse Shipped Quantity',
-      field: 'shipped_to_amz_in_units',
-      width: 220,
-      cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-    },
-    {
-      headerName: 'Amazon Received Cost',
-      field: 'amz_received_cost_in_units',
-      width: 190,
-      cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-    },
-    {
-      headerName: 'Amazon Received Quantity',
-      field: 'amz_received_quantity_in_units',
-      width: 200,
-      cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
+      headerName: 'Amazon Received',
+      children: [
+        {
+          headerName: 'Cost',
+          field: 'amz_received_cost_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'amz_received_quantity_in_units',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+      ]
     },
     {
       headerName: 'Actions',
@@ -421,10 +455,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       width: 220,
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id } = data;
+        const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos } = data;
         const { id } = user;
         const { getApprovedData, fetchingApprovedInvoices } = props;
         let pdfData = data;
+        let downloadDisabled = invoice_urls.length > 0 ? true : false
+
         return (
           <div style={{ textAlign: 'center' }}>
             {
@@ -432,6 +468,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
               <div>
                 <Tooltip title='View Credit Summary'>
                   <Button onClick={() => openCreditSummary(props, data, setCreditSummaryDrawerVisible, setDrawerExtras)} style={{ marginRight: 5 }} size='small' icon='unordered-list' />
+                </Tooltip>
+                <Tooltip title="View Payment History">
+                  <Button size="small" icon="dollar" onClick={() => openPaymentHistory(props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, pending_po_index_id)} />
                 </Tooltip>
                 <Tooltip title='Sales Confirmation'>
                   <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
@@ -441,6 +480,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Tooltip title={invoice_approved_at === null ? 'Invoice' : 'Continuous Invoice'}>
                   <Button
                     loading={fetchingApprovedInvoices}
+                    // disabled={pending_pos.length > 0}
                     style={{ marginLeft: 5 }}
                     onClick={() => {
                       if (invoice_approved_at !== null) {
@@ -467,12 +507,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     </Button>
                   </Tooltip>
                 }
-                <Tooltip title="Download Approved Invoices">
-                  <Button size="small" icon="download" onClick={() => handleClicked(invoice_urls)} />
+                <Tooltip title={downloadDisabled ? "No Invoice Is Approved against this PO" : "Download Approved Invoices"}>
+                  <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls)} />
                 </Tooltip>
-                <Tooltip title="View Payment History">
-                  <Button size="small" icon="unordered-list" onClick={() => openPaymentHistory(props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, pending_po_index_id)} />
-                </Tooltip>
+
 
                 {/* {
                       (invoice_approved_at && charged) &&
@@ -616,6 +654,7 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     ...data,
     // order_id: orderIdValue
   }
+
   const { previewPDF, balanceDue } = getPreviewForPDF({
     pendingPoData,
     isPdfSimple: true,
@@ -881,9 +920,9 @@ const Grid = (props) => {
     <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
       <PageHeader
         style={{ height: '54px' }}
-        title='Combined Orders'
+        title='Distro POs'
         extra={[
-          <Switch key="switch" checkedChildren="Re-Aproved Invoices" unCheckedChildren="Re-Aproved Invoices" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />,
+          <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />,
           <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);
@@ -903,7 +942,7 @@ const Grid = (props) => {
             placeholder="Search "
             style={{ width: 150 }}
             suffix={
-              <Tooltip title="PoName/Po #">
+              <Tooltip title="Po #">
                 <Icon type="question-circle" />
               </Tooltip>
             }
