@@ -114,7 +114,7 @@ class PendingPoIndex < ApplicationRecord
     self.save
   end
 
-  def as_json(opt = {})
+  def as_json(opt = {available_quantity_required: false})
     super.tap do |hash|
       hash[:vendor] = vendor.as_json
       hash[:company] = company_address.try(:addressable)
@@ -134,7 +134,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
       hash[:inbound_shipments] = inbound_shipments
-      hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({all_info: true}) if opt[:include_pending_po]
+      hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({all_info: true, available_quantity_required: opt[:available_quantity_required]}) if opt[:include_pending_po]
       hash[:warehouse] = warehouse
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact
