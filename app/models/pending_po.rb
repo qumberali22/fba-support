@@ -279,7 +279,7 @@ class PendingPo < ApplicationRecord
       hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
-      hash["available_quantity"] = available_quantity if options[:available_quantity_required]
+      hash["available_quantity"] = available_quantity(options[:warehouse_id]) if options[:available_quantity_required]
     end
   end
 

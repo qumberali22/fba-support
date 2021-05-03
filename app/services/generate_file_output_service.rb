@@ -341,15 +341,15 @@ class GenerateFileOutputService
     order_data
   end
 
-  def self.parse_po_information_ppoi_base(final_data)
+  def self.parse_po_information_ppoi_base(final_data, warehouse_id = nil)
     final_data.each do |data_set|
       ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
-      ppoi_detail_data(ppoi, data_set)
+      ppoi_detail_data(ppoi, data_set, warehouse_id)
     end
     final_data
   end
 
-  def self.ppoi_detail_data(ppoi, data_set)
+  def self.ppoi_detail_data(ppoi, data_set, warehouse_id = nil)
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
     data_set["pending_po_index_id"] = ppoi&.id
@@ -371,7 +371,7 @@ class GenerateFileOutputService
     data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
     data_set["vendor"] = ppoi&.vendor
     data_set["user"] = ppoi&.vendor&.user
-    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true, available_quantity_required: true })
+    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true, available_quantity_required: true , warehouse_id: warehouse_id})
     data_set
   end
 
