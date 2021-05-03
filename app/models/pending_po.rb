@@ -279,11 +279,12 @@ class PendingPo < ApplicationRecord
       hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
-      hash["available_quantity"] = available_quantity(options[:warehouse_id]) if options[:available_quantity_required]
+      hash["available_quantity"] = available_quantity if options[:available_quantity_required]
     end
   end
 
-  def available_quantity(warehouse_id=nil)
+  def available_quantity
+    warehouse_id = pending_po_index&.company_address&.addressable&.users&.where(role_id: 1)&.last&.id
     sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).first&.sellable_quantity
     sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).first&.sellable_quantity if sellable_quantity.nil?
     return 0 if sellable_quantity.nil?

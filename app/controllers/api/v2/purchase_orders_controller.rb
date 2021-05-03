@@ -225,10 +225,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def stats_by_order_id_ppoi_based
     ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
-    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: params[:order_id]}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
     final_data = filtered_records.map(&:attributes)
-    parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data, @warehouse.id)
+    parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
     render json: { records: parsed_data }, status: 200
   end
 
@@ -276,17 +275,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def add_items_to_work_order
-    @warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
 
+    ((render json: {success: false, message: "This Purchase Order does not belongs to the Public Warehouse. You can not fulfill it."}, status: 422);return) unless pending_po_index&.company_address&.owner_address
     user = pending_po_index&.vendor.user
-    return render json: {success: false, message: 'Please check the Amazon Key on your profile.'} unless user.mws_key_valid
+    ((render json: {success: false, message: "Please check the Amazon Key on your profile."}, status: 422);return) unless user.mws_key_valid
     pending_pos = pending_po_index.pending_pos
     pending_pos.each do |pending_po|
       vendoritem = pending_po.vendoritem
       seller_sku = pending_po.vendoritem&.seller_sku
-      quantity = pending_po.available_quantity(@warehouse.id)
+      quantity = pending_po.available_quantity
       ppo_bundle_quantity = pending_po.bundle_quantity
 
       if seller_sku.needed_refresh_prep
