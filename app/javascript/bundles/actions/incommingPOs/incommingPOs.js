@@ -217,6 +217,7 @@ export const getPendingPoIndexes = (id) => (dispatch) => {
           item_status: 'Excessive',
           sellable_quantity: '',
           unsellable_quantity: '',
+          warehouse_id: '',
           storeditem_id: vendoritem_id
         }
       })
@@ -242,11 +243,16 @@ export const getPendingPoIndexes = (id) => (dispatch) => {
 }
 
 export const saveQuantities = (value, quantityType, vendoritemId) => (dispatch, getState) => {
-
   const { objectsArr } = getState().incommingPOs || {};
   const obj = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritemId);
   const index = objectsArr.findIndex(({ storeditem_id }) => storeditem_id === vendoritemId);
-  obj[quantityType] = value;
+  if (quantityType == 'location_id') {
+    const values = value.split("-")
+    obj[quantityType] = values[0];
+    obj['warehouse_id'] = values[1];
+  } else {
+    obj[quantityType] = value;
+  }
   objectsArr[index] = obj;
 
   if (objectsArr[index].sellable_quantity && objectsArr[index].location_id) {

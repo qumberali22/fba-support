@@ -118,8 +118,8 @@ class AddToInternalStorageGrid extends Component {
         const { locations, objectsArr } = this.props;
         const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
         const defaultLocation = item.location_id ? locations.find(({ id }) => id === item.location_id) : '';
-        const locat = locations && locations.map(({ pallet, row, id }, index) => {
-          return <Option key={index} value={id}>{pallet}{row}</Option>
+        const locat = locations && locations.map(({ pallet, row, id, warehouse_id }, index) => {
+          return <Option key={index} value={`${id}-${warehouse_id}`}>{pallet}{row}</Option>
         })
 
         return (
