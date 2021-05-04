@@ -461,6 +461,7 @@ Rails.application.routes.draw do
           post :print_mix_2d_barcode
           put :update_remove_mix_2d_label_data
           post :presigned_urls
+          get :pending_work_orders_of_items
         end
         member do
           get :get_bagger
