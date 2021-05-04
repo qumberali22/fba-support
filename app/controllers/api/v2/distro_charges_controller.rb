@@ -96,6 +96,7 @@ class Api::V2::DistroChargesController < ActionController::API
   def mark_as_charged
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].blank?
     @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
+    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", amount: params[:amount].to_f)
     render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
   end
 
