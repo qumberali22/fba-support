@@ -511,7 +511,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls)} />
                 </Tooltip>
 
-
                 {/* {
                       (invoice_approved_at && charged) &&
                       <Tooltip title='Credit Memo'>
@@ -649,6 +648,7 @@ const handleDeleteOrder = (data, props) => {
 };
 
 const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls) => {
+  let disableApprovedButton = false;
   const pdfType = 'simple'
   const pendingPoData = {
     ...data,
@@ -659,11 +659,18 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     pendingPoData,
     isPdfSimple: true,
   });
+  disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
+    if (invoiceItem.warehouse_received_quantity_in_units > 0) {
+      return invoiceItem;
+    }
+  }).length > 0 ? false : true;
+
   setDrawerExtras({
     ...data,
     pdfType,
     balanceDue,
-    invoice_urls
+    invoice_urls,
+    disableApprovedButton
   });
   setInvoicePDF(previewPDF);
   setIsPdfDrawerVisible(true);
