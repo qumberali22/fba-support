@@ -176,7 +176,6 @@ class IncommingPosComponent extends Component {
         locationsForSecondGrid: locations
       })
     })
-
   }
 
 

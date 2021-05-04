@@ -3,6 +3,7 @@ import ReactOnRails from 'react-on-rails';
 import moment from 'moment';
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
+import ErrorCorrectionLevel from '@zxing/library/esm/core/qrcode/decoder/ErrorCorrectionLevel';
 
 export const getCombinedOrders = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().combinedOrders.pagination;
@@ -898,5 +899,38 @@ export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_FAILED' })
+  })
+}
+
+export const getPendingPos = (pending_po_index_id) => (dispatch) => {
+
+  dispatch({ type: 'GET_PENDING_POS_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/pending_pos`,
+    params: {
+      sellable_required: true
+    }
+  }).then(({ data }) => {
+    const { status, pending_po_index, message } = data || {};
+    if (status) {
+
+      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index } })
+    } else {
+      notification.error({
+        message: 'GET PENDING POS',
+        description: message || 'Failed to fetch Pending POs',
+        top: 65
+      });
+      return dispatch({ type: 'GET_PENDING_POS_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'GET PENDING POS',
+      description: error.message || 'Failed to fetch Pending POs',
+      top: 65
+    });
+    return dispatch({ type: 'GET_PENDING_POS_FAILED' })
   })
 }

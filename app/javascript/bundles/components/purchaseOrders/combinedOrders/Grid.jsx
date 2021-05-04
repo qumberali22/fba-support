@@ -559,10 +559,13 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
 }
 
 const openPendinPosDrawer = (props, data, setveiwPendingPos, setPendingPOSData) => {
-  console.log('this is tth: ', { data });
-  const { pending_pos } = data || {};
-  setveiwPendingPos(true);
-  setPendingPOSData(data)
+  const { getPendingPos } = props;
+  const { pending_po_index_id } = data || {};
+  getPendingPos(pending_po_index_id).then(({ payload }) => {
+    const { pending_po_index } = payload || {};
+    setPendingPOSData(pending_po_index);
+    setveiwPendingPos(true);
+  })
 }
 
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {

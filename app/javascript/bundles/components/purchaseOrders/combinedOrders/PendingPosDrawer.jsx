@@ -37,13 +37,13 @@ const getColumnDefinitions = () => {
           headerName: 'Order',
           field: 'order_quantity',
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => value ? value : '0'
         },
         {
           headerName: 'Available in Storage',
           field: 'available_quantity',
           width: 165,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => value ? value : '0'
         }
       ]
     },
@@ -73,14 +73,6 @@ const PendingPoDrawer = (props) => {
     addPendingPosToWorkOrder,
     closePendingPosDrawer
   ) => {
-
-    // const dataToSubmit = pending_pos.map((item) => {
-    //   let itemObj = {
-    //     id: item.id,
-    //     quantity_in_storage: item.available_quantity
-    //   }
-    //   return itemObj;
-    // });
     addPendingPosToWorkOrder(pending_po_index_id).then(() => {
       closePendingPosDrawer();
     })
@@ -103,7 +95,7 @@ const PendingPoDrawer = (props) => {
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <h4>Pending POs </h4>
       </div>
-      <Spin tip='Loading...' spinning={props.fetchingPendingPosDrawerData} style={{ paddingTop: '2rem' }}>
+      <Spin tip='Loading...' spinning={props.addingAddToWorkOrder || props.fetchingPendingPosDrawerData} style={{ paddingTop: '2rem' }}>
         <div className='ag-theme-balham' style={{ height: 'calc(100vh - 160px)' }}>
           <AgGridReact
             reactNext={true}

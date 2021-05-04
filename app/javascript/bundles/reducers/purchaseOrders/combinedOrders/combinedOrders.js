@@ -18,6 +18,7 @@ const initialState = {
   fetchingForCards: false,
   fetchingForMarkingInvoice: false,
   fetchingPendingPosDrawerData: false,
+  addingAddToWorkOrder: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -318,14 +319,28 @@ const combinedOrders = (state = initialState, action) => {
     case 'ADD_ITEMS_TO_WORK_ORDER_REQUEST': {
       return {
         ...state,
-        fetchingPendingPosDrawerData: true
+        addingAddToWorkOrder: true
       }
     }
     case 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS':
     case 'ADD_ITEMS_TO_WORK_ORDER_FAILED': {
       return {
         ...state,
-        fetchingPendingPosDrawerData: false
+        addingAddToWorkOrder: false
+      }
+    }
+    case 'GET_PENDING_POS_REQUEST': {
+      return {
+        ...state,
+        fetchingPendingPosDrawerData: true
+      }
+    }
+    case 'GET_PENDING_POS_SUCCESS':
+    case 'GET_PENDING_POS_FAILED': {
+      return {
+        ...state,
+        fetchingPendingPosDrawerData: false,
+        ...action.payload
       }
     }
     default:
