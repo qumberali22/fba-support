@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Drawer, Spin, Button } from 'antd';
+import { Drawer, Spin, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react'
 
 
@@ -9,14 +9,34 @@ const getColumnDefinitions = () => {
     {
       headerName: 'Description',
       field: 'vendoritem.seller_sku.item_name',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      width: 220,
+      cellRenderer: ({ value, data }) => {
+        const { vendoritem } = data || {};
+        const { vendorasin } = vendoritem || {};
+        const { small_image } = vendorasin || {};
+        return (
+          `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value || 'N/A'}`
+        )
+      }
     },
     {
       headerName: 'Vendor Sku',
       field: 'vendoritem.vendorsku',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Asin',
+      field: 'vendoritem.vendorasin.asin',
+      width: 100,
+      cellRendererFramework: ({ value, data }) => {
+        const { vendoritem } = data || {};
+        const { asin } = vendoritem || {};
+        const finalAsin = value ? value : asin;
+        return (
+          <a href={`https://www.amazon.com/dp/${finalAsin}`} target={'_blank'}>{finalAsin}</a>
+        )
+      }
     },
     {
       headerName: 'UPC',
@@ -114,18 +134,22 @@ const PendingPoDrawer = (props) => {
           />
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem', marginRight: '6rem' }}>
-          <Button
-            type="primary"
-            onClick={
-              () => addItemsToWorkOrder(
-                props.pendingPOS.pending_pos[0].pending_po_index_id,
-                props.addPendingPosToWorkOrder,
-                props.closePendingPosDrawer
-              )
-            }
-          >
-            Add to Work Order
-          </Button>
+          <Tooltip title={props.disableAddToWorkOrderButton ? "None of the items available in storage against this PO." : ""}>
+            <Button
+              type="primary"
+              disabled={props.disableAddToWorkOrderButton}
+              onClick={
+                () => addItemsToWorkOrder(
+                  props.pendingPOS.pending_pos[0].pending_po_index_id,
+                  props.addPendingPosToWorkOrder,
+                  props.closePendingPosDrawer
+                )
+              }
+            >
+              Add to Work Order
+            </Button>
+
+          </Tooltip>
         </div>
       </Spin>
     </Drawer>
