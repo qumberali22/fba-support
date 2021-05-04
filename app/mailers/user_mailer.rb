@@ -440,6 +440,6 @@ class UserMailer < ApplicationMailer
   def pending_items_in_work_orders(user, work_orders_csv)
     @user = user
     attachments["#{@user.full_name}.csv"] = {mime_type: 'text/csv', content: work_orders_csv}
-    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Work Orders Ready for Shipment")
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Your Sales.Support Inventory List")
   end
 end
