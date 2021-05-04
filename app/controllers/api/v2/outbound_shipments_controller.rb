@@ -515,7 +515,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def pending_work_orders_of_items
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     work_orders = OutboundShipment.where(workable_type: "LocationItem", receiver_id: user.id, shipment_id: nil)
-    render json: {success: true, work_orders: work_orders}, status: 200
+    render json: {success: true, total_records: work_orders.count, work_orders: work_orders}, status: 200
   end
 
   def update_remove_mix_2d_label_data
