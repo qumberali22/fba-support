@@ -187,7 +187,7 @@ class Api::V2::LocationsController < ActionController::API
     if loose_box && (quantity > 0)
       stag_qty = quantity * ppo_bundle_quantity
       ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
-      work_order = @location_item.work_orders.create({working_quantity: quantity, vendoritem_id: @location_item.storeditem_id, receiver_id: location_item.warehouse_id, loose_box: true, by_new_flow: true, cost: (quantity * @location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
+      work_order = @location_item.work_orders.create({working_quantity: quantity, vendoritem_id: @location_item.storeditem_id, receiver_id: @location_item.warehouse_id, loose_box: true, by_new_flow: true, cost: (quantity * @location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
       UserMailer.item_added_to_work_order_by_is(warehouse, seller_sku, @location_item&.storeditem&.vendorasin&.asin, quantity, @location_item.location).deliver_now
       render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
       return
