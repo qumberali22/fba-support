@@ -235,7 +235,7 @@ const InvoicePdfPreview = (props) => {
     skipCreditSubCharge,
     fetchingForUpdate,
     subGridApi,
-    nodeReference,
+    nodeReference
   } = props;
   const {
     po_name,
@@ -248,11 +248,14 @@ const InvoicePdfPreview = (props) => {
     sales_confirmation_sent_at: salesConfirmationEmailSentAt,
     invoice_approved_at: invoiceApprovedAt,
     is_skip_surcharge: isSkipSurcharged,
-    invoice_urls
+    invoice_urls,
+    disableApprovedButton
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
   const [isMarkAsChargedInvoiceModalOpen, setMarkAsChargedInvoiceModal] = useState(false);
+
+
   return (
     <div>
       <Drawer
@@ -347,9 +350,12 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
-                  {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
-                </Button>)
+                <Tooltip title='No Invoice against this PO#'>
+                  <Button loading={fetchingForApprove} disabled={invoiceApprovedAt || disableApprovedButton} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
+                    {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
+                  </Button>
+                </Tooltip>
+              )
           }
         </div>
         <PaymentModal

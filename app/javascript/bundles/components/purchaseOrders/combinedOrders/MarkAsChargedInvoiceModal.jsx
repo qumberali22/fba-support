@@ -11,6 +11,9 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
       const { pending_po_index_id: pendingPoIndexId } = drawerExtras;
       const { amount } = values;
 
+      // conso
+      console.log('this is the node reference row: ', nodeReference);
+
       setMarkAsChargedInvoiceModal(false);
       markInvoiceAsCharged({
         amount: round(Number(amount), 2),
@@ -19,14 +22,15 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
         const { success } = payload;
         if (success) {
           const { pendingPoIndex, orderData } = payload;
-          const { charged_amount: amountCharged } = orderData;
+          // const { charged_cost: amountCharged } = orderData;
           const { charged_amount, charged, charged_at } = pendingPoIndex;
 
-          mainGridNodeReference.data.charged_amount = amountCharged;
-          gridApi.refreshCells({
-            rowNodes: [mainGridNodeReference],
-            force: true
-          });
+          // mainGridNodeReference.data.charged_amount = amountCharged;
+          // gridApi.refreshCells({
+          //   rowNodes: [mainGridNodeReference],
+          //   force: true
+          // });
+
 
           nodeReference.data.charged = charged;
           nodeReference.data.charged_amount = charged_amount;
@@ -74,7 +78,7 @@ const InvoiceModal = (props) => {
           <Form onSubmit={(e) => handleSubmit(e, props, setMarkAsChargedInvoiceModal)}>
             <Form.Item style={{ marginBottom: '20px' }} label='Amount' required>
               {getFieldDecorator('amount', {
-                rules: [{ 
+                rules: [{
                   min: 1, type: 'number', required: true, message: 'Please input a valid amount!'
                 }]
               })(

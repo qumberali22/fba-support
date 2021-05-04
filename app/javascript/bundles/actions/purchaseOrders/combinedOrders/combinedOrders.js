@@ -493,6 +493,7 @@ export const markInvoiceAsCharged = ({
       order_data: orderData
     } = data;
     if (success) {
+
       notification.success({
         message: 'Mark Invoice as Charged',
         description: 'Invoice Marked as Charged successfully!',

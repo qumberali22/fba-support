@@ -22,16 +22,16 @@ const formatAmount = (amount) => {
 const getColumnDefinitions = (props) => {
   return [
     {
-      headerName: 'Action Type',
-      field: 'action_type',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
-      headerName: 'Action Time',
+      headerName: 'Date',
       field: 'action_time',
       width: 150,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
+      headerName: 'Action',
+      field: 'action_type',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Credit',
