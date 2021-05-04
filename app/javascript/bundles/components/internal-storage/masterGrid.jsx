@@ -685,11 +685,11 @@ class Grid extends React.Component {
     getExportProducts().then(({ products }) => {
       if (!products || !products.length) return;
 
+
       const columns = this.columnApi
         .getAllDisplayedColumns()
         .map(({ colDef }) => colDef)
         .filter(({ headerName }) => headerName && headerName !== 'Actions');
-
       exportAsXlsx({
         gridData: products,
         columns,
