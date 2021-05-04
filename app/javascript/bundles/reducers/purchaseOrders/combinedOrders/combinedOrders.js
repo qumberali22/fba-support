@@ -19,6 +19,7 @@ const initialState = {
   fetchingForMarkingInvoice: false,
   fetchingPendingPosDrawerData: false,
   addingAddToWorkOrder: false,
+  disableAddToWorkOrderButton: false,
   total_records: 0,
   filters: [],
   pagination: {

@@ -916,10 +916,16 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
       sellable_required: true
     }
   }).then(({ data }) => {
+    let disableAddToWorkOrderButton = false;
     const { status, pending_po_index, message } = data || {};
+    const { pending_pos } = pending_po_index[0] || {}
     if (status) {
 
-      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_po_index[0] } })
+      const validPendingPO = pending_pos.filter(({ available_quantity }) => available_quantity !== 0);
+      validPendingPO.length > 0 ? disableAddToWorkOrderButton = false : disableAddToWorkOrderButton = true;
+
+
+      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_po_index[0], disableAddToWorkOrderButton } })
     } else {
       notification.error({
         message: 'GET PENDING POS',
