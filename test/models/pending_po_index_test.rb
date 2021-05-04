@@ -37,6 +37,7 @@
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
+#  marked_as_hide             :boolean          default(FALSE)
 #
 # Indexes
 #

@@ -78,6 +78,7 @@
 #  referral_code                    :string(255)
 #  referral_id                      :integer
 #  with_new_qb_account              :boolean          default(FALSE)
+#  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
 #
 # Indexes

@@ -37,6 +37,7 @@
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
+#  marked_as_hide             :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -114,7 +115,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def as_json(opt = {})
-    super.except("created_at","updated_at").tap do |hash|
+    super.tap do |hash|
       hash[:vendor] = vendor.as_json
       hash[:company] = company_address.try(:addressable)
       hash[:ship_from] = vendor_address
