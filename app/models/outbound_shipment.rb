@@ -565,4 +565,10 @@ class OutboundShipment < ApplicationRecord
 
     vendoritem.seller_sku.stranded_reason
   end
+
+  def location
+    return "N/A" if workable.nil? || workable_type != 'LocationItem'
+
+    "#{workable.location.row} - #{workable.location.pallet}"
+  end
 end
