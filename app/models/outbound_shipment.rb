@@ -569,6 +569,6 @@ class OutboundShipment < ApplicationRecord
   def location
     return "N/A" if workable.nil? || workable_type != 'LocationItem'
 
-    "#{workable.location.row} - #{workable.location.pallet}"
+    "#{workable.location.pallet} #{workable.location.row}"
   end
 end
