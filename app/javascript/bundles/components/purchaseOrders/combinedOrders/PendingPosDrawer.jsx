@@ -118,7 +118,7 @@ const PendingPoDrawer = (props) => {
             type="primary"
             onClick={
               () => addItemsToWorkOrder(
-                props.pendingPOS.pending_po_index_id,
+                props.pendingPOS.pending_pos[0].pending_po_index_id,
                 props.addPendingPosToWorkOrder,
                 props.closePendingPosDrawer
               )

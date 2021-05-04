@@ -916,7 +916,7 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
     const { status, pending_po_index, message } = data || {};
     if (status) {
 
-      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index } })
+      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_po_index[0] } })
     } else {
       notification.error({
         message: 'GET PENDING POS',
