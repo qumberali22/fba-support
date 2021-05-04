@@ -893,9 +893,12 @@ export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
       return dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_FAILED' })
     }
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     notification.error({
       message: 'ADD ITEMS TO WORK ORDER',
-      description: error.message || 'Failed to add items',
+      description: message || error.message || 'Failed to add items',
       top: 65
     });
     return dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_FAILED' })
