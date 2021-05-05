@@ -7,7 +7,7 @@ export const getCreditCards = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://localhost:4000/api/v1/credit_card/all`,
+    url: `${process.env.AO_API_URL}/credit_card/all`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -36,7 +36,7 @@ export const addCreditCard = (values) => (dispatch, getState) => {
   dispatch({ type: 'ADDING_CREDIT_CARD_REQUEST' });
   return axios({
     method: 'POST',
-    url: `http://localhost:4000/api/v1/credit_card/add`,
+    url: `${process.env.AO_API_URL}/credit_card/add`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -65,7 +65,7 @@ export const updateCreditCard = (values) => (dispatch, getState) => {
   dispatch({ type: 'UPDATING_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'PUT',
-    url: `http://localhost:4000/api/v1/credit_card/update/${values.id}`,
+    url: `${process.env.AO_API_URL}/credit_card/update/${values.id}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -94,7 +94,7 @@ export const deleteCreditCard = (cardId) => (dispatch, getState) => {
   dispatch({ type: 'DELETE_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'DELETE',
-    url: `http://localhost:4000/api/v1/credit_card/${cardId}`,
+    url: `${process.env.AO_API_URL}/credit_card/${cardId}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -124,7 +124,7 @@ export const getAddresses = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_ADDRESS_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://localhost:4000/api/v1/address/all`,
+    url: `${process.env.AO_API_URL}/address/all`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -155,7 +155,7 @@ export const addAddress = (values) => (dispatch, getState) => {
   dispatch({ type: 'CREATING_ADDRESS_REQUEST' })
   return axios({
     method: 'POST',
-    url: `http://localhost:4000/api/v1/address/add`,
+    url: `${process.env.AO_API_URL}/address/add`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -184,7 +184,7 @@ export const updateAddress = (values) => (dispatch, getState) => {
   dispatch({ type: 'UPDATING_ADDRESS_REQUEST' })
   return axios({
     method: 'PUT',
-    url: `http://localhost:4000/api/v1/address/update/${values.id}`,
+    url: `${process.env.AO_API_URL}/address/update/${values.id}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -213,7 +213,7 @@ export const deleteAddress = (addressId) => (dispatch, getState) => {
   dispatch({ type: 'DELETE_ADDRESS_REQUEST' })
   return axios({
     method: 'DELETE',
-    url: `http://localhost:4000/api/v1/address/${addressId}`,
+    url: `${process.env.AO_API_URL}/address/${addressId}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },

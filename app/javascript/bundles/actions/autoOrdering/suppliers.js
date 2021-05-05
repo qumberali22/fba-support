@@ -7,7 +7,7 @@ export const getSuppliers = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_SUPPLIER_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://localhost:4000/api/v1/supplier/all`,
+    url: `${process.env.AO_API_URL}/supplier/all`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -33,7 +33,7 @@ export const addSupplier = (values) => (dispatch, getState) => {
   dispatch({ type: 'ADDING_SUPPLIER_REQUEST' });
   return axios({
     method: 'POST',
-    url: `http://localhost:4000/api/v1/supplier/add`,
+    url: `${process.env.AO_API_URL}/supplier/add`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -63,7 +63,7 @@ export const updateSupplier = (values) => (dispatch, getState) => {
   dispatch({ type: 'UPDATING_SUPPLIER_REQUEST' })
   return axios({
     method: 'PUT',
-    url: `http://localhost:4000/api/v1/supplier/update/${values.id}`,
+    url: `${process.env.AO_API_URL}/supplier/update/${values.id}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -92,7 +92,7 @@ export const getSupplierSetting = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_SUPPLIER_SETTING_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://localhost:4000/api/v1/supplier_setting/all`,
+    url: `${process.env.AO_API_URL}/supplier_setting/all`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -118,7 +118,7 @@ export const addSupplierSetting = (values) => (dispatch, getState) => {
   dispatch({ type: 'ADDING_SUPPLIER_SETTING_REQUEST' });
   return axios({
     method: 'POST',
-    url: `http://localhost:4000/api/v1/supplier_setting/add`,
+    url: `${process.env.AO_API_URL}/supplier_setting/add`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -148,7 +148,7 @@ export const updateSupplierSetting = (values) => (dispatch, getState) => {
   dispatch({ type: 'UPDATING_SUPPLIER_SETTING_REQUEST' })
   return axios({
     method: 'PUT',
-    url: `http://localhost:4000/api/v1/supplier_setting/update/${values.id}`,
+    url: `${process.env.AO_API_URL}/supplier_setting/update/${values.id}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },

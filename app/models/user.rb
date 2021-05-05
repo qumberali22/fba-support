@@ -780,7 +780,7 @@ class User < ApplicationRecord
       consumerKey: walmart_consumer_key,
       secretKey: walmart_secret_key
     }
-    response = HTTParty.post("#{ENV['BASE_URL_FOR_AUTO_ORDERING']}/api/v1/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
     if response.parsed_response["success"]
       update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
       return true

@@ -6,7 +6,7 @@ export const getCredentials = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://localhost:4000/api/v1/target_account/all`,
+    url: `${process.env.AO_API_URL}/target_account/all`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -32,7 +32,7 @@ export const addCredential = (values) => (dispatch, getState) => {
   dispatch({ type: 'ADDING_BUYING_CREDENTIALS_REQUEST' });
   return axios({
     method: 'POST',
-    url: `http://localhost:4000/api/v1/target_account/add`,
+    url: `${process.env.AO_API_URL}/target_account/add`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -61,7 +61,7 @@ export const updateCredential = (values) => (dispatch, getState) => {
   dispatch({ type: 'UPDATING_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'PUT',
-    url: `http://localhost:4000/api/v1/target_account/update/${values.id}`,
+    url: `${process.env.AO_API_URL}/target_account/update/${values.id}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     },
@@ -90,7 +90,7 @@ export const deleteCredential = (cardId) => (dispatch, getState) => {
   dispatch({ type: 'DELETE_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'DELETE',
-    url: `http://localhost:4000/api/v1/target_account/${cardId}`,
+    url: `${process.env.AO_API_URL}/target_account/${cardId}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }

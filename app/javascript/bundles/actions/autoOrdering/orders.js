@@ -7,7 +7,7 @@ export const getOrders = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_ORDERS_REQUEST' })
   return axios({
     method: 'GET',
-    url: `http://localhost:4000/api/v1/order/all`,
+    url: `${process.env.AO_API_URL}/order/all`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }

@@ -97,7 +97,17 @@ class SuppliersDetailForm extends Component {
 
     componentDidMount() {
         const { setFieldsValue } = this.props.form;
-        const { getSupplierSetting } = this.props;
+        const { getSupplierSetting, getSuppliers } = this.props;
+
+        getSuppliers().then(() => {
+            const { supplier } = this.props.suppliers;
+
+            if (supplier) {
+                setFieldsValue({
+                    ...supplier
+                });
+            }
+        });
 
         getSupplierSetting().then(() => {
             const { setting } = this.props.suppliers;
@@ -122,6 +132,7 @@ class SuppliersDetailForm extends Component {
                     });
                 } else {
                     addSupplierSetting({ ...values, supplierId: suppliers.supplier.id}).then(() => {
+                        getSupplierSetting();
                         this.setState({ updating: false });
                     });
                 }
