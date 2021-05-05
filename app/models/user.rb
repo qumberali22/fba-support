@@ -775,18 +775,20 @@ class User < ApplicationRecord
   end
 
   def update_auto_ordering_auth_token
-    payload = {
-      email: email,
-      consumerKey: walmart_consumer_key,
-      secretKey: walmart_secret_key
-    }
-    response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-    if response.parsed_response["success"]
-      update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
-      return true
-    else
-      errors.add(:base, response.parsed_response["message"])
-      return false
+    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+      payload = {
+        email: email,
+        consumerKey: walmart_consumer_key,
+        secretKey: walmart_secret_key
+      }
+      response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      if response.parsed_response["success"]
+        update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
+        return true
+      else
+        errors.add(:base, response.parsed_response["message"])
+        return false
+      end
     end
   end
 
