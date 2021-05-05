@@ -533,8 +533,8 @@ class Grid extends React.Component {
               </Button>
 
             </Tooltip>
-            {showAddToWorkOrderButton()}
-            {showRelabelButton()}
+            {userId == 8 ? null : showAddToWorkOrderButton()}
+            {userId == 8 ? null : showRelabelButton()}
             {showRemoveButton()}
           </Group>
         );
