@@ -281,6 +281,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     ((render json: {success: false, message: "This Purchase Order does not belongs to the Public Warehouse. You can not fulfill it."}, status: 422);return) unless pending_po_index&.company_address&.owner_address
     user = pending_po_index&.vendor.user
     ((render json: {success: false, message: "Please check the Amazon Key on your profile."}, status: 422);return) unless user.mws_key_valid
+    warehouse_id = pending_po_index&.company_address&.addressable&.users&.where(role_id: [1,3])&.last&.id
     pending_pos = pending_po_index.pending_pos
     pending_pos.each do |pending_po|
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
@@ -300,8 +301,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       end
 
       if quantity > 0
-        location_item = LocationItem.joins(:storeditem).where(vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).first
-        next if location_item.blank?
+        location_item = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).last
+        location_item = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id).where("vendorasins.asin = ?", pending_po&.vendoritem&.vendorasin&.asin).last if location_item.nil?
+        next if location_item.nil?
 
         location_item.update_staging_quantity(stag_qty = quantity * ppo_bundle_quantity)
         work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})

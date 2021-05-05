@@ -285,8 +285,8 @@ class PendingPo < ApplicationRecord
 
   def available_quantity
     warehouse_id = pending_po_index&.company_address&.addressable&.users&.where(role_id: [1,3])&.last&.id
-    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).first&.sellable_quantity
-    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).first&.sellable_quantity if sellable_quantity.nil?
+    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).last&.sellable_quantity
+    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).last&.sellable_quantity if sellable_quantity.nil?
     return 0 if sellable_quantity.nil?
 
     sellable_quantity = sellable_quantity.to_i > order_quantity ? order_quantity : sellable_quantity.to_i
