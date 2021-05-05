@@ -378,8 +378,7 @@ class GenerateFileOutputService
   def self.catculate_distro_cost(ppoi, cost_type = 'order')
     order_cost = 0.0
     ppoi.pending_pos.each do |ppo|
-      asin_with_cost = ppo.vendorasin&.asin_with_costs&.find_by(order_id: ppoi.order_id)
-      order_cost += asin_with_cost&.cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)  if asin_with_cost
+      order_cost += ppo.distro_cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)
     end
     order_cost.round(2)
   end

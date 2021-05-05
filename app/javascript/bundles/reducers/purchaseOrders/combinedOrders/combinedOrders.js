@@ -240,6 +240,12 @@ const combinedOrders = (state = initialState, action) => {
         total_records
       };
     }
+    case 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
     case 'GET_STATS_BY_ORDER_ID_FAILED': {
       return {
         ...state,

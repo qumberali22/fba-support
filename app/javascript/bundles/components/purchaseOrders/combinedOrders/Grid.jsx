@@ -49,6 +49,7 @@ let subGridApi;
 
 let orderIdValue;
 let parentGridNodeReference;
+let nodeToBeUpdated;
 
 const formatAmount = (amount) => {
   let value = 0;
@@ -174,7 +175,7 @@ const openPaymentHistory = (props, data, setOpenPaymentHistoryDrawer, getPayment
   getPaymentHistoryDetails(pending_po_index_id)
 }
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen) => {
   return [
     {
       headerName: 'PO #',
@@ -472,6 +473,11 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Tooltip title="View Payment History">
                   <Button size="small" icon="dollar" onClick={() => openPaymentHistory(props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, pending_po_index_id)} />
                 </Tooltip>
+                <Tooltip title="Edit Distro Cost">
+                  <Button size="small" onClick={() => openPendingPoDrawer(props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node)}>
+                    <Icon type="edit" />
+                  </Button>
+                </Tooltip>
                 <Tooltip title='Sales Confirmation'>
                   <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                     <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
@@ -527,6 +533,19 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
     }
   ]
 }
+
+const openPendingPoDrawer = (props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node) => {
+  nodeToBeUpdated = node;
+  const { pending_pos, po_name } = data || {};
+  setDrawerExtras({
+    drawerTitle: po_name || 'N/A',
+    pending_pos: pending_pos
+  });
+  setIsPendingPoDrawerOpen(true);
+}
+
+
+
 const handleClicked = (invoice_urls) => {
 
   const promises = invoice_urls && invoice_urls.map((url) => {
@@ -740,12 +759,22 @@ const handleReconExportAsXslx = (props, data) => {
   });
 };
 
-const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras) => {
-  const { resetPendingPoAsins } = props;
+const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, drawerExtras) => {
+  const { setKeywordFilter, getStatsByOrderId } = props;
+  const { drawerTitle } = drawerExtras || {}
 
-  resetPendingPoAsins();
-  setIsPendingPoDrawerOpen(false);
-  setDrawerExtras({});
+  setKeywordFilter(drawerTitle);
+  getStatsByOrderId(drawerTitle).then(({ payload }) => {
+    const { records } = payload || {}
+
+    nodeToBeUpdated.data = records[0];
+    subGridApi.redrawRows({
+      rowNodes: [nodeToBeUpdated]
+    });
+
+    setIsPendingPoDrawerOpen(false);
+    setDrawerExtras({});
+  })
 };
 
 const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference) => {
@@ -916,7 +945,7 @@ const Grid = (props) => {
 
   // const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen)
 
 
   useEffect(() => {
@@ -1014,14 +1043,16 @@ const Grid = (props) => {
         />
         <PendingPoDrawer
           getStatsByOrderId={getStatsByOrderId}
-          mainGridApi={gridApi}
+          // mainGridApi={gridApi}
+          mainGridApi={subGridApi}
           mainGridNodeReference={mainGridNodeReference}
           drawerExtras={drawerExtras}
           updateDistroCost={updateDistroCost}
           pendingPoIndices={asins}
           fetchingPendingPoIndices={fetchingUniqueAsins}
           isPendingPoDrawerOpen={isPendingPoDrawerOpen}
-          closeDrawer={() => closePendingPoDrawer(props, setIsPendingPoDrawerOpen, setDrawerExtras)}
+          closeDrawer={() => closePendingPoDrawer(props, setIsPendingPoDrawerOpen, setDrawerExtras, drawerExtras)}
+          {...props}
         />
         <CreditSummayDrawer
           drawerExtras={drawerExtras}

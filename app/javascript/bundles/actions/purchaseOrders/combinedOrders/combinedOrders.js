@@ -698,7 +698,7 @@ export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = () => (dispatch, getState) => {
+export const getStatsByOrderId = (title = '') => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().combinedOrders.pagination;
   const { filters, sortOptions } = getState().combinedOrders;
 
@@ -715,7 +715,11 @@ export const getStatsByOrderId = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
+    if (filters.filter((obj) => obj.value == title).length > 0) {
+      return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE', payload: data });
+    } else {
+      return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
+    }
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
@@ -727,31 +731,32 @@ export const getStatsByOrderId = () => (dispatch, getState) => {
   });
 };
 
-export const updateDistroCost = ({ id, orderId, distroCost }) => (dispatch) => {
+export const updateDistroCost = ({ id, distroCost }) => (dispatch) => {
   dispatch({ type: 'UPDATE_DISTRO_COST_REQUEST' });
   return axios({
     method: 'put',
-    url: `/api/v2/vendor_asins/${id}/update_distro_cost`,
+    url: `/api/v2/pending_pos/${id}`,
     params: {
-      cost: distroCost,
-      order_id: orderId
+      pending_po: {
+        distro_cost: distroCost
+      }
     }
   }).then(({ data }) => {
-    const { status, message } = data;
-    if (status) {
-      const { asin_with_cost: asinWithCost } = data;
+    const { success, message } = data;
+    if (success) {
+      const { pending_po } = data;
       notification.success({
         message: 'UPDATE DISTRO COST',
-        description: message,
+        description: message || 'Distro Cost Updated',
         top: 65,
         duration: 5
       });
-      return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: asinWithCost });
+      return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: pending_po });
     }
 
     notification.warning({
       message: 'UPDATE DISTRO COST',
-      description: message,
+      description: message || 'Failed To Update Distro Cost',
       top: 65,
       duration: 5
     });
