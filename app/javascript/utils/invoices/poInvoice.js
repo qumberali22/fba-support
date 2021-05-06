@@ -157,12 +157,23 @@ const getMappedInvoiceItems = ({
   isSubChargeSkipped
 }) => {
 
-  const validProducts = pendingPos.filter((invoiceItem) => {
-    const { warehouse_received_quantity_in_units } = invoiceItem;
-    if (warehouse_received_quantity_in_units > 0) {
-      return invoiceItem;
-    }
-  });
+  console.log('these are the pendingPos: ', pendingPos, isPdfSimple);
+  let validProducts = [];
+  if (isPdfSimple) {
+    validProducts = pendingPos.filter((invoiceItem) => {
+      const { warehouse_received_quantity_in_units } = invoiceItem;
+      if (warehouse_received_quantity_in_units > 0) {
+        return invoiceItem;
+      }
+    });
+  } else {
+    validProducts = pendingPos.filter((invoiceItem) => {
+      const { order_quantity } = invoiceItem;
+      if (order_quantity > 0) {
+        return invoiceItem;
+      }
+    });
+  }
 
   let tableRow = {};
 

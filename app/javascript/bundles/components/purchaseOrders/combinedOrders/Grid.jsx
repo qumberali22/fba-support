@@ -764,6 +764,7 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   const { drawerTitle } = drawerExtras || {}
 
   setKeywordFilter(drawerTitle);
+  setIsPendingPoDrawerOpen(false);
   getStatsByOrderId(drawerTitle).then(({ payload }) => {
     const { records } = payload || {}
 
@@ -772,7 +773,6 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
       rowNodes: [nodeToBeUpdated]
     });
 
-    setIsPendingPoDrawerOpen(false);
     setDrawerExtras({});
   })
 };
