@@ -32,6 +32,12 @@ const incommingPOs = (state = initialState, action) => {
         disableAddToInternalStorage: true
       }
     }
+    case 'RESET_PERSISTED_STATE': {
+      return {
+        ...state,
+        objectsArr: []
+      }
+    }
     case 'STATE_PERSIST_ENABLE_BUTTON': {
       return {
         ...state,

@@ -237,6 +237,14 @@ class IncommingPosComponent extends Component {
     resizable: true
   }
 
+  closeInternalStorageDrawer = () => {
+    const { resetPersistedState } = this.props;
+    this.setState({
+      addToWorkModalOpen: false
+    });
+    resetPersistedState();
+  }
+
   render() {
     const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats, stats } = this.props;
     const { checked_in_pos, checked_in_today, checked_in_units, received_today } = stats || {};
@@ -359,7 +367,8 @@ class IncommingPosComponent extends Component {
         <AddToInternalStorageGrid
           {...this.state}
           {...this.props}
-          closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
+          // closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
+          closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
         />
       </div >
     )

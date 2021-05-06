@@ -81,11 +81,17 @@ class AddToInternalStorageGrid extends Component {
             const { vendoritem_id } = data || {};
             const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
             return (
-              <InputNumber
-                defaultValue={item.sellable_quantity}
-                onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
-                size="small"
-              />
+              item ?
+                <InputNumber
+                  defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
+                  onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
+                  size="small"
+                /> :
+                <InputNumber
+                  // defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
+                  onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
+                  size="small"
+                />
             )
           }
         },
@@ -99,11 +105,17 @@ class AddToInternalStorageGrid extends Component {
             const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id)
 
             return (
-              <InputNumber
-                defaultValue={item.unsellable_quantity}
-                onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
-                size="small"
-              />
+              item ?
+                <InputNumber
+                  defaultValue={item.unsellable_quantity}
+                  onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
+                  size="small"
+                /> :
+                <InputNumber
+                  // defaultValue={item.unsellable_quantity}
+                  onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
+                  size="small"
+                />
             )
           }
         }
@@ -117,7 +129,7 @@ class AddToInternalStorageGrid extends Component {
         const { vendoritem_id } = data || {};
         const { locations, objectsArr } = this.props;
         const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
-        const defaultLocation = item.location_id ? locations.find(({ id }) => id === item.location_id) : '';
+        const defaultLocation = item && item.location_id ? locations.find(({ id }) => id === item.location_id) : '';
         const locat = locations && locations.map(({ pallet, row, id, warehouse_id }, index) => {
           return <Option key={index} value={`${id}-${warehouse_id}`}>{pallet}{row}</Option>
         })
@@ -195,11 +207,12 @@ class AddToInternalStorageGrid extends Component {
     })
   };
 
-  addToInternalStorage = (userId) => {
-    const { savePendingPos, closeAddToInternalStorageDrawer } = this.props;;
-    savePendingPos(userId).then(({ status }) => {
+  addToInternalStorage = (userId, rowId) => {
+    const { savePendingPos, closeAddToInternalStorageDrawer, getAddresses } = this.props;;
+    savePendingPos(userId, rowId).then(({ status }) => {
       if (status == 200) {
-        closeAddToInternalStorageDrawer()
+        closeAddToInternalStorageDrawer();
+        getAddresses();
       }
     });
   }
@@ -214,6 +227,7 @@ class AddToInternalStorageGrid extends Component {
     const { id: userId } = user || {}
     const { openModal } = this.state;
     const { getFieldDecorator } = form;
+
     return (
       <div id="mainDivForAddToInternalStorageGrid-base">
         <Drawer
@@ -262,7 +276,13 @@ class AddToInternalStorageGrid extends Component {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem', marginRight: '6rem' }}>
               <Tooltip title={disableAddToInternalStorage ? "Sellable and Location feild is require.Please fill these feilds." : ""}>
-                <Button disabled={disableAddToInternalStorage} type="primary" onClick={() => this.addToInternalStorage(userId)}>Add to Internal Storage</Button>
+                <Button
+                  disabled={disableAddToInternalStorage}
+                  type="primary"
+                  onClick={() => this.addToInternalStorage(userId, rowId)}
+                >
+                  Add to Internal Storage
+              </Button>
               </Tooltip>
             </div>
           </Spin>
@@ -311,11 +331,7 @@ class AddToInternalStorageGrid extends Component {
                   </div>
                 </div>
               </Form>
-
             </div>
-            {/* <h2>
-              what the hell is this
-            </h2> */}
           </Modal>
         </Drawer>
       </div>

@@ -263,7 +263,7 @@ export const saveQuantities = (value, quantityType, vendoritemId) => (dispatch, 
 
 }
 
-export const savePendingPos = (user_id) => (dispatch, getState) => {
+export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
   const { objectsArr } = getState().incommingPOs;
   let pending_pos_to_go = [];
   objectsArr.forEach((item) => {
@@ -276,7 +276,7 @@ export const savePendingPos = (user_id) => (dispatch, getState) => {
   dispatch({ type: 'PENDING_POS_SAVED_REQUEST' });
   return axios({
     method: 'POST',
-    url: '/api/v2/pending_po_indices/add_items_to_internal_storage',
+    url: `/api/v2/pending_po_indices/${rowId}/add_items_to_internal_storage`,
     data: {
       user_id,
       location_items: pending_pos_to_go
@@ -309,4 +309,8 @@ export const savePendingPos = (user_id) => (dispatch, getState) => {
     dispatch({ type: 'PENDING_POS_SAVED_FAILED' });
     return { status: 404 }
   })
+}
+
+export const resetPersistedState = () => (dispatch) => {
+  dispatch({ type: 'RESET_PERSISTED_STATE' })
 }

@@ -162,7 +162,7 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
   }
 };
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setveiwPendingPos, setPendingPOSData) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
   return {
     detailGridOptions: {
       defaultColDef: {
@@ -419,7 +419,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           width: 190,
           cellRendererFramework: (params) => {
             const { data, node } = params;
-            const { charged, invoice_approved_at } = data;
+            const { charged, invoice_approved_at, fulfilled_to_work_order } = data;
             return (
               <div style={{ textAlign: 'center' }}>
                 {
@@ -445,12 +445,13 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Button>
                     </Tooltip>
                     {
-                      <Tooltip title="View Pending POS">
+                      <Tooltip title={fulfilled_to_work_order ? "The PO is Fulfilled to Work Order" : "View Pending POS"}>
                         <Button
                           style={{ marginLeft: '5px' }}
                           icon="unordered-list"
+                          disabled={fulfilled_to_work_order}
                           size="small"
-                          onClick={() => openPendinPosDrawer(props, data, setveiwPendingPos, setPendingPOSData)}
+                          onClick={() => openPendinPosDrawer(props, data, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)}
                         />
                       </Tooltip>
                     }
@@ -558,13 +559,14 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
   });
 }
 
-const openPendinPosDrawer = (props, data, setveiwPendingPos, setPendingPOSData) => {
+const openPendinPosDrawer = (props, data, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
   const { getPendingPos } = props;
   const { pending_po_index_id } = data || {};
+  setPendingPoIndexId(pending_po_index_id);
+  setveiwPendingPos(true);
   getPendingPos(pending_po_index_id).then(({ payload }) => {
     const { pending_po_index } = payload || {};
     setPendingPOSData(pending_po_index);
-    setveiwPendingPos(true);
   })
 }
 
@@ -1126,6 +1128,7 @@ const Grid = (props) => {
   const [mainGridNodeReference, setMainGridNodeReference] = useState({});
   const [veiwPendingPos, setveiwPendingPos] = useState(false);
   const [pending_pos_data, setPendingPOSData] = useState([]);
+  const [pending_po_index_id, setPendingPoIndexId] = useState("");
 
   const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
   useEffect(() => {
@@ -1165,7 +1168,7 @@ const Grid = (props) => {
               <AgGridReact
                 reactNext={true}
                 masterDetail
-                detailCellRendererParams={() => detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setveiwPendingPos, setPendingPOSData)}
+                detailCellRendererParams={() => detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)}
                 icons={{
                   groupExpanded: '<i class="fa fa-minus-circle"/>',
                   groupContracted: '<i class="fa fa-plus-circle"/>'
@@ -1251,6 +1254,7 @@ const Grid = (props) => {
           visible={veiwPendingPos}
           closePendingPosDrawer={() => setveiwPendingPos(false)}
           pendingPOS={pending_pos_data}
+          // pending_po_index_id={pending_po_index_id}
           {...props}
         />
         <InvoicePdfDrawer
