@@ -284,12 +284,17 @@ class PendingPo < ApplicationRecord
   end
 
   def available_quantity
-    warehouse_id = pending_po_index&.company_address&.addressable&.users&.where(role_id: [1,3])&.last&.id
-    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).last&.sellable_quantity
-    sellable_quantity = LocationItem.joins(storeditem: :vendorasin).where(warehouse_id: warehouse_id, user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).last&.sellable_quantity if sellable_quantity.nil?
-    return 0 if sellable_quantity.nil?
+    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).where("sellable_quantity > ?", 0)
+    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+    return 0 if location_items.blank?
+    sellable_quantity = 0
+    location_items.each do |location_item|
+      quantity = location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % bundle_quantity)
+      sellable_quantity += quantity
+    end
+    return 0 if sellable_quantity.zero?
 
-    sellable_quantity = sellable_quantity.to_i > order_quantity ? order_quantity : sellable_quantity.to_i
+    sellable_quantity > order_quantity ? order_quantity : sellable_quantity
   end
 
   def profit

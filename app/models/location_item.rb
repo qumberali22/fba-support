@@ -114,4 +114,10 @@ class LocationItem < ApplicationRecord
     end
   end
 
+  def update_sellable_quantity(quantity)
+    total_staging_quantity = (staging_quantity || 0) + quantity
+    total_sellable_quantity = (sellable_quantity || 0) - quantity
+    update(sellable_quantity: total_sellable_quantity , staging_quantity: total_staging_quantity)
+  end
+
 end

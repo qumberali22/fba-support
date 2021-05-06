@@ -277,18 +277,19 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def add_items_to_work_order
     pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
-
-    ((render json: {success: false, message: "This Purchase Order does not belongs to the Public Warehouse. You can not fulfill it."}, status: 422);return) unless pending_po_index&.company_address&.owner_address
     user = pending_po_index&.vendor.user
     ((render json: {success: false, message: "Please check the Amazon Key on your profile."}, status: 422);return) unless user.mws_key_valid
-    warehouse_id = pending_po_index&.company_address&.addressable&.users&.where(role_id: [1,3])&.last&.id
+
     pending_pos = pending_po_index.pending_pos
     pending_pos.each do |pending_po|
+      total_quantity = pending_po.available_quantity
+      next if total_quantity.zero?
+
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       vendoritem = pending_po.vendoritem
       seller_sku = pending_po.vendoritem&.seller_sku
-      quantity = pending_po.available_quantity
       ppo_bundle_quantity = pending_po.bundle_quantity
+      total_quantity *= ppo_bundle_quantity
 
       if seller_sku.needed_refresh_prep
         update_prepinstructions(seller_sku.id)
@@ -300,15 +301,19 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         seller_sku.reload
       end
 
-      if quantity > 0
-        location_item = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).last
-        location_item = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id).where("vendorasins.asin = ?", pending_po&.vendoritem&.vendorasin&.asin).last if location_item.nil?
-        next if location_item.nil?
+      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC")
+      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id).where("vendorasins.asin = ?", pending_po&.vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") if location_items.blank?
+      next if location_items.blank?
 
-        location_item.update_staging_quantity(stag_qty = quantity * ppo_bundle_quantity)
-        work_order = location_item.work_orders.create({working_quantity: quantity, vendoritem_id: location_item.storeditem_id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
+      location_items.each do |location_item|
+        break if total_quantity <= 0 || location_item.sellable_quantity.zero?
+        quantity = total_quantity  <= location_item.sellable_quantity ? total_quantity : location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % ppo_bundle_quantity)
+        location_item.update_sellable_quantity(quantity)
+        work_order = location_item.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: location_item.storeditem_id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
+        total_quantity = total_quantity - quantity
       end
     end
+    pending_po_index.update(fulfilled_to_work_order: true)
     render json: {success: true, message: 'Added to Work Orders successfully! '}
   end
 
