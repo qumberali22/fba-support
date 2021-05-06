@@ -87,7 +87,8 @@ class PendingPoIndex < ApplicationRecord
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
                                             OR lower(users.first_name) LIKE lower(:search)
-                                            OR lower(users.email) LIKE lower(:search)",
+                                            OR lower(users.email) LIKE lower(:search)
+                                            OR lower(tracking_number) LIKE lower(:search)",
                                             search: "%#{keyword}%")
                                   }
 

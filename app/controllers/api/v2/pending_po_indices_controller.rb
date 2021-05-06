@@ -272,7 +272,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     filters.each do |filter|
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
-      pending_po_indices = pending_po_indices.where(tracking_number: filter[:value])  if filter[:field] == "tracking_number" && filter[:value]
     end
 
     render json: {
