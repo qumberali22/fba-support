@@ -353,6 +353,7 @@ class GenerateFileOutputService
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
     data_set["pending_po_index_id"] = ppoi&.id
+    data_set["fulfilled_to_work_order"] = ppoi&.fulfilled_to_work_order
     data_set["charged"] = ppoi&.charged
     data_set["charged_amount"] = ppoi&.charged_amount
     data_set["charged_by_card"] = ppoi&.charged_by_card
