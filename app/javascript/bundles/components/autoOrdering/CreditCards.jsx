@@ -67,25 +67,43 @@ class CreditCardsGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Id',
-      field: 'id',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
       headerName: 'Card Holder Name',
       field: 'cardHolderName',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-      // cellRendererFramework: ({ value, data }) => {
-      //   const { source_path } = data || {};
-      //   return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
-      // }
     }, {
-      headerName: 'Address Line 1',
-      field: 'address.title',
-      width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-      // cellRenderer: ({ value }) => this.formatAmount(value)
+      headerName: 'Associated Address',
+      children: [{
+        headerName: 'Name',
+        field: 'address.title',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 1',
+        field: 'address.addressLine1',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 2',
+        field: 'address.addressLine2',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Zip Code',
+        field: 'address.zipCode',
+        width: 80,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'City',
+        field: 'address.city',
+        width: 90,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'State',
+        field: 'address.state',
+        width: 70,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }]
     },
     {
       headerName: 'Actions',
@@ -202,7 +220,7 @@ class CreditCardsGrid extends React.Component {
             </Button>
           ]}
         />
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 36px - 98px)', pading: '10px' }}>
+        <div className="ag-theme-balham" style={{ height: 'calc(100% - 54px - 23px)', pading: '10px' }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
             <div style={{ height: '100%', margin: '0px 20px' }}>
               <AgGridReact

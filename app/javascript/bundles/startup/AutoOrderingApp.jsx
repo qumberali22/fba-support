@@ -52,7 +52,7 @@ class AO extends React.Component {
                   </div>
                 }
               />
-              <div style={{ height: '100%' }}>
+              <div style={{ height: "calc(100% - 56px)"}}>
                 {this.getContainer()}
               </div>
             </div>

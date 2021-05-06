@@ -78,19 +78,10 @@ class BuyingCredentialsGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Id',
-      field: 'id',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
       headerName: 'Email',
       field: 'userEmail.email',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-      // cellRendererFramework: ({ value, data }) => {
-      //   const { source_path } = data || {};
-      //   return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
-      // }
     }, {
       headerName: 'Password',
       field: 'password',
@@ -99,13 +90,13 @@ class BuyingCredentialsGrid extends React.Component {
     }, {
       headerName: '2FA Secret',
       field: '2fa_Secret',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
-      headerName: 'Assosiated Card Ids',
-      field: 'creditCards',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    // }, {
+    //   headerName: 'Assosiated Card Ids',
+    //   field: 'creditCards',
+    //   width: 150,
+    //   cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Marketplace',
       field: 'marketPlace',
@@ -114,10 +105,12 @@ class BuyingCredentialsGrid extends React.Component {
     }, {
       headerName: 'Is Admin',
       field: 'admin',
+      width: 80,
       cellRenderer: ({ value }) => value ? 'YES' : 'NO'
     }, {
       headerName: 'Is Prime',
       field: 'prime',
+      width: 80,
       cellRenderer: ({ value }) => value ? 'YES' : 'NO'
     }, {
       headerName: 'Actions',
@@ -239,7 +232,7 @@ class BuyingCredentialsGrid extends React.Component {
             </Button>
           ]}
         />
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 36px - 98px)', pading: '10px' }}>
+        <div className="ag-theme-balham" style={{ height: 'calc(100% - 54px - 23px)', pading: '10px' }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
             <div style={{ height: '100%', margin: '0px 20px' }}>
               <AgGridReact

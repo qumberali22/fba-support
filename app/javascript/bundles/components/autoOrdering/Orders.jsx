@@ -10,35 +10,6 @@ import upload from '../../actions/utils/uploadJsonToS3';
 
 const { Option } = Select;
 message.config({ top: 60 });
-
-const dummyData = [{
-  id: 1, source_identifier: 'walmart', orderDate: '20-09-2020', destination_identifier: '7654321', source_price: 23, destination_price: 24, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-06-2020', destination_identifier: '7654321', source_price: 23, destination_price: 42, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-10-2020', destination_identifier: '7654321', source_price: 23, destination_price: 13, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-01-2021', destination_identifier: '7654321', source_price: 23, destination_price: 21, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-04-2021', destination_identifier: '7654321', source_price: 23, destination_price: 31, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-07-2020', destination_identifier: '7654321', source_price: 23, destination_price: 5, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-09-2020', destination_identifier: '7654321', source_price: 23, destination_price: 14, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-04-2021', destination_identifier: '7654321', source_price: 23, destination_price: 9, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}, {
-  id: 1, source_identifier: 'walmart', orderDate: '20-05-2020', destination_identifier: '7654321', source_price: 23, destination_price: 4, source_title: '1234567', destination_title: '7654321', listing_status: 'ACTIVE'
-}];
-
-// class Orders extends React.Component {
-//   render() {
-//     return (
-//       <div>I am in ORDERS.</div>
-//     );
-//   }
-// }
-
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],
@@ -84,61 +55,114 @@ class OrdersGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Id',
-      field: 'id',
-      width: 120,
+      headerName: 'Title',
+      field: 'title',
+      width: 200,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Marketplace OrderId',
-      field: 'marketplaceOrderId',
+      headerName: 'SKU',
+      field: 'sku',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'OrderId',
+      field: 'order.marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Marketplace Customer Order Id',
-      field: 'marketplaceCustomerOrderId',
-      width: 180,
+      headerName: 'Type',
+      field: 'order.shipNode',
+      width: 110,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Estimated Delivery Date',
-      field: 'estimatedDeliveryDate',
-      width: 180,
+      headerName: 'Status',
+      field: 'status',
+      width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Expected Shipped Date',
-      field: 'estimatedShipDate',
-      width: 180,
+      headerName: 'Quantity',
+      field: 'quantity',
+      width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Order Date',
-      width: 180,
-      field: 'orderDate',
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Price',
+      field: 'price',
+      width: 100,
+      cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
-      headerName: 'Ship Node',
-      field: 'shipNode',
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Ship To',
+      children: [{
+        headerName: 'Name',
+        field: 'order.sourceOrderAddress.name',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 1',
+        field: 'order.sourceOrderAddress.address1',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 2',
+        field: 'order.sourceOrderAddress.address2',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Zip Code',
+        field: 'order.sourceOrderAddress.postalCode',
+        width: 80,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'City',
+        field: 'order.sourceOrderAddress.city',
+        width: 90,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'State',
+        field: 'order.sourceOrderAddress.state',
+        width: 70,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }]
+    }, {
+      headerName: 'Date',
+      children: [
+        {
+          headerName: 'Purchase',
+          field: 'order.orderDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Estimated Delivery',
+          field: 'order.estimatedDeliveryDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Expected Ship',
+          field: 'order.estimatedShipDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+        }
+      ]
     }
   ]
 
   onPageSizeChange = (current, per_page) => {
-    const { setPerPage, getDataForGrid, currentUser } = this.props;
-    const { id } = currentUser || {};
-    setPerPage(per_page);
-    getDataForGrid(id);
+    const { setPerPage, getOrders, currentUser } = this.props;
+    // setPerPage(per_page);
+    getOrders();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNum, getDataForGrid, currentUser } = this.props;
-    const { id } = currentUser || {};
-    setPageNum(pageNumber);
-    getDataForGrid(id)
+    const { setPageNum, getOrders, currentUser } = this.props;
+    // setPageNum(pageNumber);
+    getOrders();
   }
 
   refreshGrid = () => {
-    const { getDataForGrid, currentUser, setPageNum } = this.props || {};
-    const { id } = currentUser || {};
-    setPageNum(1);
-    // getDataForGrid(id)
+    const { getOrders, currentUser, setPageNum } = this.props || {};
+    // setPageNum(1);
+    getOrders();
   }
 
   render() {
@@ -155,7 +179,7 @@ class OrdersGrid extends React.Component {
 
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 36px - 44px)', pading: '10px' }}>
+        <div className="ag-theme-balham" style={{ height: 'calc(100% - 23px)', pading: '10px' }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
             <div style={{ height: '100%', margin: '0px 20px' }}>
               <AgGridReact
