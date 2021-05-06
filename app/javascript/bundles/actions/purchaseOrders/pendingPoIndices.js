@@ -432,3 +432,46 @@ export const getExtraReconExel = ({ ids }) => (dispatch) => {
       return { error }
     });
 }
+
+export const updateExpectedDate = (date, id) => (dispatch) => {
+
+  dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${id}/expected_delivery_at`,
+    data: {
+      expected_delivery_date: date
+    }
+  }).then(({ data }) => {
+    const { message, success } = data || {};
+    if (success) {
+      notification.success({
+        message: 'UPDATE EXPECTED DATE',
+        description: message || 'Date Updated Successfully',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_SUCCESS' });
+    } else {
+      notification.error({
+        message: 'UPDATE EXPECTED DATE',
+        description: message || 'Date Updated Failed',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_FAILED' });
+    }
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET PENDING PO INDICES',
+      description: message || error.message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_FAILED' });
+  })
+}
