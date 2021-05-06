@@ -263,13 +263,16 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def incomplete
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
-    pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
+    #pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
+    ids = [4, 13, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]
+    pending_po_indices = PendingPoIndex.where(id: ids)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 
     filters.each do |filter|
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
+      pending_po_indices = pending_po_indices.where(tracking_number: filter[:value])  if filter[:field] == "tracking_number" && filter[:value]
     end
 
     render json: {
@@ -278,6 +281,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       total: pending_po_indices.count,
       pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
     }
+  end
+
+  def expected_delivery_at
+    pending_po_index = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless pending_po_index
+    pending_po_index.update(expected_delivery_at: params[:expected_delivery_date].to_datetime)
+    render json: {success: true, message: "Updated Successfully!"}
   end
 
   def pending_pos

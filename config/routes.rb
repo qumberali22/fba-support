@@ -448,6 +448,7 @@ Rails.application.routes.draw do
           post :send_invoice_confirmation_email
           patch :mark_as_hide
           get :pending_pos
+          post :expected_delivery_at
         end
       end
 
