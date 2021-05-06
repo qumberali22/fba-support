@@ -96,7 +96,7 @@ class IncommingPosComponent extends Component {
       headerName: 'Expected Deleivery Date',
       field: 'expected_delivery_at',
       width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
     },
     {
       headerName: 'Tracking #',
