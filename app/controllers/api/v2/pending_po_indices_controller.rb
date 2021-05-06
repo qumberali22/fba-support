@@ -312,6 +312,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       }
     end
     LocationItem.import(columns, location_items_record, on_duplicate_key_update: [:sellable_quantity, :unsellable_quantity, :item_status])
+    pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    pending_po_index.update(marked_as_hide: true, received_at: DateTime.current)
     render json: {status: 200, message: "Location Items Added Successfully!"}
   end
 

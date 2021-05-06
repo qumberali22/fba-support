@@ -435,7 +435,6 @@ Rails.application.routes.draw do
           get :incomplete
           patch :received
           get :po_data_stats
-          post :add_items_to_internal_storage
         end
         member do
           post :send_email
@@ -447,6 +446,7 @@ Rails.application.routes.draw do
           delete :remove_ppoi_from_order_id
           post :send_invoice_confirmation_email
           patch :mark_as_hide
+          post :add_items_to_internal_storage
           get :pending_pos
           post :expected_delivery_at
         end
