@@ -93,6 +93,17 @@ class IncommingPosComponent extends Component {
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
+      headerName: 'Expected Deleivery Date',
+      field: 'expected_delivery_at',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Tracking #',
+      field: 'tracking_number',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Actions',
       width: 140,
       sortable: false,
@@ -282,7 +293,7 @@ class IncommingPosComponent extends Component {
                 <div style={{ float: 'right' }}>
                   <Input
                     suffix={
-                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
                         <Icon type="question-circle" />
                       </Tooltip>
                     }
