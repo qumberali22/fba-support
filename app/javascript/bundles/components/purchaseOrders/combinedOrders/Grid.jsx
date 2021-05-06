@@ -570,6 +570,14 @@ const openPendinPosDrawer = (props, data, setveiwPendingPos, setPendingPOSData, 
   })
 }
 
+const closePendingPOsDrawer = (setveiwPendingPos, pending_pos_data, getStatsByOrderId) => {
+
+  const { order_id } = pending_pos_data || {};
+  setveiwPendingPos(false);
+  getStatsByOrderId(order_id);
+
+}
+
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
   const { getCreditSummary } = props;
   const { user } = data;
@@ -1252,9 +1260,10 @@ const Grid = (props) => {
         />
         <PendingPosDrawer
           visible={veiwPendingPos}
-          closePendingPosDrawer={() => setveiwPendingPos(false)}
+          // closePendingPosDrawer={() => setveiwPendingPos(false)}
+          // const { getStatsByOrderId } = props;
+          closePendingPosDrawer={() => closePendingPOsDrawer(setveiwPendingPos, pending_pos_data, getStatsByOrderId)}
           pendingPOS={pending_pos_data}
-          // pending_po_index_id={pending_po_index_id}
           {...props}
         />
         <InvoicePdfDrawer
