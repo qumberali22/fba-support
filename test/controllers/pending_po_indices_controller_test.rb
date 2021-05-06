@@ -41,6 +41,7 @@
 #  invoice_urls               :text(65535)
 #  received_after_approval    :boolean          default(TRUE)
 #  expected_delivery_at       :datetime
+#  fulfilled_to_work_order    :boolean
 #
 # Indexes
 #
