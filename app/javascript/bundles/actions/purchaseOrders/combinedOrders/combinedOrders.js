@@ -32,29 +32,19 @@ export const getCombinedOrders = () => (dispatch, getState) => {
   });
 };
 
-export const getUserCards = (id) => (dispatch) => {
+export const getUserCards = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_USER_CARDS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: `/api/v2/distro_charges/list_cards?user_id=${id}`
+    url: `/api/v2/distro_charges/list_cards?user_id=${userId}`
   }).then(({ data }) => {
-    const { success, cards, message, code } = data || {};
-    let error = message;
-    if (code == 422) {
-      error = 'Not Authorized'
-    }
+    const { success } = data;
     if (success) {
-      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards });
-    } else {
-      notification.error({
-        message: 'GET USER CARDS FAILED',
-        description: error || 'Cards cannot be fetched',
-        top: 65
-      });
-
-      return dispatch({ type: 'GET_USER_CARDS_FAILED' });
+      const { cards } = data;
+      return dispatch({ type: 'GET_USER_CARDS_SUCCESS', payload: cards.data });
     }
+    return dispatch({ type: 'GET_USER_CARDS_FAILED' });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
@@ -163,7 +153,8 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${pendingPoIndexId}`,
     params: {
       pending_po_index: {
-        invoice_approved_at: moment().toDate()
+        invoice_approved_at: moment().toDate(),
+
       }
     }
   }).then(({ data }) => {
@@ -192,6 +183,39 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
     dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED' });
   });
 };
+
+export const saveApprovedInvoiceUrl = ({ url, pendingPoIndexId, invoice_urls }) => (dispatch) => {
+  const { presignedUrl } = url || {};
+  dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}/add_invoice_url`,
+    data: {
+      file_link: presignedUrl
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {}
+    if (success) {
+      return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_SUCCESS' })
+    } else {
+      notification.error({
+        top: 65,
+        message: 'SAVE INVOICE',
+        description: message || 'Save Invoice Failed'
+      });
+      return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED' });
+    }
+  }).catch((error) => {
+
+    notification.error({
+      top: 65,
+      message: 'SAVE INVOICE',
+      description: error.message || 'Save Invoice Failed'
+    });
+    return dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED' });
+  })
+}
 
 export const sendEmailForSalesConfirmation = (
   pendingPoIndexId, invoicePdf, emailAttachmentName
@@ -340,18 +364,21 @@ export const updatePendingPoIndices = ({ id, updateObj, changeWarehouse = null }
   });
 };
 
-export const addNewCard = ({ id, token }) => (dispatch) => {
+export const addNewCard = ({ userId, token }) => (dispatch) => {
   dispatch({ type: 'ADD_NEW_CARD_REQUEST' });
 
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/add_card',
-    data: {
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
       token,
-      user_id: id
+      user_id: userId
     }
   }).then(({ data }) => {
-    const { success, error } = data;
+    const { success, error, user } = data;
     if (success) {
       notification.success({
         message: 'Add New Card',
@@ -359,7 +386,7 @@ export const addNewCard = ({ id, token }) => (dispatch) => {
         top: 65,
         duration: 4
       });
-      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, id } });
+      return dispatch({ type: 'ADD_NEW_CARD_SUCCESS', payload: { success, user } });
     }
     notification.error({
       message: 'Add New Card',
@@ -367,7 +394,7 @@ export const addNewCard = ({ id, token }) => (dispatch) => {
       top: 65,
       duration: 4
     });
-    return dispatch({ type: 'ADD_NEW_CARD_FAILED', payload: { success } });
+    return dispatch({ type: 'ADD_NEW_CARD_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'Add New Card',
@@ -384,6 +411,9 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
   return axios({
     method: 'post',
     url: '/api/v2/distro_charges/create_charge',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
     params: {
       amount,
       pending_po_index_id: pendingPoIndexId,
@@ -464,6 +494,7 @@ export const markInvoiceAsCharged = ({
       order_data: orderData
     } = data;
     if (success) {
+
       notification.success({
         message: 'Mark Invoice as Charged',
         description: 'Invoice Marked as Charged successfully!',
@@ -584,14 +615,13 @@ export const getUsers = () => (dispatch) => {
   });
 };
 
-export const attachMultiplePo = (poNames, orderId) => (dispatch) => {
+export const attachMultiplePo = (poNames) => (dispatch) => {
   dispatch({ type: 'ATTACH_MULTIPLE_POS_REQUEST' });
   return axios({
     method: 'put',
     url: '/api/v2/purchase_orders/attach_pos_with_order_id',
     params: {
-      po_names: poNames,
-      order_id: orderId
+      po_names: poNames
     }
   }).then(({ data }) => {
     const { success, message } = data;
@@ -669,16 +699,28 @@ export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = (orderId) => (dispatch) => {
+export const getStatsByOrderId = (title = '') => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().combinedOrders.pagination;
+  const { filters, sortOptions } = getState().combinedOrders;
+
   dispatch({ type: 'GET_STATS_BY_ORDER_ID_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/purchase_orders/stats_by_order_id_ppoi_based',
     params: {
-      order_id: orderId
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
+    if (filters.filter((obj) => obj.value == title).length > 0) {
+      return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE', payload: data });
+    } else {
+      return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });
+    }
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
@@ -690,31 +732,32 @@ export const getStatsByOrderId = (orderId) => (dispatch) => {
   });
 };
 
-export const updateDistroCost = ({ id, orderId, distroCost }) => (dispatch) => {
+export const updateDistroCost = ({ id, distroCost }) => (dispatch) => {
   dispatch({ type: 'UPDATE_DISTRO_COST_REQUEST' });
   return axios({
     method: 'put',
-    url: `/api/v2/vendor_asins/${id}/update_distro_cost`,
+    url: `/api/v2/pending_pos/${id}`,
     params: {
-      cost: distroCost,
-      order_id: orderId
+      pending_po: {
+        distro_cost: distroCost
+      }
     }
   }).then(({ data }) => {
-    const { status, message } = data;
-    if (status) {
-      const { asin_with_cost: asinWithCost } = data;
+    const { success, message } = data;
+    if (success) {
+      const { pending_po } = data;
       notification.success({
         message: 'UPDATE DISTRO COST',
-        description: message,
+        description: message || 'Distro Cost Updated',
         top: 65,
         duration: 5
       });
-      return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: asinWithCost });
+      return dispatch({ type: 'UPDATE_DISTRO_COST_SUCCESS', payload: pending_po });
     }
 
     notification.warning({
       message: 'UPDATE DISTRO COST',
-      description: message,
+      description: message || 'Failed To Update Distro Cost',
       top: 65,
       duration: 5
     });
@@ -767,6 +810,25 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   }
   dispatch({ type: 'SET_FILTERS_FOR_COMBINED_ORDERS', payload: { filters } });
 };
+
+export const setReAprovedFilterAction = (bool) => (dispatch, getState) => {
+  const { filters } = getState().combinedOrders;
+  const filterIndex = findIndex(filters, { field: 're_approved_invoices' });
+  if (filterIndex === -1) {
+    if (bool) {
+      filters.push({
+        field: 're_approved_invoices',
+        operator: '=',
+        value: bool
+      });
+    }
+  } else if (bool) {
+    filters[filterIndex].value = bool;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_FOR_COMBINED_ORDERS', payload: { filters } })
+}
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_COMBINED_ORDERS', payload: { pageNumber } });
@@ -824,49 +886,27 @@ export const updateVendorInvoiceAmountForOrder = ({ id, vendor_invoiced_amount }
   });
 };
 
-export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear }) => (dispatch) => {
-  dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
+export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
 
+  dispatch({ type: 'GET_APPROVED_INVOICE_REQUEST' })
   return axios({
-    method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    data: {
-      card: {
-        number: cardNumber,
-        expMonth: expiryMonth,
-        expYear: expiryYear,
-        cvc: cvc
-      }
-    }
-  }).then(({ data }) => {
-    const { value } = data || {};
-    if (value) {
-      notification.success({
-        message: 'GETTING TOKEN SUCCESS',
-        description: "Access token has been successfully fetched",
-        top: 65
-      });
-      return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/items_after_approval',
+    params: {
+      po_code,
+      user_id: userId
     }
   })
+    .then(({ data }) => {
+      return dispatch({ type: 'GET_APPROVED_INVOICE_SUCCESS', payload: data })
+    })
     .catch((error) => {
-      let errorMessage = null;
-      const { response } = error;
-      const { data } = response || {};
-      const { errors = [] } = data || {};
-
-      const errorMessages = errors.map(({ message }) => message);
-      if (errorMessages.length) errorMessage = errorMessages.join(', ');
-
       notification.error({
-        message: 'GETTING TOKEN FAILED',
-        description: errorMessage || error.message,
+        message: 'UPDATE VENDOR INVOICE AMOUNT',
+        description: error.message,
         top: 65
-      })
-      return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
+      });
+      return dispatch({ type: 'GET_APPROVED_INVOICE_FAILED' })
     })
 }
 
@@ -941,5 +981,34 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'GET_PENDING_POS_FAILED' })
+  })
+}
+
+export const getPaymentHistoryDetails = (pending_po_index_id) => (dispatch) => {
+
+  dispatch({ type: 'GET_PAYMENT_HISTORY_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`
+  }).then(({ data }) => {
+    const { payment_history, success, message } = data || {}
+    if (success) {
+      dispatch({ type: 'GET_PAYMENT_HISTORY_SUCCESS', payload: { payment_history } })
+    } else {
+      notification.error({
+        message: 'FETCHING PAYMENT HISTORY',
+        description: message || 'Payment History Failed',
+        top: 65
+      });
+      return dispatch({ type: 'GET_PAYMENT_HISTORY_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING PAYMENT HISTORY',
+      description: error.message || 'Payment History Failed',
+      top: 65
+    });
+    return dispatch({ type: 'GET_PAYMENT_HISTORY_FAILED' })
   })
 }

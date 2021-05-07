@@ -29,6 +29,7 @@
     "compressorjs": "^1.0.6",
     "dotenv-webpack": "^6.0.2",
     "download-csv": "^1.1.1",
+    "file-saver": "^2.0.5",
     "fixed-data-table": "^0.6.5",
     "highcharts": "^7.2.0",
     "highcharts-react-official": "^2.2.2",

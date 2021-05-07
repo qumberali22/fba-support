@@ -156,88 +156,126 @@ const getMappedInvoiceItems = ({
   isPdfSimple,
   isSubChargeSkipped
 }) => {
-  const mappedData = pendingPos.map((invoiceItem) => {
-    const {
-      vendoritem,
-      cost,
-      order_quantity: orderQuantity,
-      order_cost: orderCost,
-      warehouse_received_cost_in_units: warehouseReceivedCost,
-      warehouse_received_quantity_in_units: warehouseReceivedQuantity
-    } = invoiceItem;
-    const {
-      upc,
-      vendorasin,
-      seller_sku: sellerSku
-    } = vendoritem;
-    let {
-      vendorsku: vendorSku,
-      vendor: vendorName
-    } = vendoritem;
-    let title;
 
-    if (sellerSku && sellerSku.item_name) {
-      title = sellerSku.item_name;
-    } else if (vendorasin && vendorasin.name) {
-      title = vendorasin.name;
-    } else if (vendoritem && vendoritem.vendortitle) {
-      title = vendoritem.vendortitle;
-    } else {
-      title = 'N/A';
-    }
+  console.log('these are the pendingPos: ', pendingPos, isPdfSimple);
+  let validProducts = [];
+  if (isPdfSimple) {
+    validProducts = pendingPos.filter((invoiceItem) => {
+      const { warehouse_received_quantity_in_units } = invoiceItem;
+      if (warehouse_received_quantity_in_units > 0) {
+        return invoiceItem;
+      }
+    });
+  } else {
+    validProducts = pendingPos.filter((invoiceItem) => {
+      const { order_quantity } = invoiceItem;
+      if (order_quantity > 0) {
+        return invoiceItem;
+      }
+    });
+  }
 
-    vendorSku = vendorSku || '--';
-    vendorName = vendorName || '--';
-    const tableRow = {
-      title,
-      vendorSku: `${vendorSku}\n${upc || '--'}`,
-      vendorName,
-      cost: `${formatAmount(cost)}`
-    };
-    if (isPdfSimple) {
-      extend(tableRow, {
-        warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
-        warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
-      });
-    } else {
-      extend(tableRow, {
-        orderQuantity: (orderQuantity || 0),
-        orderCost: `${formatAmount(orderCost)}`
-      });
-    }
-    return tableRow;
-  });
+  let tableRow = {};
 
   let totalOrder = 0.0;
   let totalReceived = 0.0;
-  pendingPos.map((invoiceItem) => {
-    const {
-      order_cost: orderCost,
-      warehouse_received_cost_in_units: warehouseReceivedCost
-    } = invoiceItem;
-    if (!isNaN(Number(orderCost))) {
-      totalOrder += round(Number(orderCost), 2);
-    } else {
-      totalOrder += 0.0;
-    }
+  let totalDifference = 0.0;
+  let mappedData = []
 
-    if (isPdfSimple) {
-      if (!isNaN(Number(warehouseReceivedCost))) {
-        totalReceived += round(Number(warehouseReceivedCost), 2);
+  if (validProducts.length == 0) {
+    const defaultData = {
+      title: '',
+      cost: '$0.00',
+      vendorName: '',
+      vendorSku: '--\n--',
+      warehouseReceivedCost: '$0.00',
+      warehouseReceivedQuantity: 0
+    }
+    extend(tableRow, defaultData);
+    mappedData.push(tableRow);
+  } else if (validProducts.length > 0) {
+    const mappedData = validProducts.map((invoiceItem) => {
+      const {
+        vendoritem,
+        cost,
+        order_quantity: orderQuantity,
+        order_cost: orderCost,
+        warehouse_received_cost_in_units: warehouseReceivedCost,
+        warehouse_received_quantity_in_units: warehouseReceivedQuantity
+      } = invoiceItem;
+      const {
+        upc,
+        vendorasin,
+        seller_sku: sellerSku
+      } = vendoritem;
+      let {
+        vendorsku: vendorSku,
+        vendor: vendorName
+      } = vendoritem;
+      let title;
+
+      if (sellerSku && sellerSku.item_name) {
+        title = sellerSku.item_name;
+      } else if (vendorasin && vendorasin.name) {
+        title = vendorasin.name;
+      } else if (vendoritem && vendoritem.vendortitle) {
+        title = vendoritem.vendortitle;
       } else {
-        totalReceived += 0.0;
+        title = 'N/A';
       }
-    }
-  });
 
-  if (!isPdfSimple) {
-    if (isSubChargeSkipped) {
-      return [mappedData, totalOrder];
+      vendorSku = vendorSku || '--';
+      vendorName = vendorName || '--';
+      const tableRow = {
+        title,
+        vendorSku: `${vendorSku}\n${upc || '--'}`,
+        vendorName,
+        cost: `${formatAmount(cost)}`
+      };
+      if (isPdfSimple) {
+        extend(tableRow, {
+          warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
+          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
+        });
+      } else {
+        extend(tableRow, {
+          orderQuantity: (orderQuantity || 0),
+          orderCost: `${formatAmount(orderCost)}`
+        });
+      }
+      return tableRow;
+    });
+
+    validProducts.map((invoiceItem) => {
+      const {
+        order_cost: orderCost,
+        warehouse_received_cost_in_units: warehouseReceivedCost
+      } = invoiceItem;
+      if (!isNaN(Number(orderCost))) {
+        totalOrder += round(Number(orderCost), 2);
+      } else {
+        totalOrder += 0.0;
+      }
+
+      if (isPdfSimple) {
+        if (!isNaN(Number(warehouseReceivedCost))) {
+          totalReceived += round(Number(warehouseReceivedCost), 2);
+        } else {
+          totalReceived += 0.0;
+        }
+      }
+    });
+
+    if (!isPdfSimple) {
+      if (isSubChargeSkipped) {
+        return [mappedData, totalOrder];
+      }
+      const cardSubCharge = totalOrder * 3.5 * 0.01;
+      return [mappedData, totalOrder, cardSubCharge];
     }
-    const cardSubCharge = totalOrder * 3.5 * 0.01;
-    return [mappedData, totalOrder, cardSubCharge];
+    totalDifference = totalOrder - totalReceived;
   }
-  const totalDifference = totalOrder - totalReceived;
+
   return [mappedData, totalOrder, totalReceived, totalDifference];
 };
 
@@ -380,11 +418,12 @@ const generateCreditMemoPDF = (poData) => {
 
 const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
   const {
-    order_id: orderId,
+    // order_id: orderId,
     user,
     po_name: poName,
     pending_pos: pendingPos
   } = pendingPoData;
+
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 
@@ -410,7 +449,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(['9-4PM(M-F)', '10 Milltown court Unit B', 'union NJ 07083', 'sales@1hrdelivery.com', '(973) 860-3860'], 75, 90);
-  pdfDoc.text([poName, orderId], 450, 90);
+  pdfDoc.text([poName], 450, 90);
 
   pdfDoc.line(25, 175, 585, 175);
 
@@ -485,55 +524,58 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   let tableHeight;
   let balanceDueForOrder;
   let balanceDueForReceived;
-  pdfDoc.autoTable(columns, mappedData, {
-    headStyles: {
-      fillColor: [69, 194, 233]
-    },
-    margin: { left: 25, right: 25 },
-    columnStyles: {
-      title: { cellWidth: isPdfSimple ? 140 : 170 },
-      vendorSku: { cellWidth: isPdfSimple ? 95 : 100 },
-      vendorName: { cellWidth: 95 },
-      cost: { cellWidth: isPdfSimple ? 70 : 65 },
-      orderQuantity: { cellWidth: isPdfSimple ? 50 : 55 },
-      orderCost: { cellWidth: isPdfSimple ? 60 : 69 },
-      warehouseReceivedQuantity: { cellWidth: 78 },
-      warehouseReceivedCost: { cellWidth: 80 }
-    },
-    startY: 250,
-    styles: {
-      overflow: 'linebreak',
-      fontSize: 10,
-      minCellHeight: 'auto',
-      font: 'Times'
-    },
-    didParseCell(data) {
-      if ((data.section === 'body')
-        && (data.row.index >= totalDataRows)
-        && (data.column.index === 0)) {
-        data.cell.colSpan = 2;
-      }
-      if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
-        data.cell.styles.halign = 'center';
-        data.cell.text = ['--'];
-      }
-      const { cell, column, section } = data;
-      if (section === 'head') {
-        if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
-          cell.styles.fillColor = [255, 144, 43];
-        } else if (column.dataKey === 'warehouseReceivedQuantity' || column.dataKey === 'warehouseReceivedCost') {
-          cell.styles.fillColor = [255, 255, 0];
-          cell.styles.textColor = [0, 0, 0];
-        } else {
-          // cell.styles.textColor = [0, 0, 0];
+
+  if (mappedData.length > 0) {
+    pdfDoc.autoTable(columns, mappedData, {
+      headStyles: {
+        fillColor: [69, 194, 233]
+      },
+      margin: { left: 25, right: 25 },
+      columnStyles: {
+        title: { cellWidth: isPdfSimple ? 140 : 170 },
+        vendorSku: { cellWidth: isPdfSimple ? 95 : 100 },
+        vendorName: { cellWidth: 95 },
+        cost: { cellWidth: isPdfSimple ? 70 : 65 },
+        orderQuantity: { cellWidth: isPdfSimple ? 50 : 55 },
+        orderCost: { cellWidth: isPdfSimple ? 60 : 69 },
+        warehouseReceivedQuantity: { cellWidth: 78 },
+        warehouseReceivedCost: { cellWidth: 80 }
+      },
+      startY: 250,
+      styles: {
+        overflow: 'linebreak',
+        fontSize: 10,
+        minCellHeight: 'auto',
+        font: 'Times'
+      },
+      didParseCell(data) {
+        if ((data.section === 'body')
+          && (data.row.index >= totalDataRows)
+          && (data.column.index === 0)) {
+          data.cell.colSpan = 2;
         }
+        if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
+          data.cell.styles.halign = 'center';
+          data.cell.text = ['--'];
+        }
+        const { cell, column, section } = data;
+        if (section === 'head') {
+          if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
+            cell.styles.fillColor = [255, 144, 43];
+          } else if (column.dataKey === 'warehouseReceivedQuantity' || column.dataKey === 'warehouseReceivedCost') {
+            cell.styles.fillColor = [255, 255, 0];
+            cell.styles.textColor = [0, 0, 0];
+          } else {
+            // cell.styles.textColor = [0, 0, 0];
+          }
+        }
+      },
+      didDrawCell(hookData) {
+        const { row } = hookData;
+        tableHeight = (row.y + row.height);
       }
-    },
-    didDrawCell(hookData) {
-      const { row } = hookData;
-      tableHeight = (row.y + row.height);
-    }
-  });
+    });
+  }
 
   if (isPdfSimple) {
     balanceDueForOrder = subTotalOrder || 0.0;
@@ -597,7 +639,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
     pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
-  } else {
+  } else if (mappedData.length > 0) {
     const formattedBalanceDueForReceived = formatAmount(balanceDueForReceived);
 
     const aggregateValueList = [

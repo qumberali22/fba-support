@@ -5,6 +5,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { round, extend } from 'lodash';
 import moment from 'moment';
+import axios from 'axios';
 
 library.add(faEnvelope);
 const { confirm } = Modal;
@@ -49,8 +50,58 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   }
 };
 
-const handleApproveInvoice = (props, pendingPoIndexId) => {
-  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference } = props;
+const getPreSignedUrl = (invoice_name, invoice_type) => {
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/presigned_url`,
+    params: {
+      file_name: invoice_name
+    }
+  })
+    .then(({ data }) => {
+      const { url } = data || {};
+      const urls = url.split('?');
+
+      if (!urls || !urls.length) {
+        throw new Error('Presigned URL not found');
+      }
+
+      return { presignedUrl: urls[0] };
+    })
+}
+
+const handleFileObjectToBuffer = (invoicePdf) => {
+  const lts = invoicePdf.split(',')[1];
+  const buffer = Buffer.from(lts, 'base64')
+  return buffer;
+}
+
+const uploadToS3 = ({ url, buffer, type, name }) => {
+  const { presignedUrl } = url || {};
+
+  return axios({
+    method: 'PUT',
+    url: presignedUrl,
+    data: buffer,
+    headers: {
+      'ContentEncoding': 'base64',
+      'Content-Type': type
+    },
+  })
+    .then(({ data }) => {
+      return true
+    })
+    .catch((error) => {
+      return false
+    });
+};
+
+const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer) => {
+  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, saveApprovedInvoiceUrl, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
+  let name = `${userId}_${po_name}_1.pdf`;
+  let type = 'application/pdf';
+  let invoice_version = invoice_urls.length + 1;
+
   approveInvoice(pendingPoIndexId).then(({ payload }) => {
     const { poData, orderData } = payload;
     const { invoice_approved_at } = poData;
@@ -58,6 +109,22 @@ const handleApproveInvoice = (props, pendingPoIndexId) => {
       ...drawerExtras,
       invoice_approved_at
     };
+
+    Promise.all([
+      getPreSignedUrl(`${userId}_${po_name}_${invoice_version}.pdf`, 'application/pdf'),
+    ]).then(([url]) => {
+      const buffer = handleFileObjectToBuffer(invoicePdf);
+      uploadToS3({
+        url,
+        buffer,
+        type,
+        name
+      });
+      saveApprovedInvoiceUrl({ url, pendingPoIndexId, invoice_urls });
+    }).catch(error => {
+      console.log({ error })
+    })
+
     setDrawerExtras(updatedDrawerExtras);
 
     const updatedSubGridNodeReference = nodeReference;
@@ -77,8 +144,9 @@ const handleApproveInvoice = (props, pendingPoIndexId) => {
       rowNode: [updatedMainGridNodeReference],
       force: true
     });
+    closeDrawer()
   });
-};
+}
 
 const handleChargeForCredit = (props) => {
   const {
@@ -170,6 +238,7 @@ const InvoicePdfPreview = (props) => {
     nodeReference
   } = props;
   const {
+    po_name,
     balanceDue,
     charged: isInvoiceAlreadyCharged,
     user,
@@ -178,11 +247,15 @@ const InvoicePdfPreview = (props) => {
     is_credit_added: isCreditAdded,
     sales_confirmation_sent_at: salesConfirmationEmailSentAt,
     invoice_approved_at: invoiceApprovedAt,
-    is_skip_surcharge: isSkipSurcharged
+    is_skip_surcharge: isSkipSurcharged,
+    invoice_urls,
+    disableApprovedButton
   } = drawerExtras || {};
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
   const [isMarkAsChargedInvoiceModalOpen, setMarkAsChargedInvoiceModal] = useState(false);
+
+
   return (
     <div>
       <Drawer
@@ -277,9 +350,12 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId)} type='primary' icon='check-circle'>
-                  {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
-                </Button>)
+                <Tooltip title='No Invoice against this PO#'>
+                  <Button loading={fetchingForApprove} disabled={invoiceApprovedAt || disableApprovedButton} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
+                    {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
+                  </Button>
+                </Tooltip>
+              )
           }
         </div>
         <PaymentModal

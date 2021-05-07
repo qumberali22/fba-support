@@ -364,6 +364,7 @@ class GenerateFileOutputService
     data_set["charged_at"] = ppoi&.charged_at
     data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
     data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
+    data_set["invoice_urls"] = ppoi&.invoice_urls
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
     data_set["is_credit_added"] = ppoi&.is_credit_added
@@ -379,9 +380,7 @@ class GenerateFileOutputService
   def self.catculate_distro_cost(ppoi, cost_type = 'order')
     order_cost = 0.0
     ppoi.pending_pos.each do |ppo|
-      next unless ppo.vendorasin
-      asin_with_cost = ppo.vendorasin.asin_with_costs.find_by(order_id: ppoi.order_id)
-      order_cost += asin_with_cost&.cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)  if asin_with_cost
+      order_cost += ppo.distro_cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)
     end
     order_cost.round(2)
   end

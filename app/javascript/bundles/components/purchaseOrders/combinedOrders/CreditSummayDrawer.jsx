@@ -45,6 +45,12 @@ const defaultColDef = {
 const getColumnDefinitions = (props) => {
   return [
     {
+      headerName: 'Order ID',
+      field: 'order_id',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'PO #',
       field: 'po_code',
       width: 150,
@@ -151,46 +157,46 @@ const CreditSummayDrawer = (props) => {
           resetCreditSummaryData();
         }}
         visible={isCreditSummaryDrawerVisible}>
-          <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
-            <Spin tip='Loading...' spinning={fetchingForCreditSummary}>
-              <div className='ag-theme-balham' style={{ height: 'calc(100% - 24px)' }}>
-                <AgGridReact
-                  reactNext={true}
-                  onGridReady={gridReady}
-                  rowSelection='multiple'
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={columnDefinitions}
-                  rowData={creditSummaryData}
-                  rowHeight={30}
-                  getRowNodeId={({ po_code }) => po_code}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  sideBar={sideBar}
-                  defaultColDef={defaultColDef}
-                />
-              </div>
-              <div style={{ marginTop: '15px', textAlign: 'center' }}>
-                <Row> 
-                  <Col span={8}>
-                    Charges By Credit Card: 
+        <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
+          <Spin tip='Loading...' spinning={fetchingForCreditSummary}>
+            <div className='ag-theme-balham' style={{ height: 'calc(100% - 24px)' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={columnDefinitions}
+                rowData={creditSummaryData}
+                rowHeight={30}
+                getRowNodeId={({ po_code }) => po_code}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                defaultColDef={defaultColDef}
+              />
+            </div>
+            <div style={{ marginTop: '15px', textAlign: 'center' }}>
+              <Row>
+                <Col span={8}>
+                  Charges By Credit Card:
                     <b> {formatAmount(chargedByCard)}</b>
-                  </Col>
-                  <Col span={8}>
-                    Received Product Cost: 
+                </Col>
+                <Col span={8}>
+                  Received Product Cost:
                     <b> {formatAmount(warehouseReceivedAmount)}</b>
-                  </Col>
-                  <Col span={8}>
-                    Remaining Balance: 
+                </Col>
+                <Col span={8}>
+                  Remaining Balance:
                     <b> {formatAmount(currentBalance)}</b>
-                  </Col>
-                </Row>
-              </div>
-            </Spin>
-          </div>
-        </Drawer>
+                </Col>
+              </Row>
+            </div>
+          </Spin>
+        </div>
+      </Drawer>
     </div>
   );
 };

@@ -13,7 +13,7 @@ const gridReady = (params) => {
 }
 
 const distroCostSetter = (params, props) => {
-  const { mainGridApi, updateDistroCost, drawerExtras, mainGridNodeReference, getStatsByOrderId } = props;
+  const { mainGridApi, updateDistroCost, drawerExtras, mainGridNodeReference, getStatsByOrderId, setKeywordFilter } = props;
   let { newValue, oldValue, node } = params;
   let isValueChanged = false;
   if (newValue) {
@@ -22,33 +22,14 @@ const distroCostSetter = (params, props) => {
     if (newValue > 0 && newValue !== oldValue) {
       isValueChanged = true;
       const { id } = params.data;
-      const { drawerTitle: orderId } = drawerExtras;
-
       updateDistroCost({
         id,
-        orderId,
         distroCost: round(newValue, 2)
       }).then(({ payload }) => {
         if (payload) {
-          node.data.asin_with_cost = payload;
+          node.data = payload;
           gridApi.redrawRows({
             rowNodes: [node]
-          });
-          mainGridApi.forEachNode((rowNode) => {
-            if (rowNode.expanded && rowNode.data.order_id === orderId) {
-              getStatsByOrderId(orderId, false).then(({ payload }) => {
-                const { records, success, message } = payload;
-                if (!success && message) {
-                  notification.error({
-                    description: message,
-                    duration: 5,
-                    top: 65
-                  });
-                } else {
-                  mainGridNodeReference.successCallback(records);
-                }
-              });
-            }
           });
         }
       });
@@ -82,28 +63,30 @@ const getColumnDefinitions = (props) => {
   return [
     {
       headerName: 'Product Title',
-      field: 'name',
+      field: 'vendoritem.seller_sku.item_name',
       width: 450,
-      cellRenderer: ({ data }) => {
-        const { small_image, name } = data || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || 'N/A'}`;
+      cellRenderer: ({ value, data }) => {
+        const { vendoritem } = data || {};
+        const { vendorasin } = vendoritem || {};
+        const { small_image } = vendorasin || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value || 'N/A'}`;
       }
     },
     {
       headerName: 'ASIN',
-      field: 'asin',
+      field: 'vendoritem.vendorasin.asin',
       width: 120,
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'UPC',
-      field: 'upc',
+      field: 'vendoritem.upc',
       width: 130,
-      cellRenderer: ({value}) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Distro Cost',
-      field: 'asin_with_cost.cost',
+      field: 'distro_cost',
       width: 140,
       pinned: 'right',
       editable: true,
@@ -132,12 +115,14 @@ const getColumnDefinitions = (props) => {
 
 const PendingPoDrawer = (props) => {
   const {
-    pendingPoIndices, 
+    pendingPoIndices,
     isPendingPoDrawerOpen,
     closeDrawer,
     fetchingPendingPoIndices,
     drawerExtras
   } = props;
+
+  const { pending_pos } = drawerExtras || {}
   const { drawerTitle } = drawerExtras;
   const columnDefinitions = getColumnDefinitions(props);
   return (
@@ -157,30 +142,30 @@ const PendingPoDrawer = (props) => {
         maskClosable={false}
         onClose={closeDrawer}
         visible={isPendingPoDrawerOpen}>
-          <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
-            <Spin tip='Loading...' spinning={fetchingPendingPoIndices}>
-              <div className='ag-theme-balham' style={{ height: '100%' }}>
-                <AgGridReact
-                  reactNext={true}
-                  onGridReady={gridReady}
-                  rowSelection='multiple'
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={columnDefinitions}
-                  rowData={pendingPoIndices}
-                  rowHeight={30}
-                  getRowNodeId={({ id }) => id}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  sideBar={sideBar}
-                  defaultColDef={defaultColDef}
-                />
-              </div>
-            </Spin>
-          </div>
-        </Drawer>
+        <div id='mainDivForCombinedOrderDrawerGrid' style={{ height: '90%' }}>
+          <Spin tip='Loading...' spinning={false}>
+            <div className='ag-theme-balham' style={{ height: '100%' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={columnDefinitions}
+                rowData={pending_pos}
+                rowHeight={30}
+                // getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                defaultColDef={defaultColDef}
+              />
+            </div>
+          </Spin>
+        </div>
+      </Drawer>
     </div>
   );
 };

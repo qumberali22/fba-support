@@ -154,6 +154,7 @@ class Api::V2::PendingPosController < ActionController::API
       work_order = nil
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       order_id = pending_po.pending_po_index.order_id
+      pending_po.pending_po_index.update(received_after_approval: false)
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units

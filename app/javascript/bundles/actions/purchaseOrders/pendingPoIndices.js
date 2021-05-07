@@ -374,10 +374,12 @@ export const getReconExcel = ({ ids }) => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/pending_po_indices/download_recon_file',
+    // url: 'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'
     params: { ids }
   })
     .then(({ data }) => {
       const { file_url } = data || {};
+      console.log('this is the file_url: ', file_url);
       dispatch({ type: 'GET_RECON_EXCEL_SUCCESS' });
 
       return { link: file_url };

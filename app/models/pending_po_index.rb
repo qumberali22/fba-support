@@ -27,13 +27,15 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
-#  received_at                :datetime
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
 #  credit_used                :float(24)
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
+#  received_at                :datetime
+#  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
@@ -42,6 +44,7 @@
 #  received_after_approval    :boolean          default(TRUE)
 #  expected_delivery_at       :datetime
 #  fulfilled_to_work_order    :boolean
+#  po_for_distro              :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -51,18 +54,11 @@
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
-#  distro_qb_charge_id        :string(255)
-#
-# Indexes
-#
-#  index_pending_po_indices_on_order_id         (order_id)
-#  index_pending_po_indices_on_tracking_number  (tracking_number)
-#  index_pending_po_indices_on_vendor_id        (vendor_id)
-#
-
 class PendingPoIndex < ApplicationRecord
+  serialize :invoice_urls, Array
   acts_as_paranoid
   validates_uniqueness_of :po_code, on: :create
+
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
   has_many    :vendorasins, through: :pending_pos
@@ -77,6 +73,7 @@ class PendingPoIndex < ApplicationRecord
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
   has_one :order_invoice, foreign_key: "order_id", primary_key: "order_id"
+  has_many :distro_histories, dependent: :delete_all
 
   after_update :tracking_attached_notification, if: :tracking_number_changed?
   after_update :invoice_attached_notification, if: :invoice_file_changed?

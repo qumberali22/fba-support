@@ -941,8 +941,9 @@ class Grid extends React.Component {
       if (!link) return;
 
       const anchor = document.createElement('a');
-      anchor.href = link;
-      anchor.setAttribute('download', `RECON._EXCEL_${Date.now()}.xlsx`);
+      // anchor.href = link;
+      anchor.href = 'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'
+      anchor.setAttribute('download', `RECON._EXCEL_${Date.now()}.pdf`);
       anchor.click();
     });
   }

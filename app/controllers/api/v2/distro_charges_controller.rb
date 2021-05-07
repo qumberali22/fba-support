@@ -42,7 +42,7 @@ class Api::V2::DistroChargesController < ActionController::API
 
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
-
+      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
       if credit > 0.0
         if credit >= amount
           @user.update_columns(credit_amount: (credit - amount))
@@ -53,9 +53,15 @@ class Api::V2::DistroChargesController < ActionController::API
           amount = amount - credit
           credit_used = credit
         end
+      else
+        @user.update(credit_amount: 0.0)
+        amount = amount + credit.abs
       end
+      distro_history.amount = amount
+      distro_history.credit_used = credit_used
       if amount <= 0
         @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        distro_history.save
         ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
       end
 
@@ -76,6 +82,7 @@ class Api::V2::DistroChargesController < ActionController::API
 
       if charge[:result]["status"] == "CAPTURED"
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        distro_history.save
       end
 
       render json: {charge: charge[:result], pending_po_index: @pending_po_index.reload, order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code]
@@ -89,6 +96,7 @@ class Api::V2::DistroChargesController < ActionController::API
   def mark_as_charged
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].blank?
     @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
+    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", amount: params[:amount].to_f)
     render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
   end
 
