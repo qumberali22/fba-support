@@ -445,10 +445,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                       </Button>
                     </Tooltip>
                     {
-                      <Tooltip title={fulfilled_to_work_order ? "The PO is Fulfilled to Work Order" : "View Pending POS"}>
+                      <Tooltip title={fulfilled_to_work_order ? "The PO is Fulfilled to Work Order" : "Create Work Order"}>
                         <Button
                           style={{ marginLeft: '5px' }}
-                          icon="unordered-list"
+                          icon="file-add"
                           disabled={fulfilled_to_work_order}
                           size="small"
                           onClick={() => openPendinPosDrawer(props, data, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)}
