@@ -270,8 +270,6 @@ const getMappedInvoiceItemsForInvoice = ({
 
   let validProducts = [];
   validProducts = pendingPos.filter((invoiceItem) => {
-
-    console.log('this is the invoice item: ', invoiceItem)
     const { warehouse_received_quantity_in_units } = invoiceItem;
     if (warehouse_received_quantity_in_units > 0) {
       return invoiceItem;
@@ -311,9 +309,10 @@ const getMappedInvoiceItemsForInvoice = ({
         vendoritem: vendoritem,
         cost,
         order_quantity: orderQuantity,
-        order_cost: orderCost,
-        received_cost: warehouseReceivedCost,
-        warehouse_received_quantity_in_units: warehouseReceivedQuantity
+        unit_cost: unitCost,
+        // received_cost: warehouseReceivedCost,
+        warehouse_received_quantity_in_units: warehouseReceivedQuantity,
+        warehouse_received_cost_in_units: warehouseReceivedCost
       } = invoiceItem;
       const {
         upc,
@@ -343,7 +342,7 @@ const getMappedInvoiceItemsForInvoice = ({
         title,
         vendorSku: `${vendorSku}\n${UPC || upc || '--'}`,
         vendorName,
-        cost: `${formatAmount(cost)}`
+        cost: `${formatAmount(unitCost)}`
       };
       if (isPdfSimple) {
         extend(tableRow, {
@@ -353,7 +352,7 @@ const getMappedInvoiceItemsForInvoice = ({
       } else {
         extend(tableRow, {
           orderQuantity: (orderQuantity || 0),
-          orderCost: `${formatAmount(orderCost)}`
+          orderCost: `${formatAmount(warehouseReceivedCost)}`
         });
       }
       return tableRow;
