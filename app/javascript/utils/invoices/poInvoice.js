@@ -151,29 +151,19 @@ const generateSubscriptionInvoicePDF = ({
   return pdfDoc;
 };
 
-const getMappedInvoiceItems = ({
+const getMappedInvoiceItemsForSales = ({
   pendingPos,
   isPdfSimple,
   isSubChargeSkipped
 }) => {
 
-  console.log('these are the pendingPos: ', pendingPos, isPdfSimple);
   let validProducts = [];
-  if (isPdfSimple) {
-    validProducts = pendingPos.filter((invoiceItem) => {
-      const { warehouse_received_quantity_in_units } = invoiceItem;
-      if (warehouse_received_quantity_in_units > 0) {
-        return invoiceItem;
-      }
-    });
-  } else {
-    validProducts = pendingPos.filter((invoiceItem) => {
-      const { order_quantity } = invoiceItem;
-      if (order_quantity > 0) {
-        return invoiceItem;
-      }
-    });
-  }
+  validProducts = pendingPos.filter((invoiceItem) => {
+    const { order_quantity } = invoiceItem;
+    if (order_quantity > 0) {
+      return invoiceItem;
+    }
+  });
 
   let tableRow = {};
 
@@ -194,24 +184,27 @@ const getMappedInvoiceItems = ({
     extend(tableRow, defaultData);
     mappedData.push(tableRow);
   } else if (validProducts.length > 0) {
-    const mappedData = validProducts.map((invoiceItem) => {
+
+    mappedData = validProducts.map((invoiceItem) => {
+
       const {
+        upc: UPC,
         vendoritem,
+        vendor_sku,
         cost,
         order_quantity: orderQuantity,
         order_cost: orderCost,
-        warehouse_received_cost_in_units: warehouseReceivedCost,
-        warehouse_received_quantity_in_units: warehouseReceivedQuantity
       } = invoiceItem;
       const {
         upc,
         vendorasin,
         seller_sku: sellerSku
-      } = vendoritem;
+      } = vendoritem || {};
       let {
         vendorsku: vendorSku,
         vendor: vendorName
-      } = vendoritem;
+      } = vendoritem || {};
+
       let title;
 
       if (sellerSku && sellerSku.item_name) {
@@ -224,11 +217,11 @@ const getMappedInvoiceItems = ({
         title = 'N/A';
       }
 
-      vendorSku = vendorSku || '--';
+      vendorSku = vendor_sku || vendorSku || '--';
       vendorName = vendorName || '--';
       const tableRow = {
         title,
-        vendorSku: `${vendorSku}\n${upc || '--'}`,
+        vendorSku: `${vendorSku}\n${UPC || upc || '--'}`,
         vendorName,
         cost: `${formatAmount(cost)}`
       };
@@ -249,7 +242,127 @@ const getMappedInvoiceItems = ({
     validProducts.map((invoiceItem) => {
       const {
         order_cost: orderCost,
-        warehouse_received_cost_in_units: warehouseReceivedCost
+      } = invoiceItem;
+      if (!isNaN(Number(orderCost))) {
+        totalOrder += round(Number(orderCost), 2);
+      } else {
+        totalOrder += 0.0;
+      }
+    });
+
+    if (!isPdfSimple) {
+      if (isSubChargeSkipped) {
+        return [mappedData, totalOrder];
+      }
+      const cardSubCharge = totalOrder * 3.5 * 0.01;
+      return [mappedData, totalOrder, cardSubCharge];
+    }
+    totalDifference = totalOrder - totalReceived;
+  }
+  return [mappedData, totalOrder, totalReceived, totalDifference];
+};
+
+const getMappedInvoiceItemsForInvoice = ({
+  pendingPos,
+  isPdfSimple,
+  isSubChargeSkipped
+}) => {
+
+  let validProducts = [];
+  validProducts = pendingPos.filter((invoiceItem) => {
+
+    console.log('this is the invoice item: ', invoiceItem)
+    const { warehouse_received_quantity_in_units } = invoiceItem;
+    if (warehouse_received_quantity_in_units > 0) {
+      return invoiceItem;
+    }
+  });
+
+  let tableRow = {};
+
+  let totalOrder = 0.0;
+  let totalReceived = 0.0;
+  let totalDifference = 0.0;
+  let mappedData = []
+
+  if (validProducts.length == 0) {
+    const defaultData = {
+      title: '',
+      cost: '$0.00',
+      vendorName: '',
+      vendorSku: '--\n--',
+      warehouseReceivedCost: '$0.00',
+      warehouseReceivedQuantity: 0
+    }
+    extend(tableRow, defaultData);
+    mappedData.push(tableRow);
+  } else if (validProducts.length > 0) {
+
+    mappedData = validProducts.map((invoiceItem) => {
+
+      const {
+        item_name,
+        received_cost,
+        unit_cost,
+        upc: UPC,
+        vendor_sku,
+        vendor,
+        // warehouse_received_quantity_in_units,
+        vendoritem: vendoritem,
+        cost,
+        order_quantity: orderQuantity,
+        order_cost: orderCost,
+        received_cost: warehouseReceivedCost,
+        warehouse_received_quantity_in_units: warehouseReceivedQuantity
+      } = invoiceItem;
+      const {
+        upc,
+        vendorasin,
+        seller_sku: sellerSku
+      } = vendoritem || {};
+      let {
+        vendorsku: vendorSku,
+        vendor: vendorName
+      } = vendoritem || {};
+
+      let title;
+
+      if (item_name || sellerSku && sellerSku.item_name) {
+        title = item_name || sellerSku.item_name;
+      } else if (item_name || vendorasin && vendorasin.name) {
+        title = item_name || vendorasin.name;
+      } else if (item_name || vendoritem && vendoritem.vendortitle) {
+        title = item_name || vendoritem.vendortitle;
+      } else {
+        title = 'N/A';
+      }
+
+      vendorSku = vendor_sku || vendorSku || '--';
+      vendorName = vendor.name || vendorName || '--';
+      const tableRow = {
+        title,
+        vendorSku: `${vendorSku}\n${UPC || upc || '--'}`,
+        vendorName,
+        cost: `${formatAmount(cost)}`
+      };
+      if (isPdfSimple) {
+        extend(tableRow, {
+          warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
+          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
+        });
+      } else {
+        extend(tableRow, {
+          orderQuantity: (orderQuantity || 0),
+          orderCost: `${formatAmount(orderCost)}`
+        });
+      }
+      return tableRow;
+    });
+
+    validProducts.map((invoiceItem) => {
+      const {
+        unit_cost: orderCost,
+        received_cost: warehouseReceivedCost
       } = invoiceItem;
       if (!isNaN(Number(orderCost))) {
         totalOrder += round(Number(orderCost), 2);
@@ -469,13 +582,13 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   let totalDifference;
 
   if (!isPdfSimple) {
-    [mappedData, subTotalOrder, cardSubCharge] = getMappedInvoiceItems({
+    [mappedData, subTotalOrder, cardSubCharge] = getMappedInvoiceItemsForSales({
       pendingPos,
       isPdfSimple,
       isSubChargeSkipped
     });
   } else {
-    [mappedData, subTotalOrder, subTotalReceived, totalDifference] = getMappedInvoiceItems({
+    [mappedData, subTotalOrder, subTotalReceived, totalDifference] = getMappedInvoiceItemsForInvoice({
       pendingPos,
       isPdfSimple
     });

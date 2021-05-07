@@ -125,7 +125,6 @@ class Api::V2::PendingPosController < ActionController::API
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
-      ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
       ((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)

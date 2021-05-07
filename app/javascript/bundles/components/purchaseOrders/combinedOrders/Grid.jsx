@@ -660,10 +660,11 @@ const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawer
 
 const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
   const { is_skip_surcharge: isSkipSurcharge } = data;
-  const pdfType = 'salesOrder'
+  const pdfType = 'salesOrder';
+  nodeToBeUpdated = node;
   const pendingPoData = {
     ...data,
-    order_id: orderIdValue
+    // order_id: orderIdValue
   }
   const { previewPDF, balanceDue } = getPreviewForPDF({
     pendingPoData,
@@ -819,11 +820,23 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   })
 };
 
-const closePdfDrawer = (closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras) => {
+  const { setKeywordFilter } = props || {}
+  const { po_name } = drawerExtras || {};
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
-  setDrawerExtras({});
-  setNodeReference({});
+
+  setKeywordFilter(po_name);
+  getStatsByOrderId(po_name).then(({ payload }) => {
+    const { records } = payload || {}
+
+    nodeToBeUpdated.data = records[0];
+    subGridApi.redrawRows({
+      rowNodes: [nodeToBeUpdated]
+    });
+    setDrawerExtras({});
+    setNodeReference({});
+  });
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
@@ -1135,7 +1148,7 @@ const Grid = (props) => {
           setDrawerExtras={setDrawerExtras}
           invoicePdf={invoicePdf}
           closeDrawer={() => {
-            closePdfDrawer(setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference);
+            closePdfDrawer(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras);
             resetCards();
           }}
           isPdfDrawerVisible={isPdfDrawerVisible}

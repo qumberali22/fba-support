@@ -251,9 +251,14 @@ const InvoicePdfPreview = (props) => {
     invoice_urls,
     disableApprovedButton
   } = drawerExtras || {};
+  let markInvoiceTitle;
+
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
   const [isMarkAsChargedInvoiceModalOpen, setMarkAsChargedInvoiceModal] = useState(false);
+  if (isInvoiceAlreadyCharged) {
+    markInvoiceTitle = "Invoice is already charged"
+  }
 
 
   return (
@@ -330,15 +335,18 @@ const InvoicePdfPreview = (props) => {
                     {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge')}
                   </Button>
                 </Tooltip>
-                <Button
-                  disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
-                  type='primary'
-                  icon='check-circle'
-                  loading={fetchingForMarkingInvoice}
-                  onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)}
-                  style={{ marginLeft: 5 }}>
-                  {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
-                </Button>
+                <Tooltip title={markInvoiceTitle}>
+                  <Button
+                    disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
+                    type='primary'
+                    icon='check-circle'
+                    loading={fetchingForMarkingInvoice}
+                    onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)}
+                    style={{ marginLeft: 5 }}>
+                    {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
+                  </Button>
+
+                </Tooltip>
               </div> :
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
                 <Button
