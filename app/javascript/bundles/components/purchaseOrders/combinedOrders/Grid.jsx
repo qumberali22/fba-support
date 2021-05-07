@@ -176,7 +176,7 @@ const openPaymentHistory = (props, data, setOpenPaymentHistoryDrawer, getPayment
   getPaymentHistoryDetails(pending_po_index_id)
 }
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
   return [
     {
       headerName: 'PO #',
@@ -485,7 +485,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     icon="file-add"
                     disabled={fulfilled_to_work_order}
                     size="small"
-                    onClick={() => openPendinPosDrawer(props, data, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)}
+                    onClick={() => openPendinPosDrawer(props, data, node, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)}
                   />
                 </Tooltip>
                 <Tooltip title='Sales Confirmation'>
@@ -613,7 +613,9 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
   });
 }
 
-const openPendinPosDrawer = (props, data, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
+const openPendinPosDrawer = (props, data, node, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
+
+  nodeToBeUpdated = node;
   const { getPendingPos } = props;
   const { pending_po_index_id } = data || {};
   setPendingPoIndexId(pending_po_index_id);
@@ -624,11 +626,22 @@ const openPendinPosDrawer = (props, data, setveiwPendingPos, setPendingPOSData, 
   })
 }
 
-const closePendingPOsDrawer = (setveiwPendingPos, pending_pos_data, getStatsByOrderId) => {
+const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getStatsByOrderId) => {
+  const { setKeywordFilter } = props;
+  const { po_code } = pending_pos_data || {};
 
-  const { order_id } = pending_pos_data || {};
+
+  setKeywordFilter(po_code);
   setveiwPendingPos(false);
-  getStatsByOrderId(order_id);
+
+  getStatsByOrderId(po_code).then(({ payload }) => {
+    const { records } = payload || {}
+
+    nodeToBeUpdated.data = records[0];
+    subGridApi.redrawRows({
+      rowNodes: [nodeToBeUpdated]
+    });
+  })
 
 }
 
@@ -977,7 +990,7 @@ const Grid = (props) => {
 
   // const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)
 
 
   useEffect(() => {
@@ -1096,10 +1109,10 @@ const Grid = (props) => {
           visible={veiwPendingPos}
           // closePendingPosDrawer={() => setveiwPendingPos(false)}
           // const { getStatsByOrderId } = props;
-          closePendingPosDrawer={() => closePendingPOsDrawer(setveiwPendingPos, pending_pos_data, getStatsByOrderId)}
+          closePendingPosDrawer={() => closePendingPOsDrawer(props, setveiwPendingPos, pending_pos_data, getStatsByOrderId)}
           pendingPOS={pending_pos_data}
           {...props}
-          />
+        />
         <PaymentHistoryDrawer
           visible={openPaymentHistoryDrawer}
           closeDrawer={setOpenPaymentHistoryDrawer}
