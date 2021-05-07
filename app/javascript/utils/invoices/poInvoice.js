@@ -361,8 +361,9 @@ const getMappedInvoiceItemsForInvoice = ({
     validProducts.map((invoiceItem) => {
       const {
         unit_cost: orderCost,
-        received_cost: warehouseReceivedCost
+        warehouse_received_cost_in_units: warehouseReceivedCost
       } = invoiceItem;
+
       if (!isNaN(Number(orderCost))) {
         totalOrder += round(Number(orderCost), 2);
       } else {
