@@ -176,7 +176,7 @@ const openPaymentHistory = (props, data, setOpenPaymentHistoryDrawer, getPayment
   getPaymentHistoryDetails(pending_po_index_id)
 }
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
   return [
     {
       headerName: 'PO #',
@@ -977,7 +977,7 @@ const Grid = (props) => {
 
   // const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)
 
 
   useEffect(() => {
@@ -1099,7 +1099,7 @@ const Grid = (props) => {
           closePendingPosDrawer={() => closePendingPOsDrawer(setveiwPendingPos, pending_pos_data, getStatsByOrderId)}
           pendingPOS={pending_pos_data}
           {...props}
-          />
+        />
         <PaymentHistoryDrawer
           visible={openPaymentHistoryDrawer}
           closeDrawer={setOpenPaymentHistoryDrawer}
