@@ -2,7 +2,7 @@ desc "Send Email of Work Orders to Each Warehouse"
 task work_order_mail_to_warehouse: :environment do
   User.joins(company: :addresses).where(addresses: {owner_address: true}).where(role_id: [1,3]).reject{|user| user.email == "steven@dailydistro.com"}.each do |user|
     work_order_records = []
-    work_orders = OutboundShipment.where(workable_type: "LocationItem", receiver_id: user.id, shipment_id: nil)
+    work_orders = OutboundShipment.location_items.where(receiver_id: user.id, shipment_id: nil)
     next if work_orders.blank?
 
     work_orders.each do |work_order|

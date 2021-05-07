@@ -32,11 +32,12 @@
 #  ppo_bundle_quantity      :integer          default(1)
 #  removed_from_belt        :integer          default(0)
 #  removal_label_status     :string(255)
-#  printed_labels_count     :integer          default(0)
 #  receiver_id              :integer
-#  removed_quantity         :integer          default(0)
+#  printed_labels_count     :integer          default(0)
 #  po_name                  :string(255)
 #  order_id                 :string(255)
+#  removed_quantity         :integer          default(0)
+#  location_item_id         :integer
 #
 # Indexes
 #
@@ -74,6 +75,7 @@ class OutboundShipment < ApplicationRecord
     scope :wo_search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
 
     scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
+    scope :location_items, -> {where(workable_type: "LocationItem").or(where.not(location_item_id: nil))}
 
     scope :by_new_flow, ->{ where(by_new_flow: true)}
     scope :by_old_flow, ->{ where(by_new_flow: false)}
@@ -176,7 +178,7 @@ class OutboundShipment < ApplicationRecord
 
             hash["received_by"] = receiver
             hash["warehouse"] = receiver&.warehouse
-            hash["location_item"] = location_item
+            hash["location_item"] =  location_item_id.present? ? LocationItem.find_by(id: location_item_id) : location_item
         end
 
     end
@@ -245,7 +247,7 @@ class OutboundShipment < ApplicationRecord
 
   def update_storage
     if (stage_status == "SHIPMENT") && (stage_status_changed? || in_shipment_quantity_changed?)
-      if workable_type == "LocationItem"
+      if workable_type == "LocationItem" || location_item_id.present?
         shipment_quantity = 0
         sellable_quantity = workable.sellable_quantity
         staging_quantity = workable.staging_quantity
@@ -567,8 +569,13 @@ class OutboundShipment < ApplicationRecord
   end
 
   def location
-    return "N/A" if workable.nil? || workable_type != 'LocationItem'
+    if location_item_id.present?
+      location = LocationItem.find_by_id(location_item_id).location
+      "#{location.pallet}-#{location.row}"
+    else
+      return "N/A" if workable.nil? || workable_type != 'LocationItem'
 
-    "#{workable.location.pallet} #{workable.location.row}"
+      "#{workable.location.pallet}-#{workable.location.row}"
+    end
   end
 end

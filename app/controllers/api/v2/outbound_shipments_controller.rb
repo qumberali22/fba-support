@@ -514,7 +514,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def pending_work_orders_of_items
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    work_orders = OutboundShipment.where(workable_type: "LocationItem", receiver_id: user.id, shipment_id: nil)
+    work_orders = OutboundShipment.location_items.where(receiver_id: user.id, shipment_id: nil)
     render json: {success: true, total_records: work_orders.count, work_orders: work_orders}, status: 200
   end
 
