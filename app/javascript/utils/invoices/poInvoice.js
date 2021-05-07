@@ -342,7 +342,7 @@ const getMappedInvoiceItemsForInvoice = ({
         title,
         vendorSku: `${vendorSku}\n${UPC || upc || '--'}`,
         vendorName,
-        cost: `${formatAmount(unitCost)}`
+        cost: `${formatAmount(cost || unitCost)}`
       };
       if (isPdfSimple) {
         extend(tableRow, {
