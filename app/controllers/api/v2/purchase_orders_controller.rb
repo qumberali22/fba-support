@@ -320,8 +320,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
         quantity = total_quantity  <= location_item.sellable_quantity ? total_quantity : location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % ppo_bundle_quantity)
         location_item.update_sellable_quantity(quantity)
-        work_order = location_item.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: location_item.storeditem_id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * location_item.storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity})
-        pending_po.update(received_quantity: pending_po.received_quantity + quantity)
+        pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item.id})
         total_quantity = total_quantity - quantity
       end
     end

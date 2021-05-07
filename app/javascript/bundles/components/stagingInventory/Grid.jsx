@@ -926,7 +926,11 @@ class Grid extends React.Component {
           field: 'workable.location.row || workable.location.pallet',
           width: 190,
           cellRenderer: ({ value, data }) => {
-            const { workable } = data || {};
+            const { workable, location_item } = data || {};
+            if (location_item) {
+              const { location } = location_item || {};
+              return `${location.pallet}-${location.row}`;
+            }
             const { location } = workable || {};
             return `${location.pallet}-${location.row}`;
           }
