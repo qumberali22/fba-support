@@ -176,7 +176,7 @@ const openPaymentHistory = (props, data, setOpenPaymentHistoryDrawer, getPayment
   getPaymentHistoryDetails(pending_po_index_id)
 }
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos) => {
   return [
     {
       headerName: 'PO #',
@@ -454,10 +454,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       headerName: 'Actions',
       field: 'actions',
       pinned: 'right',
-      width: 220,
+      width: 285,
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos } = data;
+        const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
         const { getApprovedData, fetchingApprovedInvoices } = props;
         let pdfData = data;
@@ -478,6 +478,15 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   <Button size="small" onClick={() => openPendingPoDrawer(props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node)}>
                     <Icon type="edit" />
                   </Button>
+                </Tooltip>
+                <Tooltip title={fulfilled_to_work_order ? "The PO is Fulfilled to Work Order" : "Create Work Order"}>
+                  <Button
+                    style={{ marginLeft: "5px" }}
+                    icon="file-add"
+                    disabled={fulfilled_to_work_order}
+                    size="small"
+                    onClick={() => openPendinPosDrawer(props, data, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)}
+                  />
                 </Tooltip>
                 <Tooltip title='Sales Confirmation'>
                   <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
@@ -968,7 +977,7 @@ const Grid = (props) => {
 
   // const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryDetails, setIsPendingPoDrawerOpen, setveiwPendingPos)
 
 
   useEffect(() => {
