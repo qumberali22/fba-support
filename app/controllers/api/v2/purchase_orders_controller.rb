@@ -230,7 +230,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
-      filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ?', "%#{filter["value"]}%") if filter["field"] == "keyword"
+      # filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ?', "%#{filter["value"]}%") if filter["field"] == "keyword"
+      filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{filter["value"]}%", "%#{filter["value"]}%") if filter["field"] == "keyword"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "re_approved_invoices"
       filtered_records = filtered_records.where(pending_po_indices: {po_code: filter["value"]}) if filter["field"] == "po_code"

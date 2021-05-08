@@ -809,13 +809,13 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   setKeywordFilter(drawerTitle);
   setIsPendingPoDrawerOpen(false);
   getStatsByOrderId(drawerTitle).then(({ payload }) => {
-    const { records } = payload || {}
-
-    nodeToBeUpdated.data = records[0];
-    subGridApi.redrawRows({
-      rowNodes: [nodeToBeUpdated]
-    });
-
+    const { records } = payload || {};
+    if (records.length > 0) {
+      nodeToBeUpdated.data = records[0];
+      subGridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
     setDrawerExtras({});
   })
 };
