@@ -201,13 +201,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def remove_ppoi_from_order_id
     ppoi = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
-    order_id = ppoi.order_id
-    ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: order_id).destroy_all }
-    ppoi.update(order_id: nil)
-    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: order_id}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
-    order_data = filtered_records.map(&:attributes).first
-    order_data = GenerateFileOutputService.single_order_po_information(order_data) if order_data
-    render json: {success: true, message: "Removed Successfully!", order_data: order_data}
+    ppoi.update(po_for_distro: false)
+    render json: {success: true, message: "Removed Successfully!"}
   end
 
   def upload_invoice
@@ -349,7 +344,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def items_after_approval
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:user_id], params[:po_code]].any?(&:blank?)
-    ppoi = PendingPoIndex.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{params[:po_code]}%", "%#{params[:po_code]}%").where(users: {id: params[:user_id]}).last
+    ppoi = PendingPoIndex.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{params[:po_code]}%", "%#{params[:po_code]}%").joins(vendor: :user).where(users: {id: params[:user_id]}).last
     ((render json: {success: false, message: 'Po is not approved yet!'}, status: 422);return) if ppoi.invoice_approved_at.blank?
     items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at > ?", ppoi.invoice_approved_at)
     pending_pos = []
