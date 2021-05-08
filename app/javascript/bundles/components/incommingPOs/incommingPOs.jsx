@@ -207,7 +207,6 @@ class IncommingPosComponent extends Component {
     this.columnApi = params.columnApi;
   }
   onPageSizeChange = (current, per_page) => {
-    console.log('this is the size: ', per_page);
     const { setPageNumber, setPageSize, getAddresses } = this.props;
     setPageNumber(1);
     setPageSize(per_page);

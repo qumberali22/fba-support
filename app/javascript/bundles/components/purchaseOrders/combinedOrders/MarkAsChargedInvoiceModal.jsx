@@ -11,9 +11,6 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
       const { pending_po_index_id: pendingPoIndexId } = drawerExtras;
       const { amount } = values;
 
-      // conso
-      console.log('this is the node reference row: ', nodeReference);
-
       setMarkAsChargedInvoiceModal(false);
       markInvoiceAsCharged({
         amount: round(Number(amount), 2),
@@ -24,13 +21,6 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal) => {
           const { pendingPoIndex, orderData } = payload;
           // const { charged_cost: amountCharged } = orderData;
           const { charged_amount, charged, charged_at } = pendingPoIndex;
-
-          // mainGridNodeReference.data.charged_amount = amountCharged;
-          // gridApi.refreshCells({
-          //   rowNodes: [mainGridNodeReference],
-          //   force: true
-          // });
-
 
           nodeReference.data.charged = charged;
           nodeReference.data.charged_amount = charged_amount;

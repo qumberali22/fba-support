@@ -124,8 +124,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         ppoi_data = GenerateFileOutputService.ppoi_detail_data(@pending_po_index, ppoi_data)
         if approved_once
           credit = @pending_po_index.charged_amount.to_f - params[:new_received_amount].to_f
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: credit, amount: params[:new_received_amount].to_f)
-          user.update_attributes(credit_amount: credit)
+          user.update_attributes(credit_amount: user.credit_amount.to_f + credit)
+          user.reload
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, amount: params[:new_received_amount].to_f)
         else
           user.update_attributes(credit_amount: user.credit_amount.to_f - params[:new_received_amount].to_f)
           @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: (user.credit_amount.to_f - params[:new_received_amount].to_f), credit_used: params[:new_received_amount].to_f, amount: params[:new_received_amount].to_f)

@@ -39,7 +39,7 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     setisAddNewCard(true);
-    getUserCards(userId);
+    getUserCards({ userId });
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
