@@ -132,10 +132,22 @@
 
 			<% if (current_user.is_owner?) %>
 				<li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
-					<%= link_to react_combined_orders_path do  %>
+					<a href='#distro-tabs' data-toggle="collapse">
 						<em class="fa fa-user-secret"></em>
 						<span>Distro</span>
-					<% end %>
+					</a>
+					<ul id="distro-tabs" class="nav sidebar-subnav collapse">
+						<li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
+							<%= link_to react_combined_orders_path do  %>
+								<span>List</span>
+							<% end %>
+						</li>
+						<li class="<%= 'active' if controller?('react/purchase_orders') && action?('journal') %>">
+							<%= link_to react_journal_path do  %>
+								<span>Journal</span>
+							<% end %>
+						</li>
+					</ul>
 				</li>
 			<% end %>
 

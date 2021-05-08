@@ -17,6 +17,7 @@ import DefaultActions from './DefaultActions';
 import AddToStorageModal from './AddToStorageModal';
 import { CONDITION_TYPE } from '../../constants/products';
 import generateFnskuLabels from '../../../utils/utils';
+import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -56,12 +57,12 @@ class Grid extends React.Component {
     return value;
   }
 
-  modalHandler = ({ node }) =>{
+  modalHandler = ({ node }) => {
     const { data } = node;
     const { id } = data;
     const { checkSKU, getLocations } = this.props;
     checkSKU({ id }).then(({ workOrder }) => {
-      if(!workOrder) return;
+      if (!workOrder) return;
 
       node.data = workOrder
       this.gridApi.refreshCells({
@@ -430,10 +431,10 @@ class Grid extends React.Component {
         const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
         const hasDetails = work_order_detail != null;
         const { name } = vendorasin || {};
-      
+
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
-      
+
         let location = ''
         if (locations && locations.length) {
           let firstTwoLocation = locations
@@ -464,11 +465,11 @@ class Grid extends React.Component {
                 this.UploadPictureDrawer.setState({ urls: images });
                 setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
               }}
-              onClickModal={() => this.modalHandler({node})}
-              allowDisable = { disable }
-              onClickDownload = {() => {
+              onClickModal={() => this.modalHandler({ node })}
+              allowDisable={disable}
+              onClickDownload={() => {
                 let qty;
-                loose_box ? qty = received_quantity : qty = ( box_qty * case_qty );
+                loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
                 return this.handleGetSticker(id, qty, expired_date);
               }}
             />
@@ -535,10 +536,10 @@ class Grid extends React.Component {
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
-            onClickDownload = {() => {
+            onClickDownload={() => {
               let qty;
-              loose_box ? qty = received_quantity : qty = ( box_qty * case_qty ) ;
-              return this.handleGetSticker(id, qty , expired_date);
+              loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
+              return this.handleGetSticker(id, qty, expired_date);
             }
             }
           />
@@ -601,9 +602,9 @@ class Grid extends React.Component {
     }
   ];
 
-  handleGetSticker = (id, stickerCount, expiryDate ) => {
+  handleGetSticker = (id, stickerCount, expiryDate) => {
     const { workOrders } = this.props;
-    const workOrder = workOrders.find(( pending_po ) => pending_po.id === id) || {};
+    const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
     if (!workOrder) return;
 
     const { vendoritem, bundle_quantity } = workOrder;
@@ -638,14 +639,14 @@ class Grid extends React.Component {
     const { checkSKU } = this.props;
 
     node.data.isCheckSKULoading = true;
-    this.gridApi.redrawRows({ rowNodes: [node]});
+    this.gridApi.redrawRows({ rowNodes: [node] });
     checkSKU({ id }).then(({ workOrder }) => {
       if (workOrder) {
         node.data = workOrder;
       }
 
       node.data.isCheckSKULoading = false;
-      this.gridApi.redrawRows({ rowNodes: [node]});
+      this.gridApi.redrawRows({ rowNodes: [node] });
     });
   }
 
@@ -899,7 +900,7 @@ class Grid extends React.Component {
     }
   }
 
-  setSmartKeywordFilter = _.debounce(({ target: { value }}) => {
+  setSmartKeywordFilter = _.debounce(({ target: { value } }) => {
     const { setFilter, setPageNumber, getStagingInventory } = this.props;
 
     setFilter({
@@ -909,7 +910,104 @@ class Grid extends React.Component {
     });
     setPageNumber(1);
     getStagingInventory();
-  }, 1000)
+  }, 1000);
+
+
+
+  handleExportExcel = () => {
+
+    const { getWorkOrdersData } = this.props;
+
+    getWorkOrdersData().then(({ payload }) => {
+      const { work_orders } = payload || {};
+      const s = [
+        {
+          headerName: 'Location',
+          field: 'workable.location.row || workable.location.pallet',
+          width: 190,
+          cellRenderer: ({ value, data }) => {
+            const { workable, location_item } = data || {};
+            if (location_item) {
+              const { location } = location_item || {};
+              return `${location.pallet}-${location.row}`;
+            }
+            const { location } = workable || {};
+            return `${location.pallet}-${location.row}`;
+          }
+        },
+        {
+          headerName: 'User',
+          field: 'vendoritem.vendor_obj.user.full_name',
+          width: 120
+        },
+        {
+          headerName: 'Company',
+          field: 'vendoritem.vendor_obj.user.comapny.name',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'PO#',
+          field: 'po_name',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Title',
+          field: 'vendoritem.seller_sku.item_name',
+          width: 130,
+          cellRenderer: ({ value, data }) => {
+            const { vendoritem } = data || {};
+            const { seller_sku, vendortitle, vendorasin } = vendoritem || {};
+            const { brand } = vendorasin || {}
+            return seller_sku.item_name || vendortitle || brand.name || 'N/A'
+          }
+        },
+        {
+          headerName: 'Asin',
+          field: 'vendoritem.vendorasin.asin',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'UPC',
+          field: 'vendoritem.vendorasin.upc',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Vendor Sku',
+          field: 'vendoritem.vendorsku',
+          width: 140,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Fnsku',
+          field: 'vendoritem.seller_sku.fnsku',
+          width: 140,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Quantity',
+          field: 'working_quantity',
+          width: 140,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+      ]
+
+      exportAsXlsx({
+        gridData: work_orders,
+        columns: s,
+        sheetName: 'Work_Order',
+        fileName: `Work_Order_${Date.now()}`,
+      })
+    })
+  }
+
+
+
+
+
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user, fetchingUsers } = this.props;
@@ -1103,6 +1201,14 @@ class Grid extends React.Component {
                 justifyContent: 'flex-end'
               }}>
               {filtersContent.map(({ content, isVisble }) => isVisble && content)}
+              <Tooltip title="Export as xlsx">
+                <Button
+                  style={{ margin: '0.5rem 0 0 0.5rem' }}
+                  type="primary"
+                  icon="export"
+                  onClick={this.handleExportExcel}
+                />
+              </Tooltip>
             </div>
           }
         />
@@ -1149,13 +1255,13 @@ class Grid extends React.Component {
               showQuickJumper
               total={total}
               onChange={this.onPageChange}
-              showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
+              showTotal={(total, [start, end]) => `${start} - ${end} of ${total} items`}
             />
           </div>
           <AddToStorageModal
             {...this.props}
             {...this.state}
-            onClose={() => this.setState({isModalOpen: false, selectedNode: ''})}
+            onClose={() => this.setState({ isModalOpen: false, selectedNode: '' })}
             handleChildInstance={this.handleChildInstance}
             onSubmitNewLocation={this.onSubmitNewLocation}
           />

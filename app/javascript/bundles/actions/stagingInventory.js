@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { Tag } from 'antd';
 import React from 'react';
-import { isEmpty, findIndex } from 'lodash';
+import { isEmpty, findIndex, extend } from 'lodash';
 import { notification } from 'antd';
 
 export const getStagingInventory = () => (dispatch, getState) => {
@@ -886,9 +886,9 @@ export const setFilter = ({ field, value, operator }) => (dispatch, getState) =>
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const getLocations = ({ userId }) => ( dispatch ) => {
+export const getLocations = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_REQUEST' });
-  
+
   return axios({
     method: 'GET',
     url: '/api/v2/locations/get',
@@ -903,7 +903,7 @@ export const getLocations = ({ userId }) => ( dispatch ) => {
       });
       return { locations: data };
     })
-    .catch(( error ) => {
+    .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};
@@ -919,7 +919,7 @@ export const getLocations = ({ userId }) => ( dispatch ) => {
 };
 
 
-export const saveNewLocation = ({ row, pallet, userId }) => ( dispatch ) => {
+export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
   dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_REQUEST' });
 
   return axios({
@@ -960,7 +960,7 @@ export const saveNewLocation = ({ row, pallet, userId }) => ( dispatch ) => {
 
 
 
-export const putToStorage = ({location_id, id}) => ( dispatch ) => {
+export const putToStorage = ({ location_id, id }) => (dispatch) => {
   dispatch({ type: 'PUT_TO_STORAGE_REQUEST' });
 
   return axios({
@@ -969,16 +969,16 @@ export const putToStorage = ({location_id, id}) => ( dispatch ) => {
     params: {
       location_id: location_id
     }
-  }).then(({ data })=>{
+  }).then(({ data }) => {
 
     notification.success({
       message: 'PUT TO STORAGE SUCCEED',
       description: data.message,
-      top:65
+      top: 65
     });
     dispatch({ type: 'PUT_TO_STORAGE_SUCCESS' });
     return { work_order: data.work_order }
-  }).catch((error)=>{
+  }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
     const { message } = data || {};
@@ -988,8 +988,45 @@ export const putToStorage = ({location_id, id}) => ( dispatch ) => {
       description: message || error.message,
       top: 65
     })
-    
+
     dispatch({ type: 'PUT_TO_STORAGE_FAILED' })
     return { error };
+  })
+}
+
+export const getWorkOrdersData = () => (dispatch) => {
+
+  dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/outbound_shipments/pending_work_orders_of_items`
+  }).then(({ data }) => {
+
+    const { success, work_orders, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_SUCCESS', payload: { work_orders } })
+    } else {
+      notification.error({
+        message: 'GET WORK ORDERS',
+        description: message || 'Failed to fetch Work Orders',
+        top: 65
+      });
+
+      return dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_FAILED' })
+    }
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET WORK ORDERS',
+      description: message || error.message || 'Failed to fetch Work Orders',
+      top: 65
+    });
+
+    return dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_FAILED' })
   })
 }

@@ -25,6 +25,7 @@
 #  index_location_items_on_location_id    (location_id)
 #  index_location_items_on_storeditem_id  (storeditem_id)
 #  index_location_items_on_user_id        (user_id)
+#  unique_location_item                   (location_id,user_id,warehouse_id,storeditem_id,outbound_shipment_id) UNIQUE
 #
 
 class LocationItem < ApplicationRecord
@@ -80,11 +81,12 @@ class LocationItem < ApplicationRecord
   end
 
   def update_staging_quantity(quantity)
-    total_staging_quantity = (staging_quantity || 0) + quantity
-    if total_staging_quantity > sellable_quantity
+    if quantity > sellable_quantity
       false
     else
-      update(staging_quantity: total_staging_quantity)
+      total_staging_quantity = (staging_quantity || 0) + quantity
+      total_sellable_quantity = (sellable_quantity || 0) - quantity
+      update(sellable_quantity: total_sellable_quantity , staging_quantity: total_staging_quantity)
     end
   end
 
@@ -110,6 +112,12 @@ class LocationItem < ApplicationRecord
     if storage_invoice.storage_invoice_line_items.where(location_id: location.id, in_use: true).blank?
       storage_invoice.locations << location
     end
+  end
+
+  def update_sellable_quantity(quantity)
+    total_staging_quantity = (staging_quantity || 0) + quantity
+    total_sellable_quantity = (sellable_quantity || 0) - quantity
+    update(sellable_quantity: total_sellable_quantity , staging_quantity: total_staging_quantity)
   end
 
 end

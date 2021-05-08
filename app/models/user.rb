@@ -80,6 +80,7 @@
 #  with_new_qb_account              :boolean          default(FALSE)
 #  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #
 # Indexes
 #
@@ -87,26 +88,6 @@
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_referral_id           (referral_id)
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#  index_users_on_role_id               (role_id)
-#
-
-#  walmart_consumer_key             :string(255)
-#  walmart_secret_key               :string(255)
-#  qb_customer_id                   :string(255)
-#  default_qb_source_id             :string(255)
-#  distro_qb_customer_id            :string(255)
-#  distro_default_qb_card_id        :string(255)
-#  default_qb_source_type           :string(255)
-#  trial_start_at                   :datetime
-#  trial_subscription_id            :integer
-#  users_data                       :text(65535)
-#
-# Indexes
-#
-#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
-#  index_users_on_company_id            (company_id)
-#  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_role_id               (role_id)
 #

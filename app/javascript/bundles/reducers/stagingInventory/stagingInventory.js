@@ -39,10 +39,24 @@ const initialState = {
   fetchingLocations: false,
   locations: [],
   fetchingNewLocations: false,
+  workOrderData: []
 };
 
 const stagingInventory = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'WORK_ORDER_DOWNLOAD_DATA_REQUEST': {
+      return {
+        ...state
+      }
+    }
+    case 'WORK_ORDER_DOWNLOAD_DATA_SUCCESS':
+    case 'WORK_ORDER_DOWNLOAD_DATA_FAILED': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
     case 'REMOVE_WORKORDER_FROM_BELT_REQUEST':
     case 'GET_STAGING_INVENTORY_REQUEST':
     case 'PUT_TO_STORAGE_REQUEST': {

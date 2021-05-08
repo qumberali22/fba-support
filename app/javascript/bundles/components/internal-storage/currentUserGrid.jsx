@@ -5,7 +5,7 @@ import { isEmpty } from 'lodash';
 
 import AddToWorkOrderModal from './AddToWorkOrderModal';
 import RelabelModal from './RelabelModal';
-import {exportAsXlsx} from '../../actions/utils/export';
+import { exportAsXlsx } from '../../actions/utils/export';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { confirm } = Modal;
@@ -159,7 +159,7 @@ class Grid extends React.Component {
           }
         },
         {
-          headerName: 'Pending',
+          headerName: 'Reserved',
           field: 'staging_quantity',
           width: 100,
           cellRenderer: ({ value }) => {
@@ -196,8 +196,8 @@ class Grid extends React.Component {
           cellRendererFramework: ({ value }) => {
             return (
               <div>
-                {value ? 
-                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+                {value ?
+                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300' : '#FF5555')}>{value}</Tag>
                   : 'N/A'
                 }
               </div>
@@ -242,7 +242,7 @@ class Grid extends React.Component {
               tooltip = 'It is already exist in Work Order';
             } else if (!(stored_item && stored_item.seller_sku)) {
               tooltip = 'Relabel first as no SKU attached';
-            } else if (sku_status !== 'OK' || stranded === true){
+            } else if (sku_status !== 'OK' || stranded === true) {
               tooltip = 'Product is still Gated';
             }
 
@@ -342,14 +342,14 @@ class Grid extends React.Component {
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getCurrentUserLocationsItems } = this.props;
-    
+
     setPageNumber(1);
     setPageSize(pageSize);
     getCurrentUserLocationsItems();
   }
 
   onPageChange = (pageNumber) => {
-    const { getCurrentUserLocationsItems,setPageNumber } = this.props;
+    const { getCurrentUserLocationsItems, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getCurrentUserLocationsItems();
   }
@@ -358,7 +358,7 @@ class Grid extends React.Component {
     const { getCurrentUserLocationsItems, clearRelistSKU } = this.props;
     getCurrentUserLocationsItems();
     clearRelistSKU();
-    
+
     this.setState({
       quantityForPO: -1,
       selectedRow: {},
@@ -402,57 +402,57 @@ class Grid extends React.Component {
 
   setWarehouseFilter = (value) => {
     const { setFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
-    setFilter({ field: 'warehouse_id', value});
+    setFilter({ field: 'warehouse_id', value });
     setPageNumber(1);
     getCurrentUserLocationsItems();
   }
 
   handleExportAsXslx = () => {
-    const {getExportProducts} = this.props;
-    getExportProducts().then(({products})=>{
-      if(!products || !products.length) return ;
-      
+    const { getExportProducts } = this.props;
+    getExportProducts().then(({ products }) => {
+      if (!products || !products.length) return;
+
       const columns = this.columnApi
         .getAllDisplayedColumns()
         .map(({ colDef }) => colDef)
         .filter(({ headerName }) => headerName && headerName !== 'Actions');
 
-        exportAsXlsx({
-          gridData: products,
-          columns,
-          sheetName: 'Products',
-          fileName: `Products_${Date.now()}`,
-        })
+      exportAsXlsx({
+        gridData: products,
+        columns,
+        sheetName: 'Products',
+        fileName: `Products_${Date.now()}`,
+      })
     })
   }
 
   selectVendorFilter = (vendorId) => {
-    const {setFilter, getCurrentUserLocationsItems} =this.props;
-    
-    setFilter({field: 'vendor_id', operator: '=', value: vendorId});
+    const { setFilter, getCurrentUserLocationsItems } = this.props;
+
+    setFilter({ field: 'vendor_id', operator: '=', value: vendorId });
     getCurrentUserLocationsItems();
   }
 
-  checkStateHandler = ({target: {checked}}) =>{
-    const {setFilter, getCurrentUserLocationsItems} = this.props;
+  checkStateHandler = ({ target: { checked } }) => {
+    const { setFilter, getCurrentUserLocationsItems } = this.props;
 
-    setFilter({field: 'gated', operator: '=', value: checked});
+    setFilter({ field: 'gated', operator: '=', value: checked });
     getCurrentUserLocationsItems();
   }
 
   render() {
     const { currentUserInternalStorage } = this.props;
-    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses =[],vendors } = currentUserInternalStorage;
+    const { totalRecords, locationsItems, locations, fetching, pagination, warehouses = [], vendors } = currentUserInternalStorage;
     let locationsList = [];
-    let vendorNameList=[];
+    let vendorNameList = [];
     if (locations && locations.length) {
-      locationsList = locations.map(({id, pallet, row}) => {
+      locationsList = locations.map(({ id, pallet, row }) => {
         return <Option key={id}>{`${row}${pallet}`}</Option>;
       });
     }
 
-    if(vendors && vendors.length){
-      vendorNameList = vendors.map(({id, name})=>{
+    if (vendors && vendors.length) {
+      vendorNameList = vendors.map(({ id, name }) => {
         return <Option key={id}>{`${name}`}</Option>
       })
     }
@@ -465,7 +465,7 @@ class Grid extends React.Component {
           title='Internal Storage'
           extra={[
             <Checkbox
-              style={{marginRight: '3px'}}
+              style={{ marginRight: '3px' }}
               key="checkbox"
               onClick={this.checkStateHandler}
             >
@@ -491,7 +491,7 @@ class Grid extends React.Component {
               style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Locations'
               onChange={this.selectLocation}>
-                {locationsList}
+              {locationsList}
             </Select>,
             <SuperSelect
               key="super select"
@@ -503,7 +503,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{width: '170px', marginRight: 3}}
+              style={{ width: '170px', marginRight: 3 }}
               placeholder="Search by Vendors"
               onChange={this.selectVendorFilter}
               notFoundContent={
@@ -514,20 +514,20 @@ class Grid extends React.Component {
             >
               {vendorNameList}
             </SuperSelect>,
-            <Input 
+            <Input
               suffix={
                 <Tooltip title="ASIN/SKU/TITLE">
-                  <Icon type="question-circle"/>
+                  <Icon type="question-circle" />
                 </Tooltip>
               }
-              key='2' 
+              key='2'
               onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
-              placeholder="Search" 
-              style={{ width: 160 }} 
+              placeholder="Search"
+              style={{ width: 160 }}
             />,
             <Tooltip title="Export as xlsx">
               <Button
-                style={{marginLeft: '3px'}}
+                style={{ marginLeft: '3px' }}
                 type="primary"
                 icon="export"
                 onClick={this.handleExportAsXslx}

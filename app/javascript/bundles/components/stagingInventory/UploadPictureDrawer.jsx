@@ -91,7 +91,7 @@ export default class AddToNewShipmentDrawer extends Component {
     });
 
     this.setState({
-      urls: [ ...urls, ...newUrls ],
+      urls: [...urls, ...newUrls],
       fileList
     });
   }
@@ -162,7 +162,7 @@ export default class AddToNewShipmentDrawer extends Component {
               </div>
             </Dragger>
           </div>
-          <div style={{ height: '50%'}}>
+          <div style={{ height: '50%' }}>
             <Carousel>
               {
                 urls.map((image, i) => {
@@ -173,11 +173,11 @@ export default class AddToNewShipmentDrawer extends Component {
             </Carousel>
             {(!urls || !urls.length) && <Avatar shape="square" icon="file-jpg" style={{ width: '100%' }} size={200} />}
           </div>
-          <div style={{ height: '10%'}}>
+          <div style={{ height: '10%' }}>
             <Button
               type='primary'
               loading={fetching}
-              disabled={!fileList || !fileList.length || !fileList.some(({ response }) => response )}
+              disabled={!fileList || !fileList.length || !fileList.some(({ response }) => response)}
               onClick={this.handleOnSubmit}
               style={{ marginTop: '20px' }}>
               Submit

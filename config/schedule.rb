@@ -38,6 +38,10 @@ when 'production'
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '1:00 pm' do
+    rake "work_order_mail_to_warehouse", :environment => :production
+  end
+
   # every '30 */4 * * *' do
   #   runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   # end

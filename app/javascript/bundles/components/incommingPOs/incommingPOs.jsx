@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
 import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import AddToInternalStorageGrid from './addToInternalStorage';
 import moment from 'moment';
 
 const { Option } = Select;
-const { confirm } = Modal
+const { confirm } = Modal;
 const { Group } = Input;
 
 
@@ -14,6 +15,12 @@ class IncommingPosComponent extends Component {
     const { getAddresses, getReceivingStats } = this.props;
     getAddresses();
     getReceivingStats();
+  }
+
+  state = {
+    addToWorkModalOpen: false,
+    addToInternalStorageGridData: [],
+    locationsForSecondGrid: []
   }
 
   markAsReceiveHandler = (poId, po_code) => {
@@ -86,13 +93,26 @@ class IncommingPosComponent extends Component {
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
+      headerName: 'Expected Deleivery Date',
+      field: 'expected_delivery_at',
+      width: 150,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'
+    },
+    {
+      headerName: 'Tracking #',
+      field: 'tracking_number',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Actions',
-      width: 120,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id, received_at, po_code, po_name } = data;
+        const { id, received_at, po_code, po_name, vendor } = data || {};
+        const { user } = vendor || {};
+        const { email } = user || {};
         let value = po_code || po_name;
         return (
           <Group>
@@ -117,6 +137,16 @@ class IncommingPosComponent extends Component {
                 </Button>
               </Tooltip>
             }
+
+            <Tooltip title="Add To Internal Storage">
+              <Button
+                icon="unordered-list"
+                size="small"
+                onClick={() => this.openAddToInternalStorageModal(data)}
+              >
+              </Button>
+            </Tooltip>
+
             <Tooltip title="Mark As Hide">
               <Button
                 size="small"
@@ -126,7 +156,6 @@ class IncommingPosComponent extends Component {
                 <Icon type="eye-invisible" />
               </Button>
             </Tooltip>
-
           </Group>
         )
       }
@@ -142,7 +171,24 @@ class IncommingPosComponent extends Component {
       field: 'created_at',
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }
-  ]
+  ];
+
+  openAddToInternalStorageModal = (data) => {
+    const { getLocations, getPendingPoIndexes } = this.props
+    const { pending_pos, vendor, id } = data || {};
+    const { user } = vendor || {};
+    getPendingPoIndexes(id)
+    getLocations(user.id).then((res) => {
+      const { payload } = res || {};
+      const { locations } = payload || {};
+      this.setState({
+        addToWorkModalOpen: true,
+        addToInternalStorageGridData: data,
+        locationsForSecondGrid: locations
+      })
+    })
+  }
+
 
   hideRow = (data) => {
     const { hideRowPermanently, getAddresses } = this.props;
@@ -189,6 +235,14 @@ class IncommingPosComponent extends Component {
   }
   defaultColDef = {
     resizable: true
+  }
+
+  closeInternalStorageDrawer = () => {
+    const { resetPersistedState } = this.props;
+    this.setState({
+      addToWorkModalOpen: false
+    });
+    resetPersistedState();
   }
 
   render() {
@@ -247,7 +301,7 @@ class IncommingPosComponent extends Component {
                 <div style={{ float: 'right' }}>
                   <Input
                     suffix={
-                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail">
+                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
                         <Icon type="question-circle" />
                       </Tooltip>
                     }
@@ -310,6 +364,12 @@ class IncommingPosComponent extends Component {
             </Row>
           </div>
         </div>
+        <AddToInternalStorageGrid
+          {...this.state}
+          {...this.props}
+          // closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
+          closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
+        />
       </div >
     )
   }
