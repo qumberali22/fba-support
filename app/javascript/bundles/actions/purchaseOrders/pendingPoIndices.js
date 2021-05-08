@@ -379,7 +379,6 @@ export const getReconExcel = ({ ids }) => (dispatch) => {
   })
     .then(({ data }) => {
       const { file_url } = data || {};
-      console.log('this is the file_url: ', file_url);
       dispatch({ type: 'GET_RECON_EXCEL_SUCCESS' });
 
       return { link: file_url };

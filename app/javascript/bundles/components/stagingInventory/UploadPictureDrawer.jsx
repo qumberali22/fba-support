@@ -14,7 +14,6 @@ export default class AddToNewShipmentDrawer extends Component {
 
   handleUploadImages = ({ file, onError, onProgress, onSuccess }) => {
     const { name, type } = file;
-    console.log('name is and type is : ', name, type);
 
     Promise.all([
       this.getPresignedURL({ name, type }),
@@ -22,7 +21,6 @@ export default class AddToNewShipmentDrawer extends Component {
     ])
       .then(([{ presignedUrl }, buffer]) => {
         const { url } = presignedUrl || {};
-        console.log('this is the buffer: ', buffer);
 
         this.uploadToS3({
           url,
