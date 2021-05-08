@@ -349,7 +349,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def items_after_approval
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:user_id], params[:po_code]].any?(&:blank?)
-    ppoi = PendingPoIndex.where(po_code: params[:po_code]).joins(vendor: :user).where(users: {id: params[:user_id]}).last
+    ppoi = PendingPoIndex.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{params[:po_code]}%", "%#{params[:po_code]}%").where(users: {id: params[:user_id]}).last
     ((render json: {success: false, message: 'Po is not approved yet!'}, status: 422);return) if ppoi.invoice_approved_at.blank?
     items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at > ?", ppoi.invoice_approved_at)
     pending_pos = []
