@@ -1012,3 +1012,46 @@ export const getPaymentHistoryDetails = (pending_po_index_id) => (dispatch) => {
     return dispatch({ type: 'GET_PAYMENT_HISTORY_FAILED' })
   })
 }
+
+export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear }) => (dispatch) => {
+  dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    data: {
+      card: {
+        number: cardNumber,
+        expMonth: expiryMonth,
+        expYear: expiryYear,
+        cvc: cvc
+      }
+    }
+  }).then(({ data }) => {
+    const { value } = data || {};
+    if (value) {
+      notification.success({
+        message: 'GETTING TOKEN SUCCESS',
+        description: "Access token has been successfully fetched",
+        top: 65
+      });
+      return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
+    }
+  })
+    .catch((error) => {
+      let errorMessage = null;
+      const { response } = error;
+      const { data } = response || {};
+      const { errors = [] } = data || {};
+      const errorMessages = errors.map(({ message }) => message);
+      if (errorMessages.length) errorMessage = errorMessages.join(', ');
+      notification.error({
+        message: 'GETTING TOKEN FAILED',
+        description: errorMessage || error.message,
+        top: 65
+      })
+      return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
+    })
+}
