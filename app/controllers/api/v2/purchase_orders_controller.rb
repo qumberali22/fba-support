@@ -237,7 +237,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       filtered_records = filtered_records.where(pending_po_indices: {po_code: filter["value"]}) if filter["field"] == "po_code"
     end
     final_data = filtered_records.page(params[:page]).per(params[:per])
-    final_data = filtered_records.map(&:attributes)
+    final_data = final_data.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
     render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
   end
