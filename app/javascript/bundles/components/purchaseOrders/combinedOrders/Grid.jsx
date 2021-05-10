@@ -461,7 +461,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { id } = user;
         const { getApprovedData, fetchingApprovedInvoices } = props;
         let pdfData = data;
-        let downloadDisabled = invoice_urls.length > 0 ? true : false
+        let downloadDisabled = invoice_urls.length > 0 ? false : true
 
         return (
           <div style={{ textAlign: 'center' }}>
