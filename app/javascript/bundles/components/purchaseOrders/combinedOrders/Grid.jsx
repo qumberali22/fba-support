@@ -66,21 +66,20 @@ const formatAmount = (amount) => {
 
 const refreshGrid = (props) => {
   const { getStatsByOrderId } = props;
-  // getCombinedOrders();
   getStatsByOrderId();
 }
 
 const onPageSizeChange = (current, pageSize, props) => {
-  const { setPageNumber, setPageSize, getCombinedOrders } = props;
+  const { setPageNumber, setPageSize, getStatsByOrderId } = props;
   setPageNumber(1);
   setPageSize(pageSize);
-  getCombinedOrders();
+  getStatsByOrderId();
 }
 
 const onPageChange = (pageNumber, props) => {
-  const { getCombinedOrders, setPageNumber } = props;
+  const { setPageNumber, getStatsByOrderId } = props;
   setPageNumber(pageNumber);
-  getCombinedOrders();
+  getStatsByOrderId();
 }
 
 const defaultColDef = {
