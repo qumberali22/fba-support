@@ -91,7 +91,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def update_profit_percentage
     user = User.find_by(id: params[:user_id])
-    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless user
+    ((render json: {success: false, message: "Invalid User Id."}, status: 404);return) unless user
     user.update(profit_percentage: params[:profit_percentage])
     ((render json: {success: true, message: "Profit Percentage Updated Successfully!"}, status: 200);return)
   end
