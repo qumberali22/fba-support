@@ -213,8 +213,9 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={all_info: false, available_quantity_required: false})
+  def as_json(options={all_info: false, available_quantity_required: false, pending_po_index_required: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
+      hash["pending_po_index"] = pending_po_index if options[:pending_po_index_required]
       hash["remained"] = remained
       hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")

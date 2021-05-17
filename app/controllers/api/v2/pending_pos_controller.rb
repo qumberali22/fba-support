@@ -25,7 +25,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.where(query).order(order_string)
     total_records = pending_pos.count
 
-    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
+    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true, pending_po_index_required: true })}
   end
 
   def update
