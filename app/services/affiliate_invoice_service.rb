@@ -117,7 +117,7 @@ class AffiliateInvoiceService
     sheet_1.add_row ["Prep and Pack Fee", 0.0, (total_stats[7].to_f * -1).round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Other Account Charges", transaction_charges_by_merchant, transaction_charges_by_amazon], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Profit", (total_stats_fulfilled_by_merchant[6].to_f + transaction_charges_by_merchant + amazon_financial_total_without_sku_by_merchant).round(2), (total_stats_fulfilled_by_amazon[6].to_f + transaction_charges_by_amazon + amazon_financial_total_without_sku_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
-    sheet_1.add_row ["Sales Support", (((total_stats_fulfilled_by_merchant[6].to_f + transaction_charges_by_merchant + amazon_financial_total_without_sku_by_merchant) * 0.3).round(2)), ((total_stats_fulfilled_by_amazon[6].to_f + transaction_charges_by_amazon + amazon_financial_total_without_sku_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2) ], b: true, sz: 15, a: true
+    sheet_1.add_row ["Sales Support", (((total_stats_fulfilled_by_merchant[6].to_f + transaction_charges_by_merchant + amazon_financial_total_without_sku_by_merchant) * (affiliate.profit_percentage * 0.01)).round(2)), ((total_stats_fulfilled_by_amazon[6].to_f + transaction_charges_by_amazon + amazon_financial_total_without_sku_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)) * (affiliate.profit_percentage * 0.01)).round(2) ], b: true, sz: 15, a: true
     sheet_1.add_row ["", "", "", ""]
 
     headers = ["Order Id", "Order Type", "Sku", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
@@ -125,7 +125,7 @@ class AffiliateInvoiceService
 
     user_skus.each do |skue|
       skue[:orders].each do |order|
-        sheet_1.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], skue[:fulfillment_channel], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * 0.3]
+        sheet_1.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], skue[:fulfillment_channel], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * (affiliate.profit_percentage * 0.01)]
       end
     end
 
