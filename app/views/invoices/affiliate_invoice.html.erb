@@ -272,11 +272,11 @@
             </td>
 
             <td class = "centered_text set_width">
-              $<%= (sales_data[:profit_with_cost_fulfilled_by_merchant] * 0.3).round(2) %>
+              $<%= (sales_data[:profit_with_cost_fulfilled_by_merchant] * (affiliate.profit_percentage * 0.01)).round(2) %>
             </td>
 
             <td class = "centered_text set_width">
-              $<%= ((sales_data[:profit_with_cost_fulfilled_by_amazon] - sales_support_charges.to_f) * 0.3).round(2) %>
+              $<%= ((sales_data[:profit_with_cost_fulfilled_by_amazon] - sales_support_charges.to_f) * (affiliate.profit_percentage * 0.01)).round(2) %>
             </td>
           </tr>
         </tbody>
