@@ -417,6 +417,7 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          patch :update_profit_percentage
         end
         member do
           get :by_user
