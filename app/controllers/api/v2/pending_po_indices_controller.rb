@@ -356,16 +356,18 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def items_before_approval
-    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:user_id], params[:po_code]].any?(&:blank?)
-    ppoi = PendingPoIndex.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{params[:po_code]}%", "%#{params[:po_code]}%").joins(vendor: :user).where(users: {id: params[:user_id]}).last
-    ((render json: {success: false, message: 'Po is not approved yet!'}, status: 422);return) if ppoi.invoice_approved_at.blank?
-    items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at <= ?", ppoi.invoice_approved_at)
-    pending_pos = []
-    items.each do |item|
-      received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
-      pending_pos << {item_name: item.vendoritem.title, vendor_sku: item.vendoritem.vendorsku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, warehouse_received_quantity_in_units: received_quantity, received_cost: (item.cost * received_quantity) }
+    ppois = PendingPoIndex.where.not(invoice_approved_at: nil)
+    pos = []
+    ppois.each do |ppoi|
+      items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at <= ?", ppoi.invoice_approved_at)
+      pending_pos = []
+      items.each do |item|
+        received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
+        pending_pos << {item_name: item.vendoritem.title, vendor_sku: item.vendoritem.vendorsku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, warehouse_received_quantity_in_units: received_quantity, received_cost: (item.cost * received_quantity) }
+      end
+      pos << {po_code: ppoi.formatted_po_name, items: pending_pos}
     end
-    render json: { success: true, items: pending_pos}, status: 200
+    render json: { success: true, pos: pos}, status: 200
   end
 
   def presigned_url
