@@ -175,6 +175,7 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+  before_update :manage_walmart_credentials_credentials
 
 
   def qb_credentials
@@ -706,6 +707,35 @@ class User < ApplicationRecord
                 self.vendors
               end
     vendors
+  end
+
+  def manage_walmart_credentials_credentials
+    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+      if check_walmart_credentials?
+        update_columns(walmart_key_valid: true)
+      else
+        update_columns(walmart_key_valid: false)
+        throw :abort
+      end
+    else
+      return true
+    end
+  end
+
+  def check_walmart_credentials?
+    payload = {
+      walmart_public_key: walmart_consumer_key,
+      walmart_secret_key: walmart_secret_key,
+      user_id: id
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/validate_credentials", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    if response.parsed_response["success"]
+      return true
+    else
+      update(walmart_consumer_key: nil, walmart_secret_key: nil)
+      errors.add(:base, response.parsed_response["message"])
+      return false
+    end
   end
 
   def generatre_csv_for_repricing
