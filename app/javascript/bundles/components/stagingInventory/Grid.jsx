@@ -458,6 +458,8 @@ class Grid extends React.Component {
           }
           return (
             <GatedActions
+              data={data}
+              onClickDelete={() => this.handleDeleteWorkOrder({ id })}
               recheckingSKU={isCheckSKULoading}
               onClickRecheckSKU={() => this.handleCheckSku({ node })}
               onClickUpload={() => {
