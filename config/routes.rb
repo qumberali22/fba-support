@@ -436,6 +436,7 @@ Rails.application.routes.draw do
           patch :received
           get :pos
           get :items_after_approval
+          get :items_before_approval
           get :presigned_url
           get :users
           get :po_data_stats
