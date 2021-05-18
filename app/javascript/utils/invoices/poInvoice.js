@@ -300,17 +300,14 @@ const getMappedInvoiceItemsForInvoice = ({
 
       const {
         item_name,
-        received_cost,
         unit_cost,
         upc: UPC,
         vendor_sku,
         vendor,
-        // warehouse_received_quantity_in_units,
         vendoritem: vendoritem,
         cost,
         order_quantity: orderQuantity,
         unit_cost: unitCost,
-        received_cost: warehouseReceivedCost2,
         warehouse_received_quantity_in_units: warehouseReceivedQuantity,
         warehouse_received_cost_in_units: warehouseReceivedCost
       } = invoiceItem;
@@ -347,7 +344,7 @@ const getMappedInvoiceItemsForInvoice = ({
       if (isPdfSimple) {
         extend(tableRow, {
           warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
-          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost ? warehouseReceivedCost : warehouseReceivedCost2)}`
+          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
         });
       } else {
         extend(tableRow, {
@@ -362,7 +359,6 @@ const getMappedInvoiceItemsForInvoice = ({
       const {
         unit_cost: orderCost,
         warehouse_received_cost_in_units: warehouseReceivedCost,
-        received_cost: warehouseReceivedCost2
       } = invoiceItem;
 
       if (!isNaN(Number(orderCost))) {
@@ -372,8 +368,8 @@ const getMappedInvoiceItemsForInvoice = ({
       }
 
       if (isPdfSimple) {
-        if (!isNaN(Number(warehouseReceivedCost ? warehouseReceivedCost : warehouseReceivedCost2))) {
-          totalReceived += round(Number(warehouseReceivedCost ? warehouseReceivedCost : warehouseReceivedCost2), 2);
+        if (!isNaN(Number(warehouseReceivedCost))) {
+          totalReceived += round(Number(warehouseReceivedCost), 2);
         } else {
           totalReceived += 0.0;
         }

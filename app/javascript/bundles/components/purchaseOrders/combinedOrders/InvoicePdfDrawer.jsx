@@ -358,7 +358,7 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Tooltip title='No Invoice against this PO#'>
+                <Tooltip title='No Items To Approve against this PO'>
                   <Button loading={fetchingForApprove} disabled={invoiceApprovedAt && disableApprovedButton} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
                     {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
                   </Button>

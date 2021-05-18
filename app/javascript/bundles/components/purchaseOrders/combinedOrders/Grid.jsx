@@ -651,7 +651,7 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
         });
 
         Promise.all([
-          getPreSignedUrl(`${item.items[0].vendor.user_id}_${item.po_code}.pdf`, 'application/pdf')
+          getPreSignedUrl(name, 'application/pdf')
         ]).then(([url]) => {
           console.log('After Presigned ', i, item.po_code);
           const buffer = handleFileObjectToBufferForTesting(previewPDF);
