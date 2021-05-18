@@ -631,7 +631,7 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
   getInvoiceMissingOnS3().then(({ payload }) => {
     const { success, pos } = payload || {};
     if (success) {
-      const validItems = pos.filter((po) => po.items.length > 0);
+      const validItems = pos;
       console.log('these are the valid Items: ', validItems);
 
       for (let i = 0; i < validItems.length; i++) {
