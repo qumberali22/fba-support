@@ -365,7 +365,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
         pending_pos << {item_name: item.vendoritem.title, vendor_sku: item.vendoritem.vendorsku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, warehouse_received_quantity_in_units: received_quantity, received_cost: (item.cost * received_quantity) }
       end
-      pos << {po_code: ppoi.formatted_po_name, items: pending_pos}
+      pos << {id: ppoi.id, po_code: ppoi.formatted_po_name, items: pending_pos}
     end
     render json: { success: true, pos: pos}, status: 200
   end

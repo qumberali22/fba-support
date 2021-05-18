@@ -269,7 +269,7 @@ const getMappedInvoiceItemsForInvoice = ({
 }) => {
 
   let validProducts = [];
-  validProducts = pendingPos.filter((invoiceItem) => {
+  validProducts = pendingPos && pendingPos.filter((invoiceItem) => {
     const { warehouse_received_quantity_in_units } = invoiceItem;
     if (warehouse_received_quantity_in_units > 0) {
       return invoiceItem;
@@ -310,7 +310,7 @@ const getMappedInvoiceItemsForInvoice = ({
         cost,
         order_quantity: orderQuantity,
         unit_cost: unitCost,
-        // received_cost: warehouseReceivedCost,
+        received_cost: warehouseReceivedCost2,
         warehouse_received_quantity_in_units: warehouseReceivedQuantity,
         warehouse_received_cost_in_units: warehouseReceivedCost
       } = invoiceItem;
@@ -347,7 +347,7 @@ const getMappedInvoiceItemsForInvoice = ({
       if (isPdfSimple) {
         extend(tableRow, {
           warehouseReceivedQuantity: (warehouseReceivedQuantity || 0),
-          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost)}`
+          warehouseReceivedCost: `${formatAmount(warehouseReceivedCost ? warehouseReceivedCost : warehouseReceivedCost2)}`
         });
       } else {
         extend(tableRow, {
@@ -361,7 +361,8 @@ const getMappedInvoiceItemsForInvoice = ({
     validProducts.map((invoiceItem) => {
       const {
         unit_cost: orderCost,
-        warehouse_received_cost_in_units: warehouseReceivedCost
+        warehouse_received_cost_in_units: warehouseReceivedCost,
+        received_cost: warehouseReceivedCost2
       } = invoiceItem;
 
       if (!isNaN(Number(orderCost))) {
@@ -371,8 +372,8 @@ const getMappedInvoiceItemsForInvoice = ({
       }
 
       if (isPdfSimple) {
-        if (!isNaN(Number(warehouseReceivedCost))) {
-          totalReceived += round(Number(warehouseReceivedCost), 2);
+        if (!isNaN(Number(warehouseReceivedCost ? warehouseReceivedCost : warehouseReceivedCost2))) {
+          totalReceived += round(Number(warehouseReceivedCost ? warehouseReceivedCost : warehouseReceivedCost2), 2);
         } else {
           totalReceived += 0.0;
         }
@@ -531,7 +532,6 @@ const generateCreditMemoPDF = (poData) => {
 
 const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
   const {
-    // order_id: orderId,
     user,
     po_name: poName,
     pending_pos: pendingPos

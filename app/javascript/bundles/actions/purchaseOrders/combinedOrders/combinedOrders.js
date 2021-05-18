@@ -184,7 +184,8 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
   });
 };
 
-export const saveApprovedInvoiceUrl = ({ url, pendingPoIndexId, invoice_urls }) => (dispatch) => {
+export const saveApprovedInvoiceUrl = ({ url, pendingPoIndexId, invoice_urls = [] }) => (dispatch) => {
+
   const { presignedUrl } = url || {};
   dispatch({ type: 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_REQUEST' });
 
@@ -908,6 +909,24 @@ export const getApprovedData = (po_code, userId) => (dispatch, getState) => {
       });
       return dispatch({ type: 'GET_APPROVED_INVOICE_FAILED' })
     })
+}
+
+export const getInvoiceMissingOnS3 = () => (dispatch) => {
+  dispatch({ type: 'GET_APPROVED_INVOICE_TESTING_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/items_before_approval`,
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_APPROVED_INVOICE_TESTING_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE VENDOR INVOICE AMOUNT',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_APPROVED_INVOICE_TESTING_FAILED' });
+  })
 }
 
 export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
