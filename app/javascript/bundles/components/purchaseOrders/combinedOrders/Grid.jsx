@@ -18,6 +18,7 @@ import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
 import PendingPosDrawer from './PendingPosDrawer';
 import PaymentHistoryDrawer from './PaymentHistroyDrawer';
+import { ConditionPosition } from 'ag-grid-community/dist/lib/filter/provided/simpleFilter';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -453,7 +454,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       headerName: 'Actions',
       field: 'actions',
       pinned: 'right',
-      width: 285,
+      width: 300,
       cellRendererFramework: (params) => {
         const { data, node } = params;
         const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
@@ -579,6 +580,99 @@ const handleClicked = (invoice_urls) => {
     });
   })
 }
+
+const getPreSignedUrl = (invoice_name, invoice_type) => {
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/presigned_url`,
+    params: {
+      file_name: invoice_name
+    }
+  })
+    .then(({ data }) => {
+      const { url } = data || {};
+      const urls = url.split('?');
+
+      if (!urls || !urls.length) {
+        throw new Error('Presigned URL not found');
+      }
+
+      return { presignedUrl: urls[0] };
+    })
+}
+
+const uploadToS3 = ({ url, buffer, type, name }) => {
+  const { presignedUrl } = url || {};
+
+  return axios({
+    method: 'PUT',
+    url: presignedUrl,
+    data: buffer,
+    headers: {
+      'ContentEncoding': 'base64',
+      'Content-Type': type
+    },
+  })
+    .then(({ data }) => {
+      return true
+    })
+    .catch((error) => {
+      return false
+    });
+};
+const handleFileObjectToBufferForTesting = (invoicePdf) => {
+  const lts = invoicePdf.split(',')[1];
+  const buffer = Buffer.from(lts, 'base64')
+  return buffer;
+}
+
+const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) => {
+  const { getInvoiceMissingOnS3, saveApprovedInvoiceUrl } = props;
+  getInvoiceMissingOnS3().then(({ payload }) => {
+    const { success, pos } = payload || {};
+    if (success) {
+      const validItems = pos.filter((po) => po.items.length > 0);
+      console.log('these are the valid Items: ', validItems);
+
+      for (let i = 0; i < validItems.length; i++) {
+        console.log('Processing: ', i);
+        let item = validItems[i];
+        const { items } = item;
+        let name = `${item.items[0].vendor.user_id}_${item.po_code}_1.pdf`;
+        let type = 'application/pdf';
+        const pendingPoData = {
+          pending_pos: items,
+          po_name: item.po_code
+        }
+
+        const { previewPDF, balanceDue } = getPreviewForPDF({
+          pendingPoData,
+          isPdfSimple: true,
+        });
+
+        Promise.all([
+          getPreSignedUrl(name, 'application/pdf')
+        ]).then(([url]) => {
+          console.log('After Presigned ', i, item.po_code);
+          const buffer = handleFileObjectToBufferForTesting(previewPDF);
+
+          uploadToS3({
+            url,
+            buffer,
+            type,
+            name
+          }).then(() => {
+            console.log('After Uploading to S3: ', i, item.po_code);
+            saveApprovedInvoiceUrl({ url, pendingPoIndexId: item.id });
+          })
+        })
+      }
+    }
+  })
+}
+
+
+
 const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices) => {
   const updateObj = {
     is_skip_surcharge: isSubChargeSkipped
@@ -1016,6 +1110,13 @@ const Grid = (props) => {
         title='Distro POs'
         extra={[
           <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />,
+          <Button
+            type="primary"
+            onClick={() => handleClickedForTesting(props, setInvoicePDF, setIsPdfDrawerVisible)}
+            key="4"
+          >
+            Upload Invoices to S3
+          </Button>,
           <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);

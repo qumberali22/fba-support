@@ -269,7 +269,7 @@ const getMappedInvoiceItemsForInvoice = ({
 }) => {
 
   let validProducts = [];
-  validProducts = pendingPos.filter((invoiceItem) => {
+  validProducts = pendingPos && pendingPos.filter((invoiceItem) => {
     const { warehouse_received_quantity_in_units } = invoiceItem;
     if (warehouse_received_quantity_in_units > 0) {
       return invoiceItem;
@@ -300,17 +300,14 @@ const getMappedInvoiceItemsForInvoice = ({
 
       const {
         item_name,
-        received_cost,
         unit_cost,
         upc: UPC,
         vendor_sku,
         vendor,
-        // warehouse_received_quantity_in_units,
         vendoritem: vendoritem,
         cost,
         order_quantity: orderQuantity,
         unit_cost: unitCost,
-        // received_cost: warehouseReceivedCost,
         warehouse_received_quantity_in_units: warehouseReceivedQuantity,
         warehouse_received_cost_in_units: warehouseReceivedCost
       } = invoiceItem;
@@ -361,7 +358,7 @@ const getMappedInvoiceItemsForInvoice = ({
     validProducts.map((invoiceItem) => {
       const {
         unit_cost: orderCost,
-        warehouse_received_cost_in_units: warehouseReceivedCost
+        warehouse_received_cost_in_units: warehouseReceivedCost,
       } = invoiceItem;
 
       if (!isNaN(Number(orderCost))) {
@@ -531,7 +528,6 @@ const generateCreditMemoPDF = (poData) => {
 
 const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
   const {
-    // order_id: orderId,
     user,
     po_name: poName,
     pending_pos: pendingPos

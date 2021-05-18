@@ -350,9 +350,24 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_pos = []
     items.each do |item|
       received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
-      pending_pos << {item_name: item.vendoritem.title, vendor_sku: item.vendoritem.vendorsku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, warehouse_received_quantity_in_units: received_quantity, received_cost: (item.cost * received_quantity) }
+      pending_pos << {item_name: item.vendoritem.title, vendor_sku: item.vendoritem.vendorsku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, warehouse_received_quantity_in_units: received_quantity, warehouse_received_cost_in_units: (item.cost * received_quantity) }
     end
     render json: { success: true, items: pending_pos}, status: 200
+  end
+
+  def items_before_approval
+    ppois = PendingPoIndex.where.not(invoice_approved_at: nil, invoice_urls: nil)
+    pos = []
+    ppois.each do |ppoi|
+      items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at <= ?", ppoi.invoice_approved_at)
+      pending_pos = []
+      items.each do |item|
+        received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
+        pending_pos << {item_name: item.vendoritem.title, vendor_sku: item.vendoritem.vendorsku, upc: item.vendoritem.vendorasin.upc, vendor: item.vendoritem.vendor, unit_cost: item.cost, warehouse_received_quantity_in_units: received_quantity, warehouse_received_cost_in_units: (item.cost * received_quantity) }
+      end
+      pos << {id: ppoi.id, po_code: ppoi.formatted_po_name, items: pending_pos}
+    end
+    render json: { success: true, pos: pos}, status: 200
   end
 
   def presigned_url
