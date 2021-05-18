@@ -356,7 +356,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def items_before_approval
-    ppois = PendingPoIndex.where.not(invoice_approved_at: nil, invoice_urls: nil)
+    ppois = PendingPoIndex.where.not(invoice_approved_at: nil).where(invoice_urls: nil)
     pos = []
     ppois.each do |ppoi|
       items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at <= ?", ppoi.invoice_approved_at)
