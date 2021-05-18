@@ -637,12 +637,13 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
       for (let i = 0; i < validItems.length; i++) {
         console.log('Processing: ', i);
         let item = validItems[i];
-        const { items } = item;
-        let name = `${item.items[0].vendor.user_id}_${item.po_code}_1.pdf`;
+        const { items, user } = item;
+        let name = `${item.user_id}_${item.po_code}_1.pdf`;
         let type = 'application/pdf';
         const pendingPoData = {
           pending_pos: items,
-          po_name: item.po_code
+          po_name: item.po_code,
+          user
         }
 
         const { previewPDF, balanceDue } = getPreviewForPDF({
