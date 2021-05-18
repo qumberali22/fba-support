@@ -638,7 +638,7 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
         console.log('Processing: ', i);
         let item = validItems[i];
         const { items } = item;
-        let name = `${item.items[0].vendor.user_id}_${item.po_code}_1.pdf`;
+        let name = `${item.user_id}_${item.po_code}_1.pdf`;
         let type = 'application/pdf';
         const pendingPoData = {
           pending_pos: items,
