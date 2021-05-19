@@ -254,6 +254,7 @@ class Grid extends React.Component {
       field: "profit_percentage",
       width: 140,
       editable: true,
+      pinned:'right',
       valueSetter: this.profitPercentage,
       cellRendererFramework: ({ value }) => {
         return (
