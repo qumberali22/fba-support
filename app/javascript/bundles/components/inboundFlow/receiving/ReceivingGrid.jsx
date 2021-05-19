@@ -804,24 +804,6 @@ class Grid extends React.Component {
           }
           extra={
             <div style={{ marginRight: '-13px' }}>
-              {/* {
-                isAdmin
-                && (
-                  <Select
-                    key='1'
-                    loading={fetchingCompanies}
-                    maxTagTextLength={10}
-                    showSearch
-                    loading={fetchingCompanies}
-                    allowClear
-                    optionFilterProp='children'
-                    style={{ width: '200px', marginRight: 5 }}
-                    placeholder='Search by Company'
-                    onChange={this.selectCompanyFilter}>
-                    {CompanyOptions}
-                  </Select>
-                )
-              } */}
               {
                 isAdmin
                 && (
