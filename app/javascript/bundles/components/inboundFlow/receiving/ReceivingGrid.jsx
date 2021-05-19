@@ -804,7 +804,7 @@ class Grid extends React.Component {
           }
           extra={
             <div style={{ marginRight: '-13px' }}>
-              {
+              {/* {
                 isAdmin
                 && (
                   <Select
@@ -821,7 +821,7 @@ class Grid extends React.Component {
                     {CompanyOptions}
                   </Select>
                 )
-              }
+              } */}
               {
                 isAdmin
                 && (
@@ -842,7 +842,7 @@ class Grid extends React.Component {
                   </Select>
                 )
               }
-              {/* <Input
+              <Input
                 suffix={
                   <Tooltip title="UPC/Vendor UPC/ASIN/SKU/Product Name/Customer Code">
                     <Icon type="question-circle" />
@@ -855,7 +855,7 @@ class Grid extends React.Component {
                 }}
                 placeholder="Search"
                 style={{ width: '200px' }}
-              /> */}
+              />
               <Tooltip title='Add to Internal Storage'>
                 <Button
                   style={{ marginLeft: '5px' }}
@@ -868,6 +868,24 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
+                  {
+                    isAdmin
+                    && (
+                      <Select
+                        key='1'
+                        loading={fetchingCompanies}
+                        maxTagTextLength={10}
+                        showSearch
+                        loading={fetchingCompanies}
+                        allowClear
+                        optionFilterProp='children'
+                        style={{ width: '200px', marginRight: 5 }}
+                        placeholder='Search by Company'
+                        onChange={this.selectCompanyFilter}>
+                        {CompanyOptions}
+                      </Select>
+                    )
+                  }
                   <Input
                     suffix={
                       <Tooltip title="PO#/Order ID">
@@ -881,20 +899,6 @@ class Grid extends React.Component {
                     }}
                     placeholder="PO#/Order ID"
                     style={{ width: '200px' }}
-                  />
-                  <Input
-                    suffix={
-                      <Tooltip title="UPC/Vendor UPC/ASIN/SKU/Product Name/Customer Code">
-                        <Icon type="question-circle" />
-                      </Tooltip>
-                    }
-                    key='3'
-                    onChange={(e) => {
-                      e.persist();
-                      this.setKeywordFilter(e);
-                    }}
-                    placeholder="Search"
-                    style={{ width: '170px', marginLeft: '5px' }}
                   />
 
                 </div>
