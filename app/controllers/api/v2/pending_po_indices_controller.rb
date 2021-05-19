@@ -10,7 +10,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {
       total_records: total_records,
       pending_po_indices: pending_po_indices.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
-                          include: [{pending_pos: {include: [:inbound_shipment_items, :inbound_shipplan_items]}}, {pending_pos: {include: {vendoritem: {include: [:seller_sku]}}}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}], user: current_user)
+                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}], user: current_user)
     }
   end
 
