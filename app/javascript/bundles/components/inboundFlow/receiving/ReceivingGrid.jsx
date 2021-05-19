@@ -808,24 +808,6 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
-                    key='1'
-                    loading={fetchingCompanies}
-                    maxTagTextLength={10}
-                    showSearch
-                    loading={fetchingCompanies}
-                    allowClear
-                    optionFilterProp='children'
-                    style={{ width: '200px', marginRight: 5 }}
-                    placeholder='Search by Company'
-                    onChange={this.selectCompanyFilter}>
-                    {CompanyOptions}
-                  </Select>
-                )
-              }
-              {
-                isAdmin
-                && (
-                  <Select
                     key='2'
                     maxTagTextLength={10}
                     showSearch
@@ -868,6 +850,24 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
+                  {
+                    isAdmin
+                    && (
+                      <Select
+                        key='1'
+                        loading={fetchingCompanies}
+                        maxTagTextLength={10}
+                        showSearch
+                        loading={fetchingCompanies}
+                        allowClear
+                        optionFilterProp='children'
+                        style={{ width: '200px', marginRight: 5 }}
+                        placeholder='Search by Company'
+                        onChange={this.selectCompanyFilter}>
+                        {CompanyOptions}
+                      </Select>
+                    )
+                  }
                   <Input
                     suffix={
                       <Tooltip title="PO#/Order ID">
@@ -882,6 +882,7 @@ class Grid extends React.Component {
                     placeholder="PO#/Order ID"
                     style={{ width: '200px' }}
                   />
+
                 </div>
               </div>
             </div>
