@@ -284,7 +284,8 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def shipment_invoice_params
-    params[:shipment_invoice] = JSON.parse(params[:shipment_invoice])
+    # byebug
+    # params[:shipment_invoice] = JSON.parse(params[:shipment_invoice])
     params.require(:shipment_invoice).permit(
       :name,
       :ship_to,
