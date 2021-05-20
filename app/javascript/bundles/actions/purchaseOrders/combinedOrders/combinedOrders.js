@@ -146,7 +146,7 @@ export const saveVendorFile = (orderId, fileName) => (dispatch) => {
   });
 };
 
-export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
+export const approveInvoice = (pendingPoIndexId, warehouse_received_cost_in_units) => (dispatch) => {
   dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST' });
   return axios({
     method: 'put',
@@ -154,8 +154,8 @@ export const approveInvoice = (pendingPoIndexId) => (dispatch) => {
     params: {
       pending_po_index: {
         invoice_approved_at: moment().toDate(),
-
-      }
+      },
+      new_received_amount: warehouse_received_cost_in_units
     }
   }).then(({ data }) => {
     const { success, message } = data;

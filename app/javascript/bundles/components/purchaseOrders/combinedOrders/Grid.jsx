@@ -461,7 +461,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { id } = user;
         const { getApprovedData, fetchingApprovedInvoices } = props;
         let pdfData = data;
-        let downloadDisabled = invoice_urls.length > 0 ? false : true
+        let downloadDisabled = invoice_urls.length > 0 ? false : true;
 
         return (
           <div style={{ textAlign: 'center' }}>
@@ -493,10 +493,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                   </Button>
                 </Tooltip>
-                <Tooltip title={invoice_approved_at === null ? 'Invoice' : 'Continuous Invoice'}>
+                <Tooltip title={charged !== true ? 'Invoice is not charged' : (invoice_approved_at === null ? 'Invoice' : 'Continuous Invoice')}>
                   <Button
                     loading={fetchingApprovedInvoices}
-                    // disabled={pending_pos.length > 0}
+                    disabled={charged !== true}
                     style={{ marginLeft: 5 }}
                     onClick={() => {
                       if (invoice_approved_at !== null) {
@@ -920,7 +920,7 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  setKeywordFilter(po_name);
+  // setKeywordFilter(po_name);
   getStatsByOrderId(po_name).then(({ payload }) => {
     const { records } = payload || {}
 
