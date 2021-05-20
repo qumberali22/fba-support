@@ -295,6 +295,7 @@ Rails.application.routes.draw do
           post :email_invoice
           post :approve
           patch :update_bol_date
+          post :update_invoice
         end
       end
       resources :users do

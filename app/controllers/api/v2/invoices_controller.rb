@@ -41,6 +41,17 @@ class Api::V2::InvoicesController < ActionController::API
     render json: response
   end
 
+  def update_invoice
+    @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    @shipment_invoice.update(shipment_invoice_params)
+    if @shipment_invoice.save
+      response = {status: 200, shipment_invoice: @shipment_invoice.as_json({include_shipment_items: true})}
+    else
+      response = {status: 400, error: @shipment_invoice.errors.full_messages}
+    end
+    render json: response
+  end
+
   def aggregate_records
     @invoices = ShipmentInvoice.all
     @invoices = @invoices.joins(:shipment_invoice_items).distinct
