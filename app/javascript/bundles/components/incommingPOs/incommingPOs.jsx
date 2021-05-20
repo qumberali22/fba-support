@@ -117,7 +117,7 @@ class IncommingPosComponent extends Component {
         return (
           <Group>
             {received_at ?
-              <Tooltip title="Already marked as Received">
+              <Tooltip title="Already marked as Arrived In">
                 <Button
                   disabled
                   style={{ width: 40, marginRight: 5 }}
@@ -127,7 +127,7 @@ class IncommingPosComponent extends Component {
                 </Button>
               </Tooltip>
               :
-              <Tooltip title="Mark As Receive">
+              <Tooltip title="Mark As Arrived In">
                 <Button
                   style={{ width: 40, marginRight: 5 }}
                   size="small"
@@ -255,12 +255,12 @@ class IncommingPosComponent extends Component {
             <Row gutter={12}>
               <Col span={6}>
                 <Card size="small">
-                  <Statistic title="Units Checked In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
+                  <Statistic title="Units Arrived In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
                 </Card>
               </Col>
               <Col span={6}>
                 <Card size="small">
-                  <Statistic title="PO Checked In (Not Received)" value={checked_in_pos ? checked_in_pos : 0} />
+                  <Statistic title="PO Arrived In (Not Received)" value={checked_in_pos ? checked_in_pos : 0} />
                 </Card>
               </Col>
               <Col span={6}>
@@ -270,7 +270,7 @@ class IncommingPosComponent extends Component {
               </Col>
               <Col span={6}>
                 <Card size="small">
-                  <Statistic title="Daily Checked In Units" value={checked_in_today ? checked_in_today : 0} />
+                  <Statistic title="Daily Arrived In Units" value={checked_in_today ? checked_in_today : 0} />
                 </Card>
               </Col>
             </Row>
