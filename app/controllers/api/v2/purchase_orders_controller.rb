@@ -18,12 +18,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
-    vendors = vendors.where(query).order("auto_po_order_profit DESC")
 
     if params[:filters_hash][:sortOptions].present?
       column = params[:filters_hash][:sortOptions].first[0]
       sort_type = params[:filters_hash][:sortOptions].first[1]
       vendors = vendors.order("#{column} #{sort_type}")
+    else
+      vendors = vendors.where(query).order("auto_po_order_profit_info DESC")
     end
 
     render json: {
