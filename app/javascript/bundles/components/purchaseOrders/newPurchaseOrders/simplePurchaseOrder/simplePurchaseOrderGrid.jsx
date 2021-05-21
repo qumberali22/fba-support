@@ -163,7 +163,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_skus',
+          field: 'po_order_skus_info',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -173,7 +173,7 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_skus',
+          field: 'auto_po_order_skus_info',
           width: 135,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -188,7 +188,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_qty',
+          field: 'po_order_qty_info',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -198,7 +198,7 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_qty',
+          field: 'auto_po_order_qty_info',
           width: 135,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -213,12 +213,12 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_costs',
+          field: 'po_order_costs_info',
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_costs',
+          field: 'auto_po_order_costs_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
@@ -228,12 +228,12 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_profit',
+          field: 'po_order_profit_info',
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_profit',
+          field: 'auto_po_order_profit_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }

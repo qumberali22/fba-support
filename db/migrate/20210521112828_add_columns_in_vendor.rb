@@ -13,7 +13,7 @@ class AddColumnsInVendor < ActiveRecord::Migration[5.0]
   def down
     remove_column :vendors, :po_order_skus_info
     remove_column :vendors, :auto_po_order_skus_info
-    remove_column :vendors, :auto_po_order_qty_info
+    remove_column :vendors, :po_order_qty_info
     remove_column :vendors, :auto_po_order_qty_info
     remove_column :vendors, :po_order_costs_info
     remove_column :vendors, :auto_po_order_costs_info
