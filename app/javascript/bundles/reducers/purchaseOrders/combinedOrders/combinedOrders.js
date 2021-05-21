@@ -1,3 +1,4 @@
+
 const initialState = {
   combinedOrders: [],
   pendingPoStats: [],
@@ -139,6 +140,12 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingForApprove: false,
+        disabledApproveButton: false
+      }
+    }
+    case 'REVERT_DISABLE_BUTTON': {
+      return {
+        ...state,
         disabledApproveButton: false
       }
     }

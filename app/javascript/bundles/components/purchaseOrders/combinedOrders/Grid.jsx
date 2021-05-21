@@ -915,13 +915,13 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
 };
 
 const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras) => {
-  const { setKeywordFilter } = props || {}
+  const { setKeywordFilter, revertDisAbledButton } = props || {}
   const { po_name } = drawerExtras || {};
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  // setKeywordFilter(po_name);
   getStatsByOrderId(po_name).then(({ payload }) => {
+    revertDisAbledButton();
     const { records } = payload || {}
 
     nodeToBeUpdated.data = records[0];

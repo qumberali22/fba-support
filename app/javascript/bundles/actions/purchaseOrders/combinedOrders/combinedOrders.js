@@ -146,6 +146,10 @@ export const saveVendorFile = (orderId, fileName) => (dispatch) => {
   });
 };
 
+export const revertDisAbledButton = () => (dispatch) => {
+  dispatch({ type: 'REVERT_DISABLE_BUTTON' })
+}
+
 export const approveInvoice = (pendingPoIndexId, warehouse_received_cost_in_units) => (dispatch) => {
   dispatch({ type: 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST' });
   return axios({
