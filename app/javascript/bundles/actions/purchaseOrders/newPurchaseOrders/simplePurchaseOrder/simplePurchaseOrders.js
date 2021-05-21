@@ -17,7 +17,11 @@ export const getSimplePurchaseOrders = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_SIMPLE_PURCHASE_ORDERS_SUCCESS', payload: data })).catch((error) => {
+  }).then(({ data }) =>{
+    const { vendors, total_records } = data || {};
+    return dispatch({ type: 'GET_SIMPLE_PURCHASE_ORDERS_SUCCESS', payload: { total_records, vendors } })
+  })
+   .catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET SIMPLE PURCHASE ORDERS',
