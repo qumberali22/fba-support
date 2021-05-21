@@ -11,7 +11,8 @@ const { Option } = Select;
 const defaultColDef = {
   singleClickEdit: true,
   resizable: true,
-  sortable: false
+  sortable: true,
+  sortingOrder:['desc', 'asc']
 }
 
 const sideBar = {
@@ -71,7 +72,7 @@ class Grid extends React.Component {
           You can review here your PO
         </p>
         <p style={{ textAlign: 'center', marginTop: '-12px'}}>
-          before submitting to verify 
+          before submitting to verify
           BuyBox information has not changed. Once you verify all information, click <b>Send</b>
         </p>
         <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
@@ -97,7 +98,7 @@ class Grid extends React.Component {
 
   displayFiltersForSimplePO = () => {
     const { fetchingForVendors } = this.props;
-    let vendorNamesList = []; 
+    let vendorNamesList = [];
     const { vendors } = this.props;
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
@@ -241,7 +242,8 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { getSimplePurchaseOrders, getVendors } = this.props;
+    const { getSimplePurchaseOrders, getVendors,clearFilters } = this.props;
+    clearFilters();
     getSimplePurchaseOrders();
     getVendors();
   }

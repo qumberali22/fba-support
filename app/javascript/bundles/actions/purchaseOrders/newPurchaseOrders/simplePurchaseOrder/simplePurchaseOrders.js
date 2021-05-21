@@ -80,6 +80,10 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SIMPLE_PURCHASE_ORDERS', payload: { sortOptions } });
 };
 
+export const clearFilters = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_FILTERS' });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().simplePurchaseOrders;
   const filterIndex = findIndex(filters, { field: 'keyword' });

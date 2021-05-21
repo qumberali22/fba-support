@@ -172,9 +172,9 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: "SET_FILTERS_ADMIN", payload: { filters } });
 };
 
-// export const setSortOptions = (sortOptions) => (dispatch) => {
-//   dispatch({ type: 'SET_SORT_OPTIONS_ADMIN_USERS', payload: { sortOptions } });
-// };
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_ADMIN_USERS', payload: { sortOptions } });
+};
 
 export const getAllUsers = () => (dispatch) => {
   dispatch({
@@ -305,11 +305,6 @@ export const percentageChange = (user_id, profit_percentage) => (dispatch) => {
     .then(({ data }) => {
       const { success, message } = data;
       if (success) {
-        notification["success"]({
-          placement: "topRight",
-          message: message,
-          top: 65,
-        });
         return dispatch({
           type: "PROFIT_PERCENTAGE_SUCCESS",
           payload: message,
