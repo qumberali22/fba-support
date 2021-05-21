@@ -127,7 +127,8 @@ class Grid extends React.Component {
           field: 'workable.pending_po_index.po_code',
           width: 120,
           cellRenderer: ({ value, data }) => {
-            return (value || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
+            const { po_name } = data || {}
+            return (value || po_name || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
           }
         }, {
           headerName: 'Title',
