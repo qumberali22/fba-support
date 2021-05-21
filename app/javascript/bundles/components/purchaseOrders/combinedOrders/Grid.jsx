@@ -493,7 +493,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                   </Button>
                 </Tooltip>
-                <Tooltip title={charged !== true ? 'Invoice is not charged' : (invoice_approved_at === null ? 'Invoice' : 'Continuous Invoice')}>
+                <Tooltip title={charged !== true ? 'PO is not charged yet' : (invoice_approved_at === null ? 'Invoice' : 'Continuous Invoice')}>
                   <Button
                     loading={fetchingApprovedInvoices}
                     disabled={charged !== true}
