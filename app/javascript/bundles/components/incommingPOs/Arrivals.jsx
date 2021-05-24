@@ -1,6 +1,7 @@
 import React, { Component, Fragment } from 'react';
 import { PageHeader, Spin, Row, Col, Pagination, Button } from 'antd'
-import { AgGridReact } from 'ag-grid-react'
+import { AgGridReact } from 'ag-grid-react';
+import moment from 'moment'
 class Arrivals extends Component {
 
   componentDidMount() {
@@ -15,9 +16,13 @@ class Arrivals extends Component {
   columnDefinitions = [
     {
       headerName: 'Po #',
-      field: '',
+      field: 'pending_po_index.po_code',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const { pending_po_index } = data || {};
+        const { po_name } = pending_po_index || {};
+        return value || po_name || "N/A"
+      }
     },
     {
       headerName: 'Tracking #',
@@ -30,17 +35,23 @@ class Arrivals extends Component {
       children: [
         {
           headerName: 'Name',
-          field: '',
-          width: 120,
+          field: 'user.full_name',
+          width: 130,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
           headerName: 'Email',
-          field: '',
-          width: 120,
+          field: 'user.email',
+          width: 150,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
       ]
+    },
+    {
+      headerName: 'Received At',
+      field: 'received_at',
+      width: 180,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm') : 'N/A'
     },
   ]
 
@@ -72,7 +83,7 @@ class Arrivals extends Component {
 
 
   render() {
-    const { pagination, total, pending_po_index_arriveds } = this.props || {};
+    const { pagination, total, pending_po_index_arriveds, fetchingForArrivedData } = this.props || {};
     return (
       <div id="incomming-pos" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -81,7 +92,7 @@ class Arrivals extends Component {
 
         />
         <div style={{ height: 'calc((100% - 55px) - 32px)', padding: '0 2rem' }}>
-          <Spin tip="Loading ....." spinning={false} size="large">
+          <Spin tip="Loading ....." spinning={fetchingForArrivedData} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
