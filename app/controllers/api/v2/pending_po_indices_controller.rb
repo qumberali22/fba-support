@@ -270,7 +270,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def incomplete
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
-    pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
+    ids = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22]
+    pending_po_indices = PendingPoIndex.where(id: ids).where(marked_as_hide: false)
+    #pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 
@@ -278,12 +280,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
     end
+    pending_po_indices = pending_po_indices.order(:expected_delivery_at).sort_by { |p| p.expected_delivery_at.nil?  ? 1 : 0 }
 
     render json: {
       status: 200,
       addresses: addresses,
       total: pending_po_indices.count,
-      pending_po_indices: pending_po_indices.page(params[:page] || 1).per(params[:per_page] || 10)
+      pending_po_indices: Kaminari.paginate_array(pending_po_indices).page(params[:page] || 1).per(params[:per_page] || 10)
     }
   end
 
