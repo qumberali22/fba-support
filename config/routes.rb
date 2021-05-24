@@ -146,6 +146,7 @@ Rails.application.routes.draw do
   resources :companies
 
   get '/' => 'home#index'
+  get '/threepl' => 'home#threepl'
   root :to => redirect('/')
 
   # view routes
@@ -295,6 +296,7 @@ Rails.application.routes.draw do
           post :email_invoice
           post :approve
           patch :update_bol_date
+          post :update_invoice
         end
       end
       resources :users do
@@ -417,6 +419,7 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          patch :update_profit_percentage
         end
         member do
           get :by_user
@@ -436,6 +439,7 @@ Rails.application.routes.draw do
           patch :received
           get :pos
           get :items_after_approval
+          get :items_before_approval
           get :presigned_url
           get :users
           get :po_data_stats

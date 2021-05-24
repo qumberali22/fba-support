@@ -26,11 +26,14 @@
           <li>
             <%= link_to "CONTACT", contact_us_pages_path %>
           </li>
+          profile.html.erb <li>
+            <%= link_to "3PL", threepl_path %>
+          </li>
           <li>
             <%= link_to "TERMS", terms_pages_path %>
           </li>
           <li>
-            <%= link_to ('<i class="fa fa-book"></i>' + " TRAINING COURSE" ).html_safe, "https://thefbamachine.com/dashboard/my-courses/", target: "_blank" %> 
+            <%= link_to ('<i class="fa fa-book"></i>' + " TRAINING COURSE" ).html_safe, "https://thefbamachine.com/dashboard/my-courses/", target: "_blank" %>
           </li>
           <% if current_user %>
             <li class="signin-btn hidden-xs">

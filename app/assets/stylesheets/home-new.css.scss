@@ -139,6 +139,13 @@ p {
     top: 0;
     z-index: -1;
   }
+  .blue-back-color{
+    @extend .blue-back;
+    height: 80vh;
+    .custom-container{
+      height: calc(100% - 5px);
+    }
+  }
   .amazon-screens {
     position: absolute;
     right: 0;
@@ -193,10 +200,14 @@ p {
     ul.navbar-nav {
       display: grid;
       grid-auto-flow: column;
-      grid-gap: 36px;
+      grid-gap: 25px;
       justify-content: center;
       align-items: center;
       height: 70px;
+      @media (max-width:991px){
+        grid-gap: 14px;
+        font-size: 13px;
+      }
       li {
         a {
           color: #444D50;
@@ -293,6 +304,13 @@ body.transparent-header {
     .btn-wrapper {
       button {
         @include purple-btn;
+      }
+    }
+    .btn-three{
+      button{
+        @include purple-btn;
+        padding: 17px;
+        margin-bottom: 5px;
       }
     }
   }
@@ -1142,7 +1160,10 @@ footer {
   width: 700px;
   height: 500px;
 }
-
+.threepage-innerVideo{
+  width: auto;
+  height: auto;
+}
 @media (max-width:767px){
   .Homepage-innerVideo {
     width: 545px;
