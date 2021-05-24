@@ -460,6 +460,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :pending_po_index_arriveds
+
       resources :combined_invoices
       resources :outbound_shipments, only: [:index, :destroy, :update] do
         collection do

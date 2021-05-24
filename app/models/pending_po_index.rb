@@ -62,6 +62,7 @@ class PendingPoIndex < ApplicationRecord
   has_many    :vendorasins, through: :pending_pos
   has_many    :inbound_shipments
   has_many    :customer_invoices, dependent: :delete_all
+  has_many :pending_po_index_arriveds
   after_create :set_po_index
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
