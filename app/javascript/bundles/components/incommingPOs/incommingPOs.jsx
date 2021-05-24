@@ -256,7 +256,8 @@ class IncommingPosComponent extends Component {
           style={{ height: '90px' }}
           title="Incomming POS"
           extra={
-            [
+            <div style={{ marginRight: '13px' }}>
+
               <Select
                 key='1'
                 style={{ width: '95%', marginRight: 5 }}
@@ -272,16 +273,15 @@ class IncommingPosComponent extends Component {
                     );
                   })
                 }
-              </Select>,
-              // <Tooltip title="Add To Arrival">
-              <Button
-                type="primary"
-                onClick={() => this.setState({ openArrivalModal: true })}
-              >
-                Add To Arrival
-                </Button>,
-              // </Tooltip>,
-              <div style={{ marginTop: '5px' }}>
+              </Select>
+              <div style={{ marginTop: '5px', }}>
+                <Tooltip title="Add to Arrival">
+                  <Button
+                    type="primary"
+                    onClick={() => this.setState({ openArrivalModal: true })}
+                    icon="plus"
+                  />
+                </Tooltip>
                 <div style={{ float: 'right' }}>
                   <Input
                     suffix={
@@ -299,7 +299,7 @@ class IncommingPosComponent extends Component {
                   />
                 </div>
               </div>
-            ]
+            </div>
           }
         />
         <div style={{ height: 'calc((100% - 90px) - 32px)', padding: '0 2rem' }}>
@@ -357,6 +357,7 @@ class IncommingPosComponent extends Component {
         <ArrivalModal
           visible={openArrivalModal}
           close={() => this.setState({ openArrivalModal: false })}
+          {...this.props}
         />
       </div >
     )

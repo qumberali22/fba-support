@@ -27,6 +27,42 @@ export const getAddresses = () => (dispatch, getState) => {
   });
 };
 
+export const getArrivedData = () => (dispatch, getState) => {
+  const { filters, pagination } = getState().incommingPOs;
+  const { page, perPage } = pagination || {};
+  dispatch({ type: 'GET_ARRIVED_DATA_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_index_arriveds',
+    params: {
+      page: (page || 1),
+      per_page: (perPage || 10),
+      filters_hash: {
+        filters: (filters || []),
+      },
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_ARRIVED_DATA_SUCCESS', payload: data })
+    } else {
+      notification.error({
+        message: "GET ARRIVED DATA",
+        description: message || 'Failed to Fetch Arrived Data',
+        top: 65,
+      })
+      return dispatch({ type: 'GET_ARRIVED_DATA_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: "GET ARRIVED DATA",
+      description: error.message || 'Failed to Fetch Arrived Data ',
+      top: 65,
+    });
+    return dispatch({ type: 'GET_ARRIVED_DATA_FAILED' })
+  })
+}
+
 export const hideRowPermanently = ({ pending_po_indices_id }) => (dispatch) => {
   dispatch({ type: 'HIDE_INCOMMING_PO_REQUEST' });
   return axios({

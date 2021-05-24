@@ -1,12 +1,132 @@
-import React, { Component } from 'react';
-
+import React, { Component, Fragment } from 'react';
+import { PageHeader, Spin, Row, Col, Pagination, Button } from 'antd'
+import { AgGridReact } from 'ag-grid-react'
 class Arrivals extends Component {
+
+  componentDidMount() {
+    const { getArrivedData } = this.props;
+    getArrivedData();
+  }
+
+  defaultColDef = {
+    resizable: true
+  }
+
+  columnDefinitions = [
+    {
+      headerName: 'Po #',
+      field: '',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Tracking #',
+      field: 'tracking_number',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'User',
+      children: [
+        {
+          headerName: 'Name',
+          field: '',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Email',
+          field: '',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+      ]
+    },
+  ]
+
+
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  onPageSizeChange = (current, per_page) => {
+    const { setPageNumber, setPageSize, getArrivedData } = this.props;
+    setPageNumber(1);
+    setPageSize(per_page);
+    getArrivedData();
+  }
+  onPageChange = (pageNumber) => {
+    const { setPageNumber, getArrivedData } = this.props;
+    setPageNumber(pageNumber);
+    getArrivedData();
+  }
+
+  refreshGrid = () => {
+    const { getArrivedData } = this.props;
+    getArrivedData();
+  }
+
+
+
   render() {
+    const { pagination, total, pending_po_index_arriveds } = this.props || {};
     return (
-      <div>
-        <h1>
-          Arrivals Page
-        </h1>
+      <div id="incomming-pos" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '55px', paddingLeft: '3rem' }}
+          title="Arrivals Page"
+
+        />
+        <div style={{ height: 'calc((100% - 55px) - 32px)', padding: '0 2rem' }}>
+          <Spin tip="Loading ....." spinning={false} size="large">
+            <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                deltaRowDataMode={false}
+                animateRows={true}
+                defaultColDef={this.defaultColDef}
+                columnDefs={this.columnDefinitions}
+                rowData={pending_po_index_arriveds}
+                // rowData={[]}
+                rowHeight={30}
+                enableCellTextSelection={true}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+              />
+            </div>
+          </Spin>
+
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.page}
+                  defaultPageSize={pagination.per_page ? pagination.per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </div>
       </div>
     )
   }

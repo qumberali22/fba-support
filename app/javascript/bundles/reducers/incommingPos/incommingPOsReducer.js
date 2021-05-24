@@ -3,6 +3,7 @@ import { combineReducers } from "redux";
 const initialState = {
   fetching: false,
   fetchingStats: false,
+  fetchingForArrivedData: false,
   fetchingInternalStorageLocations: false,
   pagination: {
     page: 1,
@@ -11,6 +12,7 @@ const initialState = {
   addresses: [],
   pending_pos: [],
   pending_po_indices: [],
+  pending_po_index_arriveds: [],
   objectsArr: [],
   filters: [],
   locations: [],
@@ -24,7 +26,6 @@ const initialState = {
 
 const incommingPOs = (state = initialState, action) => {
   switch (action.type) {
-
     case 'STATE_PERSIST': {
       return {
         ...state,
@@ -117,6 +118,23 @@ const incommingPOs = (state = initialState, action) => {
         ...state,
         fetchingInternalStorageLocations: false,
         ...action.payload,
+      }
+    }
+    case 'GET_ARRIVED_DATA_REQUEST': {
+      return {
+        ...state,
+        fetchingForArrivedData: true
+      }
+    }
+    case 'GET_ARRIVED_DATA_SUCCESS':
+    case 'GET_ARRIVED_DATA_FAILED': {
+      const { payload } = action;
+      console.log('this is the payload: ', { payload })
+      const { pending_po_index_arriveds } = payload || {};
+      return {
+        ...state,
+        pending_po_index_arriveds,
+        fetchingForArrivedData: false
       }
     }
     default: {
