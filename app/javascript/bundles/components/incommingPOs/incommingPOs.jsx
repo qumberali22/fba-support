@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import AddToInternalStorageGrid from './addToInternalStorage';
+import ArrivalModal from './ArrivalModal';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -20,7 +21,8 @@ class IncommingPosComponent extends Component {
   state = {
     addToWorkModalOpen: false,
     addToInternalStorageGridData: [],
-    locationsForSecondGrid: []
+    locationsForSecondGrid: [],
+    openArrivalModal: false
   }
 
   markAsReceiveHandler = (poId, po_code) => {
@@ -247,6 +249,7 @@ class IncommingPosComponent extends Component {
 
   render() {
     const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
+    const { openArrivalModal } = this.state || {}
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -270,6 +273,14 @@ class IncommingPosComponent extends Component {
                   })
                 }
               </Select>,
+              // <Tooltip title="Add To Arrival">
+              <Button
+                type="primary"
+                onClick={() => this.setState({ openArrivalModal: true })}
+              >
+                Add To Arrival
+                </Button>,
+              // </Tooltip>,
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
                   <Input
@@ -342,6 +353,10 @@ class IncommingPosComponent extends Component {
           {...this.props}
           // closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
           closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
+        />
+        <ArrivalModal
+          visible={openArrivalModal}
+          close={() => this.setState({ openArrivalModal: false })}
         />
       </div >
     )
