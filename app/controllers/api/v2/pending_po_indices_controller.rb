@@ -270,7 +270,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def incomplete
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
-    ids = [1467, 1469, 1470, 1471, 1472, 1473, 1474, 1475, 1475, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1486, 1486, 1487, 1488, 1489, 1490, 1490]
+
+    ids = [1467, 1469, 1470, 1471, 1472, 1473, 1473, 1473, 1474, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1486, 1486, 1487, 1488, 1489]
     pending_po_indices = PendingPoIndex.where(id: ids).where(marked_as_hide: false)
     #pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
