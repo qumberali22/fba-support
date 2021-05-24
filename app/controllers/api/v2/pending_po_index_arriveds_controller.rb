@@ -1,4 +1,4 @@
-class Api::V2::PendingPoIndicesController < ActionController::API
+class Api::V2::PendingPoIndexArrivedsController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
 
