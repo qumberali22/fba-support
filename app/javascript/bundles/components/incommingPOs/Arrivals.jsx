@@ -83,7 +83,7 @@ class Arrivals extends Component {
 
 
   render() {
-    const { pagination, total, pending_po_index_arriveds, fetchingForArrivedData } = this.props || {};
+    const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData } = this.props || {};
     return (
       <div id="incomming-pos" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -125,9 +125,9 @@ class Arrivals extends Component {
                   showSizeChanger
                   onShowSizeChange={this.onPageSizeChange}
                   showQuickJumper
-                  total={total}
+                  total={totalArrivedRecords}
                   onChange={this.onPageChange}
-                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                  showTotal={(totalArrivedRecords, range) => `${range[0]}-${range[1]} of ${totalArrivedRecords} items`}
                 />
               </Col>
               <Col span={1}>

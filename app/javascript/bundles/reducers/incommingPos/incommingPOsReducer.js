@@ -21,6 +21,7 @@ const initialState = {
     unsellable: ''
   },
   total: 0,
+  totalArrivedRecords: 0,
   disableAddToInternalStorage: true
 };
 
@@ -126,14 +127,19 @@ const incommingPOs = (state = initialState, action) => {
         fetchingForArrivedData: true
       }
     }
-    case 'GET_ARRIVED_DATA_SUCCESS':
-    case 'GET_ARRIVED_DATA_FAILED': {
+    case 'GET_ARRIVED_DATA_SUCCESS': {
       const { payload } = action;
-      console.log('this is the payload: ', { payload })
-      const { pending_po_index_arriveds } = payload || {};
+      const { pending_po_index_arriveds, total_records } = payload || {};
       return {
         ...state,
         pending_po_index_arriveds,
+        totalArrivedRecords: total_records,
+        fetchingForArrivedData: false
+      }
+    }
+    case 'GET_ARRIVED_DATA_FAILED': {
+      return {
+        ...state,
         fetchingForArrivedData: false
       }
     }
