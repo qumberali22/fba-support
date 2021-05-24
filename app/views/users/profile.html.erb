@@ -81,11 +81,11 @@
         <div class="panel-body">
           <div class="form-group has-feedback">
             <%= f.label :walmart_consumer_key %><br />
-            <%= f.text_field :walmart_consumer_key, class: 'form-control', required: true, autocomplete: "off", value: (current_user.walmart_key_valid? ? current_user.walmart_consumer_key : nil)%>
+            <%= f.text_field :walmart_consumer_key, class: 'form-control', required: true, autocomplete: "off"%>
           </div>
           <div class="form-group has-feedback">
             <%= f.label :walmart_secret_key %><br />
-            <%= f.text_field :walmart_secret_key, class: 'form-control', required: true, autocomplete: "off", value: (current_user.walmart_key_valid? ? current_user.walmart_secret_key : nil) %>
+            <%= f.text_field :walmart_secret_key, class: 'form-control', required: true, autocomplete: "off" %>
           </div>
           <div class="actions">
             <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
