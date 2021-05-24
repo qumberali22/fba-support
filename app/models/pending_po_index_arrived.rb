@@ -21,4 +21,11 @@ class PendingPoIndexArrived < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :pending_po_index, optional: true
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
+
+  def as_json(options = {})
+    super.tap do |hash|
+      hash[:ship_from] = vendor_address
+    end
+  end
+
 end
