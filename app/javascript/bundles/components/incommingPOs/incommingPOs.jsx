@@ -1,6 +1,9 @@
 import React, { Component } from 'react';
 import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 import AddToInternalStorageGrid from './addToInternalStorage';
 import ArrivalModal from './ArrivalModal';
 import moment from 'moment';
@@ -8,6 +11,7 @@ import moment from 'moment';
 const { Option } = Select;
 const { confirm } = Modal;
 const { Group } = Input;
+library.add(faWarehouse);
 
 
 class IncommingPosComponent extends Component {
@@ -279,9 +283,13 @@ class IncommingPosComponent extends Component {
                   <Button
                     type="primary"
                     onClick={() => this.setState({ openArrivalModal: true })}
-                    icon="plus"
-                  />
+                  >
+                    <FontAwesomeIcon
+                      icon='warehouse'
+                    />
+                  </Button>
                 </Tooltip>
+
                 <div style={{ float: 'right' }}>
                   <Input
                     suffix={
