@@ -334,8 +334,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def marked_as_arrived
-    PendingPoIndex.where(id: params[:pending_po_indices_id]).update_all(received_at: Date.current)
-    render json: { status: 200, message: "Successfully Updated!" }
+    pending_po_index = PendingPoIndex.find_by_id(params[:pending_po_index_id])
+    pending_po_index.update(received_at: DateTime.current, marked_as_hide: true) if pending_po_index.present?
+
+    PendingPoIndexArrived.create(tracking_number: params[:tracking_number], user_id: params[:user_id], pending_po_index: pending_po_index&.id, received_at: DateTime.current)
+    render json: { status: 200, message: "Add to Arrived" }
   end
 
   def pos
