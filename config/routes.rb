@@ -146,6 +146,7 @@ Rails.application.routes.draw do
   resources :companies
 
   get '/' => 'home#index'
+  get '/threepl' => 'home#threepl'
   root :to => redirect('/')
 
   # view routes

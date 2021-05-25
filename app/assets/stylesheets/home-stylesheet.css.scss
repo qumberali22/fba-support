@@ -4996,7 +4996,7 @@ tbody.collapse.in {
 
   .navbar-right {
     float: right !important;
-    margin-right: -15px;
+    margin-right: -10px;
   }
   .navbar-right ~ .navbar-right {
     margin-right: 0;
@@ -6476,6 +6476,10 @@ button.close {
 
 .modal-header .close {
   margin-top: -2px;
+  &.threepl-modal-close{
+    margin-top: -28px;
+    font-size: 35px;
+  }
 }
 
 .modal-title {
@@ -6486,12 +6490,46 @@ button.close {
 .modal-body {
   position: relative;
   padding: 15px;
+  .threepl-form{
+    input{
+      border: 1px solid #E7E8EC;
+      box-sizing: border-box;
+      border-radius: 2px;
+      font-size: 14px;
+      line-height: 19px;
+      color: #99A0A3;
+      margin-bottom: 15px;
+      height: 60px;
+      padding: 10px 20px;
+      display: block;
+      width:100%
+    }
+  }
 }
 
 .modal-footer {
   padding: 15px;
   text-align: right;
   border-top: 1px solid #e5e5e5;
+  .submit-button{
+    background: #4E70E8;
+  box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 25px;
+  text-transform: uppercase;
+  padding: 17px 68px;
+  color: white;
+  border: 0;
+  min-width: 300px;
+  -webkit-transition: background-color .3s ease-out;
+  -moz-transition: background-color .3s ease-out;
+  -o-transition: background-color .3s ease-out;
+  transition: background-color .3s ease-out;
+  min-width: 100%;
+  font-size: 16px;
+  }
 }
 .modal-footer:before, .modal-footer:after {
   content: " ";
@@ -7410,6 +7448,74 @@ p {
   height: 700px;
   position: relative;
 }
+
+.blue-back-color {
+@extend .blue-back;
+height: 90vh;
+
+  @media only screen and (max-width: 1366px){
+    &.layout-responsive{
+      height:100vh
+}
+}
+.resposive-video{
+  width: 533px;
+    height: 303px;
+}
+
+.custom-container{
+  height: calc(100% + 50px);
+  .business-amazon{
+    padding-top:130px;
+    .header-button{
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      .btn-three{
+        .purple-btn{
+          background: #4E70E8;
+          box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
+          border-radius: 4px;
+          font-weight: 600;
+          padding: 15px;
+          margin-bottom: 5px;
+          min-width: 208px;
+          font-size: 14px;
+          line-height: 1.302vw;
+          text-transform: uppercase;
+          color: white;
+          border: 0;
+          -webkit-transition: 0.5s;
+          -moz-transition: 0.5s;
+          transition: 0.5s;
+          display: block;
+          text-align: center;
+          &:hover{
+            opacity: 0.9;
+          }
+        }
+      }
+      .modal-section{
+        padding-top:10px
+      }
+    }
+    @media (max-width:1200px){
+      padding-top:100px
+  }
+    display: block;
+    &.pt-40{
+      padding-top:60px
+    }
+    @media (max-width:991px){
+        padding-top:80px
+    }
+  }
+
+  @media (max-width:1400px){
+    min-height:100%
+  }
+}
+}
 .blue-back:after {
   background: linear-gradient(100.98deg, #39CAF9 45.46%, #8BE3FF 77.46%);
   -webkit-clip-path: polygon(0 0, 100% 0, 100% 69%, 0% 100%);
@@ -7438,6 +7544,9 @@ p {
   height: calc(100% - 260px);
 }
 
+.margin-0 .heading-wrapper h2{
+  margin:0
+}
 .white-sticky .header-container {
   max-width: 1065px;
   width: 100%;
@@ -7472,7 +7581,7 @@ p {
 .white-sticky .navbar-default ul.navbar-nav {
   display: grid;
   grid-auto-flow: column;
-  grid-gap: 36px;
+  grid-gap: 20px;
   justify-content: center;
   align-items: center;
   height: 70px;
@@ -7589,7 +7698,6 @@ body.transparent-header .white-sticky .navbar-default.scrolled .navbar-brand .lo
 .business-amazon .right-content .btn-wrapper button:hover, .business-amazon .right-content .btn-wrapper button:focus {
   opacity: .9;
 }
-
 .esential-tools {
   position: relative;
 }
@@ -8557,7 +8665,68 @@ footer .question span a:hover {
 .right-section .section-outer .support-screen.f-left, .left-section .section-outer .support-screen.f-left {
   float: left;
 }
-
+.threepl-sections{
+  .section-outer{
+    display:flex;
+ justify-content: center;
+    align-items: center;
+    flex-wrap:wrap;
+    @media(max-width:1226px){
+    &.col-rev{
+      flex-direction: column-reverse;
+    }
+  }
+  }
+  .custom-container{
+    max-width: 500px;
+  }
+}
+.lowest-pricing {
+  background: #F1F4F6;
+  clip-path: polygon(0 0%, 100% 30%, 100% 100%, 0% 100%);
+  .mw-1300{
+    max-width:1300px;
+    margin:0 auto;
+  }
+  .py-80{
+    padding: 122px 0;
+    @media (max-width:991px){
+      padding: 180px 0 0 0;
+    }
+    @media (max-width:475px){
+      padding: 210px 0 0 0;
+    }
+  }
+  .py-120{
+    padding: 150px 100px 0 9px;
+    margin-bottom: 90px;
+    @media (max-width:991px){
+      padding: 150px 0 0 9px;
+    }
+  }
+  .reasonable-price{
+    background: linear-gradient(43.4deg, #92E84E 0%, #F8D939 115.68%);
+    text-align: center;
+    img{
+      position: relative;
+      top: -50px;
+    }
+    .p-17{
+      padding: 17px 0;
+      margin: -49px 0;
+    }
+    .label-box{
+      background:#9CAE2A;
+      border-radius:50px;
+      height:75px;
+      width:75px;
+      margin: 0 auto;
+    }
+    .pricing{
+      color:#fff
+    }
+  }
+}
 /*----------  Right section End  ----------*/
 /*----------  Left Section  ----------*/
 .left-section .text-section {
@@ -8568,6 +8737,8 @@ footer .question span a:hover {
   left: 0px;
 }
 
+
+
 /*----------  Left Section End  ----------*/
 .pro-sold-section {
   float: left;
@@ -8575,7 +8746,9 @@ footer .question span a:hover {
   background: linear-gradient(119.68deg, #39CAF9 42.88%, #8BE3FF 76.39%);
   padding: 2.865vw 0vw 3.438vw 0vw;
   margin-top: 12vw;
+
 }
+
 .pro-sold-section .sold-btn {
   background: #F6BE2D;
   border-radius: 444px;
@@ -8624,10 +8797,30 @@ footer .question span a:hover {
   display: block;
   text-align: center;
 }
+.pro-sold-section .amazon-section .threepl button{
+  background: #4E70E8;
+  box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
+  border-radius: 4px;
+  font-weight: 600;
+  padding: 15px;
+  margin-bottom: 5px;
+  min-width: 15.625vw;
+  font-size: 14px;
+  line-height: 1.302vw;
+  text-transform: uppercase;
+  color: white;
+  border: 0;
+  -webkit-transition: 0.5s;
+  -moz-transition: 0.5s;
+  transition: 0.5s;
+  display: block;
+  text-align: center;
+}
 .pro-sold-section .amazon-section .try a:hover, .pro-sold-section .amazon-section .try a:focus {
   opacity: 0.9;
 }
-
+.hidden-fee{
+}
 footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
