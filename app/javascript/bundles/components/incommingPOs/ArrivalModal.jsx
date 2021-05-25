@@ -31,6 +31,7 @@ class ArrivalModal extends Component {
     const { user_name, user_email, user_id, pending_po_index_id } = modalData || {};
     form.validateFieldsAndScroll((err, values) => {
       if (err) return;
+      const { trackingNumber } = values;
       addPOSIndecies(pending_po_index_id, user_id, trackingNumber);
       getAddresses();
       close();
