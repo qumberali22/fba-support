@@ -24,25 +24,48 @@ class IncommingPosComponent extends Component {
   }
 
   state = {
+    modalData: {},
     addToWorkModalOpen: false,
     addToInternalStorageGridData: [],
     locationsForSecondGrid: [],
     openArrivalModal: false
   }
 
-  markAsReceiveHandler = (poId, po_code) => {
+  markAsReceiveHandler = (poId, po_code, data) => {
+    console.log('this is the data: ', data);
+    const { vendor, tracking_number } = data || {};
+    const { user } = vendor || {};
+    const { id, email, full_name } = user || {};
     const { addPOSIndecies, getAddresses } = this.props;
-    confirm({
-      okText: 'Yes',
-      cancelText: 'Cancel',
-      title: `Are yo sure you want to mark PO (${po_code}) as received ?`,
-      onOk() {
-        addPOSIndecies(poId);
-        getAddresses();
-      },
-      onCancel() {
-      }
-    });
+    const modalData = {
+      user_name: full_name,
+      user_email: email,
+      user_id: id,
+      tracking_number: tracking_number || '',
+      pending_po_index_id: poId
+    }
+    this.setState({ modalData })
+
+    this.setState({ openArrivalModal: true })
+    // return (
+    //   <ArrivalModal
+
+    //   />
+    // )
+
+
+
+    // confirm({
+    //   okText: 'Yes',
+    //   cancelText: 'Cancel',
+    //   title: `Are yo sure you want to mark PO (${po_code}) as received ?`,
+    //   onOk() {
+    //     addPOSIndecies(poId);
+    //     getAddresses();
+    //   },
+    //   onCancel() {
+    //   }
+    // });
   }
   columnDefinitions = [
     {
@@ -138,7 +161,7 @@ class IncommingPosComponent extends Component {
                 <Button
                   style={{ width: 40, marginRight: 5 }}
                   size="small"
-                  onClick={() => this.markAsReceiveHandler(id, value)}
+                  onClick={() => this.markAsReceiveHandler(id, value, data)}
                 >
                   <Icon type="check" />
                 </Button>
@@ -254,14 +277,14 @@ class IncommingPosComponent extends Component {
 
   render() {
     const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
-    const { openArrivalModal } = this.state || {};
+    const { openArrivalModal, modalData } = this.state || {};
 
 
 
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '90px' }}
+          style={{ height: '54px' }}
           title="Incomming POS"
           extra={
             [
@@ -311,20 +334,9 @@ class IncommingPosComponent extends Component {
                 />
               </div>
             ]
-            // // <div style={{ marginRight: '13px' }}>
-
-
-            //   // <div style={{ marginTop: '5px', }}>
-
-
-            //     // <div style={{ float: 'right' }}>
-
-            //     {/* </div> */}
-            //   // </div>
-            // // </div>
           }
         />
-        <div style={{ height: 'calc((100% - 90px) - 32px)', padding: '0 2rem' }}>
+        <div style={{ height: 'calc((100% - 54px) - 32px)', padding: '0 2rem' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
@@ -379,6 +391,7 @@ class IncommingPosComponent extends Component {
         <ArrivalModal
           visible={openArrivalModal}
           close={() => this.setState({ openArrivalModal: false })}
+          modalData={modalData}
           {...this.props}
         />
       </div >

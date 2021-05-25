@@ -15,7 +15,8 @@ const formItemLayout = {
 class ArrivalModal extends Component {
 
   state = {
-    addShipFromFields: false
+    addShipFromFields: false,
+    user_id: ''
   }
 
 
@@ -25,11 +26,26 @@ class ArrivalModal extends Component {
   }
 
 
+  addToArrives = () => {
+    const { form, modalData, addPOSIndecies, getAddresses, close } = this.props
+    const { user_name, user_email, user_id, pending_po_index_id } = modalData || {};
+    form.validateFieldsAndScroll((err, values) => {
+      if (err) return;
+      addPOSIndecies(pending_po_index_id, user_id, trackingNumber);
+      getAddresses();
+      close();
+    })
+  }
+
+
 
   render() {
     const { addShipFromFields } = this.state;
-    const { form, visible, close, users } = this.props;
+    const { form, visible, close, users, modalData } = this.props;
     const { getFieldDecorator } = form;
+
+    console.log('this is the modalData: ', modalData);
+    const { user_name, user_email, tracking_number, user_id } = modalData
 
     const usersList = users && users.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -48,10 +64,10 @@ class ArrivalModal extends Component {
         title="Add Arrival Details"
         destroyOnClose={true}
         visible={visible}
-        // onOk={() => this.addLocation(userId, rowId)}
+        onOk={() => this.addToArrives()}
         onCancel={close}
         closable={false}
-        okText="Add To Arrivals"
+        okText="Add To Arrived In"
       >
         <div style={{ marginTop: '3rem' }}>
           <Form
@@ -64,16 +80,17 @@ class ArrivalModal extends Component {
               {getFieldDecorator('trackingNumber', {
                 rules: [
                   { required: true, message: 'Enter the Tracking Number' }
-                ]
+                ],
               })(
                 <Input
                   addonBefore="Tracking Number"
                   style={{ width: '100%' }}
+                  placeholder="Enter Comma Separated Tracking Numbers"
                 />
               )}
             </Form.Item>
 
-            <Form.Item >
+            {/* <Form.Item >
               <Group compact>
                 {getFieldDecorator('shipFrom', {
                   rules: [
@@ -94,41 +111,46 @@ class ArrivalModal extends Component {
                 </Tooltip>
 
               </Group>
-            </Form.Item>
+            </Form.Item> */}
 
             <Form.Item>
-              {getFieldDecorator('User ', {
+              {getFieldDecorator('user', {
                 rules: [
                   { required: false }
-                ]
+                ],
+                // inititalValue: user_id ? `${user_id}` : null
               })(
                 <div style={{ width: '100%' }}>
-                  <SuperSelect
-                    key="super select"
-                    showSearch
-                    optionFilterProp='children'
-                    maxTagCount={1}
-                    maxTagTextLength={6}
-                    allowClear
-                    optionFilterProp='children'
-                    style={{ width: '100%', marginRight: 3 }}
-                    placeholder="Select a Users"
-                    onChange={this.selectUserHandler}
-                    notFoundContent={
-                      <div style={{ textAlign: 'center' }}>
-                        Not Found
+                  {
+                    user_name !== "" ?
+                      <Input
+                        disabled={user_id}
+                        addonBefore="User"
+                        style={{ width: '100%' }}
+                        defaultValue={`${user_name}(${user_email})`}
+                      />
+                      :
+                      <SuperSelect
+                        key="super select"
+                        showSearch
+                        optionFilterProp='children'
+                        maxTagCount={1}
+                        maxTagTextLength={6}
+                        allowClear
+                        optionFilterProp='children'
+                        style={{ width: '100%', marginRight: 3 }}
+                        placeholder="Select a Users"
+                        onChange={this.selectUserHandler}
+                        notFoundContent={
+                          <div style={{ textAlign: 'center' }}>
+                            Not Found
                       </div>
-                    }
-                  >
-                    {usersList}
-                  </SuperSelect>
+                        }
+                      >
+                        {usersList}
+                      </SuperSelect>
+                  }
                 </div>
-
-                // <Input
-                //   addonBefore="User"
-                //   placeholder="Optional"
-                //   style={{ width: '100%' }}
-                // />
               )}
             </Form.Item>
             {
