@@ -326,14 +326,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {status: 200, message: "Location Items Added Successfully!"}
   end
 
-  def marked_as_arrived
+  def mark_as_hide
     pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless pending_po_index
     pending_po_index.update(marked_as_hide: true)
     render json: {status: 200, message: "Hide Successfully!"}
   end
 
-  def received
+  def marked_as_arrived
     PendingPoIndex.where(id: JSON.parse(params[:pending_po_indices_ids])).update_all(received_at: Date.current)
     render json: { status: 200, message: "Successfully Updated!" }
   end

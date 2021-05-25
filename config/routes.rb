@@ -434,14 +434,13 @@ Rails.application.routes.draw do
           get :export_for_expiry_dates
           get :combined_data_of_pos
           get :incomplete
-          patch :received
+          post :marked_as_arrived
           get :pos
           get :items_after_approval
           get :items_before_approval
           get :presigned_url
           get :users
           get :po_data_stats
-          post :marked_as_arrived
         end
         member do
           post :send_email
@@ -454,6 +453,7 @@ Rails.application.routes.draw do
           post :send_invoice_confirmation_email
           post :add_invoice_url
           get :payment_history
+          patch :mark_as_hide
           post :add_items_to_internal_storage
           get :pending_pos
           post :expected_delivery_at
