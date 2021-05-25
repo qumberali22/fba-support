@@ -12,32 +12,4 @@ class Api::V2::PendingPoIndexArrivedsController < ActionController::API
     }
   end
 
-  def create
-    @pending_po_index_arrived = PendingPoIndexArrived.new(user_updateparams)
-    @pending_po_index_arrived.received_at = DateTime.now
-    if @pending_po_index_arrived.save
-      resonse = {
-        success: true,
-        message: "Arrived Successfully!"
-      }
-    else
-      resonse = {
-        success: false,
-        message: @pending_po_index_arrived.errors.full_messages.join(", ")
-      }
-    end
-
-    render json: resonse
-  end
-
-  private
-
-  def pending_po_index_arrived_params
-    params.require(:pending_po_index_arrived).permit(
-      :tracking_number,
-      :user_id,
-      :pending_po_index_id,
-      :vendor_address_id)
-  end
-
 end
