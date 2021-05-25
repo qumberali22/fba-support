@@ -326,7 +326,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {status: 200, message: "Location Items Added Successfully!"}
   end
 
-  def mark_as_hide
+  def marked_as_arrived
     pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless pending_po_index
     pending_po_index.update(marked_as_hide: true)
