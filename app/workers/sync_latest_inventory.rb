@@ -18,7 +18,11 @@ class SyncLatestInventory
       start_date =  Time.now - 15.minutes
       end_date =  Time.current
 
-      response = client.request_report(report).parse
+      opt = {
+        marketplace_id_list: [user.mws_market_place_id],
+      }
+
+      response = client.request_report(report, opt).parse
       response = response["ReportRequestInfo"]
 
       unless response["ReportRequestId"].empty?
@@ -33,7 +37,7 @@ class SyncLatestInventory
     sleep(30)
     while(retries <= 4)
       GlobalRequestListReportWorker.new.perform(report, [user.id])
-      report_status = user.mws_report_requests.find_by(report_request_id: report_request_id, report_type: report)&.report_read_status
+      report_status = user.mws_report_requests.find_by(report_request_id: report_request_id, report_type: "_GET_MERCHANT_LISTINGS_ALL_DATA_")&.report_read_status
       if report_status != "ready" && report_status != "read"
         retries +=1
         sleep(30 * retries)
