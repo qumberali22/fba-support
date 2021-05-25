@@ -26,7 +26,7 @@ class PendingPoIndexArrived < ApplicationRecord
     super.tap do |hash|
       hash[:ship_from] = vendor_address
       hash[:user] = user
-      hash[:pending_po_index]=  pending_po_index
+      hash[:pending_po_index]=  pending_po_index.as_json(required_for_arrived: true)
     end
   end
 
