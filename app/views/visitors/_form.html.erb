@@ -1,5 +1,12 @@
 <%= form_for :visitor, url: visitors_path, local: true, html: {class:"threepl-form"}  do |f| %>
-  <%= f.text_field :user_name, placeholder: "Name", required: true  %>
-  <%= f.email_field :email, placeholder: "Email", required: true %>
+
+  <div>
+    <%= f.text_field :user_name, class: "form-control", id: "validationCustom01", placeholder: "Name", required: true  %>
+  </div>
+
+  <div>
+    <%= f.email_field :email, class: "form-control", id: "validationCustom02", placeholder: "Email", required: true %>
+  </div>
+
   <%= f.submit "Submit", class: "btn visitor-submit"  %>
 <% end %>
