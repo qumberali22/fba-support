@@ -24,8 +24,29 @@ export const getAddresses = () => (dispatch, getState) => {
       description: error.message,
       top: 65,
     });
+    return dispatch({ type: 'FETCHING_INCOMING_POS_FAILED' })
   });
 };
+
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_pos/users',
+
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_USERS_SUCCESS', payload: data })
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS FOR INCOMMING POS',
+      description: error.message || 'Failed to get Users',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_USERS_FAILED' });
+  })
+}
 
 export const getArrivedData = () => (dispatch, getState) => {
   const { filters, pagination } = getState().incommingPOs;

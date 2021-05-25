@@ -13,6 +13,7 @@ const initialState = {
   pending_pos: [],
   pending_po_indices: [],
   pending_po_index_arriveds: [],
+  users: [],
   objectsArr: [],
   filters: [],
   locations: [],
@@ -50,7 +51,8 @@ const incommingPOs = (state = initialState, action) => {
     case "FETCHING_INCOMING_POS":
     case "MARKED_AS_RECEIVED_SUCCEED":
     case "MARKED_AS_RECEIVED_FAILED":
-    case "HIDE_INCOMMING_PO_REQUEST": {
+    case "HIDE_INCOMMING_PO_REQUEST":
+    case "GET_USERS_REQUEST": {
       return {
         ...state,
         fetching: true,
@@ -93,7 +95,9 @@ const incommingPOs = (state = initialState, action) => {
     }
     case "SET_WAREHOUSE_ADMIN":
     case "SET_KEYWORD_FILTER":
-    case "SET_FILTER": {
+    case "SET_FILTER":
+    case "GET_USERS_SUCCESS":
+    case "GET_USERS_FAILED": {
       return {
         ...state,
         ...action.payload,

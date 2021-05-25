@@ -17,9 +17,10 @@ library.add(faWarehouse);
 class IncommingPosComponent extends Component {
 
   componentDidMount() {
-    const { getAddresses, getReceivingStats } = this.props;
+    const { getAddresses, getReceivingStats, getUsers } = this.props;
     getAddresses();
     getReceivingStats();
+    getUsers();
   }
 
   state = {
@@ -253,36 +254,23 @@ class IncommingPosComponent extends Component {
 
   render() {
     const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
-    const { openArrivalModal } = this.state || {}
+    const { openArrivalModal } = this.state || {};
+
+
+
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '90px' }}
           title="Incomming POS"
           extra={
-            <div style={{ marginRight: '13px' }}>
-
-              <Select
-                key='1'
-                style={{ width: '95%', marginRight: 5 }}
-                placeholder='Search By Address'
-                onChange={this.handleRoleFilter}
-                allowClear
-              >
-                {
-                  addresses.map((item) => {
-                    const { title, id } = item;
-                    return (
-                      <Option key={id} value={id}>{title}</Option>
-                    );
-                  })
-                }
-              </Select>
-              <div style={{ marginTop: '5px', }}>
-                <Tooltip title="Add to Arrival">
+            [
+              <div style={{ display: "flex", marginRight: '2rem' }}>
+                <Tooltip title="Add to Arrival" >
                   <Button
                     type="primary"
                     onClick={() => this.setState({ openArrivalModal: true })}
+                    style={{ marginRight: 5 }}
                   >
                     <FontAwesomeIcon
                       icon='warehouse'
@@ -290,24 +278,50 @@ class IncommingPosComponent extends Component {
                   </Button>
                 </Tooltip>
 
-                <div style={{ float: 'right' }}>
-                  <Input
-                    suffix={
-                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
-                        <Icon type="question-circle" />
-                      </Tooltip>
-                    }
-                    key='2'
-                    placeholder="Search"
-                    style={{ width: '95%', marginRight: 5 }}
-                    onChange={(e) => {
-                      e.persist();
-                      this.setKeywordFilter(e);
-                    }}
-                  />
-                </div>
+                <Select
+                  key='1'
+                  style={{ width: '20rem', marginRight: 5 }}
+                  placeholder='Search By Address'
+                  onChange={this.handleRoleFilter}
+                  allowClear
+                >
+                  {
+                    addresses.map((item) => {
+                      const { title, id } = item;
+                      return (
+                        <Option key={id} value={id}>{title}</Option>
+                      );
+                    })
+                  }
+                </Select>
+
+                <Input
+                  suffix={
+                    <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                  key='2'
+                  placeholder="Search"
+                  style={{ width: '20rem', marginRight: 5 }}
+                  onChange={(e) => {
+                    e.persist();
+                    this.setKeywordFilter(e);
+                  }}
+                />
               </div>
-            </div>
+            ]
+            // // <div style={{ marginRight: '13px' }}>
+
+
+            //   // <div style={{ marginTop: '5px', }}>
+
+
+            //     // <div style={{ float: 'right' }}>
+
+            //     {/* </div> */}
+            //   // </div>
+            // // </div>
           }
         />
         <div style={{ height: 'calc((100% - 90px) - 32px)', padding: '0 2rem' }}>

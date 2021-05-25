@@ -1,5 +1,6 @@
 import React, { Component, Fragment } from 'react';
 import { Modal, Form, Input, Tooltip, Button, Divider } from 'antd';
+import SuperSelect from '../customComponents/SuperSelect';
 
 const { Group } = Input;
 const formItemLayout = {
@@ -19,10 +20,29 @@ class ArrivalModal extends Component {
 
 
 
+  selectUserHandler = (userId) => {
+    console.log('this is the userId: ', userId);
+  }
+
+
+
   render() {
     const { addShipFromFields } = this.state;
-    const { form, visible, close } = this.props;
+    const { form, visible, close, users } = this.props;
     const { getFieldDecorator } = form;
+
+    const usersList = users && users.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
+
     return (
       <Modal
         title="Add Arrival Details"
@@ -48,7 +68,6 @@ class ArrivalModal extends Component {
               })(
                 <Input
                   addonBefore="Tracking Number"
-                  // placeholder="Tracking Number"
                   style={{ width: '100%' }}
                 />
               )}
@@ -63,7 +82,6 @@ class ArrivalModal extends Component {
                 })(
                   <Input
                     addonBefore="Ship From"
-                    // placeholder="Tracking Number"
                     style={{ width: '93%' }}
                   />
                 )}
@@ -81,14 +99,36 @@ class ArrivalModal extends Component {
             <Form.Item>
               {getFieldDecorator('User ', {
                 rules: [
-                  { required: true, message: 'Enter the Ship From Address' }
+                  { required: false }
                 ]
               })(
-                <Input
-                  addonBefore="User"
-                  placeholder="Optional"
-                  style={{ width: '100%' }}
-                />
+                <div style={{ width: '100%' }}>
+                  <SuperSelect
+                    key="super select"
+                    showSearch
+                    optionFilterProp='children'
+                    maxTagCount={1}
+                    maxTagTextLength={6}
+                    allowClear
+                    optionFilterProp='children'
+                    style={{ width: '100%', marginRight: 3 }}
+                    placeholder="Select a Users"
+                    onChange={this.selectUserHandler}
+                    notFoundContent={
+                      <div style={{ textAlign: 'center' }}>
+                        Not Found
+                      </div>
+                    }
+                  >
+                    {usersList}
+                  </SuperSelect>
+                </div>
+
+                // <Input
+                //   addonBefore="User"
+                //   placeholder="Optional"
+                //   style={{ width: '100%' }}
+                // />
               )}
             </Form.Item>
             {
@@ -108,7 +148,6 @@ class ArrivalModal extends Component {
                             ]
                           })(
                             <Input
-                              // style={{ width: '45%' }}
                               addonBefore="Ship From"
                             />
                           )
@@ -124,7 +163,6 @@ class ArrivalModal extends Component {
                             ]
                           })(
                             <Input
-                              // style={{ width: '45%' }}
                               addonBefore="Ship From"
                             />
                           )

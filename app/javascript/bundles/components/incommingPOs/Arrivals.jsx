@@ -15,6 +15,12 @@ class Arrivals extends Component {
 
   columnDefinitions = [
     {
+      headerName: 'Received At',
+      field: 'received_at',
+      width: 180,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm') : 'N/A'
+    },
+    {
       headerName: 'Po #',
       field: 'pending_po_index.po_code',
       width: 120,
@@ -47,12 +53,7 @@ class Arrivals extends Component {
         },
       ]
     },
-    {
-      headerName: 'Received At',
-      field: 'received_at',
-      width: 180,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm') : 'N/A'
-    },
+
   ]
 
 
@@ -88,7 +89,7 @@ class Arrivals extends Component {
       <div id="incomming-pos" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '55px', paddingLeft: '3rem' }}
-          title="Arrivals Page"
+          title="Arrived In"
 
         />
         <div style={{ height: 'calc((100% - 55px) - 32px)', padding: '0 2rem' }}>
