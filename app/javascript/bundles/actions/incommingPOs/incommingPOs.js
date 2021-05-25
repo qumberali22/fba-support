@@ -194,7 +194,7 @@ export const setFilter = (field, keyword) => (dispatch, getState) => {
 }
 
 export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => {
-  axios({
+  return axios({
     method: "post",
     url: "/api/v2/pending_po_indices/marked_as_arrived",
     data: {
@@ -210,14 +210,14 @@ export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => 
       description: message,
       top: 65,
     });
-    dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
+  return  dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
   }).catch((error) => {
     notification.error({
       message: "PATCH REQUEST",
       description: error.message,
       top: 65,
     });
-    dispatch({ type: "MARKED_AS_RECEIVED_FAILED" });
+    return dispatch({ type: "MARKED_AS_RECEIVED_FAILED" });
   });
 };
 

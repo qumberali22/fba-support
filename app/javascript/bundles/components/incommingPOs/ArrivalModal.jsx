@@ -19,13 +19,10 @@ class ArrivalModal extends Component {
     user_id: ''
   }
 
-
-
   selectUserHandler = (userId) => {
     console.log('this is the userId: ', userId);
     this.setState({ user_id: userId })
   }
-
 
   addToArrives = () => {
     const { form, modalData, addPOSIndecies, getAddresses, close } = this.props
@@ -35,16 +32,20 @@ class ArrivalModal extends Component {
       if (err) return;
       const { trackingNumber } = values;
       if (user_id) {
-        addPOSIndecies(pending_po_index_id, user_id, trackingNumber);
+        addPOSIndecies(pending_po_index_id, user_id, trackingNumber).then(() => {
+          getAddresses();
+          close();
+        });
       } else {
-        addPOSIndecies(pending_po_index_id, this.state.user_id, trackingNumber);
+        addPOSIndecies(pending_po_index_id, this.state.user_id, trackingNumber).then(() => {
+          getAddresses();
+          close();
+        });
       }
-      getAddresses();
-      close();
+      this.setState({user_id: ''})
+
     })
   }
-
-
 
   render() {
     const { addShipFromFields } = this.state;
