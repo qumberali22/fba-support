@@ -23,6 +23,7 @@ class ArrivalModal extends Component {
 
   selectUserHandler = (userId) => {
     console.log('this is the userId: ', userId);
+    this.setState({ user_id: userId })
   }
 
 
@@ -30,8 +31,14 @@ class ArrivalModal extends Component {
     const { form, modalData, addPOSIndecies, getAddresses, close } = this.props
     const { user_name, user_email, user_id, pending_po_index_id } = modalData || {};
     form.validateFieldsAndScroll((err, values) => {
+      console.log('this is the error: ', err);
       if (err) return;
-      addPOSIndecies(pending_po_index_id, user_id, trackingNumber);
+      const { trackingNumber } = values;
+      if (user_id) {
+        addPOSIndecies(pending_po_index_id, user_id, trackingNumber);
+      } else {
+        addPOSIndecies(pending_po_index_id, this.state.user_id, trackingNumber);
+      }
       getAddresses();
       close();
     })
@@ -46,6 +53,7 @@ class ArrivalModal extends Component {
 
     console.log('this is the modalData: ', modalData);
     const { user_name, user_email, tracking_number, user_id } = modalData
+    console.log(user_name)
 
     const usersList = users && users.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -122,33 +130,35 @@ class ArrivalModal extends Component {
               })(
                 <div style={{ width: '100%' }}>
                   {
-                    user_name !== "" ?
-                      <Input
-                        disabled={user_id}
-                        addonBefore="User"
-                        style={{ width: '100%' }}
-                        defaultValue={`${user_name}(${user_email})`}
-                      />
-                      :
-                      <SuperSelect
-                        key="super select"
-                        showSearch
-                        optionFilterProp='children'
-                        maxTagCount={1}
-                        maxTagTextLength={6}
-                        allowClear
-                        optionFilterProp='children'
-                        style={{ width: '100%', marginRight: 3 }}
-                        placeholder="Select a Users"
-                        onChange={this.selectUserHandler}
-                        notFoundContent={
-                          <div style={{ textAlign: 'center' }}>
-                            Not Found
+                    // user_name == undefined || user_name !== "" ?
+                    //   <Input
+                    //     disabled={user_id}
+                    //     addonBefore="User"
+                    //     style={{ width: '100%' }}
+                    //     defaultValue={`${user_name}(${user_email})`}
+                    //   />
+                    //   :
+                    <SuperSelect
+                      disabled={user_name}
+                      defaultValue={user_name ? `${user_name}(${user_email})` : null}
+                      key="super select"
+                      showSearch
+                      optionFilterProp='children'
+                      maxTagCount={1}
+                      maxTagTextLength={6}
+                      allowClear
+                      optionFilterProp='children'
+                      style={{ width: '100%', marginRight: 3 }}
+                      placeholder="Select a Users"
+                      onChange={this.selectUserHandler}
+                      notFoundContent={
+                        <div style={{ textAlign: 'center' }}>
+                          Not Found
                       </div>
-                        }
-                      >
-                        {usersList}
-                      </SuperSelect>
+                      }
+                    >
+                      {usersList}
+                    </SuperSelect>
                   }
                 </div>
               )}

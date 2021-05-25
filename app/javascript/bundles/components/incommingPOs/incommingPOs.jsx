@@ -47,25 +47,6 @@ class IncommingPosComponent extends Component {
     this.setState({ modalData })
 
     this.setState({ openArrivalModal: true })
-    // return (
-    //   <ArrivalModal
-
-    //   />
-    // )
-
-
-
-    // confirm({
-    //   okText: 'Yes',
-    //   cancelText: 'Cancel',
-    //   title: `Are yo sure you want to mark PO (${po_code}) as received ?`,
-    //   onOk() {
-    //     addPOSIndecies(poId);
-    //     getAddresses();
-    //   },
-    //   onCancel() {
-    //   }
-    // });
   }
   columnDefinitions = [
     {
@@ -390,7 +371,7 @@ class IncommingPosComponent extends Component {
         />
         <ArrivalModal
           visible={openArrivalModal}
-          close={() => this.setState({ openArrivalModal: false })}
+          close={() => this.setState({ openArrivalModal: false, modalData: {} })}
           modalData={modalData}
           {...this.props}
         />
