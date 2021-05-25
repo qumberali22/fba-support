@@ -193,12 +193,15 @@ export const setFilter = (field, keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTER' })
 }
 
-export const addPOSIndecies = (poId) => (dispatch) => {
+export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => {
   axios({
-    method: "PATCH",
-    url: "/api/v2/pending_po_indices/received",
-    params: {
-      pending_po_indices_ids: JSON.stringify([poId]),
+    method: "post",
+    url: "/api/v2/pending_po_indices/marked_as_arrived",
+    data: {
+      pending_po_index_id: poId,
+      user_id: user_id || null,
+      tracking_number: tracking_number
+
     },
   }).then(({ data }) => {
     const { message } = data;
