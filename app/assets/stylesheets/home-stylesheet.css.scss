@@ -6476,6 +6476,10 @@ button.close {
 
 .modal-header .close {
   margin-top: -2px;
+  &.threepl-modal-close{
+    margin-top: -28px;
+    font-size: 35px;
+  }
 }
 
 .modal-title {
@@ -6486,12 +6490,46 @@ button.close {
 .modal-body {
   position: relative;
   padding: 15px;
+  .threepl-form{
+    input{
+      border: 1px solid #E7E8EC;
+      box-sizing: border-box;
+      border-radius: 2px;
+      font-size: 14px;
+      line-height: 19px;
+      color: #99A0A3;
+      margin-bottom: 15px;
+      height: 60px;
+      padding: 10px 20px;
+      display: block;
+      width:100%
+    }
+  }
 }
 
 .modal-footer {
   padding: 15px;
   text-align: right;
   border-top: 1px solid #e5e5e5;
+  .submit-button{
+    background: #4E70E8;
+  box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 25px;
+  text-transform: uppercase;
+  padding: 17px 68px;
+  color: white;
+  border: 0;
+  min-width: 300px;
+  -webkit-transition: background-color .3s ease-out;
+  -moz-transition: background-color .3s ease-out;
+  -o-transition: background-color .3s ease-out;
+  transition: background-color .3s ease-out;
+  min-width: 100%;
+  font-size: 16px;
+  }
 }
 .modal-footer:before, .modal-footer:after {
   content: " ";
@@ -7424,6 +7462,7 @@ height: 90vh;
   width: 533px;
     height: 303px;
 }
+
 .custom-container{
   height: calc(100% + 50px);
   .business-amazon{
@@ -7455,6 +7494,9 @@ height: 90vh;
             opacity: 0.9;
           }
         }
+      }
+      .modal-section{
+        padding-top:10px
       }
     }
     @media (max-width:1200px){
@@ -8755,7 +8797,7 @@ footer .question span a:hover {
   display: block;
   text-align: center;
 }
-.pro-sold-section .amazon-section .threepl a{
+.pro-sold-section .amazon-section .threepl button{
   background: #4E70E8;
   box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
   border-radius: 4px;
@@ -8763,7 +8805,7 @@ footer .question span a:hover {
   padding: 15px;
   margin-bottom: 5px;
   min-width: 15.625vw;
-  font-size: 0.938vw;
+  font-size: 14px;
   line-height: 1.302vw;
   text-transform: uppercase;
   color: white;
