@@ -1,0 +1,11 @@
+ <%= form_for :visitor, local: true do |f| %>
+  <div class="row">
+    <div>
+      <%= f.text_field :user_name %>
+    </div>
+  </div>
+
+  <div class="text-right">
+    <%= f.submit "Add", class: "btn btn-primary" %>
+  </div>
+<% end %>
