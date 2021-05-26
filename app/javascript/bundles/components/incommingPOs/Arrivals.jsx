@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button } from 'antd'
+import { PageHeader, Spin, Row, Col, Pagination, Button, Icon } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment'
 class Arrivals extends Component {
@@ -11,6 +11,23 @@ class Arrivals extends Component {
 
   defaultColDef = {
     resizable: true
+  }
+
+
+  setTrackingNumber = (params) => {
+    let isValueChanged = false;
+    const { oldValue, newValue, data } = params;
+    const { updateTrackingNumber } = this.props;
+    const { id } = data || {};
+    if (oldValue !== newValue) {
+      if (newValue.trim() !== "") {
+        data.tracking_number = newValue;
+        updateTrackingNumber(id, newValue);
+        isValueChanged = true;
+        return isValueChanged
+      }
+    }
+    return isValueChanged;
   }
 
   columnDefinitions = [
@@ -34,7 +51,16 @@ class Arrivals extends Component {
       headerName: 'Tracking #',
       field: 'tracking_number',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      editable: true,
+      valueSetter: this.setTrackingNumber,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+          </div>
+        )
+      }
     },
     {
       headerName: 'User',
@@ -103,7 +129,6 @@ class Arrivals extends Component {
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
                 rowData={pending_po_index_arriveds}
-                // rowData={[]}
                 rowHeight={30}
                 enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}

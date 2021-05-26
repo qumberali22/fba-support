@@ -32,7 +32,6 @@ class IncommingPosComponent extends Component {
   }
 
   markAsReceiveHandler = (poId, po_code, data) => {
-    console.log('this is the data: ', data);
     const { vendor, tracking_number } = data || {};
     const { user } = vendor || {};
     const { id, email, full_name } = user || {};

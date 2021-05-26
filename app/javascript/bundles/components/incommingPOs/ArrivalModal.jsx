@@ -20,15 +20,13 @@ class ArrivalModal extends Component {
   }
 
   selectUserHandler = (userId) => {
-    console.log('this is the userId: ', userId);
     this.setState({ user_id: userId })
   }
 
   addToArrives = () => {
     const { form, modalData, addPOSIndecies, getAddresses, close } = this.props
-    const { user_name, user_email, user_id, pending_po_index_id } = modalData || {};
+    const { user_id, pending_po_index_id } = modalData || {};
     form.validateFieldsAndScroll((err, values) => {
-      console.log('this is the error: ', err);
       if (err) return;
       const { trackingNumber } = values;
       if (user_id) {
@@ -42,7 +40,7 @@ class ArrivalModal extends Component {
           close();
         });
       }
-      this.setState({user_id: ''})
+      this.setState({ user_id: '' })
 
     })
   }
@@ -50,11 +48,9 @@ class ArrivalModal extends Component {
   render() {
     const { addShipFromFields } = this.state;
     const { form, visible, close, users, modalData } = this.props;
+    const { user_name, user_email } = modalData;
     const { getFieldDecorator } = form;
 
-    console.log('this is the modalData: ', modalData);
-    const { user_name, user_email, tracking_number, user_id } = modalData
-    console.log(user_name)
 
     const usersList = users && users.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
