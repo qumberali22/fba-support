@@ -10,12 +10,11 @@ class ThreeplController < ApplicationController
 
     if @visitor.save
       flash[:success] = "Added Successfully!"
-      UserMailer.notification_about_visitor(@visitor).deliver_now
-      redirect_to threepl_path
     else
-      flash[:danger] = @visitor.errors.full_messages.join(",")
-      redirect_to threepl_path
+      error_message = @visitor.errors.full_messages.join(",")
+      flash[:danger] = error_message = "This email has already been registered for 3PL" if error_message.include?("Email has already been taken")
     end
+    redirect_to threepl_path
   end
 
   private
