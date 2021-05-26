@@ -1,7 +1,11 @@
-class VisitorsController < ApplicationController
+class ThreeplController < ApplicationController
+  layout "home"
 
+  def show
 
-  def create
+  end
+
+  def visitor
     @visitor = Visitor.new(visitor_params)
 
     if @visitor.save
@@ -10,7 +14,7 @@ class VisitorsController < ApplicationController
       redirect_to threepl_path
     else
       flash[:danger] = @visitor.errors.full_messages.join(",")
-      redirect_to threepl_path
+      render :show
     end
   end
 
