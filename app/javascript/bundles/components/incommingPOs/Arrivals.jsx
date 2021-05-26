@@ -50,7 +50,7 @@ class Arrivals extends Component {
     {
       headerName: 'Tracking #',
       field: 'tracking_number',
-      width: 120,
+      width: 190,
       editable: true,
       valueSetter: this.setTrackingNumber,
       cellRendererFramework: ({ value }) => {
