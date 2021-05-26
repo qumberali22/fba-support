@@ -205,8 +205,8 @@ p {
       align-items: center;
       height: 70px;
       @media (max-width:991px){
-        grid-gap: 14px;
-        font-size: 13px;
+        grid-gap: 13px;
+        font-size: 12px;
       }
       li {
         a {
@@ -223,6 +223,9 @@ p {
             min-width: 137px;
             justify-content: center;
             background: transparent;
+            @media (max-width:991px) {
+              min-width: 88px;
+            }
           }
         }
       }

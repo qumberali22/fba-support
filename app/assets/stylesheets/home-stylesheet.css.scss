@@ -7450,11 +7450,41 @@ p {
 
 .blue-back-color {
 @extend .blue-back;
-height: 90vh;
+height: 64vh;
   @media only screen and (max-width: 1366px){
     &.layout-responsive{
-      height:100vh
+      height:70vh
 }
+}
+@media(max-width:768px){
+  &.layout-responsive{
+    height:80vh
+}
+}
+@media(max-width:575px){
+  &.layout-responsive{
+    height:75vh
+}
+}
+.threepl-video{
+  height: 321px;
+  width: 570px;
+  @media(max-width:991px){
+    height: 266px;
+    width: 461px;
+  }
+  @media(max-width:575px){
+    height: 247px;
+    width: 440px;
+  }
+  @media(max-width:475px){
+    height: 196px;
+    width: 350px;
+  }
+  @media(max-width:375px){
+    height: 177px;
+    width: 300px;
+  }
 }
 .resposive-video{
   width: 533px;
@@ -7477,6 +7507,10 @@ height: 90vh;
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
+      @media(max-width:768px){
+        justify-content:center;
+        flex-direction: column;
+      }
       .btn-three{
         .purple-btn{
           background: #4E70E8;
@@ -7485,7 +7519,7 @@ height: 90vh;
           font-weight: 600;
           padding: 15px;
           margin-bottom: 5px;
-          min-width: 208px;
+          min-width: 250px;
           font-size: 14px;
           line-height: 1.302vw;
           text-transform: uppercase;
@@ -7496,6 +7530,9 @@ height: 90vh;
           transition: 0.5s;
           display: block;
           text-align: center;
+          @media(max-width:991px){
+            min-width: 235px;
+          }
           &:hover{
             opacity: 0.9;
           }
@@ -7622,6 +7659,7 @@ height: 90vh;
   min-width: 137px;
   justify-content: center;
   background: transparent;
+
 }
 .white-sticky .navbar-default ul.navbar-nav li.signin-btn button:hover {
   background: #4E70E8;
@@ -8811,7 +8849,7 @@ footer .question span a:hover {
   font-weight: 600;
   padding: 15px;
   margin-bottom: 5px;
-  min-width: 15.625vw;
+  min-width: 230px;
   font-size: 14px;
   line-height: 1.302vw;
   text-transform: uppercase;
@@ -9021,6 +9059,20 @@ footer .footer-link .contact-link {
     font-size: calc(0.938vw * 1.6);
     padding: calc(0.88vw * 2) calc(3.542vw * 2);
   }
+}
+.iframe-container {
+  overflow: hidden;
+  padding-top: 56.25%; /* 16:9*/
+  position: relative;
+}
+
+.iframe-container iframe {
+   border: 0;
+   height: 100%;
+   left: 0;
+   position: absolute;
+   top: 0;
+   width: 100%;
 }
 @media only screen and (max-width: 767px) {
   h2 {
