@@ -281,12 +281,13 @@ class Products extends React.Component {
       field: 'status',
       width: 90,
       filter: false,
-      sortable: false
+      sortable: true
     }, {
       headerName: 'Quantity',
       width: 100,
+      field: 'afnFulfillableQuantity',
       filter: false,
-      sortable: false,
+      sortable: true,
       cellRenderer: ({ data }) => {
         const { fulfilmentType, afnFulfillableQuantity, mfnFulfillableQuantity } = data;
         let quatity = 0;
@@ -300,7 +301,7 @@ class Products extends React.Component {
         headerName: 'Sell',
         field: 'listPrice',
         width: 70,
-        sortable: false,
+        sortable: true,
         cellRendererFramework: ({ value }) => {
           return (
             <div>
@@ -312,7 +313,7 @@ class Products extends React.Component {
         headerName: 'Buy Box',
         field: 'buyBoxPrice',
         width: 80,
-        sortable: false,
+        sortable: true,
         cellRendererFramework: ({ value }) => {
           return (
             <div>
@@ -377,7 +378,7 @@ class Products extends React.Component {
       field: 'costPrice',
       width: 80,
       filter: false,
-      sortable: false,
+      sortable: true,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
@@ -458,7 +459,7 @@ class Products extends React.Component {
         cellHeight: 20,
         newRowsAction: 'keep'
       },
-      sortable: false,
+      sortable: true,
       pinned: 'right',
       cellRendererFramework: ({ node, value, colDef }) => {
         return (
@@ -482,7 +483,7 @@ class Products extends React.Component {
         cellHeight: 20,
         newRowsAction: 'keep'
       },
-      sortable: false,
+      sortable: true,
       pinned: 'right',
       cellRendererFramework: ({ node, value, colDef, data }) => {
 
@@ -587,6 +588,27 @@ class Products extends React.Component {
 
   defaultColDef = {
     resizable: true,
+    sortingOrder:['asc', 'desc', 'no sort']
+  }
+
+  onSortChange = (params) => {
+    const { setProductsKeywordSortOptions, setProductsPageNumber, getProducts } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        if (colId === 'afnFulfillableQuantity') {
+          sortOptions['afnFulfillableQuantity'] = ((sort === 'asc') ? 1 : -1)
+          sortOptions['mfnFulfillableQuantity'] = ((sort === 'asc') ? 1 : -1)
+        } else {
+          sortOptions[colId] = ((sort === 'asc') ? 1 : -1)
+        }
+      });
+    }
+
+    setProductsKeywordSortOptions(sortOptions);
+    setProductsPageNumber(1);
+    getProducts();
   }
 
   assignStrategyToSelectedProducts = () => {
@@ -739,6 +761,7 @@ class Products extends React.Component {
                   sideBar={sideBar}
                   singleClickEdit={true}
                   onSelectionChanged={this.handleSelectionChange}
+                  onSortChanged={this.onSortChange}
                   defaultColDef={this.defaultColDef}
                 />
               </div>
