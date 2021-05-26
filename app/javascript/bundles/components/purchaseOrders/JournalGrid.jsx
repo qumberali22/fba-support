@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
+import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
 
@@ -29,12 +30,6 @@ class JournalGrid extends Component {
   }
 
   columnDefs = [
-    {
-      headerName: 'Order ID',
-      field: 'order_id',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
     {
       headerName: 'UserName',
       field: 'username',
@@ -109,6 +104,29 @@ class JournalGrid extends Component {
   }
 
 
+  handleExportAsXslx = () => {
+    const { getJournals } = this.props;
+
+    getJournals(true).then(({ payload }) => {
+      const { pending_po_indices } = payload || {};
+
+      if (!pending_po_indices || !pending_po_indices.length) return;
+
+      const columns = this.columnApi
+        .getAllDisplayedColumns()
+        .map(({ colDef }) => colDef)
+        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+
+      exportAsXlsx({
+        gridData: pending_po_indices,
+        columns,
+        sheetName: 'Distro_Journal',
+        fileName: `Distro_Journal_${Date.now()}`,
+      });
+    });
+  }
+
+
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users } = this.props || {};
 
@@ -129,8 +147,8 @@ class JournalGrid extends Component {
               onChange={this.selectUserFilter}
             >
               {
-                users && users.map((s) => {
-                  return <Option key={s.id} value={s.id}>
+                users && users.map((s, index) => {
+                  return <Option key={index} value={s.id}>
                     <div>
                       <div>
                         {s.full_name}
@@ -150,11 +168,19 @@ class JournalGrid extends Component {
                 this.onKeywordFilterChange(e);
               }}
               suffix={
-                <Tooltip title="Order ID/PO #">
+                <Tooltip title="PO #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
-            />
+            />,
+            <Tooltip title='Export as xlsx'>
+              <Button
+                style={{ marginLeft: '5px' }}
+                type='primary'
+                onClick={this.handleExportAsXslx}
+                icon='export'
+              />
+            </Tooltip>
           ]}
         />
 
@@ -172,7 +198,7 @@ class JournalGrid extends Component {
                   rowData={pending_po_indices || []}
                   rowHeight={30}
                   enableCellTextSelection={true}
-                  getRowNodeId={({ id }) => id}
+                  getRowNodeId={({ po_code }) => po_code}
                   pagination={false}
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
