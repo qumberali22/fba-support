@@ -1,11 +1,11 @@
-<%= form_for :visitor, url: visitors_path, local: true, html: {class:"threepl-form"}  do |f| %>
+<%= form_for :visitor , url: visitors_path, html: {class:"threepl-form"}  do |f| %>
 
   <div>
-    <%= f.text_field :user_name, class: "form-control", id: "validationCustom01", placeholder: "Name", required: true  %>
+    <%= f.text_field :user_name, class: "form-control", placeholder: "Name", required: true  %>
   </div>
 
   <div>
-    <%= f.email_field :email, class: "form-control", id: "validationCustom02", placeholder: "Email", required: true %>
+    <%= f.email_field :email, class: "form-control", placeholder: "Email", required: true %>
   </div>
 
   <%= f.submit "Submit", class: "btn visitor-submit"  %>
