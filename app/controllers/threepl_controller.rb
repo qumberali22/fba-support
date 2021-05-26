@@ -14,7 +14,7 @@ class ThreeplController < ApplicationController
       redirect_to threepl_path
     else
       flash[:danger] = @visitor.errors.full_messages.join(",")
-      render :show
+      redirect_to threepl_path
     end
   end
 

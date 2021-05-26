@@ -1,9 +1,5 @@
-<%= form_for :visitor, remote: true, url: visitor_threepl_path, html: {class:"threepl-form"}  do |f| %>
-  <% flash.each do |type, msg| %>
-    <div class="alert alert-<%= type%>" role="alert">
-      <%= msg %>
-    </div>
-  <% end %>
+<%= form_for :visitor, local: true, url: visitor_threepl_path, html: {class:"threepl-form"}  do |f| %>
+
   <div>
     <%= f.text_field :user_name, class: "form-control", placeholder: "Name", required: true  %>
   </div>
