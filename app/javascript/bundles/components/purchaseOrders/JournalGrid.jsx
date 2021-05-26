@@ -105,10 +105,9 @@ class JournalGrid extends Component {
 
 
   handleExportAsXslx = () => {
-    const { getJournals, setWithoutPagination } = this.props;
+    const { getJournals } = this.props;
 
-    setWithoutPagination(true);
-    getJournals().then(({ payload }) => {
+    getJournals(true).then(({ payload }) => {
       const { pending_po_indices } = payload || {};
 
       if (!pending_po_indices || !pending_po_indices.length) return;
@@ -125,7 +124,6 @@ class JournalGrid extends Component {
         fileName: `Distro_Journal_${Date.now()}`,
       });
     });
-    setWithoutPagination()
   }
 
 

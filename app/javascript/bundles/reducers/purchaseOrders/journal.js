@@ -8,24 +8,11 @@ const initialState = {
   },
   total: 0,
   user_id: null,
-  without_pagination: false
 }
 
 
 const journal = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_WITHOUT_PAGIANTION_TRUE': {
-      return {
-        ...state,
-        without_pagination: true
-      }
-    }
-    case 'SET_WITHOUT_PAGIANTION_FALSE': {
-      return {
-        ...state,
-        without_pagination: false
-      }
-    }
     case 'FETCH_JOURNAL_REQUEST':
     case 'FETCH_USERS_LIST_REQUEST': {
       return {
