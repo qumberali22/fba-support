@@ -3,7 +3,7 @@ import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
 export const getJournals = () => (dispatch, getState) => {
-  const { pagination, user_id, filters } = getState().journal;
+  const { pagination, user_id, filters, without_pagination } = getState().journal;
   const { page_num, per_page } = pagination;
   dispatch({ type: 'FETCH_JOURNAL_REQUEST' });
   return axios({
@@ -13,12 +13,12 @@ export const getJournals = () => (dispatch, getState) => {
       page_num: page_num || 1,
       per_page: per_page || 25,
       user_id: user_id || null,
+      without_pagination,
       filters_hash: {
         filters: (filters || [])
       }
     }
   }).then(({ data }) => {
-    console.log('this is the response comming from the fetch Journals: ', data);
     return dispatch({ type: 'FETCH_JOURNAL_SUCCESS', payload: data })
   }).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -81,4 +81,12 @@ export const searchByKeyword = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_FOR_JOURNALS_PAGE', payload: { filters } });
+}
+
+export const setWithoutPagination = (bool = false) => (dispatch) => {
+  if (bool) {
+    dispatch({ type: 'SET_WITHOUT_PAGIANTION_TRUE' })
+  } else {
+    dispatch({ type: 'SET_WITHOUT_PAGIANTION_FALSE' })
+  }
 }
