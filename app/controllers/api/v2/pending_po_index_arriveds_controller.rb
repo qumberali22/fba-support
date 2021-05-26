@@ -12,4 +12,10 @@ class Api::V2::PendingPoIndexArrivedsController < ActionController::API
     }
   end
 
+  def update
+    @pending_po_index_arrived = PendingPoIndexArrived.find_by_id(params[:id])
+    @pending_po_index_arrived.update(tracking_number: params[:tracking_number])
+    render json: {success: true, message: "Tracking Number Update Successfully!"}
+  end
+
 end
