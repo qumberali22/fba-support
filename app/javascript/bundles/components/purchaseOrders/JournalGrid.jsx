@@ -31,12 +31,6 @@ class JournalGrid extends Component {
 
   columnDefs = [
     {
-      headerName: 'Order ID',
-      field: 'order_id',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
       headerName: 'UserName',
       field: 'username',
       width: 150,
@@ -206,7 +200,7 @@ class JournalGrid extends Component {
                   rowData={pending_po_indices || []}
                   rowHeight={30}
                   enableCellTextSelection={true}
-                  // getRowNodeId={({ id }) => id}
+                  getRowNodeId={({ po_code }) => po_code}
                   pagination={false}
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
