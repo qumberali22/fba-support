@@ -5,7 +5,13 @@ Rails.application.routes.draw do
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :file_uploads
-  resources :visitors
+
+  resource :threepl , controller: :threepl do
+    member do
+      post :visitor
+    end
+  end
+
   resources :warehouse_vendors do
     collection do
       post  :load_warehouse_vendor
@@ -147,7 +153,6 @@ Rails.application.routes.draw do
   resources :companies
 
   get '/' => 'home#index'
-  get '/threepl' => 'home#threepl'
   root :to => redirect('/')
 
   # view routes
