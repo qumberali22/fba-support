@@ -127,8 +127,8 @@ class JournalGrid extends Component {
       exportAsXlsx({
         gridData: pending_po_indices,
         columns,
-        sheetName: 'Products',
-        fileName: `Products_${Date.now()}`,
+        sheetName: 'Distro_Journal',
+        fileName: `Distro_Journal_${Date.now()}`,
       });
     });
     setWithoutPagination()
