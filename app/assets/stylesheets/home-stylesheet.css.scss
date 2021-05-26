@@ -7450,7 +7450,7 @@ p {
 
 .blue-back-color {
 @extend .blue-back;
-height: 64vh;
+height: 67vh;
   @media only screen and (max-width: 1366px){
     &.layout-responsive{
       height:70vh
@@ -7517,7 +7517,7 @@ height: 64vh;
           box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
           border-radius: 4px;
           font-weight: 600;
-          padding: 15px;
+          padding:20px 15px;
           margin-bottom: 5px;
           min-width: 250px;
           font-size: 14px;
@@ -8791,6 +8791,9 @@ footer .question span a:hover {
   background: linear-gradient(119.68deg, #39CAF9 42.88%, #8BE3FF 76.39%);
   padding: 2.865vw 0vw 3.438vw 0vw;
   margin-top: 12vw;
+  &.float-none{
+    float: none
+  }
 
 }
 
@@ -8816,6 +8819,11 @@ footer .question span a:hover {
   grid-template-columns: 1fr 16.563vw;
   grid-gap: 7.813vw;
   padding-top: 0.26vw;
+  &.layout-change{
+    display:flex;
+    justify-content: center;
+    align-items: center;
+  }
 }
 .pro-sold-section .amazon-section .kick-amazon {
   font-style: normal;
