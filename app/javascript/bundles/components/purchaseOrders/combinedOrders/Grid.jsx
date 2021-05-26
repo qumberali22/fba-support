@@ -1111,13 +1111,13 @@ const Grid = (props) => {
         title='Distro POs'
         extra={[
           <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />,
-          <Button
-            type="primary"
-            onClick={() => handleClickedForTesting(props, setInvoicePDF, setIsPdfDrawerVisible)}
-            key="4"
-          >
-            Upload Invoices to S3
-          </Button>,
+          // <Button
+          //   type="primary"
+          //   onClick={() => handleClickedForTesting(props, setInvoicePDF, setIsPdfDrawerVisible)}
+          //   key="4"
+          // >
+          //   Upload Invoices to S3
+          // </Button>,
           <Button
             onClick={() => {
               setIsAttachPoModalOpen(true);

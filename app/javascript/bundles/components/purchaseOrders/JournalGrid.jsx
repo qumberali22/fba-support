@@ -168,7 +168,7 @@ class JournalGrid extends Component {
                 this.onKeywordFilterChange(e);
               }}
               suffix={
-                <Tooltip title="Order ID/PO #">
+                <Tooltip title="PO #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
