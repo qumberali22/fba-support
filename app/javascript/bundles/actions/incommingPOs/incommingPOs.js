@@ -34,7 +34,6 @@ export const getUsers = () => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/pending_pos/users',
-
   }).then(({ data }) => {
     return dispatch({ type: 'GET_USERS_SUCCESS', payload: data })
   }).catch((error) => {
@@ -43,7 +42,6 @@ export const getUsers = () => (dispatch) => {
       description: error.message || 'Failed to get Users',
       top: 65
     });
-
     return dispatch({ type: 'GET_USERS_FAILED' });
   })
 }
@@ -201,7 +199,6 @@ export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => 
       pending_po_index_id: poId,
       user_id: user_id || null,
       tracking_number: tracking_number
-
     },
   }).then(({ data }) => {
     const { message } = data;

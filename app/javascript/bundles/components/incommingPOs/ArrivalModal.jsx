@@ -41,7 +41,6 @@ class ArrivalModal extends Component {
         });
       }
       this.setState({ user_id: '' })
-
     })
   }
 
@@ -50,7 +49,6 @@ class ArrivalModal extends Component {
     const { form, visible, close, users, modalData } = this.props;
     const { user_name, user_email } = modalData;
     const { getFieldDecorator } = form;
-
 
     const usersList = users && users.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -123,18 +121,9 @@ class ArrivalModal extends Component {
                 rules: [
                   { required: false }
                 ],
-                // inititalValue: user_id ? `${user_id}` : null
               })(
                 <div style={{ width: '100%' }}>
                   {
-                    // user_name == undefined || user_name !== "" ?
-                    //   <Input
-                    //     disabled={user_id}
-                    //     addonBefore="User"
-                    //     style={{ width: '100%' }}
-                    //     defaultValue={`${user_name}(${user_email})`}
-                    //   />
-                    //   :
                     <SuperSelect
                       disabled={user_name}
                       defaultValue={user_name ? `${user_name}(${user_email})` : null}
@@ -203,10 +192,7 @@ class ArrivalModal extends Component {
             }
           </Form>
         </div>
-
-
       </Modal>
-
     )
   }
 }

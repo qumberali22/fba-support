@@ -82,8 +82,6 @@ class Arrivals extends Component {
 
   ]
 
-
-
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -107,8 +105,6 @@ class Arrivals extends Component {
     getArrivedData();
   }
 
-
-
   render() {
     const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData } = this.props || {};
     return (
@@ -116,7 +112,6 @@ class Arrivals extends Component {
         <PageHeader
           style={{ height: '55px', paddingLeft: '3rem' }}
           title="Arrived In"
-
         />
         <div style={{ height: 'calc((100% - 55px) - 32px)', padding: '0 2rem' }}>
           <Spin tip="Loading ....." spinning={fetchingForArrivedData} size="large">
@@ -168,6 +163,5 @@ class Arrivals extends Component {
     )
   }
 }
-
 
 export default Arrivals;
