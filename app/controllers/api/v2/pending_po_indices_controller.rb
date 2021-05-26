@@ -337,7 +337,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def pos
     pending_po_indices = set_pending_po_indices
     total_records = pending_po_indices.count
-    pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) if params[:without_pagination].to_s.downcase == "false"
+    pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
 
     pending_po_indices = pending_po_indices.map { |ppoi| {username: ppoi.vendor.user.user_name, email: ppoi.vendor.user.email, order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name, charged_amount: ppoi.charged_amount.to_f, warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f, credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f)  } }
     render json: { total_records: total_records, pending_po_indices: pending_po_indices}, status: 200
