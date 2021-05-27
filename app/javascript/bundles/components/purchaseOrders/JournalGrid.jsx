@@ -50,6 +50,7 @@ class JournalGrid extends Component {
 
 
   setCreditAdjustment = (id) => {
+
     this.setState({ isModalOpen: true,selectedPendingid:id })
 
   }
@@ -118,13 +119,14 @@ class JournalGrid extends Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ data }) => {
-          const {id}=data || {}
+          const {id,adjustment_date}=data || {};
         return (
           <Group style={{ textAlign: 'center' }}>
             <Tooltip title="Credit Adjustment">
               <Button
                 size="small"
                 icon="dollar"
+                disabled={adjustment_date === null  ? false :true }
                 onClick={() => this.setCreditAdjustment(id)}
               />
             </Tooltip>
@@ -205,7 +207,15 @@ class JournalGrid extends Component {
       });
     });
   }
-
+  isNumberValidator = (rule, value, callback) =>{
+    console.log(value)
+    if (value && isNaN(value)) {
+      callback('Please enter a number!');
+    } else if(!value){
+      callback('Please enter a number!');
+    }
+    callback()
+  }
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
     const { getFieldDecorator } = form;
@@ -327,7 +337,7 @@ class JournalGrid extends Component {
               <Form.Item>
                 {getFieldDecorator('creditAdjusted', {
                   rules: [
-                    { required: true, message: 'Please enter the amount ' }
+                    {validator: this.isNumberValidator, }
                   ]
                 })(
                   <Input
@@ -337,7 +347,9 @@ class JournalGrid extends Component {
                 )
                 }
               </Form.Item>
-
+                <Form.Item>
+                  {getFieldDecorator('creditAdjusted')}
+                </Form.Item>
               <Form.Item>
                 {getFieldDecorator('reasonForAdjustment', {
                   rules: [
