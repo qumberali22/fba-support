@@ -55,7 +55,7 @@ class JournalGrid extends Component {
 
   columnDefs = [
     {
-      headerName: 'UserName',
+      headerName: 'Client',
       field: 'username',
       width: 150,
       cellRendererFramework: ({ value }) => {

@@ -341,7 +341,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
     pending_po_indices = pending_po_indices.map do |ppoi|
       { id: ppoi.id,
-        username: ppoi.vendor.user.user_name,
+        username: ppoi.vendor.user.full_name,
         email: ppoi.vendor.user.email,
         order_id: ppoi.order_id,
         po_code: ppoi.po_code || ppoi.po_name,
