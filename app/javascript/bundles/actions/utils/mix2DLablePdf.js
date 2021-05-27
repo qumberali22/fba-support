@@ -174,6 +174,9 @@ export default ({
       pdfDoc.addPage([height, width], 'p');
     }
   }
+  pdfDoc = pdfDoc.output('datauristring');
 
-  pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
+  return pdfDoc;
+
+  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
 };

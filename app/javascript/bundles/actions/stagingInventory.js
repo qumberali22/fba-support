@@ -647,23 +647,39 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
 
-export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
+export const GetFBALabel = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
+
+  const name = `${shipmentId || 'CONTENT_LABEL'}.pdf`
+
+  const byteString = atob(pdfDoc.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob, name);
+
+
+
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
-    method: 'GET',
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
     url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
     params: {
       labels_to_print: noOfLabels
     },
-    responseType: 'blob'
+    data
   })
     .then(({ data }) => {
-      const blob = new Blob([data], { type: 'arraybuffer' });
-      const link = document.createElement('a');
-      link.href = window.URL.createObjectURL(blob);
-      link.setAttribute('download', `FBA_label_${stageId}.pdf`);
-      link.click();
-
       notification.success({
         message: 'GET FBA LABEL FOR',
         description: 'FBA Label found successfully',

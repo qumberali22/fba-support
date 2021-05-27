@@ -127,8 +127,10 @@ class Grid extends React.Component {
           field: 'workable.pending_po_index.po_code',
           width: 120,
           cellRenderer: ({ value, data }) => {
-            const { po_name } = data || {}
-            return (value || po_name || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
+            const { po_name, workable } = data || {}
+            const { pending_po_index } = workable || {};
+            const { po_name: p_po_name } = pending_po_index || {};
+            return (value || po_name || p_po_name || 'N/A');
           }
         }, {
           headerName: 'Title',
@@ -216,7 +218,7 @@ class Grid extends React.Component {
             const { workable_type, workable } = data;
             if (workable_type === 'LocationItem') {
               const { location } = workable || {};
-              return location.row;
+              return (location && location.row) || 'N/A';
             }
 
             return (value || 'N/A');
@@ -230,7 +232,7 @@ class Grid extends React.Component {
             const { workable_type, workable } = data;
             if (workable_type === 'LocationItem') {
               const { location } = workable || {};
-              return location.pallet;
+              return location?.pallet;
             }
 
             return (value || 'N/A');
@@ -512,7 +514,7 @@ class Grid extends React.Component {
               });
             }}
             onClickGetAll2D={({ printLocation }) => {
-              this.handleBoxCententLabel({
+              const pdfDoc = this.handleBoxCententLabel({
                 shipmentId,
                 fnsku,
                 numberOfBox: box_qty,
@@ -526,10 +528,13 @@ class Grid extends React.Component {
                 printLocation,
                 exp
               });
+              console.log({ pdfDoc });
 
               GetFBALabel({
                 stageId: id,
-                noOfLabels: null
+                noOfLabels: null,
+                pdfDoc,
+                shipmentId
               }).then(({ isDownloaded }) => {
                 if (!isDownloaded) return;
                 getStagingInventory();
@@ -693,7 +698,7 @@ class Grid extends React.Component {
       { fnsku, qty: qtyInBox, exp }
     ];
 
-    mix2DLabel({
+    const pdfDoc = mix2DLabel({
       shipmentId,
       items,
       userName,
@@ -705,6 +710,8 @@ class Grid extends React.Component {
       dateCreated,
       printLocation,
     });
+
+    return pdfDoc
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
