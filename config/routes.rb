@@ -458,6 +458,7 @@ Rails.application.routes.draw do
           post :add_items_to_internal_storage
           get :pending_pos
           post :expected_delivery_at
+          patch :amount_adjsutment
         end
       end
 
