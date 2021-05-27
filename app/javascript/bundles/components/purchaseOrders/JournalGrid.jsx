@@ -206,7 +206,6 @@ class JournalGrid extends Component {
     });
   }
   isNumberValidator = (rule, value, callback) =>{
-    console.log(value)
     if (value && isNaN(value)) {
       callback('Please enter a number!');
     } else if(!value){
