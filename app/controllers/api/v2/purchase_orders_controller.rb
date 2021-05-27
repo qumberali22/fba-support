@@ -191,7 +191,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
             order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
             cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
             location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
-            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee
+            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
+            fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
+            commissiionfee: po_item.vendoritem.vendorasin.commissiionfee , storage_fee: po_item.vendoritem.current_storage_fee
           }])
         po_item.destroy
       end
