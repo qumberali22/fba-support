@@ -3,18 +3,48 @@ import { combineReducers } from "redux";
 const initialState = {
   fetching: false,
   fetchingStats: false,
+  fetchingInternalStorageLocations: false,
   pagination: {
     page: 1,
     perPage: 25,
   },
   addresses: [],
+  pending_pos: [],
   pending_po_indices: [],
+  objectsArr: [],
   filters: [],
+  locations: [],
+  obj: {
+    sellable: '',
+    unsellable: ''
+  },
   total: 0,
+  disableAddToInternalStorage: true
 };
 
 const incommingPOs = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'STATE_PERSIST': {
+      return {
+        ...state,
+        ...action.payload,
+        disableAddToInternalStorage: true
+      }
+    }
+    case 'RESET_PERSISTED_STATE': {
+      return {
+        ...state,
+        objectsArr: []
+      }
+    }
+    case 'STATE_PERSIST_ENABLE_BUTTON': {
+      return {
+        ...state,
+        ...action.payload,
+        disableAddToInternalStorage: false
+      }
+    }
     case "FETCHING_INCOMING_POS":
     case "MARKED_AS_RECEIVED_SUCCEED":
     case "MARKED_AS_RECEIVED_FAILED":
@@ -67,6 +97,27 @@ const incommingPOs = (state = initialState, action) => {
         ...action.payload,
         fetching: false,
       };
+    }
+    case 'GET_PENDING_POS_ID_REQUEST': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: true
+      }
+    }
+    case 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_SUCCESS':
+    case 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+      }
+    }
+    case 'GET_PENDING_POS_ID_SUCCESS':
+    case 'GET_PENDING_POS_ID_FAILED': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: false,
+        ...action.payload,
+      }
     }
     default: {
       return {

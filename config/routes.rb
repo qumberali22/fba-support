@@ -295,6 +295,7 @@ Rails.application.routes.draw do
           post :email_invoice
           post :approve
           patch :update_bol_date
+          post :update_invoice
         end
       end
       resources :users do
@@ -417,6 +418,7 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          patch :update_profit_percentage
         end
         member do
           get :by_user
@@ -434,6 +436,11 @@ Rails.application.routes.draw do
           get :combined_data_of_pos
           get :incomplete
           patch :received
+          get :pos
+          get :items_after_approval
+          get :items_before_approval
+          get :presigned_url
+          get :users
           get :po_data_stats
         end
         member do
@@ -445,7 +452,12 @@ Rails.application.routes.draw do
           get :stats
           delete :remove_ppoi_from_order_id
           post :send_invoice_confirmation_email
+          post :add_invoice_url
+          get :payment_history
           patch :mark_as_hide
+          post :add_items_to_internal_storage
+          get :pending_pos
+          post :expected_delivery_at
         end
       end
 
@@ -459,6 +471,7 @@ Rails.application.routes.draw do
           post :print_mix_2d_barcode
           put :update_remove_mix_2d_label_data
           post :presigned_urls
+          get :pending_work_orders_of_items
         end
         member do
           get :get_bagger
@@ -574,6 +587,7 @@ Rails.application.routes.draw do
           get :detail_by_vendorasin_of_order_id
         end
         member do
+          post :add_items_to_work_order
           get :by_vendor
           post :edit_item
         end
@@ -825,6 +839,7 @@ Rails.application.routes.draw do
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
   get '/react/combined-orders' => 'react/purchase_orders#combined_orders'
   get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
+  get '/react/journal' => 'react/purchase_orders#journal'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
   get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'

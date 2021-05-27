@@ -497,7 +497,7 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
-                  {/* <Popconfirm
+                  <Popconfirm
                     title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
                     onConfirm={regeneratePreviousMonthInvoices}
                     placement='left'
@@ -505,13 +505,13 @@ class Grid extends React.Component {
                     cancelText='No'
                     disabled={!isRegenerateInvoice}>
                     <Button
-                      disabled={true}
-                      //disabled={!isRegenerateInvoice}
+                      // disabled={true}
+                      disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
                   </Button>
-                  </Popconfirm> */}
+                  </Popconfirm>
                 </div>
               </div>
             </div>

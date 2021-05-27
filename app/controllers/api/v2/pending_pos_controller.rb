@@ -25,7 +25,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.where(query).order(order_string)
     total_records = pending_pos.count
 
-    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
+    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true, pending_po_index_required: true })}
   end
 
   def update
@@ -125,7 +125,6 @@ class Api::V2::PendingPosController < ActionController::API
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
-      ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
       ((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)
@@ -154,6 +153,7 @@ class Api::V2::PendingPosController < ActionController::API
       work_order = nil
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       order_id = pending_po.pending_po_index.order_id
+      pending_po.pending_po_index.update(received_after_approval: true) if pending_po.pending_po_index.invoice_approved_at
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units

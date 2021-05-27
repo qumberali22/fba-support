@@ -38,6 +38,11 @@
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
 #  marked_as_hide             :boolean          default(FALSE)
+#  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
+#  expected_delivery_at       :datetime
+#  fulfilled_to_work_order    :boolean
+#  po_for_distro              :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -47,18 +52,11 @@
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
-#  distro_qb_charge_id        :string(255)
-#
-# Indexes
-#
-#  index_pending_po_indices_on_order_id         (order_id)
-#  index_pending_po_indices_on_tracking_number  (tracking_number)
-#  index_pending_po_indices_on_vendor_id        (vendor_id)
-#
-
 class PendingPoIndex < ApplicationRecord
+  serialize :invoice_urls, Array
   acts_as_paranoid
   validates_uniqueness_of :po_code, on: :create
+
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
   has_many    :vendorasins, through: :pending_pos
@@ -73,6 +71,7 @@ class PendingPoIndex < ApplicationRecord
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
   has_one :order_invoice, foreign_key: "order_id", primary_key: "order_id"
+  has_many :distro_histories, dependent: :delete_all
 
   after_update :tracking_attached_notification, if: :tracking_number_changed?
   after_update :invoice_attached_notification, if: :invoice_file_changed?
@@ -84,7 +83,8 @@ class PendingPoIndex < ApplicationRecord
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
                                             OR lower(users.first_name) LIKE lower(:search)
-                                            OR lower(users.email) LIKE lower(:search)",
+                                            OR lower(users.email) LIKE lower(:search)
+                                            OR lower(tracking_number) LIKE lower(:search)",
                                             search: "%#{keyword}%")
                                   }
 
@@ -114,7 +114,7 @@ class PendingPoIndex < ApplicationRecord
     self.save
   end
 
-  def as_json(opt = {})
+  def as_json(opt = {available_quantity_required: false})
     super.tap do |hash|
       hash[:vendor] = vendor.as_json
       hash[:company] = company_address.try(:addressable)
@@ -134,7 +134,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
       hash[:inbound_shipments] = inbound_shipments
-      hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({all_info: true}) if opt[:include_pending_po]
+      hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({all_info: true, available_quantity_required: opt[:available_quantity_required]}) if opt[:include_pending_po]
       hash[:warehouse] = warehouse
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact

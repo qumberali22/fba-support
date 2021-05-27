@@ -1,3 +1,4 @@
+
 const initialState = {
   combinedOrders: [],
   pendingPoStats: [],
@@ -5,8 +6,10 @@ const initialState = {
   cards: [],
   asins: [],
   creditSummaryData: [],
+  payment_history: [],
   fetching: false,
   fetchingUsers: false,
+  fetchingForPaymentHistory: false,
   fetchingForCreditSummary: false,
   fetchingPendingPoIndices: false,
   fetchingForAttachingPo: false,
@@ -17,6 +20,11 @@ const initialState = {
   fetchingForUpdate: false,
   fetchingForCards: false,
   fetchingForMarkingInvoice: false,
+  fetchingPendingPosDrawerData: false,
+  addingAddToWorkOrder: false,
+  disableAddToWorkOrderButton: false,
+  fetchingApprovedInvoices: false,
+  disabledApproveButton: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -33,6 +41,20 @@ const combinedOrders = (state = initialState, action) => {
         ...state,
         fetchingForCards: true
       };
+    }
+    case 'GET_APPROVED_INVOICE_REQUEST': {
+      return {
+        ...state,
+        fetchingApprovedInvoices: true
+      }
+    }
+    case 'GET_APPROVED_INVOICE_SUCCESS':
+    case 'GET_APPROVED_INVOICE_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingApprovedInvoices: false
+      }
     }
     case 'GET_CREDIT_SUMMARY_REQUEST': {
       return {
@@ -97,18 +119,35 @@ const combinedOrders = (state = initialState, action) => {
         asins: []
       };
     }
-    case 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST': {
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_REQUEST':
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,
-        fetchingForApprove: true
+        fetchingForApprove: true,
+        disabledApproveButton: true,
       };
     }
     case 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED':
-    case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS': {
+    case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS':
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_SUCCESS': {
       return {
         ...state,
-        fetchingForApprove: false
+        fetchingForApprove: false,
+        disabledApproveButton: true
       };
+    }
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetchingForApprove: false,
+        disabledApproveButton: false
+      }
+    }
+    case 'REVERT_DISABLE_BUTTON': {
+      return {
+        ...state,
+        disabledApproveButton: false
+      }
     }
     case 'GET_UNIQUE_ASINS_REQUESTS': {
       return {
@@ -207,19 +246,29 @@ const combinedOrders = (state = initialState, action) => {
     }
     case 'GET_STATS_BY_ORDER_ID_REQUEST': {
       return {
-        ...state
+        ...state,
+        fetching: true
       };
     }
     case 'GET_STATS_BY_ORDER_ID_SUCCESS': {
-      const { records } = action.payload;
+      const { records, total_records } = action.payload;
       return {
         ...state,
-        pendingPoStats: records
+        fetching: false,
+        pendingPoStats: records,
+        total_records
       };
+    }
+    case 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE': {
+      return {
+        ...state,
+        fetching: false
+      }
     }
     case 'GET_STATS_BY_ORDER_ID_FAILED': {
       return {
         ...state,
+        fetching: false,
         pendingPoStats: []
       };
     }
@@ -314,6 +363,49 @@ const combinedOrders = (state = initialState, action) => {
         }
       };
     }
+    case 'ADD_ITEMS_TO_WORK_ORDER_REQUEST': {
+      return {
+        ...state,
+        addingAddToWorkOrder: true
+      }
+    }
+    case 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS':
+    case 'ADD_ITEMS_TO_WORK_ORDER_FAILED': {
+      return {
+        ...state,
+        addingAddToWorkOrder: false
+      }
+    }
+    case 'GET_PENDING_POS_REQUEST': {
+      return {
+        ...state,
+        fetchingPendingPosDrawerData: true
+      }
+    }
+    case 'GET_PENDING_POS_SUCCESS':
+    case 'GET_PENDING_POS_FAILED': {
+      return {
+        ...state,
+        fetchingPendingPosDrawerData: false,
+        ...action.payload
+      }
+    }
+    case 'GET_PAYMENT_HISTORY_REQUEST': {
+      return {
+        ...state,
+        fetchingForPaymentHistory: true
+      }
+    }
+    case 'GET_PAYMENT_HISTORY_SUCCESS':
+    case 'GET_PAYMENT_HISTORY_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingForPaymentHistory: false
+      }
+    }
+
+
     default:
       return state;
   }

@@ -632,6 +632,10 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
 };
 
+export const setProductsKeywordSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_FOR_PRODUCTS', payload: { sortOptions } });
+}
+
 export const setProductsKeywordFilter = (key) => (dispatch, getState) => {
   const { filters } = getState().Products;
   const filterIndex = findIndex(filters, { field: 'keyword' });

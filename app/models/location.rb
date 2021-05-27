@@ -54,9 +54,10 @@ class Location < ApplicationRecord
 
   def add_location_item(item)
     location_item = location_items.where(user_id: user_id, warehouse_id: warehouse_id, storeditem_id: item[:storeditem_id], outbound_shipment_id: nil).first_or_create
-    location_item.update(item_status: item[:item_status])
-    location_item.update(sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
-    location_item.update(unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
+    location_item.update(
+      item_status: item[:item_status],
+      sellable_quantity: location_item.sellable_quantity + item[:sellable_quantity].to_i,
+      unsellable_quantity: location_item.unsellable_quantity + item[:unsellable_quantity].to_i)
     location_item
   end
 

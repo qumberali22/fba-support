@@ -352,6 +352,8 @@ class GenerateFileOutputService
   def self.ppoi_detail_data(ppoi, data_set)
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
+    data_set["pending_po_index_id"] = ppoi&.id
+    data_set["fulfilled_to_work_order"] = ppoi&.fulfilled_to_work_order
     data_set["charged"] = ppoi&.charged
     data_set["charged_amount"] = ppoi&.charged_amount
     data_set["charged_by_card"] = ppoi&.charged_by_card
@@ -362,6 +364,7 @@ class GenerateFileOutputService
     data_set["charged_at"] = ppoi&.charged_at
     data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
     data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
+    data_set["invoice_urls"] = ppoi&.invoice_urls
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
     data_set["is_credit_added"] = ppoi&.is_credit_added
@@ -370,16 +373,14 @@ class GenerateFileOutputService
     data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
     data_set["vendor"] = ppoi&.vendor
     data_set["user"] = ppoi&.vendor&.user
-    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true})
     data_set
   end
 
   def self.catculate_distro_cost(ppoi, cost_type = 'order')
     order_cost = 0.0
     ppoi.pending_pos.each do |ppo|
-      next unless ppo.vendorasin
-      asin_with_cost = ppo.vendorasin.asin_with_costs.find_by(order_id: ppoi.order_id)
-      order_cost += asin_with_cost&.cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)  if asin_with_cost
+      order_cost += ppo.distro_cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)
     end
     order_cost.round(2)
   end

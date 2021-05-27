@@ -1,6 +1,6 @@
 import axios from "axios";
 import { notification } from "antd";
-import { findIndex } from "lodash";
+import { findIndex, extend } from "lodash";
 
 export const getAddresses = () => (dispatch, getState) => {
   const { filters } = getState().incommingPOs;
@@ -58,6 +58,29 @@ export const hideRowPermanently = ({ pending_po_indices_id }) => (dispatch) => {
       top: 65
     });
     dispatch({ type: 'HIDE_INCOMMING_PO_FAILED' })
+  })
+}
+
+export const getLocations = (userId) => (dispatch, getState) => {
+  dispatch({ type: 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/locations/get',
+    params: {
+      user_id: userId
+    }
+  }).then(({ data }) => {
+
+    return dispatch({ type: 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_SUCCESS', payload: { locations: data } })
+
+  }).catch((error) => {
+    notification.error({
+      message: 'GET LOCATIONS',
+      description: error.message || 'Fetching Locations Failed',
+      top: 65
+    });
+    return dispatch({ type: 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_FAILED' })
   })
 }
 
@@ -137,3 +160,157 @@ export const addPOSIndecies = (poId) => (dispatch) => {
     dispatch({ type: "MARKED_AS_RECEIVED_FAILED" });
   });
 };
+
+
+export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
+  dispatch({ type: 'ADD_LOCATIONS_AGAINST_PO_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/locations',
+    params: {
+      location: {
+        pallet,
+        row,
+        user_id: userId
+      }
+    }
+  })
+    .then(({ data }) => {
+      notification.success({
+        message: 'SAVE NEW LOCATION',
+        description: 'New location has been added successfully',
+        top: 65
+      });
+      dispatch({ type: 'ADD_LOCATIONS_AGAINST_PO_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_LOCATIONS_AGAINST_PO_FAILED' });
+      return { error };
+    });
+};
+
+export const getPendingPoIndexes = (id) => (dispatch) => {
+  dispatch({ type: 'GET_PENDING_POS_ID_REQUEST' })
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/${id}/pending_pos`
+  }).then(({ data }) => {
+    const { pending_po_index, status, message } = data || {};
+    const { pending_pos } = pending_po_index.length > 0 ? pending_po_index[0] : {};
+    if (status) {
+
+      const objectsArr = pending_pos && pending_pos.map(({ vendoritem_id }, index) => {
+        return {
+          location_id: '',
+          item_status: 'Excessive',
+          sellable_quantity: '',
+          unsellable_quantity: '',
+          warehouse_id: '',
+          storeditem_id: vendoritem_id
+        }
+      })
+
+      return dispatch({ type: 'GET_PENDING_POS_ID_SUCCESS', payload: { pending_pos, objectsArr } });
+    } else {
+      notification.error({
+        message: "GET REQUEST",
+        description: message || 'Get Pending Po Indexes Failed',
+        top: 65,
+      });
+      return dispatch({ type: "GET_PENDING_POS_ID_FAILED" });
+    }
+
+  }).catch((error) => {
+    notification.error({
+      message: "GET REQUEST",
+      description: error.message,
+      top: 65,
+    });
+    return dispatch({ type: "GET_PENDING_POS_ID_FAILED" });
+  })
+}
+
+export const saveQuantities = (value, quantityType, vendoritemId) => (dispatch, getState) => {
+  const { objectsArr } = getState().incommingPOs || {};
+  const obj = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritemId);
+  const index = objectsArr.findIndex(({ storeditem_id }) => storeditem_id === vendoritemId);
+  if (quantityType == 'location_id') {
+    const values = value.split("-")
+    obj[quantityType] = values[0];
+    obj['warehouse_id'] = values[1];
+  } else {
+    obj[quantityType] = value;
+  }
+  objectsArr[index] = obj;
+
+  if (objectsArr[index].sellable_quantity && objectsArr[index].location_id) {
+    dispatch({ type: 'STATE_PERSIST_ENABLE_BUTTON', payload: { objectsArr } });
+  } else {
+    dispatch({ type: 'STATE_PERSIST', payload: { objectsArr } });
+  }
+
+}
+
+export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
+  const { objectsArr } = getState().incommingPOs;
+  let pending_pos_to_go = [];
+  objectsArr.forEach((item) => {
+    const { location_id, sellable_quantity } = item || {};
+    if (location_id && sellable_quantity) {
+      pending_pos_to_go.push(item)
+    }
+  });
+
+  dispatch({ type: 'PENDING_POS_SAVED_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${rowId}/add_items_to_internal_storage`,
+    data: {
+      user_id,
+      location_items: pending_pos_to_go
+    }
+  }).then(({ data }) => {
+    const { status, message } = data || {};
+    if (status === 200) {
+      notification.success({
+        message: 'SAVE PENDING POS',
+        description: message || 'Pending Pos Saved',
+        top: 65
+      });
+      dispatch({ type: 'PENDING_POS_SAVED_SUCCESS' })
+      return { status }
+    } else {
+      notification.error({
+        message: 'SAVE PENDING POS',
+        description: message || 'Pending Pos Saved',
+        top: 65
+      });
+      dispatch({ type: 'PENDING_POS_SAVED_FAILED' });
+      return { status }
+    }
+  }).catch((error) => {
+    notification.error({
+      message: "SAVE PENDING POS",
+      description: error.message || 'Pending Pos Saved Failed',
+      top: 65,
+    });
+    dispatch({ type: 'PENDING_POS_SAVED_FAILED' });
+    return { status: 404 }
+  })
+}
+
+export const resetPersistedState = () => (dispatch) => {
+  dispatch({ type: 'RESET_PERSISTED_STATE' })
+}

@@ -317,7 +317,7 @@ class Grid extends React.Component {
           }
         },
         {
-          headerName: 'Pending',
+          headerName: 'Reserved',
           field: 'staging_quantity',
           width: 100,
           cellRenderer: ({ value }) => {
@@ -533,8 +533,8 @@ class Grid extends React.Component {
               </Button>
 
             </Tooltip>
-            {showAddToWorkOrderButton()}
-            {showRelabelButton()}
+            {userId == 8 ? null : showAddToWorkOrderButton()}
+            {userId == 8 ? null : showRelabelButton()}
             {showRemoveButton()}
           </Group>
         );
@@ -685,11 +685,11 @@ class Grid extends React.Component {
     getExportProducts().then(({ products }) => {
       if (!products || !products.length) return;
 
+
       const columns = this.columnApi
         .getAllDisplayedColumns()
         .map(({ colDef }) => colDef)
         .filter(({ headerName }) => headerName && headerName !== 'Actions');
-
       exportAsXlsx({
         gridData: products,
         columns,

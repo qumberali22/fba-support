@@ -1,6 +1,7 @@
 
 const initialState = {
   fetching: false,
+  message: "",
   fetchingForVendors: false,
   purchaseOrders: [],
   total_records: 0,
@@ -69,6 +70,20 @@ const simplePurchaseOrders = (state = initialState, action) => {
         ...state,
         fetchingForVendors: false,
         vendors: [...action.payload]
+      };
+    }
+    case "PROFIT_PERCENTAGE_SUCCESS": {
+      return {
+        ...state,
+        fetching: false,
+        message: action.payload,
+      };
+    }
+    case "CLEAR_FILTERS": {
+      return {
+        ...state,
+        filters: [],
+        sortOptions: {},
       };
     }
     default:
