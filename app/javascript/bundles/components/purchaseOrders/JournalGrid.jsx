@@ -90,8 +90,14 @@ class JournalGrid extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'Credit Adjustment',
+      headerName: 'Manual Adjustment',
       children: [
+        {
+          headerName: 'Date',
+          field: 'adjustment_date',
+          width: 170,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
         {
           headerName: 'Amount',
           field: 'adjustment_amount',
@@ -104,12 +110,6 @@ class JournalGrid extends Component {
           width: 160,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
-        {
-          headerName: 'Created At',
-          field: 'adjustment_date',
-          width: 130,
-          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
-        },
       ]
     },
     {
@@ -120,7 +120,7 @@ class JournalGrid extends Component {
           const {id,adjustment_date}=data || {};
         return (
           <Group style={{ textAlign: 'center' }}>
-            <Tooltip title="Credit Adjustment">
+            <Tooltip title="Add Manual Adjustment">
               <Button
                 size="small"
                 icon="dollar"
@@ -319,7 +319,7 @@ class JournalGrid extends Component {
           </div>
         </div>
         <Modal
-          title="Credit Adjustment Modal"
+          title="Add Manual Adjustment"
           visible={isModalOpen}
           closable={true}
           destroyOnClose={true}

@@ -347,7 +347,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         po_code: ppoi.po_code || ppoi.po_name,
         charged_amount: ppoi.charged_amount.to_f,
         warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f,
-        credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f + ppoi.adjustment_amount),
+        credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f + ppoi.adjustment_amount.to_f),
         adjustment_amount: ppoi.adjustment_amount.to_f,
         adjustment_reason: ppoi.adjustment_reason,
         adjustment_date: ppoi.adjustment_date
