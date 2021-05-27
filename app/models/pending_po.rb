@@ -41,6 +41,10 @@
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
 #  deleted_at                   :datetime
+#  fbafee                       :float(24)
+#  prep_fee                     :float(24)
+#  commissiionfee               :float(24)
+#  storage_fee                  :float(24)
 #
 # Indexes
 #
@@ -299,7 +303,7 @@ class PendingPo < ApplicationRecord
   end
 
   def profit
-    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
   end
 
   def margin
