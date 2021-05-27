@@ -55,7 +55,7 @@ class JournalGrid extends Component {
 
   columnDefs = [
     {
-      headerName: 'UserName',
+      headerName: 'Client',
       field: 'username',
       width: 150,
       cellRendererFramework: ({ value }) => {
@@ -117,14 +117,14 @@ class JournalGrid extends Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ data }) => {
-          const {id,adjustment_date}=data || {};
+        const { id, adjustment_date } = data || {};
         return (
           <Group style={{ textAlign: 'center' }}>
             <Tooltip title="Add Manual Adjustment">
               <Button
                 size="small"
                 icon="dollar"
-                disabled={adjustment_date === null  ? false :true }
+                disabled={adjustment_date === null ? false : true}
                 onClick={() => this.setCreditAdjustment(id)}
               />
             </Tooltip>
@@ -205,10 +205,10 @@ class JournalGrid extends Component {
       });
     });
   }
-  isNumberValidator = (rule, value, callback) =>{
+  isNumberValidator = (rule, value, callback) => {
     if (value && isNaN(value)) {
       callback('Please enter a number!');
-    } else if(!value){
+    } else if (!value) {
       callback('Please enter a number!');
     }
     callback()
@@ -236,7 +236,7 @@ class JournalGrid extends Component {
             >
               {
                 users && users.map((s, index) => {
-                  return <Option key={index} value={s.id}>
+                  return <Option key={s.id} value={s.id} label={s.email}>
                     <div>
                       <div>
                         {s.full_name}
@@ -334,8 +334,8 @@ class JournalGrid extends Component {
               <Form.Item>
                 {getFieldDecorator('creditAdjusted', {
                   rules: [
-                    {required:true,message:"Please Enter valid amount"},
-                    {validator: this.isNumberValidator, }
+                    { required: true, message: "Please Enter valid amount" },
+                    { validator: this.isNumberValidator, }
                   ]
                 })(
                   <Input
