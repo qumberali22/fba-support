@@ -4,7 +4,6 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
 import moment from 'moment';
-import { faHome } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -23,7 +22,7 @@ class JournalGrid extends Component {
 
   state = {
     isModalOpen: false,
-    selectedPendingid:""
+    selectedPendingId: ""
   }
 
   componentDidMount() {
@@ -50,8 +49,7 @@ class JournalGrid extends Component {
 
 
   setCreditAdjustment = (id) => {
-
-    this.setState({ isModalOpen: true,selectedPendingid:id })
+    this.setState({ isModalOpen: true, selectedPendingId: id })
 
   }
 
@@ -171,20 +169,20 @@ class JournalGrid extends Component {
     setPage(pageNumber);
     getJournals()
   }
-  amountAdjustment = (id) =>{
-    const { amountAdjustment,form,getJournals } = this.props;
+  amountAdjustment = (id) => {
+    const { amountAdjustment, form, getJournals } = this.props;
     form.validateFieldsAndScroll((err, values) => {
-      if(err){
+      if (err) {
         return
       }
-      const {creditAdjusted,reasonForAdjustment}=values
-      amountAdjustment(id,creditAdjusted,reasonForAdjustment);
-      this.setState({ isModalOpen: false})
-      getJournals();
-
+      const { creditAdjusted, reasonForAdjustment } = values;
+      amountAdjustment(id, creditAdjusted, reasonForAdjustment).then(() => {
+        this.setState({ isModalOpen: false })
+        getJournals();
+      })
     });
 
-}
+  }
 
   handleExportAsXslx = () => {
     const { getJournals } = this.props;
@@ -219,7 +217,7 @@ class JournalGrid extends Component {
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
     const { getFieldDecorator } = form;
-    const { isModalOpen } = this.state;
+    const { isModalOpen, selectedPendingId } = this.state;
 
     return (
       <div id="journals" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -325,8 +323,8 @@ class JournalGrid extends Component {
           visible={isModalOpen}
           closable={true}
           destroyOnClose={true}
-          onCancel={() => this.setState({ isModalOpen: false,selectedPendingid:"" })}
-          onOk={() => this.amountAdjustment(this.state.selectedPendingid)}
+          onCancel={() => this.setState({ isModalOpen: false, selectedPendingId: "" })}
+          onOk={() => this.amountAdjustment(selectedPendingId)}
         >
           <div style={{ marginTop: '2rem' }}>
             <Form

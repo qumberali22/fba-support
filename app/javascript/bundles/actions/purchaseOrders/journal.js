@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { findIndex } from 'lodash';
-import { notification } from 'antd';
+import { message, notification } from 'antd';
 
 export const getJournals = (without_pagination = false) => (dispatch, getState) => {
   const { pagination, user_id, filters } = getState().journal;
@@ -52,30 +52,39 @@ export const getUserList = () => (dispatch, getState) => {
       return dispatch({ type: 'FETCH_USERS_LIST_FAILED' })
     })
 }
-export const amountAdjustment = (id,adjustment_amount,adjustment_reason) => (dispatch) => {
+export const amountAdjustment = (id, adjustment_amount, adjustment_reason) => (dispatch) => {
   dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST' });
   return axios({
     method: 'patch',
     url: `/api/v2/pending_po_indices/${id}/amount_adjsutment`,
-    params:{
+    params: {
       adjustment_amount,
       adjustment_reason
     }
   })
-  .then(({ data }) => {
-     const { success, message } = data;
+    .then(({ data }) => {
+      const { success, message } = data;
       if (success) {
         notification.success({
           message: 'AMOUNT ADJUSTMENT',
           description: message || "Adjustment Failed",
           top: 65
         });
-          return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS',payload:data });
+        return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS', payload: data });
       }
       else
-        return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED'});
-  })
+        return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
+    }).catch((error) => {
+
+      notification.error({
+        message: 'AMOUNT ADJUSTMENT',
+        description: error.message || 'Adjustment Failed',
+        top: 65
+      });
+      return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
+    })
 }
+
 export const setPage = (page_num) => (dispatch) => {
   dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } });
 }
