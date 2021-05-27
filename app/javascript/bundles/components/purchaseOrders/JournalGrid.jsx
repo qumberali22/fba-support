@@ -335,6 +335,7 @@ class JournalGrid extends Component {
               <Form.Item>
                 {getFieldDecorator('creditAdjusted', {
                   rules: [
+                    {required:true,message:"Please Enter valid amount"},
                     {validator: this.isNumberValidator, }
                   ]
                 })(
@@ -345,9 +346,6 @@ class JournalGrid extends Component {
                 )
                 }
               </Form.Item>
-                <Form.Item>
-                  {getFieldDecorator('creditAdjusted')}
-                </Form.Item>
               <Form.Item>
                 {getFieldDecorator('reasonForAdjustment', {
                   rules: [
