@@ -303,7 +303,7 @@ class PendingPo < ApplicationRecord
   end
 
   def profit
-    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
+    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - ship_fee.to_f - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
   end
 
   def margin
@@ -315,7 +315,7 @@ class PendingPo < ApplicationRecord
   end
 
   def bundle_profit
-    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
   end
 
   def ship_fee_bundle_cost
