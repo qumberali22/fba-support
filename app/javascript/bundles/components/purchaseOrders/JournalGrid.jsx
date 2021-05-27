@@ -1,12 +1,29 @@
 import React, { Component } from 'react';
-import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, Button } from 'antd';
+import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, Button, Modal, Form } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
+import moment from 'moment';
 
 const { Option } = Select;
+const { Group } = Input;
+
+const formItemLayout = {
+  labelCol: {
+    sm: { span: 24 }
+  },
+  wrapperCol: {
+    sm: { span: 24 }
+  }
+};
 
 class JournalGrid extends Component {
+
+
+  state = {
+    isModalOpen: false
+  }
+
   componentDidMount() {
     const { getJournals, getUserList } = this.props;
     getJournals().then(() => {
@@ -27,6 +44,12 @@ class JournalGrid extends Component {
       value = `$${value}`;
     }
     return value;
+  }
+
+
+  setCreditAdjustment = () => {
+    console.log('What the hell is going to happen');
+    this.setState({ isModalOpen: true })
   }
 
   columnDefs = [
@@ -64,6 +87,47 @@ class JournalGrid extends Component {
       field: 'credit',
       width: 150,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Credit Adjustment',
+      children: [
+        {
+          headerName: 'Amount',
+          field: '',
+          width: 130,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Created At',
+          field: '',
+          width: 130,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Reason',
+          field: '',
+          width: 160,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+    {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        return (
+          <Group style={{ textAlign: 'center' }}>
+            <Tooltip title="Credit Adjustment">
+              <Button
+                size="small"
+                icon="dollar"
+                onClick={() => this.setCreditAdjustment()}
+              />
+            </Tooltip>
+          </Group>
+        )
+      }
     }
   ]
 
@@ -128,7 +192,9 @@ class JournalGrid extends Component {
 
 
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
+    const { getFieldDecorator } = form;
+    const { isModalOpen } = this.state;
 
     return (
       <div id="journals" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -229,9 +295,55 @@ class JournalGrid extends Component {
             </Row>
           </div>
         </div>
+        <Modal
+          title="Credit Adjustment Modal"
+          visible={isModalOpen}
+          closable={true}
+          destroyOnClose={true}
+          onCancel={() => this.setState({ isModalOpen: false })}
+        >
+          <div style={{ marginTop: '2rem' }}>
+            <Form
+              {...formItemLayout}
+              layout="vertical"
+              colon="false"
+            >
+              <Form.Item>
+                {getFieldDecorator('creditAdjusted', {
+                  rules: [
+                    { required: true, message: 'Please enter the amount ' }
+                  ]
+                })(
+                  <Input
+                    addonBefore="Credit Amount"
+                    style={{ width: '100%' }}
+                  />
+                )
+                }
+              </Form.Item>
+
+              <Form.Item>
+                {getFieldDecorator('reasonForAdjustment', {
+                  rules: [
+                    { required: true, message: 'Please enter the reason for Adjustment' }
+                  ]
+                })(
+                  <Input
+                    addonBefore="Reason"
+                    style={{ width: '100%' }}
+                  />
+                )
+                }
+              </Form.Item>
+
+            </Form>
+
+          </div>
+
+        </Modal>
       </div>
     )
   }
 }
 
-export default JournalGrid;
+export default Form.create({ name: 'credit-adjustment-form' })(JournalGrid);
