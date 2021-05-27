@@ -140,6 +140,7 @@ class JournalGrid extends Component {
               key='1'
               maxTagTextLength={10}
               showSearch
+              getPopupContainer={trigger => trigger.parentNode}
               allowClear
               optionFilterProp='label'
               style={{ width: '200px', marginRight: 10 }}

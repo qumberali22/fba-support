@@ -104,7 +104,7 @@ class Grid extends React.Component {
       field: 'disposition',
       width: 100,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
-    },{
+    }, {
       headerName: 'Relabeled as',
       children: [
         {
@@ -119,7 +119,7 @@ class Grid extends React.Component {
             }
             return 'N/A';
           }
-        },{
+        }, {
           headerName: 'New SKU',
           field: 'relist_sku',
           width: 130,
@@ -133,12 +133,12 @@ class Grid extends React.Component {
           }
         }
       ]
-    },{
+    }, {
       headerName: 'Shipped',
       field: 'shipped_quantity',
       width: 90,
       cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-    },{
+    }, {
       headerName: 'Received Quantity',
       children: [
         {
@@ -158,13 +158,13 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
         }
       ]
-    },{
+    }, {
       headerName: 'Inventory Action',
       field: 'inventory_action',
       width: 130,
       pinned: 'right',
       cellRenderer: ({ value }) => (value ? value : 'N/A')
-    },{
+    }, {
       headerName: 'Date',
       children: [
         {
@@ -208,7 +208,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getMasterRemovalOrders,setPageNumber } = this.props;
+    const { getMasterRemovalOrders, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getMasterRemovalOrders();
   }
@@ -279,18 +279,20 @@ class Grid extends React.Component {
             <Select
               key='1'
               maxTagTextLength={10}
+              getPopupContainer={trigger => trigger.parentNode}
               showSearch
               allowClear
               optionFilterProp='label'
               style={{ width: '180px', marginRight: 10 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}
-              >
+            >
               {usersList && usersList}
             </Select>,
             <Select
               key='2'
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
               style={{ width: '208px', marginRight: 10 }}
               placeholder='Search by Inventory action'
               onChange={this.selectInventoryActionFilter}>

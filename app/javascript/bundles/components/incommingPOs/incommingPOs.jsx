@@ -249,7 +249,7 @@ class IncommingPosComponent extends Component {
     const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats, stats } = this.props;
     const { checked_in_pos, checked_in_today, checked_in_units, received_today } = stats || {};
     return (
-      <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='incomming-pos' style={{ height: '100rem', marginLeft: '-20px', marginRight: '-20px' }}>
         <div style={{ margin: '1rem 0', padding: '0 0.2rem' }}>
           <Spin spinning={fetchingStats} tip="Loading ....." size="small">
             <Row gutter={12}>
@@ -286,7 +286,9 @@ class IncommingPosComponent extends Component {
                 style={{ width: '95%', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
+                getPopupContainer={trigger => trigger.parentNode}
                 allowClear
+                getPopupContainer={trigger => trigger.parentNode}
               >
                 {
                   addresses.map((item) => {

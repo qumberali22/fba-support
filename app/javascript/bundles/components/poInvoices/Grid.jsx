@@ -85,7 +85,7 @@ const Grid = ({
               headerName: 'Cost',
               field: 'order_cost',
               width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
             },
             {
               headerName: 'Quantity',
@@ -102,7 +102,7 @@ const Grid = ({
               headerName: 'Cost',
               field: 'invoiced_cost',
               width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
             },
             {
               headerName: 'Quantity',
@@ -124,7 +124,7 @@ const Grid = ({
               headerName: 'Cost',
               field: 'warehouse_pending_cost_in_units',
               width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
             },
             {
               headerName: 'Quantity',
@@ -141,7 +141,7 @@ const Grid = ({
               headerName: 'Cost',
               field: 'warehouse_received_cost_in_units',
               width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
             },
             {
               headerName: 'Quantity',
@@ -158,7 +158,7 @@ const Grid = ({
               headerName: 'Cost',
               field: 'shipped_to_amz_cost_in_units',
               width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
             },
             {
               headerName: 'Quantity',
@@ -177,7 +177,7 @@ const Grid = ({
           headerName: 'Cost',
           field: 'amz_received_cost_in_units',
           width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
         },
         {
           headerName: 'Quantity',
@@ -194,7 +194,7 @@ const Grid = ({
           headerName: 'Cost',
           field: 'charged_cost',
           width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }): 'N/A'
+          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
         },
         {
           headerName: 'Quantity',
@@ -320,6 +320,7 @@ const Grid = ({
           <Select
             key='1'
             maxTagTextLength={10}
+            getPopupContainer={trigger => trigger.parentNode}
             showSearch
             allowClear
             optionFilterProp="label"

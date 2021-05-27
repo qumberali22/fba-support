@@ -149,12 +149,12 @@ class ProfitableMatchesGrid extends Component {
       headerName: 'Category',
       field: 'category',
       width: 130,
-      cellRenderer: ({value}) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Sub-Category',
       field: 'sub_category',
-      cellRenderer: ({value}) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Actions',
@@ -430,6 +430,7 @@ class ProfitableMatchesGrid extends Component {
                           showSearch
                           optionFilterProp='children'
                           placeholder="SourceUrl"
+                          getPopupContainer={trigger => trigger.parentNode}
                         >
                           {columnOptions}
                         </Select>

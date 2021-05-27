@@ -13,7 +13,7 @@ class AddressModal extends React.Component {
   }
 
   componentDidMount() {
- 
+
   }
 
   componentDidUpdate(prevProps) {
@@ -38,19 +38,19 @@ class AddressModal extends React.Component {
       const { updateAddress, addAddress } = this.props;
       if (!err) {
         if (address) {
-            const { title } = address;
-            updateAddress(title, values);
-            this.setState({ formFilled: false });
+          const { title } = address;
+          updateAddress(title, values);
+          this.setState({ formFilled: false });
         } else {
-            addAddress(values)
-            this.setState({ formFilled: false });
+          addAddress(values)
+          this.setState({ formFilled: false });
         }
       }
     });
   }
 
   renderFormForAddresses = () => {
-    const statesOptions = STATES.map(({value, name}, index) => {
+    const statesOptions = STATES.map(({ value, name }, index) => {
       return <Option value={value} key={index}>{name}</Option>;
     });
     const { fetching, form } = this.props;
@@ -62,7 +62,7 @@ class AddressModal extends React.Component {
             <Col span={24}>
               <Form.Item label="Name">
                 {getFieldDecorator('title', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       max: 50,
@@ -80,7 +80,7 @@ class AddressModal extends React.Component {
             <Col span={24}>
               <Form.Item label="Address Line 1">
                 {getFieldDecorator('address_line_1', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       max: 180,
@@ -98,7 +98,7 @@ class AddressModal extends React.Component {
             <Col span={14}>
               <Form.Item label="Address Line 2">
                 {getFieldDecorator('address_line_2', {
-                    rules: [
+                  rules: [
                     {
                       max: 60,
                       type: 'string',
@@ -114,7 +114,7 @@ class AddressModal extends React.Component {
             <Col span={10}>
               <Form.Item label="City">
                 {getFieldDecorator('city', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       type: 'string',
@@ -132,7 +132,7 @@ class AddressModal extends React.Component {
             <Col span={8}>
               <Form.Item className="state-select" label="State">
                 {getFieldDecorator('state_or_province', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       message: 'Select a state/province'
@@ -141,6 +141,7 @@ class AddressModal extends React.Component {
                 })(
                   <Select
                     optionFilterProp='children'
+                    getPopupContainer={trigger => trigger.parentNode}
                     showSearch
                   >
                     {statesOptions}
@@ -151,7 +152,7 @@ class AddressModal extends React.Component {
             <Col span={8}>
               <Form.Item label="Postal Code">
                 {getFieldDecorator('zipcode', {
-                    rules: [
+                  rules: [
                     {
                       required: false,
                       type: 'string',
@@ -161,13 +162,13 @@ class AddressModal extends React.Component {
                   ],
                 })(
                   <Input />
-                  )}
+                )}
               </Form.Item>
             </Col>
             <Col span={8}>
               <Form.Item label="Country">
                 {getFieldDecorator('country', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       message: 'Enter your country code'
@@ -175,7 +176,7 @@ class AddressModal extends React.Component {
                   ],
                   initialValue: 'US'
                 })(
-                  <Select disabled>
+                  <Select disabled getPopupContainer={trigger => trigger.parentNode}>
                     <Option value={'US'} key={'US'}>United States</Option>
                   </Select>
                 )}
@@ -183,7 +184,7 @@ class AddressModal extends React.Component {
             </Col>
           </Row>
           <Divider />
-          <Row style={{ marginBottom: '-20px'}}>
+          <Row style={{ marginBottom: '-20px' }}>
             <Form.Item>
               <Button icon="save" size='large' htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
             </Form.Item>
@@ -204,15 +205,15 @@ class AddressModal extends React.Component {
     return (
       <div>
         <Modal
-        title={ address ? `Edit Address -> ${address.title}: ` : 'Add Address: '}
-        visible={isAddressModalVisible}
-        style={{ width: '55%' }}
-        bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
-        width="55%"
-        maskClosable={false}
-        footer={null}
-        destroyOnClose={true}
-        onCancel={this.cancelAddressUpdate}
+          title={address ? `Edit Address -> ${address.title}: ` : 'Add Address: '}
+          visible={isAddressModalVisible}
+          style={{ width: '55%' }}
+          bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
+          width="55%"
+          maskClosable={false}
+          footer={null}
+          destroyOnClose={true}
+          onCancel={this.cancelAddressUpdate}
         >
           {this.renderFormForAddresses()}
         </Modal>

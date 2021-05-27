@@ -34,7 +34,7 @@ class AddressModal extends React.Component {
     };
   }
 
-  componentDidUpdate(prevProps) {}
+  componentDidUpdate(prevProps) { }
 
   showModal = () => {
     this.setState({
@@ -196,7 +196,7 @@ class AddressModal extends React.Component {
                       }
                     ]
                   })(
-                    <Select optionFilterProp="children" showSearch>
+                    <Select optionFilterProp="children" showSearch getPopupContainer={trigger => trigger.parentNode}>
                       {statesOptions}
                     </Select>
                   )}
@@ -229,7 +229,7 @@ class AddressModal extends React.Component {
                     ],
                     initialValue: "US"
                   })(
-                    <Select disabled>
+                    <Select disabled getPopupContainer={trigger => trigger.parentNode}>
                       <Option value={"US"} key={"US"}>
                         United States
                       </Option>

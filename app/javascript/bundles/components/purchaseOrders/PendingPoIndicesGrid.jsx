@@ -363,6 +363,7 @@ class Grid extends React.Component {
             key='3'
             size='small'
             maxTagTextLength={10}
+            getPopupContainer={trigger => trigger.parentNode}
             style={{ width: '220px' }}
             placeholder='Select Ship To'
             defaultValue={value}
@@ -1032,6 +1033,7 @@ class Grid extends React.Component {
               <Select
                 key="2"
                 showSearch
+                getPopupContainer={trigger => trigger.parentNode}
                 allowClear
                 optionFilterProp="children"
                 style={{ width: "145px", marginRight: 5 }}
@@ -1044,6 +1046,7 @@ class Grid extends React.Component {
                 key="3"
                 allowClear
                 showSearch
+                getPopupContainer={trigger => trigger.parentNode}
                 loading={fetchingVendors}
                 optionFilterProp="children"
                 style={{ width: "190px", marginRight: 5 }}

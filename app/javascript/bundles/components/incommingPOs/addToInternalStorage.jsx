@@ -143,6 +143,7 @@ class AddToInternalStorageGrid extends Component {
               size="small"
               onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
             >
               {locat}
             </Select>
@@ -153,6 +154,7 @@ class AddToInternalStorageGrid extends Component {
               size="small"
               onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
             >
               {locat}
             </Select>

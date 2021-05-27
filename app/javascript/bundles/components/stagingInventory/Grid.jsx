@@ -1067,6 +1067,7 @@ class Grid extends React.Component {
           <Select
             key='1'
             allowClear
+            getPopupContainer={trigger => trigger.parentNode}
             placeholder="Gated/Pending"
             onChange={this.handleGatedPendingFilter}
             style={{
@@ -1085,6 +1086,7 @@ class Grid extends React.Component {
           <Select
             key='2'
             allowClear
+            getPopupContainer={trigger => trigger.parentNode}
             placeholder="Select Box Type"
             onChange={this.setLooseBoxFilter}
             style={{
@@ -1103,6 +1105,7 @@ class Grid extends React.Component {
           <Select
             key='3'
             allowClear
+            getPopupContainer={trigger => trigger.parentNode}
             style={{ width: '200px', marginLeft: '5px', marginTop: '5px' }}
             placeholder='Select stageable type'
             onChange={this.selectStageableType}>
@@ -1121,6 +1124,7 @@ class Grid extends React.Component {
         content: (
           <Select
             value={value}
+            getPopupContainer={trigger => trigger.parentNode}
             loading={fetchingUsers}
             key='4'
             optionFilterProp='label'
