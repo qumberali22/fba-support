@@ -5,14 +5,6 @@ class React::AutoOrderingController < ApplicationController
   def index
   end
 
-  # def inventory
-  # end
-
-  # def profitable_matches
-  # end
-
-  # private
-
   def check_walmart_credentials
     if !(current_user.walmart_credentials_present?)
       redirect_to profile_path(anchor: 'edit-walmart-credentials'), flash: {

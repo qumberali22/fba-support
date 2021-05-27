@@ -38,7 +38,6 @@ export const addSupplier = (values) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
     data: {
-      // userId: id,
       marketPlace: 'amazon',
       ...values
     }
@@ -68,7 +67,6 @@ export const updateSupplier = (values) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
     data: {
-      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -123,7 +121,6 @@ export const addSupplierSetting = (values) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
     data: {
-      // userId: id,
       marketPlace: 'amazon',
       ...values
     }
@@ -153,7 +150,6 @@ export const updateSupplierSetting = (values) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
     data: {
-      // userId: id,
       ...values
     }
   }).then(({ data }) => {

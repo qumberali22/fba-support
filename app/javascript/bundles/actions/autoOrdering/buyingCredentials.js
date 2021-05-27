@@ -37,7 +37,6 @@ export const addCredential = (values) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
     data: {
-      // userId: id,
       ...values
     }
   }).then(({ data }) => {
@@ -66,7 +65,6 @@ export const updateCredential = (values) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
     data: {
-      // userId: id,
       ...values
     }
   }).then(({ data }) => {

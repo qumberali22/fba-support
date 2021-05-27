@@ -42,17 +42,6 @@ class OrdersGrid extends React.Component {
     return value;
   }
 
-    // createdAt: "2021-05-01T14:59:09.853Z"
-    // estimatedDeliveryDate: "2021-05-03T19:00:00.000Z"
-    // estimatedShipDate: "2021-04-29T03:00:00.000Z"
-    // id: 1231
-    // marketplaceCustomerOrderId: "abcdefghi"
-    // marketplaceOrderId: "7148857116120"
-    // orderDate: "2021-04-28T06:26:45.000Z"
-    // shipNode: "SellerFulfilled"
-    // updatedAt: "2021-05-01T14:59:09.853Z"
-    // userId: 8
-
   columnDefinitions = [
     {
       headerName: 'Title',
@@ -170,13 +159,7 @@ class OrdersGrid extends React.Component {
     const { pagination, total, orders } = redOrder;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    // const { fileList, fileColumns } = this.state;
-    // const { getFieldDecorator } = form;
-
-    // const columnOptions = fileColumns?.map((column, index) => {
-    //   return <Option value={column} key={index}>{column}</Option>;
-    // });
-
+    
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: 'calc(100% - 23px)', pading: '10px' }}>

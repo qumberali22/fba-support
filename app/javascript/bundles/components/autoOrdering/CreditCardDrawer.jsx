@@ -63,14 +63,6 @@ class UpdateVendorForm extends React.Component {
       field: "title",
       width: 130,
       filter: false,
-      // cellRendererFramework: ({ value }) => {
-      //   const type = value ? 'check-circle' : 'close-circle';
-      //   return (
-      //     <div style={{ textAlign: 'center' }}>
-      //       <Icon type={type}></Icon>
-      //     </div>
-      //   );
-      // }
     },
     {
       headerName: "Address Line 1",

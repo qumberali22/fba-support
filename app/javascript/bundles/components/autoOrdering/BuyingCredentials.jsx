@@ -92,11 +92,6 @@ class BuyingCredentialsGrid extends React.Component {
       field: '2fa_Secret',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    // }, {
-    //   headerName: 'Assosiated Card Ids',
-    //   field: 'creditCards',
-    //   width: 150,
-    //   cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Marketplace',
       field: 'marketPlace',
@@ -184,11 +179,6 @@ class BuyingCredentialsGrid extends React.Component {
 
   renderDrawerForCredCreateOrUpdate = () => {
     const { isDrawerVisible, selectedCred } = this.state;
-    // const { vendors } = this.props;
-    // let credObj = null;
-    // if (selectedCred) {
-    //   credObj = find(vendors, { id: selectedCred });
-    // }
 
     return (
       <Drawer
