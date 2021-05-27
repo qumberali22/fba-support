@@ -339,7 +339,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
 
-    pending_po_indices = pending_po_indices.map { |ppoi| {username: ppoi.vendor.user.user_name, email: ppoi.vendor.user.email, order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name, charged_amount: ppoi.charged_amount.to_f, warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f, credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f)  } }
+    pending_po_indices = pending_po_indices.map { |ppoi| {id: ppoi.id, username: ppoi.vendor.user.user_name, email: ppoi.vendor.user.email, order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name, charged_amount: ppoi.charged_amount.to_f, warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f, credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f)  } }
     render json: { total_records: total_records, pending_po_indices: pending_po_indices}, status: 200
   end
 
@@ -403,6 +403,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     @ppo_index.invoice_urls << params[:file_link]
     @ppo_index.save
     render json: {success: true, pending_po_index: @ppo_index}, status: 200
+  end
+
+  def amount_adjsutment
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @pending_po_index
+    @pending_po_index.update(adjustment_amount: params[:adjustment_amount], adjustment_reason: params[:adjustment_reason], adjustment_date: DateTime.now)
+    render json: {success: true, message: "Adjusment Done Successfully!"}, status: 200
   end
 
   def payment_history
