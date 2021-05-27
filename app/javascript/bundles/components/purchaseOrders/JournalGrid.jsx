@@ -4,6 +4,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
 import moment from 'moment';
+import { faHome } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -21,7 +22,8 @@ class JournalGrid extends Component {
 
 
   state = {
-    isModalOpen: false
+    isModalOpen: false,
+    selectedPendingid:""
   }
 
   componentDidMount() {
@@ -47,9 +49,9 @@ class JournalGrid extends Component {
   }
 
 
-  setCreditAdjustment = () => {
-    console.log('What the hell is going to happen');
-    this.setState({ isModalOpen: true })
+  setCreditAdjustment = (id) => {
+    this.setState({ isModalOpen: true,selectedPendingid:id })
+
   }
 
   columnDefs = [
@@ -93,22 +95,22 @@ class JournalGrid extends Component {
       children: [
         {
           headerName: 'Amount',
-          field: '',
+          field: 'adjustment_amount',
           width: 130,
           cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
+          headerName: 'Reason',
+          field: 'adjustment_reason',
+          width: 160,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
           headerName: 'Created At',
-          field: '',
+          field: 'adjustment_date',
           width: 130,
           cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
         },
-        {
-          headerName: 'Reason',
-          field: '',
-          width: 160,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
-        }
       ]
     },
     {
@@ -116,13 +118,14 @@ class JournalGrid extends Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ data }) => {
+          const {id}=data || {}
         return (
           <Group style={{ textAlign: 'center' }}>
             <Tooltip title="Credit Adjustment">
               <Button
                 size="small"
                 icon="dollar"
-                onClick={() => this.setCreditAdjustment()}
+                onClick={() => this.setCreditAdjustment(id)}
               />
             </Tooltip>
           </Group>
@@ -166,7 +169,20 @@ class JournalGrid extends Component {
     setPage(pageNumber);
     getJournals()
   }
+  amountAdjustment = (id) =>{
+    const { amountAdjustment,form,getJournals } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if(err){
+        return
+      }
+      const {creditAdjusted,reasonForAdjustment}=values
+      amountAdjustment(id,creditAdjusted,reasonForAdjustment);
+      this.setState({ isModalOpen: false})
+      getJournals();
 
+    });
+
+}
 
   handleExportAsXslx = () => {
     const { getJournals } = this.props;
@@ -189,7 +205,6 @@ class JournalGrid extends Component {
       });
     });
   }
-
 
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
@@ -300,7 +315,8 @@ class JournalGrid extends Component {
           visible={isModalOpen}
           closable={true}
           destroyOnClose={true}
-          onCancel={() => this.setState({ isModalOpen: false })}
+          onCancel={() => this.setState({ isModalOpen: false,selectedPendingid:"" })}
+          onOk={() => this.amountAdjustment(this.state.selectedPendingid)}
         >
           <div style={{ marginTop: '2rem' }}>
             <Form

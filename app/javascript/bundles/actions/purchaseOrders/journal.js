@@ -52,7 +52,30 @@ export const getUserList = () => (dispatch, getState) => {
       return dispatch({ type: 'FETCH_USERS_LIST_FAILED' })
     })
 }
-
+export const amountAdjustment = (id,adjustment_amount,adjustment_reason) => (dispatch) => {
+  dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST' });
+  return axios({
+    method: 'patch',
+    url: `/api/v2/pending_po_indices/${id}/amount_adjsutment`,
+    params:{
+      adjustment_amount,
+      adjustment_reason
+    }
+  })
+  .then(({ data }) => {
+     const { success, message } = data;
+      if (success) {
+        notification.success({
+          message: 'AMOUNT ADJUSTMENT',
+          description: message || "Adjustment Failed",
+          top: 65
+        });
+          return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS',payload:data });
+      }
+      else
+        return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED'});
+  })
+}
 export const setPage = (page_num) => (dispatch) => {
   dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } });
 }
