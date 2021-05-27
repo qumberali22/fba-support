@@ -339,7 +339,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
 
-    pending_po_indices = pending_po_indices.map { |ppoi| {id: ppoi.id, username: ppoi.vendor.user.user_name, email: ppoi.vendor.user.email, order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name, charged_amount: ppoi.charged_amount.to_f, warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f, credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f), adjustment_amount: ppoi.adjustment_amount.to_f, adjustment_reason: ppoi.adjustment_reason, adjustment_date: ppoi.adjustment_date } }
+    pending_po_indices = pending_po_indices.map do |ppoi|
+      { id: ppoi.id,
+        username: ppoi.vendor.user.user_name,
+        email: ppoi.vendor.user.email,
+        order_id: ppoi.order_id,
+        po_code: ppoi.po_code || ppoi.po_name,
+        charged_amount: ppoi.charged_amount.to_f,
+        warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f,
+        credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f + ppoi.adjustment_amount),
+        adjustment_amount: ppoi.adjustment_amount.to_f,
+        adjustment_reason: ppoi.adjustment_reason,
+        adjustment_date: ppoi.adjustment_date
+      }
+    end
     render json: { total_records: total_records, pending_po_indices: pending_po_indices}, status: 200
   end
 
