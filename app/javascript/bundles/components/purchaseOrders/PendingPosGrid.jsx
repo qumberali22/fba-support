@@ -233,11 +233,9 @@ class Grid extends React.Component {
           );
         },
         valueSetter: ({ oldValue, newValue, data }) => {
-          console.log('this is the new value: ', newValue, newValue.length);
           if (oldValue == newValue || !wholeNumber.test(newValue) || newValue.length > 8) {
             notification.error({
-              message: 'Invalid Value',
-              description: 'Value can not be greater then 8 digits',
+              message: 'Value is Too Long',
               top: 65
             })
             return false
