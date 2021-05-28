@@ -407,7 +407,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def users
-    users = User.joins(vendors: :pending_po_indices).where.not(pending_po_indices: {order_id: nil}).distinct
+    users = User.joins(vendors: :pending_po_indices).where(pending_po_indices: {po_for_distro: true}).distinct
     render json: {success: true, users: users}, status: 200
   end
 
