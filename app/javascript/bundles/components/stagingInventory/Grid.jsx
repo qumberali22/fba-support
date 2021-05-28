@@ -528,7 +528,6 @@ class Grid extends React.Component {
                 printLocation,
                 exp
               });
-              console.log({ pdfDoc });
 
               GetFBALabel({
                 stageId: id,

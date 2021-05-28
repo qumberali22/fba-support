@@ -27,27 +27,27 @@ const generateMix2DLabelPdf = ({
   pdfDoc.setFont('sans-serif');
 
   y += 10; // top margin
-  pdfDoc.setFontSize(16);
-  pdfDoc.setFontStyle('bold');
+  pdfDoc.setFontSize(30);
+
   pdfDoc.text('Box Contents', centerX, y, 'center');
 
-  y += 4;
-  pdfDoc.setFontSize(10);
+  y += 6;
+  pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(`Units: ${totalQuantity}`, centerX, y, 'center');
 
-  y += 4;
+  y += 6;
   pdfDoc.text(userName, centerX, y, 'center');
 
-  y += 4;
+  y += 6;
   pdfDoc.addImage(barcode, 'PNG', x, y, width - 2, 17);
 
   y += 21;
-  pdfDoc.setFontStyle('bold');
+  pdfDoc.setFontStyle('normal');
   pdfDoc.text(shipmentId, centerX, y, 'center');
 
-  y += 4;
-  pdfDoc.setFontSize(9);
+  y += 6;
+  pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(shipmentName, centerX, y, 'center');
 
@@ -61,19 +61,19 @@ const generateMix2DLabelPdf = ({
   pdfDoc.text(
     'Thank you for shipping with Sales.Support',
     centerX,
-    height - (printLocation ? 38.5 : 3),
+    height - (3),
     'center'
   );
 
-  if (printLocation) {
-    pdfDoc.line(x, height - 37, width - 1, height - 37);
-    pdfDoc.setFontSize(70);
-    pdfDoc.setFontStyle('bold');
-    pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
-    pdfDoc.setFontStyle('normal');
-    pdfDoc.setFontSize(20);
-    pdfDoc.text(dateCreated, centerX, height - 5, 'center');
-  }
+  // if (printLocation) {
+  //   pdfDoc.line(x, height - 37, width - 1, height - 37);
+  //   pdfDoc.setFontSize(70);
+  //   pdfDoc.setFontStyle('bold');
+  //   pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
+  //   pdfDoc.setFontStyle('normal');
+  //   pdfDoc.setFontSize(20);
+  //   pdfDoc.text(dateCreated, centerX, height - 5, 'center');
+  // }
 
   return pdfDoc;
 };
@@ -103,6 +103,7 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
 }
 
 const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
+
   y += 8;
   if (title.length > 200) {
     title = title.slice(0, 200).trim() + '...';
@@ -132,7 +133,7 @@ export default ({
   printLocation
 }) => {
   const width = 227;
-  const height = printLocation ? 335 : 227;
+  const height = printLocation ? 290 : 227;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
   const barcode = mix2DBarcode({ shipmentId, items });
@@ -177,6 +178,4 @@ export default ({
   pdfDoc = pdfDoc.output('datauristring');
 
   return pdfDoc;
-
-  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
 };
