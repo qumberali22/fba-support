@@ -236,7 +236,7 @@ class JournalGrid extends Component {
             >
               {
                 users && users.map((s, index) => {
-                  return <Option key={s.id} value={s.id} label={s.email}>
+                  return <Option key={s.id} value={s.id} label={`${s.full_name}${s.email}`}>
                     <div>
                       <div>
                         {s.full_name}
