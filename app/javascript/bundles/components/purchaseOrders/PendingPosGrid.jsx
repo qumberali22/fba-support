@@ -233,11 +233,14 @@ class Grid extends React.Component {
           );
         },
         valueSetter: ({ oldValue, newValue, data }) => {
-          if (oldValue == newValue || !wholeNumber.test(newValue) || newValue.length > 8) {
-            notification.error({
-              message: 'Value is Too Long',
-              top: 65
-            })
+          if (oldValue == newValue || !wholeNumber.test(newValue)) {
+            if (newValue.length > 8) {
+              notification.error({
+                message: 'Value is Too Long',
+                top: 65
+              })
+              return false
+            }
             return false
           };
           data.quantity_on_invoice = newValue;
