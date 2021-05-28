@@ -319,7 +319,7 @@ class PendingPo < ApplicationRecord
   end
 
   def ship_fee_bundle_cost
-    ship_fee * [bundle_quantity.to_i, 1].max
+    ship_fee.to_f * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_margin
