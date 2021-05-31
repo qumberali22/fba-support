@@ -61,7 +61,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   has_one     :vendorasin, through: :vendoritem
   belongs_to  :customer_invoice
-  has_many    :location_item
+  has_many    :location_items
   has_many    :inbound_shipment_items, dependent: :destroy
   has_many    :inbound_shipplan_items, dependent: :destroy
 

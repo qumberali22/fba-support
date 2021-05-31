@@ -113,6 +113,37 @@ class Api::V2::PendingPosController < ActionController::API
     end
   end
 
+  def add_items_to_internal_storage
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+
+    columns = [:location_id, :user_id, :storeditem_id, :warehouse_id, :outbound_shipment_id, :pending_po_id, :item_status, :sellable_quantity, :unsellable_quantity]
+    location_items_record = []
+    params[:location_items].to_a.each do |location_item|
+      location  = Location.find_by_id(location_item[:location_id])
+      location_items_record << {
+        location_id: location.id,
+        user_id: params[:user_id],
+        storeditem_id: pending_po&.vendoritem&.id,
+        warehouse_id: location.warehouse_id,
+        item_status: "Excessive",
+        sellable_quantity: location_item[:sellable_quantity],
+        unsellable_quantity: location_item[:unsellable_quantity],
+        outbound_shipment_id: nil,
+        pending_po_id: pending_po.id
+      }
+    end
+    LocationItem.import(columns, location_items_record, on_duplicate_key_update: [:sellable_quantity, :unsellable_quantity, :item_status])
+    render json: {success: true, message: "Location Items Added Successfully!"}
+  end
+
+  def received_history
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+    location_items = pending_po.location_items
+    render json: {success: true, location_items: location_items}
+  end
+
   def receive
     box_qty = params[:box_qty].to_i
     case_qty = params[:case_qty].to_i

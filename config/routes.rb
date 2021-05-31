@@ -454,7 +454,6 @@ Rails.application.routes.draw do
           post :add_invoice_url
           get :payment_history
           patch :mark_as_hide
-          post :add_items_to_internal_storage
           get :pending_pos
           post :expected_delivery_at
         end
@@ -509,6 +508,8 @@ Rails.application.routes.draw do
           put :update_bundle_quantity
           put :update_case_quantity
           get :check_sku
+          post :add_items_to_internal_storage
+          get :received_history
         end
       end
 

@@ -273,7 +273,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
     ids = [1,1467, 1469, 1470, 1471, 1472, 1473, 1473, 1473, 1474, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1486, 1486, 1487, 1488, 1489]
     ids = [4, 1473, 1474, 1475, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1486, 1487, 1488, 1489, 1490]
-    pending_po_indices = PendingPoIndex.where(id: ids).where(marked_as_hide: false)
+    pending_po_indices = PendingPoIndex.where(id: ids)
     #pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
@@ -305,27 +305,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
 
     render json: {status: true, pending_po_index: pending_po_index.as_json(include_pending_po: true, available_quantity_required: params[:sellable_required])}
-  end
-
-  def add_items_to_internal_storage
-    columns = [:location_id, :user_id, :storeditem_id, :warehouse_id, :outbound_shipment_id, :item_status, :sellable_quantity, :unsellable_quantity]
-    location_items_record = []
-    params[:location_items].to_a.each do |location_item|
-      location_items_record << {
-        location_id: location_item[:location_id],
-        user_id: params[:user_id],
-        storeditem_id: location_item[:storeditem_id],
-        warehouse_id: location_item[:warehouse_id],
-        item_status: location_item[:item_status],
-        sellable_quantity: location_item[:sellable_quantity],
-        unsellable_quantity: location_item[:unsellable_quantity],
-        outbound_shipment_id: nil
-      }
-    end
-    LocationItem.import(columns, location_items_record, on_duplicate_key_update: [:sellable_quantity, :unsellable_quantity, :item_status])
-    pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    pending_po_index.update(marked_as_hide: true, received_at: DateTime.current)
-    render json: {status: 200, message: "Location Items Added Successfully!"}
   end
 
   def mark_as_hide
