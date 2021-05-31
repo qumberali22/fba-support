@@ -379,6 +379,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :location_items, only: [:index, :create, :update]
+
       resources :storage_invoices do
         member do
           post :approve
