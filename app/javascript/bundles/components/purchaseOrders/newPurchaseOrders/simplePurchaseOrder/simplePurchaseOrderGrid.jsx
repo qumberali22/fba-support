@@ -11,7 +11,8 @@ const { Option } = Select;
 const defaultColDef = {
   singleClickEdit: true,
   resizable: true,
-  sortable: false
+  sortable: true,
+  sortingOrder:['desc', 'asc']
 }
 
 const sideBar = {
@@ -71,7 +72,7 @@ class Grid extends React.Component {
           You can review here your PO
         </p>
         <p style={{ textAlign: 'center', marginTop: '-12px'}}>
-          before submitting to verify 
+          before submitting to verify
           BuyBox information has not changed. Once you verify all information, click <b>Send</b>
         </p>
         <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
@@ -97,7 +98,7 @@ class Grid extends React.Component {
 
   displayFiltersForSimplePO = () => {
     const { fetchingForVendors } = this.props;
-    let vendorNamesList = []; 
+    let vendorNamesList = [];
     const { vendors } = this.props;
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
@@ -162,7 +163,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_skus',
+          field: 'po_order_skus_info',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -172,7 +173,7 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_skus',
+          field: 'auto_po_order_skus_info',
           width: 135,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -187,7 +188,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_qty',
+          field: 'po_order_qty_info',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -197,7 +198,7 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_qty',
+          field: 'auto_po_order_qty_info',
           width: 135,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -212,12 +213,12 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_costs',
+          field: 'po_order_costs_info',
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_costs',
+          field: 'auto_po_order_costs_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
@@ -227,12 +228,12 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_profit',
+          field: 'po_order_profit_info',
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_profit',
+          field: 'auto_po_order_profit_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
@@ -241,7 +242,8 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { getSimplePurchaseOrders, getVendors } = this.props;
+    const { getSimplePurchaseOrders, getVendors,clearFilters } = this.props;
+    clearFilters();
     getSimplePurchaseOrders();
     getVendors();
   }

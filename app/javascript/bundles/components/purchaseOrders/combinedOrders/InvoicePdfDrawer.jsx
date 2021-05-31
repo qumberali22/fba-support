@@ -101,8 +101,9 @@ const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_
   let name = `${userId}_${po_name}_1.pdf`;
   let type = 'application/pdf';
   let invoice_version = invoice_urls.length + 1;
+  const { warehouse_received_cost_in_units } = drawerExtras || {};
 
-  approveInvoice(pendingPoIndexId).then(({ payload }) => {
+  approveInvoice(pendingPoIndexId, warehouse_received_cost_in_units).then(({ payload }) => {
     const { poData, orderData } = payload;
     const { invoice_approved_at } = poData;
     const updatedDrawerExtras = {
@@ -235,7 +236,8 @@ const InvoicePdfPreview = (props) => {
     skipCreditSubCharge,
     fetchingForUpdate,
     subGridApi,
-    nodeReference
+    nodeReference,
+    disabledApproveButton
   } = props;
   const {
     po_name,
@@ -249,7 +251,8 @@ const InvoicePdfPreview = (props) => {
     invoice_approved_at: invoiceApprovedAt,
     is_skip_surcharge: isSkipSurcharged,
     invoice_urls,
-    disableApprovedButton
+    disableApprovedButton,
+    pending_pos
   } = drawerExtras || {};
   let markInvoiceTitle;
 
@@ -260,6 +263,12 @@ const InvoicePdfPreview = (props) => {
     markInvoiceTitle = "Invoice is already charged"
   }
 
+  const validProducts = pending_pos && pending_pos.filter((invoiceItem) => {
+    const { warehouse_received_quantity_in_units } = invoiceItem;
+    if (warehouse_received_quantity_in_units > 0) {
+      return invoiceItem;
+    }
+  });
 
   return (
     <div>
@@ -358,8 +367,8 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Tooltip title='No Items To Approve against this PO'>
-                  <Button loading={fetchingForApprove} disabled={invoiceApprovedAt && disableApprovedButton} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
+                <Tooltip title={((invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0) ? 'No Items To Approve against this PO' : ''}>
+                  <Button loading={fetchingForApprove} disabled={(invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
                     {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
                   </Button>
                 </Tooltip>

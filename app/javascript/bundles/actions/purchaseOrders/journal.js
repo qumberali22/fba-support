@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { findIndex } from 'lodash';
-import { notification } from 'antd';
+import { message, notification } from 'antd';
 
-export const getJournals = () => (dispatch, getState) => {
+export const getJournals = (without_pagination = false) => (dispatch, getState) => {
   const { pagination, user_id, filters } = getState().journal;
   const { page_num, per_page } = pagination;
   dispatch({ type: 'FETCH_JOURNAL_REQUEST' });
@@ -13,12 +13,12 @@ export const getJournals = () => (dispatch, getState) => {
       page_num: page_num || 1,
       per_page: per_page || 25,
       user_id: user_id || null,
+      without_pagination,
       filters_hash: {
         filters: (filters || [])
       }
     }
   }).then(({ data }) => {
-    console.log('this is the response comming from the fetch Journals: ', data);
     return dispatch({ type: 'FETCH_JOURNAL_SUCCESS', payload: data })
   }).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -50,6 +50,38 @@ export const getUserList = () => (dispatch, getState) => {
       });
 
       return dispatch({ type: 'FETCH_USERS_LIST_FAILED' })
+    })
+}
+export const amountAdjustment = (id, adjustment_amount, adjustment_reason) => (dispatch) => {
+  dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST' });
+  return axios({
+    method: 'patch',
+    url: `/api/v2/pending_po_indices/${id}/amount_adjsutment`,
+    params: {
+      adjustment_amount,
+      adjustment_reason
+    }
+  })
+    .then(({ data }) => {
+      const { success, message } = data;
+      if (success) {
+        notification.success({
+          message: 'AMOUNT ADJUSTMENT',
+          description: message || "Adjustment Failed",
+          top: 65
+        });
+        return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS', payload: data });
+      }
+      else
+        return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
+    }).catch((error) => {
+
+      notification.error({
+        message: 'AMOUNT ADJUSTMENT',
+        description: error.message || 'Adjustment Failed',
+        top: 65
+      });
+      return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
     })
 }
 

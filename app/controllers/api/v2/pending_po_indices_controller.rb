@@ -126,10 +126,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
           credit = @pending_po_index.charged_amount.to_f - params[:new_received_amount].to_f
           user.update_attributes(credit_amount: user.credit_amount.to_f + credit)
           user.reload
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, amount: params[:new_received_amount].to_f)
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: credit ,amount: params[:new_received_amount].to_f)
         else
           user.update_attributes(credit_amount: user.credit_amount.to_f - params[:new_received_amount].to_f)
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: (user.credit_amount.to_f - params[:new_received_amount].to_f), credit_used: params[:new_received_amount].to_f, amount: params[:new_received_amount].to_f)
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: (user.credit_amount.to_f - params[:new_received_amount].to_f), credit_used: (params[:new_received_amount].to_f) * (-1), amount: params[:new_received_amount].to_f)
         end
       end
 
@@ -267,6 +267,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: response
   end
 
+  def receiving_users
+    users = User.joins(vendors: :pending_po_indices).where(pending_po_indices: {company_address_id: current_user.company.addresses.ids}).distinct
+    render json: {success: true, users: users}
+  end
+
   def incomplete
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
@@ -325,8 +330,22 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def pos
     pending_po_indices = set_pending_po_indices
     total_records = pending_po_indices.count
-    pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
-    pending_po_indices = pending_po_indices.map { |ppoi| {username: ppoi.vendor.user.user_name, email: ppoi.vendor.user.email, order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name, charged_amount: ppoi.charged_amount.to_f, warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f, credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f)  } }
+    pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
+
+    pending_po_indices = pending_po_indices.map do |ppoi|
+      { id: ppoi.id,
+        username: ppoi.vendor.user.full_name,
+        email: ppoi.vendor.user.email,
+        order_id: ppoi.order_id,
+        po_code: ppoi.po_code || ppoi.po_name,
+        charged_amount: ppoi.charged_amount.to_f,
+        warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f,
+        credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f + ppoi.adjustment_amount.to_f),
+        adjustment_amount: ppoi.adjustment_amount.to_f,
+        adjustment_reason: ppoi.adjustment_reason,
+        adjustment_date: ppoi.adjustment_date
+      }
+    end
     render json: { total_records: total_records, pending_po_indices: pending_po_indices}, status: 200
   end
 
@@ -334,7 +353,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:user_id], params[:po_code]].any?(&:blank?)
     ppoi = PendingPoIndex.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{params[:po_code]}%", "%#{params[:po_code]}%").joins(vendor: :user).where(users: {id: params[:user_id]}).last
     ((render json: {success: false, message: 'Po is not approved yet!'}, status: 422);return) if ppoi.invoice_approved_at.blank?
-    items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at > ?", ppoi.invoice_approved_at)
+    items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at > ?", ppoi.invoice_approved_at).distinct
     pending_pos = []
     items.each do |item|
       received_quantity = item.work_orders.where("created_at > ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
@@ -347,7 +366,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ppois = PendingPoIndex.where.not(invoice_approved_at: nil).where(invoice_urls: nil)
     pos = []
     ppois.each do |ppoi|
-      items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at <= ?", ppoi.invoice_approved_at)
+      items = ppoi.pending_pos.joins(:work_orders).where("outbound_shipments.created_at <= ?", ppoi.invoice_approved_at).distinct
       pending_pos = []
       items.each do |item|
         received_quantity = item.work_orders.where("created_at <= ?", ppoi.invoice_approved_at).sum(&:received_quantity_in_units)
@@ -381,7 +400,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def users
-    users = User.joins(vendors: :pending_po_indices).where.not(pending_po_indices: {order_id: nil}).distinct
+    users = User.joins(vendors: :pending_po_indices).where(pending_po_indices: {po_for_distro: true}).distinct
     render json: {success: true, users: users}, status: 200
   end
 
@@ -390,6 +409,17 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     @ppo_index.invoice_urls << params[:file_link]
     @ppo_index.save
     render json: {success: true, pending_po_index: @ppo_index}, status: 200
+  end
+
+  def amount_adjsutment
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @pending_po_index
+    @pending_po_index.update(adjustment_amount: params[:adjustment_amount], adjustment_reason: params[:adjustment_reason], adjustment_date: DateTime.now)
+    user = @pending_po_index.vendor.user
+    user.update_attributes(credit_amount: user.credit_amount.to_f + params[:adjustment_amount].to_f)
+    user.reload
+    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f)
+    render json: {success: true, message: "Adjusment Done Successfully!"}, status: 200
   end
 
   def payment_history
