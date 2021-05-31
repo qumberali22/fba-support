@@ -16,13 +16,6 @@ library.add(faWarehouse);
 
 class IncommingPosComponent extends Component {
 
-  componentDidMount() {
-    const { getAddresses, getReceivingStats, getUsers } = this.props;
-    getAddresses();
-    getReceivingStats();
-    getUsers();
-  }
-
   state = {
     modalData: {},
     addToWorkModalOpen: false,

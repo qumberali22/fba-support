@@ -271,11 +271,11 @@ export const getPendingPoIndexes = (id) => (dispatch) => {
       const objectsArr = pending_pos && pending_pos.map(({ vendoritem_id }, index) => {
         return {
           location_id: '',
-          item_status: 'Excessive',
+          item_status: 'Excessive',  // REMOVE
           sellable_quantity: '',
           unsellable_quantity: '',
-          warehouse_id: '',
-          storeditem_id: vendoritem_id
+          warehouse_id: '',    // REMOVE
+          storeditem_id: vendoritem_id  // REMOVE
         }
       })
 

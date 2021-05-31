@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { Drawer, Spin, Pagination, Button, Icon, Select, InputNumber, Tooltip, Modal, Form, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { IoTThingsGraph } from 'aws-sdk';
+import HistoryModal from './HistoryModal';
 
+const { Group } = Input;
 const { Option } = Select;
 
 const formItemLayout = {
@@ -17,6 +18,7 @@ class AddToInternalStorageGrid extends Component {
 
   state = {
     openModal: false,
+    seeHistoryButton: false
   }
 
   updateQuantity = (e, QuantityType, vendoritem_id) => {
@@ -159,7 +161,32 @@ class AddToInternalStorageGrid extends Component {
         )
       }
     },
+    {
+      headerName: 'Actions',
+      width: 120,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        return (
+          <Group>
+            <Tooltip title="Save History">
+              <Button
+                size="small"
+                icon="unordered-list"
+                onClick={() => this.seeHistoryButtonClicked(data)}
+              />
+            </Tooltip>
+          </Group>
+
+        )
+      }
+    }
   ];
+
+
+  seeHistoryButtonClicked = (data) => {
+    console.log('the save Button History is clicked')
+    this.setState({ seeHistoryButton: true })
+  }
 
   locationChangeHandler = (value, feild, vendoritem_id) => {
     const { saveQuantities } = this.props;
@@ -215,6 +242,11 @@ class AddToInternalStorageGrid extends Component {
         getAddresses();
       }
     });
+  }
+
+
+  closeHistoryModal = () => {
+    this.setState({ seeHistoryButton: false })
   }
 
 
@@ -286,6 +318,11 @@ class AddToInternalStorageGrid extends Component {
               </Tooltip>
             </div>
           </Spin>
+          <HistoryModal
+            closeHistoryModal={this.closeHistoryModal}
+            {...this.state}
+            {...this.props}
+          />
           <Modal
             title="Add Locations"
             destroyOnClose={true}
