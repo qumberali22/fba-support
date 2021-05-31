@@ -4,7 +4,12 @@ class Api::V2::PendingPoIndexArrivedsController < ActionController::API
 
   def index
     pending_po_index_arriveds = PendingPoIndexArrived.all
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || []
 
+    filters.each do |filter|
+      pending_po_index_arriveds = pending_po_index_arriveds.joins(:user).where(vendors: {users: { id: filter[:field] }}) if filter[:field] == "user_id" && filter[:value]
+    end
     render json: {
       success: true,
       total_records: pending_po_index_arriveds.count,
