@@ -27,19 +27,16 @@ const generateMix2DLabelPdf = ({
   pdfDoc.setFont('sans-serif');
 
   y += 10; // top margin
-  pdfDoc.setFontSize(30);
+  pdfDoc.setFontSize(25);
 
   pdfDoc.text('Box Contents', centerX, y, 'center');
 
   y += 6;
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(`Units: ${totalQuantity}`, centerX, y, 'center');
+  pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX, y, 'center');
 
-  y += 6;
-  pdfDoc.text(userName, centerX, y, 'center');
-
-  y += 6;
+  y += 2.5;
   pdfDoc.addImage(barcode, 'PNG', x, y, width - 2, 17);
 
   y += 21;
@@ -61,7 +58,7 @@ const generateMix2DLabelPdf = ({
   pdfDoc.text(
     'Thank you for shipping with Sales.Support',
     centerX,
-    height - (3),
+    y + 23.5,
     'center'
   );
 
@@ -132,10 +129,11 @@ export default ({
   dateCreated,
   printLocation
 }) => {
-  const width = 227;
-  const height = printLocation ? 290 : 227;
+  const width = 202;
+  const height = printLocation ? 288 : 227;
+  // const height = 288;
 
-  let pdfDoc = new JsPDF('p', 'mm', [height, width]);
+  let pdfDoc = new JsPDF('l', 'mm', [width, height]);
   const barcode = mix2DBarcode({ shipmentId, items });
 
   let totalQuantity = 0;
@@ -172,9 +170,12 @@ export default ({
     });
 
     if (page < numberOfBox) {
-      pdfDoc.addPage([height, width], 'p');
+      pdfDoc.addPage([width, height], 'l');
     }
   }
+  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
+
+  // return;
   pdfDoc = pdfDoc.output('datauristring');
 
   return pdfDoc;
