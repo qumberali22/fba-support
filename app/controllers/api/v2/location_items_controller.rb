@@ -5,7 +5,7 @@ class Api::V2::LocationItemsController < ActionController::API
 
   def update
     @location_item = LocationItem.find(params[:id])
-    if @location_item.save
+    if @location_item.update(update_params)
       response = {success: true, message: "Update Successfully!"}
     else
       response = {success: true, message: @location_item.errors.full_messages.join(", ")}
