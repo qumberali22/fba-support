@@ -222,7 +222,7 @@ class PendingPo < ApplicationRecord
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index unless [:all_info]
+      hash["pending_po_index"] = pending_po_index unless options[:all_info]
       hash["inbound_shipment_items"] = inbound_shipment_items.as_json
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
@@ -282,6 +282,14 @@ class PendingPo < ApplicationRecord
       hash["bundle_profit"] = bundle_profit
       hash["available_quantity"] = available_quantity if options[:available_quantity_required]
     end
+  end
+
+  def quantity_present_in_location_items
+    location_items.sum(&:sellable_quantity)
+  end
+
+  def remaining_qunatity
+    location_items.sum(&:sellable_quantity) - order_quantity
   end
 
   def available_quantity
