@@ -11,9 +11,8 @@ const { TabPane } = Tabs;
 class Grid extends Component {
 
   tabChangeHandler = (key) => {
-    const {getAddresses, getReceivingStats, getUsers, getArrivedData} = this.props;
-    console.log('this is the key: ', key);
-    if(key == 1){
+    const { getAddresses, getReceivingStats, getUsers, getArrivedData } = this.props;
+    if (key == 1) {
       getAddresses();
       getUsers();
       getReceivingStats();

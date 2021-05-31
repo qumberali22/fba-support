@@ -125,7 +125,8 @@ const incommingPOs = (state = initialState, action) => {
         ...action.payload,
       }
     }
-    case 'GET_ARRIVED_DATA_REQUEST': {
+    case 'GET_ARRIVED_DATA_REQUEST':
+    case 'UPDATE_TRACKING_NUMBER_REQUEST': {
       return {
         ...state,
         fetchingForArrivedData: true
@@ -141,7 +142,9 @@ const incommingPOs = (state = initialState, action) => {
         fetchingForArrivedData: false
       }
     }
-    case 'GET_ARRIVED_DATA_FAILED': {
+    case 'GET_ARRIVED_DATA_FAILED':
+    case 'UPDATE_TRACKING_NUMBER_SUCCESS':
+    case 'UPDATE_TRACKING_NUMBER_FAILED': {
       return {
         ...state,
         fetchingForArrivedData: false

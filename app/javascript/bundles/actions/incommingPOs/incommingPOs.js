@@ -34,7 +34,6 @@ export const getUsers = () => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/pending_pos/users',
-
   }).then(({ data }) => {
     return dispatch({ type: 'GET_USERS_SUCCESS', payload: data })
   }).catch((error) => {
@@ -43,7 +42,6 @@ export const getUsers = () => (dispatch) => {
       description: error.message || 'Failed to get Users',
       top: 65
     });
-
     return dispatch({ type: 'GET_USERS_FAILED' });
   })
 }
@@ -201,7 +199,6 @@ export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => 
       pending_po_index_id: poId,
       user_id: user_id || null,
       tracking_number: tracking_number
-
     },
   }).then(({ data }) => {
     const { message } = data;
@@ -210,7 +207,7 @@ export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => 
       description: message,
       top: 65,
     });
-  return  dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
+    return dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
   }).catch((error) => {
     notification.error({
       message: "PATCH REQUEST",
@@ -373,4 +370,36 @@ export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
 
 export const resetPersistedState = () => (dispatch) => {
   dispatch({ type: 'RESET_PERSISTED_STATE' })
+}
+
+export const updateTrackingNumber = (pending_po_index_arriveds_id, tracking_number) => (dispatch) => {
+  dispatch({ type: 'UPDATE_TRACKING_NUMBER_REQUEST' });
+
+  return axios({
+    method: 'PATCH',
+    url: `/api/v2/pending_po_index_arriveds/${pending_po_index_arriveds_id}`,
+    params: {
+      tracking_number
+    }
+  }).then(({ data }) => {
+    const { message, success } = data || {};
+    if (success) {
+      return dispatch({ type: 'UPDATE_TRACKING_NUMBER_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'TRACKING NUMBER',
+        description: message || 'Failed to Update',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_TRACKING_NUMBER_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'TRACKING NUMBER',
+      description: error.message || 'Failed to Update',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_TRACKING_NUMBER_FAILED' })
+  })
+
 }
