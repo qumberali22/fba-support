@@ -441,6 +441,7 @@ Rails.application.routes.draw do
           get :presigned_url
           get :users
           get :po_data_stats
+          get :receiving_users
         end
         member do
           post :send_email
