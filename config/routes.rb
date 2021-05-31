@@ -295,6 +295,7 @@ Rails.application.routes.draw do
           post :email_invoice
           post :approve
           patch :update_bol_date
+          post :update_invoice
         end
       end
       resources :users do
@@ -457,6 +458,7 @@ Rails.application.routes.draw do
           patch :mark_as_hide
           get :pending_pos
           post :expected_delivery_at
+          patch :amount_adjsutment
         end
       end
 

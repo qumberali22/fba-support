@@ -8,6 +8,7 @@ const initialState = {
   },
   total: 0,
   user_id: null,
+  message:""
 }
 
 
@@ -41,6 +42,14 @@ const journal = (state = initialState, action) => {
       }
     }
     case 'SET_USER_ID': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+    case 'AMOUNT_ADJUSTMENT_REQUEST':
+    case 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS':
+      case 'AMOUNT_ADJUSTMENT_REQUEST_FAILED':{
       return {
         ...state,
         ...action.payload

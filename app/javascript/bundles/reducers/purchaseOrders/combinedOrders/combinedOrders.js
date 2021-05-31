@@ -1,3 +1,4 @@
+
 const initialState = {
   combinedOrders: [],
   pendingPoStats: [],
@@ -23,6 +24,7 @@ const initialState = {
   addingAddToWorkOrder: false,
   disableAddToWorkOrderButton: false,
   fetchingApprovedInvoices: false,
+  disabledApproveButton: false,
   total_records: 0,
   filters: [],
   pagination: {
@@ -121,17 +123,31 @@ const combinedOrders = (state = initialState, action) => {
     case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_REQUEST': {
       return {
         ...state,
-        fetchingForApprove: true
+        fetchingForApprove: true,
+        disabledApproveButton: true,
       };
     }
     case 'APPROVE_INVOICE_COMBINED_ORDERS_FAILED':
     case 'APPROVE_INVOICE_COMBINED_ORDERS_SUCCESS':
-    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_SUCCESS':
+    case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForApprove: false,
+        disabledApproveButton: true
+      };
+    }
     case 'SAVE_APPROVED_INVOICE_COMBINED_ORDERS_FAILED': {
       return {
         ...state,
-        fetchingForApprove: false
-      };
+        fetchingForApprove: false,
+        disabledApproveButton: false
+      }
+    }
+    case 'REVERT_DISABLE_BUTTON': {
+      return {
+        ...state,
+        disabledApproveButton: false
+      }
     }
     case 'GET_UNIQUE_ASINS_REQUESTS': {
       return {
