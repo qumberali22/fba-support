@@ -5,7 +5,7 @@
 #  id                  :integer          not null, primary key
 #  vendor_address_id   :integer
 #  received_at         :datetime
-#  tracking_number     :string(255)
+#  tracking_number     :text(65535)
 #  user_id             :integer
 #  pending_po_index_id :integer
 #  created_at          :datetime         not null
