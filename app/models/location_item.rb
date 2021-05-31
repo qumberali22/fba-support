@@ -34,6 +34,7 @@ class LocationItem < ApplicationRecord
   belongs_to :storeditem, class_name: 'Vendoritem'
   belongs_to :user
   belongs_to :location
+  belongs_to :pending_po, optional: true
   belongs_to :outbound_shipment, optional: true
   after_create :generate_invoice_and_invoice_items
 
