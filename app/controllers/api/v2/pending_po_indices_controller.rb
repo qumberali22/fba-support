@@ -272,6 +272,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     addresses = Address.where(id: address_ids)
 
     ids = [1,1467, 1469, 1470, 1471, 1472, 1473, 1473, 1473, 1474, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1486, 1486, 1487, 1488, 1489]
+    ids = [4, 1473, 1474, 1475, 1476, 1477, 1478, 1479, 1480, 1481, 1482, 1483, 1484, 1486, 1487, 1488, 1489, 1490]
     pending_po_indices = PendingPoIndex.where(id: ids).where(marked_as_hide: false)
     #pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
@@ -280,6 +281,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     filters.each do |filter|
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
+      pending_po_indices = pending_po_indices.joins(vendor: :user).where(vendors: {users: { id: filter[:field] }}) if filter[:field] == "user_id" && filter[:value]
     end
     pending_po_indices = pending_po_indices.order(:expected_delivery_at).sort_by { |p| p.expected_delivery_at.nil?  ? 1 : 0 }
 
