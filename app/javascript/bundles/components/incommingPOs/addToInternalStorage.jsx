@@ -18,7 +18,8 @@ class AddToInternalStorageGrid extends Component {
 
   state = {
     openModal: false,
-    seeHistoryButton: false
+    seeHistoryButton: false,
+    selectedPendingPoId: ''
   }
 
   updateQuantity = (e, QuantityType, vendoritem_id) => {
@@ -75,92 +76,104 @@ class AddToInternalStorageGrid extends Component {
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
-          headerName: 'Sellable',
-          field: '',
+          headerName: 'Received',
+          field: 'quantity_present_in_location_items',
           width: 130,
-          cellRendererFramework: ({ data }) => {
-            const { obj, objectsArr } = this.props;
-            const { vendoritem_id } = data || {};
-            const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
-            return (
-              item ?
-                <InputNumber
-                  defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
-                  onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
-                  size="small"
-                /> :
-                <InputNumber
-                  // defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
-                  onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
-                  size="small"
-                />
-            )
-          }
+          cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
-          headerName: 'UnSellable',
-          field: '',
-          width: 150,
-          cellRendererFramework: ({ data }) => {
-            const { objectsArr } = this.props;
-            const { vendoritem_id } = data || {};
-            const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id)
+          headerName: 'Remaining',
+          field: 'remaining_qunatity',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        // {
+        //   headerName: 'Sellable',
+        //   field: '',
+        //   width: 130,
+        //   cellRendererFramework: ({ data }) => {
+        //     const { obj, objectsArr } = this.props;
+        //     const { vendoritem_id } = data || {};
+        //     const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
+        //     return (
+        //       item ?
+        //         <InputNumber
+        //           defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
+        //           onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
+        //           size="small"
+        //         /> :
+        //         <InputNumber
+        //           // defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
+        //           onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
+        //           size="small"
+        //         />
+        //     )
+        //   }
+        // },
+        // {
+        //   headerName: 'UnSellable',
+        //   field: '',
+        //   width: 150,
+        //   cellRendererFramework: ({ data }) => {
+        //     const { objectsArr } = this.props;
+        //     const { vendoritem_id } = data || {};
+        //     const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id)
 
-            return (
-              item ?
-                <InputNumber
-                  defaultValue={item.unsellable_quantity}
-                  onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
-                  size="small"
-                /> :
-                <InputNumber
-                  // defaultValue={item.unsellable_quantity}
-                  onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
-                  size="small"
-                />
-            )
-          }
-        }
+        //     return (
+        //       item ?
+        //         <InputNumber
+        //           defaultValue={item.unsellable_quantity}
+        //           onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
+        //           size="small"
+        //         /> :
+        //         <InputNumber
+        //           // defaultValue={item.unsellable_quantity}
+        //           onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
+        //           size="small"
+        //         />
+        //     )
+        //   }
+        // }
       ]
     },
-    {
-      headerName: 'Location',
-      field: 'bundle_cost',
-      width: 190,
-      cellRendererFramework: ({ data }) => {
-        const { vendoritem_id } = data || {};
-        const { locations, objectsArr } = this.props;
-        const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
-        const defaultLocation = item && item.location_id ? locations.find(({ id }) => id === item.location_id) : '';
-        const locat = locations && locations.map(({ pallet, row, id, warehouse_id }, index) => {
-          return <Option key={index} value={`${id}-${warehouse_id}`}>{pallet}{row}</Option>
-        })
+    // {
+    //   headerName: 'Location',
+    //   field: 'bundle_cost',
+    //   width: 190,
+    //   cellRendererFramework: ({ data }) => {
+    //     const { vendoritem_id } = data || {};
+    //     const { locations, objectsArr } = this.props;
+    //     const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
+    //     const defaultLocation = item && item.location_id ? locations.find(({ id }) => id === item.location_id) : '';
+    //     const locat = locations && locations.map(({ pallet, row, id, warehouse_id }, index) => {
+    //       return <Option key={index} value={`${id}-${warehouse_id}`}>{pallet}{row}</Option>
+    //     })
 
-        return (
-          defaultLocation ?
-            <Select
-              style={{ width: '95%', marginRight: 5 }}
-              defaultValue={defaultLocation ? `${defaultLocation.pallet}${defaultLocation.row}` : 'Pick A Location'}
-              placeholder='Pick A Location'
-              size="small"
-              onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
-              allowClear
-            >
-              {locat}
-            </Select>
-            :
-            <Select
-              style={{ width: '95%', marginRight: 5 }}
-              placeholder='Pick A Location'
-              size="small"
-              onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
-              allowClear
-            >
-              {locat}
-            </Select>
-        )
-      }
-    },
+    //     return (
+    //       defaultLocation ?
+    //         <Select
+    //           style={{ width: '95%', marginRight: 5 }}
+    //           defaultValue={defaultLocation ? `${defaultLocation.pallet}${defaultLocation.row}` : 'Pick A Location'}
+    //           placeholder='Pick A Location'
+    //           size="small"
+    //           onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
+    //           allowClear
+    //         >
+    //           {locat}
+    //         </Select>
+    //         :
+    //         <Select
+    //           style={{ width: '95%', marginRight: 5 }}
+    //           placeholder='Pick A Location'
+    //           size="small"
+    //           onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
+    //           allowClear
+    //         >
+    //           {locat}
+    //         </Select>
+    //     )
+    //   }
+    // },
     {
       headerName: 'Actions',
       width: 120,
@@ -184,8 +197,11 @@ class AddToInternalStorageGrid extends Component {
 
 
   seeHistoryButtonClicked = (data) => {
-    console.log('the save Button History is clicked')
-    this.setState({ seeHistoryButton: true })
+    const { getSavedHistory } = this.props || {};
+    const { id } = data || {}
+    getSavedHistory(id).then(() => {
+      this.setState({ seeHistoryButton: true, selectedPendingPoId: id })
+    })
   }
 
   locationChangeHandler = (value, feild, vendoritem_id) => {
@@ -215,23 +231,27 @@ class AddToInternalStorageGrid extends Component {
     })
   }
 
-  addLocation = (userId, rowId) => {
-    const { form, saveNewLocation, getLocations, getPendingPoIndexes } = this.props
-    const { validateFieldsAndScroll } = form;
-    validateFieldsAndScroll((err, values) => {
-      if (err) return;
-      const { pallet, row } = values;
+  addLocation = (locationPallet, locationRow, userId) => {
+    let row, pallet;
+    pallet = locationPallet,
+      row = locationRow;
 
-      saveNewLocation({ row, pallet, userId }).then((payload) => {
-        const { isAdded } = payload || {};
-        if (isAdded) {
-          this.closeModal();
-          getLocations(userId).then(() => {
-            this.gridApi.refreshCells({ column: 'Location', force: true })
-          })
-        }
-      })
+    const { form, saveNewLocation, getLocations, getPendingPoIndexes } = this.props
+    // const { validateFieldsAndScroll } = form;
+    // validateFieldsAndScroll((err, values) => {
+    // if (err) return;
+    // const { pallet, row } = values;
+
+    saveNewLocation({ row, pallet, userId }).then((payload) => {
+      const { isAdded } = payload || {};
+      if (isAdded) {
+        this.closeModal();
+        getLocations(userId).then(() => {
+          this.gridApi.refreshCells({ column: 'Location', force: true })
+        })
+      }
     })
+    // })
   };
 
   addToInternalStorage = (userId, rowId) => {
@@ -246,7 +266,8 @@ class AddToInternalStorageGrid extends Component {
 
 
   closeHistoryModal = () => {
-    this.setState({ seeHistoryButton: false })
+    this.setState({ seeHistoryButton: false });
+
   }
 
 
@@ -258,7 +279,6 @@ class AddToInternalStorageGrid extends Component {
     const { user } = vendor || {}
     const { id: userId } = user || {}
     const { openModal } = this.state;
-    const { getFieldDecorator } = form;
 
     return (
       <div id="mainDivForAddToInternalStorageGrid-base">
@@ -274,7 +294,7 @@ class AddToInternalStorageGrid extends Component {
           visible={addToWorkModalOpen}
           destroyOnClose={true}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          {/* <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <h4>Add Item to Locations against the Po # {po_code ? po_code : po_name}</h4>
             <Tooltip title="Add new Location">
               <Button
@@ -287,7 +307,7 @@ class AddToInternalStorageGrid extends Component {
                 <Icon type="plus-circle" />
               </Button>
             </Tooltip>
-          </div>
+          </div> */}
           <Spin tip='Loading...' spinning={fetchingInternalStorageLocations} style={{ paddingTop: '2rem' }}>
             <div className='ag-theme-balham' style={{ height: 'calc(100vh - 160px)' }}>
               <AgGridReact
@@ -322,12 +342,13 @@ class AddToInternalStorageGrid extends Component {
             closeHistoryModal={this.closeHistoryModal}
             {...this.state}
             {...this.props}
+            saveNewLocations={(locationPallet, locationRow, user_id) => this.addLocation(locationPallet, locationRow, user_id)}
           />
-          <Modal
+          {/* <Modal
             title="Add Locations"
             destroyOnClose={true}
             visible={openModal}
-            onOk={() => this.addLocation(userId, rowId)}
+            // onOk={() => this.addLocation(userId)}
             onCancel={this.closeModal}
             closable={false}
             okText="Add Location"
@@ -369,7 +390,7 @@ class AddToInternalStorageGrid extends Component {
                 </div>
               </Form>
             </div>
-          </Modal>
+          </Modal> */}
         </Drawer>
       </div>
     )
@@ -377,4 +398,4 @@ class AddToInternalStorageGrid extends Component {
 }
 
 
-export default Form.create({ name: 'add-locations' })(AddToInternalStorageGrid);
+export default AddToInternalStorageGrid;

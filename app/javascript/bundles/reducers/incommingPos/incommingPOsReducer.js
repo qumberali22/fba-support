@@ -5,6 +5,8 @@ const initialState = {
   fetchingStats: false,
   fetchingForArrivedData: false,
   fetchingInternalStorageLocations: false,
+  fetchingForHistories: false,
+  location_items: [],
   pagination: {
     page: 1,
     perPage: 25,
@@ -28,6 +30,26 @@ const initialState = {
 
 const incommingPOs = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'GET_SAVED_HISTORIES_REQUEST': {
+      return {
+        ...state,
+        fetchingForHistories: true
+      }
+    }
+    case 'GET_SAVED_HISTORIES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingForHistories: false
+      }
+    }
+    case 'GET_SAVED_HISTORIES_FAILED': {
+      return {
+        ...state,
+        fetchingForHistories: false
+      }
+    }
     case 'STATE_PERSIST': {
       return {
         ...state,

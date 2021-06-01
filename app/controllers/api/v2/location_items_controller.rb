@@ -17,13 +17,13 @@ class Api::V2::LocationItemsController < ActionController::API
   def destroy
     @location_item = LocationItem.find(params[:id])
     @location_item.destroy
-    response = {success: true, message: "Deleted Successfully!"}
+    render json: {success: true, message: "Deleted Successfully!"}
   end
 
   private
 
   def update_params
-    params[:location_item] = JSON.parse(params[:location_item] rescue params[:location_item])
+    params[:location_item] = JSON.parse params[:location_item] rescue params[:location_item]
     params.require(:pending_po_index).permit(
       :sellable_quantity,
       :unsellable_quantity,
