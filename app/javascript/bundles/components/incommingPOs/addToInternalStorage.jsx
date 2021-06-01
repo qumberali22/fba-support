@@ -266,8 +266,9 @@ class AddToInternalStorageGrid extends Component {
 
 
   closeHistoryModal = () => {
+    const { pending_po_index_id, getPendingPoIndexes } = this.props;
     this.setState({ seeHistoryButton: false });
-
+    getPendingPoIndexes(pending_po_index_id)
   }
 
 
@@ -308,8 +309,8 @@ class AddToInternalStorageGrid extends Component {
               </Button>
             </Tooltip>
           </div> */}
-          <Spin tip='Loading...' spinning={fetchingInternalStorageLocations} style={{ paddingTop: '2rem' }}>
-            <div className='ag-theme-balham' style={{ height: 'calc(100vh - 160px)' }}>
+          <Spin tip='Loading...' spinning={fetchingInternalStorageLocations} style={{ paddingTop: '2.5rem' }}>
+            <div className='ag-theme-balham' style={{ height: 'calc(100vh - 85px)', paddingTop: '1.5rem' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
@@ -326,7 +327,7 @@ class AddToInternalStorageGrid extends Component {
                 defaultColDef={this.defaultColDef}
               />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem', marginRight: '6rem' }}>
+            {/* <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem', marginRight: '6rem' }}>
               <Tooltip title={disableAddToInternalStorage ? "Sellable and Location feild is require.Please fill these feilds." : ""}>
                 <Button
                   disabled={disableAddToInternalStorage}
@@ -336,7 +337,7 @@ class AddToInternalStorageGrid extends Component {
                   Add to Internal Storage
               </Button>
               </Tooltip>
-            </div>
+            </div> */}
           </Spin>
           <HistoryModal
             closeHistoryModal={this.closeHistoryModal}

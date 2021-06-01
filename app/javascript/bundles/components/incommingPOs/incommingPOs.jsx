@@ -21,7 +21,8 @@ class IncommingPosComponent extends Component {
     addToWorkModalOpen: false,
     addToInternalStorageGridData: [],
     locationsForSecondGrid: [],
-    openArrivalModal: false
+    openArrivalModal: false,
+    pending_po_index_id: ''
   }
 
   markAsReceiveHandler = (poId, po_code, data) => {
@@ -180,6 +181,7 @@ class IncommingPosComponent extends Component {
     const { getLocations, getPendingPoIndexes } = this.props
     const { pending_pos, vendor, id } = data || {};
     const { user } = vendor || {};
+    this.setState({ pending_po_index_id: id })
     getPendingPoIndexes(id)
     getLocations(user.id).then((res) => {
       const { payload } = res || {};
@@ -291,6 +293,23 @@ class IncommingPosComponent extends Component {
                   }
                 </Select>
 
+                <Select
+                  key='1'
+                  style={{ width: '20rem', marginRight: 5 }}
+                  placeholder='Search By Users'
+                  onChange={this.handleRoleFilter}
+                  allowClear
+                >
+                  {
+                    addresses.map((item) => {
+                      const { title, id } = item;
+                      return (
+                        <Option key={id} value={id}>{title}</Option>
+                      );
+                    })
+                  }
+                </Select>
+
                 <Input
                   suffix={
                     <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
@@ -359,6 +378,7 @@ class IncommingPosComponent extends Component {
           {...this.state}
           {...this.props}
           // closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
+          pending_po_index_id={this.state.pending_po_index_id}
           closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
         />
         <ArrivalModal
