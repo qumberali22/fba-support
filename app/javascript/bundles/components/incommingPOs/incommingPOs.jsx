@@ -256,7 +256,6 @@ class IncommingPosComponent extends Component {
     const { setFilter, getAddresses } = this.props;
     setFilter('user_id', userId);
     getAddresses();
-
   }
 
   render() {
