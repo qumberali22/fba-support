@@ -37,7 +37,7 @@ class LocationItem < ApplicationRecord
   belongs_to :outbound_shipment, optional: true
   after_create :generate_invoice_and_invoice_items
 
-  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
+  # validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
   has_one :staging_inventory, as: :stageable
   has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
 
