@@ -14,6 +14,12 @@ class Api::V2::LocationItemsController < ActionController::API
     render json: response
   end
 
+  def destroy
+    @location_item = LocationItem.find(params[:id])
+    @location_item.destroy
+    response = {success: true, message: "Deleted Successfully!"}
+  end
+
   private
 
   def update_params

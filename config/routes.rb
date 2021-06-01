@@ -379,7 +379,7 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :location_items, only: [:index, :create, :update]
+      resources :location_items, only: [:index, :create, :update, :destroy]
 
       resources :storage_invoices do
         member do
