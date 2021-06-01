@@ -127,7 +127,7 @@ class HistoryModal extends Component {
                   {
                     getFieldDecorator('un_sellableQuantity', {
                       rules: [
-                        { required: true, message: 'Please Enter the UnSellable Quantity' },
+                        { required: false, message: 'Please Enter the UnSellable Quantity' },
                         { validator: this.validateQuantities }
                       ]
                     })(
