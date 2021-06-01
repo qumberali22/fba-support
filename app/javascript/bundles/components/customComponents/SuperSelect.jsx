@@ -137,7 +137,7 @@ class SuperSelect extends PureComponent {
       this.prevTop = offsetTop;
       if (
         offsetTop >
-          this.scrollEle.scrollTop + DROPDOWN_HEIGHT - this.ITEM_HEIGHT + 10 &&
+        this.scrollEle.scrollTop + DROPDOWN_HEIGHT - this.ITEM_HEIGHT + 10 &&
         isDown
       ) {
         this.scrollEle.scrollTo(0, this.scrollTop + this.ITEM_HEIGHT);
@@ -257,6 +257,8 @@ class SuperSelect extends PureComponent {
 
   filterOption = (v, option) => {
     const filterProps = this.props.optionFilterProp || "value";
+    console.log('this is the filter Prosp: ', filterProps);
+    console.log('.........: ', `${option.props[filterProps].toLowerCase()}`);
     return `${option.props[filterProps].toLowerCase()}`.indexOf(v.toLowerCase()) >= 0;
   };
 
@@ -327,9 +329,8 @@ class SuperSelect extends PureComponent {
         id={this.id}
         onSearch={this.onSearch}
         onChange={this.onChange}
-        dropdownClassName={`${this.dropdownClassName} ${
-          dropdownClassName || ""
-        }`}
+        dropdownClassName={`${this.dropdownClassName} ${dropdownClassName || ""
+          }`}
         optionLabelProp={optionLabelProp}
         dropdownStyle={dropdownStyle}
         onDropdownVisibleChange={this.onDropdownVisibleChange}

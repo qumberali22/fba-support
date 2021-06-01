@@ -11,8 +11,9 @@ const { TabPane } = Tabs;
 class Grid extends Component {
 
   componentDidMount() {
-    const { getAddresses, getReceivingStats, getUsers } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getAllUsers } = this.props;
     getAddresses();
+    getAllUsers();
     getReceivingStats();
     getUsers();
   }
