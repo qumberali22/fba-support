@@ -286,7 +286,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     filters.each do |filter|
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
-      pending_po_indices = pending_po_indices.joins(vendor: :user).where(vendors: {users: { id: filter[:field] }}) if filter[:field] == "user_id" && filter[:value]
+      pending_po_indices = pending_po_indices.joins(vendor: :user).where(vendors: {users: { id: filter[:value] }}) if filter[:field] == "user_id" && filter[:value]
     end
     pending_po_indices = pending_po_indices.order(:expected_delivery_at).sort_by { |p| p.expected_delivery_at.nil?  ? 1 : 0 }
 
