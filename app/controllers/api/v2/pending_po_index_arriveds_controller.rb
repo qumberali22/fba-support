@@ -8,7 +8,7 @@ class Api::V2::PendingPoIndexArrivedsController < ActionController::API
     filters = params[:filters_hash][:filters] || []
 
     filters.each do |filter|
-      pending_po_index_arriveds = pending_po_index_arriveds.joins(:user).where(vendors: {users: { id: filter[:value] }}) if filter[:field] == "user_id" && filter[:value]
+      pending_po_index_arriveds = pending_po_index_arriveds.where(user_id: filter[:value]) if filter[:field] == "user_id" && filter[:value]
     end
     render json: {
       success: true,
