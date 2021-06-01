@@ -497,5 +497,37 @@ export const getSavedHistory = (id) => (dispatch, getState) => {
     })
     return dispatch({ type: 'GET_SAVED_HISTORIES_FAILED' })
   })
+}
 
+
+export const getAllUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_ALL_USERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/receiving_users'
+  }).then(({ data }) => {
+    const { success, users, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_ALL_USERS_SUCCESS', payload: { allusers: users } });
+    } else {
+      notification.error({
+        message: 'GET ALL USERS',
+        description: message || 'Failed',
+        top: 65
+      })
+      return dispatch({ type: 'GET_ALL_USERS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'GET ALL USERS',
+      description: message || error.message || 'Failed',
+      top: 65
+    })
+    return dispatch({ type: 'GET_ALL_USERS_FAILED' })
+
+  })
 }

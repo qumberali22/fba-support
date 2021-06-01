@@ -6,6 +6,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 import AddToInternalStorageGrid from './addToInternalStorage';
 import ArrivalModal from './ArrivalModal';
+import SuperSelect from '../customComponents/SuperSelect';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -250,9 +251,31 @@ class IncommingPosComponent extends Component {
     resetPersistedState();
   }
 
+
+  selectUserHandler = (userId) => {
+    console.log('this is the userId: ', userId);
+    const { setFilter, getAddresses } = this.props;
+    setFilter('user_id', userId);
+    getAddresses();
+
+  }
+
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total, allusers } = this.props;
     const { openArrivalModal, modalData } = this.state || {};
+
+
+    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
 
 
 
@@ -278,7 +301,7 @@ class IncommingPosComponent extends Component {
 
                 <Select
                   key='1'
-                  style={{ width: '20rem', marginRight: 5 }}
+                  style={{ width: '18rem', marginRight: 5 }}
                   placeholder='Search By Address'
                   onChange={this.handleRoleFilter}
                   allowClear
@@ -292,22 +315,16 @@ class IncommingPosComponent extends Component {
                     })
                   }
                 </Select>
-
                 <Select
-                  key='1'
-                  style={{ width: '20rem', marginRight: 5 }}
-                  placeholder='Search By Users'
-                  onChange={this.handleRoleFilter}
+                  key="3"
+                  style={{ width: '18rem', marginRight: 5 }}
                   allowClear
+                  showSearch
+                  optionFilterProp="label"
+                  placeholder="Search By Users"
+                  onChange={this.selectUserHandler}
                 >
-                  {
-                    addresses.map((item) => {
-                      const { title, id } = item;
-                      return (
-                        <Option key={id} value={id}>{title}</Option>
-                      );
-                    })
-                  }
+                  {usersList}
                 </Select>
 
                 <Input
