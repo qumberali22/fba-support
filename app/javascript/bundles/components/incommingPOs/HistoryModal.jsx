@@ -93,7 +93,7 @@ class HistoryModal extends Component {
     return (
       <Modal
         width="70%"
-        title="History Modal"
+        title="Receive History"
         destroyOnClose={true}
         visible={seeHistoryButton}
         okText="Add To History"
