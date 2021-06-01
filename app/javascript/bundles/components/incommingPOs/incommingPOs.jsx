@@ -253,7 +253,6 @@ class IncommingPosComponent extends Component {
 
 
   selectUserHandler = (userId) => {
-    console.log('this is the userId: ', userId);
     const { setFilter, getAddresses } = this.props;
     setFilter('user_id', userId);
     getAddresses();
@@ -286,62 +285,62 @@ class IncommingPosComponent extends Component {
           title="Incomming POS"
           extra={
             [
-              <div style={{ display: "flex", marginRight: '2rem' }}>
-                <Tooltip title="Add to Arrival" >
-                  <Button
-                    type="primary"
-                    onClick={() => this.setState({ openArrivalModal: true })}
-                    style={{ marginRight: 5 }}
-                  >
-                    <FontAwesomeIcon
-                      icon='warehouse'
-                    />
-                  </Button>
-                </Tooltip>
-
-                <Select
-                  key='1'
-                  style={{ width: '18rem', marginRight: 5 }}
-                  placeholder='Search By Address'
-                  onChange={this.handleRoleFilter}
-                  allowClear
+              // <div style={{ display: "flex", marginRight: '2rem' }}>
+              <Tooltip title="Add to Arrival" >
+                <Button
+                  type="primary"
+                  onClick={() => this.setState({ openArrivalModal: true })}
+                  style={{ marginRight: 5 }}
                 >
-                  {
-                    addresses.map((item) => {
-                      const { title, id } = item;
-                      return (
-                        <Option key={id} value={id}>{title}</Option>
-                      );
-                    })
-                  }
-                </Select>
-                <Select
-                  key="3"
-                  style={{ width: '18rem', marginRight: 5 }}
-                  allowClear
-                  showSearch
-                  optionFilterProp="label"
-                  placeholder="Search By Users"
-                  onChange={this.selectUserHandler}
-                >
-                  {usersList}
-                </Select>
+                  <FontAwesomeIcon
+                    icon='warehouse'
+                  />
+                </Button>
+              </Tooltip>,
 
-                <Input
-                  suffix={
-                    <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
-                      <Icon type="question-circle" />
-                    </Tooltip>
-                  }
-                  key='2'
-                  placeholder="Search"
-                  style={{ width: '20rem', marginRight: 5 }}
-                  onChange={(e) => {
-                    e.persist();
-                    this.setKeywordFilter(e);
-                  }}
-                />
-              </div>
+              <Select
+                key='1'
+                style={{ width: '18rem', marginRight: 5 }}
+                placeholder='Search By Address'
+                onChange={this.handleRoleFilter}
+                allowClear
+              >
+                {
+                  addresses.map((item) => {
+                    const { title, id } = item;
+                    return (
+                      <Option key={id} value={id}>{title}</Option>
+                    );
+                  })
+                }
+              </Select>,
+              <Select
+                key="3"
+                style={{ width: '18rem', marginRight: 5 }}
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder="Search By Users"
+                onChange={this.selectUserHandler}
+              >
+                {usersList}
+              </Select>,
+
+              <Input
+                suffix={
+                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+                key='2'
+                placeholder="Search"
+                style={{ width: '20rem', marginRight: 5 }}
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+              />
+              // </div>
             ]
           }
         />

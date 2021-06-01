@@ -1,7 +1,11 @@
 import React, { Component, Fragment } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button, Icon } from 'antd'
+import { PageHeader, Spin, Row, Col, Pagination, Button, Icon, Select } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment'
+
+
+const { Option } = Select
+
 class Arrivals extends Component {
 
   componentDidMount() {
@@ -105,13 +109,49 @@ class Arrivals extends Component {
     getArrivedData();
   }
 
+
+
+  seleUserHandler = (userId) => {
+    const { setFilter, getArrivedData } = this.props;
+    setFilter('user_id', userId);
+    getArrivedData();
+  }
+
   render() {
-    const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData } = this.props || {};
+    const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData, allusers } = this.props || {};
+
+    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
+
+
     return (
       <div id="incomming-pos" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '55px', paddingLeft: '3rem' }}
           title="Arrived In"
+          extra={[
+            <Select
+              style={{ width: '20rem', marginRight: '1rem' }}
+              placeholder="Search By Users"
+              key="1"
+              optionFilterProp="label"
+              allowClear
+              showSearch
+              onChange={this.seleUserHandler}
+
+            >
+              {usersList}
+            </Select>
+          ]}
         />
         <div style={{ height: 'calc((100% - 55px) - 32px)', padding: '0 2rem' }}>
           <Spin tip="Loading ....." spinning={fetchingForArrivedData} size="large">

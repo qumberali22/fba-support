@@ -69,9 +69,8 @@ class HistoryModal extends Component {
   saveNewLocation = (userId) => {
     const { saveNewLocations } = this.props;
     const { locationPallet, locationRow } = this.state
-    saveNewLocations(locationPallet, locationRow, userId).then(() => {
-      this.setState({ locationPallet: '', locationRow: '' })
-    })
+    saveNewLocations(locationPallet, locationRow, userId);
+    this.setState({ locationPallet: '', locationRow: '' })
   }
 
   editGridData = (data) => {
@@ -146,6 +145,7 @@ class HistoryModal extends Component {
                   style={{ width: '100%', marginRight: 5 }}
                   placeholder='Pick A Location'
                   onChange={(value) => this.locationChangeHandler(value)}
+                  value={this.state.locationSelected}
                   allowClear
                 >
                   {locat}
@@ -181,7 +181,7 @@ class HistoryModal extends Component {
                 <div style={{ width: '50%', marginLeft: '0.5rem' }}>
                   <Input
                     addonBefore="Pallet"
-                    defaultValue={locationPallet}
+                    value={locationPallet}
                     width="100%"
                     onChange={(e) => this.locationAddHandler(e, 'locationPallet')}
                   />
@@ -190,7 +190,7 @@ class HistoryModal extends Component {
                   <Input
                     addonBefore="Pallet"
                     width="100%"
-                    defaultValue={locationRow}
+                    value={locationRow}
                     onChange={(e) => this.locationAddHandler(e, 'locationRow')}
                   />
                 </div>
@@ -200,15 +200,8 @@ class HistoryModal extends Component {
                 <Button
                   type="primary"
                   loading={false}
+                  disabled={(locationPallet.trim() == '' || locationRow.trim() == '') ? true : false}
                   onClick={() => this.saveNewLocation(userId)}
-                // () => {
-
-                // this.setState({ locationPallet: '', locationRow: '' })
-                // return saveNewLocations(locationPallet, locationRow, userId)
-                // .then(() => (
-                //   this.setState({ locationPallet: '', locationRow: '' })
-                // ))
-                // }}
                 >
                   Add Location
                 </Button>

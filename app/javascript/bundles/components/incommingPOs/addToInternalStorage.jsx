@@ -198,10 +198,9 @@ class AddToInternalStorageGrid extends Component {
 
   seeHistoryButtonClicked = (data) => {
     const { getSavedHistory } = this.props || {};
-    const { id } = data || {}
-    getSavedHistory(id).then(() => {
-      this.setState({ seeHistoryButton: true, selectedPendingPoId: id })
-    })
+    const { id } = data || {};
+    this.setState({ seeHistoryButton: true, selectedPendingPoId: id })
+    getSavedHistory(id);
   }
 
   locationChangeHandler = (value, feild, vendoritem_id) => {

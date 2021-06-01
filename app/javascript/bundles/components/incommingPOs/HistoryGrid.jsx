@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { Spin, Input, Tooltip, Button, Select, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react'
 import moment from 'moment';
+import { isEmpty } from 'lodash'
 
 
 const { Group } = Input
@@ -23,47 +24,16 @@ class HistoryGrid extends Component {
       if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
         const quantity = Number(params.newValue);
         if (quantity >= 0) {
-          if (columnName == 'unsellable_quantity') {
-            data.sellable_quantity = quantity;
-            editHistoryGridColumns(id, quantity, 'sellable_quantity');
-          }
-          // else {
-          //   data.unsellable_quantity = quantity
-          //   editHistoryGridColumns(id, quantity, 'unsellable_quantity');
-          // }
-          isValueChanged = true;
-          return isValueChanged;
-        } else {
-          notification.error({
-            message: "INVALID VALUE",
-            top: 65,
-          });
-          isValueChanged = false;
-          return isValueChanged;
-        }
-      }
-    }
-  }
-
-
-  setSellableValue = (params, columnName) => {
-    let isValueChanged = false
-    const { data } = params;
-    const { id } = data || {};
-    const { editHistoryGridColumns } = this.props;
-
-    if (params.newValue != params.oldValue) {
-      if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
-        const quantity = Number(params.newValue);
-        if (quantity >= 0) {
           if (columnName == 'sellable_quantity') {
+            console.log('in sellable quantity')
             data.sellable_quantity = quantity;
             editHistoryGridColumns(id, quantity, 'sellable_quantity');
           }
-          // else {
-          //   data.unsellable_quantity = quantity
-          //   editHistoryGridColumns(id, quantity, 'unsellable_quantity');
-          // }
+          else {
+            console.log('in un-sellable quantity')
+            data.unsellable_quantity = quantity
+            editHistoryGridColumns(id, quantity, 'unsellable_quantity');
+          }
           isValueChanged = true;
           return isValueChanged;
         } else {
@@ -76,13 +46,7 @@ class HistoryGrid extends Component {
         }
       }
     }
-
   }
-
-
-
-
-
 
 
   columnDefinitions = [
@@ -97,28 +61,42 @@ class HistoryGrid extends Component {
         {
           headerName: 'Sellable',
           field: 'sellable_quantity',
-          editabale: true,
-          valueSetter: (params) => this.setSellableValue(params, 'sellable_quantity'),
-          cellRendererFramework: ({ value }) => {
+          editable: ({ data }) => {
+            const { outbound_shipment_id } = data || {}
+            outbound_shipment_id ? false : true
+          },
+          valueSetter: (params) => this.setValue(params, 'sellable_quantity'),
+          cellRendererFramework: ({ value, data }) => {
+            const { outbound_shipment_id } = data || {};
             return (
-              <div>
+              outbound_shipment_id == null ? <div>
                 {value || 'N/A'}
                 <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-              </div>
+              </div> :
+                <div>
+                  {value || 'N/A'}
+                </div>
             )
           }
         },
         {
           headerName: 'Un-Sellable',
           field: 'unsellable_quantity',
-          editable: true,
+          editable: ({ data }) => {
+            const { outbound_shipment_id } = data || {}
+            outbound_shipment_id ? false : true
+          },
           valueSetter: (params) => this.setValue(params, 'unsellable_quantity'),
-          cellRendererFramework: ({ value }) => {
+          cellRendererFramework: ({ value, data }) => {
+            const { outbound_shipment_id } = data || {};
             return (
-              <div>
+              outbound_shipment_id == null ? <div>
                 {value || 'N/A'}
                 <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-              </div>
+              </div> :
+                <div>
+                  {value || 'N/A'}
+                </div>
             )
           }
         }
@@ -127,26 +105,41 @@ class HistoryGrid extends Component {
     {
       headerName: 'Location',
       field: '',
-      eidtable: true,
+      editable: true,
       cellRendererFramework: ({ value, data }) => {
         const { locat } = this.props;
 
-        const { location, id } = data || {};
+        const { location, id, outbound_shipment_id } = data || {};
+
         const { pallet, row } = location || {};
         const locationToShow = pallet || row ? `${pallet}${row}` : '';
 
-        return (
-          <Select
-            size="small"
-            style={{ width: '100%', marginRight: 5 }}
-            placeholder='Pick A Location'
-            onChange={(value) => this.locationChangeHandler(value, id)}
-            allowClear
-            defaultValue={locationToShow}
-          >
-            {locat}
-          </Select>
-        )
+        if (outbound_shipment_id == null) {
+          return (
+            <Select
+              size="small"
+              style={{ width: '100%', marginRight: 5 }}
+              placeholder='Pick A Location'
+              allowClear
+              onChange={(value) => this.locationChangeHandler(value, id)}
+              defaultValue={locationToShow}
+            >
+              {locat}
+            </Select>
+          )
+        } else {
+          return (
+            <Select
+              size="small"
+              style={{ width: '100%', marginRight: 5 }}
+              placeholder='Pick A Location'
+              allowClear
+              defaultValue={locationToShow}
+            >
+              {locat}
+            </Select>
+          )
+        }
       }
     },
     {
@@ -159,7 +152,7 @@ class HistoryGrid extends Component {
         return (
           <Group>
             {
-              <Tooltip title="Delete History">
+              <Tooltip title={tooltip}>
                 <Button
                   disabled={!(outbound_shipment_id === null)}
                   size="small"
@@ -168,14 +161,6 @@ class HistoryGrid extends Component {
                 />
               </Tooltip>
             }
-            <Tooltip title="Edit History">
-              <Button
-                size="small"
-                icon="edit"
-                onClick={() => this.editDataHandler(data)}
-              />
-
-            </Tooltip>
           </Group>
         )
 

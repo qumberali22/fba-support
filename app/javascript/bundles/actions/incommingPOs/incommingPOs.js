@@ -404,25 +404,51 @@ export const updateTrackingNumber = (pending_po_index_arriveds_id, tracking_numb
 }
 
 export const editHistoryGridColumns = (id, quantity, quantityType) => (dispatch) => {
-  let params = {}
+  let params = {
+    location_item: {}
+  };
 
   if (quantityType == 'sellable_quantity') {
-    params['sellable_quantity'] = quantity
+    params.location_item['sellable_quantity'] = quantity
   } else if (quantityType == 'unsellable_quantity') {
-    params['unsellable_quantity'] = quantity;
+    params.location_item['unsellable_quantity'] = quantity;
   } else {
-    params['location_id'] = quantity;
+    params.location_item['location_id'] = quantity;
   }
 
-  // dispatch({type: 'UPDATE_HISTORY_MODAL'});
+  dispatch({ type: 'UPDATE_LOCATION_ITEM_REQUEST' });
   return axios({
     method: 'PUT',
     url: `/api/v2/location_items/${id}`,
     params
   }).then(({ data }) => {
-    console.log('this is the data: ', data);
+    const { message, success } = data || {}
+    if (success) {
+      notification.success({
+        message: 'LOCATION ITEM HISTORY',
+        description: message || 'Updated Successfully',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATE_LOCATION_ITEM_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'LOCATION ITEM HISTORY',
+        description: message || 'Failed to update',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
+    }
   }).catch((error) => {
-    console.log('this is the error: ', error)
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'LOCATION ITEM HISTORY',
+      description: message || 'Failed to update',
+      top: 65
+    })
+    return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
   })
 }
 
@@ -465,8 +491,6 @@ export const deleteLocationItems = (id) => (dispatch) => {
 
 
 
-
-
 export const getSavedHistory = (id) => (dispatch, getState) => {
 
   dispatch({ type: 'GET_SAVED_HISTORIES_REQUEST' })
@@ -498,7 +522,6 @@ export const getSavedHistory = (id) => (dispatch, getState) => {
     return dispatch({ type: 'GET_SAVED_HISTORIES_FAILED' })
   })
 }
-
 
 export const getAllUsers = () => (dispatch) => {
   dispatch({ type: 'GET_ALL_USERS_REQUEST' });
