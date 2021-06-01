@@ -1,12 +1,21 @@
 import React, { Component, Fragment } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button, Icon, Select } from 'antd'
+import { PageHeader, Spin, Row, Col, Pagination, Button, Icon, Select, Input, Tooltip } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment'
-
+import AddToInternalStorageGrid from './addToInternalStorage';
 
 const { Option } = Select
+const { Group } = Input
 
 class Arrivals extends Component {
+
+
+  state = {
+    addToWorkModalOpen: false,
+    addToInternalStorageGridData: [],
+    locationsForSecondGrid: [],
+    pending_po_index_id: ''
+  }
 
   componentDidMount() {
     const { getArrivedData } = this.props;
@@ -14,7 +23,7 @@ class Arrivals extends Component {
   }
 
   defaultColDef = {
-    resizable: true
+    resizable: true,
   }
 
 
@@ -83,8 +92,47 @@ class Arrivals extends Component {
         },
       ]
     },
+    {
+      headerName: 'Actions',
+      width: 120,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        const { pending_po_index } = data || {};
+        const { po_code, po_name } = pending_po_index || {};
+        return (
+          <Group>
+            {
+              po_code ?
+                <Tooltip title="Add to Internal Storage">
+                  <Button
+                    icon="unordered-list"
+                    size="small"
+                    onClick={() => this.openPendingPoDrawer(data)}
+                  />
+                </Tooltip> : null
+            }
+          </Group>
 
+        )
+      }
+    }
   ]
+
+  openPendingPoDrawer = (data) => {
+    const { getLocations, getPendingPoIndexes } = this.props
+    const { pending_pos, user, id, } = data || {};
+    this.setState({ pending_po_index_id: id })
+    getPendingPoIndexes(id)
+    getLocations(user.id).then((res) => {
+      const { payload } = res || {};
+      const { locations } = payload || {};
+      this.setState({
+        addToWorkModalOpen: true,
+        addToInternalStorageGridData: data,
+        locationsForSecondGrid: locations
+      })
+    })
+  }
 
   gridReady = (params) => {
     window.grid = params;
@@ -116,6 +164,16 @@ class Arrivals extends Component {
     setFilter('user_id', userId);
     getArrivedData();
   }
+
+
+  closeInternalStorageDrawer = () => {
+    const { resetPersistedState } = this.props;
+    this.setState({
+      addToWorkModalOpen: false
+    });
+    resetPersistedState();
+  }
+
 
   render() {
     const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData, allusers } = this.props || {};
@@ -199,6 +257,13 @@ class Arrivals extends Component {
             </Row>
           </div>
         </div>
+
+        <AddToInternalStorageGrid
+          {...this.state}
+          {...this.props}
+          pending_po_index_id={this.state.pending_po_index_id}
+          closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
+        />
       </div>
     )
   }

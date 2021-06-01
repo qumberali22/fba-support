@@ -25,12 +25,10 @@ class HistoryGrid extends Component {
         const quantity = Number(params.newValue);
         if (quantity >= 0) {
           if (columnName == 'sellable_quantity') {
-            console.log('in sellable quantity')
             data.sellable_quantity = quantity;
             editHistoryGridColumns(id, quantity, 'sellable_quantity');
           }
           else {
-            console.log('in un-sellable quantity')
             data.unsellable_quantity = quantity
             editHistoryGridColumns(id, quantity, 'unsellable_quantity');
           }

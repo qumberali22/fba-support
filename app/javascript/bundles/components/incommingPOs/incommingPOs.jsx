@@ -392,7 +392,6 @@ class IncommingPosComponent extends Component {
         <AddToInternalStorageGrid
           {...this.state}
           {...this.props}
-          // closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
           pending_po_index_id={this.state.pending_po_index_id}
           closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
         />
