@@ -27,7 +27,6 @@
 #  index_location_items_on_pending_po_id  (pending_po_id)
 #  index_location_items_on_storeditem_id  (storeditem_id)
 #  index_location_items_on_user_id        (user_id)
-#  unique_location_item                   (location_id,user_id,warehouse_id,storeditem_id,outbound_shipment_id) UNIQUE
 #
 
 class LocationItem < ApplicationRecord

@@ -43,6 +43,9 @@
 #  expected_delivery_at       :datetime
 #  fulfilled_to_work_order    :boolean
 #  po_for_distro              :boolean          default(FALSE)
+#  adjustment_amount          :float(24)
+#  adjustment_reason          :text(65535)
+#  adjustment_date            :datetime
 #
 # Indexes
 #

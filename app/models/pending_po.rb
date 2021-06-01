@@ -21,7 +21,6 @@
 #  warehouse_invoiced_unit_cost :decimal(11, 2)   default(0.0)
 #  status_date                  :datetime
 #  status                       :integer          default("")
-#  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
 #  bundle_quantity              :integer
 #  case_quantity                :integer
@@ -41,6 +40,10 @@
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
 #  deleted_at                   :datetime
+#  fbafee                       :float(24)
+#  prep_fee                     :float(24)
+#  commissiionfee               :float(24)
+#  storage_fee                  :float(24)
 #
 # Indexes
 #
@@ -48,7 +51,6 @@
 #  index_pending_pos_on_deleted_at           (deleted_at)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_invoice_number       (invoice_number)
-#  index_pending_pos_on_location_item_id     (location_item_id)
 #  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
