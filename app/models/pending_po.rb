@@ -290,7 +290,7 @@ class PendingPo < ApplicationRecord
   end
 
   def remaining_qunatity
-    location_items.sum(&:sellable_quantity) - order_quantity
+    order_quantity - location_items.sum(&:sellable_quantity)
   end
 
   def available_quantity
