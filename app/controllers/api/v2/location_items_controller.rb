@@ -24,7 +24,7 @@ class Api::V2::LocationItemsController < ActionController::API
 
   def update_params
     params[:location_item] = JSON.parse params[:location_item] rescue params[:location_item]
-    params.require(:pending_po_index).permit(
+    params.require(:location_item).permit(
       :sellable_quantity,
       :unsellable_quantity,
       :location_id)
