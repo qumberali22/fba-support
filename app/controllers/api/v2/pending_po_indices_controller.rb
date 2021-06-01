@@ -310,7 +310,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
     pending_pos = pending_po_index.pending_pos
 
-    render json: {status: true, pending_po_index: pending_po_index, pending_pos: pending_pos.as_json(pending_po_index__not_required: true, available_quantity_required: params[:sellable_required], methods: [:quantity_present_in_location_items, :remaining_qunatity])}
+    render json: {status: true, pending_po_index: pending_po_index, pending_pos: pending_pos.as_json(all_info: true, pending_po_index__not_required: true, available_quantity_required: params[:sellable_required], methods: [:quantity_present_in_location_items, :remaining_qunatity])}
   end
 
   def mark_as_hide
