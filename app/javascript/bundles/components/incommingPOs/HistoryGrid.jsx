@@ -3,6 +3,7 @@ import { Spin, Input, Tooltip, Button, Select, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react'
 import moment from 'moment';
 import { isEmpty } from 'lodash'
+import { calculateTotalAmount } from '../../actions/utils/generatePDF';
 
 
 const { Group } = Input
@@ -190,12 +191,13 @@ class HistoryGrid extends Component {
 
   render() {
 
-    const { fetchingForHistories, location_items } = this.props || {}
+    const { fetchingForHistories, location_items, addLocations } = this.props || {}
+    const height = addLocations ? 'calc(100vh - 510px)' : 'calc(100vh - 357px)'
 
     return (
       <div>
         <Spin tip='Loading...' spinning={fetchingForHistories} style={{ paddingTop: '2rem' }}>
-          <div className='ag-theme-balham' style={{ height: 'calc(100vh - 330px)' }}>
+          <div className='ag-theme-balham' style={{ height }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}

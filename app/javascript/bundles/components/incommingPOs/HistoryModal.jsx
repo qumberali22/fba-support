@@ -90,6 +90,9 @@ class HistoryModal extends Component {
       return <Option key={index} value={`${id}`}>{pallet}{row}</Option>
     })
 
+    const formValuesHash = form.getFieldsValue();
+    const { sellableQuantity } = formValuesHash;
+
     return (
       <Modal
         width="70%"
@@ -115,7 +118,6 @@ class HistoryModal extends Component {
                       <Input
                         addonBefore="Sellable Quantity"
                         width="90%"
-                        defaultValue="What the hell"
                       />
                     )
                   }
@@ -133,7 +135,6 @@ class HistoryModal extends Component {
                       <Input
                         addonBefore="Un-Sellable Quantity"
                         width="90%"
-                        defaultValue="is this"
                       />
                     )
                   }
@@ -145,7 +146,7 @@ class HistoryModal extends Component {
                   style={{ width: '100%', marginRight: 5 }}
                   placeholder='Pick A Location'
                   onChange={(value) => this.locationChangeHandler(value)}
-                  value={this.state.locationSelected}
+                  value={this.state.locationSelected ? this.state.locationSelected : 'Pick A Location'}
                   allowClear
                 >
                   {locat}
@@ -166,9 +167,9 @@ class HistoryModal extends Component {
           <div style={{ textAlign: 'center', marginTop: '0.5rem' }}>
             <Button
               type="primary"
-              disabled={locationSelected !== '' ? false : true}
+              disabled={(locationSelected !== '' && (sellableQuantity && sellableQuantity !== undefined)) ? false : true}
               onClick={() => this.addItem(userId, selectedPendingPoId)}
-            >Add Item</Button>
+            >Receive Item</Button>
 
           </div>
         </div>
@@ -188,7 +189,7 @@ class HistoryModal extends Component {
                 </div>
                 <div style={{ width: '50%', marginLeft: '0.5rem' }}>
                   <Input
-                    addonBefore="Pallet"
+                    addonBefore="Row"
                     width="100%"
                     value={locationRow}
                     onChange={(e) => this.locationAddHandler(e, 'locationRow')}

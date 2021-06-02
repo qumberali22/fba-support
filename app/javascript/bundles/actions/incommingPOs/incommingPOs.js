@@ -258,11 +258,14 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
     });
 };
 
-export const getPendingPoIndexes = (id) => (dispatch) => {
+export const getPendingPoIndexes = (id, pending_po_id = null) => (dispatch) => {
   dispatch({ type: 'GET_PENDING_POS_ID_REQUEST' })
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${id}/pending_pos`
+    url: `/api/v2/pending_po_indices/${id}/pending_pos`,
+    params: {
+      pending_po_id
+    }
   }).then(({ data }) => {
     const { pending_po_index, status, message, pending_pos } = data || {};
     if (status) {
@@ -276,7 +279,11 @@ export const getPendingPoIndexes = (id) => (dispatch) => {
           warehouse_id: '',    // REMOVE
           storeditem_id: vendoritem_id  // REMOVE
         }
-      })
+      });
+      if (pending_po_id !== null) {
+        return dispatch({ type: 'UPDATE_SINGLE_PO', payload: { pending_pos } });
+
+      }
 
       return dispatch({ type: 'GET_PENDING_POS_ID_SUCCESS', payload: { pending_pos, objectsArr } });
     } else {

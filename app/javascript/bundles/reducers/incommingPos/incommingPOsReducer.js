@@ -143,6 +143,12 @@ const incommingPOs = (state = initialState, action) => {
         ...action.payload,
       }
     }
+    case 'UPDATE_SINGLE_PO': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: false
+      }
+    }
     case 'GET_PENDING_POS_ID_SUCCESS':
     case 'GET_PENDING_POS_ID_FAILED': {
       return {

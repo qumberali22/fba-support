@@ -14,6 +14,8 @@ const formItemLayout = {
     sm: { span: 24 }
   }
 };
+
+let nodeToBeUpdated;
 class AddToInternalStorageGrid extends Component {
 
   state = {
@@ -178,14 +180,14 @@ class AddToInternalStorageGrid extends Component {
       headerName: 'Actions',
       width: 120,
       pinned: 'right',
-      cellRendererFramework: ({ data }) => {
+      cellRendererFramework: ({ data, node }) => {
         return (
           <Group>
-            <Tooltip title="Save History">
+            <Tooltip title="Receive History">
               <Button
                 size="small"
                 icon="unordered-list"
-                onClick={() => this.seeHistoryButtonClicked(data)}
+                onClick={() => this.seeHistoryButtonClicked(data, node)}
               />
             </Tooltip>
           </Group>
@@ -196,9 +198,10 @@ class AddToInternalStorageGrid extends Component {
   ];
 
 
-  seeHistoryButtonClicked = (data) => {
+  seeHistoryButtonClicked = (data, node) => {
     const { getSavedHistory } = this.props || {};
     const { id } = data || {};
+    nodeToBeUpdated = node;
     this.setState({ seeHistoryButton: true, selectedPendingPoId: id })
     getSavedHistory(id);
   }
@@ -267,7 +270,15 @@ class AddToInternalStorageGrid extends Component {
   closeHistoryModal = () => {
     const { pending_po_index_id, getPendingPoIndexes } = this.props;
     this.setState({ seeHistoryButton: false });
-    getPendingPoIndexes(pending_po_index_id)
+    getPendingPoIndexes(pending_po_index_id, this.state.selectedPendingPoId).then(({ payload }) => {
+      const { pending_pos } = payload || {};
+      const { id } = pending_pos[0];
+      nodeToBeUpdated.data = pending_pos[0];
+      this.gridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+      nodeToBeUpdated = undefined
+    })
   }
 
 
@@ -283,6 +294,7 @@ class AddToInternalStorageGrid extends Component {
     return (
       <div id="mainDivForAddToInternalStorageGrid-base">
         <Drawer
+          title="Po Items"
           closable={true}
           style={{
             marginTop: '55px',
@@ -309,7 +321,7 @@ class AddToInternalStorageGrid extends Component {
             </Tooltip>
           </div> */}
           <Spin tip='Loading...' spinning={fetchingInternalStorageLocations} style={{ paddingTop: '2.5rem' }}>
-            <div className='ag-theme-balham' style={{ height: 'calc(100vh - 85px)', paddingTop: '1.5rem' }}>
+            <div className='ag-theme-balham' style={{ height: 'calc(100vh - 137px)', paddingTop: '1.5rem' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
