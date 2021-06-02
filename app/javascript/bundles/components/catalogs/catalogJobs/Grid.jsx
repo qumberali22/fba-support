@@ -367,7 +367,8 @@ class Grid extends React.Component {
   }
   getFields() {
     const { fieldsToMap, productIdentifier, excludedList } = this.state;
-    const { vendors } = this.props;
+    const { vendors,form } = this.props;
+
     const selectOptions = excludedList.map(field => {
       return <Option key={field} value={field}>{field}</Option>
     });
@@ -514,11 +515,11 @@ class Grid extends React.Component {
         </Col>
 
         <Col key='11' span={12}>
-          <Form.Item style={{ marginBottom: '-1px' }} labelCol={{ span: 12, offset: 1 }} label='Include Actual Prep Fees'>
+          <Form.Item labelCol={{lg: { span: 14 }, md: { span: 12 }}} labelAlign="left" label='Include Actual Prep Fees'>
             {getFieldDecorator(`real_prep_fee`, {
               initialValue: false
             })(
-              <Switch />
+              <Switch  />
             )}
           </Form.Item>
         </Col>
@@ -806,7 +807,7 @@ class Grid extends React.Component {
   }
 
   onKeywordFilterChange = (event) => {
-    const { setKeywordFilter, setPageNumber, getUploadedFiles } = this.props;
+    const { setKeywordFilter, setPageNumber, getUploadedFiles, } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
@@ -948,7 +949,7 @@ class Grid extends React.Component {
 
   render() {
     const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
-    const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
+    const { fetching, fetchingForFileUploading, files, pagination, total_records,form } = this.props;
 
     const columnDefinitions = [
       {
@@ -1042,6 +1043,8 @@ class Grid extends React.Component {
         }
       }
     ];
+    const formValuesHash = form.getFieldsValue();
+    const {vendorName,searchby,costField,identifierField,inbound_fee,skuField} = formValuesHash
     return (
       <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '15px' }}>
         <PageHeader
@@ -1071,7 +1074,7 @@ class Grid extends React.Component {
               {this.getFields()}
               <Row style={{ height: '60px' }}>
                 <Col span={24} style={{ textAlign: 'center' }}>
-                  <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit">
+                  <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined    ) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit">
                     Finish Uploading
                     </Button>
                 </Col>

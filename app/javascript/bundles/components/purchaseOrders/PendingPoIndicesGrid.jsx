@@ -331,12 +331,14 @@ class Grid extends React.Component {
     {
       headerName: "Ship To",
       field: "company_address_id",
-      width: 250,
+      width: 270,
+
       exportRenderer: ({ data }) => {
         const { ship_to } = data || {};
         const { title } = ship_to || {};
         return title;
       },
+      cellStyle: { padding: 0 },
       cellRendererFramework: ({ value, data }) => {
         const { ship_to_addresses, id } = data;
 
@@ -364,7 +366,7 @@ class Grid extends React.Component {
             size='small'
             maxTagTextLength={10}
             getPopupContainer={trigger => trigger.parentNode}
-            style={{ width: '220px' }}
+            style={{ width: '100%' }}
             placeholder='Select Ship To'
             defaultValue={value}
             onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}>
@@ -1169,6 +1171,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
