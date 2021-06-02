@@ -431,12 +431,28 @@ class Grid extends React.Component {
           received_quantity,
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
-        const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
+        const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+        const { email } = user || {};
         const hasDetails = work_order_detail != null;
         const { name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
+
+        const emails = [
+          {
+            user: 'Philip Milip',
+            email: 'steven@dailydistro.com'
+          },
+          {
+            user: 'Steven R',
+            email: 'steven@wraithco.com'
+          }
+        ];
+
+
+        const isEmailValid = emails?.some((user) => email == user.email);
+
 
         let location = ''
         if (locations && locations.length) {
@@ -450,7 +466,7 @@ class Grid extends React.Component {
           });
         }
 
-        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
+        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment, GetFBALabelForApi } = this.props;
 
         if (stranded || sku_status != 'OK') {
           let disable = false;
@@ -502,16 +518,28 @@ class Grid extends React.Component {
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
                 printLocation,
-                exp
+                exp,
+                isEmailValid
               });
 
-              GetFBALabel({
-                stageId: id,
-                noOfLabels: userBoxQty
-              }).then(({ isDownloaded }) => {
-                if (!isDownloaded) return;
-                getStagingInventory();
-              });
+              if (isEmailValid) {
+                GetFBALabelForApi({
+                  stageId: id,
+                  noOfLabels: userBoxQty
+                }).then(({ isDownloaded }) => {
+                  if (!isDownloaded) return;
+                  getStagingInventory();
+                });
+              } else {
+                GetFBALabel({
+                  stageId: id,
+                  noOfLabels: userBoxQty
+                }).then(({ isDownloaded }) => {
+                  if (!isDownloaded) return;
+                  getStagingInventory();
+                });
+              }
+
             }}
             onClickGetAll2D={({ printLocation }) => {
               const pdfDoc = this.handleBoxCententLabel({
@@ -526,18 +554,34 @@ class Grid extends React.Component {
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
                 printLocation,
-                exp
+                exp,
+                isEmailValid
               });
 
-              GetFBALabel({
-                stageId: id,
-                noOfLabels: null,
-                pdfDoc,
-                shipmentId
-              }).then(({ isDownloaded }) => {
-                if (!isDownloaded) return;
-                getStagingInventory();
-              });
+              if (isEmailValid) {
+                GetFBALabelForApi({
+                  stageId: id,
+                  noOfLabels: null,
+                  pdfDoc,
+                  shipmentId
+                }).then(({ isDownloaded }) => {
+                  if (!isDownloaded) return;
+                  getStagingInventory();
+                });
+
+              } else {
+                GetFBALabel({
+                  stageId: id,
+                  noOfLabels: null,
+                  pdfDoc,
+                  shipmentId
+                }).then(({ isDownloaded }) => {
+                  if (!isDownloaded) return;
+                  getStagingInventory();
+                });
+
+              }
+
             }}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
@@ -691,7 +735,8 @@ class Grid extends React.Component {
     locations,
     dateCreated,
     printLocation,
-    exp
+    exp,
+    isEmailValid
   }) => {
     const items = [
       { fnsku, qty: qtyInBox, exp }
@@ -708,6 +753,7 @@ class Grid extends React.Component {
       locations,
       dateCreated,
       printLocation,
+      isEmailValid
     });
 
     return pdfDoc

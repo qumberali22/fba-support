@@ -647,7 +647,73 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
 
-export const GetFBALabel = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
+
+export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
+  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    params: {
+      labels_to_print: noOfLabels
+    },
+    responseType: 'blob'
+  })
+    .then(({ data }) => {
+      const blob = new Blob([data], { type: 'arraybuffer' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+      link.click();
+
+      notification.success({
+        message: 'GET FBA LABEL FOR',
+        description: 'FBA Label found successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+      return { isDownloaded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (data) {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          let { result } = reader || {};
+          result = JSON.parse(result);
+          const { message, link } = result || {};
+
+          notification.error({
+            message: 'GET FBA LABEL',
+            description: (
+              <div>
+                {message || error.message}
+                {link && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>}
+              </div>
+            ),
+            top: 65
+          });
+        };
+        reader.readAsText(data);
+      } else {
+        notification.error({
+          message: 'GET FBA LABEL',
+          description: error.message,
+          top: 65
+        });
+      }
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      return { error };
+    });
+};
+
+
+
+
+
+export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
 
   const name = `${shipmentId || 'CONTENT_LABEL'}.pdf`
 
@@ -673,7 +739,7 @@ export const GetFBALabel = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dis
     headers: {
       'Content-Type': 'multipart/form-data'
     },
-    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels_for_new_users`,
     params: {
       labels_to_print: noOfLabels
     },

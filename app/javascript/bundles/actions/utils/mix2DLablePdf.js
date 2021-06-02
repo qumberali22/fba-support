@@ -127,11 +127,11 @@ export default ({
   is2D = false,
   locations,
   dateCreated,
-  printLocation
+  printLocation,
+  isEmailValid
 }) => {
   const width = 202;
   const height = printLocation ? 288 : 227;
-  // const height = 288;
 
   let pdfDoc = new JsPDF('l', 'mm', [width, height]);
   const barcode = mix2DBarcode({ shipmentId, items });
@@ -166,17 +166,23 @@ export default ({
       is2D,
       locations,
       dateCreated,
-      printLocation
+      printLocation,
+
     });
 
     if (page < numberOfBox) {
       pdfDoc.addPage([width, height], 'l');
     }
   }
-  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
 
-  // return;
-  pdfDoc = pdfDoc.output('datauristring');
 
-  return pdfDoc;
+  if (isEmailValid) {
+
+    pdfDoc = pdfDoc.output('datauristring');
+
+    return pdfDoc;
+  } else {
+    pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
+    return;
+  }
 };
