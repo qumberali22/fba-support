@@ -400,6 +400,98 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
   end
 
+  def print_fba_labels_for_new_users
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
+
+    ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
+
+    shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+
+    ((render json: {success: true, message: "Shipment not present!"}, status: 404);return) if shipment.nil?
+
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+
+    start_and_end_indexes = @work_order.setup_label_index(shipment)
+    if params[:labels_to_print].to_i > 0
+      p_l_count = @work_order.printed_labels_count + params[:labels_to_print].to_i
+      l_to_b_p = ((@work_order.label_index + p_l_count) - 1)
+      end_index = @work_order.label_index + @work_order.box_qty
+
+      end_index = (l_to_b_p > end_index) ? @work_order.label_index + @work_order.box_qty : l_to_b_p
+      start_index = (@work_order.label_index + @work_order.printed_labels_count)
+      p_l_count = (p_l_count >= @work_order.box_qty) ? @work_order.box_qty : p_l_count
+
+      start_and_end_indexes = [start_index, end_index]
+      @work_order.update(printed_labels_count: p_l_count)
+    else
+      @work_order.update(printed_labels_count: @work_order.box_qty)
+    end
+
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
+    begin
+      transport_content.generate_transport_content_on_amazon()
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+        Dir.mkdir("public/2d_labels") unless File.exists?("public/2d_labels")
+        base64_file = params[:file].tempfile.open.read
+        _2d_label = Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf")
+        File.open(Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf"), 'wb') do |file|
+          file.write(base64_file)
+        end
+        shipment_labels = generate_pdf(start_and_end_indexes)
+        resize_pdf(shipment_labels)
+        combined_labels = _2d_label.present? ? merge_content(shipment_labels, _2d_label) : shipment_labels
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            send_file(
+              combined_labels,
+              file_name: "box_labels.pdf",
+              type: "application/pdf"
+            )
+          end
+        end
+      else
+        render json: {success: false, message: response[:error].to_s}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: e.to_s}, status: 422
+    end
+  end
+
+  def resize_pdf(file)
+    pdf = HexaPDF::Document.open(file)
+    padding = 70
+    pdf.pages.each do |page|
+      page[:MediaBox] = [16, 570, 304, 800]
+    end
+    pdf.write(file)
+  end
+
+  def merge_content(shipment_labels, two_d_labels)
+    pdf = CombinePDF.new
+    product_label = CombinePDF.load(two_d_labels).pages[0]
+    CombinePDF.load(shipment_labels).pages.each_with_index do |page, i|
+      page.resize([0, 0, 304, 1050], false)
+      page << product_label
+      pdf << page
+    end
+    pdf.save "public/box_labels.pdf"
+    final_pdf = CombinePDF.load('public/box_labels.pdf')
+    final_pdf.pages.each do |page|
+      page.resize([0,0,288,432], false)
+    end
+    final_pdf.save("public/box_labels.pdf")
+    "public/box_labels.pdf"
+  end
+
   def print_mix_2d_barcode
     @label_data = ""
     @asin_info = []
@@ -645,9 +737,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     (indexs.first..indexs.last).each do |page_num|
       pdf << pages[(page_num-1)]
     end
-
     pdf.save("public/box_labels.pdf")
-    'public/box_labels.pdf'
   end
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)
