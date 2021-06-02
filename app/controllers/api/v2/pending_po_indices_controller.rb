@@ -429,11 +429,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
     pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
-    ppos_today = pending_po_indices.where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")
+    ppos_today = pending_po_indices.today
     stats = {
       checked_in_units: (pending_po_indices.map(&:checked_in_units).sum - pending_po_indices.map(&:received_units).sum),
       checked_in_pos: pending_po_indices.count - pending_po_indices.joins(:pending_pos).where("received_quantity > 0").distinct.count,
-      received_today: ppos_today.map(&:received_units).sum,
+      received_today: PendingPoIndex.joins(pending_pos: :work_orders).incomplete(address_ids).today.distinct.sum{|pending_po_index| pending_po_index.pending_pos.sum{|p| p.working_quantity}},
       checked_in_today: (ppos_today.map(&:checked_in_units).sum)
     }
     render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}

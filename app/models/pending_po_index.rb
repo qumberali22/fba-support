@@ -81,7 +81,8 @@ class PendingPoIndex < ApplicationRecord
   after_update :invoice_attached_notification, if: :invoice_file_changed?
   after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
 
-  scope :incomplete, ->(address_ids) { where(company_address_id: address_ids).where.not(pending_status: "Completed") }
+  scope :incomplete, ->(address_ids) { where(company_address_id: address_ids) }
+  scope :today, -> {where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")}
   scope :by_keyword, ->(keyword) { joins(vendor: :user)
                                     .where("lower(order_id) LIKE lower(:search)
                                             OR lower(po_code) LIKE lower(:search)
@@ -322,7 +323,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def received_units
-    pending_pos.sum(:received_quantity)
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.received_quantity > pending_po.order_quantity ? pending_po.order_quantity : pending_po.received_quantity }
   end
 
 end

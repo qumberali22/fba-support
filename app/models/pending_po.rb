@@ -433,6 +433,10 @@ class PendingPo < ApplicationRecord
     in_shipment_quantity_in_units + workable_quantity_in_units
   end
 
+  def working_quantity
+    work_orders.sum(&:received_quantity)
+  end
+
   def warehouse_pending_cost_in_units
     in_shipment_cost_in_units = work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum{|wo| (wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost)}
     workable_cost_in_units = work_orders.by_new_flow.sum(&:workable_cost_in_units)
