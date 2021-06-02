@@ -93,6 +93,24 @@
         </div>
       </div>
     <% end %>
+
+    <%= form_for @user do |f| %>
+      <div class="panel panel-default" id="edit-walmart-credentials">
+        <div class="panel-heading">
+          <div class="panel-title">INFORMED CREDENTIALS</div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group has-feedback">
+            <%= f.label "Informed Key" %><br />
+            <%= f.text_field :informed_api_key, class: 'form-control', autocomplete: "off", value: current_user.informed_api_key %>
+          </div>
+          <div class="actions">
+            <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
     <div class="panel panel-default">
       <div class="panel-heading">
         <div class="panel-title">Link For informed.co. </div>
