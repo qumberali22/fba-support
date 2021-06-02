@@ -306,6 +306,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
     pending_pos = pending_po_index.pending_pos
+    pending_pos = pending_pos.where(id: params[:pending_po_id]) if params[:pending_po_id]
 
     render json: {status: true, pending_po_index: pending_po_index, pending_pos: pending_pos.as_json(all_info: true, pending_po_index__not_required: true, available_quantity_required: params[:sellable_required], methods: [:quantity_present_in_location_items, :remaining_qunatity])}
   end
