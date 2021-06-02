@@ -73,9 +73,6 @@ class HistoryModal extends Component {
     this.setState({ locationPallet: '', locationRow: '' })
   }
 
-  editGridData = (data) => {
-
-  }
 
 
   render() {
@@ -215,7 +212,6 @@ class HistoryModal extends Component {
         <HistoryLowerGrid
           {...this.state}
           {...this.props}
-          editFields={(data) => this.editGridData(data)}
           selectedPendingPoId={selectedPendingPoId}
           locat={locat}
         />
