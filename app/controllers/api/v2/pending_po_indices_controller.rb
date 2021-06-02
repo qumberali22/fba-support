@@ -433,7 +433,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     stats = {
       checked_in_units: (pending_po_indices.map(&:checked_in_units).sum - pending_po_indices.map(&:received_units).sum),
       checked_in_pos: pending_po_indices.count - pending_po_indices.joins(:pending_pos).where("received_quantity > 0").distinct.count,
-      received_today: PendingPoIndex.joins(pending_pos: :work_orders).incomplete(address_ids).today.distinct.sum{|pending_po_index| pending_po_index.pending_pos.sum{|p| p.working_quantity}},
+      received_today: OutboundShipment.today.where(po_name: PendingPoIndex.incomplete(address_ids).map(&:po_code)).sum(&:received_quantity),
       checked_in_today: (ppos_today.map(&:checked_in_units).sum)
     }
     render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}
