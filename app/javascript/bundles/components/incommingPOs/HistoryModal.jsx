@@ -34,7 +34,6 @@ class HistoryModal extends Component {
 
   addItem = (userId, selectedPendingPoId) => {
 
-
     const { form, savePendingPos, getSavedHistory } = this.props;
     const { locationSelected } = this.state;
 
@@ -155,7 +154,7 @@ class HistoryModal extends Component {
                     icon="plus"
                     type="primary"
                     width="10%"
-                    onClick={() => this.setState({ addLocations: true })}
+                    onClick={() => this.setState({ addLocations: !this.state.addLocations })}
                   />
                 </Tooltip>
               </div>
