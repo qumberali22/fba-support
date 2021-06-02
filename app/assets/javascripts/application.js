@@ -42,6 +42,7 @@ $(document).ready(function () {
     show: 'slide',
     autoOpen: false
   });
+  $( "#user_informed_api_key" ).prop( "disabled", !($(this).prop("checked")) )
 });
 
 function delay(callback, ms) {
@@ -93,4 +94,8 @@ $('.click-to-copy').on("click", function (e) {
 
   document.execCommand('copy');
   alert("Copied")
+});
+
+$('#customSwitch1').click(function (e) {
+  $( "#user_informed_api_key" ).prop( "disabled", !($(this).prop("checked")) )
 });

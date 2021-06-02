@@ -83,6 +83,7 @@
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  profit_percentage                :integer          default(30)
 #  informed_api_key                 :string(255)
+#  informed_api_key_flag            :boolean          default(FALSE)
 #
 # Indexes
 #
