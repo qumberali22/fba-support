@@ -339,6 +339,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def print_fba_labels
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.blank?
     ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
 
     ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
@@ -401,6 +402,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def print_fba_labels_for_new_users
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.blank?
     ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
 
     ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
