@@ -190,7 +190,6 @@ class UserMailer < ApplicationMailer
   def invoice_closed(user, invoice, invoice_type)
     @invoice_type = invoice_type.titleize
     @invoice = invoice
-    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     mail(to: user.email,  from: "info@sales.support", subject: "#{@invoice_type} Approved")
   end
 
