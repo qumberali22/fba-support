@@ -98,7 +98,6 @@ $('.click-to-copy').on("click", function (e) {
 $('#customSwitch1').click(function (e) {
   $( "#user_informed_api_key" ).prop( "disabled", !($(this).prop("checked")) )
     if (!($(this).prop("checked"))){
-      $( "#user_informed_api_key" ).val('')
       $("#user_informed_api_key").attr("placeholder", "Please Enable the button first.");
     }else{
       $('#user_informed_api_key').removeAttr('placeholder');
