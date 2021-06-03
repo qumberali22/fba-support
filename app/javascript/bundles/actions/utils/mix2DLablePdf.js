@@ -23,20 +23,26 @@ const generateMix2DLabelPdf = ({
   const width = pdfDoc.internal.pageSize.getWidth();
   const height = pdfDoc.internal.pageSize.getHeight();
   const centerX = width / 2;
+  const centerX2 = width / 4;
+
+  const UpperText = [`Box Contents          Units: ${totalQuantity}, ${userName}`];
+  const Shipments = [`${shipmentId}         ${shipmentName}`];
 
   pdfDoc.setFont('sans-serif');
 
   y += 10; // top margin
   pdfDoc.setFontSize(25);
 
-  pdfDoc.text('Box Contents', centerX, y, 'center');
+  // pdfDoc.text('Box Contents', centerX2, y, 'center');
+  pdfDoc.text('Box Contents', 2, y, 'left');
 
   y += 6;
-  pdfDoc.setFontSize(12);
+  pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX, y, 'center');
+  // pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX, 0, 'right');
+  pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX + 48, y - 6, 'right');
 
-  y += 2.5;
+  y -= 4;
   pdfDoc.addImage(barcode, 'PNG', x, y, width - 2, 17);
 
   y += 21;
@@ -48,8 +54,9 @@ const generateMix2DLabelPdf = ({
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(shipmentName, centerX, y, 'center');
 
+
   if (is2D) {
-    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width });
+    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width, locations });
   } else {
     pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX });
   }
@@ -57,9 +64,9 @@ const generateMix2DLabelPdf = ({
   pdfDoc.setFontSize(10);
   pdfDoc.text(
     'Thank you for shipping with Sales.Support',
-    centerX,
-    y + 23.5,
-    'center'
+    x,
+    y + 30.5,
+    'left'
   );
 
   // if (printLocation) {
@@ -99,13 +106,13 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
   return pdfDoc;
 }
 
-const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
+const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations }) => {
 
   y += 8;
-  if (title.length > 200) {
+  if (title.length > 100) {
     title = title.slice(0, 200).trim() + '...';
   }
-  const titleLines = pdfDoc.splitTextToSize(title, width - 3);
+  const titleLines = pdfDoc.splitTextToSize(title, width - 10);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(titleLines, x + 1, y);
   y += (pdfDoc.getTextDimensions(title).h + 0.4) * titleLines.length;
@@ -113,6 +120,11 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
   y += 2;
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
+
+  //   pdfDoc.line(x, height - 37, width - 1, height - 37);
+  pdfDoc.setFontSize(25);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text(`Location:  ${locations || 'N/A'}`, x + 90, y + 2, 'right');
 
   return pdfDoc;
 }
@@ -177,7 +189,6 @@ export default ({
 
 
   if (isEmailValid) {
-
     pdfDoc = pdfDoc.output('datauristring');
 
     return pdfDoc;
