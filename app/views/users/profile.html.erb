@@ -109,7 +109,7 @@
           <div id="walmart_informed_service">
             <div class="form-group has-feedback">
               <%= f.label "Informed Key" %><br />
-              <%= f.text_field :informed_api_key, class: 'form-control', autocomplete: "off", value: current_user.informed_api_key %>
+              <%= f.text_field :informed_api_key, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_api_key_flag ? current_user.informed_api_key : nil , disabled: !(current_user.informed_api_key_flag) %>
             </div>
             <div class="actions">
               <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>

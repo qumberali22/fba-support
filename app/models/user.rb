@@ -760,18 +760,18 @@ class User < ApplicationRecord
   end
 
   def manage_walmart_informed_service
-    if informed_api_key_changed?
+    if informed_api_key_changed? || informed_api_key_flag_changed?
       payload = {
         user_id: id,
-        informed_api_key: informed_api_key
+        informed_api_key: informed_api_key,
+        informed_api_key_flag: informed_api_key_flag
       }
       response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/informed/update_informed_api", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
       if response.parsed_response["success"]
         return true
       else
-        update_columns(informed_api_key: nil)
+        update_columns(informed_api_key: nil, informed_api_key_flag: false)
         throw :abort
-        errors.add(:email, "Company is required")
       end
     end
   end
