@@ -257,8 +257,6 @@ class SuperSelect extends PureComponent {
 
   filterOption = (v, option) => {
     const filterProps = this.props.optionFilterProp || "value";
-    console.log('this is the filter Prosp: ', filterProps);
-    console.log('.........: ', `${option.props[filterProps].toLowerCase()}`);
     return `${option.props[filterProps].toLowerCase()}`.indexOf(v.toLowerCase()) >= 0;
   };
 
