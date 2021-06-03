@@ -148,6 +148,7 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  has_many :pending_po_index_arriveds
   validates :first_name, presence: true, length: { maximum: 100 }
   validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true

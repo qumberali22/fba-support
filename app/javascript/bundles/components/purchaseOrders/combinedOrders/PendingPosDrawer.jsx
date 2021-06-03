@@ -128,7 +128,7 @@ const PendingPoDrawer = (props) => {
             deltaRowDataMode={false}
             animateRows={true}
             columnDefs={columnDefinitions}
-            rowData={props.pendingPOS.pending_pos}
+            rowData={props.pendingPOS}
             rowHeight={30}
             pagination={false}
             suppressRowClickSelection={true}
@@ -144,7 +144,7 @@ const PendingPoDrawer = (props) => {
               disabled={props.disableAddToWorkOrderButton}
               onClick={
                 () => addItemsToWorkOrder(
-                  props.pendingPOS.pending_pos[0].pending_po_index_id,
+                  props.pendingPOS[0].pending_po_index_id,
                   props.addPendingPosToWorkOrder,
                   props.closePendingPosDrawer
                 )
