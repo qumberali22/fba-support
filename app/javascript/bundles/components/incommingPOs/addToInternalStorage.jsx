@@ -89,93 +89,8 @@ class AddToInternalStorageGrid extends Component {
           width: 130,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
-        // {
-        //   headerName: 'Sellable',
-        //   field: '',
-        //   width: 130,
-        //   cellRendererFramework: ({ data }) => {
-        //     const { obj, objectsArr } = this.props;
-        //     const { vendoritem_id } = data || {};
-        //     const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
-        //     return (
-        //       item ?
-        //         <InputNumber
-        //           defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
-        //           onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
-        //           size="small"
-        //         /> :
-        //         <InputNumber
-        //           // defaultValue={item.sellable_quantity ? item.sellable_quantity : ""}
-        //           onChange={(e) => this.updateQuantity(e, 'sellable_quantity', vendoritem_id)}
-        //           size="small"
-        //         />
-        //     )
-        //   }
-        // },
-        // {
-        //   headerName: 'UnSellable',
-        //   field: '',
-        //   width: 150,
-        //   cellRendererFramework: ({ data }) => {
-        //     const { objectsArr } = this.props;
-        //     const { vendoritem_id } = data || {};
-        //     const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id)
-
-        //     return (
-        //       item ?
-        //         <InputNumber
-        //           defaultValue={item.unsellable_quantity}
-        //           onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
-        //           size="small"
-        //         /> :
-        //         <InputNumber
-        //           // defaultValue={item.unsellable_quantity}
-        //           onChange={(e) => this.updateQuantity(e, 'unsellable_quantity', vendoritem_id)}
-        //           size="small"
-        //         />
-        //     )
-        //   }
-        // }
       ]
     },
-    // {
-    //   headerName: 'Location',
-    //   field: 'bundle_cost',
-    //   width: 190,
-    //   cellRendererFramework: ({ data }) => {
-    //     const { vendoritem_id } = data || {};
-    //     const { locations, objectsArr } = this.props;
-    //     const item = objectsArr.find(({ storeditem_id }) => storeditem_id === vendoritem_id);
-    //     const defaultLocation = item && item.location_id ? locations.find(({ id }) => id === item.location_id) : '';
-    //     const locat = locations && locations.map(({ pallet, row, id, warehouse_id }, index) => {
-    //       return <Option key={index} value={`${id}-${warehouse_id}`}>{pallet}{row}</Option>
-    //     })
-
-    //     return (
-    //       defaultLocation ?
-    //         <Select
-    //           style={{ width: '95%', marginRight: 5 }}
-    //           defaultValue={defaultLocation ? `${defaultLocation.pallet}${defaultLocation.row}` : 'Pick A Location'}
-    //           placeholder='Pick A Location'
-    //           size="small"
-    //           onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
-    //           allowClear
-    //         >
-    //           {locat}
-    //         </Select>
-    //         :
-    //         <Select
-    //           style={{ width: '95%', marginRight: 5 }}
-    //           placeholder='Pick A Location'
-    //           size="small"
-    //           onChange={(value) => this.locationChangeHandler(value, 'location_id', vendoritem_id)}
-    //           allowClear
-    //         >
-    //           {locat}
-    //         </Select>
-    //     )
-    //   }
-    // },
     {
       headerName: 'Actions',
       width: 120,
@@ -238,11 +153,7 @@ class AddToInternalStorageGrid extends Component {
     pallet = locationPallet,
       row = locationRow;
 
-    const { form, saveNewLocation, getLocations, getPendingPoIndexes } = this.props
-    // const { validateFieldsAndScroll } = form;
-    // validateFieldsAndScroll((err, values) => {
-    // if (err) return;
-    // const { pallet, row } = values;
+    const { saveNewLocation, getLocations } = this.props
 
     saveNewLocation({ row, pallet, userId }).then((payload) => {
       const { isAdded } = payload || {};
@@ -253,7 +164,6 @@ class AddToInternalStorageGrid extends Component {
         })
       }
     })
-    // })
   };
 
   addToInternalStorage = (userId, rowId) => {
@@ -272,7 +182,6 @@ class AddToInternalStorageGrid extends Component {
     this.setState({ seeHistoryButton: false });
     getPendingPoIndexes(pending_po_index_id, this.state.selectedPendingPoId).then(({ payload }) => {
       const { pending_pos } = payload || {};
-      const { id } = pending_pos[0];
       nodeToBeUpdated.data = pending_pos[0];
       this.gridApi.redrawRows({
         rowNodes: [nodeToBeUpdated]
@@ -306,20 +215,6 @@ class AddToInternalStorageGrid extends Component {
           visible={addToWorkModalOpen}
           destroyOnClose={true}
         >
-          {/* <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <h4>Add Item to Locations against the Po # {po_code ? po_code : po_name}</h4>
-            <Tooltip title="Add new Location">
-              <Button
-                size="small"
-                type="primary"
-                style={{ marginRight: '2rem' }}
-                onClick={this.openLocationModal}
-              >
-                Add New Locations
-                <Icon type="plus-circle" />
-              </Button>
-            </Tooltip>
-          </div> */}
           <Spin tip='Loading...' spinning={fetchingInternalStorageLocations} style={{ paddingTop: '2.5rem' }}>
             <div className='ag-theme-balham' style={{ height: 'calc(100vh - 137px)', paddingTop: '1.5rem' }}>
               <AgGridReact
@@ -338,17 +233,6 @@ class AddToInternalStorageGrid extends Component {
                 defaultColDef={this.defaultColDef}
               />
             </div>
-            {/* <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem', marginRight: '6rem' }}>
-              <Tooltip title={disableAddToInternalStorage ? "Sellable and Location feild is require.Please fill these feilds." : ""}>
-                <Button
-                  disabled={disableAddToInternalStorage}
-                  type="primary"
-                  onClick={() => this.addToInternalStorage(userId, rowId)}
-                >
-                  Add to Internal Storage
-              </Button>
-              </Tooltip>
-            </div> */}
           </Spin>
           <HistoryModal
             closeHistoryModal={this.closeHistoryModal}
@@ -356,53 +240,6 @@ class AddToInternalStorageGrid extends Component {
             {...this.props}
             saveNewLocations={(locationPallet, locationRow, user_id) => this.addLocation(locationPallet, locationRow, user_id)}
           />
-          {/* <Modal
-            title="Add Locations"
-            destroyOnClose={true}
-            visible={openModal}
-            // onOk={() => this.addLocation(userId)}
-            onCancel={this.closeModal}
-            closable={false}
-            okText="Add Location"
-          >
-            <div style={{ marginTop: '3rem' }}>
-              <Form
-                {...formItemLayout}
-                layout="vertical"
-                colon={false}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <div style={{ width: '45%' }}>
-                    <Form.Item>
-                      {
-                        getFieldDecorator('pallet', {
-                          rules: [
-                            { required: true, message: 'Please enter the Pallet No' }
-                          ]
-                        })(
-                          <Input addonBefore="Pallet No" />
-                        )
-                      }
-                    </Form.Item>
-
-                  </div>
-                  <div style={{ width: '45%' }}>
-                    <Form.Item>
-                      {
-                        getFieldDecorator('row', {
-                          rules: [
-                            { required: true, message: 'Please enter the Row No' }
-                          ]
-                        })(
-                          <Input addonBefore="Row No" />
-                        )
-                      }
-                    </Form.Item>
-                  </div>
-                </div>
-              </Form>
-            </div>
-          </Modal> */}
         </Drawer>
       </div>
     )

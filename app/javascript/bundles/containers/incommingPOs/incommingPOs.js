@@ -1,5 +1,4 @@
 import { connect } from "react-redux";
-// import IncommingPOsComponent from "../../components/incommingPOs/incommingPOs";
 import IncommingPOsComponent from "../../components/incommingPOs/Grid";
 
 import * as actions from "../../actions/incommingPOs/incommingPOs";

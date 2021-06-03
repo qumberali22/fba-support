@@ -284,7 +284,6 @@ class IncommingPosComponent extends Component {
           title="Incomming POS"
           extra={
             [
-              // <div style={{ display: "flex", marginRight: '2rem' }}>
               <Tooltip title="Add to Arrival" >
                 <Button
                   type="primary"
@@ -339,7 +338,6 @@ class IncommingPosComponent extends Component {
                   this.setKeywordFilter(e);
                 }}
               />
-              // </div>
             ]
           }
         />

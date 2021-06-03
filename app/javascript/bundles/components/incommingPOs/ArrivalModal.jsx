@@ -2,7 +2,6 @@ import React, { Component, Fragment } from 'react';
 import { Modal, Form, Input, Tooltip, Button, Divider } from 'antd';
 import SuperSelect from '../customComponents/SuperSelect';
 
-const { Group } = Input;
 const formItemLayout = {
   labelCol: {
     sm: { span: 24 }
@@ -92,29 +91,6 @@ class ArrivalModal extends Component {
                 />
               )}
             </Form.Item>
-
-            {/* <Form.Item >
-              <Group compact>
-                {getFieldDecorator('shipFrom', {
-                  rules: [
-                    { required: true, message: 'Enter the Ship From Address' }
-                  ]
-                })(
-                  <Input
-                    addonBefore="Ship From"
-                    style={{ width: '93%' }}
-                  />
-                )}
-                <Tooltip title="Add Ship From Address">
-                  <Button
-                    icon="plus"
-                    onClick={() => this.setState({ addShipFromFields: true })}
-                    style={{ marginTop: '-1px' }}
-                  />
-                </Tooltip>
-
-              </Group>
-            </Form.Item> */}
 
             <Form.Item>
               {getFieldDecorator('user', {
