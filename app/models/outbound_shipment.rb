@@ -80,6 +80,8 @@ class OutboundShipment < ApplicationRecord
     scope :by_new_flow, ->{ where(by_new_flow: true)}
     scope :by_old_flow, ->{ where(by_new_flow: false)}
 
+    scope :today, -> {where("created_at >= ? AND created_at <= ?", Date.current.beginning_of_day, Date.current.end_of_day)}
+
     def shipplan_creatable
       if stage_status == "SHIPMENT"
         false

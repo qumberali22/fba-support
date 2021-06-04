@@ -3,7 +3,10 @@ import { combineReducers } from "redux";
 const initialState = {
   fetching: false,
   fetchingStats: false,
+  fetchingForArrivedData: false,
   fetchingInternalStorageLocations: false,
+  fetchingForHistories: false,
+  location_items: [],
   pagination: {
     page: 1,
     perPage: 25,
@@ -11,6 +14,9 @@ const initialState = {
   addresses: [],
   pending_pos: [],
   pending_po_indices: [],
+  pending_po_index_arriveds: [],
+  users: [],
+  allusers: [],
   objectsArr: [],
   filters: [],
   locations: [],
@@ -19,12 +25,32 @@ const initialState = {
     unsellable: ''
   },
   total: 0,
+  totalArrivedRecords: 0,
   disableAddToInternalStorage: true
 };
 
 const incommingPOs = (state = initialState, action) => {
   switch (action.type) {
 
+    case 'GET_SAVED_HISTORIES_REQUEST': {
+      return {
+        ...state,
+        fetchingForHistories: true
+      }
+    }
+    case 'GET_SAVED_HISTORIES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingForHistories: false
+      }
+    }
+    case 'GET_SAVED_HISTORIES_FAILED': {
+      return {
+        ...state,
+        fetchingForHistories: false
+      }
+    }
     case 'STATE_PERSIST': {
       return {
         ...state,
@@ -48,7 +74,9 @@ const incommingPOs = (state = initialState, action) => {
     case "FETCHING_INCOMING_POS":
     case "MARKED_AS_RECEIVED_SUCCEED":
     case "MARKED_AS_RECEIVED_FAILED":
-    case "HIDE_INCOMMING_PO_REQUEST": {
+    case "HIDE_INCOMMING_PO_REQUEST":
+    case "GET_USERS_REQUEST":
+    case "GET_ALL_USERS_REQUEST": {
       return {
         ...state,
         fetching: true,
@@ -91,7 +119,11 @@ const incommingPOs = (state = initialState, action) => {
     }
     case "SET_WAREHOUSE_ADMIN":
     case "SET_KEYWORD_FILTER":
-    case "SET_FILTER": {
+    case "SET_FILTER":
+    case "GET_USERS_SUCCESS":
+    case "GET_USERS_FAILED":
+    case 'GET_ALL_USERS_FAILED':
+    case 'GET_ALL_USERS_SUCCESS': {
       return {
         ...state,
         ...action.payload,
@@ -111,12 +143,43 @@ const incommingPOs = (state = initialState, action) => {
         ...action.payload,
       }
     }
+    case 'UPDATE_SINGLE_PO': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: false
+      }
+    }
     case 'GET_PENDING_POS_ID_SUCCESS':
     case 'GET_PENDING_POS_ID_FAILED': {
       return {
         ...state,
         fetchingInternalStorageLocations: false,
         ...action.payload,
+      }
+    }
+    case 'GET_ARRIVED_DATA_REQUEST':
+    case 'UPDATE_TRACKING_NUMBER_REQUEST': {
+      return {
+        ...state,
+        fetchingForArrivedData: true
+      }
+    }
+    case 'GET_ARRIVED_DATA_SUCCESS': {
+      const { payload } = action;
+      const { pending_po_index_arriveds, total_records } = payload || {};
+      return {
+        ...state,
+        pending_po_index_arriveds,
+        totalArrivedRecords: total_records,
+        fetchingForArrivedData: false
+      }
+    }
+    case 'GET_ARRIVED_DATA_FAILED':
+    case 'UPDATE_TRACKING_NUMBER_SUCCESS':
+    case 'UPDATE_TRACKING_NUMBER_FAILED': {
+      return {
+        ...state,
+        fetchingForArrivedData: false
       }
     }
     default: {
