@@ -32,7 +32,7 @@ class SaveDataSetForEntriesService
         end
         columns = [:asin, :referenceoffertype, :referenceoffer, :reference_offer_type, :reference_offer, :isbuyboxfba, :buyboxprice]
       end
-      vendor_asins.flatten.reject(&:blank?).each_slice(100).each do |list|
+      vendor_asins.flatten.reject(&:blank?).each_slice(50).each do |list|
         Vendorasin.import(columns, list, on_duplicate_key_update: columns - [:asin])
       end
 
