@@ -102,7 +102,7 @@ class LocationItem < ApplicationRecord
   end
 
   def total_quantity
-    sellable_quantity + unsellable_quantity
+    sellable_quantity.to_i + unsellable_quantity.to_i
   end
 
   def generate_invoice_and_invoice_items
