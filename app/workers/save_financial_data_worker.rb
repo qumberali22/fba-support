@@ -1,8 +1,5 @@
 class SaveFinancialDataWorker
-  include Sidekiq::Worker
-  include Sidekiq::Status::Worker
 
-  sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform(user_id, start_time, end_time)
     user = User.find_by(id: user_id)
     report_type = "list_financial_events"
