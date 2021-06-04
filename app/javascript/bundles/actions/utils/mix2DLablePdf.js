@@ -23,27 +23,25 @@ const generateMix2DLabelPdf = ({
   const width = pdfDoc.internal.pageSize.getWidth();
   const height = pdfDoc.internal.pageSize.getHeight();
   const centerX = width / 2;
-  const centerX2 = width / 4;
-
-  const UpperText = [`Box Contents          Units: ${totalQuantity}, ${userName}`];
-  const Shipments = [`${shipmentId}         ${shipmentName}`];
 
   pdfDoc.setFont('sans-serif');
 
-  y += 10; // top margin
+  pdfDoc.line(x, 5, width, 5);
+
+  y += 13; // top margin
   pdfDoc.setFontSize(25);
 
   pdfDoc.text('Box Contents', centerX, y, 'center');
 
   y += 6;
-  pdfDoc.setFontSize(15);
+  pdfDoc.setFontSize(14);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX, y, 'center');
 
   y += 2;
   pdfDoc.addImage(barcode, 'PNG', x, y, width - 2, 17);
 
-  y += 21;
+  y += 22;
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(shipmentId, centerX, y, 'center');
 
@@ -64,7 +62,7 @@ const generateMix2DLabelPdf = ({
   pdfDoc.text(
     'Thank you for shipping with Sales.Support',
     x + 0.8,
-    y + 25.5,
+    y + 21,
     'left'
   );
 
@@ -96,8 +94,7 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
 }
 
 const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) => {
-
-  y += 8;
+  y += 6;
   if (title.length > 100) {
     title = title.slice(0, 200).trim() + '...';
   }
@@ -106,7 +103,7 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) 
   pdfDoc.text(titleLines, x + 1, y);
   y += (pdfDoc.getTextDimensions(title).h + 0.4) * titleLines.length;
 
-  y += 2;
+  y += 1;
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
 
@@ -116,7 +113,7 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) 
   pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
   pdfDoc.setFontSize(25);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(`${locations || 'N/A'}`, x + 85, y + 4, 'right');
+  pdfDoc.text(`${locations || '22'}`, x + 85, y + 3, 'right');
 
   return pdfDoc;
 }
@@ -137,7 +134,7 @@ export default ({
   const width = 202;
   const height = printLocation ? 288 : 227;
 
-  let pdfDoc = new JsPDF('l', 'mm', [width, height]);
+  let pdfDoc = new JsPDF('l', 'mm', [width, height], true);
   const barcode = mix2DBarcode({ shipmentId, items });
 
   let totalQuantity = 0;
@@ -178,7 +175,6 @@ export default ({
       pdfDoc.addPage([width, height], 'l');
     }
   }
-
 
   if (isEmailValid) {
     pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
