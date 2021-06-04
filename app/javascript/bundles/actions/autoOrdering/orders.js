@@ -6,7 +6,7 @@ export const getOrders = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_ORDERS_REQUEST' })
   return axios({
     method: 'GET',
-    url: `${process.env.AO_API_URL}/order/all/${pagination.per_page}/${pagination.page_num}`,
+    url: `${process.env.AO_API_URL}/order/all/?pagenum=${pagination.page_num}&perpage=${pagination.per_page}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }

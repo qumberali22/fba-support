@@ -32,17 +32,20 @@ class CredentialsForm extends React.Component {
   }
 
   componentDidMount() {
-    const { selectedCred, getCreditCards, form: { setFieldsValue } } = this.props;
+    const { selectedCred, getAssociatedCreditCards, form: { setFieldsValue } } = this.props;
     const selectedCredDump = { ...selectedCred };
     const { formFilled } = this.state;
+    getAssociatedCreditCards().then(({payload: {cards}}) => {
+        const data = { selectedCred, selectedCredDump, setFieldsValue, formFilled, cards }
+        this.populateSelectedCreditCradState(data)
+    });
+  }
 
-    getCreditCards().then(({payload: {cards}}) => {
+  populateSelectedCreditCradState = (data) => {
+    const { selectedCred, selectedCredDump, setFieldsValue, formFilled, cards } = data
     if(selectedCred && !formFilled && cards?.[0]){
-        let newAssociatedCardsList = []
         let selectedCards = selectedCred.creditCards.split(',').map((cid) => parseInt(cid))
-        selectedCards.forEach((i) => {
-            newAssociatedCardsList.push(cards.find(item => item.id === i))
-        })
+        let newAssociatedCardsList = cards.filter(item => selectedCards.includes(item.id))
         let selectedCard = cards.find(item => item.id === parseInt(selectedCred.defaultCreditCard))
         delete selectedCredDump.creditCards;
         this.setState({
@@ -57,7 +60,6 @@ class CredentialsForm extends React.Component {
             email: selectedCredDump.userEmail.email
         });
     }
-    });
   }
   columnDefinitions = [
     {
@@ -330,16 +332,12 @@ class CredentialsForm extends React.Component {
   };
   handleChangeCreditCards = (value) => {
       const { creditCard: { cards }, form, form: { setFieldsValue } } = this.props;
-      form.validateFieldsAndScroll((err, values) => {
-          setFieldsValue({
-              ...values,
-              defaultCreditCard: null,
-          });
-      })
-    let newAssociatedCardsList = []
-    value.forEach((i) => {
-            newAssociatedCardsList.push(cards.find(item => item.id === i))
-    })
+      const values = form.getFieldsValue()
+      setFieldsValue({
+         ...values,
+         defaultCreditCard: null,
+      });
+    let newAssociatedCardsList = cards.filter(item => value.includes(item.id))
     this.setState({associatedCardsList: newAssociatedCardsList})
   }
     render() {

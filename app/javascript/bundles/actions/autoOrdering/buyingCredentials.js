@@ -6,7 +6,7 @@ export const getCredentials = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_BUYING_CREDENTIALS_REQUEST' })
   return axios({
     method: 'GET',
-    url: `${process.env.AO_API_URL}/target_account/all/${pagination.per_page}/${pagination.page_num}`,
+    url: `${process.env.AO_API_URL}/target_account/all/?pagenum=${pagination.page_num}&perpage=${pagination.per_page}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }

@@ -7,7 +7,7 @@ export const getCreditCards = () => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'GET',
-    url: `${process.env.AO_API_URL}/credit_card/all/${pagination.per_page}/${pagination.page_num}`,
+    url: `${process.env.AO_API_URL}/credit_card/all/?pagenum=${pagination.page_num}&perpage=${pagination.per_page}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
