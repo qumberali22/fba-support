@@ -33,12 +33,14 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-
     const { getUserStorageInvoices, getWarehouses, setKeywordFilter } = this.props;
 
     const query = new URLSearchParams(this.props.location.search);
-    let filterName = query.get('name')
-    setKeywordFilter(filterName)
+    if (query) {
+      const keyword = query.get('name');
+      if (keyword) setKeywordFilter(keyword);
+    }
+
     getWarehouses();
     getUserStorageInvoices();
   }
