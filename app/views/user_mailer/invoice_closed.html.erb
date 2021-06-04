@@ -17,7 +17,7 @@
           </div>
           <% if @invoice_type == "Storage Invoice" %>
             <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href= <%= "#{ENV["WEBSITE_BASE_URL"]}/react/storage-invoices?name=#{CGI.escape(@invoice.name)}"%> >"here"</a>.</div>
-          <% elsif @invoice_type == "RemovalInvoice" %>
+          <% elsif @invoice_type == "Removal Invoice" %>
              <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href= <%= "#{ENV["WEBSITE_BASE_URL"]}/react/removal_invoices?name=#{CGI.escape(@invoice.name)}"%> >"here"</a>.</div>
           <%end%>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 24px 32px 32px;">
