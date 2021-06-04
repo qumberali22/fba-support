@@ -36,12 +36,9 @@ class Grid extends React.Component {
 
     const { getUserStorageInvoices, getWarehouses, setKeywordFilter } = this.props;
 
-    console.log(this.props.location.search)
     const query = new URLSearchParams(this.props.location.search);
-    // if (query.includes('name=')) {
     let filterName = query.get('name')
     setKeywordFilter(filterName)
-    // }
     getWarehouses();
     getUserStorageInvoices();
   }
@@ -378,11 +375,6 @@ class Grid extends React.Component {
   render() {
     const { pagination, total_records, invoices, warehouses, fetching, fetchingWarehouses, filters } = this.props;
     const warehousesOptions = warehouses.map(({ warehouse_id, name }) => <Option key={warehouse_id}>{name}</Option>);
-    console.log(filters[0]?.value)
-    // console.log('JSON PARSING: ', JSON.parse('name=Storage+Invoice+-+Aakar+Jain+-+January%2F2020'))
-
-
-
 
     return (
       <div id='mainDivForUserStorageInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
