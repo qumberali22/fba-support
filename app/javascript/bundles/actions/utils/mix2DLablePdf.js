@@ -56,7 +56,7 @@ const generateMix2DLabelPdf = ({
 
 
   if (is2D) {
-    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width, locations });
+    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width, locations, height });
   } else {
     pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX });
   }
@@ -106,7 +106,7 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
   return pdfDoc;
 }
 
-const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations }) => {
+const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) => {
 
   y += 8;
   if (title.length > 100) {
@@ -121,10 +121,13 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations }) => {
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
 
-  //   pdfDoc.line(x, height - 37, width - 1, height - 37);
+  pdfDoc.line(x + 80, height - 18, width - 3, height - 18);
+  pdfDoc.line(x + 80, height - 8, width - 3, height - 8);
+  pdfDoc.line(x + 80, height - 8, width - 20.6, height - 18);
+  pdfDoc.line(x + 97.6, height - 8, width - 3.2, height - 18);
   pdfDoc.setFontSize(25);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(`Location:  ${locations || 'N/A'}`, x + 90, y + 2, 'right');
+  pdfDoc.text(`${locations || 'N/A'}`, x + 90, y + 2, 'right');
 
   return pdfDoc;
 }
@@ -189,11 +192,11 @@ export default ({
 
 
   if (isEmailValid) {
+    pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
+    return;
+  } else {
     pdfDoc = pdfDoc.output('datauristring');
 
     return pdfDoc;
-  } else {
-    pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
-    return;
   }
 };
