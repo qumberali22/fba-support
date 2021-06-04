@@ -496,7 +496,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_in_storage
-    location_item&.total_quantity.to_i
+    location_items.sum(&:total_quantity)
   end
 
   def export_for_xlsx
