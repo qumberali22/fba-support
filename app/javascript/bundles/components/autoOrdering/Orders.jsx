@@ -137,20 +137,20 @@ class OrdersGrid extends React.Component {
   ]
 
   onPageSizeChange = (current, per_page) => {
-    const { setPerPage, getOrders, currentUser } = this.props;
-    // setPerPage(per_page);
+    const { setPerPage, getOrders } = this.props;
+    setPerPage(per_page);
     getOrders();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNum, getOrders, currentUser } = this.props;
-    // setPageNum(pageNumber);
+    const { setPageNum, getOrders } = this.props;
+    setPageNum(pageNumber);
     getOrders();
   }
 
   refreshGrid = () => {
-    const { getOrders, currentUser, setPageNum } = this.props || {};
-    // setPageNum(1);
+    const { getOrders, setPageNum } = this.props || {};
+    setPageNum(1);
     getOrders();
   }
 
@@ -159,7 +159,7 @@ class OrdersGrid extends React.Component {
     const { pagination, total, orders } = redOrder;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    
+
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: 'calc(100% - 23px)', pading: '10px' }}>

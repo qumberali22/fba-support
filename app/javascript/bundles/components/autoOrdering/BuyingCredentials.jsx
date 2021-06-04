@@ -141,24 +141,21 @@ class BuyingCredentialsGrid extends React.Component {
   ]
 
   onPageSizeChange = (current, per_page) => {
-    const { setPerPage, getDataForGrid, currentUser } = this.props;
-    const { id } = currentUser || {};
+    const { setPerPage, getCredentials } = this.props;
     setPerPage(per_page);
-    getDataForGrid(id);
+    getCredentials();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNum, getDataForGrid, currentUser } = this.props;
-    const { id } = currentUser || {};
+    const { setPageNum, getCredentials } = this.props;
     setPageNum(pageNumber);
-    getDataForGrid(id)
+    getCredentials()
   }
 
   refreshGrid = () => {
-    const { getDataForGrid, currentUser, setPageNum } = this.props || {};
-    const { id } = currentUser || {};
+    const { getCredentials, setPageNum } = this.props || {};
     setPageNum(1);
-    // getDataForGrid(id)
+    getCredentials()
   }
 
   showCredsCreateOrUpdateDrawer = (credId) => {

@@ -49,7 +49,24 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
-
+    case 'SET_CREDIT_CARD_PAGE_NO': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+    case 'SET_CREDIT_CARD_PER_PAGE': {
+      return {
+        ...state,
+        pagination: {
+          page_num: 1,
+          ...action.payload
+        }
+      }
+    }
     default:
       return state;
   }

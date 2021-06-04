@@ -139,24 +139,21 @@ class CreditCardsGrid extends React.Component {
   ]
 
   onPageSizeChange = (current, per_page) => {
-    const { setPerPage, getDataForGrid, currentUser } = this.props;
-    const { id } = currentUser || {};
+    const { setPerPage, getCreditCards } = this.props;
     setPerPage(per_page);
-    getDataForGrid(id);
+    getCreditCards();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNum, getDataForGrid, currentUser } = this.props;
-    const { id } = currentUser || {};
+    const { setPageNum, getCreditCards } = this.props;
     setPageNum(pageNumber);
-    getDataForGrid(id)
+    getCreditCards()
   }
 
   refreshGrid = () => {
-    const { getDataForGrid, currentUser, setPageNum } = this.props || {};
-    const { id } = currentUser || {};
+    const { getCreditCards, setPageNum } = this.props || {};
     setPageNum(1);
-    // getDataForGrid(id)
+    getCreditCards()
   }
 
   showCredsCreateOrUpdateDrawer = (card) => {
