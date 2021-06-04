@@ -2,19 +2,19 @@ import axios from 'axios';
 import { notification } from 'antd';
 
 export const getCreditCards = () => (dispatch, getState) => {
-  const { authToken } = getState().currentUser;
+  const { currentUser: {authToken}, creditCard: { pagination } } = getState();
 
   dispatch({ type: 'FETCHING_CREDIT_CARD_REQUEST' })
   return axios({
     method: 'GET',
-    url: `${process.env.AO_API_URL}/credit_card/all`,
+    url: `${process.env.AO_API_URL}/credit_card/all/${pagination.per_page}/${pagination.page_num}`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
     if (data) {
-      const { getRes: cards } = data || {};
-      return dispatch({ type: 'FETCHING_CREDIT_CARD_SUCCESS', payload: { cards, total: cards.length } })
+      const { getRes: cards, count: total } = data || {};
+      return dispatch({ type: 'FETCHING_CREDIT_CARD_SUCCESS', payload: { cards, total } })
     }
   }).catch((error) => {
     notification.error({
@@ -26,6 +26,35 @@ export const getCreditCards = () => (dispatch, getState) => {
     return { error }
   })
 }
+
+
+export const getAssociatedCreditCards = () => (dispatch, getState) => {
+  const { currentUser: {authToken}, creditCard: { pagination } } = getState();
+
+  dispatch({ type: 'FETCHING_CREDIT_CARD_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/credit_card/names`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { getRes: cards, count: total } = data || {};
+      return dispatch({ type: 'FETCHING_CREDIT_CARD_SUCCESS', payload: { cards, total } })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Credit Cards FAILED',
+      description: error.message || 'Fetching Data Failed',
+      top: 65
+    })
+    dispatch({ type: 'FETCHING_CREDIT_CARD_FALSE' })
+    return { error }
+  })
+}
+
+
 
 export const addCreditCard = (values) => (dispatch, getState) => {
   const { authToken } = getState().currentUser;
@@ -230,4 +259,12 @@ export const deleteAddress = (addressId) => (dispatch, getState) => {
     dispatch({ type: 'DELETE_ADDRESS_FALSE' });
     return { error };
   });
+}
+
+export const setPageNum = (page_num) => (dispatch) => {
+  dispatch({ type: 'SET_CREDIT_CARD_PAGE_NO', payload: { page_num } })
+}
+
+export const setPerPage = (per_page) => (dispatch) => {
+  dispatch({ type: 'SET_CREDIT_CARD_PER_PAGE', payload: { per_page } })
 }

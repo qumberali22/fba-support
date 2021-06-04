@@ -29,7 +29,24 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
-
+    case 'SET_CREDENTIALS_PAGE_NO': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+    case 'SET_CREDENTIALS_PER_PAGE': {
+      return {
+        ...state,
+        pagination: {
+          page_num: 1,
+          ...action.payload
+        }
+      }
+    }
     default:
       return state;
   }
