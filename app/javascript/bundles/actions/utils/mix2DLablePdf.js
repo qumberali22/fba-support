@@ -33,16 +33,14 @@ const generateMix2DLabelPdf = ({
   y += 10; // top margin
   pdfDoc.setFontSize(25);
 
-  // pdfDoc.text('Box Contents', centerX2, y, 'center');
-  pdfDoc.text('Box Contents', 2, y, 'left');
+  pdfDoc.text('Box Contents', centerX, y, 'center');
 
   y += 6;
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('normal');
-  // pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX, 0, 'right');
-  pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX + 48, y - 6, 'right');
+  pdfDoc.text(`Units: ${totalQuantity}, ${userName}`, centerX, y, 'center');
 
-  y -= 4;
+  y += 2;
   pdfDoc.addImage(barcode, 'PNG', x, y, width - 2, 17);
 
   y += 21;
@@ -62,22 +60,13 @@ const generateMix2DLabelPdf = ({
   }
 
   pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('normal');
   pdfDoc.text(
     'Thank you for shipping with Sales.Support',
-    x,
-    y + 30.5,
+    x + 0.8,
+    y + 25.5,
     'left'
   );
-
-  // if (printLocation) {
-  //   pdfDoc.line(x, height - 37, width - 1, height - 37);
-  //   pdfDoc.setFontSize(70);
-  //   pdfDoc.setFontStyle('bold');
-  //   pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
-  //   pdfDoc.setFontStyle('normal');
-  //   pdfDoc.setFontSize(20);
-  //   pdfDoc.text(dateCreated, centerX, height - 5, 'center');
-  // }
 
   return pdfDoc;
 };
@@ -121,13 +110,13 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) 
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
 
-  pdfDoc.line(x + 80, height - 18, width - 3, height - 18);
-  pdfDoc.line(x + 80, height - 8, width - 3, height - 8);
-  pdfDoc.line(x + 80, height - 8, width - 20.6, height - 18);
-  pdfDoc.line(x + 97.6, height - 8, width - 3.2, height - 18);
+  pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
+  pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
+  pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
+  pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
   pdfDoc.setFontSize(25);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(`${locations || 'N/A'}`, x + 90, y + 2, 'right');
+  pdfDoc.text(`${locations || 'N/A'}`, x + 85, y + 4, 'right');
 
   return pdfDoc;
 }
