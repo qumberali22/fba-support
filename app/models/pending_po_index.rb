@@ -46,6 +46,7 @@
 #  adjustment_amount          :float(24)
 #  adjustment_reason          :text(65535)
 #  adjustment_date            :datetime
+#  credit_charge              :float(24)        default(0.0)
 #
 # Indexes
 #

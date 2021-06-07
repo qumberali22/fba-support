@@ -193,7 +193,7 @@ class GenerateFileOutputService
           "PO Date": pending_po_index.created_at.strftime("%d/%m/%Y"),
           "PO#": pending_po_index.po_code,
           "Vendor": pending_po_index.vendor&.name,
-          "CC CHARGE": "It is Pending",
+          "CC CHARGE": pending_po_index.credit_charge,
 
           "Total PO Units": pending_po_index.order_qty,
           "Total PO Bundle": pending_po_index.order_qty_in_bundle,

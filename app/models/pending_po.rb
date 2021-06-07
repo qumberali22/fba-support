@@ -33,7 +33,6 @@
 #  reimbursed                   :integer
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
-#  credit_charge                :float(24)        default(0.0)
 #  corrective_action            :text(65535)
 #  vendor_credit                :float(24)        default(0.0)
 #  amazon_credit                :float(24)        default(0.0)
@@ -512,7 +511,7 @@ class PendingPo < ApplicationRecord
 
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
-      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => credit_charge,
+      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => pending_po_index&.credit_charge,
       "Date" => created_at, "PO#" => pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name, "Item ID" => id,
       "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,

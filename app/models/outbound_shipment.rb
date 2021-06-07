@@ -469,7 +469,7 @@ class OutboundShipment < ApplicationRecord
     pending_po_index = workable.pending_po_index
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
-      "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable.credit_charge,
+      "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable&.pending_po_index.credit_charge,
       "Date" => workable.created_at, "PO#" => workable.pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name, "Item ID" => workable.id,
       "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
