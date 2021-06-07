@@ -441,10 +441,10 @@ class Grid extends React.Component {
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
 
         const emails = [
-          // {
-          //   user: 'Philip Milip',
-          //   email: 'steven@dailydistro.com'
-          // },
+          {
+            user: 'Philip Milip',
+            email: 'steven@dailydistro.com'
+          },
           {
             user: 'Steven R',
             email: 'steven@wraithco.com'
