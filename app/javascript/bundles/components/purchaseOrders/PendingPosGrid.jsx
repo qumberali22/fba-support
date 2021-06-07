@@ -537,24 +537,6 @@ class Grid extends React.Component {
       }
     },
     {
-      headerName: 'Vendor Credit',
-      field: 'vendor_credit',
-      width: 150,
-      editable: true,
-      exportRenderer: ({ value }) => value || 0,
-      valueSetter: ({ oldValue, newValue, data }) => {
-        if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
-        data.vendor_credit = newValue;
-        return true;
-      },
-      cellRendererFramework: ({ value }) => (
-        <div>
-          {formatDefaultCurrency({ value })}
-          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-        </div>
-      )
-    },
-    {
       headerName: 'Credit Charge',
       field: 'credit_charge',
       width: 150,
