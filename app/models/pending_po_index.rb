@@ -167,6 +167,18 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(vendoritem: :seller_sku).sum(:order_quantity)
   end
 
+  def order_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:order_cost)
+  end
+
+  def invoice_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:invoice_cost)
+  end
+
+  def order_qty_in_bundle
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:order_quantity_in_bundle)
+  end
+
   def order_e_cost
     pending_pos.joins(vendoritem: :seller_sku).sum("order_quantity * pending_pos.cost")
   end
@@ -203,12 +215,20 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity), 0) AS final_quantity").first.final_quantity
   end
 
+  def total_shipped_pack_to_amz_cost_in_units
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity * outbound_shipments.cost), 0) AS final_quantity").first.final_quantity
+  end
+
   def total_warehouse_received_quantity
     pending_pos.joins(vendoritem: :seller_sku).sum(&:warehouse_received_quantity)
   end
 
   def total_warehouse_received_quantity_in_units
     pending_pos.joins(vendoritem: :seller_sku).sum(&:warehouse_received_quantity_in_units)
+  end
+
+  def warehouse_received_cost_in_units
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:warehouse_received_cost_in_units)
   end
 
   def total_warehouse_pending_quantity
@@ -227,12 +247,36 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(vendoritem: :seller_sku).sum(&:amz_received_quantity_in_units)
   end
 
+  def amz_received_cost_in_units
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:amz_received_cost_in_units)
+  end
+
   def total_reimbursed
     pending_pos.joins(vendoritem: :seller_sku).sum(:reimbursed)
   end
 
   def total_on_invoice
     pending_pos.joins(vendoritem: :seller_sku).sum(:quantity_on_invoice)
+  end
+
+  def total_on_invoice_in_bundle
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:quantity_on_invoice_in_bundle)
+  end
+
+  def shipment_ids
+    pending_pos.joins(:work_orders, vendoritem: :seller_sku).map{|pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq}.flatten.join(", ")
+  end
+
+  def total_inventory_in_bundle
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.quantity_for_restocking }
+  end
+
+  def total_inventory_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.sellable_cost }
+  end
+
+  def total_inventory_with_sales_price
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.sellable_price }
   end
 
   def missing_quantity

@@ -173,6 +173,58 @@ class GenerateFileOutputService
       end
     end
 
+    work_book.add_worksheet(name: "First Sheet") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+
+      pending_po_indexes.each do |pending_po_index|
+        row = sheet.add_row ({
+          "PO Date": pending_po_index.created_at.strftime("%d/%m/%Y"),
+          "PO#": pending_po_index.po_code,
+          "Vendor": pending_po_index.vendor&.name,
+          "CC CHARGE": "It is Pending",
+
+          "Total PO Units": pending_po_index.order_qty,
+          "Total PO Bundle": pending_po_index.order_qty_in_bundle,
+          "Total PO Amount": pending_po_index.order_cost,
+
+          "Total Invoice Units": pending_po_index.total_on_invoice,
+          "Total Invoice Bundle": pending_po_index.total_on_invoice_in_bundle,
+          "Total Invoice Amount": pending_po_index.invoice_cost,
+
+          "Total Recieved Units": pending_po_index.total_warehouse_received_quantity_in_units,
+          "Total Recieved Bundle": pending_po_index.total_warehouse_received_quantity,
+          "Total Recieved Amount": pending_po_index.warehouse_received_cost_in_units,
+
+          "Total Shipped Units": pending_po_index.total_shipped_pack_to_amz_in_units,
+          "Total Shipped Bundle": pending_po_index.total_shipped_pack_to_amz,
+          "Shipped Total": pending_po_index.total_shipped_pack_to_amz_cost_in_units,
+
+          "Total RECEIVED Units @ AMAZON": pending_po_index.total_amz_received_quantity_in_units,
+          "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
+          "Amazon Total": pending_po_index.amz_received_cost_in_units,
+
+          "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit },
+          "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit },
+          "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
+          "Total Inventory Cost": pending_po_index.total_inventory_cost,
+          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price
+        }.values), types: [nil, :string]
+      end
+    end
+
     work_book.add_worksheet(name: "Purchase Orders Recon Details") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true

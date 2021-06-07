@@ -142,6 +142,14 @@ class PendingPo < ApplicationRecord
     quantity_on_invoice.to_i * cost
   end
 
+  def order_quantity_in_bundle
+    order_quantity.to_i / bundle_quantity.to_i
+  end
+
+  def quantity_on_invoice_in_bundle
+    quantity_on_invoice.to_i / bundle_quantity.to_i
+  end
+
   def shipped_packs
     return 0 if vendoritem.blank?
     (received_quantity / ( bundle_quantity || vendoritem.packcount)).to_i
