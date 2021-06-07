@@ -32,6 +32,8 @@ class FinancialEvent < ApplicationRecord
   belongs_to :user
   #default_scope { where.not(transaction_type: 'RefundEventList') }
 
+  validates :user_id, uniqueness: {scope: [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type]}
+
   scope :principal, ->             { where(amount_type:  "Principal").without_refunds }
   scope :comission, ->             { where(amount_type:  "Commission").without_refunds }
   scope :tax, ->                   { where(amount_type:  "Tax").without_refunds }
