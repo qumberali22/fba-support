@@ -54,7 +54,7 @@ const generateMix2DLabelPdf = ({
   if (is2D) {
     pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width, locations, height });
   } else {
-    pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX });
+    pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX, width, locations, height });
   }
 
   pdfDoc.setFontSize(10);
@@ -69,7 +69,7 @@ const generateMix2DLabelPdf = ({
   return pdfDoc;
 };
 
-const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
+const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, height }) => {
   y += 5;
   pdfDoc.setFontSize(10);
   let count = list.length;
@@ -86,8 +86,24 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
     } else {
       pdfDoc.text(list, centerX, y);
     }
+    pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
+    pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
+    pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
+    pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
+    pdfDoc.setFontSize(25);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(`${locations || '22'}`, x + 86, y + 15, 'right');
+
   } else {
     pdfDoc.text(list, x + 1, y);
+
+    pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
+    pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
+    pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
+    pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
+    pdfDoc.setFontSize(25);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(`${locations || '22'}`, x + 86, y + 15, 'right');
   }
 
   return pdfDoc;
@@ -131,7 +147,7 @@ export default ({
   printLocation,
   isEmailValid
 }) => {
-  console.log('this is the value of is EmailValid: ', isEmailValid);
+
   const width = 202;
   const height = printLocation ? 288 : 227;
 
@@ -178,8 +194,8 @@ export default ({
   }
 
   // if (isEmailValid) {
-  //   pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
-  //   return;
+  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
+  // return;
   // } 
   // else {
   pdfDoc = pdfDoc.output('datauristring');
