@@ -11,6 +11,7 @@ import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
+import mix2DLabelForTesting from '../../actions/utils/mix2DLablePdfForTesting';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
@@ -444,10 +445,10 @@ class Grid extends React.Component {
             user: 'Philip Milip',
             email: 'steven@dailydistro.com'
           },
-          {
-            user: 'Steven R',
-            email: 'steven@wraithco.com'
-          }
+          // {
+          //   user: 'Steven R',
+          //   email: 'steven@wraithco.com'
+          // }
         ];
 
 
@@ -539,7 +540,6 @@ class Grid extends React.Component {
                   getStagingInventory();
                 });
               }
-
             }}
             onClickGetAll2D={({ printLocation }) => {
               const pdfDoc = this.handleBoxCententLabel({
@@ -738,25 +738,45 @@ class Grid extends React.Component {
     exp,
     isEmailValid
   }) => {
-    const items = [
-      { fnsku, qty: qtyInBox, exp }
-    ];
+    if (isEmailValid) {
+      const items = [
+        { fnsku, qty: qtyInBox, exp }
+      ];
 
-    const pdfDoc = mix2DLabel({
-      shipmentId,
-      items,
-      userName,
-      numberOfBox,
-      shipmentName,
-      title,
-      is2D: true,
-      locations,
-      dateCreated,
-      printLocation,
-      isEmailValid
-    });
+      const pdfDoc = mix2DLabel({
+        shipmentId,
+        items,
+        userName,
+        numberOfBox,
+        shipmentName,
+        title,
+        is2D: true,
+        locations,
+        dateCreated,
+        printLocation,
+        isEmailValid
+      });
 
-    return pdfDoc
+      return pdfDoc
+    } else {
+      const items = [
+        { fnsku, qty: qtyInBox, exp }
+      ];
+
+      mix2DLabelForTesting({
+        shipmentId,
+        items,
+        userName,
+        numberOfBox,
+        shipmentName,
+        title,
+        is2D: true,
+        locations,
+        dateCreated,
+        printLocation,
+        isEmailValid
+      });
+    }
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {

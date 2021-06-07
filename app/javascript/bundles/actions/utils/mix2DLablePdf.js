@@ -131,6 +131,7 @@ export default ({
   printLocation,
   isEmailValid
 }) => {
+  console.log('this is the value of is EmailValid: ', isEmailValid);
   const width = 202;
   const height = printLocation ? 288 : 227;
 
@@ -176,12 +177,12 @@ export default ({
     }
   }
 
-  if (isEmailValid) {
-    pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
-    return;
-  } else {
-    pdfDoc = pdfDoc.output('datauristring');
-
-    return pdfDoc;
-  }
+  // if (isEmailValid) {
+  //   pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
+  //   return;
+  // } 
+  // else {
+  pdfDoc = pdfDoc.output('datauristring');
+  return pdfDoc;
+  // }
 };
