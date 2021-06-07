@@ -45,7 +45,21 @@ class CreditCardsGrid extends React.Component {
       onCancel() {},
     });
   }
+  unblockCard = ({id, blocked, blockedReason}) => {
+    const { updateCreditCard, getCreditCards } = this.props;
 
+    confirm({
+      okText: 'Unblock',
+      cancelText: 'Cancel',
+      title: `Your card is blocked because of ${blockedReason}`,
+      onOk() {
+        updateCreditCard({id, blocked, blockedReason:''}).then(() => {
+          getCreditCards();
+        });
+      },
+      onCancel() {},
+    });
+  }
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -107,11 +121,11 @@ class CreditCardsGrid extends React.Component {
     },
     {
       headerName: 'Actions',
-      width: 130,
+      width: 200,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { id } = params.data;
+        const { id, blocked, blockedReason } = params.data;
         return (
           <div>
             <Tooltip title='Edit Address'>
@@ -130,6 +144,16 @@ class CreditCardsGrid extends React.Component {
                 onClick={() => this.handleDeleteCard(id)}
               >
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
+              </Button>
+            </Tooltip>
+            <Tooltip title='Status'>
+              <Button
+                style={{ width: 90, marginRight: '5px', backgroundColor: blocked ? "red" : "green", color: "#fff", border: "0px" }}
+                size='small'
+                disabled = {!blocked}
+                onClick={() => this.unblockCard({id, blocked: false, blockedReason})}
+              >
+                {blocked ? "Blocked" : "Active"}
               </Button>
             </Tooltip>
           </div>

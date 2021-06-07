@@ -49,7 +49,21 @@ class BuyingCredentialsGrid extends React.Component {
       onCancel() {},
     });
   };
+  unblockAccount = ({id, blocked, blockedReason}) => {
+    const { updateCredential, getCredentials } = this.props;
 
+    confirm({
+      okText: 'Unblock',
+      cancelText: 'Cancel',
+      title: `Your card is blocked because of ${blockedReason}`,
+      onOk() {
+        updateCredential({id, blocked, blockedReason: ''}).then(() => {
+          getCredentials();
+        });
+      },
+      onCancel() {},
+    });
+  }
   // showCredsCreateOrUpdateDrawer = (cred) => {
   //   this.setState({
   //     isDrawerVisible: true,
@@ -109,11 +123,11 @@ class BuyingCredentialsGrid extends React.Component {
       cellRenderer: ({ value }) => value ? 'YES' : 'NO'
     }, {
       headerName: 'Actions',
-      width: 130,
+      width: 200,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { id, title } = params.data;
+        const { id, blocked, blockedReason } = params.data;
         return (
           <div>
             <Tooltip title='Edit Address'>
@@ -132,6 +146,16 @@ class BuyingCredentialsGrid extends React.Component {
                 onClick={() => this.handleCredentialDelete(id)}
               >
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
+              </Button>
+            </Tooltip>
+            <Tooltip title='Status'>
+              <Button
+                style={{ width: 90, marginRight: '5px', backgroundColor: blocked ? "red" : "green", color: "#fff", border: "0px" }}
+                size='small'
+                disabled = {!blocked}
+                onClick={() => this.unblockAccount({id, blocked: false, blockedReason})}
+              >
+                {blocked ? "Blocked" : "Active"}
               </Button>
             </Tooltip>
           </div>
