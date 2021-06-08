@@ -96,10 +96,10 @@ $('.click-to-copy').on("click", function (e) {
 });
 
 $('#customSwitch1').click(function (e) {
-  $( "#user_informed_api_key" ).prop( "disabled", !($(this).prop("checked")) )
+  $( "#user_informed_marketplace_id" ).prop( "disabled", !($(this).prop("checked")) )
     if (!($(this).prop("checked"))){
-      $("#user_informed_api_key").attr("placeholder", "Please Enable the button first.");
+      $("#user_informed_marketplace_id").attr("placeholder", "Please Enable the button first.");
     }else{
-      $('#user_informed_api_key').removeAttr('placeholder');
+      $('#user_informed_marketplace_id').removeAttr('placeholder');
     }
 });
