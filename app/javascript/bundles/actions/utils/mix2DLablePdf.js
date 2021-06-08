@@ -176,7 +176,7 @@ export default ({
   });
 
   // eslint-disable-next-line no-plusplus
-  for (let page = 1; page <= numberOfBox; page++) {
+  for (let page = 1; page <= 1; page++) {
     pdfDoc = generateMix2DLabelPdf({
       shipmentId,
       userName,

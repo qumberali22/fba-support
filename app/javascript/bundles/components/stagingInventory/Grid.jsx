@@ -509,7 +509,7 @@ class Grid extends React.Component {
           <DefaultActions
             data={data}
             onClickGet2D={({ userBoxQty, printLocation }) => {
-              this.handleBoxCententLabel({
+              const pdfDoc = this.handleBoxCententLabel({
                 shipmentId,
                 fnsku,
                 numberOfBox: userBoxQty,
@@ -528,7 +528,9 @@ class Grid extends React.Component {
               if (isEmailValid) {
                 GetFBALabelForApi({
                   stageId: id,
-                  noOfLabels: userBoxQty
+                  noOfLabels: userBoxQty,
+                  pdfDoc,
+                  shipmentId
                 }).then((res) => {
                   const { isDownloaded, error } = res || {};
                   const { response } = error || {};
@@ -566,7 +568,9 @@ class Grid extends React.Component {
               } else {
                 GetFBALabel({
                   stageId: id,
-                  noOfLabels: userBoxQty
+                  noOfLabels: userBoxQty,
+                  pdfDoc,
+                  shipmentId
                 }).then(({ isDownloaded }) => {
                   if (!isDownloaded) return;
                   getStagingInventory();
