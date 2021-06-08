@@ -74,14 +74,14 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, heigh
   pdfDoc.setFontSize(10);
   let count = list.length;
 
-  if (count > 6) {
-    const leftList = list.splice(0, 6);
+  if (count > 4) {
+    const leftList = list.splice(0, 4);
     pdfDoc.text(leftList, x + 1, y);
 
     count = list.length;
-    if (count > 6) {
-      const rightList = list.splice(0, 5);
-      rightList.push(`${count - 5} more items`);
+    if (count > 4) {
+      const rightList = list.splice(0, 4);
+      rightList.push(`${count - 4} more items`);
       pdfDoc.text(rightList, centerX, y);
     } else {
       pdfDoc.text(list, centerX, y);
