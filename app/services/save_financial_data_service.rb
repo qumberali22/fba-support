@@ -151,7 +151,7 @@ class SaveFinancialDataService < BaseService
     financial_event = @user.financial_events.find_or_create_by(
       amazon_order_id: financial_event['amazon_order_id'],
       amount_type: financial_event["amount_type"],
-      posted_date: @datetime.to_datetime,
+      posted_date: Time.parse(@datetime).getutc,
       seller_sku_id: seller_sku.try(:id),
       transaction_type: financial_event['transaction_type']
     )
