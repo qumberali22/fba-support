@@ -448,23 +448,27 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         File.open(Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf"), 'wb') do |file|
           file.write(base64_file)
         end
-        shipment_labels = generate_pdf(start_and_end_indexes)
-        resize_pdf(shipment_labels)
-        combined_labels = _2d_label.present? ? merge_content(shipment_labels, _2d_label) : shipment_labels
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
-            send_file(
-              combined_labels,
-              file_name: "box_labels.pdf",
-              type: "application/pdf"
-            )
+            File.open('public/box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
           end
         end
+        shipment_labels = generate_pdf(start_and_end_indexes)
+        resize_pdf("public/box_labels.pdf")
+        combined_labels = merge_content("public/box_labels.pdf", _2d_label)
+
+        send_file(
+          combined_labels,
+          file_name: "box_labels.pdf",
+          type: "application/pdf"
+        )
       else
-        render json: {success: false, message: response[:error].to_s}, status: 422
+        render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
       end
     rescue => e
-      render json: {success: false, message: e.to_s}, status: 422
+      render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
     end
   end
 
