@@ -440,6 +440,8 @@ class Grid extends React.Component {
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
 
+
+
         const emails = [
           {
             user: 'Philip Milip',
@@ -507,7 +509,7 @@ class Grid extends React.Component {
           <DefaultActions
             data={data}
             onClickGet2D={({ userBoxQty, printLocation }) => {
-              this.handleBoxCententLabel({
+              const pdfDoc = this.handleBoxCententLabel({
                 shipmentId,
                 fnsku,
                 numberOfBox: userBoxQty,
@@ -526,15 +528,49 @@ class Grid extends React.Component {
               if (isEmailValid) {
                 GetFBALabelForApi({
                   stageId: id,
-                  noOfLabels: userBoxQty
-                }).then(({ isDownloaded }) => {
-                  if (!isDownloaded) return;
+                  noOfLabels: userBoxQty,
+                  pdfDoc,
+                  shipmentId
+                }).then((res) => {
+                  const { isDownloaded, error } = res || {};
+                  const { response } = error || {};
+                  const { data } = response || {}
+
+
+                  if (!isDownloaded) {
+
+                    if (data.message.includes('This operation is only available on production!')) {
+                      let qtyInBox = case_qty;
+                      const items = [
+                        { fnsku, qty: qtyInBox, exp }
+                      ];
+
+
+                      mix2DLabelForTesting({
+                        shipmentId,
+                        items,
+                        userName,
+                        numberOfBox: box_qty,
+                        shipmentName: shipment_name,
+                        title: name || item_name || vendortitle,
+                        is2D: true,
+                        locations: location,
+                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                        printLocation,
+                        isEmailValid
+                      });
+                    }
+
+                    return
+                  };
                   getStagingInventory();
                 });
               } else {
                 GetFBALabel({
                   stageId: id,
-                  noOfLabels: userBoxQty
+                  noOfLabels: userBoxQty,
+                  pdfDoc,
+                  shipmentId
                 }).then(({ isDownloaded }) => {
                   if (!isDownloaded) return;
                   getStagingInventory();
@@ -564,8 +600,34 @@ class Grid extends React.Component {
                   noOfLabels: null,
                   pdfDoc,
                   shipmentId
-                }).then(({ isDownloaded }) => {
-                  if (!isDownloaded) return;
+                }).then((res) => {
+                  const { isDownloaded, error } = res || {};
+                  const { response } = error || {};
+                  const { data } = response || {}
+                  if (!isDownloaded) {
+                    if (data.message.includes('This operation is only available on production!')) {
+                      let qtyInBox = case_qty;
+                      const items = [
+                        { fnsku, qty: qtyInBox, exp }
+                      ];
+
+
+                      mix2DLabelForTesting({
+                        shipmentId,
+                        items,
+                        userName,
+                        numberOfBox: box_qty,
+                        shipmentName: shipment_name,
+                        title: name || item_name || vendortitle,
+                        is2D: true,
+                        locations: location,
+                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                        printLocation,
+                        isEmailValid
+                      });
+                    }
+                    return
+                  };
                   getStagingInventory();
                 });
 
