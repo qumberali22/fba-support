@@ -160,7 +160,7 @@ class Mix2DLabelModal extends Component {
     let inboundShipmentId;
     let shipmentName;
     let location;
-    let dateCreated;
+    let dateCreated, validEmail;
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
@@ -177,6 +177,7 @@ class Mix2DLabelModal extends Component {
         const { shipment_id, shipment_name, locations, created_at } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
 
+        validEmail = email
         shipmentId = shipment_id;
         userName = full_name;
         inboundShipmentId = inbound_shipment_id;
@@ -216,9 +217,8 @@ class Mix2DLabelModal extends Component {
         });
       }
 
-      // mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation })
 
-      if (email == 'steven@wraithco.com') {
+      if (validEmail !== 'steven@wraithco.com') {
         Promise.all([
           new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
           GetFBALabel({ inboundShipmentId }),
