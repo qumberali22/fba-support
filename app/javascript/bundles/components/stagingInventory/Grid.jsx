@@ -536,7 +536,6 @@ class Grid extends React.Component {
                   const { response } = error || {};
                   const { data } = response || {}
 
-
                   if (!isDownloaded) {
 
                     if (data.message.includes('This operation is only available on production!')) {
@@ -544,7 +543,6 @@ class Grid extends React.Component {
                       const items = [
                         { fnsku, qty: qtyInBox, exp }
                       ];
-
 
                       mix2DLabelForTesting({
                         shipmentId,

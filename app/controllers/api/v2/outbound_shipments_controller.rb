@@ -413,9 +413,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     transport_content = shipment.latest_transport_plan
 
-    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+    # ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
 
-    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+    # ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
     if params[:labels_to_print].to_i > 0
@@ -433,15 +433,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       @work_order.update(printed_labels_count: @work_order.box_qty)
     end
 
-    transport_content.update(box_count: shipment.shipment_label_box_count() )
+    # transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
-      transport_content.generate_transport_content_on_amazon()
-      response = transport_content.generate_label_request()
-      if response[:success]
-        decoded_string = Base64.decode64(response[:base64_pdf])
-        zip_file = File.open("Output.zip", "wb") do |f|
-          f.write(decoded_string)
-        end
+      # transport_content.generate_transport_content_on_amazon()
+      # response = transport_content.generate_label_request()
+      if response[:success] or true
+        # decoded_string = Base64.decode64(response[:base64_pdf])
+        # zip_file = File.open("Output.zip", "wb") do |f|
+        #   f.write(decoded_string)
+        # end
         Dir.mkdir("public/2d_labels") unless File.exists?("public/2d_labels")
         base64_file = params[:file].tempfile.open.read
         _2d_label = Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf")

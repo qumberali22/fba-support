@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { Tag } from 'antd';
 import React from 'react';
+import FileSaver from 'file-saver'
 import { isEmpty, findIndex, extend } from 'lodash';
 import { notification } from 'antd';
 
@@ -746,6 +747,24 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
     data
   })
     .then(({ data }) => {
+      const { s3_file_link, success, message } = data || {};
+      if (success) {
+        axios({
+          method: 'get',
+          url: s3_file_link,
+          responseType: 'blob',
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Access-Control-Allow-Origin': '*'
+          }
+        }).then(({ data }) => {
+          const blob = new Blob([data], { type: 'arraybuffer' });
+          FileSaver.saveAs(blob, `invoice_${index}.pdf`);
+        }).catch((error) => {
+          console.log('this is the error: ', { error })
+        })
+
+      }
       notification.success({
         message: 'GET FBA LABEL FOR',
         description: 'FBA Label found successfully',
