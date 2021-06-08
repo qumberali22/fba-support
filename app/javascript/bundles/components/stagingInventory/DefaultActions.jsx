@@ -20,8 +20,6 @@ export default ({
     workable_type
   } = data;
 
-  console.log({ printed_labels_count })
-
   const { inbound_shipment } = inbound_shipment_item || {};
   const { shipment_id: shipmentId } = inbound_shipment || {};
   const maxLabels = box_qty - printed_labels_count;
