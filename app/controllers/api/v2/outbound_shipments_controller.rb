@@ -459,11 +459,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         resize_pdf("public/box_labels.pdf")
         combined_labels = merge_content("public/box_labels.pdf", _2d_label)
 
-        send_file(
-          combined_labels,
-          file_name: "box_labels.pdf",
-          type: "application/pdf"
-        )
+        s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb')})
+        render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
       else
         render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
       end
