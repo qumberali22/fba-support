@@ -14,7 +14,8 @@ import {
 } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
-
+import BlockIcon from '@material-ui/icons/Block';
+import CheckCircleOutlineIcon from '@material-ui/icons/CheckCircleOutline';
 import CredsDrawer from './CreditCardDrawer.jsx';
 
 message.config({ top: 60 });
@@ -117,11 +118,17 @@ class CreditCardsGrid extends React.Component {
         field: 'address.state',
         width: 70,
         cellRenderer: ({ value }) => value ? value : 'N/A'
-      }]
+      }, {
+        headerName: 'Status',
+        field: 'blocked',
+        width: 80,
+        cellRenderer: ({ value }) => value ? 'Blocked' : 'Active'
+      },
+    ]
     },
     {
       headerName: 'Actions',
-      width: 200,
+      width: 135,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -148,12 +155,15 @@ class CreditCardsGrid extends React.Component {
             </Tooltip>
             <Tooltip title='Status'>
               <Button
-                style={{ width: 90, marginRight: '5px', backgroundColor: blocked ? "red" : "green", color: "#fff", border: "0px" }}
+                style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
                 size='small'
                 disabled = {!blocked}
-                onClick={() => this.unblockCard({id, blocked: false, blockedReason})}
+                onClick={() => { blocked ? this.unblockCard({id, blocked: false, blockedReason}): '' }}
               >
-                {blocked ? "Blocked" : "Active"}
+                {blocked ?
+                  <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
+                  <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
+                }
               </Button>
             </Tooltip>
           </div>

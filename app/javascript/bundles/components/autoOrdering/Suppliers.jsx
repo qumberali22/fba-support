@@ -183,7 +183,7 @@ class SuppliersDetailForm extends Component {
                             </Col>
                             <Col span={2} />
                             <Col span={7}>
-                                <Form.Item label="Loss Threshold: ">
+                                <Form.Item label="Profit Percentage: ">
                                     {getFieldDecorator('lossThreshold')(
                                         <Input disabled={!updating} placeholder="Please enter Loss Threshold" />
                                     )}
