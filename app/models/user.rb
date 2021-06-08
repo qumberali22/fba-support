@@ -760,7 +760,7 @@ class User < ApplicationRecord
   end
 
   def manage_walmart_informed_service
-    if informed_api_key_changed? || informed_api_key_flag_changed?
+    if informed_marketplace_id_changed? || informed_api_key_flag_changed?
       payload = {
         user_id: id,
         informed_marketplace_id: informed_marketplace_id,
