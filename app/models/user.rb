@@ -82,7 +82,7 @@
 #  auto_ordering_auth_token         :string(255)
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  profit_percentage                :integer          default(30)
-#  informed_api_key                 :string(255)
+#  informed_marketplace_id          :string(255)
 #  informed_api_key_flag            :boolean          default(FALSE)
 #
 # Indexes
@@ -763,14 +763,14 @@ class User < ApplicationRecord
     if informed_api_key_changed? || informed_api_key_flag_changed?
       payload = {
         user_id: id,
-        informed_api_key: informed_api_key,
-        informed_api_key_flag: informed_api_key_flag
+        informed_marketplace_id: informed_marketplace_id,
+        enabled: informed_api_key_flag
       }
       response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/informed/update_informed_api", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
       if response.parsed_response["success"]
         return true
       else
-        update_columns(informed_api_key: nil, informed_api_key_flag: false)
+        update_columns(informed_marketplace_id: nil, informed_api_key_flag: false)
         throw :abort
       end
     end
