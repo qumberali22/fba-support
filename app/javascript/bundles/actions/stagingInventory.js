@@ -711,10 +711,27 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
 };
 
 
-
+const getFBALabelFroms3 = (s3_file_link) => () => {
+  return axios({
+    method: 'get',
+    url: s3_file_link,
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Access-Control-Allow-Origin': '*'
+    },
+    responseType: 'blob',
+  }).then(({ data }) => {
+    console.log('this is the data: ', data);
+    const blob = new Blob([data], { type: 'arraybuffer' });
+    FileSaver.saveAs(blob, `invoice_${index}.pdf`);
+  }).catch((error) => {
+    console.log('this is the error: ', { error })
+  })
+}
 
 
 export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
+
 
   const name = `${shipmentId || 'CONTENT_LABEL'}.pdf`
 
@@ -749,21 +766,8 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
     .then(({ data }) => {
       const { s3_file_link, success, message } = data || {};
       if (success) {
-        axios({
-          method: 'get',
-          url: s3_file_link,
-          responseType: 'blob',
-          headers: {
-            'Content-Type': 'application/pdf',
-            'Access-Control-Allow-Origin': '*'
-          }
-        }).then(({ data }) => {
-          const blob = new Blob([data], { type: 'arraybuffer' });
-          FileSaver.saveAs(blob, `invoice_${index}.pdf`);
-        }).catch((error) => {
-          console.log('this is the error: ', { error })
-        })
-
+        console.log('in this');
+        getFBALabelFroms3(s3_file_link)
       }
       notification.success({
         message: 'GET FBA LABEL FOR',
