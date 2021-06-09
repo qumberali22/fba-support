@@ -435,11 +435,11 @@ class CredentialsForm extends React.Component {
                             <Switch checked={isAdmin} onChange={() => this.setState({ isAdmin: !isAdmin })}/>
                         </Form.Item>
                     </Col>
-                    <Col span={6}>
+                    {/* <Col span={6}>
                         <Form.Item label="Block Account: " className="switch-container">
                             <Switch disabled />
                         </Form.Item>
-                    </Col>
+                    </Col> */}
                 </Row>
             </Card>
         </Form>

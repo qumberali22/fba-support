@@ -14,7 +14,8 @@ import {
 } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
-
+import BlockIcon from '@material-ui/icons/Block';
+import CheckCircleOutlineIcon from '@material-ui/icons/CheckCircleOutline';
 import CredsDrawer from './CredsDrawer.jsx';
 
 const { confirm } = Modal;
@@ -49,7 +50,21 @@ class BuyingCredentialsGrid extends React.Component {
       onCancel() {},
     });
   };
+  unblockAccount = ({id, blocked, blockedReason}) => {
+    const { updateCredential, getCredentials } = this.props;
 
+    confirm({
+      okText: 'Unblock',
+      cancelText: 'Cancel',
+      title: `Your card is blocked because of ${blockedReason}`,
+      onOk() {
+        updateCredential({id, blocked, blockedReason: ''}).then(() => {
+          getCredentials();
+        });
+      },
+      onCancel() {},
+    });
+  }
   // showCredsCreateOrUpdateDrawer = (cred) => {
   //   this.setState({
   //     isDrawerVisible: true,
@@ -108,12 +123,17 @@ class BuyingCredentialsGrid extends React.Component {
       width: 80,
       cellRenderer: ({ value }) => value ? 'YES' : 'NO'
     }, {
+      headerName: 'Status',
+      field: 'blocked',
+      width: 80,
+      cellRenderer: ({ value }) => value ? 'Blocked' : 'Active'
+    },{
       headerName: 'Actions',
-      width: 130,
+      width: 135,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { id, title } = params.data;
+        const { id, blocked, blockedReason } = params.data;
         return (
           <div>
             <Tooltip title='Edit Address'>
@@ -132,6 +152,19 @@ class BuyingCredentialsGrid extends React.Component {
                 onClick={() => this.handleCredentialDelete(id)}
               >
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
+              </Button>
+            </Tooltip>
+            <Tooltip title='Status'>
+              <Button
+                style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
+                size='small'
+                disabled = {!blocked}
+                onClick={() => { blocked ? this.unblockAccount({id, blocked: false, blockedReason}): '' }}
+              >
+                {blocked ?
+                  <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
+                  <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
+                }
               </Button>
             </Tooltip>
           </div>

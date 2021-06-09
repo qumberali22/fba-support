@@ -97,7 +97,7 @@ class AddressModal extends React.Component {
             </Col>
           </Row>
           <Row gutter={24}>
-            <Col span={14}>
+            <Col span={24}>
               <Form.Item label="Address Line 2">
                 {getFieldDecorator('addressLine2', {
                   rules: [
@@ -113,7 +113,25 @@ class AddressModal extends React.Component {
                 )}
               </Form.Item>
             </Col>
-            <Col span={10}>
+          </Row>
+          <Row gutter={24}>
+            <Col span={12}>
+              <Form.Item label="City">
+                {getFieldDecorator('city', {
+                  rules: [
+                    {
+                      max: 60,
+                      type: 'string',
+                      message: 'Enter a valid City',
+                      required: true
+                    },
+                  ],
+                })(
+                  <Input />
+                )}
+              </Form.Item>
+            </Col>
+            <Col span={12}>
               <Form.Item label="Phone No">
                 {getFieldDecorator('phoneNo', {
                   rules: [
