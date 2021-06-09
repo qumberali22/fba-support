@@ -38,6 +38,7 @@
 #  order_id                 :string(255)
 #  removed_quantity         :integer          default(0)
 #  location_item_id         :integer
+#  sold_quantity            :integer          default(0)
 #
 # Indexes
 #
