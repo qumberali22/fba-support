@@ -711,25 +711,6 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
 };
 
 
-const getFBALabelFroms3 = (s3_file_link) => () => {
-  return axios({
-    method: 'get',
-    url: s3_file_link,
-    headers: {
-      'Content-Type': 'application/pdf',
-      'Access-Control-Allow-Origin': '*'
-    },
-    responseType: 'blob',
-  }).then(({ data }) => {
-    console.log('this is the data: ', data);
-    const blob = new Blob([data], { type: 'arraybuffer' });
-    FileSaver.saveAs(blob, `invoice_${index}.pdf`);
-  }).catch((error) => {
-    console.log('this is the error: ', { error })
-  })
-}
-
-
 export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
 
 
@@ -751,6 +732,7 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
 
 
 
+
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'post',
@@ -766,8 +748,34 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
     .then(({ data }) => {
       const { s3_file_link, success, message } = data || {};
       if (success) {
-        console.log('in this');
-        getFBALabelFroms3(s3_file_link)
+
+        axios({
+          method: 'get',
+          url: s3_file_link,
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Access-Control-Allow-Origin': '*'
+          },
+          responseType: 'blob',
+        }).then(({ data }) => {
+          const blob = new Blob([data], { type: 'arraybuffer' });
+          const link = document.createElement('a');
+          link.href = window.URL.createObjectURL(blob);
+          link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+          link.click();
+
+        }).catch((error) => {
+          const { response } = error || {};
+          const { data } = response || {};
+          const { message } = data || {}
+
+          notification.error({
+            message: 'FBA LABEL',
+            description: message || error.message || "Can't download Fba Labels",
+            top: 65
+          });
+        })
+
       }
       notification.success({
         message: 'GET FBA LABEL FOR',

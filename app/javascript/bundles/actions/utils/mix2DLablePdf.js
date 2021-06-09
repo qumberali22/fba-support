@@ -157,6 +157,8 @@ export default ({
   const height = printLocation ? 288 : 227;
 
   let pdfDoc = new JsPDF('l', 'mm', [width, height], true);
+
+  // let pdfDoc = new JsPDF({ orientation: 'l', unit: 'mm', format: [width, height], compress: true });
   const barcode = mix2DBarcode({ shipmentId, items });
 
   let totalQuantity = 0;
@@ -193,7 +195,7 @@ export default ({
 
     });
 
-    if (page < numberOfBox) {
+    if (page < 1) {
       pdfDoc.addPage([width, height], 'l');
     }
   }
