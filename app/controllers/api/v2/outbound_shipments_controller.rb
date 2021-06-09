@@ -413,9 +413,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     transport_content = shipment.latest_transport_plan
 
-    # ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
 
-    # ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
     if params[:labels_to_print].to_i > 0
@@ -459,7 +459,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         resize_pdf("public/box_labels.pdf")
         combined_labels = merge_content("public/box_labels.pdf", _2d_label)
 
-        # s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb')})
+        system("hexapdf batch 'optimize --force --object-streams delete {} {}' public/box_labels.pdf")
         s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb'), acl: 'public-read'})
         render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
       else
