@@ -156,9 +156,9 @@ export default ({
   const width = 202;
   const height = printLocation ? 288 : 227;
 
-  let pdfDoc = new JsPDF('l', 'mm', [width, height], true);
+  // let pdfDoc = new JsPDF('l', 'mm', [width, height], true);
 
-  // let pdfDoc = new JsPDF({ orientation: 'l', unit: 'mm', format: [width, height], compress: true });
+  let pdfDoc = new JsPDF({ orientation: 'l', unit: 'mm', format: [width, height], compress: true });
   const barcode = mix2DBarcode({ shipmentId, items });
 
   let totalQuantity = 0;
