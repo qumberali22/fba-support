@@ -433,15 +433,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       @work_order.update(printed_labels_count: @work_order.box_qty)
     end
 
-    # transport_content.update(box_count: shipment.shipment_label_box_count() )
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
-      # transport_content.generate_transport_content_on_amazon()
-      # response = transport_content.generate_label_request()
-      if response[:success] or true
-        # decoded_string = Base64.decode64(response[:base64_pdf])
-        # zip_file = File.open("Output.zip", "wb") do |f|
-        #   f.write(decoded_string)
-        # end
+      transport_content.generate_transport_content_on_amazon()
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
         Dir.mkdir("public/2d_labels") unless File.exists?("public/2d_labels")
         base64_file = params[:file].tempfile.open.read
         _2d_label = Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf")
@@ -742,6 +742,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       pdf << pages[(page_num-1)]
     end
     pdf.save("public/box_labels.pdf")
+    "public/box_labels.pdf"
   end
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)
