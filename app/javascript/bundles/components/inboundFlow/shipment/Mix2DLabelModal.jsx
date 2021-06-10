@@ -152,7 +152,6 @@ class Mix2DLabelModal extends Component {
 
   handleGetMix2D = () => {
     const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetFBALabelForApi } = this.props;
-    // const { current_user } = this.props;s
     const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
