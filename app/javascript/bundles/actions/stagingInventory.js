@@ -790,33 +790,12 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {}
-      // if (data) {
-      //   const reader = new FileReader();
 
-      //   reader.onload = () => {
-      //     let { result } = reader || {};
-      //     result = JSON.parse(result);
-      //     const { message, link } = result || {};
-
-      //     notification.error({
-      //       message: 'GET FBA LABEL',
-      //       description: (
-      //         <div>
-      //           {message || error.message}
-      //           {link && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>}
-      //         </div>
-      //       ),
-      //       top: 65
-      //     });
-      //   };
-      //   reader.readAsText(data);
-      // } else {
       notification.error({
         message: 'GET FBA LABEL',
         description: message || error.message || "Can't get Fba Labels",
         top: 65
       });
-      // }
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
       return { error };
     });

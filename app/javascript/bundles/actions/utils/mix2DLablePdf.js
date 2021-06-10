@@ -92,7 +92,7 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, heigh
     pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
     pdfDoc.setFontSize(25);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text(`${locations || '22'}`, x + 86, y + 15, 'right');
+    pdfDoc.text(`${locations || 'N/A'}`, x + 86, y + 15, 'right');
 
   } else {
     pdfDoc.text(list, x + 1, y);
@@ -103,7 +103,7 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, heigh
     pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
     pdfDoc.setFontSize(25);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text(`${locations || '22'}`, x + 86, y + 15, 'right');
+    pdfDoc.text(`${locations || 'N/A'}`, x + 86, y + 15, 'right');
   }
 
   return pdfDoc;
@@ -131,9 +131,9 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) 
   pdfDoc.setFontSize(25);
   pdfDoc.setFontStyle('bold');
   if (titleLines.length > 1) {
-    pdfDoc.text(`${locations || '22'}`, x + 85, y + 3, 'right');
+    pdfDoc.text(`${locations || 'N/A'}`, x + 85, y + 3, 'right');
   } else {
-    pdfDoc.text(`${locations || '22'}`, x + 85, y + 8, 'right');
+    pdfDoc.text(`${locations || 'N/A'}`, x + 85, y + 8, 'right');
   }
 
   return pdfDoc;
@@ -199,12 +199,6 @@ export default ({
     }
   }
 
-  // if (isEmailValid) {
-  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
-  // return;
-  // } 
-  // else {
   pdfDoc = pdfDoc.output('datauristring');
   return pdfDoc;
-  // }
 };
