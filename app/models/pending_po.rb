@@ -33,7 +33,6 @@
 #  reimbursed                   :integer
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
-#  credit_charge                :float(24)        default(0.0)
 #  corrective_action            :text(65535)
 #  vendor_credit                :float(24)        default(0.0)
 #  amazon_credit                :float(24)        default(0.0)
@@ -44,6 +43,7 @@
 #  prep_fee                     :float(24)
 #  commissiionfee               :float(24)
 #  storage_fee                  :float(24)
+#  vendorsku                    :string(255)      default("")
 #
 # Indexes
 #
