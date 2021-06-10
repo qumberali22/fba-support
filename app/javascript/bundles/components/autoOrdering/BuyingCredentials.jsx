@@ -154,7 +154,7 @@ class BuyingCredentialsGrid extends React.Component {
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
               </Button>
             </Tooltip>
-            <Tooltip title='Status'>
+            <Tooltip title={blocked ? "Blocked" : "Active"}>
               <Button
                 style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
                 size='small'

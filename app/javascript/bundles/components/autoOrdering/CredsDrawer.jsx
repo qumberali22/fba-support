@@ -398,7 +398,7 @@ class CredentialsForm extends React.Component {
                         </Form.Item>
                     </Col>
                 </Row>
-                <Row gutter={24}>
+                {/* <Row gutter={24}>
                     <Col span={3} />
                     <Col span={18}>
                         <Form.Item label="Assosiate Credit Card: ">
@@ -411,8 +411,8 @@ class CredentialsForm extends React.Component {
                             )}
                         </Form.Item>
                     </Col>
-                </Row>
-                <Row gutter={24}>
+                </Row> */}
+                {/* <Row gutter={24}>
                     <Col span={3} />
                     <Col span={18}>
                         <Form.Item label="Default Credit Card: ">
@@ -423,7 +423,7 @@ class CredentialsForm extends React.Component {
                             )}
                         </Form.Item>
                     </Col>
-                </Row>
+                </Row> */}
                 <Row className="switch-buttons-container">
                     <Col span={6}>
                         <Form.Item label="Prime Account:" className="switch-container">

@@ -115,6 +115,32 @@ export const updateCreditCard = (values) => (dispatch, getState) => {
   })
 }
 
+export const setDefaultCreditCard = (id) => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
+  dispatch({ type: 'SET_DEFAULT_CREDIT_CARD_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: `${process.env.AO_API_URL}/credit_card/set_default/${id}`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    },
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'SET_DEFAULT_CREDIT_CARD_SUCCESS' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'Set Default Credit Card FAILED',
+      description: error.message || 'Set Default Credit Card Failed',
+      top: 65
+    })
+    dispatch({ type: 'SET_DEFAULT_CREDIT_CARD_FALSE' })
+    return { error }
+  })
+}
+
+
 export const deleteCreditCard = (cardId) => (dispatch, getState) => {
   const { authToken } = getState().currentUser;
 

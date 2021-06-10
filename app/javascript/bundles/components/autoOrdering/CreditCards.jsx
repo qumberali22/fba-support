@@ -10,14 +10,15 @@ import {
   Drawer,
   Tooltip,
   Icon,
-  Modal
+  Modal,
+  Input
 } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import BlockIcon from '@material-ui/icons/Block';
 import CheckCircleOutlineIcon from '@material-ui/icons/CheckCircleOutline';
 import CredsDrawer from './CreditCardDrawer.jsx';
-
+import CheckIcon from '@material-ui/icons/Check';
 message.config({ top: 60 });
 const { confirm } = Modal;
 
@@ -61,6 +62,21 @@ class CreditCardsGrid extends React.Component {
       onCancel() {},
     });
   }
+  setDefaultCard = (id) => {
+    const { setDefaultCreditCard, getCreditCards } = this.props;
+
+    confirm({
+      okText: 'Set',
+      cancelText: 'Cancel',
+      title: `Are you sure, you want to set this card default`,
+      onOk() {
+        setDefaultCreditCard(id).then(() => {
+          getCreditCards();
+        });
+      },
+      onCancel() {},
+    });
+  }
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -85,7 +101,12 @@ class CreditCardsGrid extends React.Component {
       headerName: 'Card Holder Name',
       field: 'cardHolderName',
       width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRendererFramework: (params) => {
+        const { cardHolderName, isDefault } = params.data;
+        return (
+          <div>{cardHolderName} <span style={{color: "green"}}>{ isDefault ? "(Default)" : "" }</span></div>
+        )
+      }
     }, {
       headerName: 'Associated Address',
       children: [{
@@ -128,13 +149,22 @@ class CreditCardsGrid extends React.Component {
     },
     {
       headerName: 'Actions',
-      width: 135,
+      width: 180,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { id, blocked, blockedReason } = params.data;
         return (
           <div>
+            <Tooltip title='Default Card'>
+              <Button
+                style={{ width: 35, marginRight: '5px', backgroundColor: "#fff", color: "#0000008a", border: "1px solid #d9d9d9" }}
+                size='small'
+                onClick={() => this.setDefaultCard(id)}
+              >
+                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
+              </Button>
+            </Tooltip>
             <Tooltip title='Edit Address'>
               <Button
                 style={{ width: 35, marginRight: '5px' }}
@@ -153,7 +183,7 @@ class CreditCardsGrid extends React.Component {
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
               </Button>
             </Tooltip>
-            <Tooltip title='Status'>
+            <Tooltip title={blocked ? "Blocked" : "Active"}>
               <Button
                 style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
                 size='small'
@@ -235,7 +265,6 @@ class CreditCardsGrid extends React.Component {
     const { pagination, total, cards } = creditCard;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
