@@ -121,6 +121,7 @@ const BankAccountModal = ({
                 })(
                   <Select
                     style={{ width: 'calc(100% - 110px)' }}
+                    getPopupContainer={trigger => trigger.parentNode}
                     placeholder='Select Account Type'>
                     <Option key='business_checking'>BUSINESS_CHECKING</Option>
                     <Option key='business_savings'>BUSINESS_SAVINGS</Option>

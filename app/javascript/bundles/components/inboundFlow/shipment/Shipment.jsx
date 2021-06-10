@@ -291,7 +291,7 @@ class Grid extends React.Component {
     getShipments();
   }
 
-  setSmartKeywordFilter = _.debounce(({ target: { value }}) => {
+  setSmartKeywordFilter = _.debounce(({ target: { value } }) => {
     const { setFilter, setPageNumber, getShipments } = this.props;
 
     setFilter({
@@ -368,6 +368,7 @@ class Grid extends React.Component {
                   <Select
                     value={value}
                     maxTagTextLength={10}
+                    getPopupContainer={trigger => trigger.parentNode}
                     showSearch
                     allowClear
                     optionFilterProp='label'
@@ -400,7 +401,7 @@ class Grid extends React.Component {
                   onClick={() => this.handleOpenLocstionOpen()}
                 />
               </Tooltip>
-              <div style={{ marginTop: '5px'}}>
+              <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
                   <Input
                     disabled={fetching}

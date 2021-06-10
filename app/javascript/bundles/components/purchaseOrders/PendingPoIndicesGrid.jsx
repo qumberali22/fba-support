@@ -348,13 +348,19 @@ class Grid extends React.Component {
     {
       headerName: "Ship To",
       field: "company_address_id",
+<<<<<<< HEAD
       width: 250,
 			cellStyle:{padding:0},
+=======
+      width: 270,
+
+>>>>>>> 954599f853d18fc9ffca14f2f2b3aac5ec8e8453
       exportRenderer: ({ data }) => {
         const { ship_to } = data || {};
         const { title } = ship_to || {};
         return title;
       },
+      cellStyle: { padding: 0 },
       cellRendererFramework: ({ value, data }) => {
         const { ship_to_addresses, id } = data;
 
@@ -381,7 +387,12 @@ class Grid extends React.Component {
             key='3'
             size='small'
             maxTagTextLength={10}
+<<<<<<< HEAD
 						      style={{ width: '100%' }}
+=======
+            getPopupContainer={trigger => trigger.parentNode}
+            style={{ width: '100%' }}
+>>>>>>> 954599f853d18fc9ffca14f2f2b3aac5ec8e8453
             placeholder='Select Ship To'
             defaultValue={value}
             onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}>
@@ -1042,6 +1053,7 @@ class Grid extends React.Component {
               <Select
                 key="2"
                 showSearch
+                getPopupContainer={trigger => trigger.parentNode}
                 allowClear
                 optionFilterProp="children"
                 style={{ width: "145px", marginRight: 5 }}
@@ -1054,6 +1066,7 @@ class Grid extends React.Component {
                 key="3"
                 allowClear
                 showSearch
+                getPopupContainer={trigger => trigger.parentNode}
                 loading={fetchingVendors}
                 optionFilterProp="children"
                 style={{ width: "190px", marginRight: 5 }}

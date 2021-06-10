@@ -354,6 +354,7 @@ input[type="checkbox"] {
   }
 }
 
+
 @include input-size('.input-lg', $input-height-large, $padding-large-vertical, $padding-large-horizontal, $font-size-large, $line-height-large, $input-border-radius-large);
 .form-group-lg {
   .form-control {
@@ -432,7 +433,12 @@ input[type="checkbox"] {
 .has-error {
   @include form-control-validation($state-danger-text, $state-danger-text, $state-danger-bg);
 }
-
+.has-error .ant-form-explain {
+  position: absolute;
+}
+.has-error .ant-form-explain {
+  position: absolute;
+}
 // Reposition feedback icon if input has visible label above
 .has-feedback label {
 
