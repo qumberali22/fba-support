@@ -151,7 +151,7 @@ class Mix2DLabelModal extends Component {
   }
 
   handleGetMix2D = () => {
-    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetFBALabelForApi } = this.props;
+    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetFBALabelForApiShipment } = this.props;
     const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
@@ -214,12 +214,11 @@ class Mix2DLabelModal extends Component {
         });
       }
 
-      mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
 
       if (current_user.id == 5 || current_user.warehouse_manager_id == 5) {
         const pdfDoc = mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
         if (pdfDoc) {
-          GetFBALabelForApi({ inboundShipmentId, pdfDoc }).then((res) => {
+          GetFBALabelForApiShipment({ inboundShipmentId, pdfDoc }).then((res) => {
             const { isDownloaded } = res || {};
             if (isDownloaded) {
               updateQtyMix2D({
