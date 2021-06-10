@@ -499,7 +499,7 @@ class Grid extends React.Component {
           handleDrawerClose={this.handleDrawerClose}
         />
 
-        <Mix2DModel {...this.state} />
+        <Mix2DModel {...this.state} {...this.props} />
 
         <LocationModal
           {...this.props}

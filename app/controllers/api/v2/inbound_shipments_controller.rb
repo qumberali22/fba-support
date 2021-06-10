@@ -365,6 +365,80 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def print_mix_fba_labels_for_new_users
+    shipment = InboundShipment.find(params[:id])
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+    ((render json: {success: true, message: "Labels cannot be printed for this shipment as it does not belong to your current warehouse!"}, status: 422);return) if shipment.disabled_for?(current_user)
+
+    start_and_end_indexes = shipment.setup_sid_label_count
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
+    begin
+      transport_content.generate_transport_content_on_amazon()
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+        Dir.mkdir("public/mix_2d_labels") unless File.exists?("public/mix_2d_labels")
+        base64_file = params[:file].tempfile.open.read
+        mix_2d_label = Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}.pdf")
+        File.open(Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}_.pdf"), 'wb') do |file|
+          file.write(base64_file)
+        end
+
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            File.open('public/mix_box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
+            shipment_labels = generate_pdf(start_and_end_indexes)
+            resize_pdf("public/mix_shipment_labels.pdf")
+            combined_labels = merge_content("public/mix_shipment_labels.pdf", mix_2d_label)
+
+            system("hexapdf batch 'optimize --force --object-streams delete {} {}' public/mix_shipment_labels.pdf")
+            s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb'), acl: 'public-read'})
+            render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
+          end
+        end
+      else
+        render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
+    end
+  end
+
+  def resize_pdf(file)
+    pdf = HexaPDF::Document.open(file)
+    padding = 70
+    pdf.pages.each do |page|
+      page[:MediaBox] = [16, 570, 304, 800]
+    end
+    pdf.write(file)
+  end
+
+  def merge_content(shipment_labels, mix_2d_label)
+    pdf = CombinePDF.new
+    product_label = CombinePDF.load(mix_2d_label).pages[0]
+    CombinePDF.load(shipment_labels).pages.each_with_index do |page, i|
+      page.resize([0, 0, 304, 1050], false)
+      page << product_label
+      pdf << page
+    end
+    pdf.save "public/mix_shipment_labels.pdf"
+    final_pdf = CombinePDF.load('public/mix_shipment_labels.pdf')
+    final_pdf.pages.each do |page|
+      page.resize([0,0,288,432], false)
+    end
+    final_pdf.save("public/mix_shipment_labels.pdf")
+    "public/mix_shipment_labels.pdf"
+  end
+
   def locations
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
