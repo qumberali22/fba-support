@@ -30,8 +30,15 @@ class Api::V2::PendingPosController < ActionController::API
 
   def update
     pending_po = PendingPo.find(params[:id])
-    pending_po.update(pending_po_params)
-    render json: {success: true, pending_po: pending_po.as_json({ all_info: true })}
+    if pending_po.update(pending_po_params)
+      response = {success: true, pending_po: pending_po.as_json({ all_info: true })}
+    else
+      response = {success: false, message: "Something went wrong!"}
+      if pending_po.errors.full_messages.join(",").include?("Vendorsku has already been taken")
+        response = {success: false, message: "This Vendor SKU is already assigned with the other Item under same PO. Please use different Vendor SKU."}
+      end
+    end
+    render json: response
   end
 
   def update_bundle_quantity
@@ -516,7 +523,7 @@ class Api::V2::PendingPosController < ActionController::API
                                        :reimbursed, :distro_cost,
                                        :credit_charge, :corrective_action,
                                        :vendor_credit, :amazon_credit, :notes,
-                                       :amazon_corrective_actions)
+                                       :amazon_corrective_actions, :vendorsku)
   end
 
 

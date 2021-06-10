@@ -974,10 +974,7 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${pending_po_index_id}/pending_pos`,
-    params: {
-      sellable_required: true
-    }
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/pending_pos`
   }).then(({ data }) => {
     let disableAddToWorkOrderButton = false;
     const { status, message, pending_pos } = data || {};
