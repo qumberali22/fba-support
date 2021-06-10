@@ -283,24 +283,24 @@ class Grid extends React.Component {
       anchor.click();
     }
   }
-	statusHandle =(id, value) => {
-		const { updatePendingPoIndices } = this.props;
-		if(value){
-			updatePendingPoIndices({ id, updateObj: { value } }).then(({payload})=> {
-				if(payload){
-					notification.success({
-						message: 'Status',
-						description: 'PO Status updated successfully.',
-						top: 65,
-					});
-					node.data = payload.pending_po_index;
-        this.gridApi.redrawRows({
-          rowNodes: [node],
-				})
-				}
-			})
-		}
-	}
+  statusHandle = (id, value) => {
+    const { updatePendingPoIndices } = this.props;
+    if (value) {
+      updatePendingPoIndices({ id, updateObj: { value } }).then(({ payload }) => {
+        if (payload) {
+          notification.success({
+            message: 'Status',
+            description: 'PO Status updated successfully.',
+            top: 65,
+          });
+          node.data = payload.pending_po_index;
+          this.gridApi.redrawRows({
+            rowNodes: [node],
+          })
+        }
+      })
+    }
+  }
   columnDefinitions = [
     {
       headerName: '',
@@ -348,13 +348,8 @@ class Grid extends React.Component {
     {
       headerName: "Ship To",
       field: "company_address_id",
-<<<<<<< HEAD
       width: 250,
-			cellStyle:{padding:0},
-=======
-      width: 270,
-
->>>>>>> 954599f853d18fc9ffca14f2f2b3aac5ec8e8453
+      cellStyle: { padding: 0 },
       exportRenderer: ({ data }) => {
         const { ship_to } = data || {};
         const { title } = ship_to || {};
@@ -387,12 +382,8 @@ class Grid extends React.Component {
             key='3'
             size='small'
             maxTagTextLength={10}
-<<<<<<< HEAD
-						      style={{ width: '100%' }}
-=======
             getPopupContainer={trigger => trigger.parentNode}
             style={{ width: '100%' }}
->>>>>>> 954599f853d18fc9ffca14f2f2b3aac5ec8e8453
             placeholder='Select Ship To'
             defaultValue={value}
             onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}>
@@ -423,37 +414,37 @@ class Grid extends React.Component {
         return "N/A";
       },
     }, {
-			headerName: 'PO Status',
-			field: 'pending_status',
-			width: 280,
-			cellStyle:{padding:0},
-			exportRenderer: ({ value }) => value || 'N/A',
-			cellRendererFramework: (params) => {
+      headerName: 'PO Status',
+      field: 'pending_status',
+      width: 280,
+      cellStyle: { padding: 0 },
+      exportRenderer: ({ value }) => value || 'N/A',
+      cellRendererFramework: (params) => {
 
-				const { value, data } = params;
+        const { value, data } = params;
         const { id } = data;
-				let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed'];
-				return (
-					<Select
-						backgroundColor="none"
-						size="small"
-						style={ {	width: '100%' } }
-						defaultValue={value !==  null ?  value : 'N/A'}
-            onChange={(value) =>this.statusHandle(id, value)}
-					>
-						{
-							(values = values.map((value, i) => {
-								return (
-									<Option key={i} value={value} id='select'>
-										<div>{value}</div>
-									</Option>
-								);
-							}))
-						}
-					</Select>
-				);
-			},
-		},
+        let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed'];
+        return (
+          <Select
+            backgroundColor="none"
+            size="small"
+            style={{ width: '100%' }}
+            defaultValue={value !== null ? value : 'N/A'}
+            onChange={(value) => this.statusHandle(id, value)}
+          >
+            {
+              (values = values.map((value, i) => {
+                return (
+                  <Option key={i} value={value} id='select'>
+                    <div>{value}</div>
+                  </Option>
+                );
+              }))
+            }
+          </Select>
+        );
+      },
+    },
     {
       headerName: "Missing",
       field: "missing_quantity",
