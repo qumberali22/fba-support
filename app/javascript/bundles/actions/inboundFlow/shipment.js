@@ -1,6 +1,5 @@
 import axios from 'axios';
 import React from 'react';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
@@ -473,7 +472,7 @@ export const markAsShipped = ({ id }) => (dispatch) => {
 };
 
 
-export const GetFBALabelForApi = ({ inboundShipmentId, pdfDoc }) => (dispatch) => {
+export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dispatch) => {
 
 
   const name = `${inboundShipmentId || 'CONTENT_LABEL'}.pdf`
@@ -498,9 +497,8 @@ export const GetFBALabelForApi = ({ inboundShipmentId, pdfDoc }) => (dispatch) =
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'post',
-    url: `/api/v2/inbound_shipments/${inboundShipmentId}/print_mix_fba_labels_for_new_users`,
-    responseType: 'blob',
-    data
+    url: `/api/v2/inbound_shipments/${inboundShipmentId}/print_mix_fba_labels_for_new_user`,
+    data: data
   })
     .then(({ data }) => {
       const { s3_file_link, success, message } = data || {};
@@ -517,7 +515,7 @@ export const GetFBALabelForApi = ({ inboundShipmentId, pdfDoc }) => (dispatch) =
           const blob = new Blob([data], { type: 'arraybuffer' });
           const link = document.createElement('a');
           link.href = window.URL.createObjectURL(blob);
-          link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+          link.setAttribute('download', `FBA_label_${inboundShipmentId}.pdf`);
           link.click();
 
         }).catch((error) => {
@@ -540,7 +538,6 @@ export const GetFBALabelForApi = ({ inboundShipmentId, pdfDoc }) => (dispatch) =
         dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
         return { isDownloaded: true };
       } else {
-
         dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
         return { isDownloaded: false };
       }
