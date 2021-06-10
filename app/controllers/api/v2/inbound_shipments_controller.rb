@@ -387,7 +387,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         Dir.mkdir("public/mix_2d_labels") unless File.exists?("public/mix_2d_labels")
         base64_file = params[:file].tempfile.open.read
         mix_2d_label = Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}.pdf")
-        File.open(Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}_.pdf"), 'wb') do |file|
+        File.open(Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}.pdf"), 'wb') do |file|
           file.write(base64_file)
         end
 
