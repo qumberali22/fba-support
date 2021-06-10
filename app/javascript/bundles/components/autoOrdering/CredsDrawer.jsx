@@ -35,28 +35,20 @@ class CredentialsForm extends React.Component {
     const { selectedCred, getAssociatedCreditCards, form: { setFieldsValue } } = this.props;
     const selectedCredDump = { ...selectedCred };
     const { formFilled } = this.state;
-    getAssociatedCreditCards().then(({payload: {cards}}) => {
-        const data = { selectedCred, selectedCredDump, setFieldsValue, formFilled, cards }
-        this.populateSelectedCreditCradState(data)
-    });
+    const data = { selectedCred, selectedCredDump, setFieldsValue, formFilled }
+    this.populateState(data);
   }
 
-  populateSelectedCreditCradState = (data) => {
-    const { selectedCred, selectedCredDump, setFieldsValue, formFilled, cards } = data
-    if(selectedCred && !formFilled && cards?.[0]){
-        let selectedCards = selectedCred.creditCards.split(',').map((cid) => parseInt(cid))
-        let newAssociatedCardsList = cards.filter(item => selectedCards.includes(item.id))
-        let selectedCard = cards.find(item => item.id === parseInt(selectedCred.defaultCreditCard))
+  populateState = (data) => {
+    const { selectedCred, selectedCredDump, setFieldsValue, formFilled } = data
+    if(selectedCred && !formFilled){
         delete selectedCredDump.creditCards;
         this.setState({
             isPrime: selectedCredDump.prime,
             isAdmin: selectedCredDump.admin,
-            associatedCardsList: newAssociatedCardsList
         });
         setFieldsValue({
             ...selectedCredDump,
-            creditCards: selectedCred.creditCards.split(',').map((cid) => parseInt(cid)),
-            defaultCreditCard: selectedCard.id,
             email: selectedCredDump.userEmail.email
         });
     }
@@ -187,7 +179,7 @@ class CredentialsForm extends React.Component {
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
           let dumpValues = values;
-          dumpValues.creditCards = dumpValues.creditCards.toString();
+        //   dumpValues.creditCards = dumpValues.creditCards.toString();
         if (!selectedCred) {
             addCredential({ ...dumpValues, prime: isPrime, admin: isAdmin }).then(() => {
                 clearLocalState();
@@ -330,20 +322,19 @@ class CredentialsForm extends React.Component {
       sm: { span: 16 },
     },
   };
-  handleChangeCreditCards = (value) => {
-      const { creditCard: { cards }, form, form: { setFieldsValue } } = this.props;
-      const values = form.getFieldsValue()
-      setFieldsValue({
-         ...values,
-         defaultCreditCard: null,
-      });
-    let newAssociatedCardsList = cards.filter(item => value.includes(item.id))
-    this.setState({associatedCardsList: newAssociatedCardsList})
-  }
+//   handleChangeCreditCards = (value) => {
+//       const { creditCard: { cards }, form, form: { setFieldsValue } } = this.props;
+//       const values = form.getFieldsValue()
+//       setFieldsValue({
+//          ...values,
+//          defaultCreditCard: null,
+//       });
+//     let newAssociatedCardsList = cards.filter(item => value.includes(item.id))
+//     this.setState({associatedCardsList: newAssociatedCardsList})
+//   }
     render() {
-        const { form, creditCard, selectedCred } = this.props;
+        const { form, selectedCred } = this.props;
         const { getFieldDecorator } = form;
-        const { cards } = creditCard;
         const { isPrime, isAdmin, associatedCardsList } = this.state;
 
     return (
