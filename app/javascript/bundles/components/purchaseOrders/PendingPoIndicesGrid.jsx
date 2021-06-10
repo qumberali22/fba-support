@@ -283,7 +283,24 @@ class Grid extends React.Component {
       anchor.click();
     }
   }
-
+  statusHandle = (id, value) => {
+    const { updatePendingPoIndices } = this.props;
+    if (value) {
+      updatePendingPoIndices({ id, updateObj: { value } }).then(({ payload }) => {
+        if (payload) {
+          notification.success({
+            message: 'Status',
+            description: 'PO Status updated successfully.',
+            top: 65,
+          });
+          node.data = payload.pending_po_index;
+          this.gridApi.redrawRows({
+            rowNodes: [node],
+          })
+        }
+      })
+    }
+  }
   columnDefinitions = [
     {
       headerName: '',
@@ -331,8 +348,8 @@ class Grid extends React.Component {
     {
       headerName: "Ship To",
       field: "company_address_id",
-      width: 270,
-
+      width: 250,
+      cellStyle: { padding: 0 },
       exportRenderer: ({ data }) => {
         const { ship_to } = data || {};
         const { title } = ship_to || {};
@@ -397,44 +414,36 @@ class Grid extends React.Component {
         return "N/A";
       },
     }, {
-      headerName: "PO Status",
-      field: "pending_status",
-      width: 120,
-      editable: true,
-      cellEditor: 'agSelectCellEditor',
-      cellEditorParams: {
-        values: ['N/A', 'Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Completed'],
-      },
+      headerName: 'PO Status',
+      field: 'pending_status',
+      width: 280,
+      cellStyle: { padding: 0 },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
-        const { value } = params;
-        if (value && value !== 'N/A') {
-          return (
-            <div>
-              <Tag
-                color={
-                  value === "Completed"
-                    ? "#23C220"
-                    : value === "Invoice"
-                      ? "#3033F7"
-                      : value === "Inbound"
-                        ? "#E53838"
-                        : value === "Payment"
-                          ? "#9A34EA"
-                          : value === "Confirmed"
-                            ? "#EF62DE"
-                            : "#40A2FF"
-                }
-              >
-                {value}
-              </Tag>
-              <Icon type="edit" />
-            </div>
-          );
-        }
-        return <div>N/A</div>;
+
+        const { value, data } = params;
+        const { id } = data;
+        let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed'];
+        return (
+          <Select
+            backgroundColor="none"
+            size="small"
+            style={{ width: '100%' }}
+            defaultValue={value !== null ? value : 'N/A'}
+            onChange={(value) => this.statusHandle(id, value)}
+          >
+            {
+              (values = values.map((value, i) => {
+                return (
+                  <Option key={i} value={value} id='select'>
+                    <div>{value}</div>
+                  </Option>
+                );
+              }))
+            }
+          </Select>
+        );
       },
-      valueSetter: this.pendingPoUpdate,
     },
     {
       headerName: "Missing",
