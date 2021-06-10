@@ -445,18 +445,12 @@ class Grid extends React.Component {
 
 
         const emails = [
-          // {
-          //   user: 'Philip Milip',
-          //   email: 'steven@dailydistro.com'
-          // },
           {
             user: 'Steven R',
             email: 'steven@wraithco.com'
           }
         ];
 
-
-        // const isEmailValid = emails?.some((user) => email == user.email);
         const isEmailValid = (current_user.id == 5 || current_user.warehouse_manager_id == 5);
 
 

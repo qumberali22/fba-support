@@ -152,7 +152,6 @@ class Mix2DLabelModal extends Component {
 
   handleGetMix2D = () => {
     const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetFBALabelForApi } = this.props;
-    // const { current_user } = this.props;s
     const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
@@ -232,24 +231,24 @@ class Mix2DLabelModal extends Component {
                 this.state = initialState;
                 this.setState({ selectedRows: [], boxesToBeUpdated: [] });
               })
+            } else {
+              Promise.all([
+                new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
+                GetFBALabel({ inboundShipmentId }),
+                updateQtyMix2D({
+                  boxCount: numberOfBox,
+                  shipmentId,
+                  workOrders: boxesToBeUpdated
+                })
+              ])
+                .then(() => {
+                  getLooseItemsByShipment({ shipmentId });
+                  this.state = initialState;
+                  this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+                });
             }
           })
         }
-        //   Promise.all([
-        //     new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
-        //     GetFBALabelForApi({inboundShipmentId }),
-        //     updateQtyMix2D({
-        //       boxCount: numberOfBox,
-        //       shipmentId,
-        //       workOrders: boxesToBeUpdated
-        //     })
-        //   ])
-        //     .then(() => {
-        //       getLooseItemsByShipment({ shipmentId });
-        //       this.state = initialState;
-        //       this.setState({ selectedRows: [], boxesToBeUpdated: [] });
-        //     });
-
       } else {
         Promise.all([
           new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
