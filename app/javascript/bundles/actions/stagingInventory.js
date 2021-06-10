@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { Tag } from 'antd';
 import React from 'react';
+import FileSaver from 'file-saver'
 import { isEmpty, findIndex, extend } from 'lodash';
 import { notification } from 'antd';
 
@@ -647,6 +648,7 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
 
+
 export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
@@ -703,6 +705,97 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
           top: 65
         });
       }
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      return { error };
+    });
+};
+
+
+export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
+
+
+  const name = `${shipmentId || 'CONTENT_LABEL'}.pdf`
+
+  const byteString = atob(pdfDoc.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob, name);
+
+
+
+
+  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels_for_new_users`,
+    params: {
+      labels_to_print: noOfLabels
+    },
+    data
+  })
+    .then(({ data }) => {
+      const { s3_file_link, success, message } = data || {};
+      if (success) {
+
+        axios({
+          method: 'get',
+          url: s3_file_link,
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Access-Control-Allow-Origin': '*'
+          },
+          responseType: 'blob',
+        }).then(({ data }) => {
+          const blob = new Blob([data], { type: 'arraybuffer' });
+          const link = document.createElement('a');
+          link.href = window.URL.createObjectURL(blob);
+          link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+          link.click();
+
+        }).catch((error) => {
+          const { response } = error || {};
+          const { data } = response || {};
+          const { message } = data || {}
+
+          notification.error({
+            message: 'FBA LABEL',
+            description: message || error.message || "Can't download Fba Labels",
+            top: 65
+          });
+        })
+
+      }
+      notification.success({
+        message: 'GET FBA LABEL FOR',
+        description: 'FBA Label found successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+      return { isDownloaded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {}
+
+      notification.error({
+        message: 'GET FBA LABEL',
+        description: message || error.message || "Can't get Fba Labels",
+        top: 65
+      });
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
       return { error };
     });

@@ -853,6 +853,7 @@ GEM
     chronic_duration (0.10.6)
       numerizer (~> 0.1.1)
     chunky_png (1.3.11)
+    cmdparse (3.0.7)
     coderay (1.1.2)
     coffee-rails (4.2.2)
       coffee-script (>= 2.2.0)
@@ -890,9 +891,13 @@ GEM
     figaro (1.1.1)
       thor (~> 0.14)
     filesize (0.1.1)
+    geom2d (0.3.1)
     globalid (0.4.2)
       activesupport (>= 4.2.0)
     hashie (4.1.0)
+    hexapdf (0.15.3)
+      cmdparse (~> 3.0, >= 3.0.3)
+      geom2d (~> 0.3)
     htmlentities (4.3.4)
     http-accept (1.7.0)
     http-cookie (1.0.3)
@@ -1240,6 +1245,7 @@ DEPENDENCIES
   exception_notification
   figaro
   filesize (~> 0.1.1)
+  hexapdf
   httparty
   intuit-oauth
   jbuilder (~> 2.5)

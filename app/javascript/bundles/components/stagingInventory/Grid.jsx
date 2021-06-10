@@ -11,6 +11,7 @@ import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
+import mix2DLabelForTesting from '../../actions/utils/mix2DLablePdfForTesting';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
@@ -127,8 +128,10 @@ class Grid extends React.Component {
           field: 'workable.pending_po_index.po_code',
           width: 120,
           cellRenderer: ({ value, data }) => {
-            const { po_name } = data || {}
-            return (value || po_name || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
+            const { po_name, workable } = data || {}
+            const { pending_po_index } = workable || {};
+            const { po_name: p_po_name } = pending_po_index || {};
+            return (value || po_name || p_po_name || 'N/A');
           }
         }, {
           headerName: 'Title',
@@ -216,7 +219,7 @@ class Grid extends React.Component {
             const { workable_type, workable } = data;
             if (workable_type === 'LocationItem') {
               const { location } = workable || {};
-              return location.row;
+              return (location && location.row) || 'N/A';
             }
 
             return (value || 'N/A');
@@ -230,7 +233,7 @@ class Grid extends React.Component {
             const { workable_type, workable } = data;
             if (workable_type === 'LocationItem') {
               const { location } = workable || {};
-              return location.pallet;
+              return location?.pallet;
             }
 
             return (value || 'N/A');
@@ -429,12 +432,30 @@ class Grid extends React.Component {
           received_quantity,
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
-        const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
+        const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+        const { email } = user || {};
         const hasDetails = work_order_detail != null;
         const { name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
+
+
+
+        const emails = [
+          {
+            user: 'Philip Milip',
+            email: 'steven@dailydistro.com'
+          },
+          {
+            user: 'Steven R',
+            email: 'steven@wraithco.com'
+          }
+        ];
+
+
+        const isEmailValid = emails?.some((user) => email == user.email);
+
 
         let location = ''
         if (locations && locations.length) {
@@ -448,7 +469,7 @@ class Grid extends React.Component {
           });
         }
 
-        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
+        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment, GetFBALabelForApi } = this.props;
 
         if (stranded || sku_status != 'OK') {
           let disable = false;
@@ -488,7 +509,7 @@ class Grid extends React.Component {
           <DefaultActions
             data={data}
             onClickGet2D={({ userBoxQty, printLocation }) => {
-              this.handleBoxCententLabel({
+              const pdfDoc = this.handleBoxCententLabel({
                 shipmentId,
                 fnsku,
                 numberOfBox: userBoxQty,
@@ -500,19 +521,62 @@ class Grid extends React.Component {
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
                 printLocation,
-                exp
+                exp,
+                isEmailValid
               });
 
-              GetFBALabel({
-                stageId: id,
-                noOfLabels: userBoxQty
-              }).then(({ isDownloaded }) => {
-                if (!isDownloaded) return;
-                getStagingInventory();
-              });
+              if (isEmailValid) {
+                GetFBALabelForApi({
+                  stageId: id,
+                  noOfLabels: userBoxQty,
+                  pdfDoc,
+                  shipmentId
+                }).then((res) => {
+                  const { isDownloaded, error } = res || {};
+                  const { response } = error || {};
+                  const { data } = response || {}
+
+                  if (!isDownloaded) {
+
+                    if (data.message.includes('This operation is only available on production!')) {
+                      let qtyInBox = case_qty;
+                      const items = [
+                        { fnsku, qty: qtyInBox, exp }
+                      ];
+
+                      mix2DLabelForTesting({
+                        shipmentId,
+                        items,
+                        userName,
+                        numberOfBox: box_qty,
+                        shipmentName: shipment_name,
+                        title: name || item_name || vendortitle,
+                        is2D: true,
+                        locations: location,
+                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                        printLocation,
+                        isEmailValid
+                      });
+                    }
+
+                    return
+                  };
+                  getStagingInventory();
+                });
+              } else {
+                GetFBALabel({
+                  stageId: id,
+                  noOfLabels: userBoxQty,
+                  pdfDoc,
+                  shipmentId
+                }).then(({ isDownloaded }) => {
+                  if (!isDownloaded) return;
+                  getStagingInventory();
+                });
+              }
             }}
             onClickGetAll2D={({ printLocation }) => {
-              this.handleBoxCententLabel({
+              const pdfDoc = this.handleBoxCententLabel({
                 shipmentId,
                 fnsku,
                 numberOfBox: box_qty,
@@ -524,16 +588,60 @@ class Grid extends React.Component {
                 locations: location,
                 dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
                 printLocation,
-                exp
+                exp,
+                isEmailValid
               });
 
-              GetFBALabel({
-                stageId: id,
-                noOfLabels: null
-              }).then(({ isDownloaded }) => {
-                if (!isDownloaded) return;
-                getStagingInventory();
-              });
+              if (isEmailValid) {
+                GetFBALabelForApi({
+                  stageId: id,
+                  noOfLabels: null,
+                  pdfDoc,
+                  shipmentId
+                }).then((res) => {
+                  const { isDownloaded, error } = res || {};
+                  const { response } = error || {};
+                  const { data } = response || {}
+                  if (!isDownloaded) {
+                    if (data.message.includes('This operation is only available on production!')) {
+                      let qtyInBox = case_qty;
+                      const items = [
+                        { fnsku, qty: qtyInBox, exp }
+                      ];
+
+
+                      mix2DLabelForTesting({
+                        shipmentId,
+                        items,
+                        userName,
+                        numberOfBox: box_qty,
+                        shipmentName: shipment_name,
+                        title: name || item_name || vendortitle,
+                        is2D: true,
+                        locations: location,
+                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                        printLocation,
+                        isEmailValid
+                      });
+                    }
+                    return
+                  };
+                  getStagingInventory();
+                });
+
+              } else {
+                GetFBALabel({
+                  stageId: id,
+                  noOfLabels: null,
+                  pdfDoc,
+                  shipmentId
+                }).then(({ isDownloaded }) => {
+                  if (!isDownloaded) return;
+                  getStagingInventory();
+                });
+
+              }
+
             }}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
@@ -687,24 +795,48 @@ class Grid extends React.Component {
     locations,
     dateCreated,
     printLocation,
-    exp
+    exp,
+    isEmailValid
   }) => {
-    const items = [
-      { fnsku, qty: qtyInBox, exp }
-    ];
+    if (isEmailValid) {
+      const items = [
+        { fnsku, qty: qtyInBox, exp }
+      ];
 
-    mix2DLabel({
-      shipmentId,
-      items,
-      userName,
-      numberOfBox,
-      shipmentName,
-      title,
-      is2D: true,
-      locations,
-      dateCreated,
-      printLocation,
-    });
+      const pdfDoc = mix2DLabel({
+        shipmentId,
+        items,
+        userName,
+        numberOfBox,
+        shipmentName,
+        title,
+        is2D: true,
+        locations,
+        dateCreated,
+        printLocation,
+        isEmailValid
+      });
+
+      return pdfDoc
+    } else {
+      const items = [
+        { fnsku, qty: qtyInBox, exp }
+      ];
+
+      mix2DLabelForTesting({
+        shipmentId,
+        items,
+        userName,
+        numberOfBox,
+        shipmentName,
+        title,
+        is2D: true,
+        locations,
+        dateCreated,
+        printLocation,
+        isEmailValid
+      });
+    }
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {

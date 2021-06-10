@@ -487,6 +487,7 @@ Rails.application.routes.draw do
           get :sku_exist_in_shipments
           get :get_2d_label
           get :print_fba_labels
+          post :print_fba_labels_for_new_users
           get :reset_work_order
           put :remove_from_belt
           get :check_sku
