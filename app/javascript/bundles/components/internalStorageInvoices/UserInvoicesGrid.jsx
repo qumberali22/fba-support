@@ -387,6 +387,7 @@ class Grid extends React.Component {
             <Select
               key='warehouse-filter'
               maxTagTextLength={10}
+              getPopupContainer={trigger => trigger.parentNode}
               showSearch
               allowClear
               loading={fetchingWarehouses}

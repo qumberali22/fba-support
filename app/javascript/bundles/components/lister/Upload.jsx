@@ -393,6 +393,7 @@ class UploadForm extends React.Component {
                             })(
                               <Select
                                 style={{ width: '100%' }}
+                                getPopupContainer={trigger => trigger.parentNode}
                                 allowClear
                                 showSearch
                                 optionFilterProp='children'
@@ -416,6 +417,7 @@ class UploadForm extends React.Component {
                             })(
                               <Select
                                 allowClear
+                                getPopupContainer={trigger => trigger.parentNode}
                                 showSearch
                                 optionFilterProp='children'
                                 onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>

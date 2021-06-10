@@ -92,7 +92,7 @@ class Orders extends Component {
     }
   }
 
-  shipToAddress = ({ship_city, ship_country, ship_postal_code, ship_state}) => {
+  shipToAddress = ({ ship_city, ship_country, ship_postal_code, ship_state }) => {
     let addressStr = '';
     ship_city ? (addressStr = addressStr + `${ship_city},`) : addressStr;
     ship_state ? (addressStr = addressStr + `${ship_state} `) : addressStr;
@@ -106,7 +106,7 @@ class Orders extends Component {
       headerName: 'Title',
       feild: 'item_name',
       width: 280,
-      cellRenderer: ({ data}) => {
+      cellRenderer: ({ data }) => {
         const { small_image, item_name, product_name } = data || {};
         return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name || product_name}`;
       },
@@ -205,10 +205,10 @@ class Orders extends Component {
       headerName: 'Ship To Address',
       field: 'shipped_address',
       width: 200,
-      cellRenderer: ({ data: { mws_order }}) => {
+      cellRenderer: ({ data: { mws_order } }) => {
         const { ship_city, ship_country, ship_postal_code, ship_state } = mws_order || {};
-        return this.shipToAddress({ship_city, ship_state, ship_postal_code, ship_country})
-      } 
+        return this.shipToAddress({ ship_city, ship_state, ship_postal_code, ship_country })
+      }
     },
     {
       headerName: 'User Status',
@@ -217,12 +217,12 @@ class Orders extends Component {
       width: 170,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data || {}
-        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small" getPopupContainer={trigger => trigger.parentNode}>
           <Option value="Ordered">Ordered</Option>
           <Option value="Refunded">Refunded</Option>
           <Option value="Cancelled">Cancelled</Option>
         </Select> :
-          <Select style={{ width: '100%' }} placeholder="Select" onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+          <Select style={{ width: '100%' }} getPopupContainer={trigger => trigger.parentNode} placeholder="Select" onChange={(value) => this.handleDropDownChange(value, id)} size="small">
             <Option value="Ordered">Ordered</Option>
             <Option value="Refunded">Refunded</Option>
             <Option value="Cancelled">Cancelled</Option>
@@ -350,7 +350,7 @@ class Orders extends Component {
                   </Tooltip>
                 }
               />,
-              <Select style={{ width: '150px', marginRight: 10 }} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
+              <Select style={{ width: '150px', marginRight: 10 }} getPopupContainer={trigger => trigger.parentNode} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
                 <Option value="Ordered">Ordered</Option>
                 <Option value="Refunded">Refunded</Option>
                 <Option value="Cancelled">Cancelled</Option>

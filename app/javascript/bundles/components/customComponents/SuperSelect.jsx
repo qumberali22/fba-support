@@ -326,6 +326,7 @@ class SuperSelect extends PureComponent {
         {..._props}
         id={this.id}
         onSearch={this.onSearch}
+        getPopupContainer={trigger => trigger.parentNode}
         onChange={this.onChange}
         dropdownClassName={`${this.dropdownClassName} ${dropdownClassName || ""
           }`}

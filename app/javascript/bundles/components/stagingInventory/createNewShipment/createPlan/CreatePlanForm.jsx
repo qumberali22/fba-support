@@ -133,6 +133,7 @@ class CreatePlan extends Component {
             <Select
               showSearch
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder='Select carrier'>
               {carrierOptions}
             </Select>
@@ -154,6 +155,7 @@ class CreatePlan extends Component {
             <Select
               showSearch
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder='Select carrier'>
               {carrierOptions}
             </Select>
@@ -272,7 +274,7 @@ class CreatePlan extends Component {
     const { getFieldDecorator, getFieldValue } = form;
     const shippingMethod = getFieldValue('shippingMethod');
     const deliveredByAmazon = getFieldValue('isDeliveredByAmazon');
-    
+
     const addressOptions = warehouses.map(({ id, title }, key) => (<Option key={key} value={id}>{title}</Option>));
     const { id } = warehouses.find(({ default_address }) => default_address) || {};
 
@@ -296,6 +298,7 @@ class CreatePlan extends Component {
                 })(
                   <Select
                     showSearch
+                    getPopupContainer={trigger => trigger.parentNode}
                     allowClear
                     style={{ minWidth: '200px', width: 'calc(100% - 73px)' }}
                     placeholder='Select Warehouse'>
@@ -343,6 +346,7 @@ class CreatePlan extends Component {
               })(
                 <Select
                   showSearch
+                  getPopupContainer={trigger => trigger.parentNode}
                   allowClear
                   style={{ minWidth: '200px', width: '100%' }}
                   placeholder='Select shipping method'>
@@ -362,15 +366,15 @@ class CreatePlan extends Component {
           </Form.Item>
           {
             (!deliveredByAmazon)
-              && this.deliveredByMyOwnLTLFormItems(getFieldDecorator)
+            && this.deliveredByMyOwnLTLFormItems(getFieldDecorator)
           }
           {
             (deliveredByAmazon && shippingMethod === 'SP')
-              && this.deliveredByAmazonSPFormItems(getFieldDecorator)
+            && this.deliveredByAmazonSPFormItems(getFieldDecorator)
           }
           {
             (deliveredByAmazon && shippingMethod === 'LTL')
-              && this.deliveredByAmazonLTLFormItems(getFieldDecorator)
+            && this.deliveredByAmazonLTLFormItems(getFieldDecorator)
           }
         </Form>
 
