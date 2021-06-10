@@ -232,6 +232,21 @@ class Mix2DLabelModal extends Component {
                 this.state = initialState;
                 this.setState({ selectedRows: [], boxesToBeUpdated: [] });
               })
+            } else {
+              Promise.all([
+                new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
+                GetFBALabel({ inboundShipmentId }),
+                updateQtyMix2D({
+                  boxCount: numberOfBox,
+                  shipmentId,
+                  workOrders: boxesToBeUpdated
+                })
+              ])
+                .then(() => {
+                  getLooseItemsByShipment({ shipmentId });
+                  this.state = initialState;
+                  this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+                });
             }
           })
         }
