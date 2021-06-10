@@ -497,7 +497,7 @@ export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dis
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'post',
-    url: `/api/v2/inbound_shipments/${inboundShipmentId}/print_mix_fba_labels_for_new_user`,
+    url: `/api/v2/inbound_shipments/${inboundShipmentId}/print_mix_fba_labels_for_new_users`,
     data: data
   })
     .then(({ data }) => {
