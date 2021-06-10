@@ -433,20 +433,22 @@ class Grid extends React.Component {
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
-        const { email } = user || {};
         const hasDetails = work_order_detail != null;
         const { name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
 
+        const { current_user } = this.props;
+        const { email } = current_user || {};
+
 
 
         const emails = [
-          {
-            user: 'Philip Milip',
-            email: 'steven@dailydistro.com'
-          },
+          // {
+          //   user: 'Philip Milip',
+          //   email: 'steven@dailydistro.com'
+          // },
           {
             user: 'Steven R',
             email: 'steven@wraithco.com'
@@ -454,7 +456,8 @@ class Grid extends React.Component {
         ];
 
 
-        const isEmailValid = emails?.some((user) => email == user.email);
+        // const isEmailValid = emails?.some((user) => email == user.email);
+        const isEmailValid = (current_user.id == 5 || current_user.warehouse_manager_id == 5);
 
 
         let location = ''
@@ -536,6 +539,7 @@ class Grid extends React.Component {
                   const { response } = error || {};
                   const { data } = response || {}
 
+
                   if (!isDownloaded) {
 
                     if (data.message.includes('This operation is only available on production!')) {
@@ -603,7 +607,7 @@ class Grid extends React.Component {
                   const { response } = error || {};
                   const { data } = response || {}
                   if (!isDownloaded) {
-                    if (data.message.includes('This operation is only available on production!')) {
+                    if (data.message.includes('Unable to generate combine labels') || data.message.includes('This operation is only available on production')) {
                       let qtyInBox = case_qty;
                       const items = [
                         { fnsku, qty: qtyInBox, exp }

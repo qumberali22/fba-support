@@ -151,7 +151,8 @@ class Mix2DLabelModal extends Component {
   }
 
   handleGetMix2D = () => {
-    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel } = this.props;
+    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetFBALabelForApi } = this.props;
+    // const { current_user } = this.props;s
     const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
@@ -160,7 +161,7 @@ class Mix2DLabelModal extends Component {
     let inboundShipmentId;
     let shipmentName;
     let location;
-    let dateCreated, validEmail;
+    let dateCreated;
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
@@ -172,12 +173,9 @@ class Mix2DLabelModal extends Component {
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
         const { user } = seller_sku || {};
-        const { email } = user || {};
         const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id, shipment_name, locations, created_at } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
-
-        validEmail = email
         shipmentId = shipment_id;
         userName = full_name;
         inboundShipmentId = inbound_shipment_id;
@@ -217,22 +215,40 @@ class Mix2DLabelModal extends Component {
         });
       }
 
+      mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
 
-      if (validEmail !== 'steven@wraithco.com') {
-        Promise.all([
-          new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
-          GetFBALabel({ inboundShipmentId }),
-          updateQtyMix2D({
-            boxCount: numberOfBox,
-            shipmentId,
-            workOrders: boxesToBeUpdated
+      if (current_user.id == 5 || current_user.warehouse_manager_id == 5) {
+        const pdfDoc = mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
+        if (pdfDoc) {
+          GetFBALabelForApi({ inboundShipmentId, pdfDoc }).then((res) => {
+            const { isDownloaded } = res || {};
+            if (isDownloaded) {
+              updateQtyMix2D({
+                boxCount: numberOfBox,
+                shipmentId,
+                workOrders: boxesToBeUpdated
+              }).then(() => {
+                getLooseItemsByShipment({ shipmentId });
+                this.state = initialState;
+                this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+              })
+            }
           })
-        ])
-          .then(() => {
-            getLooseItemsByShipment({ shipmentId });
-            this.state = initialState;
-            this.setState({ selectedRows: [], boxesToBeUpdated: [] });
-          });
+        }
+        //   Promise.all([
+        //     new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
+        //     GetFBALabelForApi({inboundShipmentId }),
+        //     updateQtyMix2D({
+        //       boxCount: numberOfBox,
+        //       shipmentId,
+        //       workOrders: boxesToBeUpdated
+        //     })
+        //   ])
+        //     .then(() => {
+        //       getLooseItemsByShipment({ shipmentId });
+        //       this.state = initialState;
+        //       this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+        //     });
 
       } else {
         Promise.all([

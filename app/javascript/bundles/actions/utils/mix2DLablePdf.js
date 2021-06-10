@@ -199,6 +199,8 @@ export default ({
     }
   }
 
+  // pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`)
+
   pdfDoc = pdfDoc.output('datauristring');
   return pdfDoc;
 };

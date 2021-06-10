@@ -748,7 +748,6 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
     .then(({ data }) => {
       const { s3_file_link, success, message } = data || {};
       if (success) {
-
         axios({
           method: 'get',
           url: s3_file_link,
@@ -775,16 +774,19 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
             top: 65
           });
         })
+        notification.success({
+          message: 'GET FBA LABEL FOR',
+          description: 'FBA Label found successfully',
+          top: 65
+        });
 
+        dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+        return { isDownloaded: true };
+      } else {
+
+        dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+        return { isDownloaded: false };
       }
-      notification.success({
-        message: 'GET FBA LABEL FOR',
-        description: 'FBA Label found successfully',
-        top: 65
-      });
-
-      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
-      return { isDownloaded: true };
     })
     .catch((error) => {
       const { response } = error || {};
