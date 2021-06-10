@@ -31,6 +31,7 @@ class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
   belongs_to :user
   #default_scope { where.not(transaction_type: 'RefundEventList') }
+  default_scope {where.not(amount_type: "FailedDisbursement")}
 
   validates :user_id, uniqueness: {scope: [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type]}
 
