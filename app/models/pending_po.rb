@@ -21,7 +21,6 @@
 #  warehouse_invoiced_unit_cost :decimal(11, 2)   default(0.0)
 #  status_date                  :datetime
 #  status                       :integer          default("")
-#  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
 #  bundle_quantity              :integer
 #  case_quantity                :integer
@@ -41,6 +40,10 @@
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
 #  deleted_at                   :datetime
+#  fbafee                       :float(24)
+#  prep_fee                     :float(24)
+#  commissiionfee               :float(24)
+#  storage_fee                  :float(24)
 #
 # Indexes
 #
@@ -48,7 +51,6 @@
 #  index_pending_pos_on_deleted_at           (deleted_at)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_invoice_number       (invoice_number)
-#  index_pending_pos_on_location_item_id     (location_item_id)
 #  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
@@ -61,7 +63,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   has_one     :vendorasin, through: :vendoritem
   belongs_to  :customer_invoice
-  belongs_to  :location_item, optional: true
+  has_many    :location_items
   has_many    :inbound_shipment_items, dependent: :destroy
   has_many    :inbound_shipplan_items, dependent: :destroy
 
@@ -213,16 +215,15 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={all_info: false, available_quantity_required: false, pending_po_index_required: false})
+  def as_json(options={all_info: false, available_quantity_required: false, pending_po_index__not_required: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
-      hash["pending_po_index"] = pending_po_index if options[:pending_po_index_required]
       hash["remained"] = remained
       hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index unless [:all_info]
+      hash["pending_po_index"] = pending_po_index unless options[:pending_po_index__not_required]
       hash["inbound_shipment_items"] = inbound_shipment_items.as_json
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
@@ -282,6 +283,14 @@ class PendingPo < ApplicationRecord
       hash["bundle_profit"] = bundle_profit
       hash["available_quantity"] = available_quantity if options[:available_quantity_required]
     end
+  end
+
+  def quantity_present_in_location_items
+    location_items.sum(&:sellable_quantity)
+  end
+
+  def remaining_qunatity
+    order_quantity - location_items.sum(&:sellable_quantity)
   end
 
   def available_quantity
@@ -487,7 +496,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_in_storage
-    location_item&.total_quantity.to_i
+    location_items.sum(&:total_quantity)
   end
 
   def export_for_xlsx

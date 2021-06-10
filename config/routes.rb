@@ -379,6 +379,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :location_items, only: [:index, :create, :update, :destroy]
+
       resources :storage_invoices do
         member do
           post :approve
@@ -435,13 +437,14 @@ Rails.application.routes.draw do
           get :export_for_expiry_dates
           get :combined_data_of_pos
           get :incomplete
-          patch :received
+          post :marked_as_arrived
           get :pos
           get :items_after_approval
           get :items_before_approval
           get :presigned_url
           get :users
           get :po_data_stats
+          get :receiving_users
         end
         member do
           post :send_email
@@ -455,11 +458,13 @@ Rails.application.routes.draw do
           post :add_invoice_url
           get :payment_history
           patch :mark_as_hide
-          post :add_items_to_internal_storage
           get :pending_pos
           post :expected_delivery_at
+          patch :amount_adjsutment
         end
       end
+
+      resources :pending_po_index_arriveds
 
       resources :combined_invoices
       resources :outbound_shipments, only: [:index, :destroy, :update] do
@@ -508,6 +513,8 @@ Rails.application.routes.draw do
           put :update_bundle_quantity
           put :update_case_quantity
           get :check_sku
+          post :add_items_to_internal_storage
+          get :received_history
         end
       end
 

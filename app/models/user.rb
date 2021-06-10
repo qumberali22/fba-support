@@ -82,6 +82,8 @@
 #  auto_ordering_auth_token         :string(255)
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  profit_percentage                :integer          default(30)
+#  informed_marketplace_id          :string(255)
+#  informed_api_key_flag            :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -148,6 +150,7 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  has_many :pending_po_index_arriveds
   validates :first_name, presence: true, length: { maximum: 100 }
   validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
@@ -176,6 +179,7 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+  before_update :manage_walmart_informed_service
 
 
   def qb_credentials
@@ -753,6 +757,23 @@ class User < ApplicationRecord
       true
     else
       return true
+    end
+  end
+
+  def manage_walmart_informed_service
+    if informed_marketplace_id_changed? || informed_api_key_flag_changed?
+      payload = {
+        user_id: id,
+        informed_marketplace_id: informed_marketplace_id,
+        enabled: informed_api_key_flag
+      }
+      response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/informed/update_informed_api", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      if response.parsed_response["success"]
+        return true
+      else
+        update_columns(informed_marketplace_id: nil, informed_api_key_flag: false)
+        throw :abort
+      end
     end
   end
 

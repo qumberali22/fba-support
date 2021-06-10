@@ -980,15 +980,13 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
     }
   }).then(({ data }) => {
     let disableAddToWorkOrderButton = false;
-    const { status, pending_po_index, message } = data || {};
-    const { pending_pos } = pending_po_index[0] || {}
+    const { status, message, pending_pos } = data || {};
     if (status) {
 
       const validPendingPO = pending_pos.filter(({ available_quantity }) => available_quantity !== 0);
       validPendingPO.length > 0 ? disableAddToWorkOrderButton = false : disableAddToWorkOrderButton = true;
 
-
-      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_po_index[0], disableAddToWorkOrderButton } })
+      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_pos, disableAddToWorkOrderButton } })
     } else {
       notification.error({
         message: 'GET PENDING POS',

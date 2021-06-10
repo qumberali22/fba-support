@@ -33,7 +33,14 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUserStorageInvoices, getWarehouses } = this.props;
+    const { getUserStorageInvoices, getWarehouses, setKeywordFilter } = this.props;
+
+    const query = new URLSearchParams(this.props.location.search);
+    if (query) {
+      const keyword = query.get('name');
+      if (keyword) setKeywordFilter(keyword);
+    }
+
     getWarehouses();
     getUserStorageInvoices();
   }
@@ -368,8 +375,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, total_records, invoices, warehouses, fetching, fetchingWarehouses } = this.props;
+    const { pagination, total_records, invoices, warehouses, fetching, fetchingWarehouses, filters } = this.props;
     const warehousesOptions = warehouses.map(({ warehouse_id, name }) => <Option key={warehouse_id}>{name}</Option>);
+
     return (
       <div id='mainDivForUserStorageInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -390,7 +398,7 @@ class Grid extends React.Component {
               {warehousesOptions}
             </Select>,
             <MonthPicker key='month-filter' format='MMMM/YYYY' onChange={this.onMonthChange} style={{ width: 150, marginRight: 5 }} placeholder='Select month' />,
-            <Input key='keyword-filter' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
+            <Input key='keyword-filter' defaultValue={filters[0]?.value} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

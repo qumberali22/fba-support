@@ -633,10 +633,8 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
     const { success, pos } = payload || {};
     if (success) {
       const validItems = pos;
-      console.log('these are the valid Items: ', validItems);
 
       for (let i = 0; i < validItems.length; i++) {
-        console.log('Processing: ', i);
         let item = validItems[i];
         const { items, user } = item;
         let name = `${item.user_id}_${item.po_code}_1.pdf`;
@@ -655,7 +653,6 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
         Promise.all([
           getPreSignedUrl(name, 'application/pdf')
         ]).then(([url]) => {
-          console.log('After Presigned ', i, item.po_code);
           const buffer = handleFileObjectToBufferForTesting(previewPDF);
 
           uploadToS3({
@@ -664,7 +661,6 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
             type,
             name
           }).then(() => {
-            console.log('After Uploading to S3: ', i, item.po_code);
             saveApprovedInvoiceUrl({ url, pendingPoIndexId: item.id });
           })
         })
