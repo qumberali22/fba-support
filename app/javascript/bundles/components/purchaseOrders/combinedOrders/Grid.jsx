@@ -244,6 +244,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
             <Select
               disabled={isWarehouseDropdownDisabled}
               size='small'
+              getPopupContainer={trigger => trigger.parentNode}
               style={{ width: '230px' }}
               placeholder='Select Ship To'
               defaultValue={defaultCompanyAddressId}

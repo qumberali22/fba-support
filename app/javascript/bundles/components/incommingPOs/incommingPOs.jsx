@@ -301,7 +301,9 @@ class IncommingPosComponent extends Component {
                 style={{ width: '18rem', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
+                getPopupContainer={trigger => trigger.parentNode}
                 allowClear
+                getPopupContainer={trigger => trigger.parentNode}
               >
                 {
                   addresses.map((item) => {

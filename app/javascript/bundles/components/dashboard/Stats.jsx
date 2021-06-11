@@ -98,14 +98,15 @@ class Stats extends React.Component {
         <Tooltip key="2" title='Select Affiliate Manager:'>
           <Select
             key='affiliate_manager'
+            getPopupContainer={trigger => trigger.parentNode}
             showSearch
             optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}
-            >
-              {managerOptions}
+          >
+            {managerOptions}
           </Select>
         </Tooltip>
       );
@@ -166,138 +167,139 @@ class Stats extends React.Component {
     });
 
     return (
-        <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
-            <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
-              <PageHeader
-                title="Dashboard"
-                style={{ height: '60px' }}
-                extra={[
-                  this.showAffiliateManagerDropdown(),
-                  <Tooltip key={1} title='Select User:'>
-                    <Select
-                      showSearch
-                      optionFilterProp="label"
-                      placeholder="Select a User"
-                      style={{ width: '200px' }}
-                      defaultActiveFirstOption={true}
-                      onChange={this.onUserDropDownChange}
-                      value={selectedUser}
-                    >
-                      {userOptions}
-                    </Select>
-                  </Tooltip>
-                ]}
-              >
-              </PageHeader>
-              <div style={{ padding: '16px' }}>
-                <Row gutter={16}>
-                  <Col span={12}>
-                    <Card
-                      size="large"
-                      title="Sales"
-                      extra={[
-                        <RangePicker
-                          style={{ marginLeft: '20px' }}
-                          defaultValue={[startDate, endDate]}
-                          format={'DD/MM/YYYY'}
-                          onChange={this.onDateChange}
-                          key={1}
-                        />
-                      ]}
-                    >
-                      <HighchartsReact
-                        highcharts={Highcharts}
-                        options={{
-                          title: '',
-                          tooltip: {
-                            formatter: (params) => {
-                              console.log(params)
-                              let i, temp = '';
-                              const data = saleData;
-                              for(i = 0; i < data.length; ++i) {
-                                if (i === data[i].key) {
-                                  if(i < 2) {
-                                    temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>' + data[i].y + '<br>';
-                                  } else {
-                                    temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>$' + data[i].y + '<br>';
-                                  }
-                                }
+      <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
+        <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
+          <PageHeader
+            title="Dashboard"
+            style={{ height: '60px' }}
+            extra={[
+              this.showAffiliateManagerDropdown(),
+              <Tooltip key={1} title='Select User:'>
+                <Select
+                  showSearch
+                  optionFilterProp="label"
+                  getPopupContainer={trigger => trigger.parentNode}
+                  placeholder="Select a User"
+                  style={{ width: '200px' }}
+                  defaultActiveFirstOption={true}
+                  onChange={this.onUserDropDownChange}
+                  value={selectedUser}
+                >
+                  {userOptions}
+                </Select>
+              </Tooltip>
+            ]}
+          >
+          </PageHeader>
+          <div style={{ padding: '16px' }}>
+            <Row gutter={16}>
+              <Col span={12}>
+                <Card
+                  size="large"
+                  title="Sales"
+                  extra={[
+                    <RangePicker
+                      style={{ marginLeft: '20px' }}
+                      defaultValue={[startDate, endDate]}
+                      format={'DD/MM/YYYY'}
+                      onChange={this.onDateChange}
+                      key={1}
+                    />
+                  ]}
+                >
+                  <HighchartsReact
+                    highcharts={Highcharts}
+                    options={{
+                      title: '',
+                      tooltip: {
+                        formatter: (params) => {
+                          console.log(params)
+                          let i, temp = '';
+                          const data = saleData;
+                          for (i = 0; i < data.length; ++i) {
+                            if (i === data[i].key) {
+                              if (i < 2) {
+                                temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>' + data[i].y + '<br>';
+                              } else {
+                                temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>$' + data[i].y + '<br>';
                               }
-                              return temp;
                             }
-                          },
-                          plotOptions: {
-                            pie: {
-                                allowPointSelect: true,
-                                cursor: 'pointer',
-                                dataLabels: {
-                                  enabled: true,
-                                  format: '<b>{point.name}</b>: {point.y}'
-                                }
-                            }
-                          },
-                          series: [{
-                            name: 'Inventory',
-                            type: 'pie',
-                            data: saleData
-                          }],
-                          credits: {
-                            enabled: false
                           }
-                        }}
-                      />
-                    </Card>
-                  </Col>
-                  <Col span={12}>
-                    <Card
-                      size="large"
-                      title="Inventory/POs"
-                      headStyle={{
-                        height: '65px',
-                        paddingTop: '5px'
-                      }}
-                    >
-                      <HighchartsReact
-                        highcharts={Highcharts}
-                        options={{
-                          title: '',
-                          xAxis: {
-                            categories: [
-                              'Inventory Count',
-                              'Active Inventory',
-                              'Sellable Quantity',
-                              'Sellable Cost',
-                              'FBA Inventory',
-                              'FBM Inventory',
-                              'Pending POs',
-                              'Received Pending POs'
-                            ]
-                          },
-                          series: [{
-                            name: 'Inventory/POs',
-                            type: 'column',
-                            data: [
-                              inventory_count,
-                              active_inventory_count,
-                              total_sellable_quantity,
-                              total_sellable_cost,
-                              fba_inventory_count,
-                              fbm_inventory_count,
-                              total_pending_pos,
-                              received_pending_pos,
-                            ]
-                          }],
-                          credits: {
-                            enabled: false
+                          return temp;
+                        }
+                      },
+                      plotOptions: {
+                        pie: {
+                          allowPointSelect: true,
+                          cursor: 'pointer',
+                          dataLabels: {
+                            enabled: true,
+                            format: '<b>{point.name}</b>: {point.y}'
                           }
-                        }}
-                      />
-                    </Card>
-                  </Col>
-                </Row>
-              </div>
-            </Spin>
-        </div>
+                        }
+                      },
+                      series: [{
+                        name: 'Inventory',
+                        type: 'pie',
+                        data: saleData
+                      }],
+                      credits: {
+                        enabled: false
+                      }
+                    }}
+                  />
+                </Card>
+              </Col>
+              <Col span={12}>
+                <Card
+                  size="large"
+                  title="Inventory/POs"
+                  headStyle={{
+                    height: '65px',
+                    paddingTop: '5px'
+                  }}
+                >
+                  <HighchartsReact
+                    highcharts={Highcharts}
+                    options={{
+                      title: '',
+                      xAxis: {
+                        categories: [
+                          'Inventory Count',
+                          'Active Inventory',
+                          'Sellable Quantity',
+                          'Sellable Cost',
+                          'FBA Inventory',
+                          'FBM Inventory',
+                          'Pending POs',
+                          'Received Pending POs'
+                        ]
+                      },
+                      series: [{
+                        name: 'Inventory/POs',
+                        type: 'column',
+                        data: [
+                          inventory_count,
+                          active_inventory_count,
+                          total_sellable_quantity,
+                          total_sellable_cost,
+                          fba_inventory_count,
+                          fbm_inventory_count,
+                          total_pending_pos,
+                          received_pending_pos,
+                        ]
+                      }],
+                      credits: {
+                        enabled: false
+                      }
+                    }}
+                  />
+                </Card>
+              </Col>
+            </Row>
+          </div>
+        </Spin>
+      </div>
     );
   }
 }

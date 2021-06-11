@@ -786,6 +786,7 @@ class allOrdersGrid extends React.Component {
             <Select
               key="1"
               showSearch
+              getPopupContainer={trigger => trigger.parentNode}
               allowClear
               optionFilterProp="children"
               style={{ width: "150px", marginRight: 5 }}
@@ -797,6 +798,7 @@ class allOrdersGrid extends React.Component {
             <Select
               key="2"
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
               showSearch
               loading={fetchingVendor}
               value={selectedVendor || undefined}
@@ -812,6 +814,7 @@ class allOrdersGrid extends React.Component {
               <Select
                 key="3"
                 allowClear
+                getPopupContainer={trigger => trigger.parentNode}
                 showSearch
                 loading={fetchingUser}
                 optionFilterProp="label"

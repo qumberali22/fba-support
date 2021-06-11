@@ -327,7 +327,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def pos
-    pending_po_indices = set_pending_po_indices
+    pending_po_indices = set_pending_po_indices.where(po_for_distro: true)
     total_records = pending_po_indices.count
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
 

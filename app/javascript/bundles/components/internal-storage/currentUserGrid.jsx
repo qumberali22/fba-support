@@ -479,6 +479,7 @@ class Grid extends React.Component {
               optionFilterProp='children'
               style={{ width: '180px', marginRight: '5px' }}
               placeholder='Search by Warehouse'
+              getPopupContainer={trigger => trigger.parentNode}
               onChange={this.setWarehouseFilter}>
               {warehousesOptions}
             </Select>,
@@ -490,6 +491,7 @@ class Grid extends React.Component {
               optionFilterProp='children'
               style={{ width: '170px', marginRight: 5 }}
               placeholder='Search by Locations'
+              getPopupContainer={trigger => trigger.parentNode}
               onChange={this.selectLocation}>
               {locationsList}
             </Select>,

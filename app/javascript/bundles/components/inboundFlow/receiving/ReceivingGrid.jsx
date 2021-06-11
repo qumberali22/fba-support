@@ -810,6 +810,7 @@ class Grid extends React.Component {
                   <Select
                     key='2'
                     maxTagTextLength={10}
+                    getPopupContainer={trigger => trigger.parentNode}
                     showSearch
                     allowClear
                     optionFilterProp="label"
@@ -856,6 +857,7 @@ class Grid extends React.Component {
                       <Select
                         key='1'
                         loading={fetchingCompanies}
+                        getPopupContainer={trigger => trigger.parentNode}
                         maxTagTextLength={10}
                         showSearch
                         loading={fetchingCompanies}

@@ -343,6 +343,7 @@ class Grid extends React.Component {
           <Select
             showSearch
             optionFilterProp="label"
+            getPopupContainer={trigger => trigger.parentNode}
             loading={fetchingUsers}
             key='affiliate_manager'
             style={{ width: '200px', marginRight: 5, height: '30px' }}
@@ -462,6 +463,7 @@ class Grid extends React.Component {
                 <Select
                   loading={fetchingUsers}
                   placeholder="Select a User"
+                  getPopupContainer={trigger => trigger.parentNode}
                   showSearch
                   optionFilterProp="label"
                   allowClear={true}

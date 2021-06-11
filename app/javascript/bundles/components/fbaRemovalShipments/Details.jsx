@@ -310,7 +310,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     });
 
     this.setState({
-      urls: [ ...urls, ...newUrls ],
+      urls: [...urls, ...newUrls],
       fileList
     });
   };
@@ -376,10 +376,10 @@ class FbaRemovalShipmentDetails extends React.Component {
 
     const { inventory_action, inventory_action_completed, user_id, sellable_quantity, unsellable_quantity } = selectedSKU;
     const isSubmit =
-    (!sellable_quantity && sellable_quantity != 0) ||
-    (!unsellable_quantity && unsellable_quantity != 0) ||
-    (sellable_quantity == 0 && unsellable_quantity == 0) ||
-    inventory_action_completed;
+      (!sellable_quantity && sellable_quantity != 0) ||
+      (!unsellable_quantity && unsellable_quantity != 0) ||
+      (sellable_quantity == 0 && unsellable_quantity == 0) ||
+      inventory_action_completed;
 
     return (
       <div
@@ -573,6 +573,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                 <Select
                   showSearch
                   optionFilterProp='children'
+                  getPopupContainer={trigger => trigger.parentNode}
                   size='small'
                   addonBefore='Sellable: '
                   placeholder='Select location'
