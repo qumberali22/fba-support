@@ -31,7 +31,7 @@ class Api::V2::PendingPosController < ActionController::API
   def update
     pending_po = PendingPo.find(params[:id])
     if pending_po.update(pending_po_params)
-      response = {success: true, pending_po: pending_po.as_json({ all_info: true })}
+      response = {success: true, pending_po: pending_po.as_json(all_info: true , methods: [:available_quantity])}
     else
       response = {success: false, message: "Something went wrong!"}
       if pending_po.errors.full_messages.join(",").include?("Vendorsku has already been taken")
