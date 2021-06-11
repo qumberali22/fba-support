@@ -42,6 +42,8 @@ class ShipmentInvoice < ApplicationRecord
   has_many :shipment_invoice_items
   has_many :preparation_charges
 
+  validates :inbound_shipment_id, uniqueness: true
+
   has_one :invoice_reference, as: :invoiceable
 
   accepts_nested_attributes_for :shipment_invoice_items
