@@ -296,9 +296,8 @@ class PendingPo < ApplicationRecord
 
   def available_quantity
     location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0)
-    return 0 if location_items.blank? && vendorsku.present?
+    return 0 if location_items.blank?
 
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).where("sellable_quantity > ?", 0) if location_items.blank?
     location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
 
     sellable_quantity = 0
