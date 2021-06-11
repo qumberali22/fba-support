@@ -968,6 +968,52 @@ export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
   })
 }
 
+export const updateVendorSkuDistroCost = (id, updateObj) => (dispatch) => {
+
+  dispatch({ type: 'UPDATE_VENDOR_SKU_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}`,
+    params: {
+      pending_po: updateObj
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+
+    if (success) {
+      notification.success({
+        message: 'VENDOR SKU',
+        description: message || 'Updated Successfully',
+        top: 65
+      });
+      dispatch({ type: 'UPDATE_VENDOR_SKU_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'VENDOR SKU',
+        description: message || 'Failed To Update',
+        top: 65
+      });
+
+      dispatch({ type: 'UPDATE_VENDOR_SKU_FAILED' })
+    }
+
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'VENDOR SKU',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+
+    dispatch({ type: 'UPDATE_VENDOR_SKU_FAILED' })
+  })
+}
+
 export const getPendingPos = (pending_po_index_id) => (dispatch) => {
 
   dispatch({ type: 'GET_PENDING_POS_REQUEST' })
