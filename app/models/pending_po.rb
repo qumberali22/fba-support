@@ -312,7 +312,7 @@ class PendingPo < ApplicationRecord
   end
 
   def vendorsku
-    super.presence || vendoritem.vendorsku
+    super.presence || vendoritem&.vendorsku
   end
 
   def profit
