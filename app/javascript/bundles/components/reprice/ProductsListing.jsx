@@ -465,7 +465,6 @@ class Products extends React.Component {
         return (
           <Select
             size='small'
-            getPopupContainer={trigger => trigger.parentNode}
             value={value || ''}
             style={{ width: '100%' }}
             bordered={false}
@@ -499,7 +498,6 @@ class Products extends React.Component {
             wrapper={children => <Tooltip placement='left' title='Please attach Min, Max and Strategy to Enable Repricer.'>{children}</Tooltip>}>
             <Select
               size='small'
-              getPopupContainer={trigger => trigger.parentNode}
               style={{ width: '100%' }}
               value={value || false}
               disabled={isActive}

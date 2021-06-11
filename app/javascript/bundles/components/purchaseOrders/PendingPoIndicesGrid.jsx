@@ -382,7 +382,7 @@ class Grid extends React.Component {
             key='3'
             size='small'
             maxTagTextLength={10}
-            getPopupContainer={trigger => trigger.parentNode}
+            // getPopupContainer={trigger => trigger.parentNode}
             style={{ width: '100%' }}
             placeholder='Select Ship To'
             defaultValue={value}
