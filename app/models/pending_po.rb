@@ -311,6 +311,10 @@ class PendingPo < ApplicationRecord
     sellable_quantity > order_quantity ? order_quantity : sellable_quantity
   end
 
+  def vendorsku
+    super.presence || vendoritem.vendorsku
+  end
+
   def profit
     return (buy_box_price.to_f - cost.to_f * vendoritem.packcount.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
   end
