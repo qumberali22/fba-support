@@ -56,17 +56,15 @@ const getColumnDefinitions = (props) => {
     },
     {
       headerName: 'Vendor Sku',
-      field: 'vendoritem.vendorsku',
       width: 130,
       editable: true,
       valueSetter: (params) => setVendorSku(params),
-      cellRendererFramework: ({ value, data }) => {
+      cellRendererFramework: ({ data }) => {
         const { vendorsku } = data || {};
         return <div>
-          {vendorsku || value || 'N/A'}
+          {vendorsku || 'N/A'}
           <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
         </div>
-        // return vendorsku || value || 'N/A';
       }
     },
     {
