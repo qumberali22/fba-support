@@ -979,7 +979,7 @@ export const updateVendorSkuDistroCost = (id, updateObj) => (dispatch) => {
       pending_po: updateObj
     }
   }).then(({ data }) => {
-    const { success, message } = data || {};
+    const { success, message, pending_po } = data || {};
 
     if (success) {
       notification.success({
@@ -988,6 +988,7 @@ export const updateVendorSkuDistroCost = (id, updateObj) => (dispatch) => {
         top: 65
       });
       dispatch({ type: 'UPDATE_VENDOR_SKU_SUCCESS' })
+      return { pending_po }
     } else {
       notification.error({
         message: 'VENDOR SKU',
@@ -995,7 +996,7 @@ export const updateVendorSkuDistroCost = (id, updateObj) => (dispatch) => {
         top: 65
       });
 
-      dispatch({ type: 'UPDATE_VENDOR_SKU_FAILED' })
+      return dispatch({ type: 'UPDATE_VENDOR_SKU_FAILED' })
     }
 
   }).catch((error) => {
@@ -1010,7 +1011,7 @@ export const updateVendorSkuDistroCost = (id, updateObj) => (dispatch) => {
       top: 65
     });
 
-    dispatch({ type: 'UPDATE_VENDOR_SKU_FAILED' })
+    return dispatch({ type: 'UPDATE_VENDOR_SKU_FAILED' })
   })
 }
 

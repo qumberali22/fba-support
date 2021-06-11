@@ -5,6 +5,8 @@ import { AgGridReact } from 'ag-grid-react';
 
 
 let nodeToBeUpdated;
+let gridApi;
+let columnApi;
 
 const getColumnDefinitions = (props) => {
 
@@ -13,16 +15,24 @@ const getColumnDefinitions = (props) => {
     const { updateVendorSkuDistroCost } = props;
     let isValueChanged = false;
 
-    const { newValue, oldValue, data } = params;
+    const { newValue, oldValue, data, node } = params;
     const { id } = data || {};
     if (newValue && newValue !== oldValue) {
+      nodeToBeUpdated = node;
       const updateObj = {
-        vendor_sku: newValue
+        vendorsku: newValue
       }
 
       data.vendorsku = newValue;
       isValueChanged = true;
-      updateVendorSkuDistroCost(id, updateObj);
+      updateVendorSkuDistroCost(id, updateObj).then(({ pending_po }) => {
+        if (pending_po) {
+          nodeToBeUpdated.data = pending_po;
+          gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+        }
+      })
       return isValueChanged;
 
     }
@@ -107,8 +117,7 @@ const getColumnDefinitions = (props) => {
 
 const PendingPoDrawer = (props) => {
 
-  let gridApi;
-  let columnApi;
+
 
 
 
