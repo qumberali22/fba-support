@@ -217,12 +217,12 @@ class Orders extends Component {
       width: 170,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data || {}
-        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small" getPopupContainer={trigger => trigger.parentNode}>
+        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
           <Option value="Ordered">Ordered</Option>
           <Option value="Refunded">Refunded</Option>
           <Option value="Cancelled">Cancelled</Option>
         </Select> :
-          <Select style={{ width: '100%' }} getPopupContainer={trigger => trigger.parentNode} placeholder="Select" onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+          <Select style={{ width: '100%' }}  placeholder="Select" onChange={(value) => this.handleDropDownChange(value, id)} size="small">
             <Option value="Ordered">Ordered</Option>
             <Option value="Refunded">Refunded</Option>
             <Option value="Cancelled">Cancelled</Option>
