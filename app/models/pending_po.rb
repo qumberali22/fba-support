@@ -43,6 +43,7 @@
 #  prep_fee                     :float(24)
 #  commissiionfee               :float(24)
 #  storage_fee                  :float(24)
+#  credit_charge                :float(24)        default(0.0)
 #
 # Indexes
 #
