@@ -308,7 +308,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_pos = pending_po_index.pending_pos
     pending_pos = pending_pos.where(id: params[:pending_po_id]) if params[:pending_po_id]
 
-    render json: {status: true, pending_po_index: pending_po_index, pending_pos: pending_pos.as_json(all_info: true, pending_po_index__not_required: true, available_quantity_required: params[:sellable_required], methods: [:quantity_present_in_location_items, :remaining_qunatity])}
+    render json: {status: true, pending_po_index: pending_po_index, pending_pos: pending_pos.as_json(all_info: true, pending_po_index__not_required: true, methods: [:available_quantity, :quantity_present_in_location_items, :remaining_qunatity])}
   end
 
   def mark_as_hide

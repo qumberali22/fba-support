@@ -91,7 +91,7 @@ when 'production'
   end
 
   every "5 */1 * * *" do
-    runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
+    runner "GenerateFinancialDataWorker.new.process()", :environment => :production
   end
 
   every 1.day, at: '01:15 am' do

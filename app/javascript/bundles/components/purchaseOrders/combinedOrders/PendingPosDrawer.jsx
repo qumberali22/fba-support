@@ -1,12 +1,43 @@
 import React, { useEffect, useState } from 'react';
-import { Drawer, Spin, Button, Tooltip } from 'antd';
-import { AgGridReact } from 'ag-grid-react'
+import { Drawer, Spin, Button, Tooltip, Icon } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
 
 
 
-const getColumnDefinitions = () => {
+let nodeToBeUpdated;
+let gridApi;
+let columnApi;
+
+const getColumnDefinitions = (props) => {
 
 
+  const setVendorSku = (params) => {
+    const { updateVendorSkuDistroCost } = props;
+    let isValueChanged = false;
+
+    const { newValue, oldValue, data, node } = params;
+    const { id } = data || {};
+    if (newValue && newValue !== oldValue) {
+      nodeToBeUpdated = node;
+      const updateObj = {
+        vendorsku: newValue
+      }
+
+      data.vendorsku = newValue;
+      isValueChanged = true;
+      updateVendorSkuDistroCost(id, updateObj).then(({ pending_po }) => {
+        if (pending_po) {
+          nodeToBeUpdated.data = pending_po;
+          gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+        }
+      })
+      return isValueChanged;
+
+    }
+    return isValueChanged;
+  }
 
 
   return [
@@ -25,9 +56,16 @@ const getColumnDefinitions = () => {
     },
     {
       headerName: 'Vendor Sku',
-      field: 'vendoritem.vendorsku',
       width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      editable: true,
+      valueSetter: (params) => setVendorSku(params),
+      cellRendererFramework: ({ data }) => {
+        const { vendorsku } = data || {};
+        return <div>
+          {vendorsku || 'N/A'}
+          <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+        </div>
+      }
     },
     {
       headerName: 'Asin',
@@ -77,8 +115,9 @@ const getColumnDefinitions = () => {
 
 const PendingPoDrawer = (props) => {
 
-  let gridApi;
-  let columnApi;
+
+
+
 
   const columnDefinitions = getColumnDefinitions(props);
 
