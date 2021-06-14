@@ -160,9 +160,11 @@ class CreditCardsGrid extends React.Component {
               <Button
                 style={{ width: 35, marginRight: '5px', backgroundColor: "#fff", color: "#0000008a", border: "1px solid #d9d9d9" }}
                 size='small'
-                onClick={() => this.setDefaultCard(id)}
+                disabled = {blocked}
+                onClick={() => {blocked ? {} : this.setDefaultCard(id)}}
               >
-                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
+                  { blocked ? <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
+                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> }
               </Button>
             </Tooltip>
             <Tooltip title='Edit Address'>
