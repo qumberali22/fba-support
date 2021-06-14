@@ -491,10 +491,8 @@ export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dis
   const data = new FormData();
   data.append('file', blob, name);
 
+  dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST' });
 
-
-
-  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'post',
     url: `/api/v2/inbound_shipments/${inboundShipmentId}/print_mix_fba_labels_for_new_users`,
@@ -518,6 +516,9 @@ export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dis
           link.setAttribute('download', `FBA_label_${inboundShipmentId}.pdf`);
           link.click();
 
+
+
+
         }).catch((error) => {
           const { response } = error || {};
           const { data } = response || {};
@@ -535,10 +536,11 @@ export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dis
           top: 65
         });
 
-        dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+        dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_SUCCESS' });
+
         return { isDownloaded: true };
       } else {
-        dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+        dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED' });
         return { isDownloaded: false };
       }
     })
@@ -552,7 +554,7 @@ export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dis
         description: message || error.message || "Can't get Fba Labels",
         top: 65
       });
-      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED' });
       return { error };
     });
 };
