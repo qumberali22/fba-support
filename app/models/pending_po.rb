@@ -33,7 +33,6 @@
 #  reimbursed                   :integer
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
-#  credit_charge                :float(24)        default(0.0)
 #  corrective_action            :text(65535)
 #  vendor_credit                :float(24)        default(0.0)
 #  amazon_credit                :float(24)        default(0.0)
@@ -44,6 +43,7 @@
 #  prep_fee                     :float(24)
 #  commissiionfee               :float(24)
 #  storage_fee                  :float(24)
+#  vendorsku                    :string(255)      default("")
 #
 # Indexes
 #
@@ -69,6 +69,8 @@ class PendingPo < ApplicationRecord
 
   # changed to through pending_po
   # belongs_to  :invoice
+
+  validates :vendorsku, uniqueness: true
 
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
@@ -215,7 +217,7 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={all_info: false, available_quantity_required: false, pending_po_index__not_required: false})
+  def as_json(options={all_info: false, pending_po_index__not_required: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
       hash["quantity_available_for_shipment"] = quantity_available_for_shipment
@@ -281,7 +283,6 @@ class PendingPo < ApplicationRecord
       hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
-      hash["available_quantity"] = available_quantity if options[:available_quantity_required]
     end
   end
 
@@ -294,9 +295,11 @@ class PendingPo < ApplicationRecord
   end
 
   def available_quantity
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).where("sellable_quantity > ?", 0)
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0)
     return 0 if location_items.blank?
+
+    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+
     sellable_quantity = 0
     location_items.each do |location_item|
       quantity = location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % bundle_quantity)
@@ -305,6 +308,10 @@ class PendingPo < ApplicationRecord
     return 0 if sellable_quantity.zero?
 
     sellable_quantity > order_quantity ? order_quantity : sellable_quantity
+  end
+
+  def vendorsku
+    super.presence || vendoritem&.vendorsku
   end
 
   def profit
