@@ -272,8 +272,11 @@ class GenerateFileOutputService
 
           "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
           "Total Inventory Cost": pending_po_index.total_inventory_cost,
-          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price
+          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price,
 
+          "Total Sold in Bundles": pending_po_index.total_sold,
+          "Total Sold Cost": pending_po_index.total_sold_cost,
+          "Total Sales Amount" pending_po_index.total_sales_amount
         }.values), types: [nil, :string]
       end
     end

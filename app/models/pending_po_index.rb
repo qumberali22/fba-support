@@ -265,7 +265,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def shipment_ids
-    pending_pos.joins(:work_orders, vendoritem: :seller_sku).map{|pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq}.flatten.join(", ")
+    pending_pos.joins(:work_orders, vendoritem: :seller_sku).distinct.map{|pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq}.flatten.join(", ")
   end
 
   def total_inventory_in_bundle
@@ -278,6 +278,18 @@ class PendingPoIndex < ApplicationRecord
 
   def total_inventory_with_sales_price
     pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.sellable_price }
+  end
+
+  def total_sold
+    pending_pos.joins(:work_order).distinct.sum(&:total_sold_in_bundle)
+  end
+
+  def total_sold_cost
+    pending_pos.joins(:work_orders, vendoritem: :seller_sku).distinct.sum(&:total_sold_cost)
+  end
+
+  def total_sales_amount
+    pending_pos.joins(:work_orders, vendoritem: :seller_sku).distinct.sum(&:total_sales_amount)
   end
 
   def missing_quantity

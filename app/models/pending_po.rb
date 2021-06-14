@@ -474,6 +474,18 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
+  def total_sold_in_bundle
+    work_orders.by_new_flow.sum(&:sold_quantity)
+  end
+
+  def total_sold_cost
+    work_orders.by_new_flow.sum(&:sold_quantity) * vendoritem.seller_sku.cost
+  end
+
+  def total_sales_amount
+    work_orders.by_new_flow.sum(&:sold_quantity) * vendoritem.seller_sku.price
+  end
+
   def amz_received_cost_in_units
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
   end
