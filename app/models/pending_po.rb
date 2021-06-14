@@ -146,7 +146,7 @@ class PendingPo < ApplicationRecord
 
   def shipped_packs
     return 0 if vendoritem.blank?
-    (received_quantity / ( bundle_quantity || bundle_quantity)).to_i
+    (received_quantity / bundle_quantity).to_i
   end
 
   def confirmed_cost
@@ -154,7 +154,7 @@ class PendingPo < ApplicationRecord
   end
 
   def confiremd_pack_qty
-    (confirmed_qty / ( bundle_quantity || bundle_quantity)).to_i
+    (confirmed_qty / bundle_quantity).to_i
   end
 
   def received_cost
@@ -166,7 +166,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_available_for_shipment
-    (order_quantity / ( bundle_quantity || bundle_quantity)).to_i - in_shipment_quantity
+    (order_quantity / bundle_quantity).to_i - in_shipment_quantity
   end
 
   def fee_per_label(box_label)
