@@ -281,7 +281,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def total_sold
-    pending_pos.joins(:work_order).distinct.sum(&:total_sold_in_bundle)
+    pending_pos.joins(:work_orders).distinct.sum(&:total_sold_in_bundle)
   end
 
   def total_sold_cost

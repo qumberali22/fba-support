@@ -173,7 +173,7 @@ class GenerateFileOutputService
       end
     end
 
-    work_book.add_worksheet(name: "Purchase Orders Recon Details (New)") do |sheet|
+    work_book.add_worksheet(name: "PO Recon Details (New)") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
@@ -223,7 +223,7 @@ class GenerateFileOutputService
     end
 
 
-    work_book.add_worksheet(name: "Purchase Orders Recon Details + Amazon Inventroy") do |sheet|
+    work_book.add_worksheet(name: "PO Recon Details+AMZ Inventroy") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
@@ -239,7 +239,6 @@ class GenerateFileOutputService
       end
 
       pending_po_indexes.each do |pending_po_index|
-        sales_record = pending_po_index.total_sales_summary
         row = sheet.add_row ({
           "PO Date": pending_po_index.created_at.strftime("%d/%m/%Y"),
           "PO#": pending_po_index.po_code,
@@ -276,12 +275,12 @@ class GenerateFileOutputService
 
           "Total Sold in Bundles": pending_po_index.total_sold,
           "Total Sold Cost": pending_po_index.total_sold_cost,
-          "Total Sales Amount" pending_po_index.total_sales_amount
+          "Total Sales Amount": pending_po_index.total_sales_amount
         }.values), types: [nil, :string]
       end
     end
 
-    work_book.add_worksheet(name: "Purchase Orders Recon Details (Old)") do |sheet|
+    work_book.add_worksheet(name: "PO Recon Details (Old)") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
