@@ -155,7 +155,7 @@ class Api::V2::PendingPosController < ActionController::API
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
     location = Location.find_by_id(params[:location_id])
-    if pending_po
+    if pending_po.try(:id).present?
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
