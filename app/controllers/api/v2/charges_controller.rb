@@ -191,9 +191,15 @@ class Api::V2::ChargesController < ActionController::API
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/charges")
         charge = send_request(url, 'post', payloads, {}, c_name, user)
-        invoice_object.set_charge(charge[:result]["id"]) if charge[:result]["status"] == "CAPTURED"
+        if charge[:result]["status"] == "CAPTURED"
+          invoice_object.set_charge(charge[:result]["id"])
+          message = charge[:message] + ", Status:  " + charge[:result]["status"]
+        else
+          message = "UnKnown Error!"
+          message = charge[:result]["errors"].map{|e| e["message"]}.join(", ") if charge[:result]["errors"].present?
+        end
         charge[:code] = charge[:result]["status"] == "CAPTURED" ? 200 : 422
-        render json: {charge: charge[:result], success: charge[:code] == 200, message: charge[:message] + ", Status:  " + charge[:result]["status"]}, status: charge[:code]
+        render json: {charge: charge[:result], success: charge[:code] == 200, message: message}, status: charge[:code]
         return
       else
         payloads = {
