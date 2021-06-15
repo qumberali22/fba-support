@@ -43,7 +43,7 @@
 #  prep_fee                     :float(24)
 #  commissiionfee               :float(24)
 #  storage_fee                  :float(24)
-#  vendorsku                    :string(255)      default("")
+#  vendorsku                    :string(255)
 #
 # Indexes
 #
@@ -76,6 +76,8 @@ class PendingPo < ApplicationRecord
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
+
+  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
