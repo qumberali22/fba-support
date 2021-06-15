@@ -71,8 +71,6 @@ class PendingPo < ApplicationRecord
   # changed to through pending_po
   # belongs_to  :invoice
 
-  validates :vendorsku, uniqueness: true
-
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
 
