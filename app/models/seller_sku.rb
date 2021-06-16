@@ -137,6 +137,9 @@ class SellerSku < ApplicationRecord
   scope :allowed_for_profit, -> { where(skip_from_calculation: false) }
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
+  scope :fulfilled_by_merchant, -> { where(fulfillment_channel: "AMAZON_NA") }
+  scope :fulfilled_by_amazon, -> { where(fulfillment_channel: "AMAZON_NA") }
+
   after_save :update_filterable_data
   after_update :update_sibling_skus, if: :pack_count_changed?
   after_save :call_repricer_api, if: :cost_changed?
