@@ -145,11 +145,11 @@ class PendingPo < ApplicationRecord
   end
 
   def order_quantity_in_bundle
-    order_quantity.to_i / bundle_quantity.to_i
+    (order_quantity.to_i / bundle_quantity.to_i).to_i
   end
 
   def quantity_on_invoice_in_bundle
-    quantity_on_invoice.to_i / bundle_quantity.to_i
+    (quantity_on_invoice.to_i / bundle_quantity.to_i).to_i
   end
 
   def shipped_packs
