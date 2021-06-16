@@ -265,7 +265,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def shipment_ids
-    pending_pos.joins(:work_orders, vendoritem: :seller_sku).distinct.map{|pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq}.flatten.join(", ")
+    pending_pos.joins(:work_orders).distinct.map{|pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq}.flatten.join(", ")
   end
 
   def total_inventory_in_bundle

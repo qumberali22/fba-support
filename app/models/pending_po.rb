@@ -487,11 +487,11 @@ class PendingPo < ApplicationRecord
   end
 
   def total_sold_cost
-    work_orders.by_new_flow.sum(&:sold_quantity) * vendoritem.seller_sku.pack_cost
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * work_order.cost}
   end
 
   def total_sales_amount
-    work_orders.by_new_flow.sum(&:sold_quantity) * vendoritem.seller_sku.bundle_quantity * vendoritem.seller_sku.price
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * vendoritem.seller_sku.price}
   end
 
   def amz_received_cost_in_units
