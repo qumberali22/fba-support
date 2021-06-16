@@ -65,22 +65,22 @@ class AffiliateInvoiceService
 
     # Sheet 2
     @query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
-    sheet_2.add_row ["Charge Type", "Amount", "Sku"], b: true, sz: 15, a: true
+    sheet_2.add_row ["Charge Type", "Amount", "Sku", "Units", "Description", "Date", "Original Cost", "Profit"], b: true, sz: 15, a: true
     transaction_charges = []
     # Financial Events in which Order id does not exist but SellerSku exist
     financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil).where(@query)
     financial_events_without_order_with_sku.each do |event|
-      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, seller_sku: event.seller_sku&.sku, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
+      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, sku: event.seller_sku&.sku, description: event.seller_sku&.item_description.to_s, original_cost: event.seller_sku&.cost, profit: event.amount.to_f - event.seller_sku&.cost.to_f, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
     end
     affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
-      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount].to_f, seller_sku_id: nil, fulfillment_channel: "FBA"}
+      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount].to_f, profit: e[:total_amount].to_f, fulfillment_channel: "FBA"}
     end
     # Financial Events in which both exist
     transaction_charges.each do |t_charge|
-      sheet_2.add_row [t_charge[:transaction_type], t_charge[:amount].to_f.round(2), t_charge[:seller_sku]]
+      sheet_2.add_row [t_charge[:transaction_type], t_charge[:amount].to_f.round(2), t_charge[:sku], "Units", t_charge[:description], "Date", t_charge[:original_cost], t_charge[:profit]]
     end
-    transaction_charges_by_amazon = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:amount]}.round(2)
-    transaction_charges_by_merchant = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:amount]}.round(2)
+    transaction_charges_by_amazon = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:profit]}.round(2)
+    transaction_charges_by_merchant = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:profit]}.round(2)
 
     #Sheet 1
     total_stats = []
