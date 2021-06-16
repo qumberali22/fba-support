@@ -456,7 +456,7 @@ class UploadForm extends React.Component {
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
           <Input
-            placeholder="Search "
+            placeholder="Search Keyword"
             style={{ width: '20rem', marginRight: 20 }}
             onChange={(e) => {
               e.persist();
