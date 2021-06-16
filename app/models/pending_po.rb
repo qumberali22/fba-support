@@ -144,6 +144,14 @@ class PendingPo < ApplicationRecord
     quantity_on_invoice.to_i * cost
   end
 
+  def order_quantity_in_bundle
+    (order_quantity.to_i / bundle_quantity.to_i).to_i
+  end
+
+  def quantity_on_invoice_in_bundle
+    (quantity_on_invoice.to_i / bundle_quantity.to_i).to_i
+  end
+
   def shipped_packs
     return 0 if vendoritem.blank?
     (received_quantity / bundle_quantity).to_i
@@ -474,6 +482,18 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
+  def total_sold_in_bundle
+    work_orders.by_new_flow.sum(&:sold_quantity)
+  end
+
+  def total_sold_cost
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * work_order.cost}
+  end
+
+  def total_sales_amount
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * vendoritem.seller_sku.price}
+  end
+
   def amz_received_cost_in_units
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
   end
@@ -511,7 +531,7 @@ class PendingPo < ApplicationRecord
 
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
-      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => credit_charge,
+      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => pending_po_index&.credit_charge,
       "Date" => created_at, "PO#" => pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name, "Item ID" => id,
       "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
