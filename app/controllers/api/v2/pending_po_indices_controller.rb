@@ -458,6 +458,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :is_credit_added,
       :invoice_approved_at,
       :is_skip_surcharge,
+      :credit_charge,
       :invoice_urls => []
     )
   end

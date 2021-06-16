@@ -406,6 +406,10 @@ class SellerSku < ApplicationRecord
     quantity_for_restocking * cost.to_f
   end
 
+  def sellable_price
+    quantity_for_restocking * price.to_f
+  end
+
   def update_filterable_data
     update_columns(sales_velocity_for_1_days: sales_velocity_for(1),
                    sales_velocity_for_7_days: sales_velocity_for(7),
