@@ -537,14 +537,14 @@ class Grid extends React.Component {
       }
     },
     {
-      headerName: 'Credit Charge',
-      field: 'credit_charge',
+      headerName: 'Vendor Credit',
+      field: 'vendor_credit',
       width: 150,
       editable: true,
       exportRenderer: ({ value }) => value || 0,
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
-        data.credit_charge = newValue;
+        data.vendor_credit = newValue;
         return true;
       },
       cellRendererFramework: ({ value }) => (
