@@ -3,8 +3,8 @@ class ChargeInvoiceService
 
   def charge_storage_invoices
     invoices_hash = []
-    users = User.includes(:storage_invoices).where("storage_invoices.paid_at IS NULL AND storage_invoices.payment_requested_at IS NULL AND storage_invoices.status = ?", 'Closed').references(:storage_invoices).distinct
-
+    users = User.where.not(role_id: Role.where(name: "Worker").pluck(:id)).where(company_id: Company.where(id: Address.where(owner_address: true).pluck(:addressable_id)) )
+    users = users.includes(:storage_invoices).where("storage_invoices.paid_at IS NULL AND storage_invoices.payment_requested_at IS NULL AND storage_invoices.status = ?", 'Closed').references(:storage_invoices).distinct
     users.each do |user|
       invoices = user.storage_invoices
       qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
