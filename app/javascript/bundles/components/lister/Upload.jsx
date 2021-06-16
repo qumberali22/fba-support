@@ -333,10 +333,11 @@ class UploadForm extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value } }) => {
-    const { keywordFilter, getDataForGrid, setPageNum } = this.props;
+    const { keywordFilter, getDataForGrid, setPageNum, currentUser } = this.props;
+    const { id } = currentUser || {};
     keywordFilter(value);
     setPageNum(1)
-    getDataForGrid()
+    getDataForGrid(id)
   }, 500)
 
   render() {
