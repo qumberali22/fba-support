@@ -5,8 +5,8 @@ class SyncWorkOrderSoldQuantity
   sidekiq_options retry: true, backtrace: true, queue: :default
 
   def perform()
-    SellerSku.joins(:work_orders, :mws_order_items).distinct.each do |sku|
-      work_orders = sku.work_orders.where("in_shipment_quantity != sold_quantity").where(workable_type: "PendingPo").order("created_at asc")
+    SellerSku.joins(:work_orders, :mws_order_items).distinct.each_with_index do |sku, index|
+      work_orders = sku.work_orders.joins(inbound_shipment_item: :inbound_shipment).where(inbound_shipments: {shipment_status: "CLOSED"}).where("in_shipment_quantity != sold_quantity").where(workable_type: "PendingPo").order("created_at asc").distinct
       next if work_orders.blank?
 
       first_received_date = work_orders.first.created_at
@@ -14,15 +14,12 @@ class SyncWorkOrderSoldQuantity
       next if mws_order_items.sum(&:quantity).zero?
 
       work_orders.each do |work_order|
-
         required_sold_quantity = 0
         remaining_sold_quantity = work_order.in_shipment_quantity.to_i - work_order.sold_quantity.to_i
-
         mws_order_items.where(sold_quantity_synced: false).each do |mws_order_item|
           break if remaining_sold_quantity.zero?
 
           quantity_in_mws_order_item = mws_order_item.quantity.to_i - mws_order_item.done_synced_quantity
-
           if quantity_in_mws_order_item <= remaining_sold_quantity
             required_sold_quantity += quantity_in_mws_order_item
             remaining_sold_quantity -= quantity_in_mws_order_item
