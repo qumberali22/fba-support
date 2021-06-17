@@ -302,7 +302,7 @@ class GenerateFileOutputService
           row = sheet.add_row ({
               "SKU Status" => item_wise_data_item.first["SKU Status"],
               "INVOICE NUMBER" => item_wise_data_item.first["INVOICE NUMBER"],
-              "CREDIT CHARGE" => item_wise_data_item.first["CREDIT CHARGE"],
+              "CREDIT CHARGE" => (item_wise_data_item.first["CREDIT CHARGE"] if index == 0),
               "Date" => item_wise_data_item.first["Date"],
               "PO#" => item_wise_data_item.first["PO#"],
               "Vendor" => item_wise_data_item.first["Vendor"],
@@ -373,7 +373,7 @@ class GenerateFileOutputService
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => sub_item.sum{|item| item["CREDIT CHARGE"]},
+        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],
@@ -446,7 +446,7 @@ class GenerateFileOutputService
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => sub_item.sum{|item| item["CREDIT CHARGE"]},
+        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],
@@ -680,7 +680,7 @@ class GenerateFileOutputService
     return ({
       "SKU Status" => main_item.first["SKU Status"],
       "INVOICE NUMBER" => main_item.first["INVOICE NUMBER"],
-      "CREDIT CHARGE" => main_item.sum{|item| item["CREDIT CHARGE"]},
+      "CREDIT CHARGE" => (main_item.first["CREDIT CHARGE"] if index == 0),
       "Date" => main_item.first["Date"],
       "PO#" => main_item.first["PO#"],
       "Vendor" => main_item.first["Vendor"],
