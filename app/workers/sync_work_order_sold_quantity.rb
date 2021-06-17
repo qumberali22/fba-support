@@ -6,8 +6,8 @@ class SyncWorkOrderSoldQuantity
 
   def perform()
     SellerSku.joins(:work_orders, :mws_order_items).distinct.each_with_index do |sku, index|
-      puts "#{index}---------------------------#{sku.id}"
-      work_orders = sku.work_orders.where.not(in_shipment_quantity: 0).where("in_shipment_quantity != sold_quantity").where(workable_type: "PendingPo").order("created_at asc")
+      puts "----------------------#{index}---------------------------#{sku.id}"
+      work_orders = sku.work_orders.joins(inbound_shipment_item: :inbound_shipment).where(inbound_shipments: {shipment_status: "CLOSED"}).where("in_shipment_quantity != sold_quantity").where(workable_type: "PendingPo").order("created_at asc").distinct
       next if work_orders.blank?
 
       first_received_date = work_orders.first.created_at
@@ -28,7 +28,7 @@ class SyncWorkOrderSoldQuantity
           if quantity_in_mws_order_item <= remaining_sold_quantity
             required_sold_quantity += quantity_in_mws_order_item
             remaining_sold_quantity -= quantity_in_mws_order_item
-            puts "Done"
+            puts "remaining_sold_quantity #{remaining_sold_quantity}"
             mws_order_item.update(sold_quantity_synced: true)
           else
             required_sold_quantity += remaining_sold_quantity
