@@ -164,7 +164,6 @@ class FiltersService
     last90daysales = last_90_day_stats[:total_units_sold]
     last360daysales = last_360_day_stats[:total_units_sold]
 
-    total_sellable_quantity =  inventories.sum(&:quantity_for_restocking)
     total_sellable_quantity_by_fba = inventories.fulfilled_by_amazon.sum(&:quantity_for_restocking)
     total_sellable_quantity_by_fbm = inventories.fulfilled_by_merchant.sum(&:quantity_for_restocking)
     total_inbound_quantity =  inventories.sum(:inbound_quantity)
