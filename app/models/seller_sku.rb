@@ -137,7 +137,7 @@ class SellerSku < ApplicationRecord
   scope :allowed_for_profit, -> { where(skip_from_calculation: false) }
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
-  scope :fulfilled_by_merchant, -> { where(fulfillment_channel: "AMAZON_NA") }
+  scope :fulfilled_by_merchant, -> { where.not(fulfillment_channel: "AMAZON_NA") }
   scope :fulfilled_by_amazon, -> { where(fulfillment_channel: "AMAZON_NA") }
 
   after_save :update_filterable_data
