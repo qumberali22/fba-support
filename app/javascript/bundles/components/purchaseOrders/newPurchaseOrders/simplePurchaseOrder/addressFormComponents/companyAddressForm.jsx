@@ -12,24 +12,24 @@ class Grid extends React.Component {
     form.validateFieldsAndScroll((err, values) => {
       const { closeModalForCompanyAddress } = this.props;
       if (!err) {
-       const { title, city, addressTwo, addressOne, zipcode, stateProvince, country } = values;
-       saveCompanyAddress({ companyId, title, city, addressTwo, addressOne, zipcode, stateProvince, country }).then(() => {
-        getCompanyAddresses(companyId).then(({payload: addresses}) => {
-          if (addresses && addresses.length){
-            const { id } = addresses.find(({default_address}) => default_address);
-            closeModalForCompanyAddress();
-            selectCompanyAddress(id);
-          } else {
-            closeModalForCompanyAddress();
-          }
+        const { title, city, addressTwo, addressOne, zipcode, stateProvince, country } = values;
+        saveCompanyAddress({ companyId, title, city, addressTwo, addressOne, zipcode, stateProvince, country }).then(() => {
+          getCompanyAddresses(companyId).then(({ payload: addresses }) => {
+            if (addresses && addresses.length) {
+              const { id } = addresses.find(({ default_address }) => default_address);
+              closeModalForCompanyAddress();
+              selectCompanyAddress(id);
+            } else {
+              closeModalForCompanyAddress();
+            }
+          });
         });
-       });
       }
     });
   }
 
   renderFormForAddresses = () => {
-    const statesOptions = states.map(({value, name}, index) => {
+    const statesOptions = states.map(({ value, name }, index) => {
       return <Option value={value} key={index}>{name}</Option>;
     });
     const { fetching, form } = this.props;
@@ -42,13 +42,13 @@ class Grid extends React.Component {
               <Form.Item label="Name">
                 {getFieldDecorator(`title`, {
                   rules: [
-                  {
-                    required: true,
-                    max: 50,
-                    type: 'string',
-                    message: 'Enter a valid address name'
-                  },
-                ],
+                    {
+                      required: true,
+                      max: 50,
+                      type: 'string',
+                      message: 'Enter a valid address name'
+                    },
+                  ],
                 })(
                   <Input />
                 )}
@@ -59,7 +59,7 @@ class Grid extends React.Component {
             <Col span={24}>
               <Form.Item label="Address Line 1">
                 {getFieldDecorator('addressOne', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       max: 180,
@@ -77,7 +77,7 @@ class Grid extends React.Component {
             <Col span={14}>
               <Form.Item label="Address Line 2">
                 {getFieldDecorator('addressTwo', {
-                    rules: [
+                  rules: [
                     {
                       max: 60,
                       type: 'string',
@@ -93,7 +93,7 @@ class Grid extends React.Component {
             <Col span={10}>
               <Form.Item label="City">
                 {getFieldDecorator('city', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       type: 'string',
@@ -111,7 +111,7 @@ class Grid extends React.Component {
             <Col span={8}>
               <Form.Item className="state-select" label="State/Province">
                 {getFieldDecorator('stateProvince', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       message: 'Select a state/province'
@@ -121,6 +121,7 @@ class Grid extends React.Component {
                   <Select
                     optionFilterProp='children'
                     showSearch
+                    getPopupContainer={trigger => trigger.parentNode}
                   >
                     {statesOptions}
                   </Select>
@@ -130,7 +131,7 @@ class Grid extends React.Component {
             <Col span={8}>
               <Form.Item label="Postal Code">
                 {getFieldDecorator('zipcode', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       type: 'string',
@@ -140,13 +141,13 @@ class Grid extends React.Component {
                   ],
                 })(
                   <Input />
-                  )}
+                )}
               </Form.Item>
             </Col>
             <Col span={8}>
               <Form.Item label="Country">
                 {getFieldDecorator('country', {
-                    rules: [
+                  rules: [
                     {
                       required: true,
                       message: 'Enter your country code'
@@ -154,13 +155,13 @@ class Grid extends React.Component {
                   ],
                   initialValue: 'US'
                 })(
-                  <Input disabled/>
+                  <Input disabled />
                 )}
               </Form.Item>
             </Col>
           </Row>
           <Divider />
-          <Row style={{ marginBottom: '-20px'}}>
+          <Row style={{ marginBottom: '-20px' }}>
             <Form.Item>
               <Button icon="save" size='large' htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
             </Form.Item>
@@ -175,14 +176,14 @@ class Grid extends React.Component {
     return (
       <div>
         <Modal
-        title='Add new Company Address'
-        visible={isModalForCompanyAddressVisible}
-        maskClosable={false}
-        footer={null}
-        bodyStyle={{ backgroundColor: 'rgb(240, 242, 245)' }}
-        width='55%'
-        destroyOnClose={true}
-        onCancel={() => closeModalForCompanyAddress()}
+          title='Add new Company Address'
+          visible={isModalForCompanyAddressVisible}
+          maskClosable={false}
+          footer={null}
+          bodyStyle={{ backgroundColor: 'rgb(240, 242, 245)' }}
+          width='55%'
+          destroyOnClose={true}
+          onCancel={() => closeModalForCompanyAddress()}
         >
           {this.renderFormForAddresses()}
         </Modal>

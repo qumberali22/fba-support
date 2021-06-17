@@ -54,7 +54,7 @@ class Products extends React.Component {
       value: (error && error == 'true'),
       operator: 'boolen'
     });
-      getProducts();
+    getProducts();
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
@@ -119,7 +119,7 @@ class Products extends React.Component {
     this.setState({ isProductDetailModalOpen: true, selectedData: data });
   }
 
-  setErrorFilter = ({ target: { checked }}) => {
+  setErrorFilter = ({ target: { checked } }) => {
     const { setFilter, getProducts } = this.props;
 
     setFilter({
@@ -131,7 +131,7 @@ class Products extends React.Component {
     getProducts();
   }
 
-  setBuyboxFilter = ({ target: { checked }}) => {
+  setBuyboxFilter = ({ target: { checked } }) => {
     const { setFilter, getProducts } = this.props;
 
     setFilter({
@@ -588,7 +588,7 @@ class Products extends React.Component {
 
   defaultColDef = {
     resizable: true,
-    sortingOrder:['asc', 'desc', 'no sort']
+    sortingOrder: ['asc', 'desc', 'no sort']
   }
 
   onSortChange = (params) => {
@@ -618,6 +618,7 @@ class Products extends React.Component {
       content:
         (<Select
           key='strategyAssign'
+          getPopupContainer={trigger => trigger.parentNode}
           style={{ width: '300px', padding: '0px 8px' }}
           placeholder='Select Strategy'
           bordered={false}
@@ -688,6 +689,7 @@ class Products extends React.Component {
                   </Checkbox>
                   <Select
                     key='strategy'
+                    getPopupContainer={trigger => trigger.parentNode}
                     style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Select Strategy'
                     bordered={false}
@@ -698,6 +700,7 @@ class Products extends React.Component {
                   </Select>
                   <Select
                     key='reprice1'
+                    getPopupContainer={trigger => trigger.parentNode}
                     style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Repricer Filter'
                     bordered={false}
@@ -709,6 +712,7 @@ class Products extends React.Component {
                   </Select>
                   <Select
                     key='reprice2'
+                    getPopupContainer={trigger => trigger.parentNode}
                     style={{ width: '150px', padding: '0px 8px' }}
                     placeholder='Product Status'
                     bordered={false}

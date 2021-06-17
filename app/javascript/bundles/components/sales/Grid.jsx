@@ -817,7 +817,7 @@ class Grid extends React.Component {
             //   {vendorNamesList && vendorNamesList}
             // </Select>,
             <Tooltip key="filterSalesBy" title='Filter Sales By:'>
-              <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
+              <Select getPopupContainer={trigger => trigger.parentNode} key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
                 <Option key='8' value="daily">Daily</Option>
                 <Option key='9' value="weekly">Weekly</Option>
                 <Option key='10' value="monthly">Monthly</Option>
@@ -839,7 +839,7 @@ class Grid extends React.Component {
             />,
             (selectedPeriod === 'quarterly') && (
               <div style={{ float: 'right' }} key='16'>
-                <Select style={{ width: 65, marginRight: 10 }} defaultValue={quarterValue} onChange={(quarterValue) => this.setQuarter(quarterValue)}>
+                <Select getPopupContainer={trigger => trigger.parentNode} style={{ width: 65, marginRight: 10 }} defaultValue={quarterValue} onChange={(quarterValue) => this.setQuarter(quarterValue)}>
                   <Option key='17' value="q1">Q1</Option>
                   <Option key='18' value="q2">Q2</Option>
                   <Option key='19' value="q3">Q3</Option>
@@ -880,7 +880,7 @@ class Grid extends React.Component {
               </div>
             ),
             <Tooltip key="groupGraph" title='Group Graph By::'>
-              <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
+              <Select getPopupContainer={trigger => trigger.parentNode} key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
                 <Option key='3' value='day'>Daily</Option>
                 <Option key='4' value='week'>Weekly</Option>
                 <Option key='5' value='month'>Monthly</Option>

@@ -121,17 +121,17 @@ class LocationModal extends Component {
             </Popconfirm>
 
             <Tooltip title='Transport Plan'>
-            <Button
-              style={{ width: 35, marginRight: 5 }}
-              icon='link'
-              disabled={!shipment_id}
-              onClick={() => {
-                const { origin } = window.location;
-                window.open(`${origin}/inbound_shipments/${inbound_shipment_id}`)
-              }}
-              size='small'
-            />
-          </Tooltip>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                icon='link'
+                disabled={!shipment_id}
+                onClick={() => {
+                  const { origin } = window.location;
+                  window.open(`${origin}/inbound_shipments/${inbound_shipment_id}`)
+                }}
+                size='small'
+              />
+            </Tooltip>
           </div>
         );
       }
@@ -205,6 +205,7 @@ class LocationModal extends Component {
               <Select
                 key='1'
                 maxTagTextLength={10}
+                getPopupContainer={trigger => trigger.parentNode}
                 showSearch
                 allowClear
                 optionFilterProp='label'

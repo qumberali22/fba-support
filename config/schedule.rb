@@ -42,6 +42,10 @@ when 'production'
     runner "SyncPoInformationInVendor.new.perform()", environment: :production
   end
 
+  # every 1.day, at: '4:00 am' do
+  #   runner "SyncWorkOrderSoldQuantity.new.perform()", environment: :production
+  # end
+
   # every 1.day, at: '1:00 pm' do
   #   rake "work_order_mail_to_warehouse", :environment => :production
   # end
@@ -87,7 +91,7 @@ when 'production'
   end
 
   every "5 */1 * * *" do
-    runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
+    runner "GenerateFinancialDataWorker.new.process()", :environment => :production
   end
 
   every 1.day, at: '01:15 am' do

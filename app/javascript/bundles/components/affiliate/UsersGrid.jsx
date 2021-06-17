@@ -1,7 +1,7 @@
 import React from "react";
 import { round } from "lodash";
 import moment from "moment";
-import { Spin, List, Badge, DatePicker, Modal, Card, Statistic, Drawer, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button,notification } from "antd";
+import { Spin, List, Badge, DatePicker, Modal, Card, Statistic, Drawer, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from "antd";
 import { AgGridReact } from "ag-grid-react";
 import Highcharts from "highcharts/highstock";
 import HighchartsReact from "highcharts-react-official";
@@ -100,7 +100,7 @@ class Grid extends React.Component {
     if (params.newValue != params.oldValue) {
       if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
         const quantity = Number(params.newValue);
-        if (quantity > 0 && quantity  < 100) {
+        if (quantity > 0 && quantity < 100) {
           data.profit_percentage = quantity;
           isValueChanged = true;
           percentageChange(id, quantity);
@@ -254,7 +254,7 @@ class Grid extends React.Component {
       field: "profit_percentage",
       width: 140,
       editable: true,
-      pinned:'right',
+      pinned: 'right',
       valueSetter: this.profitPercentage,
       cellRendererFramework: ({ value }) => {
         return (
@@ -489,6 +489,7 @@ class Grid extends React.Component {
             placeholder="Select Affiliate Manager"
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}
+            getPopupContainer={trigger => trigger.parentNode}
           >
             {managerOptions}
           </Select>

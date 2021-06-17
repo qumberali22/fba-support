@@ -308,6 +308,7 @@ const Grid = (props) => {
             key='statusFilter'
             allowClear
             placeholder='Select Process Status'
+            getPopupContainer={trigger => trigger.parentNode}
             style={{ marginRight: 5, width: 180 }}
             onChange={(status) => handleProcessStatusFilter(props, status)}
           >

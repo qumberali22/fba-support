@@ -57,13 +57,14 @@ class ChooseLocationModal extends Component {
         }}
         destroyOnClose={true}>
         <div>
-          {(attachedLocation && attachedLocation.length > 0) && <Tag color='red' style={{ marginBottom: '10px'}}>Location already attached</Tag>}
+          {(attachedLocation && attachedLocation.length > 0) && <Tag color='red' style={{ marginBottom: '10px' }}>Location already attached</Tag>}
           <Spin tip='Loading...' spinning={fetching}>
             <Group compact>
               <Select
                 allowClear
                 showSearch
                 notFoundContent='All shipment locations have been occupied'
+                getPopupContainer={trigger => trigger.parentNode}
                 placeholder='Select location'
                 onChange={this.setLocationId}
                 style={{ width: 'calc(100% - 32px)' }}>

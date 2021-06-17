@@ -12,7 +12,7 @@ const defaultColDef = {
   singleClickEdit: true,
   resizable: true,
   sortable: true,
-  sortingOrder:['desc', 'asc']
+  sortingOrder: ['desc', 'asc']
 }
 
 const sideBar = {
@@ -38,7 +38,7 @@ const sideBar = {
 };
 
 class Grid extends React.Component {
-  componentDidMount(){
+  componentDidMount() {
     const { getSimplePurchaseOrders, getVendors } = this.props;
     getSimplePurchaseOrders();
     getVendors();
@@ -67,15 +67,15 @@ class Grid extends React.Component {
       <div style={{ height: '80px' }}>
         <h4>Step 2: Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
 
-        <p style={{textAlign: 'center', marginTop: '20px'}}>
+        <p style={{ textAlign: 'center', marginTop: '20px' }}>
           Once you finish your upload, click on the vendor name below to view your PO.
           You can review here your PO
         </p>
-        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+        <p style={{ textAlign: 'center', marginTop: '-12px' }}>
           before submitting to verify
           BuyBox information has not changed. Once you verify all information, click <b>Send</b>
         </p>
-        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }} />
       </div>
     );
   }
@@ -101,7 +101,7 @@ class Grid extends React.Component {
     let vendorNamesList = [];
     const { vendors } = this.props;
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
+      vendorNamesList = vendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
     }
@@ -109,6 +109,7 @@ class Grid extends React.Component {
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
           loading={fetchingForVendors}
+          getPopupContainer={trigger => trigger.parentNode}
           key='1'
           allowClear
           showSearch
@@ -153,7 +154,7 @@ class Grid extends React.Component {
         if (value) {
           const { id, name } = data;
           return <div>
-            <Link target="_blank" style={{fontSize: '13px'}} to={`/react/pos/${id}`}>{name}</Link>
+            <Link target="_blank" style={{ fontSize: '13px' }} to={`/react/pos/${id}`}>{name}</Link>
           </div>;
         }
         return 'N/A';
@@ -242,7 +243,7 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { getSimplePurchaseOrders, getVendors,clearFilters } = this.props;
+    const { getSimplePurchaseOrders, getVendors, clearFilters } = this.props;
     clearFilters();
     getSimplePurchaseOrders();
     getVendors();
@@ -257,7 +258,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getSimplePurchaseOrders,setPageNumber } = this.props;
+    const { getSimplePurchaseOrders, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getSimplePurchaseOrders();
   }

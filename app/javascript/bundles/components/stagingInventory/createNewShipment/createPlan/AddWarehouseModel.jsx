@@ -115,6 +115,7 @@ class Grid extends React.Component {
                   ],
                 })(
                   <Select
+                    getPopupContainer={trigger => trigger.parentNode}
                     optionFilterProp='children'
                     showSearch
                   >

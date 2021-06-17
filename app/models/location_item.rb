@@ -19,23 +19,25 @@
 #  item_status          :string(255)
 #  outbound_shipment_id :integer
 #  warehouse_id         :integer
+#  pending_po_id        :integer
 #
 # Indexes
 #
 #  index_location_items_on_location_id    (location_id)
+#  index_location_items_on_pending_po_id  (pending_po_id)
 #  index_location_items_on_storeditem_id  (storeditem_id)
 #  index_location_items_on_user_id        (user_id)
-#  unique_location_item                   (location_id,user_id,warehouse_id,storeditem_id,outbound_shipment_id) UNIQUE
 #
 
 class LocationItem < ApplicationRecord
   belongs_to :storeditem, class_name: 'Vendoritem'
   belongs_to :user
   belongs_to :location
+  belongs_to :pending_po, optional: true
   belongs_to :outbound_shipment, optional: true
   after_create :generate_invoice_and_invoice_items
 
-  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
+  # validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id, :outbound_shipment_id]
   has_one :staging_inventory, as: :stageable
   has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
 
@@ -100,7 +102,7 @@ class LocationItem < ApplicationRecord
   end
 
   def total_quantity
-    sellable_quantity + unsellable_quantity
+    sellable_quantity.to_i + unsellable_quantity.to_i
   end
 
   def generate_invoice_and_invoice_items

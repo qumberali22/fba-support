@@ -108,13 +108,8 @@ class SaveFinancialDataService < BaseService
       financial[:quantity] = financials.pluck(:quantity).map { |q| q.to_i}.sum
       combined_financials << financial
     end
-    financial_events_records = []
-    columns = [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type, :user_id, :amount, :quantity, :currency_code, :reconcile_status]
     combined_financials.each do |combined_financial|
-      financial_events_records << save_financial_event(combined_financial)
-    end
-    financial_events_records.each_slice(300) do |financial_events_batch|
-      FinancialEvent.import(columns, financial_events_batch, on_duplicate_key_update: [:amount, :quantity, :currency_code])
+      save_financial_event(combined_financial)
     end
   end
 
@@ -153,19 +148,19 @@ class SaveFinancialDataService < BaseService
     puts "Quantity : #{financial_event["quantity"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
-    # REMOVE AFTER RUNNING FOR 1 MONTH
-    {
+    f_event = @user.financial_events.find_or_create_by(
       amazon_order_id: financial_event['amazon_order_id'],
       amount_type: financial_event["amount_type"],
-      posted_date: @datetime.to_datetime,
+      posted_date: Time.parse(@datetime).getutc,
       seller_sku_id: seller_sku.try(:id),
-      transaction_type: financial_event['transaction_type'],
+      transaction_type: financial_event['transaction_type']
+    )
+    f_event.update(
       quantity: financial_event["quantity"],
       amount: financial_event['amount'],
       currency_code: financial_event['currency_code'],
       reconcile_status: "pending",
-      user_id: @user.id
-    }
+    )
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)

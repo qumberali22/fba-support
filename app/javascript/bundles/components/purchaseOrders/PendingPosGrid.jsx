@@ -233,7 +233,16 @@ class Grid extends React.Component {
           );
         },
         valueSetter: ({ oldValue, newValue, data }) => {
-          if (oldValue == newValue || !wholeNumber.test(newValue)) return false;
+          if (newValue.length > 8) {
+            notification.error({
+              message: 'Value is Too Long',
+              top: 65
+            })
+            return false
+          }
+          if (oldValue == newValue || !wholeNumber.test(newValue)) {
+            return false
+          };
           data.quantity_on_invoice = newValue;
           return true;
         }
@@ -536,24 +545,6 @@ class Grid extends React.Component {
       valueSetter: ({ oldValue, newValue, data }) => {
         if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
         data.vendor_credit = newValue;
-        return true;
-      },
-      cellRendererFramework: ({ value }) => (
-        <div>
-          {formatDefaultCurrency({ value })}
-          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-        </div>
-      )
-    },
-    {
-      headerName: 'Credit Charge',
-      field: 'credit_charge',
-      width: 150,
-      editable: true,
-      exportRenderer: ({ value }) => value || 0,
-      valueSetter: ({ oldValue, newValue, data }) => {
-        if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
-        data.credit_charge = newValue;
         return true;
       },
       cellRendererFramework: ({ value }) => (

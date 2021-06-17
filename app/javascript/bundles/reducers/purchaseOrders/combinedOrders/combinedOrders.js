@@ -376,14 +376,17 @@ const combinedOrders = (state = initialState, action) => {
         addingAddToWorkOrder: false
       }
     }
-    case 'GET_PENDING_POS_REQUEST': {
+    case 'GET_PENDING_POS_REQUEST':
+    case 'UPDATE_VENDOR_SKU_REQUEST': {
       return {
         ...state,
         fetchingPendingPosDrawerData: true
       }
     }
     case 'GET_PENDING_POS_SUCCESS':
-    case 'GET_PENDING_POS_FAILED': {
+    case 'GET_PENDING_POS_FAILED':
+    case 'UPDATE_VENDOR_SKU_SUCCESS':
+    case 'UPDATE_VENDOR_SKU_FAILED': {
       return {
         ...state,
         fetchingPendingPosDrawerData: false,

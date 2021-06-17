@@ -191,7 +191,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
             order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
             cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
             location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
-            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee
+            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
+            fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
+            commissiionfee: po_item.vendoritem.vendorasin.commissiionfee , storage_fee: po_item.vendoritem.current_storage_fee
           }])
         po_item.destroy
       end
@@ -323,6 +325,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         quantity = total_quantity  <= location_item.sellable_quantity ? total_quantity : location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % ppo_bundle_quantity)
         location_item.update_sellable_quantity(quantity)
         pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item.id})
+        pending_po.update(received_quantity: pending_po.received_quantity + quantity)
         total_quantity = total_quantity - quantity
       end
     end
