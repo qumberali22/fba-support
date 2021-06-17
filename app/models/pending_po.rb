@@ -540,7 +540,7 @@ class PendingPo < ApplicationRecord
       "Total order QTY" => order_quantity,
       "Total order QTY in Bundles" => order_quantity_in_bundle,
       "Total On Invoice QTY" => quantity_on_invoice,
-      "Total On Invoice QTY in Bundles" => quantity_on_invoice_in_bundle
+      "Total On Invoice QTY in Bundles" => quantity_on_invoice_in_bundle,
       "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
       "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * cost,
