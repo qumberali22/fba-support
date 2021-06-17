@@ -564,7 +564,7 @@ class PendingPo < ApplicationRecord
       "received total" => warehouse_received_quantity_in_units * cost,
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
-      "Storage total" => quantity_in_storage * cost,
+      "Storage total" => quantity_in_storage * cost
     }
   end
 
