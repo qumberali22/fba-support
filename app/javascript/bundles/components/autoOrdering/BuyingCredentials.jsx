@@ -135,7 +135,7 @@ class BuyingCredentialsGrid extends React.Component {
       cellRendererFramework: (params) => {
         const { id, blocked, blockedReason } = params.data;
         return (
-          <div>
+          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}} >
             <Tooltip title='Edit Address'>
               <Button
                 style={{ width: 35, marginRight: '5px' }}
@@ -154,19 +154,21 @@ class BuyingCredentialsGrid extends React.Component {
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
               </Button>
             </Tooltip>
-            <Tooltip title={blocked ? "Blocked" : "Active"}>
-              <Button
-                style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
-                size='small'
-                disabled = {!blocked}
-                onClick={() => { blocked ? this.unblockAccount({id, blocked: false, blockedReason}): '' }}
-              >
-                {blocked ?
-                  <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
-                  <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
-                }
-              </Button>
-            </Tooltip>
+            {blocked &&
+              <Tooltip title="Unblock">
+                <Button
+                  style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
+                  size='small'
+                  disabled = {!blocked}
+                  onClick={() => { blocked ? this.unblockAccount({id, blocked: false, blockedReason}): '' }}
+                >
+                  {blocked ?
+                    <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
+                    <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
+                  }
+                </Button>
+              </Tooltip>
+            }
           </div>
         )
       }
