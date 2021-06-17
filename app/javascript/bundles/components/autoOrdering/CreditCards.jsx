@@ -155,7 +155,7 @@ class CreditCardsGrid extends React.Component {
       cellRendererFramework: (params) => {
         const { id, blocked, blockedReason } = params.data;
         return (
-          <div>
+          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}} >
             <Tooltip title='Default Card'>
               <Button
                 style={{ width: 35, marginRight: '5px', backgroundColor: "#fff", color: "#0000008a", border: "1px solid #d9d9d9" }}
@@ -185,19 +185,21 @@ class CreditCardsGrid extends React.Component {
                 <Icon type='delete' style={{ marginLeft: '-5px' }} />
               </Button>
             </Tooltip>
-            <Tooltip title={blocked ? "Blocked" : "Active"}>
-              <Button
-                style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
-                size='small'
-                disabled = {!blocked}
-                onClick={() => { blocked ? this.unblockCard({id, blocked: false, blockedReason}): '' }}
-              >
-                {blocked ?
-                  <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
-                  <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
-                }
-              </Button>
-            </Tooltip>
+            {blocked &&
+              <Tooltip title="Unblock">
+                <Button
+                  style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
+                  size='small'
+                  disabled = {!blocked}
+                  onClick={() => { blocked ? this.unblockCard({id, blocked: false, blockedReason}): '' }}
+                >
+                  {blocked ?
+                    <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
+                    <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />
+                  }
+                </Button>
+              </Tooltip>
+            }
           </div>
         )
       }
