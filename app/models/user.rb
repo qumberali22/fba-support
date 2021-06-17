@@ -757,7 +757,7 @@ class User < ApplicationRecord
   end
 
   def update_auto_ordering_auth_token
-    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+    if auto_ordering_auth_token.blank? && walmart_consumer_key.present? && walmart_secret_key.present?
       payload = {
         email: email,
         consumerKey: walmart_consumer_key,
