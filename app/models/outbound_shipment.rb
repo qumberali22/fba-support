@@ -488,7 +488,7 @@ class OutboundShipment < ApplicationRecord
       "Total Units shipped to amazon" => shipped_to_amazon_in_units,
       "Bundles shipped to Amazon" => in_shipment_quantity_for_recon,
       "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
-      "Warehouse Missing Bundle" => received_quantity.to_i - in_shipment_quantity_for_recon,
+      "Warehouse Missing Bundle" => received_quantity.to_i - in_shipment_quantity,
       "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
       "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
       "Total Units Received to Amazon" => amazon_recieved_in_units_for_recon,
