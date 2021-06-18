@@ -201,12 +201,12 @@ class FiltersService
       total_sellable_quantity_by_fba: total_sellable_quantity_by_fba,
       total_sellable_quantity_by_fbm: total_sellable_quantity_by_fbm,
 
-      total_sellable_revenue_by_fba: inventories.fulfilled_by_amazon.sum('seller_skus.final_fullfillable_quantity * seller_skus.price').to_f.round(2),
-      total_sellable_revenue_by_fbm: inventories.fulfilled_by_merchant.sum('seller_skus.final_fullfillable_quantity * seller_skus.price').to_f.round(2),
+      total_sellable_revenue_by_fba: inventories.fulfilled_by_amazon.sum('seller_skus.quantity_for_restocking * seller_skus.price').to_f.round(2),
+      total_sellable_revenue_by_fbm: inventories.fulfilled_by_merchant.sum('seller_skus.quantity_for_restocking * seller_skus.price').to_f.round(2),
       total_inbound_revenue: inventories.sum('seller_skus.inbound_quantity * seller_skus.price').to_f.round(2),
 
-      total_sellable_cost_by_fba: inventories.fulfilled_by_amazon.sum('seller_skus.final_fullfillable_quantity * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
-      total_sellable_cost_by_fbm: inventories.fulfilled_by_merchant.sum('seller_skus.final_fullfillable_quantity * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
+      total_sellable_cost_by_fba: inventories.fulfilled_by_amazon.sum('seller_skus.quantity_for_restocking * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
+      total_sellable_cost_by_fbm: inventories.fulfilled_by_merchant.sum('seller_skus.quantity_for_restocking * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
       total_inbound_cost: inventories.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
     }
   end
