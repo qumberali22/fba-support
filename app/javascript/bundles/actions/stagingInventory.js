@@ -215,7 +215,8 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
       shipment_id: shipmentId
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { work_order } = data || {};
       notification.success({
         message: 'ADD TO EXISTING SHIPMENT',
         description: 'Item has been added to existing shipment',
@@ -223,6 +224,7 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
       });
 
       dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_SUCCESS' });
+      return { work_order }
     })
     .catch((error) => {
       const { response } = error || {};
@@ -748,40 +750,47 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
     .then(({ data }) => {
       const { s3_file_link, success, message } = data || {};
       if (success) {
-        axios({
-          method: 'get',
-          url: s3_file_link,
-          headers: {
-            'Content-Type': 'application/pdf',
-            'Access-Control-Allow-Origin': '*'
-          },
-          responseType: 'blob',
-        }).then(({ data }) => {
-          const blob = new Blob([data], { type: 'arraybuffer' });
-          const link = document.createElement('a');
-          link.href = window.URL.createObjectURL(blob);
-          link.setAttribute('download', `FBA_label_${stageId}.pdf`);
-          link.click();
+        if (s3_file_link) {
+          axios({
+            method: 'get',
+            url: s3_file_link,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Access-Control-Allow-Origin': '*'
+            },
+            responseType: 'blob',
+          }).then(({ data }) => {
+            const blob = new Blob([data], { type: 'arraybuffer' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+            link.click();
 
-        }).catch((error) => {
-          const { response } = error || {};
-          const { data } = response || {};
-          const { message } = data || {}
+          }).catch((error) => {
+            const { response } = error || {};
+            const { data } = response || {};
+            const { message } = data || {}
 
-          notification.error({
-            message: 'FBA LABEL',
-            description: message || error.message || "Can't download Fba Labels",
+            notification.error({
+              message: 'FBA LABEL',
+              description: message || error.message || "Can't download Fba Labels",
+              top: 65
+            });
+          })
+          notification.success({
+            message: 'GET FBA LABEL FOR',
+            description: 'FBA Label found successfully',
             top: 65
           });
-        })
-        notification.success({
-          message: 'GET FBA LABEL FOR',
-          description: 'FBA Label found successfully',
-          top: 65
-        });
 
-        dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
-        return { isDownloaded: true };
+          dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+          return { isDownloaded: true };
+
+        } else {
+          console.log('in this ')
+          dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+          return { isDownloaded: false };
+        }
       } else {
 
         dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });

@@ -642,7 +642,7 @@ class Grid extends React.Component {
 
             }}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
-            onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
+            onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false, data })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
             onClickDownload={() => {
@@ -710,6 +710,121 @@ class Grid extends React.Component {
       }
     }
   ];
+
+
+  get2DLabelFromShipment = (work_order) => {
+
+    const { selectedWorkOrder, GetFBALabelForApi } = this.props;
+
+    if (work_order) {
+      const {
+        id,
+        vendoritem,
+        box_qty,
+        case_qty,
+        work_order_detail,
+        inbound_shipment_item,
+        images,
+        isCheckSKULoading,
+        expired_date,
+        location_item,
+        workable,
+        workable_type,
+        loose_box,
+        received_quantity,
+      } = work_order || {};
+      const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
+      const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+      const hasDetails = work_order_detail != null;
+      const { name } = vendorasin || {};
+
+      const { inbound_shipment } = inbound_shipment_item || {};
+      const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
+
+      const { current_user } = this.props;
+      const { email } = current_user || {};
+
+      let exp = null;
+      if (expired_date) {
+        exp = moment(expired_date, 'YYYY-MM-DD').format('YYMMDD');
+      }
+
+      let location = ''
+      if (locations && locations.length) {
+        let firstTwoLocation = locations
+        if (locations.length > 2) {
+          firstTwoLocation = firstTwoLocation.slice(0, 2);
+        }
+        firstTwoLocation.forEach(({ location_number }, index) => {
+          location += location_number;
+          if (index !== firstTwoLocation.length - 1) location += ', ';
+        });
+      }
+
+      const emails = [
+        {
+          user: 'Steven R',
+          email: 'steven@wraithco.com'
+        }
+      ];
+
+      const isEmailValid = (current_user.id == 5 || current_user.warehouse_manager_id == 5);
+
+
+      const pdfDoc = this.handleBoxCententLabel({
+        shipmentId,
+        fnsku,
+        numberOfBox: box_qty,
+        qtyInBox: case_qty,
+        userName,
+        id,
+        shipmentName: shipment_name,
+        title: name || item_name || vendortitle,
+        locations: location,
+        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+        printLocation: true,
+        exp,
+        isEmailValid
+      });
+
+      GetFBALabelForApi({
+        stageId: id,
+        noOfLabels: null,
+        pdfDoc,
+        shipmentId
+      }).then((res) => {
+        const { isDownloaded, error } = res || {};
+        const { response } = error || {};
+        const { data } = response || {}
+        if (!isDownloaded) {
+          if (data.message.includes('Unable to generate combine labels') || data.message.includes('This operation is only available on production') || data.message.includes("Related shipment doesn't have any Transport")) {
+            let qtyInBox = case_qty;
+            const items = [
+              { fnsku, qty: qtyInBox, exp }
+            ];
+
+            mix2DLabelForTesting({
+              shipmentId,
+              items,
+              userName,
+              numberOfBox: box_qty,
+              shipmentName: shipment_name,
+              title: name || item_name || vendortitle,
+              is2D: true,
+              locations: location,
+              dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+              printLocation: true,
+              isEmailValid
+            });
+          }
+          return
+        };
+
+      })
+    }
+
+
+  }
 
   handleGetSticker = (id, stickerCount, expiryDate) => {
     const { workOrders } = this.props;
@@ -837,7 +952,7 @@ class Grid extends React.Component {
     }
   }
 
-  handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
+  handleModalOpen = ({ id, isCasePack = false, hasDetails = false, data }) => {
     const {
       getShipmentsForWorkOrder,
       resetWorkOrder,
@@ -1415,6 +1530,7 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
+          get2dModal={(work_order) => this.get2DLabelFromShipment(work_order)}
         />
         <AddToNewShipmentDrawer
           {...this.state}
