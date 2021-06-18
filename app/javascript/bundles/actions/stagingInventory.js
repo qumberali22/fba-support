@@ -787,7 +787,6 @@ export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) =
           return { isDownloaded: true };
 
         } else {
-          console.log('in this ')
           dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
           return { isDownloaded: false };
         }
