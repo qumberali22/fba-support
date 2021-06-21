@@ -491,111 +491,118 @@ class Grid extends React.Component {
         return (
           <DefaultActions
             data={data}
-            onClickGet2D={({ userBoxQty, printLocation }) => {
-              const pdfDoc = this.handleBoxCententLabel({
-                shipmentId,
-                fnsku,
-                numberOfBox: userBoxQty,
-                qtyInBox: case_qty,
-                userName,
-                id,
-                shipmentName: shipment_name,
-                title: name || item_name || vendortitle,
-                locations: location,
-                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation,
-                exp,
-              });
+            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabelFromShipment(data, userBoxQty, printLocation, true, true)}
+            // onClickGet2D={({ userBoxQty, printLocation }) => {
+            //   const pdfDoc = this.handleBoxCententLabel({
+            //     shipmentId,
+            //     fnsku,
+            //     numberOfBox: userBoxQty,
+            //     qtyInBox: case_qty,
+            //     userName,
+            //     id,
+            //     shipmentName: shipment_name,
+            //     title: name || item_name || vendortitle,
+            //     locations: location,
+            //     dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            //     printLocation,
+            //     exp,
+            //   });
 
-              GetFBALabelForApi({
-                stageId: id,
-                noOfLabels: userBoxQty,
-                pdfDoc,
-                shipmentId
-              }).then((res) => {
-                const { isDownloaded, error } = res || {};
-                const { response } = error || {};
-                const { data } = response || {}
+            //   GetFBALabelForApi({
+            //     stageId: id,
+            //     noOfLabels: userBoxQty,
+            //     pdfDoc,
+            //     shipmentId
+            //   }).then((res) => {
 
-
-                if (!isDownloaded) {
-
-                  if (data.message.includes('This operation is only available on production!')) {
-                    let qtyInBox = case_qty;
-                    const items = [
-                      { fnsku, qty: qtyInBox, exp }
-                    ];
-
-                    mix2DLabelForTesting({
-                      shipmentId,
-                      items,
-                      userName,
-                      numberOfBox: box_qty,
-                      shipmentName: shipment_name,
-                      title: name || item_name || vendortitle,
-                      is2D: true,
-                      locations: location,
-                      dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                      printLocation,
-                    });
-                  }
-
-                  return
-                };
-                getStagingInventory();
-              });
-            }}
-            onClickGetAll2D={({ printLocation }) => {
-              const pdfDoc = this.handleBoxCententLabel({
-                shipmentId,
-                fnsku,
-                numberOfBox: box_qty,
-                qtyInBox: case_qty,
-                userName,
-                id,
-                shipmentName: shipment_name,
-                title: name || item_name || vendortitle,
-                locations: location,
-                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation,
-                exp,
-              });
-
-              GetFBALabelForApi({
-                stageId: id,
-                noOfLabels: null,
-                pdfDoc,
-                shipmentId
-              }).then((res) => {
-                const { isDownloaded, error } = res || {};
-                const { response } = error || {};
-                const { data } = response || {}
-                if (!isDownloaded) {
-                  if (data.message.includes('Unable to generate combine labels') || data.message.includes('This operation is only available on production')) {
-                    let qtyInBox = case_qty;
-                    const items = [
-                      { fnsku, qty: qtyInBox, exp }
-                    ];
+            //     const { isDownloaded, error } = res || {};
+            //     const { response } = error || {};
+            //     const { data } = response || {}
 
 
-                    mix2DLabelForTesting({
-                      shipmentId,
-                      items,
-                      userName,
-                      numberOfBox: box_qty,
-                      shipmentName: shipment_name,
-                      title: name || item_name || vendortitle,
-                      is2D: true,
-                      locations: location,
-                      dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                      printLocation,
-                    });
-                  }
-                  return
-                };
-                getStagingInventory();
-              });
-            }}
+            //     if (!isDownloaded) {
+
+            //       if (data.message.includes('This operation is only available on production!') || data.message.includes('Unable to generate combine labels') || data.message.includes("Related shipment doesn't have any Transport Plan")) {
+            //         let qtyInBox = case_qty;
+            //         const items = [
+            //           { fnsku, qty: qtyInBox, exp }
+            //         ];
+
+            //         mix2DLabelForTesting({
+            //           shipmentId,
+            //           items,
+            //           userName,
+            //           numberOfBox: box_qty,
+            //           shipmentName: shipment_name,
+            //           title: name || item_name || vendortitle,
+            //           is2D: true,
+            //           locations: location,
+            //           dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            //           printLocation,
+            //         });
+            //       }
+
+            //       return
+            //     };
+            //     getStagingInventory();
+            //   });
+            // }}
+
+            onClickGetAll2D={({ printLocation }) => this.get2DLabelFromShipment(data, printLocation, true, false)}
+
+            // onClickGetAll2D={({ printLocation }) => {
+            //   const pdfDoc = this.handleBoxCententLabel({
+            //     shipmentId,
+            //     fnsku,
+            //     numberOfBox: box_qty,
+            //     qtyInBox: case_qty,
+            //     userName,
+            //     id,
+            //     shipmentName: shipment_name,
+            //     title: name || item_name || vendortitle,
+            //     locations: location,
+            //     dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            //     printLocation,
+            //     exp,
+            //   });
+
+            //   GetFBALabelForApi({
+            //     stageId: id,
+            //     noOfLabels: null,
+            //     pdfDoc,
+            //     shipmentId
+            //   }).then((res) => {
+            //     const { isDownloaded, error } = res || {};
+            //     const { response } = error || {};
+            //     const { data } = response || {}
+
+
+            //     if (!isDownloaded) {
+            //       if (data.message.includes('Unable to generate combine labels') || data.message.includes("Related shipment doesn't have any Transport Plan") || data.message.includes('This operation is only available on production')) {
+            //         let qtyInBox = case_qty;
+            //         const items = [
+            //           { fnsku, qty: qtyInBox, exp }
+            //         ];
+
+
+            //         mix2DLabelForTesting({
+            //           shipmentId,
+            //           items,
+            //           userName,
+            //           numberOfBox: box_qty,
+            //           shipmentName: shipment_name,
+            //           title: name || item_name || vendortitle,
+            //           is2D: true,
+            //           locations: location,
+            //           dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            //           printLocation,
+            //         });
+            //       }
+            //       return
+            //     };
+            //     getStagingInventory();
+            //   });
+            // }}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false, data })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
@@ -667,9 +674,9 @@ class Grid extends React.Component {
   ];
 
 
-  get2DLabelFromShipment = (work_order) => {
+  get2DLabelFromShipment = (work_order, userBoxQty = 0, printLocation = true, getStagings, userBoxQtyPresent) => {
 
-    const { selectedWorkOrder, GetFBALabelForApi } = this.props;
+    const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
 
     if (work_order) {
       const {
@@ -688,6 +695,9 @@ class Grid extends React.Component {
         loose_box,
         received_quantity,
       } = work_order || {};
+
+
+
       const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
       const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
       const hasDetails = work_order_detail != null;
@@ -720,7 +730,7 @@ class Grid extends React.Component {
       const pdfDoc = this.handleBoxCententLabel({
         shipmentId,
         fnsku,
-        numberOfBox: box_qty,
+        numberOfBox: userBoxQtyPresent ? userBoxQty : box_qty,
         qtyInBox: case_qty,
         userName,
         id,
@@ -758,12 +768,14 @@ class Grid extends React.Component {
               is2D: true,
               locations: location,
               dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-              printLocation: true,
+              printLocation,
             });
           }
           return
         };
-
+        if (getStagings) {
+          getStagingInventory();
+        }
       })
     }
 
