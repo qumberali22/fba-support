@@ -127,7 +127,6 @@ const incommingPOs = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload,
-        fetching: false,
       };
     }
     case 'GET_PENDING_POS_ID_REQUEST': {
