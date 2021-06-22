@@ -1,13 +1,13 @@
 import React from 'react';
 import XLSX from 'xlsx';
+import { Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
 import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
-
+import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
-
 const { Option } = Select;
 message.config({ top: 60 });
 class OrdersGrid extends React.Component {
@@ -16,10 +16,13 @@ class OrdersGrid extends React.Component {
     uploadedFileData: [],
     fileColumns: [],
     fileData: [],
-    columnOptions: []
+    columnOptions: [],
+    searchText: '',
+    aoStatus: 'filter by AO status'
   }
   componentDidMount() {
-    const { getOrders } = this.props || {};
+    const { getOrders, resetFilters } = this.props || {};
+    resetFilters();
     getOrders();
   }
 
@@ -68,6 +71,16 @@ class OrdersGrid extends React.Component {
       field: 'status',
       width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'AO Status',
+      field: 'aoStatus',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { aoStatus } = params.data;
+        return (
+          <span>{Object.keys(ORDER_ITEM_STATES).find(k=>ORDER_ITEM_STATES[k]===aoStatus)}</span>
+        )
+      }
     }, {
       headerName: 'Quantity',
       field: 'quantity',
@@ -153,18 +166,70 @@ class OrdersGrid extends React.Component {
     setPageNum(1);
     getOrders();
   }
-
+  searchOrder = _.debounce(function (event) {
+    const { getOrders, setSearchText } = this.props || {};
+    const searchText = event.target.value;
+    setSearchText(searchText);
+    getOrders();
+  }, 500);
+  changeAoStatus = (value) => {
+    const { getOrders, setAoStatus } = this.props || {};
+    const aoStatus = ORDER_ITEM_STATES[value];
+    this.setState({
+      aoStatus: value
+    })
+    setAoStatus(aoStatus);
+    getOrders();
+  }
+  resetFilters = () => {
+    const { resetFilters, getOrders } = this.props || {};
+    this.setState ({
+      searchText: '',
+      aoStatus: 'filter by AO status'
+    })
+    resetFilters();
+    getOrders();
+  }
   render() {
     const { form, currentUser, orders: redOrder } = this.props;
     const { pagination, total, orders } = redOrder;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-
+    const { aoStatus, searchText } = this.state;
+    const orderStatus = Object.keys(ORDER_ITEM_STATES);
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 23px)', pading: '10px' }}>
+        <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Row>
+            <Select defaultValue="select status" className="filter-ao-status" value={aoStatus} onChange={this.changeAoStatus}>
+              { orderStatus.map((item) => <Option value={item}>{item}</Option>) }
+            </Select>
+          </Row>
+          <Row>
+            <Input
+              key="2"
+              onChange={(e) => {
+                e.persist();
+                this.searchOrder(e);
+                this.setState({
+                  searchText: event.target.value
+                })
+              }}
+              value= {searchText}
+              placeholder="Search Order by Title"
+              style={{ width: 200, marginRight: "5px" }}
+            />
+            <Button
+              onClick={this.resetFilters}
+              key="2"
+              type="primary"
+              icon="reload"
+            > Reset</Button>
+          </Row>
+        </div>
+        <div className="ag-theme-balham" style={{ height: 'calc(100% - 75px)', padding: '10px', paddingTop: 0 }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
-            <div style={{ height: '100%', margin: '0px 20px' }}>
+            <div style={{ height: '100%', margin: '0px 0px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}

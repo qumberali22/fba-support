@@ -1,5 +1,6 @@
 const initialState = {
   fetching: false,
+  filters: [],
   pagination: {
     page_num: 1,
     per_page: 25
@@ -27,6 +28,24 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      }
+    }
+    case 'SET_SEARCH_TEXT': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+    case 'SET_AO_STATUS': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+    case 'RESET_FILTERS' : {
+      return {
+        ...state,
+        filters: []
       }
     }
     case 'SET_ORDERS_PAGE_NO': {
