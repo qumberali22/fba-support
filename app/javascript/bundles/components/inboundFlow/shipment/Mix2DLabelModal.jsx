@@ -231,7 +231,6 @@ class Mix2DLabelModal extends Component {
           } else {
             Promise.all([
               new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
-              GetFBALabel({ inboundShipmentId }),
               updateQtyMix2D({
                 boxCount: numberOfBox,
                 shipmentId,

@@ -616,7 +616,6 @@ class Grid extends React.Component {
         });
       }
 
-
       const pdfDoc = this.handleBoxCententLabel({
         shipmentId,
         fnsku,
@@ -652,7 +651,7 @@ class Grid extends React.Component {
               shipmentId,
               items,
               userName,
-              numberOfBox: box_qty,
+              numberOfBox: userBoxQtyPresent ? userBoxQty : box_qty,
               shipmentName: shipment_name,
               title: name || item_name || vendortitle,
               is2D: true,
@@ -756,6 +755,7 @@ class Grid extends React.Component {
     printLocation,
     exp,
   }) => {
+
     const items = [
       { fnsku, qty: qtyInBox, exp }
     ];
