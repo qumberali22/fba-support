@@ -11,30 +11,28 @@ const { TabPane } = Tabs;
 class Grid extends Component {
 
   componentDidMount() {
-    const { getAddresses, getReceivingStats, getUsers, getAllUsers } = this.props;
+    const { getAddresses, getReceivingStats, getUsers } = this.props;
     getAddresses();
-    getAllUsers();
     getReceivingStats();
     getUsers();
   }
 
   tabChangeHandler = (key) => {
-    const { getAddresses, getReceivingStats, getUsers, getArrivedData } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers } = this.props;
     if (key == 1) {
       getAddresses();
       getUsers();
       getReceivingStats();
     } else {
       getArrivedData();
+      getAllUsers();
     }
-
   }
 
   render() {
 
     const { fetchingStats, stats } = this.props || {};
     const { checked_in_pos, checked_in_today, checked_in_units, received_today } = stats || {};
-
 
     return (
 
