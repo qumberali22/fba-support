@@ -669,20 +669,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
     pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos_for_work_orders
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
-
-    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
-
-    work_orders = OutboundShipment.where(id: orders_with_pendings.ids + work_orders.ids).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]) if orders_with_pendings.present?
-
+    final_work_orders_ids = user_work_orders.where(by_new_flow: true, workable_id: warehouse_po_ids).ids
+    if current_user.is_owner?
+        orders_with_pendings_ids = user_work_orders.where(by_new_flow: true).joins(vendoritem: :pending_pos).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day).ids
+        final_work_orders_ids += orders_with_pendings_ids
+    end
+    wo_li_ids = user_work_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']).ids
+    work_orders = OutboundShipment.where(id: (final_work_orders_ids + wo_li_ids).uniq).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
     work_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search)', search: "%#{search}%") if search.present?
     work_orders = work_orders.where(workable_type: @workable_type) if @workable_type.present?
     work_orders = work_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
-
-    wo_po_ids = work_orders.where(workable_id: warehouse_po_ids).ids
-    wo_li_ids = work_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']).ids
-    work_orders = OutboundShipment.where(id: (wo_po_ids + wo_li_ids).uniq).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
-
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
