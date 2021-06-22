@@ -10,8 +10,8 @@ import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilte
 import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import mix2DLabelForTesting from '../../actions/utils/mix2DLablePdfForTesting';
+import newVersionLabel from '../../actions/utils/mix2DLablePdf';
+import oldVersionLabel from '../../actions/utils/mix2DLablePdfForTesting';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
@@ -641,25 +641,23 @@ class Grid extends React.Component {
         const { response } = error || {};
         const { data } = response || {}
         if (!isDownloaded) {
-          if (data.message.includes('Unable to generate combine labels') || data.message.includes('This operation is only available on production') || data.message.includes("Related shipment doesn't have any Transport")) {
-            let qtyInBox = case_qty;
-            const items = [
-              { fnsku, qty: qtyInBox, exp }
-            ];
+          let qtyInBox = case_qty;
+          const items = [
+            { fnsku, qty: qtyInBox, exp }
+          ];
 
-            mix2DLabelForTesting({
-              shipmentId,
-              items,
-              userName,
-              numberOfBox: userBoxQtyPresent ? userBoxQty : box_qty,
-              shipmentName: shipment_name,
-              title: name || item_name || vendortitle,
-              is2D: true,
-              locations: location,
-              dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-              printLocation,
-            });
-          }
+          oldVersionLabel({
+            shipmentId,
+            items,
+            userName,
+            numberOfBox: userBoxQtyPresent ? userBoxQty : box_qty,
+            shipmentName: shipment_name,
+            title: name || item_name || vendortitle,
+            is2D: true,
+            locations: location,
+            dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            printLocation,
+          });
           return
         };
         if (getStagings) {
@@ -760,7 +758,7 @@ class Grid extends React.Component {
       { fnsku, qty: qtyInBox, exp }
     ];
 
-    const pdfDoc = mix2DLabel({
+    const pdfDoc = newVersionLabel({
       shipmentId,
       items,
       userName,

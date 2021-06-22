@@ -5,8 +5,8 @@ import { connect } from 'react-redux';
 import { debounce } from 'lodash';
 import moment from 'moment';
 
-import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
-import mix2DLabelForTesting from '../../../actions/utils/mix2DLablePdfForTesting';
+import newVersionLabel from '../../../actions/utils/mix2DLablePdf';
+import oldVersionLabel from '../../../actions/utils/mix2DLablePdfForTesting';
 import * as actions from '../../../actions/inboundFlow/shipment';
 import { setSelectedValuesForAddToShipment } from '../../../actions/stagingInventory';
 
@@ -214,7 +214,7 @@ class Mix2DLabelModal extends Component {
         });
       }
 
-      const pdfDoc = mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
+      const pdfDoc = newVersionLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
       if (pdfDoc) {
         GetFBALabelForApiShipment({ inboundShipmentId, pdfDoc }).then((res) => {
           const { isDownloaded } = res || {};
@@ -230,7 +230,7 @@ class Mix2DLabelModal extends Component {
             })
           } else {
             Promise.all([
-              new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
+              new Promise((resolve) => resolve(oldVersionLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
               updateQtyMix2D({
                 boxCount: numberOfBox,
                 shipmentId,
