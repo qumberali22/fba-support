@@ -215,7 +215,7 @@ class GenerateFileOutputService
           "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
           "Amazon Total": pending_po_index.amz_received_cost_in_units,
           "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
-          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit },
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_i },
           "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit }
         }.values), types: [nil, :string]
       end
@@ -265,7 +265,7 @@ class GenerateFileOutputService
           "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
           "Amazon Total": pending_po_index.amz_received_cost_in_units,
           "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
-          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit },
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_i },
           "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit },
           "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
           "Total Inventory Cost": pending_po_index.total_inventory_cost,
@@ -302,7 +302,7 @@ class GenerateFileOutputService
           row = sheet.add_row ({
               "SKU Status" => item_wise_data_item.first["SKU Status"],
               "INVOICE NUMBER" => item_wise_data_item.first["INVOICE NUMBER"],
-              "CREDIT CHARGE" => (item_wise_data_item.first["CREDIT CHARGE"] if index == 0),
+              "CREDIT CHARGE" => (item_wise_data_item.first["CREDIT CHARGE"] if (index == 0 && group_index == 0)),
               "Date" => item_wise_data_item.first["Date"],
               "PO#" => item_wise_data_item.first["PO#"],
               "Vendor" => item_wise_data_item.first["Vendor"],
@@ -367,13 +367,13 @@ class GenerateFileOutputService
         pane.active_pane = :bottom_right
       end
       grouped_data = data_array.group_by { |d| d.values_at("Item ID")}
-      grouped_data.keys.each do |grouped_item|
+      grouped_data.keys.each_with_index do |grouped_item, group_index|
         sub_item = grouped_data[grouped_item]
         uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
+        "CREDIT CHARGE" => (sub_item.first["CREDIT CHARGE"] if group_index == 0),
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],
@@ -440,13 +440,13 @@ class GenerateFileOutputService
         pane.active_pane = :bottom_right
       end
       grouped_data = data_array.group_by { |d| d.values_at("Item ID")}
-      grouped_data.keys.each do |grouped_item|
+      grouped_data.keys.each_with_index do |grouped_item, group_index|
         sub_item = grouped_data[grouped_item]
         uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
+        "CREDIT CHARGE" => (sub_item.first["CREDIT CHARGE"] if group_index == 0),
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],

@@ -558,7 +558,7 @@ class PendingPo < ApplicationRecord
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
-      "Amazon Credit" => amazon_credit,
+      "Amazon Credit" => reimbursed,
       "order total" => order_cost,
       "invoice total" => quantity_on_invoice.to_f * cost,
       "received total" => warehouse_received_quantity_in_units * cost,

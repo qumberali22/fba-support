@@ -15,6 +15,8 @@
 #  include_cost         :boolean          default(TRUE)
 #  pack_count           :integer          default(0)
 #  outbound_shipment_id :integer
+#  synced_status        :boolean          default(FALSE)
+#  done_synced_quantity :integer          default(0)
 #
 # Indexes
 #
