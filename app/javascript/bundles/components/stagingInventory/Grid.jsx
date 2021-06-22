@@ -491,8 +491,8 @@ class Grid extends React.Component {
         return (
           <DefaultActions
             data={data}
-            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabelFromShipment(data, userBoxQty, printLocation, true, true)}
-            onClickGetAll2D={({ printLocation }) => this.get2DLabelFromShipment(data, printLocation, true, false)}
+            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabel(data, userBoxQty, printLocation, true, true)}
+            onClickGetAll2D={({ printLocation }) => this.get2DLabel(data, printLocation, true, false)}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
@@ -564,7 +564,7 @@ class Grid extends React.Component {
   ];
 
 
-  get2DLabelFromShipment = (work_order, userBoxQty = 0, printLocation = true, getStagings, userBoxQtyPresent) => {
+  get2DLabel = (work_order, userBoxQty = 0, printLocation = true, getStagings, userBoxQtyPresent) => {
 
     const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
 
@@ -1352,7 +1352,7 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
-          get2dModal={(work_order) => this.get2DLabelFromShipment(work_order)}
+          get2dModal={(work_order) => this.get2DLabel(work_order)}
         />
         <AddToNewShipmentDrawer
           {...this.state}
