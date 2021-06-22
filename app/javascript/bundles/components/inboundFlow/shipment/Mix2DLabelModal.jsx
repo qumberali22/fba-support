@@ -214,57 +214,37 @@ class Mix2DLabelModal extends Component {
         });
       }
 
-
-      if (current_user.id == 5 || current_user.warehouse_manager_id == 5) {
-        const pdfDoc = mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
-        if (pdfDoc) {
-          GetFBALabelForApiShipment({ inboundShipmentId, pdfDoc }).then((res) => {
-            const { isDownloaded } = res || {};
-            if (isDownloaded) {
+      const pdfDoc = mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
+      if (pdfDoc) {
+        GetFBALabelForApiShipment({ inboundShipmentId, pdfDoc }).then((res) => {
+          const { isDownloaded } = res || {};
+          if (isDownloaded) {
+            updateQtyMix2D({
+              boxCount: numberOfBox,
+              shipmentId,
+              workOrders: boxesToBeUpdated
+            }).then(() => {
+              getLooseItemsByShipment({ shipmentId });
+              this.state = initialState;
+              this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+            })
+          } else {
+            Promise.all([
+              new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
               updateQtyMix2D({
                 boxCount: numberOfBox,
                 shipmentId,
                 workOrders: boxesToBeUpdated
-              }).then(() => {
+              })
+            ])
+              .then(() => {
                 getLooseItemsByShipment({ shipmentId });
                 this.state = initialState;
                 this.setState({ selectedRows: [], boxesToBeUpdated: [] });
-              })
-            } else {
-              Promise.all([
-                new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
-                GetFBALabel({ inboundShipmentId }),
-                updateQtyMix2D({
-                  boxCount: numberOfBox,
-                  shipmentId,
-                  workOrders: boxesToBeUpdated
-                })
-              ])
-                .then(() => {
-                  getLooseItemsByShipment({ shipmentId });
-                  this.state = initialState;
-                  this.setState({ selectedRows: [], boxesToBeUpdated: [] });
-                });
-            }
-          })
-        }
-      } else {
-        Promise.all([
-          new Promise((resolve) => resolve(mix2DLabelForTesting({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
-          GetFBALabel({ inboundShipmentId }),
-          updateQtyMix2D({
-            boxCount: numberOfBox,
-            shipmentId,
-            workOrders: boxesToBeUpdated
-          })
-        ])
-          .then(() => {
-            getLooseItemsByShipment({ shipmentId });
-            this.state = initialState;
-            this.setState({ selectedRows: [], boxesToBeUpdated: [] });
-          });
+              });
+          }
+        })
       }
-
     }
   }
 

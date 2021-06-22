@@ -150,7 +150,7 @@ export default ({
   locations,
   dateCreated,
   printLocation,
-  isEmailValid
+  // isEmailValid
 }) => {
 
   const width = 202;
