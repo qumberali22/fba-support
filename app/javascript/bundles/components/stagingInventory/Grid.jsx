@@ -494,7 +494,7 @@ class Grid extends React.Component {
             onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabelFromShipment(data, userBoxQty, printLocation, true, true)}
             onClickGetAll2D={({ printLocation }) => this.get2DLabelFromShipment(data, printLocation, true, false)}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
-            onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false, data })}
+            onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
             onClickDownload={() => {
@@ -776,7 +776,7 @@ class Grid extends React.Component {
     return pdfDoc
   }
 
-  handleModalOpen = ({ id, isCasePack = false, hasDetails = false, data }) => {
+  handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
     const {
       getShipmentsForWorkOrder,
       resetWorkOrder,
