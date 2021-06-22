@@ -5,8 +5,8 @@ import { connect } from 'react-redux';
 import { debounce } from 'lodash';
 import moment from 'moment';
 
-import newVersionLabel from '../../../actions/utils/mix2DLablePdf';
-import oldVersionLabel from '../../../actions/utils/mix2DLablePdfForTesting';
+import newLabelVersion from '../../../actions/utils/mix2DLablePdf';
+import oldLabelVersion from '../../../actions/utils/mix2DLablePdfForTesting';
 import * as actions from '../../../actions/inboundFlow/shipment';
 import { setSelectedValuesForAddToShipment } from '../../../actions/stagingInventory';
 
@@ -151,7 +151,7 @@ class Mix2DLabelModal extends Component {
   }
 
   handleGetMix2D = () => {
-    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetFBALabelForApiShipment } = this.props;
+    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetMix2DLabelFromAmazon } = this.props;
     const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
@@ -214,9 +214,9 @@ class Mix2DLabelModal extends Component {
         });
       }
 
-      const pdfDoc = newVersionLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
+      const pdfDoc = newLabelVersion({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
       if (pdfDoc) {
-        GetFBALabelForApiShipment({ inboundShipmentId, pdfDoc }).then((res) => {
+        GetMix2DLabelFromAmazon({ inboundShipmentId, pdfDoc }).then((res) => {
           const { isDownloaded } = res || {};
           if (isDownloaded) {
             updateQtyMix2D({
@@ -230,7 +230,7 @@ class Mix2DLabelModal extends Component {
             })
           } else {
             Promise.all([
-              new Promise((resolve) => resolve(oldVersionLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
+              new Promise((resolve) => resolve(oldLabelVersion({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
               updateQtyMix2D({
                 boxCount: numberOfBox,
                 shipmentId,
