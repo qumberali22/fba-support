@@ -10,8 +10,8 @@ import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilte
 import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import mix2DLabelForTesting from '../../actions/utils/mix2DLablePdfForTesting';
+import newLabelVersion from '../../actions/utils/mix2DLablePdf';
+import oldLabelVersion from '../../actions/utils/mix2DLablePdfForTesting';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
@@ -491,11 +491,11 @@ class Grid extends React.Component {
         return (
           <DefaultActions
             data={data}
-            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabelFromShipment(data, userBoxQty, printLocation, true, true)}
-            onClickGetAll2D={({ printLocation }) => this.get2DLabelFromShipment(data, printLocation, true, false)}
+            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabel({ work_order: data, printLocation, getStagings: true, userBoxQty })}
+            onClickGetAll2D={({ printLocation }) => this.get2DLabel({ work_order: data, printLocation, getStagings: true })}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
-            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
+            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, selectedshipment: data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
             onClickDownload={() => {
               let qty;
@@ -564,7 +564,7 @@ class Grid extends React.Component {
   ];
 
 
-  get2DLabelFromShipment = (work_order, userBoxQty = 0, printLocation = true, getStagings, userBoxQtyPresent) => {
+  get2DLabel = ({ work_order, userBoxQty, printLocation, getStagings }) => {
 
     const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
 
@@ -619,7 +619,7 @@ class Grid extends React.Component {
       const pdfDoc = this.handleBoxCententLabel({
         shipmentId,
         fnsku,
-        numberOfBox: userBoxQtyPresent ? userBoxQty : box_qty,
+        numberOfBox: userBoxQty || box_qty,
         qtyInBox: case_qty,
         userName,
         id,
@@ -641,25 +641,23 @@ class Grid extends React.Component {
         const { response } = error || {};
         const { data } = response || {}
         if (!isDownloaded) {
-          if (data.message.includes('Unable to generate combine labels') || data.message.includes('This operation is only available on production') || data.message.includes("Related shipment doesn't have any Transport")) {
-            let qtyInBox = case_qty;
-            const items = [
-              { fnsku, qty: qtyInBox, exp }
-            ];
+          let qtyInBox = case_qty;
+          const items = [
+            { fnsku, qty: qtyInBox, exp }
+          ];
 
-            mix2DLabelForTesting({
-              shipmentId,
-              items,
-              userName,
-              numberOfBox: userBoxQtyPresent ? userBoxQty : box_qty,
-              shipmentName: shipment_name,
-              title: name || item_name || vendortitle,
-              is2D: true,
-              locations: location,
-              dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-              printLocation,
-            });
-          }
+          oldLabelVersion({
+            shipmentId,
+            items,
+            userName,
+            numberOfBox: userBoxQty || box_qty,
+            shipmentName: shipment_name,
+            title: name || item_name || vendortitle,
+            is2D: true,
+            locations: location,
+            dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            printLocation,
+          });
           return
         };
         if (getStagings) {
@@ -733,13 +731,13 @@ class Grid extends React.Component {
       });
   }
 
-  handleMix2DLabel = ({ shipmentId, data }) => {
+  handleMix2DLabel = ({ shipmentId, selectedshipment }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
 
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
-    setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
+    setSelectedValuesForAddToShipment({ selectedWorkOrder: selectedshipment });
   }
 
   handleBoxCententLabel = ({
@@ -760,7 +758,7 @@ class Grid extends React.Component {
       { fnsku, qty: qtyInBox, exp }
     ];
 
-    const pdfDoc = mix2DLabel({
+    const pdfDoc = newLabelVersion({
       shipmentId,
       items,
       userName,
@@ -1354,7 +1352,7 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
-          get2dModal={(work_order) => this.get2DLabelFromShipment(work_order)}
+          get2dModal={(work_order) => this.get2DLabel({ work_order, printLocation: true })}
         />
         <AddToNewShipmentDrawer
           {...this.state}
