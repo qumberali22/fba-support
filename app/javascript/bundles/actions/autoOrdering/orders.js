@@ -76,11 +76,11 @@ export const getStats = (dates) => (dispatch, getState) => {
         }
       });
       const stats = [
-        {name: "Total", value: totalCount},
+        {name: "Total Orders", value: totalCount},
         {name: "Retryable", value: retryableCount},
         {name: "Pushed To AO", value: pushedToAoCount},
         {name: "Fulfilled", value: fulfilledCount},
-        {name: "Asin Nof Found", value: asinNotfoundCount},
+        {name: "Asin Not Found", value: asinNotfoundCount},
         {name: "Errors", value: errorCount}
       ]
       return dispatch({ type: 'FETCHING_STATS_SUCCESS', payload: { stats } });
