@@ -42,7 +42,7 @@ class GenerateReconGrandTotalService
           "Total RECEIVED Units @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
           "Amazon Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}}",
           "SHIPMENTS" => shipments.size > 0 ? shipments : "N/A",
-          "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit }
+          "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_i }
         }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
       end
     end
