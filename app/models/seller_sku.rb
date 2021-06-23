@@ -412,16 +412,12 @@ class SellerSku < ApplicationRecord
     quantity_for_restocking * cost.to_f
   end
 
-  def sellable_price
-    quantity_for_restocking * price.to_f
-  end
-
   def inventory_cost
-    quantity_in_inventory * cost.to_f
+    quantity_in_inventory * pack_count * cost.to_f
   end
 
   def inventory_price
-    quantity_in_inventory * price.to_f
+    quantity_in_inventory * pack_count * price.to_f
   end
 
   def update_filterable_data
