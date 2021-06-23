@@ -1,12 +1,13 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round } from 'lodash';
+import { indexOf, round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Popconfirm, Switch, Upload, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
 import { exportAsXlsx } from '../../actions/utils/export';
+import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
@@ -164,6 +165,40 @@ class Grid extends React.Component {
 
     return isValueChanged;
   };
+
+
+  setCreditCharge = (params) => {
+    const { updatePendingPoIndices } = this.props;
+    let { newValue, oldValue, colDef, node } = params;
+    let { field } = colDef;
+    const { id } = params.data;
+
+    let isValueChanged = false;
+
+    let pending_po_index = {};
+
+    if (newValue && newValue !== oldValue) {
+      if (newValue && !isNaN(newValue) && !isEmpty(newValue) && !(newValue.trim() === "")) {
+        pending_po_index[field] = newValue;
+        updatePendingPoIndices({
+          id,
+          updateObj: pending_po_index,
+        }).then(({ payload }) => {
+          if (payload) {
+            isValueChanged = true
+            node.data = payload.pending_po_index;
+            this.gridApi.redrawRows({
+              rowNodes: [node]
+            });
+          } else {
+            isValueChanged = false
+          }
+        })
+      }
+    }
+
+    return isValueChanged
+  }
 
   expectedDeleiveryDate = (updatedDate, pending_po_indeces_id) => {
     const { updateExpectedDate, getPendingPoIndices } = this.props || {}
@@ -702,6 +737,25 @@ class Grid extends React.Component {
       field: 'received_at',
       width: 150,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
+      headerName: 'Credit Charge',
+      field: 'credit_charge',
+      width: 130,
+      editable: true,
+      valueSetter: this.setCreditCharge,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {formatDefaultCurrency({ value })}
+            <Icon
+              type="edit"
+              style={{ float: "right", fontSize: "16px", marginTop: "5px" }}
+            />
+          </div>
+
+        )
+      }
     },
     {
       headerName: 'Expected Delivery At',

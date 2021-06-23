@@ -332,6 +332,14 @@ class UploadForm extends React.Component {
     this.setState({ source_type: excludedList });
   }
 
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
+    const { keywordFilter, getDataForGrid, setPageNum, currentUser } = this.props;
+    const { id } = currentUser || {};
+    keywordFilter(value);
+    setPageNum(1)
+    getDataForGrid(id)
+  }, 500)
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
     const { per_page, page_num } = pagination || {};
@@ -445,6 +453,16 @@ class UploadForm extends React.Component {
               </div>
             </div>
           </div>
+        </div>
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Input
+            placeholder="Search Keyword"
+            style={{ width: '20rem', marginRight: 20 }}
+            onChange={(e) => {
+              e.persist();
+              this.setKeywordFilter(e)
+            }}
+          />
         </div>
         <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>

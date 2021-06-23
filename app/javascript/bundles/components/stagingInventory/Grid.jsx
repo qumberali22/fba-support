@@ -10,8 +10,8 @@ import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilte
 import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import mix2DLabelForTesting from '../../actions/utils/mix2DLablePdfForTesting';
+import newLabelVersion from '../../actions/utils/mix2DLablePdf';
+import oldLabelVersion from '../../actions/utils/mix2DLablePdfForTesting';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
@@ -439,20 +439,6 @@ class Grid extends React.Component {
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
 
-        const { current_user } = this.props;
-        const { email } = current_user || {};
-
-
-
-        const emails = [
-          {
-            user: 'Steven R',
-            email: 'steven@wraithco.com'
-          }
-        ];
-
-        const isEmailValid = (current_user.id == 5 || current_user.warehouse_manager_id == 5);
-
 
         let location = ''
         if (locations && locations.length) {
@@ -505,145 +491,11 @@ class Grid extends React.Component {
         return (
           <DefaultActions
             data={data}
-            onClickGet2D={({ userBoxQty, printLocation }) => {
-              const pdfDoc = this.handleBoxCententLabel({
-                shipmentId,
-                fnsku,
-                numberOfBox: userBoxQty,
-                qtyInBox: case_qty,
-                userName,
-                id,
-                shipmentName: shipment_name,
-                title: name || item_name || vendortitle,
-                locations: location,
-                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation,
-                exp,
-                isEmailValid
-              });
-
-              if (isEmailValid) {
-                GetFBALabelForApi({
-                  stageId: id,
-                  noOfLabels: userBoxQty,
-                  pdfDoc,
-                  shipmentId
-                }).then((res) => {
-                  const { isDownloaded, error } = res || {};
-                  const { response } = error || {};
-                  const { data } = response || {}
-
-
-                  if (!isDownloaded) {
-
-                    if (data.message.includes('This operation is only available on production!')) {
-                      let qtyInBox = case_qty;
-                      const items = [
-                        { fnsku, qty: qtyInBox, exp }
-                      ];
-
-                      mix2DLabelForTesting({
-                        shipmentId,
-                        items,
-                        userName,
-                        numberOfBox: box_qty,
-                        shipmentName: shipment_name,
-                        title: name || item_name || vendortitle,
-                        is2D: true,
-                        locations: location,
-                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                        printLocation,
-                        isEmailValid
-                      });
-                    }
-
-                    return
-                  };
-                  getStagingInventory();
-                });
-              } else {
-                GetFBALabel({
-                  stageId: id,
-                  noOfLabels: userBoxQty,
-                  pdfDoc,
-                  shipmentId
-                }).then(({ isDownloaded }) => {
-                  if (!isDownloaded) return;
-                  getStagingInventory();
-                });
-              }
-            }}
-            onClickGetAll2D={({ printLocation }) => {
-              const pdfDoc = this.handleBoxCententLabel({
-                shipmentId,
-                fnsku,
-                numberOfBox: box_qty,
-                qtyInBox: case_qty,
-                userName,
-                id,
-                shipmentName: shipment_name,
-                title: name || item_name || vendortitle,
-                locations: location,
-                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation,
-                exp,
-                isEmailValid
-              });
-
-              if (isEmailValid) {
-                GetFBALabelForApi({
-                  stageId: id,
-                  noOfLabels: null,
-                  pdfDoc,
-                  shipmentId
-                }).then((res) => {
-                  const { isDownloaded, error } = res || {};
-                  const { response } = error || {};
-                  const { data } = response || {}
-                  if (!isDownloaded) {
-                    if (data.message.includes('Unable to generate combine labels') || data.message.includes('This operation is only available on production')) {
-                      let qtyInBox = case_qty;
-                      const items = [
-                        { fnsku, qty: qtyInBox, exp }
-                      ];
-
-
-                      mix2DLabelForTesting({
-                        shipmentId,
-                        items,
-                        userName,
-                        numberOfBox: box_qty,
-                        shipmentName: shipment_name,
-                        title: name || item_name || vendortitle,
-                        is2D: true,
-                        locations: location,
-                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                        printLocation,
-                        isEmailValid
-                      });
-                    }
-                    return
-                  };
-                  getStagingInventory();
-                });
-
-              } else {
-                GetFBALabel({
-                  stageId: id,
-                  noOfLabels: null,
-                  pdfDoc,
-                  shipmentId
-                }).then(({ isDownloaded }) => {
-                  if (!isDownloaded) return;
-                  getStagingInventory();
-                });
-
-              }
-
-            }}
+            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabel({ work_order: data, printLocation, getStagings: true, userBoxQty })}
+            onClickGetAll2D={({ printLocation }) => this.get2DLabel({ work_order: data, printLocation, getStagings: true })}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
-            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
+            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, selectedshipment: data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
             onClickDownload={() => {
               let qty;
@@ -711,6 +563,112 @@ class Grid extends React.Component {
     }
   ];
 
+
+  get2DLabel = ({ work_order, userBoxQty, printLocation, getStagings }) => {
+
+    const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
+
+    if (work_order) {
+      const {
+        id,
+        vendoritem,
+        box_qty,
+        case_qty,
+        work_order_detail,
+        inbound_shipment_item,
+        images,
+        isCheckSKULoading,
+        expired_date,
+        location_item,
+        workable,
+        workable_type,
+        loose_box,
+        received_quantity,
+      } = work_order || {};
+
+
+
+      const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
+      const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+      const hasDetails = work_order_detail != null;
+      const { name } = vendorasin || {};
+
+      const { inbound_shipment } = inbound_shipment_item || {};
+      const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
+
+      const { current_user } = this.props;
+      const { email } = current_user || {};
+
+      let exp = null;
+      if (expired_date) {
+        exp = moment(expired_date, 'YYYY-MM-DD').format('YYMMDD');
+      }
+
+      let location = ''
+      if (locations && locations.length) {
+        let firstTwoLocation = locations
+        if (locations.length > 2) {
+          firstTwoLocation = firstTwoLocation.slice(0, 2);
+        }
+        firstTwoLocation.forEach(({ location_number }, index) => {
+          location += location_number;
+          if (index !== firstTwoLocation.length - 1) location += ', ';
+        });
+      }
+
+      const pdfDoc = this.handleBoxCententLabel({
+        shipmentId,
+        fnsku,
+        numberOfBox: userBoxQty || box_qty,
+        qtyInBox: case_qty,
+        userName,
+        id,
+        shipmentName: shipment_name,
+        title: name || item_name || vendortitle,
+        locations: location,
+        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+        printLocation: true,
+        exp,
+      });
+
+      GetFBALabelForApi({
+        stageId: id,
+        noOfLabels: null,
+        pdfDoc,
+        shipmentId
+      }).then((res) => {
+        const { isDownloaded, error } = res || {};
+        const { response } = error || {};
+        const { data } = response || {}
+        if (!isDownloaded) {
+          let qtyInBox = case_qty;
+          const items = [
+            { fnsku, qty: qtyInBox, exp }
+          ];
+
+          oldLabelVersion({
+            shipmentId,
+            items,
+            userName,
+            numberOfBox: userBoxQty || box_qty,
+            shipmentName: shipment_name,
+            title: name || item_name || vendortitle,
+            is2D: true,
+            locations: location,
+            dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            printLocation,
+          });
+          return
+        };
+        if (getStagings) {
+          getStagingInventory();
+        }
+      })
+    }
+
+
+  }
+
   handleGetSticker = (id, stickerCount, expiryDate) => {
     const { workOrders } = this.props;
     const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
@@ -773,13 +731,13 @@ class Grid extends React.Component {
       });
   }
 
-  handleMix2DLabel = ({ shipmentId, data }) => {
+  handleMix2DLabel = ({ shipmentId, selectedshipment }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
 
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
-    setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
+    setSelectedValuesForAddToShipment({ selectedWorkOrder: selectedshipment });
   }
 
   handleBoxCententLabel = ({
@@ -794,47 +752,26 @@ class Grid extends React.Component {
     dateCreated,
     printLocation,
     exp,
-    isEmailValid
   }) => {
-    if (isEmailValid) {
-      const items = [
-        { fnsku, qty: qtyInBox, exp }
-      ];
 
-      const pdfDoc = mix2DLabel({
-        shipmentId,
-        items,
-        userName,
-        numberOfBox,
-        shipmentName,
-        title,
-        is2D: true,
-        locations,
-        dateCreated,
-        printLocation,
-        isEmailValid
-      });
+    const items = [
+      { fnsku, qty: qtyInBox, exp }
+    ];
 
-      return pdfDoc
-    } else {
-      const items = [
-        { fnsku, qty: qtyInBox, exp }
-      ];
+    const pdfDoc = newLabelVersion({
+      shipmentId,
+      items,
+      userName,
+      numberOfBox,
+      shipmentName,
+      title,
+      is2D: true,
+      locations,
+      dateCreated,
+      printLocation,
+    });
 
-      mix2DLabelForTesting({
-        shipmentId,
-        items,
-        userName,
-        numberOfBox,
-        shipmentName,
-        title,
-        is2D: true,
-        locations,
-        dateCreated,
-        printLocation,
-        isEmailValid
-      });
-    }
+    return pdfDoc
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
@@ -1415,6 +1352,7 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
+          get2dModal={(work_order) => this.get2DLabel({ work_order, printLocation: true })}
         />
         <AddToNewShipmentDrawer
           {...this.state}

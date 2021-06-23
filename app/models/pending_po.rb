@@ -83,19 +83,19 @@ class PendingPo < ApplicationRecord
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
                        "PO#", "Vendor", "Item ID", "Item name", "Seller SKU",
                        "ASIN", "VendorSKU", "Unit Price", "Bundle",
-                       "Total order QTY", "Total On Invoice QTY",
-                       "Total Units Received To Warehouse",
-                       "Vendor Missing Units", "Vendor Missing Total Price",
+                       "Total order QTY", "Total PO Bundle", "Total On Invoice QTY",
+                       "Total Invoice Bundle", "Total Units Received To Warehouse", "Total Recieved Bundle",
+                       "Vendor Missing Units", "Total Vendor Missing Bundle", "Vendor Missing Total Price",
                        "Corrective Action ",
                        "Total Units shipped to amazon",
-                       "Bundles shipped to Amazon", "Warehouse Missing Units",
+                       "Bundles shipped to Amazon", "Warehouse Missing Units", "Warehouse Missing Bundle",
                        "Warehouse Mising Total Price", "FBA SHIPMENT #",
                        "Total Units Received to Amazon",
                        "Bundles Received to Amazon", "Missing at Amazon Bundles",
                        "Missing at Amazon Units",
                        "Amazon Total Price", "Corective action",
                        "Shipment Status ", "NOTES", "Storage Units", "Vendor Credit",
-                       "Amazon Credit", "invoice total", "received total",
+                       "Amazon Credit", "order total","invoice total", "received total",
                        "shipped total", "amazon total", "Storage total"]
   # belongs_to  :seller_sku
   # Item.where('game_name LIKE :search OR genre LIKE :search OR console LIKE :search', search: "%#{search}%")
@@ -142,6 +142,14 @@ class PendingPo < ApplicationRecord
 
   def invoice_cost
     quantity_on_invoice.to_i * cost
+  end
+
+  def order_quantity_in_bundle
+    (order_quantity.to_i / bundle_quantity.to_i).to_i
+  end
+
+  def quantity_on_invoice_in_bundle
+    (quantity_on_invoice.to_i / bundle_quantity.to_i).to_i
   end
 
   def shipped_packs
@@ -474,6 +482,18 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
+  def total_sold_in_bundle
+    work_orders.by_new_flow.sum(&:sold_quantity)
+  end
+
+  def total_sold_cost
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * cost}
+  end
+
+  def total_sales_amount
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * vendoritem.seller_sku.price}
+  end
+
   def amz_received_cost_in_units
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
   end
@@ -511,14 +531,16 @@ class PendingPo < ApplicationRecord
 
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
-      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => credit_charge,
+      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => pending_po_index&.credit_charge,
       "Date" => created_at, "PO#" => pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name, "Item ID" => id,
       "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
       "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
       "Unit Price" => cost, "Bundle" => bundle_quantity,
       "Total order QTY" => order_quantity,
+      "Total order QTY in Bundles" => order_quantity_in_bundle,
       "Total On Invoice QTY" => quantity_on_invoice,
+      "Total On Invoice QTY in Bundles" => quantity_on_invoice_in_bundle,
       "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
       "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * cost,
@@ -536,12 +558,16 @@ class PendingPo < ApplicationRecord
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
-      "Amazon Credit" => amazon_credit,
+      "Amazon Credit" => reimbursed,
+      "order total" => order_cost,
       "invoice total" => quantity_on_invoice.to_f * cost,
       "received total" => warehouse_received_quantity_in_units * cost,
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
+      "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price
     }
   end
 

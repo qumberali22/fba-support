@@ -35,6 +35,71 @@ const sideBar = {
   defaultToolPanel: false
 };
 
+let graphDataColumns = [
+  {
+    type: 'column',
+    name: 'Net Profit',
+    color: '#16AA3A',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Cost Price',
+    data: [],
+    color: '#1679C1',
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Promotions Amount',
+    color: '#FA870C',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Amazon Fees',
+    color: '#CF191A',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Taxes',
+    data: [],
+    color: '#D837FF',
+    stack: 'sale'
+  },
+  {
+    type: 'column',
+    name: 'Others',
+    data: [],
+    color: '#965B33',
+    stack: 'sale'
+  },
+  {
+    type: 'line',
+    name: 'Total Orders',
+    data: [],
+    color: '#E9AD02',
+    marker: {
+      lineWidth: 2,
+      lineColor: Highcharts.getOptions().colors[2],
+      fillColor: 'white'
+    },
+    yAxis: 1
+  },
+  {
+    type: 'line',
+    name: 'Units Sold',
+    data: [],
+    color: '#26292A',
+    marker: {
+      lineWidth: 2,
+      lineColor: Highcharts.getOptions().colors[2],
+      fillColor: 'white'
+    },
+    yAxis: 1
+  },
+]
+
 class Grid extends React.Component {
   componentDidMount() {
     const { groupPeriod } = this.state;
@@ -167,70 +232,7 @@ class Grid extends React.Component {
           text: 'Quantity'
         }
       }],
-      series: [
-        {
-          type: 'column',
-          name: 'Net Profit',
-          color: '#16AA3A',
-          data: [],
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Cost Price',
-          data: [],
-          color: '#1679C1',
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Promotions Amount',
-          color: '#FA870C',
-          data: [],
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Amazon Fees',
-          color: '#CF191A',
-          data: [],
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Taxes',
-          data: [],
-          color: '#D837FF',
-          stack: 'sale'
-        },
-        {
-          type: 'column',
-          name: 'Others',
-          data: [],
-          color: '#965B33',
-          stack: 'sale'
-        },
-        {
-          type: 'line',
-          name: 'Total Orders',
-          data: [],
-          color: '#E9AD02',
-          marker: {
-            lineWidth: 2,
-            lineColor: Highcharts.getOptions().colors[2],
-            fillColor: 'white'
-          },
-          yAxis: 1
-        },
-        {
-          type: 'line',
-          name: 'Units Sold',
-          data: [],
-          color: '#26292A',
-          marker: {
-            lineWidth: 2,
-            lineColor: Highcharts.getOptions().colors[2],
-            fillColor: 'white'
-          },
-          yAxis: 1
-        },
-      ]
+      series: graphDataColumns
     },
     selectedPeriod: 'monthly',
     quarterValue: 'q1',
@@ -552,6 +554,12 @@ class Grid extends React.Component {
             { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } }
           ]
+        }
+      });
+    } else {
+      this.setState({
+        chartOptions: {
+          series: graphDataColumns
         }
       });
     }

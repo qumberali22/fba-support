@@ -522,7 +522,7 @@ class Api::V2::PendingPosController < ActionController::API
                                        :status, :order_id, :invoice_number,
                                        :ship_fee, :quantity_on_invoice,
                                        :reimbursed, :distro_cost,
-                                       :credit_charge, :corrective_action,
+                                       :corrective_action,
                                        :vendor_credit, :amazon_credit, :notes,
                                        :amazon_corrective_actions, :vendorsku)
   end
