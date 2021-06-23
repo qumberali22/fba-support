@@ -116,7 +116,7 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/users/all_users'
+    url: '/api/v2/users/users_for_pending_po_indices'
   }).then(({ data }) => {
     const { users } = data;
     return dispatch({ type: 'GET_USERS_FOR_PENDING_PO_INDICES_SUCCESS', payload: users });
