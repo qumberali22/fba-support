@@ -409,7 +409,7 @@ class SellerSku < ApplicationRecord
   end
 
   def sellable_cost
-    quantity_for_restocking * cost.to_f
+    quantity_for_restocking * pack_count * cost.to_f
   end
 
   def inventory_cost
