@@ -30,44 +30,20 @@ export const setPageNum = (page_num) => (dispatch) => {
   dispatch({ type: 'SET_ORDERS_PAGE_NO', payload: { page_num } })
 }
 
-export const setSearchText = (searchText) => (dispatch, getState) => {
+export const addToFilters = ({field, operator, value}) => (dispatch, getState) => {
   const { filters } = getState().orders;
-  const filterIndex = findIndex(filters, { field: "searchText" });
+  const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
-    if (searchText) {
-      filters.push({
-        field: "searchText",
-        operator: "contains",
-        value: searchText,
-      });
+    if (field) {
+      filters.push({ field, operator, value });
     }
-  } else if (searchText) {
-    filters[filterIndex].value = searchText;
+  } else if (field) {
+    filters[filterIndex].value = value;
   } else {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'SET_SEARCH_TEXT', payload: { filters } })
+  dispatch({ type: 'ADD_TO_FILTERS', payload: { filters } })
 }
-
-export const setAoStatus = ( aoStatus ) => (dispatch, getState) => {
-  const { filters } = getState().orders;
-  const filterIndex = findIndex(filters, { field: "aoStatus" });
-  if (filterIndex === -1) {
-    if (aoStatus) {
-      filters.push({
-        field: "aoStatus",
-        operator: "equal",
-        value: aoStatus,
-      });
-    }
-  } else if (aoStatus) {
-    filters[filterIndex].value = aoStatus;
-  } else {
-    filters.splice(filterIndex, 1);
-  }
-  dispatch({ type: 'SET_AO_STATUS', payload: { filters } })
-}
-
 
 export const resetFilters = () => (dispatch) => {
   dispatch({ type: 'RESET_FILTERS', payload: { filters: [] } })

@@ -4,7 +4,7 @@ import { Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
 import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round } from 'lodash'
+import { round, invert } from 'lodash'
 import moment from 'moment';
 import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
@@ -17,8 +17,6 @@ class OrdersGrid extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: [],
-    searchText: '',
-    aoStatus: 'filter by AO status'
   }
   componentDidMount() {
     const { getOrders, resetFilters } = this.props || {};
@@ -167,41 +165,46 @@ class OrdersGrid extends React.Component {
     getOrders();
   }
   searchOrder = _.debounce(function (event) {
-    const { getOrders, setSearchText } = this.props || {};
+    const { getOrders, addToFilters } = this.props || {};
     const searchText = event.target.value;
-    setSearchText(searchText);
+    const data = {
+      field: "searchText",
+      operator: "contains",
+      value: searchText
+    }
+    addToFilters(data);
     getOrders();
   }, 500);
   changeAoStatus = (value) => {
-    const { getOrders, setAoStatus } = this.props || {};
+    const { getOrders, addToFilters } = this.props || {};
     const aoStatus = ORDER_ITEM_STATES[value];
-    this.setState({
-      aoStatus: value
-    })
-    setAoStatus(aoStatus);
+    const data = {
+      field: "aoStatus",
+      operator: "equal",
+      value: aoStatus
+    }
+    addToFilters(data);
     getOrders();
   }
   resetFilters = () => {
     const { resetFilters, getOrders } = this.props || {};
-    this.setState ({
-      searchText: '',
-      aoStatus: 'filter by AO status'
-    })
     resetFilters();
     getOrders();
   }
   render() {
     const { form, currentUser, orders: redOrder } = this.props;
-    const { pagination, total, orders } = redOrder;
+    const { pagination, total, orders, filters } = redOrder;
+    // const aoStatusFilter = filters?.find(item => item.field === "aoStatus");
+    // const aoStatus = invert(ORDER_ITEM_STATES)[aoStatusFilter?.value];
+    // const searchTextFilter = filters?.find(item => item.field === "searchText");
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    const { aoStatus, searchText } = this.state;
     const orderStatus = Object.keys(ORDER_ITEM_STATES);
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Row>
-            <Select defaultValue="select status" className="filter-ao-status" value={aoStatus} onChange={this.changeAoStatus}>
+            <Select placeholder="select status" className="filter-ao-status" onChange={this.changeAoStatus}>
               { orderStatus.map((item) => <Option value={item}>{item}</Option>) }
             </Select>
           </Row>
@@ -211,20 +214,16 @@ class OrdersGrid extends React.Component {
               onChange={(e) => {
                 e.persist();
                 this.searchOrder(e);
-                this.setState({
-                  searchText: event.target.value
-                })
               }}
-              value= {searchText}
               placeholder="Search Order by Title"
               style={{ width: 200, marginRight: "5px" }}
             />
-            <Button
+            {/* <Button
               onClick={this.resetFilters}
               key="2"
               type="primary"
               icon="reload"
-            > Reset</Button>
+            > Reset</Button> */}
           </Row>
         </div>
         <div className="ag-theme-balham" style={{ height: 'calc(100% - 75px)', padding: '10px', paddingTop: 0 }}>

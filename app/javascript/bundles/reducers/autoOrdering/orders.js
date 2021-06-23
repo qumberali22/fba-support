@@ -30,13 +30,7 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
-    case 'SET_SEARCH_TEXT': {
-      return {
-        ...state,
-        ...action.payload
-      }
-    }
-    case 'SET_AO_STATUS': {
+    case 'ADD_TO_FILTERS': {
       return {
         ...state,
         ...action.payload
