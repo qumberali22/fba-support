@@ -158,21 +158,23 @@ class GenerateFileOutputService
       pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
       next if pending_pos.blank?
 
-      pending_pos.uniq.each do |pending_po|
+      pending_pos.uniq.each_with_index do |pending_po, index|
         work_orders = pending_po.work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).distinct
         if work_orders.present?
           work_orders.each do |work_order|
             order_row = work_order.export_for_xlsx
+            order_row["CREDIT CHARGE"] = nil unless index.zero?
             data_array << order_row if order_row.present?
           end
         else
           po_row = pending_po.export_for_xlsx
+          po_row["CREDIT CHARGE"] = nil unless index.zero?
           data_array << po_row if po_row.present?
         end
       end
     end
 
-    work_book.add_worksheet(name: "PO Recon Details (New)") do |sheet|
+    work_book.add_worksheet(name: "PO Recon Totals") do |sheet|
 
       work_book.styles.fonts.first.name = 'Calibri'
       headers = ["PO Date", "PO #", "Vendor", "CC CHARGE", "Total PO Units", "Total PO Bundle", "Total PO Amount",
@@ -221,8 +223,7 @@ class GenerateFileOutputService
       end
     end
 
-
-    work_book.add_worksheet(name: "PO Recon Details+AMZ Inventroy") do |sheet|
+    work_book.add_worksheet(name: "PO Recon Total+AMZ Inventory") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       headers = ["PO Date", "PO #", "Vendor", "CC CHARGE", "Total PO Units", "Total PO Bundle", "Total PO Amount",
                  "Total Invoice Units", "Total Invoice Bundle", "Total Invoice Amount", "Total Recieved Units",
@@ -278,7 +279,7 @@ class GenerateFileOutputService
       end
     end
 
-    work_book.add_worksheet(name: "PO Recon Details (Old)") do |sheet|
+    work_book.add_worksheet(name: "PO ASIN Detailed with Shipments") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       headers = PendingPo::HEADERS_FOR_RECON
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
@@ -302,7 +303,7 @@ class GenerateFileOutputService
           row = sheet.add_row ({
               "SKU Status" => item_wise_data_item.first["SKU Status"],
               "INVOICE NUMBER" => item_wise_data_item.first["INVOICE NUMBER"],
-              "CREDIT CHARGE" => (item_wise_data_item.first["CREDIT CHARGE"] if (index == 0 && group_index == 0)),
+              "CREDIT CHARGE" => (item_wise_data_item.first["CREDIT CHARGE"] if index == 0 ),
               "Date" => item_wise_data_item.first["Date"],
               "PO#" => item_wise_data_item.first["PO#"],
               "Vendor" => item_wise_data_item.first["Vendor"],
@@ -351,7 +352,7 @@ class GenerateFileOutputService
       end
     end
 
-    work_book.add_worksheet(name: "Purchase Orders Recon Totals") do |sheet|
+    work_book.add_worksheet(name: "PO Recon ASINs") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       headers = PendingPo::HEADERS_FOR_RECON
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
@@ -421,7 +422,7 @@ class GenerateFileOutputService
       end
     end
 
-    work_book.add_worksheet(name: "PO Recon Totals+AMZ Inventory") do |sheet|
+    work_book.add_worksheet(name: "PO Recon ASINs+AMZ Inventory") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
       headers = PendingPo::HEADERS_FOR_RECON + ["Total Inventory in Bundle",
         "Total Inventory Cost", "Total Inventory with Sales Price",

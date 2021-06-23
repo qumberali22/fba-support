@@ -402,12 +402,25 @@ class SellerSku < ApplicationRecord
     @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
-  def sellable_cost
-    quantity_for_restocking * cost.to_f
+  def quantity_in_inventory_history
+    inventory_history = inventory_histories.last
+    inventory_history&.fulfillable_quantity.to_i + inventory_history&.unsellable_quantity.to_i + inventory_history&.reserved_quantity.to_i
   end
 
-  def sellable_price
-    quantity_for_restocking * price.to_f
+  def quantity_in_inventory
+    @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : quantity_in_inventory_history
+  end
+
+  def sellable_cost
+    quantity_for_restocking * pack_count * cost.to_f
+  end
+
+  def inventory_cost
+    quantity_in_inventory * pack_count * cost.to_f
+  end
+
+  def inventory_price
+    quantity_in_inventory * price.to_f
   end
 
   def update_filterable_data
