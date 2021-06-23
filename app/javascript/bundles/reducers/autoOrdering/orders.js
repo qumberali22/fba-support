@@ -30,6 +30,27 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
+
+    case 'FETCHING_STATS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'FETCHING_STATS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'FETCHING_STATS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+
     case 'ADD_TO_FILTERS': {
       return {
         ...state,
