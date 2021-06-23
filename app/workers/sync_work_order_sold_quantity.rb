@@ -21,7 +21,10 @@ class SyncWorkOrderSoldQuantity
 
         if remaining_received_quantity > 0
           mws_order_items.where(sold_quantity_synced: false).each do |mws_order_item|
-            break if remaining_received_quantity.zero?
+            if remaining_received_quantity.zero?
+              inbound_shipment_item.update(synced_status: true)
+              break
+            end
 
             quantity_in_mws_order_item = mws_order_item.quantity.to_i - mws_order_item.done_synced_quantity
             if quantity_in_mws_order_item <= remaining_received_quantity
