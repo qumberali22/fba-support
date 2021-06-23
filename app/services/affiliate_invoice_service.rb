@@ -70,7 +70,9 @@ class AffiliateInvoiceService
     # Financial Events in which Order id does not exist but SellerSku exist
     financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil).where(@query)
     financial_events_without_order_with_sku.each do |event|
-      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, sku: event.seller_sku&.sku, units: event.quantity, description: event.seller_sku&.item_description.to_s, date: event.posted_date&.strftime("%Y/%m/%d"), original_cost: event.seller_sku&.cost, profit: event.amount.to_f - event.seller_sku&.cost.to_f, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
+      cost = event.quantity * event.seller_sku&.pack_cost
+      cost = cost * -1 if event.amount.to_f < 0
+      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, sku: event.seller_sku&.sku, units: event.quantity, description: event.seller_sku&.item_description.to_s, date: event.posted_date&.strftime("%Y/%m/%d"), original_cost: event.seller_sku&.cost, profit: event.amount.to_f - cost, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
     end
     affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
       transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount].to_f, profit: e[:total_amount].to_f, fulfillment_channel: "FBA"}
