@@ -417,7 +417,7 @@ class SellerSku < ApplicationRecord
   end
 
   def inventory_price
-    quantity_in_inventory * pack_count * price.to_f
+    quantity_in_inventory * price.to_f
   end
 
   def update_filterable_data
