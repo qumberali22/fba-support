@@ -564,7 +564,10 @@ class PendingPo < ApplicationRecord
       "received total" => warehouse_received_quantity_in_units * cost,
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
-      "Storage total" => quantity_in_storage * cost
+      "Storage total" => quantity_in_storage * cost,
+      "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price
     }
   end
 

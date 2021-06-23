@@ -506,9 +506,9 @@ class OutboundShipment < ApplicationRecord
       "shipped total" => shipped_to_amazon_in_units * workable.cost,
       "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
       "Storage total" => workable.quantity_in_storage * workable.cost,
-      "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_for_restocking,
-      "total inventory cost" => workable.vendoritem.seller_sku.sellable_cost,
-      "total inventory with sales_price" => workable.vendoritem.seller_sku.sellable_price,
+      "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => workable.vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => workable.vendoritem.seller_sku.inventory_price,
       "total sold in bundle" => sold_quantity,
       "total sold cost" => sold_quantity * ppo_bundle_quantity.to_i * workable&.cost.to_f,
       "total sales amount" => sold_quantity * ppo_bundle_quantity * workable&.vendoritem&.seller_sku&.price.to_f
