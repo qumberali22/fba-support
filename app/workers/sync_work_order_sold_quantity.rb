@@ -40,7 +40,7 @@ class SyncWorkOrderSoldQuantity
           inbound_shipment_item.update(done_synced_quantity: inbound_shipment_item.done_synced_quantity + required_received_quantity)
         end
 
-        quantity_ready_to_sold = inbound_shipment_item.quantity_received.to_i - inbound_shipment_item.done_synced_quantity
+        quantity_ready_to_sold = inbound_shipment_item.done_synced_quantity - inbound_shipment_item.sold_quantity_added_to_work_orders
 
         work_orders = work_orders_by_inbound_shipment_item[key]
         work_orders.each do |work_order|
@@ -56,6 +56,7 @@ class SyncWorkOrderSoldQuantity
             required_sold_quantity = quantity_ready_to_sold
             quantity_ready_to_sold = 0
           end
+          inbound_shipment_item.update(sold_quantity_added_to_work_orders: inbound_shipment_item.sold_quantity_added_to_work_orders + required_sold_quantity)
           work_order.update(sold_quantity: work_order.sold_quantity + required_sold_quantity)
         end
       end
