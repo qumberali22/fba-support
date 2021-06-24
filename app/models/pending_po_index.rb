@@ -261,7 +261,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    pending_pos.joins(vendoritem: :seller_sku).sum(&:amazon_total_cost)
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}
   end
 
   def total_reimbursed

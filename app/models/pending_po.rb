@@ -502,10 +502,6 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
   end
 
-  def amazon_total_cost
-    work_orders.by_new_flow.joins(:inbound_shipment_item).group(:inbound_shipment_item_id).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
-  end
-
   def self.stats(ids)
     ppos = where(id: ids).includes(:work_orders)
     {
