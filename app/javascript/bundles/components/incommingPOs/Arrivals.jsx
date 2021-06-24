@@ -17,11 +17,6 @@ class Arrivals extends Component {
     pending_po_index_id: ''
   }
 
-  componentDidMount() {
-    const { getArrivedData } = this.props;
-    getArrivedData();
-  }
-
   defaultColDef = {
     resizable: true,
   }

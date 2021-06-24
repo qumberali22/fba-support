@@ -164,9 +164,9 @@ class FiltersService
     last90daysales = last_90_day_stats[:total_units_sold]
     last360daysales = last_360_day_stats[:total_units_sold]
 
-    total_sellable_quantity =  inventories.sum(&:quantity_for_restocking)
-    total_inbound_quantity =  inventories.sum(:inbound_quantity)
-    total_inventory_cost = inventories.sum("seller_skus.cost * seller_skus.pack_count")
+    total_sellable_quantity_by_fba = inventories.valid.fulfilled_by_amazon.sum(&:quantity_for_restocking)
+    total_sellable_quantity_by_fbm = inventories.valid.fulfilled_by_merchant.sum(&:quantity_for_restocking)
+    total_inbound_quantity =  inventories.valid.sum(:inbound_quantity)
 
     return {
       sales_data: {
@@ -197,13 +197,16 @@ class FiltersService
         last360daycost: last_360_day_stats[:total_sale_cost_price]
       },
       total_inbound_quantity:  total_inbound_quantity,
-      total_sellable_quantity:  total_sellable_quantity,
+      total_sellable_quantity_by_fba: total_sellable_quantity_by_fba,
+      total_sellable_quantity_by_fbm: total_sellable_quantity_by_fbm,
 
-      total_sellable_revenue: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.price').to_f.round(2),
-      total_inbound_revenue: inventories.sum('seller_skus.inbound_quantity * seller_skus.price').to_f.round(2),
+      total_sellable_revenue_by_fba: inventories.valid.fulfilled_by_amazon.sum{|seller_sku| seller_sku.quantity_for_restocking * seller_sku.price}.round(2),
+      total_sellable_revenue_by_fbm: inventories.valid.fulfilled_by_merchant.sum{|seller_sku| seller_sku.quantity_for_restocking * seller_sku.price}.round(2),
+      total_inbound_revenue: inventories.valid.sum('seller_skus.inbound_quantity * seller_skus.price').to_f.round(2),
 
-      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
-      total_inbound_cost: inventories.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
+      total_sellable_cost_by_fba: inventories.valid.fulfilled_by_amazon.sum{|seller_sku| seller_sku.quantity_for_restocking * seller_sku.cost * seller_sku.pack_count}.round(2),
+      total_sellable_cost_by_fbm: inventories.valid.fulfilled_by_merchant.sum{|seller_sku| seller_sku.quantity_for_restocking * seller_sku.cost * seller_sku.pack_count}.round(2),
+      total_inbound_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
     }
   end
 

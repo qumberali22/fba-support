@@ -499,18 +499,18 @@ class OutboundShipment < ApplicationRecord
       "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
       "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
       "Vendor Credit" => workable.vendor_credit,
-      "Amazon Credit" => workable.amazon_credit,
+      "Amazon Credit" => workable.reimbursed,
       "order total" => workable.order_cost,
       "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
       "received total" => received_quantity_in_units * workable.cost,
       "shipped total" => shipped_to_amazon_in_units * workable.cost,
       "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
       "Storage total" => workable.quantity_in_storage * workable.cost,
-      "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_for_restocking,
-      "total inventory cost" => workable.vendoritem.seller_sku.sellable_cost,
-      "total inventory with sales_price" => workable.vendoritem.seller_sku.sellable_price,
+      "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => workable.vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => workable.vendoritem.seller_sku.inventory_price,
       "total sold in bundle" => sold_quantity,
-      "total sold cost" => sold_quantity * ppo_bundle_quantity.to_i * cost.to_f,
+      "total sold cost" => sold_quantity * ppo_bundle_quantity.to_i * workable&.cost.to_f,
       "total sales amount" => sold_quantity * ppo_bundle_quantity * workable&.vendoritem&.seller_sku&.price.to_f
     }
   end

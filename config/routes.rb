@@ -303,6 +303,7 @@ Rails.application.routes.draw do
           post :add_vendor
           delete :remove_account
           get :all_users
+          get :users_for_pending_po_indices
           post :add_lms_id
           get :referral_users
         end

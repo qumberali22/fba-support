@@ -472,7 +472,7 @@ export const markAsShipped = ({ id }) => (dispatch) => {
 };
 
 
-export const GetFBALabelForApiShipment = ({ inboundShipmentId, pdfDoc }) => (dispatch) => {
+export const GetMix2DLabelFromAmazon = ({ inboundShipmentId, pdfDoc }) => (dispatch) => {
 
 
   const name = `${inboundShipmentId || 'CONTENT_LABEL'}.pdf`

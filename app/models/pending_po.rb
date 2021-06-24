@@ -487,11 +487,11 @@ class PendingPo < ApplicationRecord
   end
 
   def total_sold_cost
-    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * work_order.cost}
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * cost}
   end
 
   def total_sales_amount
-    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * vendoritem.seller_sku.price}
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * vendoritem.seller_sku.price}
   end
 
   def amz_received_cost_in_units
@@ -538,7 +538,9 @@ class PendingPo < ApplicationRecord
       "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
       "Unit Price" => cost, "Bundle" => bundle_quantity,
       "Total order QTY" => order_quantity,
+      "Total order QTY in Bundles" => order_quantity_in_bundle,
       "Total On Invoice QTY" => quantity_on_invoice,
+      "Total On Invoice QTY in Bundles" => quantity_on_invoice_in_bundle,
       "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
       "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * cost,
@@ -556,12 +558,16 @@ class PendingPo < ApplicationRecord
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
-      "Amazon Credit" => amazon_credit,
+      "Amazon Credit" => reimbursed,
+      "order total" => order_cost,
       "invoice total" => quantity_on_invoice.to_f * cost,
       "received total" => warehouse_received_quantity_in_units * cost,
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
+      "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price
     }
   end
 
