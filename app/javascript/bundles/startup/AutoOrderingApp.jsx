@@ -3,6 +3,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter, Route, Switch } from 'react-router-dom';
 import configureStore from '../store/autoOrderingStore';
 import { PageHeader, Button } from 'antd';
+import StatsContainer from '../containers/autoOrdering/StatsContainer';
 import OrdersContainer from '../containers/autoOrdering/OrdersContainer';
 import BuyingCredentialsContainer from '../containers/autoOrdering/BuyingCredentialsContainer';
 import CreditCardsContainer from '../containers/autoOrdering/CreditCardsContainer';
@@ -19,15 +20,16 @@ const AutoOrderingApp = (props) => (
 
 class AO extends React.Component {
   state = {
-    activeTab: 'orders',
+    activeTab: 'stats',
   }
 
   getContainer = () => {
     const { activeTab } = this.state;
-    if (activeTab === 'orders') return <OrdersContainer key='1' />;
-    if (activeTab === 'buyingAccounts') return <BuyingCredentialsContainer key='2' />;
-    if (activeTab === 'creditCard') return <CreditCardsContainer key='3' />;
-    if (activeTab === 'supplier') return <SuppliersContainer key='4' />;
+    if (activeTab === 'stats') return <StatsContainer key='1' />;
+    if (activeTab === 'orders') return <OrdersContainer key='2' />;
+    if (activeTab === 'buyingAccounts') return <BuyingCredentialsContainer key='3' />;
+    if (activeTab === 'creditCard') return <CreditCardsContainer key='4' />;
+    if (activeTab === 'supplier') return <SuppliersContainer key='5' />;
   }
 
   render() {
@@ -44,6 +46,7 @@ class AO extends React.Component {
                 extra={
                   <div>
                     <Button.Group value='orders' onClick={(e) => this.setState({ activeTab: e.target.value}) }>
+                      <Button style={activeTab === 'stats' ? activeStyle : {}} value="stats">Stats</Button>
                       <Button style={activeTab === 'orders' ? activeStyle : {}} value="orders">Orders</Button>
                       <Button style={activeTab === 'creditCard' ? activeStyle : {}} value="creditCard">Credit Card and Address</Button>
                       <Button style={activeTab === 'buyingAccounts' ? activeStyle : {}} value="buyingAccounts">Purchasing Site Credentials</Button>
