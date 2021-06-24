@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Stats from '../../components/autoOrdering/stats.jsx';
+import Stats from '../../components/autoOrdering/Stats.jsx';
 import * as actions from '../../actions/autoOrdering/orders.js';
 
 const mapStateToProps = ({ orders, currentUser }) => {

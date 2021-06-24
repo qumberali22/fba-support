@@ -5,7 +5,7 @@ import moment from 'moment';
 const { RangePicker } = DatePicker;
 const defaultValue = [ moment().subtract(7, 'days'), moment() ]
 import { List } from 'antd';
-class OrdersGrid extends React.Component {
+class Stats extends React.Component {
   state = {}
   componentDidMount() {
     const { getStats } = this.props || {};
@@ -55,4 +55,4 @@ class OrdersGrid extends React.Component {
   }
 }
 
-export default OrdersGrid;
+export default Stats;
