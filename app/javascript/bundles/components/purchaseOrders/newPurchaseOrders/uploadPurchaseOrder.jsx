@@ -340,7 +340,7 @@ class Grid extends React.Component {
     }
     else if (actualKey === 'upc' && value && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
-      invalidItem.identityType = actualKey;
+      invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
     else if (actualKey === 'vendorUpc' && value && (!(/^[0-9]{12}$/.test(value)))) {
