@@ -21,6 +21,10 @@ class ChargeSubscription
         generate_subscription_invoice(user, charge, invoice_from, subscription) if amount > 0.0
       rescue Exception => e
         UserMailer.qb_subscription_charge_failed_notifier(e.message, subscription).deliver_now
+        if ((subscription.last_charged_at.blank? && (Date.today - subscription.created_at.to_date).to_i > 31 ))
+          user.update_columns(valid_subscription: false)
+          subscription.update(status: "cancelled")
+        end
       end
     end
   end
