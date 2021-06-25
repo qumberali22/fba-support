@@ -72,6 +72,7 @@ class Grid extends React.Component {
         ...obj
       };
     });
+
     const { name: fileName } = fileList[0] || {};
     return (
       <div>
@@ -321,7 +322,7 @@ class Grid extends React.Component {
     const invalidItem = {};
     let parsedValue = value;
 
-    if (actualKey === 'identityColumn') {
+    if (actualKey === 'identityColumn' || actualKey === 'vendorUpc') {
       value = trim(value);
       value = trim(value, '\\t');
       value = value.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
@@ -344,7 +345,7 @@ class Grid extends React.Component {
     }
     else if (actualKey === 'vendorUpc' && value && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
-      invalidItem.identityType = identityType;
+      invalidItem.identityType = actualKey;
       invalidItem.reason = 'Vendor UPC must always be a 12-digit bar code';
     }
     else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof (value) === 'string') {
