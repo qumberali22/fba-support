@@ -342,6 +342,11 @@ class Grid extends React.Component {
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
+    else if (actualKey === 'vendorUpc' && value && (!(/^[0-9]{12}$/.test(value)))) {
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = identityType;
+      invalidItem.reason = 'Vendor UPC must always be a 12-digit bar code';
+    }
     else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof (value) === 'string') {
       parsedValue = value.replace(/[$]/g, "");
       parsedValue = trim(parsedValue);

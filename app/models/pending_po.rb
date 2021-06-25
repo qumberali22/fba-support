@@ -30,7 +30,7 @@
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
-#  reimbursed                   :integer
+#  reimbursed                   :float(24)
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
 #  corrective_action            :text(65535)
@@ -470,6 +470,10 @@ class PendingPo < ApplicationRecord
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
+  def shipped_to_amz_in_bundles
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(&:in_shipment_quantity)
+  end
+
   def shipped_to_amz_cost_in_units
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
   end
@@ -558,7 +562,7 @@ class PendingPo < ApplicationRecord
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
-      "Amazon Credit" => reimbursed,
+      "Amazon Credit" => reimbursed.to_f,
       "order total" => order_cost,
       "invoice total" => quantity_on_invoice.to_f * cost,
       "received total" => warehouse_received_quantity_in_units * cost,
