@@ -216,6 +216,18 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity), 0) AS final_quantity").first.final_quantity
   end
 
+  def total_shipped_to_amz_in_units
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ?', true).distinct.sum(&:shipped_to_amz_in_units)
+  end
+
+  def total_shipped_to_amz_in_bundles
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ?', true).distinct.sum(&:shipped_to_amz_in_bundles)
+  end
+
+  def total_shipped_to_amz_cost
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(outbound_shipments.in_shipment_quantity * outbound_shipments.ppo_bundle_quantity * pending_pos.cost), 0) AS final_quantity").first.final_quantity
+  end
+
   def total_shipped_pack_to_amz_cost_in_units
     pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity * pending_pos.cost), 0) AS final_quantity").first.final_quantity
   end
@@ -249,7 +261,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    pending_pos.joins(vendoritem: :seller_sku).sum(&:amz_received_cost_in_units)
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}
   end
 
   def total_reimbursed
