@@ -491,7 +491,7 @@ class PendingPo < ApplicationRecord
   end
 
   def missing_inventory_from_amz_with_cost
-    missing_inventory_from_amz * cost
+    missing_inventory_from_amz * bundle_cost
   end
 
   def missing_inventory_from_amz_with_sales_price
