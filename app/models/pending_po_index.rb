@@ -264,6 +264,18 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}
   end
 
+  def total_missing_inventory_from_amz
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing_inventory_from_amz)
+  end
+
+  def total_missing_inventory_from_amz_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing_inventory_from_amz_with_cost)
+  end
+
+  def total_missing_inventory_from_amz_sales_price
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing_inventory_from_amz_with_sales_price)
+  end
+
   def total_reimbursed
     pending_pos.joins(vendoritem: :seller_sku).sum(:reimbursed)
   end
