@@ -230,7 +230,10 @@ class GenerateFileOutputService
                  "Total Recieved Bundle", "Total Recieved Amount", "Total Shipped Units", "Total Shipped Bundle",
                  "Shipped Total", "Total RECEIVED Units @ AMAZON", "Total RECEIVED Bundles @ AMAZON", "Amazon Total",
                  "SHIPMENTS", "Amazon Credit", "Vendor Credit", "Total Inventory in Bundle", "Total Inventory Cost",
-                 "Total Inventory with Sales Price", "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount"]
+                 "Total Inventory with Sales Price", "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount",
+                 "Missing Inventroy From Amazon", "Missing Inventroy From Amazon with cost",
+                 "Missing Inventroy From Amazon with sales price", "Amazon Fee",
+                 "Shipping Fee", "Prep Fee"]
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
@@ -271,10 +274,15 @@ class GenerateFileOutputService
           "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
           "Total Inventory Cost": pending_po_index.total_inventory_cost,
           "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price,
-
           "Total Sold in Bundles": pending_po_index.total_sold,
           "Total Sold Cost": pending_po_index.total_sold_cost,
-          "Total Sales Amount": pending_po_index.total_sales_amount
+          "Total Sales Amount": pending_po_index.total_sales_amount,
+          "Missing Inventroy From Amazon": ,
+          "Missing Inventroy From Amazon with cost": ,
+          "Missing Inventroy From Amazon with sales price": ,
+          "Amazon Fee": pending_po_index.pending_pos.sum{ |pendin_po| pending_po.fbafee.to_f},
+          "Shipping Fee": pending_po_index.pending_pos.sum{ |pendin_po| pending_po.ship_fee.to_f},
+          "Prep Fee": pending_po_index.pending_pos.sum{ |pendin_po| pending_po.prep_fee.to_f},
         }.values), types: [nil, :string]
       end
     end
@@ -426,7 +434,10 @@ class GenerateFileOutputService
       work_book.styles.fonts.first.name = 'Calibri'
       headers = PendingPo::HEADERS_FOR_RECON + ["Total Inventory in Bundle",
         "Total Inventory Cost", "Total Inventory with Sales Price",
-        "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount"]
+        "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount",
+        "Missing Inventroy From Amazon", "Missing Inventroy From Amazon with cost",
+        "Missing Inventroy From Amazon with sales price", "Amazon Fee",
+        "Shipping Fee", "Prep Fee"]
 
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
@@ -496,7 +507,13 @@ class GenerateFileOutputService
         "Total Inventory with Sales Price" => sub_item.sum{|item| item["total inventory with sales_price"]},
         "Total Sold in Bundles" => sub_item.sum{|item| item["total sold in bundle"]},
         "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]},
-        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]}
+        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]},
+        "Missing Inventroy From Amazon": ,
+        "Missing Inventroy From Amazon with cost": ,
+        "Missing Inventroy From Amazon with sales price": ,
+        "Amazon Fee" => sub_item.first["amazon fee"],
+        "Shippinh Fee" => sub_item.first["shipping fee"],
+        "Prep Fee" => sub_item.first["prep fee"]
       }.values), types: [nil, :string]
       end
     end
