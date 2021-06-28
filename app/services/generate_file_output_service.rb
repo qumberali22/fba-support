@@ -512,7 +512,7 @@ class GenerateFileOutputService
         "Missing Inventroy From Amazon with cost": sub_item.first["missing inventroy from amazon with cost"],
         "Missing Inventroy From Amazon with sales price": sub_item.first["missing inventroy from amazon with sales price"],
         "Amazon Fee" => sub_item.first["amazon fee"],
-        "Shippinh Fee" => sub_item.first["shipping fee"],
+        "Shipping Fee" => sub_item.first["shipping fee"],
         "Prep Fee" => sub_item.first["prep fee"]
       }.values), types: [nil, :string]
       end
