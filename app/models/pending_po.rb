@@ -487,7 +487,7 @@ class PendingPo < ApplicationRecord
   end
 
   def missing_inventory_from_amz
-    amz_received_quantity_in_units.to_i - (vendoritem&.seller_sku&.quantity_in_inventory.to_i * bundle_quantity) - (total_sold_in_bundle.to_i * bundle_quantity)
+    amz_received_quantity - vendoritem&.seller_sku&.quantity_in_inventory.to_i - total_sold_in_bundle.to_i
   end
 
   def missing_inventory_from_amz_with_cost
