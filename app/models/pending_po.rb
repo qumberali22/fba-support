@@ -583,10 +583,13 @@ class PendingPo < ApplicationRecord
       "Storage total" => quantity_in_storage * cost,
       "prep fee" => prep_fee,
       "shipping fee" => ship_fee,
-      "amazon fee" => fbafee,
+      "amazon fee" => fbafee.to_f + storage_fee.to_f + commissiionfee.to_f,
       "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => vendoritem.seller_sku.inventory_cost,
-      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price,
+      "missing inventroy from amazon" => missing_inventory_from_amz,
+      "missing inventroy from amazon with cost" => missing_inventory_from_amz_with_cost,
+      "missing inventroy from amazon with sales price" => missing_inventory_from_amz_with_sales_price
     }
   end
 

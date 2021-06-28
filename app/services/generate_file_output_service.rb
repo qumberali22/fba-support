@@ -277,12 +277,12 @@ class GenerateFileOutputService
           "Total Sold in Bundles": pending_po_index.total_sold,
           "Total Sold Cost": pending_po_index.total_sold_cost,
           "Total Sales Amount": pending_po_index.total_sales_amount,
-          "Missing Inventroy From Amazon": ,
-          "Missing Inventroy From Amazon with cost": ,
-          "Missing Inventroy From Amazon with sales price": ,
-          "Amazon Fee": pending_po_index.pending_pos.sum{ |pendin_po| pending_po.fbafee.to_f},
-          "Shipping Fee": pending_po_index.pending_pos.sum{ |pendin_po| pending_po.ship_fee.to_f},
-          "Prep Fee": pending_po_index.pending_pos.sum{ |pendin_po| pending_po.prep_fee.to_f},
+          "Missing Inventroy From Amazon": pending_po_index.total_missing_inventory_from_amz,
+          "Missing Inventroy From Amazon with cost": pending_po_index.total_missing_inventory_from_amz_cost,
+          "Missing Inventroy From Amazon with sales price": pending_po_index.total_missing_inventory_from_amz_sales_price,
+          "Amazon Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.fbafee.to_f + pending_po.storage_fee.to_f + pending_po.commissiionfee.to_f },
+          "Shipping Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.ship_fee.to_f},
+          "Prep Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.prep_fee.to_f},
         }.values), types: [nil, :string]
       end
     end
@@ -508,9 +508,9 @@ class GenerateFileOutputService
         "Total Sold in Bundles" => sub_item.sum{|item| item["total sold in bundle"]},
         "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]},
         "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]},
-        "Missing Inventroy From Amazon": ,
-        "Missing Inventroy From Amazon with cost": ,
-        "Missing Inventroy From Amazon with sales price": ,
+        "Missing Inventroy From Amazon": sub_item.first["missing inventroy from amazon"],
+        "Missing Inventroy From Amazon with cost": sub_item.first["missing inventroy from amazon with cost"],
+        "Missing Inventroy From Amazon with sales price": sub_item.first["missing inventroy from amazon with sales price"],
         "Amazon Fee" => sub_item.first["amazon fee"],
         "Shippinh Fee" => sub_item.first["shipping fee"],
         "Prep Fee" => sub_item.first["prep fee"]
