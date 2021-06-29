@@ -41,12 +41,15 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
   end
 
   def regenerate_invoices
-    affiliate_manager = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     date = [params[:months_ago].to_i, 1].max.months.ago
     month = I18n.l(date, format: "%B")
-    invoice = AffiliateInvoice.where(user_id: affiliate_manager.affiliates.ids, month: month).last
+    invoice = if current_user.is_affiliate_manager?
+                AffiliateInvoice.where(user_id: current_user.affiliates.ids, month: month).last
+              else
+                AffiliateInvoice.where(month: month).last
+              end
     invoice.update_column(:updated_at, Time.now) if invoice
-    GenerateAffiliateInvoicesWorker.perform_async([params[:months_ago].to_i, 1].max, affiliate_manager.id)
+    GenerateAffiliateInvoicesWorker.perform_async([params[:months_ago].to_i, 1].max, current_user.id)
     render json: {success: true, message: "Affiliates invoices for the month of #{month} are being generated in background. You will be notified by email when it will be completed.", latest_updated_at: invoice&.updated_at}
   end
 
