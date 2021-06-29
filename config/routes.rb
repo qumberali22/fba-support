@@ -446,6 +446,7 @@ Rails.application.routes.draw do
           get :users
           get :po_data_stats
           get :receiving_users
+          get invoice_numbers
         end
         member do
           post :send_email

@@ -575,5 +575,13 @@ class PendingPo < ApplicationRecord
     }
   end
 
-
+  def invoice_numbers_data
+    {
+      "invoice #" => invoice_number,
+      "total_order_quantity" => order_quantity,
+      "total_order_quantity_cost" => order_quantity * cost,
+      "total_quantity_received_in_warehouse" => warehouse_received_quantity_in_units,
+      "total_quantity_received_in_warehouse_cost" => warehouse_received_quantity_in_units * cost
+    }
+  end
 end
