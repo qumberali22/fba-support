@@ -25,8 +25,8 @@ export const setFilter = ({ value, field, operator }) => (dispatch, getState) =>
 }
 
 export const getPurchasingInvoices = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().poInvoices.pagination;
-  const { filters, sortOptions } = getState().poInvoices;
+  const { pageSize, pageNumber } = getState().purchasingInvoices.pagination;
+  const { filters, sortOptions } = getState().purchasingInvoices;
   dispatch({ type: 'GET_PURCHASING_INVOICES_REQUEST' });
 
   return axios({

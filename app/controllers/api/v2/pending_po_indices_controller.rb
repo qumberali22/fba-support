@@ -303,11 +303,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     pending_pos = PendingPo.where(pending_po_index_id: pending_po_indices.ids).where.not(invoice_number: [nil, ""])
 
-    # filters = params[:filters_hash][:filters] || []
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
+    filters = params[:filters_hash][:filters] || []
 
-    # filters.each do |filter|
-    #   pending_pos = pending_pos.where("invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
-    # end
+    filters.each do |filter|
+      pending_pos = pending_pos.where("invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
+    end
 
     pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
     grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
@@ -316,15 +317,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       pending_pos_records << {
         invoice_number: sub_item.first["invoice #"],
         total_order_quantity: sub_item.sum{|s| s["total_order_quantity"] },
-        total_order_quantity_cost: sub_item.sum{|s| s["total_order_quantity_cost"] },
+        total_order_quantity_cost: sub_item.sum{|s| s["total_order_quantity_cost"] }.round(2),
         total_quantity_received_in_warehouse: sub_item.sum{|s| s["total_quantity_received_in_warehouse"] },
-        total_quantity_received_in_warehouse_cost: sub_item.sum{|s| s["total_quantity_received_in_warehouse_cost"] }
+        total_quantity_received_in_warehouse_cost: sub_item.sum{|s| s["total_quantity_received_in_warehouse_cost"] }.round(2)
       }
     end
     render json: {
       success: true,
       total_records: pending_pos_records.count,
-      pending_pos_records: pending_pos_records }
+      pending_pos_records: Kaminari.paginate_array(pending_pos_records).page(params[:page] || 1).per(params[:per_page] || 10) }
   end
 
   def expected_delivery_at

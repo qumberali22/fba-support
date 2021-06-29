@@ -65,12 +65,12 @@ const Grid = ({
   const onPageSizeChange = (current, pageSize) => {
     setPageNumber(1);
     setPageSize(pageSize);
-    getPoInvoices();
+    getPurchasingInvoices();
   }
 
   const onPageChange = (pageNumber) => {
     setPageNumber(pageNumber);
-    getPoInvoices();
+    getPurchasingInvoices();
   }
 
   const onSortChange = (params) => {
@@ -83,11 +83,11 @@ const Grid = ({
     }
 
     setSortOptions(sortOptions);
-    getPoInvoices();
+    getPurchasingInvoices();
   }
 
   const refreshGrid = () => {
-    getPoInvoices();
+    getPurchasingInvoices();
   }
 
   const defaultColDef = {
@@ -96,20 +96,14 @@ const Grid = ({
     sortable: false
   }
 
-  const gridReady = (params) => {
-    window.grid = params;
-    setGridApi(params.api);
-    setColumnApi(params.columnApi);
-  }
-
   const setKeywordFilter = _.debounce(({ target: { value } }) => {
     setFilter({
       value,
-      field: 'keyword',
+      field: 'invoice_number',
       operator: 'contains',
     });
     setPageNumber(1);
-    getPoInvoices();
+    getPurchasingInvoices();
   }, 500)
 
   return (
@@ -130,7 +124,6 @@ const Grid = ({
         <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
-            onGridReady={gridReady}
             rowSelection='multiple'
             deltaRowDataMode={false}
             animateRows={true}
