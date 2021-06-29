@@ -303,6 +303,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
     pending_pos = PendingPo.where(pending_po_index_id: pending_po_indices.ids).where.not(invoice_number: [nil, ""])
 
+    filters = params[:filters_hash][:filters] || []
+
+    filters.each do |filter|
+      pending_pos = pending_pos.where("invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
+    end
+
     pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
     grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
     grouped_data.keys.each_with_index do |grouped_item, group_index|
