@@ -10,7 +10,7 @@ class GenerateAffiliateInvoicesWorker
 
     user = User.find_by(id: user_id)
 
-    affiliate_managers = user.is_onwer? ? User.affiliate_managers.includes(:affiliates) : User.where(id: user_id).includes(:affiliates)
+    affiliate_managers = user.is_onwer? ? User.affiliate_managers.includes(:affiliates) : User.affiliate_managers.where(id: user_id).includes(:affiliates)
     affiliate_managers.each do |manager|
       manager.affiliates.each do |affiliate|
         pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
