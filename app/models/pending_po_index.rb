@@ -84,13 +84,14 @@ class PendingPoIndex < ApplicationRecord
 
   scope :incomplete, ->(address_ids) { where(company_address_id: address_ids) }
   scope :today, -> {where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")}
-  scope :by_keyword, ->(keyword) { joins(vendor: :user)
-                                    .where("lower(order_id) LIKE lower(:search)
+  scope :by_keyword, ->(keyword) { joins(:pending_pos, vendor: :user)
+                                    .where("lower(pending_po_indices.order_id) LIKE lower(:search)
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
                                             OR lower(users.first_name) LIKE lower(:search)
                                             OR lower(users.email) LIKE lower(:search)
-                                            OR lower(tracking_number) LIKE lower(:search)",
+                                            OR lower(tracking_number) LIKE lower(:search)
+                                            OR pending_pos.invoice_number Like lower(:search)",
                                             search: "%#{keyword}%")
                                   }
 
