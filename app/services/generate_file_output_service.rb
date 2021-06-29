@@ -272,17 +272,17 @@ class GenerateFileOutputService
           "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_f },
           "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit },
           "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
-          "Total Inventory Cost": pending_po_index.total_inventory_cost,
-          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price,
+          "Total Inventory Cost": pending_po_index.total_inventory_cost.round(2),
+          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price.round(2),
           "Total Sold in Bundles": pending_po_index.total_sold,
-          "Total Sold Cost": pending_po_index.total_sold_cost,
-          "Total Sales Amount": pending_po_index.total_sales_amount,
+          "Total Sold Cost": pending_po_index.total_sold_cost.round(2),
+          "Total Sales Amount": pending_po_index.total_sales_amount.round(2),
           "Missing Inventroy From Amazon": pending_po_index.total_missing_inventory_from_amz,
-          "Missing Inventroy From Amazon with cost": pending_po_index.total_missing_inventory_from_amz_cost,
-          "Missing Inventroy From Amazon with sales price": pending_po_index.total_missing_inventory_from_amz_sales_price,
-          "Amazon Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.fbafee.to_f + pending_po.storage_fee.to_f + pending_po.commissiionfee.to_f },
-          "Shipping Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.ship_fee.to_f},
-          "Prep Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.prep_fee.to_f},
+          "Missing Inventroy From Amazon with cost": pending_po_index.total_missing_inventory_from_amz_cost.round(2),
+          "Missing Inventroy From Amazon with sales price": pending_po_index.total_missing_inventory_from_amz_sales_price.round(2),
+          "Amazon Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_amazon_fee_for_recon }.round(2),
+          "Shipping Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_shipping_fee_for_recon }.round(2),
+          "Prep Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_prep_fee_for_recon }.round(2),
         }.values), types: [nil, :string]
       end
     end
@@ -506,14 +506,14 @@ class GenerateFileOutputService
         "Total Inventory Cost" => sub_item.sum{|item| item["total inventory cost"]},
         "Total Inventory with Sales Price" => sub_item.sum{|item| item["total inventory with sales_price"]},
         "Total Sold in Bundles" => sub_item.sum{|item| item["total sold in bundle"]},
-        "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]},
-        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]},
+        "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]}.round(2),
+        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]}.round(2),
         "Missing Inventroy From Amazon": sub_item.first["missing inventroy from amazon"],
-        "Missing Inventroy From Amazon with cost": sub_item.first["missing inventroy from amazon with cost"],
-        "Missing Inventroy From Amazon with sales price": sub_item.first["missing inventroy from amazon with sales price"],
-        "Amazon Fee" => sub_item.first["amazon fee"],
-        "Shipping Fee" => sub_item.first["shipping fee"],
-        "Prep Fee" => sub_item.first["prep fee"]
+        "Missing Inventroy From Amazon with cost": sub_item.first["missing inventroy from amazon with cost"].round(2),
+        "Missing Inventroy From Amazon with sales price": sub_item.first["missing inventroy from amazon with sales price"].round(2),
+        "Amazon Fee" => sub_item.first["amazon fee"].round(2),
+        "Shipping Fee" => sub_item.first["shipping fee"].round(2),
+        "Prep Fee" => sub_item.first["prep fee"].round(2)
       }.values), types: [nil, :string]
       end
     end
