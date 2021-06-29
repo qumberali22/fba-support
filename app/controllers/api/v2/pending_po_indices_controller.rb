@@ -300,13 +300,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     addresses = Address.where(id: address_ids)
     data_array = []
     pending_pos_records = []
-    pending_pos = PendingPoIndex.joins(:pending_pos).includes(:pending_pos).incomplete(address_ids).where(marked_as_hide: false).where.not(pending_pos: {invoice_number: [nil, ""]}).map{|p| p.pending_pos}.flatten
+    pending_pos = PendingPo.joins(:pending_po_index).includes(:pending_po_index).where.not(invoice_number: [nil, ""]).where(pending_po_indices: {company_address_id: address_ids, marked_as_hide: false}).distinct
 
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     filters = params[:filters_hash][:filters] || []
 
     filters.each do |filter|
-      pending_pos = pending_pos.where("invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
+      pending_pos = pending_pos.where("pending_pos.invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
     end
 
     pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
