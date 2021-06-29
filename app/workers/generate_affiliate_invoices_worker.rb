@@ -8,12 +8,7 @@ class GenerateAffiliateInvoicesWorker
     month = I18n.l(date, format: "%B")
     year = I18n.l(date, format: "%Y")
 
-    users = if user_id.present?
-              User.where(id: user_id).includes(:affiliates)
-            else
-              User.affiliate_managers.includes(:affiliates)
-            end
-
+    users = user_id.present? ? User.where(id: user_id).includes(:affiliates) : User.affiliate_managers.includes(:affiliates)
     users.each do |manager|
       manager.affiliates.each do |affiliate|
         pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
