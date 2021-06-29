@@ -1,240 +1,65 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-
-import getPoInvoice from '../../../utils/invoices/poInvoice';
-import { formatDefaultCurrency } from '../../../utils/format';
-
 const { Option } = Select;
-
-const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
-};
-
 const Grid = ({
-  getPoInvoices,
-  getUsers,
+  getPurchasingInvoices,
   setPageNumber,
   setPageSize,
   setSortOptions,
   setFilter,
-  users,
   pagination,
   total,
   invoices,
   fetching
 }) => {
-  const [gridApi, setGridApi] = useState();
-  const [columnApi, setColumnApi] = useState();
-
+  const formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
   useEffect(() => {
-    getPoInvoices();
-    getUsers();
+    getPurchasingInvoices();
   }, []);
 
   const columnDefinitions = [
     {
       headerName: 'Invoice #',
       field: 'invoice_number',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
+      width: 240,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Order',
+      children: [{
+          headerName: 'Quantity',
+          field: 'total_order_quantity',
+          width: 240,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }, {
+          headerName: 'Cost',
+          field: 'total_order_quantity_cost',
+          width: 240,
+          cellRenderer: ({ value }) => value ? `$ ${value}` : 'N/A'
         }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'User',
-      field: 'name',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    },
-    {
-      headerName: 'Total Pos',
-      field: 'po_count',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    },
-    {
-      headerName: 'Vendor',
-      children: [
-        {
-          headerName: 'On Order',
-          children: [
-            {
-              headerName: 'Cost',
-              field: 'order_cost',
-              width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-            },
-            {
-              headerName: 'Quantity',
-              field: 'ordered_quantity',
-              width: 100,
-              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-            }
-          ].reverse()
-        },
-        {
-          headerName: 'On Invoice',
-          children: [
-            {
-              headerName: 'Cost',
-              field: 'invoiced_cost',
-              width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-            },
-            {
-              headerName: 'Quantity',
-              field: 'invoiced_quantity',
-              width: 100,
-              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-            }
-          ].reverse()
+      ]
+    }, {
+      headerName: 'Received',
+      children: [{
+          headerName: 'Quantity',
+          field: 'total_quantity_received_in_warehouse',
+          width: 240,
+          exportRenderer: ({ value }) => this.formatAmount(value),
+        }, {
+          headerName: 'Cost',
+          field: 'total_quantity_received_in_warehouse_cost',
+          width: 240,
+          cellRenderer: ({ value }) => value ? `$ ${value}` : 'N/A'
         }
       ]
     },
-    {
-      headerName: 'Warehouse',
-      children: [
-        {
-          headerName: 'Pending',
-          children: [
-            {
-              headerName: 'Cost',
-              field: 'warehouse_pending_cost_in_units',
-              width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-            },
-            {
-              headerName: 'Quantity',
-              field: 'warehouse_pending_quantity_in_units',
-              width: 100,
-              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-            }
-          ].reverse()
-        },
-        {
-          headerName: 'Received',
-          children: [
-            {
-              headerName: 'Cost',
-              field: 'warehouse_received_cost_in_units',
-              width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-            },
-            {
-              headerName: 'Quantity',
-              field: 'warehouse_received_quantity_in_units',
-              width: 100,
-              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-            }
-          ].reverse()
-        },
-        {
-          headerName: 'Shipped',
-          children: [
-            {
-              headerName: 'Cost',
-              field: 'shipped_to_amz_cost_in_units',
-              width: 100,
-              cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-            },
-            {
-              headerName: 'Quantity',
-              field: 'shipped_to_amz_in_units',
-              width: 100,
-              cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-            }
-          ].reverse()
-        }
-      ]
-    },
-    {
-      headerName: 'Amazon Received',
-      children: [
-        {
-          headerName: 'Cost',
-          field: 'amz_received_cost_in_units',
-          width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-        },
-        {
-          headerName: 'Quantity',
-          field: 'amz_received_quantity_in_units',
-          width: 100,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        }
-      ].reverse()
-    },
-    {
-      headerName: 'Charged',
-      children: [
-        {
-          headerName: 'Cost',
-          field: 'charged_cost',
-          width: 100,
-          cellRenderer: ({ value }) => (value || value == 0) ? formatDefaultCurrency({ value }) : 'N/A'
-        },
-        {
-          headerName: 'Quantity',
-          field: 'charged_quantity',
-          width: 100,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : 'N/A'
-        }
-      ].reverse()
-    },
-    {
-      headerName: 'Actions',
-      width: 90,
-      pinned: 'right',
-      cellRendererFramework: ({ data }) => {
-        // const {
-        //   invoice_number,
-        //   name,
-        //   order_cost,
-        //   ordered_quantity,
-        //   shipped_to_amz_cost_in_units,
-        //   shipped_to_amz_in_units,
-        //   po_count,
-        //   warehouse_received_quantity_in_units,
-        //   warehouse_received_cost_in_units
-        // } = data;
-        return (
-          <div>
-            <Tooltip title='Download Po Invoice'>
-              <Button
-                icon='download'
-                size='small'
-                onClick={() => {
-                  getPoInvoice({ data })
-                }}
-              />
-            </Tooltip>
-          </div>
-        )
-      }
-    }
   ];
 
   const onPageSizeChange = (current, pageSize) => {
@@ -287,48 +112,12 @@ const Grid = ({
     getPoInvoices();
   }, 500)
 
-  const selectUserFilter = (userId) => {
-    setFilter({
-      value: Number(userId),
-      field: 'user_id',
-      operator: 'in'
-    });
-    setPageNumber(1);
-    getPoInvoices();
-  }
-
-  const userOptions = useMemo(() => {
-    return users.map(({ id, full_name, email }) => {
-      full_name = full_name && full_name.trim();
-      let label = email;
-      if (full_name) label = `${full_name}${email}`;
-      return (
-        <Option key={id} value={id} label={label}>
-          <div>{full_name}</div>
-          <div style={{ fontSize: "13px" }}>{email}</div>
-        </Option>
-      );
-    });
-  }, [users]);
-
   return (
     <div id='mainDivPoInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
       <PageHeader
         style={{ height: '54px' }}
-        title='Reconciliation'
+        title='Invoices'
         extra={[
-          <Select
-            key='1'
-            maxTagTextLength={10}
-            getPopupContainer={trigger => trigger.parentNode}
-            showSearch
-            allowClear
-            optionFilterProp="label"
-            style={{ width: '200px', marginRight: 10 }}
-            placeholder='Search by Users'
-            onChange={selectUserFilter}>
-            {userOptions}
-          </Select>,
           <Input
             key='2'
             onChange={(e) => { e.persist(); setKeywordFilter(e); }}
@@ -354,7 +143,6 @@ const Grid = ({
             suppressRowClickSelection={true}
             suppressPaginationPanel={true}
             suppressScrollOnNewData={true}
-            sideBar={sideBar}
             defaultColDef={defaultColDef}
             onSortChanged={onSortChange}
           />

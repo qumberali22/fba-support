@@ -24,14 +24,14 @@ export const setFilter = ({ value, field, operator }) => (dispatch, getState) =>
   dispatch({ type: 'SET_FILTERS_PURCHASING_INVOICES', payload: { filters } });
 }
 
-export const getPoInvoices = () => (dispatch, getState) => {
+export const getPurchasingInvoices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().poInvoices.pagination;
   const { filters, sortOptions } = getState().poInvoices;
   dispatch({ type: 'GET_PURCHASING_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/purchase_orders/stats_by_invoice_number',
+    url: '/api/v2/pending_po_indices/invoice_numbers',
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -42,11 +42,11 @@ export const getPoInvoices = () => (dispatch, getState) => {
     }
   })
     .then(({ data }) => {
-      const { records, total_records } = data;
+      const { pending_pos_records, total_records } = data;
       return dispatch({
         type: 'GET_PURCHASING_INVOICES_SUCCESS',
         payload: {
-          invoices: records,
+          invoices: pending_pos_records,
           total: total_records
         }
       });
