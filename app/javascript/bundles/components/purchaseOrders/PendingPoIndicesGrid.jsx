@@ -692,10 +692,11 @@ class Grid extends React.Component {
             "text-align": "center",
             color: "black",
           },
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        return <div>{value.length ? value + "" : "N/A"}</div>;
-      },
+      cellRenderer: ({ value }) => (value || 'N/A')
+      // cellRendererFramework: (params) => {
+      //   let { value } = params;
+      //   return <div>{value.length ? value + "" : "N/A"}</div>;
+      // },
     },
     {
       headerName: "Invoice Link",

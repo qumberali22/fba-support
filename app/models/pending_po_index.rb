@@ -144,7 +144,6 @@ class PendingPoIndex < ApplicationRecord
         hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({ all_info: true }) if opt[:include_pending_po]
         hash[:warehouse] = warehouse
         hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
-        hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact
         hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
         hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
         hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
@@ -158,6 +157,10 @@ class PendingPoIndex < ApplicationRecord
         # hash[:invoices] = invoices
       end
     end
+  end
+
+  def invoice_numbers
+    pending_pos.where.not(invoice_number: nil).map{|p| p.invoice_number}.join(", ")
   end
 
   def first_received_48_hours_ago?
