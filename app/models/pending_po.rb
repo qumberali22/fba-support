@@ -486,6 +486,18 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
+  def missing_inventory_from_amz
+    amz_received_quantity - vendoritem&.seller_sku&.quantity_in_inventory.to_i - total_sold_in_bundle.to_i
+  end
+
+  def missing_inventory_from_amz_with_cost
+    missing_inventory_from_amz * bundle_cost
+  end
+
+  def missing_inventory_from_amz_with_sales_price
+    missing_inventory_from_amz * vendoritem&.seller_sku&.price
+  end
+
   def total_sold_in_bundle
     work_orders.by_new_flow.sum(&:sold_quantity)
   end
@@ -569,9 +581,15 @@ class PendingPo < ApplicationRecord
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
+      "prep fee" => prep_fee,
+      "shipping fee" => ship_fee,
+      "amazon fee" => fbafee.to_f + storage_fee.to_f + commissiionfee.to_f,
       "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => vendoritem.seller_sku.inventory_cost,
-      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price,
+      "missing inventroy from amazon" => missing_inventory_from_amz,
+      "missing inventroy from amazon with cost" => missing_inventory_from_amz_with_cost,
+      "missing inventroy from amazon with sales price" => missing_inventory_from_amz_with_sales_price
     }
   end
 
