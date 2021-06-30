@@ -295,11 +295,16 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def invoice_numbers
-    address_ids = current_user.company.addresses.ids
-    addresses = Address.where(id: address_ids)
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+
+    if user.is_owner?
+      pending_pos = PendingPo.includes(pending_po_index: [vendor: :user]).where.not(invoice_number: [nil, ""]).distinct
+    else
+      pending_pos = PendingPo.includes(pending_po_index: [vendor: :user]).where.not(invoice_number: [nil, ""]).where(pending_po_indices: {vendors: {users: {id: user.id}}}).distinct
+    end
+
     data_array = []
     pending_pos_records = []
-    pending_pos = PendingPo.joins(:pending_po_index).includes(:pending_po_index).where.not(invoice_number: [nil, ""]).where(pending_po_indices: {company_address_id: address_ids, marked_as_hide: false}).distinct
 
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     filters = params[:filters_hash][:filters] || []
