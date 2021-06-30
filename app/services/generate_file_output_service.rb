@@ -559,6 +559,7 @@ class GenerateFileOutputService
 
   def self.parse_po_information_ppoi_base(final_data)
     final_data.each do |data_set|
+      data_set.delete("id")
       ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
       ppoi_detail_data(ppoi, data_set)
     end
@@ -568,28 +569,30 @@ class GenerateFileOutputService
   def self.ppoi_detail_data(ppoi, data_set)
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
-    data_set["pending_po_index_id"] = ppoi&.id
-    data_set["fulfilled_to_work_order"] = ppoi&.fulfilled_to_work_order
-    data_set["charged"] = ppoi&.charged
-    data_set["charged_amount"] = ppoi&.charged_amount
-    data_set["charged_by_card"] = ppoi&.charged_by_card
-    data_set["credit_used"] = ppoi&.credit_used
-    data_set["credit_issued"] = ppoi&.credit_issued
-    data_set["warehouse_received_amount"] = ppoi&.warehouse_received_amount
-    data_set["pending_status"] = ppoi&.pending_status
-    data_set["charged_at"] = ppoi&.charged_at
-    data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
-    data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
-    data_set["invoice_urls"] = ppoi&.invoice_urls
+    data_set["pending_po_index_id"] = ppoi.id
+    data_set["fulfilled_to_work_order"] = ppoi.fulfilled_to_work_order
+    data_set["charged"] = ppoi.charged
+    data_set["charged_amount"] = ppoi.charged_amount
+    data_set["charged_by_card"] = ppoi.charged_by_card
+    data_set["credit_used"] = ppoi.credit_used
+    data_set["credit_issued"] = ppoi.credit_issued
+    data_set["warehouse_received_amount"] = ppoi.warehouse_received_amount
+    data_set["pending_status"] = ppoi.pending_status
+    data_set["charged_at"] = ppoi.charged_at
+    data_set["sales_confirmation_sent_at"] = ppoi.sales_confirmation_sent_at
+    data_set["invoice_approved_at"] = ppoi.invoice_approved_at
+    data_set["invoice_urls"] = ppoi.invoice_urls
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
-    data_set["is_credit_added"] = ppoi&.is_credit_added
-    data_set["is_skip_surcharge"] = ppoi&.is_skip_surcharge
-    data_set["ship_to"] = ppoi&.company_address
-    data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
-    data_set["vendor"] = ppoi&.vendor
-    data_set["user"] = ppoi&.vendor&.user
-    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true})
+    data_set["is_credit_added"] = ppoi.is_credit_added
+    data_set["is_skip_surcharge"] = ppoi.is_skip_surcharge
+    company_address = ppoi.company_address
+    data_set["ship_to"] = {id: company_address&.id, title: company_address&.title}
+    vendor = ppoi.vendor
+    user = vendor.user
+    data_set["ship_to_addresses"] = ppoi.current_ship_to_addresses(user).map { |address| {id: address&.id, title: address&.title} }
+    data_set["vendor"] = {id: vendor.id, name: vendor.name}
+    data_set["user"] = {id: user.id, name: user.full_name}
     data_set
   end
 
