@@ -542,11 +542,8 @@ class Grid extends React.Component {
         force: true
       });
 
-
       if (!pendingPos || !pendingPos.length) return;
-
-      window.open(`/react/po/list/${id}`)
-      getLabelStatus({ poIndexId: id });
+      window.open(`/react/po/list/${id}`, "_blank")
     });
   }
 
