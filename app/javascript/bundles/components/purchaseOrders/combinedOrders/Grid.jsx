@@ -460,7 +460,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { data, node } = params;
         const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
-        const { getApprovedData, fetchingApprovedInvoices } = props;
+        const { getApprovedData, fetchingApprovedInvoices, getPendingPos } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
 
@@ -509,7 +509,13 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                         })
                       } else {
                         setNodeReference(node);
-                        handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
+                        getPendingPos(pending_po_index_id).then(({ payload }) => {
+                          if (payload) {
+                            const { pending_po_index } = payload || {};
+                            pdfData.pending_pos = pending_po_index
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
+                          }
+                        })
                       }
                     }}
                     size='small'>
