@@ -602,6 +602,7 @@ class PendingPo < ApplicationRecord
       "total_quantity_received_in_warehouse_cost" => warehouse_received_quantity_in_units * cost
     }
   end
+
   def total_prep_fee_for_recon
     work_orders.by_new_flow.sum(&:in_shipment_quantity) * prep_fee.to_f
   end

@@ -321,8 +321,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
     pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
     grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
-    grouped_data.keys.each_with_index do |grouped_item, group_index|
-      sub_item = grouped_data[grouped_item]
+    total_records = grouped_data.count
+    grouped_data = Kaminari.paginate_array(grouped_data.to_a).page(params[:page] || 1).per(params[:per_page] || 10)
+
+    grouped_data.to_h.keys.each_with_index do |grouped_item, group_index|
+      sub_item = grouped_data.to_h[grouped_item]
       pending_pos_records << {
         invoice_number: sub_item.first["invoice #"],
         total_order_quantity: sub_item.sum{|s| s["total_order_quantity"] },
@@ -333,8 +336,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     end
     render json: {
       success: true,
-      total_records: pending_pos_records.count,
-      pending_pos_records: Kaminari.paginate_array(pending_pos_records).page(params[:page] || 1).per(params[:per_page] || 10) }
+      total_records: total_records,
+      pending_pos_records: pending_pos_records}
   end
 
   def expected_delivery_at
