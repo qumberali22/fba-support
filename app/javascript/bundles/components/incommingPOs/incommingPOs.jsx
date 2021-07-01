@@ -57,6 +57,11 @@ class IncommingPosComponent extends Component {
       }
     },
     {
+      headerName: 'Invoice #',
+      field: 'invoice_numbers',
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
       headerName: 'Vendor',
       field: 'vendor.name',
       width: 150,
@@ -328,7 +333,7 @@ class IncommingPosComponent extends Component {
 
               <Input
                 suffix={
-                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
+                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo/InvoiceNo">
                     <Icon type="question-circle" />
                   </Tooltip>
                 }

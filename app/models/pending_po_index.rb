@@ -84,14 +84,15 @@ class PendingPoIndex < ApplicationRecord
 
   scope :incomplete, ->(address_ids) { where(company_address_id: address_ids) }
   scope :today, -> {where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")}
-  scope :by_keyword, ->(keyword) { joins(vendor: :user)
-                                    .where("lower(order_id) LIKE lower(:search)
+  scope :by_keyword, ->(keyword) { joins(:pending_pos, vendor: :user)
+                                    .where("lower(pending_po_indices.order_id) LIKE lower(:search)
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
                                             OR lower(users.first_name) LIKE lower(:search)
                                             OR lower(users.email) LIKE lower(:search)
-                                            OR lower(tracking_number) LIKE lower(:search)",
-                                            search: "%#{keyword}%")
+                                            OR lower(tracking_number) LIKE lower(:search)
+                                            OR pending_pos.invoice_number Like lower(:search)",
+                                            search: "%#{keyword}%").distinct
                                   }
 
   def tracking_attached_notification
@@ -144,7 +145,6 @@ class PendingPoIndex < ApplicationRecord
         hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({ all_info: true }) if opt[:include_pending_po]
         hash[:warehouse] = warehouse
         hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
-        hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact
         hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
         hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
         hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
@@ -158,6 +158,10 @@ class PendingPoIndex < ApplicationRecord
         # hash[:invoices] = invoices
       end
     end
+  end
+
+  def invoice_numbers
+    pending_pos.where.not(invoice_number: nil).map{|p| p.invoice_number}.join(", ")
   end
 
   def first_received_48_hours_ago?

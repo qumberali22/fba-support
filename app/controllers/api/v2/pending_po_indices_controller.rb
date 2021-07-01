@@ -9,7 +9,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)  unless params[:without_pagination]
     render json: {
       total_records: total_records,
-      pending_po_indices: pending_po_indices.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
+      pending_po_indices: pending_po_indices.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity, :invoice_numbers],
                           include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}], user: current_user)
     }
   end
@@ -291,7 +291,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       status: 200,
       addresses: addresses,
       total: pending_po_indices.count,
-      pending_po_indices: Kaminari.paginate_array(pending_po_indices).page(params[:page] || 1).per(params[:per_page] || 10)
+      pending_po_indices: Kaminari.paginate_array(pending_po_indices.as_json(methods: %i[invoice_numbers])).page(params[:page] || 1).per(params[:per_page] || 10)
     }
   end
 
