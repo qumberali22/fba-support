@@ -68,35 +68,6 @@ export const getPurchasingInvoices = () => (dispatch, getState) => {
     });
 };
 
-export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_PURCHASING_INVOICES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/users/all_users'
-  })
-    .then(({ data }) => {
-      return dispatch({
-        type: 'GET_USERS_FOR_PURCHASING_INVOICES_SUCCESS',
-        payload: data
-      });
-    })
-    .catch((error) => {
-      if (axios.isCancel(error)) return;
-
-      const { response } = error || {};
-      const { data } = response || {};
-      const { message } = data || {};
-
-      notification.error({
-        message: 'GET USERS FOR CUSTOMER INVOICES',
-        description: message || error.message,
-        top: 65
-      });
-
-      return dispatch({ type: 'GET_USERS_FOR_PURCHASING_INVOICES_FAILED' });
-    });
-}
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({
