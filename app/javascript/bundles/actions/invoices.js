@@ -42,7 +42,7 @@ export const getInvoice = () => (dispatch, getState) => {
           }
         }
 
-        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload, default_shipping_fee: estimatedShipping });
+        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload, });
       }
 
       notification.error({

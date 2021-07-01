@@ -901,7 +901,7 @@ class Grid extends React.Component {
     if (invoice && invoice.id) {
       const discount = ((invoice.discount === 0) ? '0.00' : invoice.discount);
       const tax_rate = ((invoice.tax_rate === 0) ? '0.00' : invoice.tax_rate);
-      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? default_shipping_fee : invoice.shipping_handling_fee);
+      const shipping_handling_fee = invoice.shipping_handling_fee;
 
       return (
         <Row gutter={16}>
