@@ -596,6 +596,7 @@ Rails.application.routes.draw do
           put :attach_pos_with_order_id
           get :cost_by_order_id
           get :detail_by_vendorasin_of_order_id
+          get :re_approve_invoices_count
         end
         member do
           post :add_items_to_work_order
