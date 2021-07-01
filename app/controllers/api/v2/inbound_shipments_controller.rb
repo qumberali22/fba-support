@@ -348,7 +348,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         zip_file = File.open("Output.zip", "wb") do |f|
           f.write(decoded_string)
         end
-
+        Dir.mkdir("public/#{current_user.id}") unless File.exists?("public/#{current_user.id}")
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
             File.open("public/#{current_user.id}/mix_box_labels.pdf", 'wb') do |f|
@@ -388,6 +388,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         zip_file = File.open("Output.zip", "wb") do |f|
           f.write(decoded_string)
         end
+        Dir.mkdir("public/#{current_user.id}") unless File.exists?("public/#{current_user.id}")
         Dir.mkdir("public/#{current_user.id}/mix_2d_labels") unless File.exists?("public/#{current_user.id}/mix_2d_labels")
         base64_file = params[:file].tempfile.open.read
         mix_2d_label = Rails.root.join('public', current_user.id.to_s, 'mix_2d_labels', "#{shipment.shipment_id}.pdf")
