@@ -443,6 +443,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
     pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
+    total_records = pending_po_indices.count
+    pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
     records = []
     pending_po_indices.each do |pending_po_index|
       arrrived_units = pending_po_index.checked_in_units
@@ -455,7 +457,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         received_at: pending_po_index.received_at
       }
     end
-    render json: {success: true, total_records: records.count, records: records}
+    render json: {success: true, total_records: total_records, records: records}
   end
 
   private
