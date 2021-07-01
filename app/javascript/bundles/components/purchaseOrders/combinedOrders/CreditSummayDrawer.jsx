@@ -147,7 +147,7 @@ const CreditSummayDrawer = (props) => {
         bodyStyle={{ height: 'calc(100% - 55px)' }}
         title={
           <div>
-            Credit Summary for <b>{user && user.full_name ? user.full_name : 'N/A'}</b>
+            Credit Summary for <b>{user && user.name ? user.name : 'N/A'}</b>
           </div>
         }
         width='80%'

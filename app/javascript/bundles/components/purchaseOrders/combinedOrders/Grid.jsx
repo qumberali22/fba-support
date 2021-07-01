@@ -210,7 +210,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
     },
     {
       headerName: 'User',
-      field: 'user.full_name',
+      field: 'user.name',
       width: 120,
       cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
     },
