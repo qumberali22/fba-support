@@ -14,25 +14,6 @@ const initialState = {
 
 const purchasingInvoice = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_USERS_FOR_PURCHASING_INVOICES_REQUEST': {
-      return {
-        ...state,
-        fetchingUsers: true
-      };
-    }
-    case 'GET_USERS_FOR_PURCHASING_INVOICES_SUCCESS': {
-      return {
-        ...state,
-        ...action.payload,
-        fetchingUsers: false
-      };
-    }
-    case 'GET_USERS_FOR_PURCHASING_INVOICES_FAILED': {
-      return {
-        ...state,
-        fetchingUsers: false
-      };
-    }
     case 'SET_FILTERS_PURCHASING_INVOICES': {
       return {
         ...state,
