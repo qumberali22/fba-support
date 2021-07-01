@@ -84,14 +84,15 @@ class PendingPoIndex < ApplicationRecord
 
   scope :incomplete, ->(address_ids) { where(company_address_id: address_ids) }
   scope :today, -> {where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")}
-  scope :by_keyword, ->(keyword) { joins(vendor: :user)
-                                    .where("lower(order_id) LIKE lower(:search)
+  scope :by_keyword, ->(keyword) { joins(:pending_pos, vendor: :user)
+                                    .where("lower(pending_po_indices.order_id) LIKE lower(:search)
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
                                             OR lower(users.first_name) LIKE lower(:search)
                                             OR lower(users.email) LIKE lower(:search)
-                                            OR lower(tracking_number) LIKE lower(:search)",
-                                            search: "%#{keyword}%")
+                                            OR lower(tracking_number) LIKE lower(:search)
+                                            OR pending_pos.invoice_number Like lower(:search)",
+                                            search: "%#{keyword}%").distinct
                                   }
 
   def tracking_attached_notification
@@ -135,32 +136,25 @@ class PendingPoIndex < ApplicationRecord
         hash[:confiremd_e_cost] = confiremd_e_cost
         hash[:received_quantity] = received_quantity
         hash[:total_shipped_pack] = total_shipped_pack
-        hash[:total_shipped_pack_to_amz] = total_shipped_pack_to_amz
-        hash[:total_shipped_pack_to_amz_in_units] = total_shipped_pack_to_amz_in_units
         hash[:sku_count] = sku_count
         hash[:missing_quantity] = missing_quantity
         hash[:created_at] = created_at.strftime("%B %d, %Y")
         hash[:inbound_shipments] = inbound_shipments
         hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({ all_info: true }) if opt[:include_pending_po]
         hash[:warehouse] = warehouse
-        hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
-        hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact
         hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
-        hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
-        hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
-        hash[:total_warehouse_pending_quantity] = total_warehouse_pending_quantity
-        hash[:total_warehouse_pending_quantity_in_units] = total_warehouse_pending_quantity_in_units
-        hash[:total_amz_received_quantity] = total_amz_received_quantity
-        hash[:total_amz_received_quantity_in_units] = total_amz_received_quantity_in_units
-        hash[:total_reimbursed] = total_reimbursed
-        hash[:total_on_invoice] = total_on_invoice
+        hash[:invoice_numbers] = invoice_numbers
         # hash[:pending_po] = pending_pos
         # hash[:invoices] = invoices
       end
     end
   end
 
-  def first_received_48_hours_ago?
+  def invoice_numbers
+    pending_pos.where.not(invoice_number: nil).map{|p| p.invoice_number}.join(", ")
+  end
+
+  def first_received_48_hours_ago
     OutboundShipment.where('po_name = ? AND created_at < ?', po_code || po_name, 2.days.ago).present?
   end
 

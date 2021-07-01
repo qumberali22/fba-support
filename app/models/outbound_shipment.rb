@@ -318,7 +318,7 @@ class OutboundShipment < ApplicationRecord
     work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
     if on_create_box_status == "Complete" && loose_box && (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
       per_uniq_cost = cost/(box_qty * case_qty)
-      work_orders.last.update(loose_box: false, box_qty: original_work_order.box_qty, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order.box_qty * original_work_order.case_qty)))
+      work_orders.last.update(loose_box: false, box_qty: original_work_order&.box_qty.to_i, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order&.box_qty.to_i * original_work_order.case_qty)))
     end
   end
 
@@ -506,9 +506,9 @@ class OutboundShipment < ApplicationRecord
       "shipped total" => shipped_to_amazon_in_units * workable.cost,
       "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
       "Storage total" => workable.quantity_in_storage * workable.cost,
-      "prep fee" => workable&.prep_fee,
-      "shipping fee" => workable&.ship_fee,
-      "amazon fee" => workable&.fbafee.to_f + workable&.storage_fee.to_f + workable&.commissiionfee.to_f,
+      "prep fee" => workable&.total_prep_fee_for_recon,
+      "shipping fee" => workable&.total_shipping_fee_for_recon,
+      "amazon fee" => workable&.total_amazon_fee_for_recon,
       "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => workable.vendoritem.seller_sku.inventory_cost,
       "total inventory with sales_price" => workable.vendoritem.seller_sku.inventory_price,

@@ -228,11 +228,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def update_shipment_item
     ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:shipment_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
 
-    shipment_item = InboundShipmentItem.find(params[:shipment_item_id])
+    shipment_item = InboundShipmentItem.find_by(id: params[:shipment_item_id])
+    ((render json: {success: false, message: 'Shipment Item Does not Exsit!'}, status: 422); return) if shipment_item.blank?
     ((render json: {success: false, message: 'Quantity must be greater than the previous quantity!'}, status: 422); return) if (shipment_item.quantity_shipped > params[:quantity].to_i)
 
     shipment = shipment_item.inbound_shipment
-    work_order = OutboundShipment.find(params[:stage_id])
+    work_order = OutboundShipment.find_by(id: params[:stage_id])
+    ((render json: {success: false, message: 'Work Order Does not Exsit!'}, status: 422); return) if work_order.blank?
     sku = work_order.vendoritem.seller_sku.sku
     quantity = params[:quantity].to_i
 

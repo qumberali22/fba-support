@@ -581,9 +581,9 @@ class PendingPo < ApplicationRecord
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
-      "prep fee" => prep_fee,
-      "shipping fee" => ship_fee,
-      "amazon fee" => fbafee.to_f + storage_fee.to_f + commissiionfee.to_f,
+      "prep fee" => total_prep_fee_for_recon,
+      "shipping fee" => total_shipping_fee_for_recon,
+      "amazon fee" => total_amazon_fee_for_recon,
       "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => vendoritem.seller_sku.inventory_cost,
       "total inventory with sales_price" => vendoritem.seller_sku.inventory_price,
@@ -602,4 +602,16 @@ class PendingPo < ApplicationRecord
       "total_quantity_received_in_warehouse_cost" => warehouse_received_quantity_in_units * cost
     }
   end
+  def total_prep_fee_for_recon
+    work_orders.by_new_flow.sum(&:in_shipment_quantity) * prep_fee.to_f
+  end
+
+  def total_amazon_fee_for_recon
+    work_orders.by_new_flow.sum(&:in_shipment_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+  end
+
+  def total_shipping_fee_for_recon
+    work_orders.by_new_flow.sum(&:in_shipment_quantity) * 0.3
+  end
+
 end
