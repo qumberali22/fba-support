@@ -136,24 +136,14 @@ class PendingPoIndex < ApplicationRecord
         hash[:confiremd_e_cost] = confiremd_e_cost
         hash[:received_quantity] = received_quantity
         hash[:total_shipped_pack] = total_shipped_pack
-        hash[:total_shipped_pack_to_amz] = total_shipped_pack_to_amz
-        hash[:total_shipped_pack_to_amz_in_units] = total_shipped_pack_to_amz_in_units
         hash[:sku_count] = sku_count
         hash[:missing_quantity] = missing_quantity
         hash[:created_at] = created_at.strftime("%B %d, %Y")
         hash[:inbound_shipments] = inbound_shipments
         hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({ all_info: true }) if opt[:include_pending_po]
         hash[:warehouse] = warehouse
-        hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
         hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
-        hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
-        hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
-        hash[:total_warehouse_pending_quantity] = total_warehouse_pending_quantity
-        hash[:total_warehouse_pending_quantity_in_units] = total_warehouse_pending_quantity_in_units
-        hash[:total_amz_received_quantity] = total_amz_received_quantity
-        hash[:total_amz_received_quantity_in_units] = total_amz_received_quantity_in_units
-        hash[:total_reimbursed] = total_reimbursed
-        hash[:total_on_invoice] = total_on_invoice
+        hash[:invoice_numbers] = invoice_numbers
         # hash[:pending_po] = pending_pos
         # hash[:invoices] = invoices
       end
@@ -164,7 +154,7 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.where.not(invoice_number: nil).map{|p| p.invoice_number}.join(", ")
   end
 
-  def first_received_48_hours_ago?
+  def first_received_48_hours_ago
     OutboundShipment.where('po_name = ? AND created_at < ?', po_code || po_name, 2.days.ago).present?
   end
 
