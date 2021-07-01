@@ -11,7 +11,7 @@ const initialState = {
   },
   invoiceItems: [],
   toUpdateInvoiceItemIdList: [],
-  chargeList: []
+  chargeList: [],
 };
 
 const invoices = (state = initialState, action) => {
@@ -50,7 +50,8 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
-        ...action.payload
+        pendingChanges: true,
+        ...action.payload,
       };
     }
     case 'UPDATE_INVOICE_ITEM_COST_SUCCESS': {
