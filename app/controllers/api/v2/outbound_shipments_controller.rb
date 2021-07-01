@@ -381,6 +381,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           f.write(decoded_string)
         end
         Dir.mkdir("public/#{current_user.id}") unless File.exists?("public/#{current_user.id}")
+
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
             File.open("public/#{current_user.id}/box_labels.pdf", 'wb') do |f|
