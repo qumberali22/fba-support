@@ -896,11 +896,17 @@ class Grid extends React.Component {
   }
 
   setVal = () => {
-    const { invoiceItems } = this.props;
+    const { invoiceItems, updateInvoiceData } = this.props;
+
+    let payload = {
+      shipping_handling_fee: ''
+    }
 
     let estimatedShipping = invoiceItems.reduce((a, b) => (a + b.pack_quantity) , 0)
     estimatedShipping = ( estimatedShipping * 0.3 );
     estimatedShipping = round(estimatedShipping, 2).toFixed(2);
+    payload.shipping_handling_fee = estimatedShipping;
+    updateInvoiceData(payload);
     return estimatedShipping;
   }
 
