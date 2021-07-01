@@ -298,9 +298,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
 
     if user.is_owner?
-      pending_pos = PendingPo.includes(pending_po_index: [vendor: :user]).where.not(invoice_number: [nil, ""]).distinct
+      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).distinct
     else
-      pending_pos = PendingPo.includes(pending_po_index: [vendor: :user]).where.not(invoice_number: [nil, ""]).where(pending_po_indices: {vendors: {users: {id: user.id}}}).distinct
+      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).includes(pending_po_index: [vendor: :user]).where(pending_po_indices: {vendors: {users: {id: user.id}}}).distinct
     end
 
     data_array = []
