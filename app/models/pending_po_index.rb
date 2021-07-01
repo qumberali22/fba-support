@@ -92,7 +92,7 @@ class PendingPoIndex < ApplicationRecord
                                             OR lower(users.email) LIKE lower(:search)
                                             OR lower(tracking_number) LIKE lower(:search)
                                             OR pending_pos.invoice_number Like lower(:search)",
-                                            search: "%#{keyword}%")
+                                            search: "%#{keyword}%").distinct
                                   }
 
   def tracking_attached_notification
