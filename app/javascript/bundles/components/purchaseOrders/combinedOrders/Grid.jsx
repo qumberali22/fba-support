@@ -210,7 +210,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
     },
     {
       headerName: 'User',
-      field: 'user.full_name',
+      field: 'user.name',
       width: 120,
       cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
     },
@@ -460,7 +460,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { data, node } = params;
         const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
-        const { getApprovedData, fetchingApprovedInvoices } = props;
+        const { getApprovedData, fetchingApprovedInvoices, getPendingPos } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
 
@@ -490,7 +490,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   />
                 </Tooltip>
                 <Tooltip title='Sales Confirmation'>
-                  <Button onClick={() => handleViewPdf(data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
+                  <Button onClick={() => handleViewPdf(props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
                     <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                   </Button>
                 </Tooltip>
@@ -509,7 +509,13 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                         })
                       } else {
                         setNodeReference(node);
-                        handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
+                        getPendingPos(pending_po_index_id).then(({ payload }) => {
+                          if (payload) {
+                            const { pending_po_index } = payload || {};
+                            pdfData.pending_pos = pending_po_index
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
+                          }
+                        })
                       }
                     }}
                     size='small'>
@@ -546,13 +552,20 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
 }
 
 const openPendingPoDrawer = (props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node) => {
-  nodeToBeUpdated = node;
-  const { pending_pos, po_name } = data || {};
-  setDrawerExtras({
-    drawerTitle: po_name || 'N/A',
-    pending_pos: pending_pos
-  });
-  setIsPendingPoDrawerOpen(true);
+  const { getPendingPos } = props || {}
+  const { pending_po_index_id, po_name } = data || {}
+  getPendingPos(pending_po_index_id).then(({ payload }) => {
+    if (payload) {
+      const { pending_po_index } = payload || {};
+      nodeToBeUpdated = node;
+      setDrawerExtras({
+        drawerTitle: po_name || 'N/A',
+        pending_pos: pending_po_index
+      });
+      setIsPendingPoDrawerOpen(true);
+
+    }
+  })
 }
 
 
@@ -749,27 +762,35 @@ const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawer
   setCreditSummaryDrawerVisible(true);
 };
 
-const handleViewPdf = (data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
-  const { is_skip_surcharge: isSkipSurcharge } = data;
-  const pdfType = 'salesOrder';
-  nodeToBeUpdated = node;
-  const pendingPoData = {
-    ...data,
-    // order_id: orderIdValue
-  }
-  const { previewPDF, balanceDue } = getPreviewForPDF({
-    pendingPoData,
-    isPdfSimple: false,
-    isSkipSurcharge
-  });
-  setDrawerExtras({
-    ...pendingPoData,
-    balanceDue,
-    pdfType
-  });
-  setNodeReference(node)
-  setInvoicePDF(previewPDF);
-  setIsPdfDrawerVisible(true);
+const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
+  const { is_skip_surcharge: isSkipSurcharge, pending_po_index_id } = data;
+  const { getPendingPos } = props || {};
+  getPendingPos(pending_po_index_id).then(({ payload }) => {
+    if (payload) {
+      const { pending_po_index } = payload || {};
+      const pdfType = 'salesOrder';
+      nodeToBeUpdated = node;
+      data['pending_pos'] = pending_po_index;
+      const pendingPoData = {
+        ...data,
+        // order_id: orderIdValue
+      }
+      const { previewPDF, balanceDue } = getPreviewForPDF({
+        pendingPoData,
+        isPdfSimple: false,
+        isSkipSurcharge
+      });
+      setDrawerExtras({
+        ...pendingPoData,
+        balanceDue,
+        pdfType
+      });
+      setNodeReference(node)
+      setInvoicePDF(previewPDF);
+      setIsPdfDrawerVisible(true);
+    }
+
+  })
 }
 
 const handleDeleteOrder = (data, props) => {
