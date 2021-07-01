@@ -346,6 +346,10 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end
 
+  def re_approve_invoices_count
+    render json: {success: true, re_approved_invoice_count: PendingPoIndex.where(received_after_approval: true, po_for_distro: true).count}, status: 200
+  end
+
   private
 
   def vendor_item_params
