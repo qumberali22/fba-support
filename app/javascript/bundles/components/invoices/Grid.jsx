@@ -158,7 +158,7 @@ class Grid extends React.Component {
       oldValue = parseInt(oldValue, 10);
 
       if (newValue >= 0 && newValue !== oldValue) {
-        params.data.quantity_in_case= newValue;
+        params.data.quantity_in_case = newValue;
         isValueChanged = true;
         updatePackCountOfInvoiceItem({
           id,
@@ -174,13 +174,13 @@ class Grid extends React.Component {
   handlePrepFee = (prep) => {
     const { updateIncludePrepFee } = this.props;
     const { e, data } = prep;
-    const { id } = data; 
+    const { id } = data;
     const { target } = e;
     const { checked } = target;
-    
+
     updateIncludePrepFee({
       id,
-      IncludePrepFee: !checked 
+      IncludePrepFee: !checked
     })
   }
 
@@ -202,7 +202,7 @@ class Grid extends React.Component {
 
   handleShowDrawer = (data) => {
     const { pack_quantity, outbound_shipments } = data;
-    this.setState ({ isDrawerVisible: true, selectedPackQuantity: pack_quantity, outboundShipments:outbound_shipments });
+    this.setState({ isDrawerVisible: true, selectedPackQuantity: pack_quantity, outboundShipments: outbound_shipments });
   }
 
   columnDefinitions = [
@@ -213,7 +213,7 @@ class Grid extends React.Component {
       pinned: 'left',
       filter: "agTextColumnFilter",
       filterParams: {
-        filterOptions:['contains']
+        filterOptions: ['contains']
       }
     },
     {
@@ -222,7 +222,7 @@ class Grid extends React.Component {
       width: 100,
       filter: "agTextColumnFilter",
       filterParams: {
-        filterOptions:['contains']
+        filterOptions: ['contains']
       }
     },
     {
@@ -242,8 +242,8 @@ class Grid extends React.Component {
       filter: false,
       cellRendererFramework: ({ value }) =>
         value
-        ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
-        : <div>N/A</div>
+          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+          : <div>N/A</div>
     },
     {
       headerName: "Vendor",
@@ -323,10 +323,10 @@ class Grid extends React.Component {
         return (
           <div>
             <Checkbox
-            defaultChecked={!include_cost}
-            onChange={(e) => this.handleIncudeCost({ e, data })}
-          >
-          </Checkbox>
+              defaultChecked={!include_cost}
+              onChange={(e) => this.handleIncudeCost({ e, data })}
+            >
+            </Checkbox>
           </div>
         );
       }
@@ -342,10 +342,10 @@ class Grid extends React.Component {
         return (
           <div>
             <Checkbox
-            defaultChecked={!include_prep_fee}
-            onChange={(e) => this.handlePrepFee({ e, data })}
-          >
-          </Checkbox>
+              defaultChecked={!include_prep_fee}
+              onChange={(e) => this.handlePrepFee({ e, data })}
+            >
+            </Checkbox>
           </div>
         );
       }
@@ -360,14 +360,14 @@ class Grid extends React.Component {
 
         return (
           <div style={{ textAlign: 'center' }}>
-            <Tooltip title= "Show Related Pending Pos">
+            <Tooltip title="Show Related Pending Pos">
               <Button
                 key="show"
                 className="primary"
                 style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
                 onClick={() => this.handleShowDrawer(data)}
-                >
-                <Icon type="info-circle" theme="filled"/>
+              >
+                <Icon type="info-circle" theme="filled" />
               </Button>
             </Tooltip>
           </div>
@@ -449,8 +449,8 @@ class Grid extends React.Component {
               className="primary"
               style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
               onClick={() => this.handleRemoveCharge(charge_type)}
-              >
-                <Icon type="delete" theme="filled" />
+            >
+              <Icon type="delete" theme="filled" />
             </Button>
           </div>
         );
@@ -459,80 +459,80 @@ class Grid extends React.Component {
   ];
 
   shipmentColumnDefinitions = [
-      {
-        headerName: 'PO#',
-        field: 'workable.pending_po_index.po_code',
-        width: 120,
-        filter: false,
-        cellRenderer: ({ value, data }) => {
-          return (value || data.workable.pending_po_index.po_name || 'N/A');
-        }
-      },
-      {
-        headerName: 'ASIN',
-        field: 'vendoritem.asin',
-        width: 120,
-        filter: false,
-        cellRendererFramework: ({ value }) =>
-          value
-            ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
-            : <div>N/A</div>
-    },
-      {
-        headerName: 'Pack Count',
-        field: 'ppo_bundle_quantity',
-        width: 120,
-        filter: false,
-        cellRenderer: ({ value }) => {
-          return (value >= 0 ? value : 'N/A');
-        }
-      },
-      {
-        headerName: 'Order ID',
-        field: 'workable.pending_po_index.order_id',
-        width: 120,
-        filter: false,
-        cellRenderer: ({ value }) => {
-          return (value || 'N/A');
-        }
-      },
-      {
-        headerName: "Vendor",
-        field: "vendoritem.vendor",
-        width: 120,
-        filter: false,
-        cellRenderer: ({ value }) => {
-          value = value || 'N/A';
-          return value;
-        },
-      },
-      {
-        headerName: "Seller Sku",
-        field: "vendoritem.seller_sku.sku",
-        width: 120,
-        filter: false,
-        cellRenderer: ({ value }) => {
-          value = value || 'N/A';
-          return value;
-        },
-      },
-      {
-        headerName: "Shipped Quantity",
-        field: "in_shipment_quantity",
-        width: 140,
-        filter: false,
-        cellRenderer: ({ value }) => {
-          value = value || 'N/A';
-          return value;
-        },
-      },
-      {
-        headerName: "Cost",
-        field: "workable.cost",
-        width: 140,
-        filter: false,
-        cellRenderer: ({ value }) => this.formatAmount(value)
+    {
+      headerName: 'PO#',
+      field: 'workable.pending_po_index.po_code',
+      width: 120,
+      filter: false,
+      cellRenderer: ({ value, data }) => {
+        return (value || data.workable.pending_po_index.po_name || 'N/A');
       }
+    },
+    {
+      headerName: 'ASIN',
+      field: 'vendoritem.asin',
+      width: 120,
+      filter: false,
+      cellRendererFramework: ({ value }) =>
+        value
+          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+          : <div>N/A</div>
+    },
+    {
+      headerName: 'Pack Count',
+      field: 'ppo_bundle_quantity',
+      width: 120,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        return (value >= 0 ? value : 'N/A');
+      }
+    },
+    {
+      headerName: 'Order ID',
+      field: 'workable.pending_po_index.order_id',
+      width: 120,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        return (value || 'N/A');
+      }
+    },
+    {
+      headerName: "Vendor",
+      field: "vendoritem.vendor",
+      width: 120,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
+    },
+    {
+      headerName: "Seller Sku",
+      field: "vendoritem.seller_sku.sku",
+      width: 120,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
+    },
+    {
+      headerName: "Shipped Quantity",
+      field: "in_shipment_quantity",
+      width: 140,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
+    },
+    {
+      headerName: "Cost",
+      field: "workable.cost",
+      width: 140,
+      filter: false,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    }
   ];
 
   handleRemoveCharge = (charge_type) => {
@@ -560,7 +560,7 @@ class Grid extends React.Component {
   };
 
   onInvoiceNameChange = (event) => {
-    const { updateInvoiceData } =  this.props;
+    const { updateInvoiceData } = this.props;
     const name = event.target.value;
 
     if (name) {
@@ -575,7 +575,7 @@ class Grid extends React.Component {
   };
 
   handleInvoiceDataUpdate = _.debounce((event, key) => {
-    const { updateInvoiceData } =  this.props;
+    const { updateInvoiceData } = this.props;
 
     let value = event.target.value;
     if (value === '') value = null;
@@ -654,8 +654,8 @@ class Grid extends React.Component {
         <Drawer
           title={'Pending POs'}
           width='60%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
-          style={{marginTop:'55px'}}
+          bodyStyle={{ height: 'calc(100% - 56px - 110px)' }}
+          style={{ marginTop: '55px' }}
           placement='right'
           closable={true}
           mask={false}
@@ -663,11 +663,11 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
-            <strong> Total Shipped Packs: {selectedPackQuantity} </strong>
-            <div
+          <strong> Total Shipped Packs: {selectedPackQuantity} </strong>
+          <div
             className="ag-theme-balham"
             style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
-            >
+          >
             <AgGridReact
               reactNext={true}
               rowSelection="multiple"
@@ -685,27 +685,27 @@ class Grid extends React.Component {
               suppressScrollOnNewData={true}
               defaultColDef={this.defaultColDef}
             />
-            </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                onClick={this.clearLocalState}>
-                Close
+          </div>
+          <div
+            style={{
+              height: '110px',
+              position: 'absolute',
+              bottom: 0,
+              width: '100%',
+              borderTop: '1px solid #e8e8e8',
+              padding: '10px 16px',
+              textAlign: 'right',
+              left: 0,
+              background: '#fff',
+              borderRadius: '0 0 4px 4px',
+            }}>
+            <Button
+              style={{ marginRight: '20px' }}
+              type='primary'
+              onClick={this.clearLocalState}>
+              Close
               </Button>
-            </div>
+          </div>
         </Drawer>
       </div>
     );
@@ -777,7 +777,7 @@ class Grid extends React.Component {
           <Tooltip key="approve" title='Approve Invoice'>
             <Button
               onClick={() => this.showApproveConfirm()}>
-              <Icon type='check-circle'/> Approve
+              <Icon type='check-circle' /> Approve
             </Button>
           </Tooltip>
         );
@@ -786,7 +786,7 @@ class Grid extends React.Component {
       return (
         <Tooltip key="approve" title='Please save changes first !'>
           <Button disabled>
-            <Icon type='check-circle'/> Approve
+            <Icon type='check-circle' /> Approve
           </Button>
         </Tooltip>
       );
@@ -805,7 +805,7 @@ class Grid extends React.Component {
       return (
         <Tooltip key="unapprove" title='Please save changes first !'>
           <Button disabled>
-          <Icon type="close-square" /> Unapprove
+            <Icon type="close-square" /> Unapprove
           </Button>
         </Tooltip>
       );
@@ -819,7 +819,7 @@ class Grid extends React.Component {
       return (
         <Tooltip key="save" title='Update Invoice'>
           <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
-          <Icon type="save" />
+            <Icon type="save" />
             Save Changes
           </Button>
         </Tooltip>
@@ -830,7 +830,7 @@ class Grid extends React.Component {
       return (
         <Tooltip key="save" title="Approved invoice cannot be updated">
           <Button disabled key="saveButton" type="primary">
-          <Icon type="save" />
+            <Icon type="save" />
             Save Changes
           </Button>
         </Tooltip>
@@ -840,7 +840,7 @@ class Grid extends React.Component {
     return (
       <Tooltip key="save" title="Please made some changes to update">
         <Button disabled key="saveButton" type="primary">
-        <Icon type="save" />
+          <Icon type="save" />
           Save Changes
         </Button>
       </Tooltip>
@@ -854,7 +854,7 @@ class Grid extends React.Component {
       return (
         <Tooltip key="email" title='Email Invoice'>
           <Button key="emailButton" onClick={this.emailPDF}>
-          <Icon type="mail" />
+            <Icon type="mail" />
             Email
           </Button>
         </Tooltip>
@@ -864,7 +864,7 @@ class Grid extends React.Component {
     return (
       <Tooltip key="email" title='Please save changes first !'>
         <Button disabled key="emailButton">
-        <Icon type="mail" />
+          <Icon type="mail" />
           Email
         </Button>
       </Tooltip>
@@ -878,7 +878,7 @@ class Grid extends React.Component {
       return (
         <Tooltip key="download" title='Download Invoice'>
           <Button key="downloadButton" onClick={this.downloadPDF}>
-          <Icon type="download" />
+            <Icon type="download" />
             Download
           </Button>
         </Tooltip>
@@ -888,35 +888,20 @@ class Grid extends React.Component {
     return (
       <Tooltip key="download" title='Please save changes first !'>
         <Button disabled key="downloadButton">
-        <Icon type="download" />
+          <Icon type="download" />
           Download
         </Button>
       </Tooltip>
     );
   }
 
-  setVal = () => {
-    const { invoiceItems, updateInvoiceData } = this.props;
-
-    let payload = {
-      shipping_handling_fee: ''
-    }
-
-    let estimatedShipping = invoiceItems.reduce((a, b) => (a + b.pack_quantity) , 0)
-    estimatedShipping = ( estimatedShipping * 0.3 );
-    estimatedShipping = round(estimatedShipping, 2).toFixed(2);
-    payload.shipping_handling_fee = estimatedShipping;
-    updateInvoiceData(payload);
-    return estimatedShipping;
-  }
-
   showInputs = () => {
-    const { invoice } = this.props;
+    const { invoice, default_shipping_fee } = this.props;
 
     if (invoice && invoice.id) {
       const discount = ((invoice.discount === 0) ? '0.00' : invoice.discount);
       const tax_rate = ((invoice.tax_rate === 0) ? '0.00' : invoice.tax_rate);
-      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? this.setVal() : invoice.shipping_handling_fee);
+      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? default_shipping_fee : invoice.shipping_handling_fee);
 
       return (
         <Row gutter={16}>
@@ -968,106 +953,106 @@ class Grid extends React.Component {
     const { invoice, invoiceItems, chargeList } = this.props;
     const showSpinner = !invoice.approval_date;
 
-    const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }}/>;
+    const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }} />;
 
     return (
       <Col span={15} style={{ height: '100%', overflowY: 'auto' }}>
         <Spin id="editInvoiceTemplate" size="large" tip='You cannot edit approved invoice!' indicator={antIcon} spinning={!showSpinner}>
-        <PageHeader
-          style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
-          title="Invoice:"
-          subTitle={<Input
-            key='invoice_name'
-            onChange={this.onInvoiceNameChange}
-            value={invoice.name} />}
-          extra={[
-            <Tooltip key="transport" title='Go to Transport Plan page'>
-              <Button key="transportButton" onClick={this.goToTransport}>
-                <Icon type="car" />
-              </Button>
-            </Tooltip>,
-            <Tooltip key="charge" title='Add New Charge'>
-              <Button key="chargeButton" onClick={this.showModal}>
-                <Icon type="plus-circle" />
+          <PageHeader
+            style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height: '56px' }}
+            title="Invoice:"
+            subTitle={<Input
+              key='invoice_name'
+              onChange={this.onInvoiceNameChange}
+              value={invoice.name} />}
+            extra={[
+              <Tooltip key="transport" title='Go to Transport Plan page'>
+                <Button key="transportButton" onClick={this.goToTransport}>
+                  <Icon type="car" />
+                </Button>
+              </Tooltip>,
+              <Tooltip key="charge" title='Add New Charge'>
+                <Button key="chargeButton" onClick={this.showModal}>
+                  <Icon type="plus-circle" />
                 Custom Charge
               </Button>
-            </Tooltip>,
-            this.showSaveChangesButton()
-          ]}
-        />
-
-        <div
-          className="ag-theme-balham"
-          style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
-        >
-          <AgGridReact
-            reactNext={true}
-            rowSelection="multiple"
-            floatingFilter="true"
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={invoiceItems}
-            rowHeight={30}
-            enableCellTextSelection={true}
-            getRowNodeId={({ id }) => (id)}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            defaultColDef={this.defaultColDef}
+              </Tooltip>,
+              this.showSaveChangesButton()
+            ]}
           />
-        </div>
 
-        <div
-          className="ag-theme-balham"
-          style={{ height: "40%", padding: "5px" }}
-        >
-          <AgGridReact
-            onGridReady={(params) => this.chargeGridApi = params.api}
-            reactNext={true}
-            rowSelection="multiple"
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.chargeListColumnDefinitions}
-            rowData={chargeList}
-            rowHeight={30}
-            enableCellTextSelection={true}
-            getRowNodeId={({ charge_type }) => (charge_type)}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            defaultColDef={this.defaultColDef}
-          />
-        </div>
+          <div
+            className="ag-theme-balham"
+            style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
+          >
+            <AgGridReact
+              reactNext={true}
+              rowSelection="multiple"
+              floatingFilter="true"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={invoiceItems}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => (id)}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+            />
+          </div>
 
-        <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
+          <div
+            className="ag-theme-balham"
+            style={{ height: "40%", padding: "5px" }}
+          >
+            <AgGridReact
+              onGridReady={(params) => this.chargeGridApi = params.api}
+              reactNext={true}
+              rowSelection="multiple"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.chargeListColumnDefinitions}
+              rowData={chargeList}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ charge_type }) => (charge_type)}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+            />
+          </div>
 
-        {this.showInputs()}
+          <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
 
-        {this.state.showChargeModal
-          ? (<Modal
-                title="Add New Charge"
-                visible={this.state.showChargeModal}
-                onOk={this.handleOk}
-                onCancel={this.handleCancel}
-                maskClosable={false}
-              >
-                <div style={{ marginBottom: 16 }}>
-                  <Input key='name' addonBefore="Name: " ref={this.nameInput} />
-                </div>
+          {this.showInputs()}
 
-                <div style={{ marginBottom: 16 }}>
-                  <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
-                </div>
+          {this.state.showChargeModal
+            ? (<Modal
+              title="Add New Charge"
+              visible={this.state.showChargeModal}
+              onOk={this.handleOk}
+              onCancel={this.handleCancel}
+              maskClosable={false}
+            >
+              <div style={{ marginBottom: 16 }}>
+                <Input key='name' addonBefore="Name: " ref={this.nameInput} />
+              </div>
 
-                <div style={{ marginBottom: 16 }}>
-                  <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
-                </div>
-              </Modal>)
-          : (<div/>)
-        }
+              <div style={{ marginBottom: 16 }}>
+                <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1} />
+              </div>
+
+              <div style={{ marginBottom: 16 }}>
+                <Input key='price' addonBefore="Price: " ref={this.priceInput} />
+              </div>
+            </Modal>)
+            : (<div />)
+          }
         </Spin>
       </Col>
     );
@@ -1093,12 +1078,12 @@ class Grid extends React.Component {
                   this.showDownloadButton(),
                   this.showEmailButton()
                 ]}
-                />
-              <iframe src={ previewPDF } type="application/pdf" style={{
-                  overflow: 'auto',
-                  width: '100%',
-                  height: 'calc(100% - 56px)',
-                }} internalinstanceid="30" >
+              />
+              <iframe src={previewPDF} type="application/pdf" style={{
+                overflow: 'auto',
+                width: '100%',
+                height: 'calc(100% - 56px)',
+              }} internalinstanceid="30" >
               </iframe>
             </Col>
           </Row>

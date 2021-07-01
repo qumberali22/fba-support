@@ -31,7 +31,18 @@ export const getInvoice = () => (dispatch, getState) => {
 
       if (!shipment_invoice.approval_date) {
         const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
-        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+        const { invoice } = payload || {};
+        let estimatedShipping = shipment_invoice_items.reduce((a, b) => (a + b.pack_quantity), 0)
+        if (invoice.shipping_handling_fee === 0) {
+          estimatedShipping = (estimatedShipping * 0.3);
+          estimatedShipping = round(estimatedShipping, 2).toFixed(2);
+          payload.invoice = {
+            ...payload.invoice,
+            shipping_handling_fee: parseFloat(estimatedShipping)
+          }
+        }
+
+        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload, default_shipping_fee: estimatedShipping });
       }
 
       notification.error({
