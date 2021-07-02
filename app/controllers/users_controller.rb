@@ -29,7 +29,7 @@ class UsersController < ApplicationController
         set_flash_for_user(updated)
         # redirect_to company_path(@user.company_id)
       else
-        flash[:error] = @user.errors.full_messages.join(", ")
+        flash[:notice] = @user.errors.full_messages.join(", ")
         # redirect_to edit_user_path(@user)
       end
     else
