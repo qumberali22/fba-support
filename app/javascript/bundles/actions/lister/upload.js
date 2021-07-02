@@ -16,17 +16,27 @@ export const submitWalkmartFile = ({ url }) => (dispatch) => {
     }
   })
     .then(({ data }) => {
-      dispatch({
-        type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
-        payload: { fetching: false }
-      });
+      const { success } = data || {};
+      if (success) {
+        dispatch({
+          type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
+          payload: { fetching: false }
+        });
 
-      notification.success({
-        message: 'SUBMIT WALMART FILE',
-        description: data.message,
-        top: 65
-      });
-      return { isSuccess: true };
+        notification.success({
+          message: 'SUBMIT WALMART FILE',
+          description: data.message,
+          top: 65
+        });
+        return { isSuccess: true };
+      } else {
+        notification.error({
+          message: 'SUBMIT WALMART FILE',
+          description: data.message || 'Submit Walmart File Failed',
+          top: 65
+        })
+        return { isSuccess: true }
+      }
     })
     .catch(({ response, message }) => {
       notification.error({
@@ -51,8 +61,41 @@ export const setFetching = ({ fetching }) => (dispatch) => {
   });
 }
 
+export const deleteItem = (listing_sku, userId) => (dispatch) => {
+  dispatch({ type: 'DELETE_ITEM_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/remove_walmart_item`,
+    data: {
+      listing_sku,
+      sales_support_user_id: userId
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'DELETE_ITEM_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'DELETE ITEM',
+        description: message || 'Delete Item Failed',
+        top: 65
+      })
+      return dispatch({ type: 'DELETE_ITEM_FAILED' });
+    }
+  }).catch((error) => {
+    const { response, message } = error || {}
+    notification.error({
+      message: 'DELETE ITEM',
+      description: message || response.message || 'Delete Item Failed',
+      top: 65
+    })
+    return dispatch({ type: 'DELETE_ITEM_FAILED' })
+  })
+}
+
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination } = getState().upload;
+  const { pagination, search_term } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
@@ -64,6 +107,7 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
+      search_term: search_term || ''
     }
   }).then(({ data }) => {
     if (data) {
@@ -88,4 +132,8 @@ export const setPageNum = (page_num) => (dispatch) => {
 
 export const setPerPage = (per_page) => (dispatch) => {
   dispatch({ type: 'SET_PER_PAGE', payload: { per_page } })
+}
+
+export const keywordFilter = (value) => (dispatch) => {
+  dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
 }

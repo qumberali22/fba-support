@@ -145,7 +145,17 @@ class ProfitableMatchesGrid extends Component {
       width: 120,
       cellRendererFramework: ({ value }) => value ? <div style={{ textAlign: 'center' }}><Icon type="check" /></div> : <div style={{ textAlign: 'center' }}><Icon type="close" /></div>
     },
-
+    {
+      headerName: 'Category',
+      field: 'category',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Sub-Category',
+      field: 'sub_category',
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
     {
       headerName: 'Actions',
       width: 200,
@@ -247,7 +257,7 @@ class ProfitableMatchesGrid extends Component {
       const file_name = info.file.name.split('.')
       let fileList = [...info.fileList];
       fileList = fileList.splice(0, 1);
-      this.setState({ fileList, file_name: `lister_${file_name[0]}-${file_id}` });
+      this.setState({ fileList, file_name: `lister_${file_name[0]}-${file_id}.json` });
       message.config({ top: 65 });
       this.fileUploadtoS3(fileList);
     }
@@ -420,6 +430,7 @@ class ProfitableMatchesGrid extends Component {
                           showSearch
                           optionFilterProp='children'
                           placeholder="SourceUrl"
+                          getPopupContainer={trigger => trigger.parentNode}
                         >
                           {columnOptions}
                         </Select>

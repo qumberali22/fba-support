@@ -6,14 +6,15 @@ class GlobalReadReportWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(user_id = nil)
-    users = User.where(mws_key_valid: true)
 
-    unless user_id.nil?
-      users = users.where(id: user_id)
-    end
+    users = if user_id.present?
+              User.joins(:qb_subscriptions).where(id: user_id)
+            else
+              User.joins(:qb_subscriptions).where(mws_key_valid: true)
+            end
 
     users.each do |user|
-      vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)
+      #vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)
 
       report = user.mws_report_requests.readable_listed.where(report_type: '_GET_MERCHANT_LISTINGS_ALL_DATA_').last
 

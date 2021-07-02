@@ -71,67 +71,126 @@ class SaveMwsReportData < BaseService
   end
 
   def flat_file_all_orders_data_by_order_date(csv_rows)
+    orders_records = []
+    order_items_records = []
+    order_columns = [:id, :merchant_order_id, :purchase_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status]
+    order_items_columns = [:mws_order_id, :seller_sku_id, :product_name, :sku, :asin, :item_status, :quantity, :currency, :item_price, :item_tax, :shipping_price, :shipping_tax, :gift_wrap_price, :gift_wrap_tax, :item_promotion_discount, :ship_promotion_discount, :promotion_ids]
     csv_rows.each do |row|
       order = @current_user.mws_orders.where(amazon_order_id: row['amazon-order-id'].to_s).first_or_create
-      if update_order(order: order, report_row: row)
-        update_order_item(order: order, report_row: row, report_hash: csv_rows)
-      end
+      next if order.nil?
+      #shipped_date = order_shipped_date(row['purchase-date'], row['amazon-order-id'].to_s)
+      orders_records << {
+        id: order.id,
+        merchant_order_id: row['merchant-order-id'].to_s,
+        purchase_date: Time.parse(row['purchase-date']),
+        #shipped_date: shipped_date,
+        last_updated_date: Time.parse(row['last-updated-date']),
+        order_status: row['order-status'].to_s,
+        fulfillment_channel: row['fulfillment-channel'].to_s,
+        sales_channel: row['sales-channel'].to_s,
+        order_channel: row['order-channel'].to_s,
+        url: row['url'].to_s,
+        ship_service_level: row['ship-service-level'].to_s,
+        ship_city: row['ship-city'].to_s,
+        ship_state: row['ship-state'].to_s,
+        ship_postal_code: row['ship-postal-code'].to_s,
+        ship_country: row['ship-country'].to_s,
+        reconcile_status: 'pending'
+      }
+
+      sku = row['sku'].to_s
+      seller_sku = @current_user.seller_skus.where(sku: sku).first_or_create
+      # order_item = order.mws_order_items.where(seller_sku_id: seller_sku.id).first_or_create
+      # next if order_item.nil?
+
+      item_hash = csv_rows.select { |item| item['amazon-order-id'] == order.amazon_order_id && item['sku'] == sku }
+      order_items_records << {
+        mws_order_id: order.id,
+        seller_sku_id: seller_sku.id,
+        product_name: row['product-name'].to_s,
+        sku: sku,
+        asin: row['asin'].to_s,
+        item_status: row['item-status'].to_s,
+        quantity: item_hash.map { |item| item['quantity'].to_i }.sum,
+        currency: row['currency'].to_s,
+        item_price: item_hash.map { |item| item['item-price'].to_f }.sum,
+        item_tax: row['item-tax'].to_f,
+        shipping_price: row['shipping-price'].to_f,
+        shipping_tax: row['shipping-tax'].to_f,
+        gift_wrap_price: row['gift-wrap-price'].to_f,
+        gift_wrap_tax: row['gift-wrap-tax'].to_f,
+        item_promotion_discount: row['item-promotion-discount'].to_f,
+        ship_promotion_discount: row['ship-promotion-discount'].to_f,
+        promotion_ids: row[30].to_s
+      }
+    end
+    orders_records.each_slice(300) do |order_batch|
+      MwsOrder.import(order_columns, order_batch, on_duplicate_key_update: [:merchant_order_id, :purchase_date, :last_updated_date, :order_status, :fulfillment_channel, :sales_channel, :order_channel, :url, :ship_service_level, :ship_city, :ship_state, :ship_postal_code, :ship_country, :reconcile_status])
+    end
+
+    order_items_records.each_slice(100) do |order_items_batch|
+      MwsOrderItem.import(order_items_columns, order_items_batch, on_duplicate_key_update: [:product_name, :sku, :asin, :item_status, :quantity, :currency, :item_price, :item_tax, :shipping_price, :shipping_tax, :gift_wrap_price, :gift_wrap_tax, :item_promotion_discount, :ship_promotion_discount, :promotion_ids])
     end
     @total_count = csv_rows.count
   end
 
-  def update_order(order:, report_row:)
-    return unless order
+  def order_shipped_date(purchase_date, amazon_order_id)
+    created_after = (purchase_date.to_time - 1.minute).to_time.iso8601
+    created_before = (purchase_date.to_time + 1.minute).to_time.iso8601
+    retries = 0
+    begin
+      client = MWS.orders(
+        merchant_id: @current_user.seller_id,
+        aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+        marketplace: ENV['MARKETPLACE_ID'],
+        aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+        auth_token: @current_user.mws_access_token)
 
-    order.update_attributes(
-      merchant_order_id: report_row['merchant-order-id'].to_s,
-      purchase_date: Time.parse(report_row['purchase-date']),
-      last_updated_date: Time.parse(report_row['last-updated-date']),
-      order_status: report_row['order-status'].to_s,
-      fulfillment_channel: report_row['fulfillment-channel'].to_s,
-      sales_channel: report_row['sales-channel'].to_s,
-      order_channel: report_row['order-channel'].to_s,
-      url: report_row['url'].to_s,
-      ship_service_level: report_row['ship-service-level'].to_s,
-      ship_city: report_row[26].to_s,
-      ship_state: report_row[27].to_s,
-      ship_postal_code: report_row[28].to_s,
-      ship_country: report_row[29].to_s,
-      reconcile_status: 'pending'
-    )
-  end
-
-  def update_order_item(order:, report_row:, report_hash:)
-    sku = report_row['sku'].to_s
-    seller_sku = @current_user.seller_skus.where(sku: sku).first_or_create
-    order_item = order.mws_order_items.where(seller_sku_id: seller_sku.id).first_or_create
-    return unless order_item
-
-    item_hash = report_hash.select { |item| item['amazon-order-id'] == order.amazon_order_id && item['sku'] == sku }
-    order_item.update(
-      product_name: report_row['product-name'].to_s,
-      sku: sku,
-      asin: report_row['asin'].to_s,
-      item_status: report_row['item-status'].to_s,
-      quantity: item_hash.map { |item| item['quantity'].to_i }.sum,
-      currency: report_row['currency'].to_s,
-      item_price: item_hash.map { |item| item['item-price'].to_f }.sum,
-      item_tax: report_row['item-tax'].to_f,
-      shipping_price: report_row['shipping-price'].to_f,
-      shipping_tax: report_row['shipping-tax'].to_f,
-      gift_wrap_price: report_row['gift-wrap-price'].to_f,
-      gift_wrap_tax: report_row['gift-wrap-tax'].to_f,
-      item_promotion_discount: report_row['item-promotion-discount'].to_f,
-      ship_promotion_discount: report_row['ship-promotion-discount'].to_f,
-      promotion_ids: report_row[30].to_s
-    )
+      response = client.list_orders(client.marketplace.id, created_after: created_after, created_before: created_before).parse
+      orders = response["Orders"]["Order"].is_a?(Array) ? response["Orders"]["Order"] : [response["Orders"]["Order"]]
+      shipped_date = orders.find{|order| order["AmazonOrderId"] == amazon_order_id}["LatestShipDate"].to_datetime
+      sleep(3)
+    rescue Exception => e
+      puts e.message
+      retries += 1
+      retry if retries <= 1
+      shipped_date = nil
+    end
+    shipped_date
   end
 
   def fba_fulfillment_removal_order_detail(csv_rows)
+    fba_fulfillment_removal_order_detail_recrods = []
+    columns = [:id, :request_date, :order_id, :order_type, :order_status, :last_updated_date,
+               :sku, :fnsku, :disposition, :requested_quantity, :cancelled_quantity,
+               :disposed_quantity, :shipped_quantity, :in_process_quantity, :removal_fee, :currency]
     csv_rows.each do |row|
-      fr_data = format_row(row)
-      record = @current_user.fba_fulfillment_removal_order_details.where(sku: fr_data.delete('sku'), order_id: fr_data.delete('order_id')).first_or_create
-      record.update_columns(fr_data)
+      record = @current_user.fba_fulfillment_removal_order_details.where(sku: row['sku'], order_id: row['order-id']).first_or_create
+      next if record.blank?
+
+      fba_fulfillment_removal_order_detail_recrods << {
+        id: record.id,
+        request_date: row["request-date"].to_datetime,
+        order_id: row["order-id"],
+        order_type: row["order-type"],
+        order_status: row["order-status"],
+        last_updated_date: row["last-updated-date"].to_datetime,
+        sku:  row["sku"],
+        fnsku: row["fnsku"],
+        disposition: row["disposition"],
+        requested_quantity: row["requested-quantity"],
+        cancelled_quantity: row["cancelled-quantity"],
+        disposed_quantity: row["disposed-quantity"],
+        shipped_quantity: row["shipped-quantity"],
+        in_process_quantity: row["in-process-quantity"],
+        removal_fee: row["removal-fee"],
+        currency: row["currency"]
+      }
+    end
+    fba_fulfillment_removal_order_detail_recrods.each_slice(300) do |removal_orders_batch|
+      FbaFulfillmentRemovalOrderDetail.import(columns, removal_orders_batch, on_duplicate_key_update: [:request_date, :order_id, :order_type, :order_status, :last_updated_date,
+                                                                                   :sku, :fnsku, :disposition, :requested_quantity, :cancelled_quantity,
+                                                                                   :disposed_quantity, :shipped_quantity, :in_process_quantity, :removal_fee, :currency])
     end
     @total_count = csv_rows.count
   end

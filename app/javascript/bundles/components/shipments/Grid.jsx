@@ -355,6 +355,7 @@ class Grid extends React.Component {
         defaultValue='SHOW ALL'
         key='4'
         maxTagTextLength={10}
+        getPopupContainer={trigger => trigger.parentNode}
         showSearch
         optionFilterProp='children'
         style={{ width: '139px', marginRight: 5 }}
@@ -369,6 +370,7 @@ class Grid extends React.Component {
         <Select
           key='5'
           showSearch
+          getPopupContainer={trigger => trigger.parentNode}
           allowClear
           optionFilterProp="label"
           style={{ width: '200px', height: '30px' }}

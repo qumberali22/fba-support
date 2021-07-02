@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -9,6 +9,7 @@ import moment from 'moment';
 import upload from '../../actions/utils/uploadJsonToS3';
 
 const { Option } = Select;
+const { Group } = Input;
 message.config({ top: 60 });
 
 class UploadForm extends React.Component {
@@ -125,7 +126,9 @@ class UploadForm extends React.Component {
               this.clearFieldsAndFileData();
             })
           },
-          onError: (data) => console.log('......', data)
+          onError: (data) => {
+            setFetching({ fetching: false })
+          }
         });
 
         if (error) {
@@ -196,6 +199,14 @@ class UploadForm extends React.Component {
     return value;
   }
 
+  removeItem = (listing_sku, userId) => {
+    const { deleteItem, getDataForGrid, currentUser } = this.props || {}
+    const { id } = currentUser;
+    deleteItem(listing_sku, userId).then(() => {
+      getDataForGrid(id)
+    })
+  }
+
   columnDefinitions = [
     {
       headerName: 'Id',
@@ -256,6 +267,34 @@ class UploadForm extends React.Component {
       field: 'listing_status',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Actions',
+      width: 100,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: ({ node }) => {
+        const { currentUser } = this.props || {};
+        const { id } = currentUser || {};
+        const { data } = node || {};
+        const { listing_sku, listing_status } = data || {};
+        return (
+          <Group>
+            {
+              listing_status === 'pending' ? null :
+                <Tooltip title="Remove Item">
+                  <Button
+                    size="small"
+                    onClick={() => this.removeItem(listing_sku, id)}
+                  >
+                    <Icon type='delete' />
+                  </Button>
+                </Tooltip>
+            }
+          </Group>
+        )
+      }
+
     }
   ]
 
@@ -292,6 +331,14 @@ class UploadForm extends React.Component {
     }
     this.setState({ source_type: excludedList });
   }
+
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
+    const { keywordFilter, getDataForGrid, setPageNum, currentUser } = this.props;
+    const { id } = currentUser || {};
+    keywordFilter(value);
+    setPageNum(1)
+    getDataForGrid(id)
+  }, 500)
 
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
@@ -354,6 +401,7 @@ class UploadForm extends React.Component {
                             })(
                               <Select
                                 style={{ width: '100%' }}
+                                getPopupContainer={trigger => trigger.parentNode}
                                 allowClear
                                 showSearch
                                 optionFilterProp='children'
@@ -377,6 +425,7 @@ class UploadForm extends React.Component {
                             })(
                               <Select
                                 allowClear
+                                getPopupContainer={trigger => trigger.parentNode}
                                 showSearch
                                 optionFilterProp='children'
                                 onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
@@ -404,6 +453,16 @@ class UploadForm extends React.Component {
               </div>
             </div>
           </div>
+        </div>
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Input
+            placeholder="Search Keyword"
+            style={{ width: '20rem', marginRight: 20 }}
+            onChange={(e) => {
+              e.persist();
+              this.setKeywordFilter(e)
+            }}
+          />
         </div>
         <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>

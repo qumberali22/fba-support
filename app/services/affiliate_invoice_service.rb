@@ -65,22 +65,28 @@ class AffiliateInvoiceService
 
     # Sheet 2
     @query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
-    sheet_2.add_row ["Charge Type", "Amount", "Sku"], b: true, sz: 15, a: true
+    sheet_2.add_row ["Charge Type", "Amount", "Sku", "Units", "Description", "Date", "Original Cost", "Profit"], b: true, sz: 15, a: true
     transaction_charges = []
     # Financial Events in which Order id does not exist but SellerSku exist
     financial_events_without_order_with_sku = affiliate.financial_events.where(amazon_order_id: nil).where.not(seller_sku_id: nil).where(@query)
-    financial_events_without_order_with_sku.each do |event|
-      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, seller_sku: event.seller_sku&.sku, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
+    financial_events_without_order_with_sku.where(transaction_type: "AdjustmentEventList").each do |event|
+      cost = event.quantity.to_i * event.seller_sku&.pack_cost
+      cost = cost * -1 if event.amount.to_f < 0
+      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, sku: event.seller_sku&.sku, units: event.quantity, description: event.seller_sku&.item_description.to_s, date: event.posted_date&.strftime("%Y/%m/%d"), original_cost: event.seller_sku&.cost, profit: event.amount.to_f - cost, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
     end
+    financial_events_without_order_with_sku.where.not(transaction_type: "AdjustmentEventList").each do |event|
+      transaction_charges << {transaction_type: transaction_type(event.transaction_type), amount: event.amount.to_f, profit: event.amount.to_f, sku: event.seller_sku&.sku, fulfillment_channel: fulfillment_channel(event.seller_sku&.fulfillment_channel)}
+    end
+
     affiliate.financial_events.where(amazon_order_id: nil, seller_sku_id: nil).where(@query).group(:transaction_type).select(AMOUNT_TOTAL_SQL).each do |e|
-      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount].to_f, seller_sku_id: nil, fulfillment_channel: "FBA"}
+      transaction_charges << {transaction_type: transaction_type(e[:transaction_type]), amount: e[:total_amount].to_f, profit: e[:total_amount].to_f, fulfillment_channel: "FBA"}
     end
     # Financial Events in which both exist
     transaction_charges.each do |t_charge|
-      sheet_2.add_row [t_charge[:transaction_type], t_charge[:amount].to_f.round(2), t_charge[:seller_sku]]
+      sheet_2.add_row [t_charge[:transaction_type], t_charge[:amount].to_f.round(2), t_charge[:sku], t_charge[:units], t_charge[:description], t_charge[:date], t_charge[:original_cost], t_charge[:profit]]
     end
-    transaction_charges_by_amazon = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:amount]}.round(2)
-    transaction_charges_by_merchant = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:amount]}.round(2)
+    transaction_charges_by_amazon = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:profit]}.round(2)
+    transaction_charges_by_merchant = transaction_charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:profit]}.round(2)
 
     #Sheet 1
     total_stats = []
@@ -117,7 +123,7 @@ class AffiliateInvoiceService
     sheet_1.add_row ["Prep and Pack Fee", 0.0, (total_stats[7].to_f * -1).round(2)], b: true, sz: 15, a: true
     sheet_1.add_row ["Other Account Charges", transaction_charges_by_merchant, transaction_charges_by_amazon], b: true, sz: 15, a: true
     sheet_1.add_row ["Total Profit", (total_stats_fulfilled_by_merchant[6].to_f + transaction_charges_by_merchant + amazon_financial_total_without_sku_by_merchant).round(2), (total_stats_fulfilled_by_amazon[6].to_f + transaction_charges_by_amazon + amazon_financial_total_without_sku_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)).round(2)], b: true, sz: 15, a: true
-    sheet_1.add_row ["Sales Support", (((total_stats_fulfilled_by_merchant[6].to_f + transaction_charges_by_merchant + amazon_financial_total_without_sku_by_merchant) * 0.3).round(2)), ((total_stats_fulfilled_by_amazon[6].to_f + transaction_charges_by_amazon + amazon_financial_total_without_sku_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)) * 0.3).round(2) ], b: true, sz: 15, a: true
+    sheet_1.add_row ["Sales Support", (((total_stats_fulfilled_by_merchant[6].to_f + transaction_charges_by_merchant + amazon_financial_total_without_sku_by_merchant) * (affiliate.profit_percentage * 0.01)).round(2)), ((total_stats_fulfilled_by_amazon[6].to_f + transaction_charges_by_amazon + amazon_financial_total_without_sku_by_amazon - (pallet_charges.to_f + shipping_handling_charges.to_f)) * (affiliate.profit_percentage * 0.01)).round(2) ], b: true, sz: 15, a: true
     sheet_1.add_row ["", "", "", ""]
 
     headers = ["Order Id", "Order Type", "Sku", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Amazon Financials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep and Pack Fee", "Profit", "30\% profit"]
@@ -125,12 +131,12 @@ class AffiliateInvoiceService
 
     user_skus.each do |skue|
       skue[:orders].each do |order|
-        sheet_1.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], skue[:fulfillment_channel], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * 0.3]
+        sheet_1.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], skue[:fulfillment_channel], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * affiliate.profit_percentage * 0.01]
       end
     end
 
     File.write(save_path, xlsx_package.to_stream.read)
-    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_latest_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
 

@@ -149,7 +149,6 @@ class GenerateFileOutputService
     output_file_name = "Recon.xlsx"
     output_file_url = "#{directory_path}/#{output_file_name}"
 
-    headers = PendingPo::HEADERS_FOR_RECON
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -159,22 +158,138 @@ class GenerateFileOutputService
       pending_pos = pending_po_index.pending_pos.joins(vendoritem: [seller_sku: :vendorasin])
       next if pending_pos.blank?
 
-      pending_pos.uniq.each do |pending_po|
+      pending_pos.uniq.each_with_index do |pending_po, index|
         work_orders = pending_po.work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).distinct
         if work_orders.present?
           work_orders.each do |work_order|
             order_row = work_order.export_for_xlsx
+            order_row["CREDIT CHARGE"] = nil unless index.zero?
             data_array << order_row if order_row.present?
           end
         else
           po_row = pending_po.export_for_xlsx
+          po_row["CREDIT CHARGE"] = nil unless index.zero?
           data_array << po_row if po_row.present?
         end
       end
     end
 
-    work_book.add_worksheet(name: "Purchase Orders Recon Details") do |sheet|
+    work_book.add_worksheet(name: "PO Recon Totals") do |sheet|
+
       work_book.styles.fonts.first.name = 'Calibri'
+      headers = ["PO Date", "PO #", "Vendor", "CC CHARGE", "Total PO Units", "Total PO Bundle", "Total PO Amount",
+                 "Total Invoice Units", "Total Invoice Bundle", "Total Invoice Amount", "Total Recieved Units",
+                 "Total Recieved Bundle", "Total Recieved Amount", "Total Shipped Units", "Total Shipped Bundle",
+                 "Shipped Total", "Total RECEIVED Units @ AMAZON", "Total RECEIVED Bundles @ AMAZON", "Amazon Total",
+                 "SHIPMENTS", "Amazon Credit", "Vendor Credit"]
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+
+      pending_po_indexes.each do |pending_po_index|
+        row = sheet.add_row ({
+          "PO Date": pending_po_index.created_at.strftime("%d/%m/%Y"),
+          "PO#": pending_po_index.po_code,
+          "Vendor": pending_po_index.vendor&.name,
+          "CC CHARGE": pending_po_index.credit_charge,
+          "Total PO Units": pending_po_index.order_qty,
+          "Total PO Bundle": pending_po_index.order_qty_in_bundle,
+          "Total PO Amount": pending_po_index.order_cost,
+          "Total Invoice Units": pending_po_index.total_on_invoice,
+          "Total Invoice Bundle": pending_po_index.total_on_invoice_in_bundle,
+          "Total Invoice Amount": pending_po_index.invoice_cost,
+          "Total Recieved Units": pending_po_index.total_warehouse_received_quantity_in_units,
+          "Total Recieved Bundle": pending_po_index.total_warehouse_received_quantity,
+          "Total Recieved Amount": pending_po_index.warehouse_received_cost_in_units,
+          "Total Shipped Units": pending_po_index.total_shipped_to_amz_in_units,
+          "Total Shipped Bundle": pending_po_index.total_shipped_to_amz_in_bundles,
+          "Shipped Total": pending_po_index.total_shipped_to_amz_cost,
+          "Total RECEIVED Units @ AMAZON": pending_po_index.total_amz_received_quantity_in_units,
+          "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
+          "Amazon Total": pending_po_index.amz_received_cost_in_units,
+          "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_f },
+          "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit }
+        }.values), types: [nil, :string]
+      end
+    end
+
+    work_book.add_worksheet(name: "PO Recon Total+AMZ Inventory") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      headers = ["PO Date", "PO #", "Vendor", "CC CHARGE", "Total PO Units", "Total PO Bundle", "Total PO Amount",
+                 "Total Invoice Units", "Total Invoice Bundle", "Total Invoice Amount", "Total Recieved Units",
+                 "Total Recieved Bundle", "Total Recieved Amount", "Total Shipped Units", "Total Shipped Bundle",
+                 "Shipped Total", "Total RECEIVED Units @ AMAZON", "Total RECEIVED Bundles @ AMAZON", "Amazon Total",
+                 "SHIPMENTS", "Amazon Credit", "Vendor Credit", "Total Inventory in Bundle", "Total Inventory Cost",
+                 "Total Inventory with Sales Price", "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount",
+                 "Missing Inventroy From Amazon", "Missing Inventroy From Amazon with cost",
+                 "Missing Inventroy From Amazon with sales price", "Amazon Fee",
+                 "Shipping Fee", "Prep Fee"]
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+
+      pending_po_indexes.each do |pending_po_index|
+        row = sheet.add_row ({
+          "PO Date": pending_po_index.created_at.strftime("%d/%m/%Y"),
+          "PO#": pending_po_index.po_code,
+          "Vendor": pending_po_index.vendor&.name,
+          "CC CHARGE": pending_po_index.credit_charge,
+          "Total PO Units": pending_po_index.order_qty,
+          "Total PO Bundle": pending_po_index.order_qty_in_bundle,
+          "Total PO Amount": pending_po_index.order_cost,
+          "Total Invoice Units": pending_po_index.total_on_invoice,
+          "Total Invoice Bundle": pending_po_index.total_on_invoice_in_bundle,
+          "Total Invoice Amount": pending_po_index.invoice_cost,
+          "Total Recieved Units": pending_po_index.total_warehouse_received_quantity_in_units,
+          "Total Recieved Bundle": pending_po_index.total_warehouse_received_quantity,
+          "Total Recieved Amount": pending_po_index.warehouse_received_cost_in_units,
+          "Total Shipped Units": pending_po_index.total_shipped_to_amz_in_units,
+          "Total Shipped Bundle": pending_po_index.total_shipped_to_amz_in_bundles,
+          "Shipped Total": pending_po_index.total_shipped_to_amz_cost,
+          "Total RECEIVED Units @ AMAZON": pending_po_index.total_amz_received_quantity_in_units,
+          "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
+          "Amazon Total": pending_po_index.amz_received_cost_in_units,
+          "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_f },
+          "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit },
+          "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
+          "Total Inventory Cost": pending_po_index.total_inventory_cost.round(2),
+          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price.round(2),
+          "Total Sold in Bundles": pending_po_index.total_sold,
+          "Total Sold Cost": pending_po_index.total_sold_cost.round(2),
+          "Total Sales Amount": pending_po_index.total_sales_amount.round(2),
+          "Missing Inventroy From Amazon": pending_po_index.total_missing_inventory_from_amz,
+          "Missing Inventroy From Amazon with cost": pending_po_index.total_missing_inventory_from_amz_cost.round(2),
+          "Missing Inventroy From Amazon with sales price": pending_po_index.total_missing_inventory_from_amz_sales_price.round(2),
+          "Amazon Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_amazon_fee_for_recon }.round(2),
+          "Shipping Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_shipping_fee_for_recon }.round(2),
+          "Prep Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_prep_fee_for_recon }.round(2),
+        }.values), types: [nil, :string]
+      end
+    end
+
+    work_book.add_worksheet(name: "PO ASIN Detailed with Shipments") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      headers = PendingPo::HEADERS_FOR_RECON
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
@@ -196,7 +311,7 @@ class GenerateFileOutputService
           row = sheet.add_row ({
               "SKU Status" => item_wise_data_item.first["SKU Status"],
               "INVOICE NUMBER" => item_wise_data_item.first["INVOICE NUMBER"],
-              "CREDIT CHARGE" => (sub_item.sum{|item| item["CREDIT CHARGE"]} if index == 0),
+              "CREDIT CHARGE" => (item_wise_data_item.first["CREDIT CHARGE"] if index == 0 ),
               "Date" => item_wise_data_item.first["Date"],
               "PO#" => item_wise_data_item.first["PO#"],
               "Vendor" => item_wise_data_item.first["Vendor"],
@@ -208,14 +323,19 @@ class GenerateFileOutputService
               "Unit Price" => item_wise_data_item.first["Unit Price"],
               "Bundle" => item_wise_data_item.first["Bundle"],
               "Total order QTY" => ((sub_item.first["Total order QTY"]) if index == 0),
+              "Total PO Bundle" => ((sub_item.first["Total order QTY in Bundles"]) if index == 0),
               "Total On Invoice QTY" => ((sub_item.first["Total On Invoice QTY"]) if index == 0),
+              "Total Invoice Bundle" => ((sub_item.first["Total On Invoice QTY in Bundles"]) if index == 0),
               "Total Units Received To Warehouse" => item_wise_data_item.sum{|item| item["Total Units Received To Warehouse"].to_i},
+              "Total Recieved Bundle" => item_wise_data_item.sum{|item| item["Total Received Bundles To Warehouse"].to_i},
               "Vendor Missing Units" => ((sub_item.first["Total On Invoice QTY"].to_i - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) if index == 0),
+              "Total Vendor Missing Bundle" => ((sub_item.first["Total On Invoice QTY in Bundles"].to_i - sub_item.sum{|item| item["Total Received Bundles To Warehouse"].to_i}) if index == 0),
               "Vendor Missing Total Price" => (((sub_item.first["Total On Invoice QTY"].to_f - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) * sub_item.first["Unit Price"].to_f) if index == 0),
               "Corrective action" => item_wise_data_item.first["Corrective action"],
               "Total Units shipped to amazon" => item_wise_data_item.sum{|item| item["Total Units shipped to amazon"]},
               "Bundles shipped to Amazon" => item_wise_data_item.sum{|item| item["Bundles shipped to Amazon"]},
               "Warehouse Missing Units" => item_wise_data_item.sum{|item| item["Warehouse Missing Units"]},
+              "Warehouse Missing Bundle" => item_wise_data_item.sum{|item| item["Warehouse Missing Bundle"]},
               "Warehouse Mising Total Price" => item_wise_data_item.sum{|item| item["Warehouse Mising Total Price"]},
               "FBA SHIPMENT #" => item_wise_data_item.first["FBA SHIPMENT #"],
               "Total Units Received to Amazon" => item_wise_data_item.first["Total Units Received to Amazon"],
@@ -229,6 +349,7 @@ class GenerateFileOutputService
               "Storage Units" => item_wise_data_item.sum{|item| item["Storage Units"]},
               "Vendor Credit" => item_wise_data_item.first["Vendor Credit"].to_f,
               "Amazon Credit" => item_wise_data_item.first["Amazon Credit"].to_f,
+              "order total" => (sub_item.first["order total"].to_f if index == 0),
               "invoice total" => (sub_item.first["invoice total"].to_f if index == 0),
               "received total" => item_wise_data_item.sum{|item| item["received total"]}.to_f,
               "shipped total" => item_wise_data_item.sum{|item| item["shipped total"]}.to_f,
@@ -239,8 +360,9 @@ class GenerateFileOutputService
       end
     end
 
-    work_book.add_worksheet(name: "Purchase Orders Recon Totals") do |sheet|
+    work_book.add_worksheet(name: "PO Recon ASINs") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
+      headers = PendingPo::HEADERS_FOR_RECON
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
@@ -254,13 +376,13 @@ class GenerateFileOutputService
         pane.active_pane = :bottom_right
       end
       grouped_data = data_array.group_by { |d| d.values_at("Item ID")}
-      grouped_data.keys.each do |grouped_item|
+      grouped_data.keys.each_with_index do |grouped_item, group_index|
         sub_item = grouped_data[grouped_item]
         uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => sub_item.sum{|item| item["CREDIT CHARGE"]},
+        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],
@@ -272,14 +394,19 @@ class GenerateFileOutputService
         "Unit Price" => sub_item.first["Unit Price"],
         "Bundle" => sub_item.first["Bundle"],
         "Total order QTY" => (sub_item.first["Total order QTY"]),
+        "Total PO Bundle" => (sub_item.first["Total order QTY in Bundles"]),
         "Total On Invoice QTY" => (sub_item.first["Total On Invoice QTY"]),
+        "Total Invoice Bundle" => (sub_item.first["Total On Invoice QTY in Bundles"]),
         "Total Units Received To Warehouse" => sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i},
+        "Total Recieved Bundle" => sub_item.sum{|item| item["Total Received Bundles To Warehouse"].to_i},
         "Vendor Missing Units" => (sub_item.first["Total On Invoice QTY"].to_i - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}),
+        "Total Vendor Missing Bundle" => (sub_item.first["Total On Invoice QTY in Bundles"].to_i - sub_item.sum{|item| item["Total Received Bundles To Warehouse"].to_i}),
         "Vendor Missing Total Price" => ((sub_item.first["Total On Invoice QTY"].to_f - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) * sub_item.first["Unit Price"].to_f),
         "Corrective action" => sub_item.first["Corrective action"],
         "Total Units shipped to amazon" => sub_item.sum{|item| item["Total Units shipped to amazon"]},
         "Bundles shipped to Amazon" => sub_item.sum{|item| item["Bundles shipped to Amazon"]},
         "Warehouse Missing Units" => sub_item.sum{|item| item["Warehouse Missing Units"]},
+        "Warehouse Missing Bundle" => sub_item.sum{|item| item["Warehouse Missing Bundle"]},
         "Warehouse Mising Total Price" => sub_item.sum{|item| item["Warehouse Mising Total Price"]},
         "FBA SHIPMENT #" => sub_item.map{|s| s["FBA SHIPMENT #"]}.uniq.join(","),
         "Total Units Received to Amazon" => uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]},
@@ -293,11 +420,100 @@ class GenerateFileOutputService
         "Storage Units" => sub_item.sum{|item| item["Storage Units"]},
         "Vendor Credit" => sub_item.first["Vendor Credit"].to_f,
         "Amazon Credit" => sub_item.first["Amazon Credit"].to_f,
+        "order total" => sub_item.first["order total"].to_f,
         "invoice total" => sub_item.first["invoice total"].to_f,
         "received total" => sub_item.sum{|item| item["received total"]}.to_f,
         "shipped total" => sub_item.sum{|item| item["shipped total"]}.to_f,
         "amazon total" => uniq_by_shipment.sum{|item| item["amazon total"]},
         "Storage total" => sub_item.first["Storage total"].to_f
+      }.values), types: [nil, :string]
+      end
+    end
+
+    work_book.add_worksheet(name: "PO Recon ASINs+AMZ Inventory") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      headers = PendingPo::HEADERS_FOR_RECON + ["Total Inventory in Bundle",
+        "Total Inventory Cost", "Total Inventory with Sales Price",
+        "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount",
+        "Missing Inventroy From Amazon", "Missing Inventroy From Amazon with cost",
+        "Missing Inventroy From Amazon with sales price", "Amazon Fee",
+        "Shipping Fee", "Prep Fee"]
+
+      header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        header_cell.style = header_style
+      end
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+      grouped_data = data_array.group_by { |d| d.values_at("Item ID")}
+      grouped_data.keys.each_with_index do |grouped_item, group_index|
+        sub_item = grouped_data[grouped_item]
+        uniq_by_shipment = sub_item.uniq{|p| p["FBA SHIPMENT #"]}
+        row = sheet.add_row ({
+        "SKU Status" => sub_item.first["SKU Status"],
+        "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
+        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
+        "Date" => sub_item.first["Date"],
+        "PO#" => sub_item.first["PO#"],
+        "Vendor" => sub_item.first["Vendor"],
+        "Item ID" => sub_item.first["Item ID"],
+        "Item name" => sub_item.first["Item name"],
+        "Seller SKU" => sub_item.first["Seller SKU"],
+        "ASIN" => sub_item.first["ASIN"],
+        "VendorSKU" => sub_item.first["VendorSKU"],
+        "Unit Price" => sub_item.first["Unit Price"],
+        "Bundle" => sub_item.first["Bundle"],
+        "Total order QTY" => (sub_item.first["Total order QTY"]),
+        "Total PO Bundle" => (sub_item.first["Total order QTY in Bundles"]),
+        "Total On Invoice QTY" => (sub_item.first["Total On Invoice QTY"]),
+        "Total Invoice Bundle" => (sub_item.first["Total On Invoice QTY in Bundles"]),
+        "Total Units Received To Warehouse" => sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i},
+        "Total Recieved Bundle" => sub_item.sum{|item| item["Total Received Bundles To Warehouse"].to_i},
+        "Vendor Missing Units" => (sub_item.first["Total On Invoice QTY"].to_i - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}),
+        "Total Vendor Missing Bundle" => (sub_item.first["Total On Invoice QTY in Bundles"].to_i - sub_item.sum{|item| item["Total Received Bundles To Warehouse"].to_i}),
+        "Vendor Missing Total Price" => ((sub_item.first["Total On Invoice QTY"].to_f - sub_item.sum{|item| item["Total Units Received To Warehouse"].to_i}) * sub_item.first["Unit Price"].to_f),
+        "Corrective action" => sub_item.first["Corrective action"],
+        "Total Units shipped to amazon" => sub_item.sum{|item| item["Total Units shipped to amazon"]},
+        "Bundles shipped to Amazon" => sub_item.sum{|item| item["Bundles shipped to Amazon"]},
+        "Warehouse Missing Units" => sub_item.sum{|item| item["Warehouse Missing Units"]},
+        "Warehouse Missing Bundle" => sub_item.sum{|item| item["Warehouse Missing Bundle"]},
+        "Warehouse Mising Total Price" => sub_item.sum{|item| item["Warehouse Mising Total Price"]},
+        "FBA SHIPMENT #" => sub_item.map{|s| s["FBA SHIPMENT #"]}.uniq.join(","),
+        "Total Units Received to Amazon" => uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]},
+        "Bundles Received to Amazon" => uniq_by_shipment.sum{|item| item["Bundles Received to Amazon"]},
+        "Missing at Amazon Bundles" => sub_item.sum{|item| item["Bundles shipped to Amazon"].to_i} - uniq_by_shipment.sum{|item| item["Bundles Received to Amazon"]},
+        "Missing at Amazon Units" => sub_item.sum{|item| item["Total Units shipped to amazon"].to_i} - uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]},
+        "Amazon Total Price" => (sub_item.sum{|item| item["Total Units shipped to amazon"].to_i} - uniq_by_shipment.sum{|item| item["Total Units Received to Amazon"]}) * sub_item.first["Unit Price"],
+        "Corrective action " => sub_item.first["Corrective action "],
+        "Shipment Status " => sub_item.map{|s| s["Shipment Status "]}.uniq.join(","),
+        "NOTES" => sub_item.first["NOTES"],
+        "Storage Units" => sub_item.sum{|item| item["Storage Units"]},
+        "Vendor Credit" => sub_item.first["Vendor Credit"].to_f,
+        "Amazon Credit" => sub_item.first["Amazon Credit"].to_f,
+        "order total" => sub_item.first["order total"].to_f,
+        "invoice total" => sub_item.first["invoice total"].to_f,
+        "received total" => sub_item.sum{|item| item["received total"]}.to_f,
+        "shipped total" => sub_item.sum{|item| item["shipped total"]}.to_f,
+        "amazon total" => uniq_by_shipment.sum{|item| item["amazon total"]},
+        "Storage total" => sub_item.first["Storage total"].to_f,
+        "Total Inventory in Bundle" => sub_item.sum{|item| item["total inventory in bundle"]},
+        "Total Inventory Cost" => sub_item.sum{|item| item["total inventory cost"]},
+        "Total Inventory with Sales Price" => sub_item.sum{|item| item["total inventory with sales_price"]},
+        "Total Sold in Bundles" => sub_item.sum{|item| item["total sold in bundle"]},
+        "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]}.round(2),
+        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]}.round(2),
+        "Missing Inventroy From Amazon": sub_item.first["missing inventroy from amazon"],
+        "Missing Inventroy From Amazon with cost": sub_item.first["missing inventroy from amazon with cost"].round(2),
+        "Missing Inventroy From Amazon with sales price": sub_item.first["missing inventroy from amazon with sales price"].round(2),
+        "Amazon Fee" => sub_item.first["amazon fee"].round(2),
+        "Shipping Fee" => sub_item.first["shipping fee"].round(2),
+        "Prep Fee" => sub_item.first["prep fee"].round(2)
       }.values), types: [nil, :string]
       end
     end
@@ -352,6 +568,8 @@ class GenerateFileOutputService
   def self.ppoi_detail_data(ppoi, data_set)
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
+    data_set["pending_po_index_id"] = ppoi&.id
+    data_set["fulfilled_to_work_order"] = ppoi&.fulfilled_to_work_order
     data_set["charged"] = ppoi&.charged
     data_set["charged_amount"] = ppoi&.charged_amount
     data_set["charged_by_card"] = ppoi&.charged_by_card
@@ -362,6 +580,7 @@ class GenerateFileOutputService
     data_set["charged_at"] = ppoi&.charged_at
     data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
     data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
+    data_set["invoice_urls"] = ppoi&.invoice_urls
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
     data_set["is_credit_added"] = ppoi&.is_credit_added
@@ -370,16 +589,14 @@ class GenerateFileOutputService
     data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
     data_set["vendor"] = ppoi&.vendor
     data_set["user"] = ppoi&.vendor&.user
-    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true })
+    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true})
     data_set
   end
 
   def self.catculate_distro_cost(ppoi, cost_type = 'order')
     order_cost = 0.0
     ppoi.pending_pos.each do |ppo|
-      next unless ppo.vendorasin
-      asin_with_cost = ppo.vendorasin.asin_with_costs.find_by(order_id: ppoi.order_id)
-      order_cost += asin_with_cost&.cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)  if asin_with_cost
+      order_cost += ppo.distro_cost.to_f * ((cost_type == 'received') ? ppo.received_quantity.to_i : ppo.order_quantity.to_i)
     end
     order_cost.round(2)
   end
@@ -481,7 +698,7 @@ class GenerateFileOutputService
     return ({
       "SKU Status" => main_item.first["SKU Status"],
       "INVOICE NUMBER" => main_item.first["INVOICE NUMBER"],
-      "CREDIT CHARGE" => main_item.sum{|item| item["CREDIT CHARGE"]},
+      "CREDIT CHARGE" => (main_item.first["CREDIT CHARGE"] if index == 0),
       "Date" => main_item.first["Date"],
       "PO#" => main_item.first["PO#"],
       "Vendor" => main_item.first["Vendor"],

@@ -11,7 +11,8 @@ const { Option } = Select;
 const defaultColDef = {
   singleClickEdit: true,
   resizable: true,
-  sortable: false
+  sortable: true,
+  sortingOrder: ['desc', 'asc']
 }
 
 const sideBar = {
@@ -37,7 +38,7 @@ const sideBar = {
 };
 
 class Grid extends React.Component {
-  componentDidMount(){
+  componentDidMount() {
     const { getSimplePurchaseOrders, getVendors } = this.props;
     getSimplePurchaseOrders();
     getVendors();
@@ -66,15 +67,15 @@ class Grid extends React.Component {
       <div style={{ height: '80px' }}>
         <h4>Step 2: Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
 
-        <p style={{textAlign: 'center', marginTop: '20px'}}>
+        <p style={{ textAlign: 'center', marginTop: '20px' }}>
           Once you finish your upload, click on the vendor name below to view your PO.
           You can review here your PO
         </p>
-        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
-          before submitting to verify 
+        <p style={{ textAlign: 'center', marginTop: '-12px' }}>
+          before submitting to verify
           BuyBox information has not changed. Once you verify all information, click <b>Send</b>
         </p>
-        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }} />
       </div>
     );
   }
@@ -97,10 +98,10 @@ class Grid extends React.Component {
 
   displayFiltersForSimplePO = () => {
     const { fetchingForVendors } = this.props;
-    let vendorNamesList = []; 
+    let vendorNamesList = [];
     const { vendors } = this.props;
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
+      vendorNamesList = vendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
     }
@@ -108,6 +109,7 @@ class Grid extends React.Component {
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
           loading={fetchingForVendors}
+          getPopupContainer={trigger => trigger.parentNode}
           key='1'
           allowClear
           showSearch
@@ -152,7 +154,7 @@ class Grid extends React.Component {
         if (value) {
           const { id, name } = data;
           return <div>
-            <Link target="_blank" style={{fontSize: '13px'}} to={`/react/pos/${id}`}>{name}</Link>
+            <Link target="_blank" style={{ fontSize: '13px' }} to={`/react/pos/${id}`}>{name}</Link>
           </div>;
         }
         return 'N/A';
@@ -162,7 +164,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_skus',
+          field: 'po_order_skus_info',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -172,7 +174,7 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_skus',
+          field: 'auto_po_order_skus_info',
           width: 135,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -187,7 +189,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_qty',
+          field: 'po_order_qty_info',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -197,7 +199,7 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_qty',
+          field: 'auto_po_order_qty_info',
           width: 135,
           cellRenderer: ({ value }) => {
             if (value >= 0) {
@@ -212,12 +214,12 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_costs',
+          field: 'po_order_costs_info',
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_costs',
+          field: 'auto_po_order_costs_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
@@ -227,12 +229,12 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Uploaded',
-          field: 'po_order_profit',
+          field: 'po_order_profit_info',
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
           headerName: 'Auto Generated',
-          field: 'auto_po_order_profit',
+          field: 'auto_po_order_profit_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }
@@ -241,7 +243,8 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { getSimplePurchaseOrders, getVendors } = this.props;
+    const { getSimplePurchaseOrders, getVendors, clearFilters } = this.props;
+    clearFilters();
     getSimplePurchaseOrders();
     getVendors();
   }
@@ -255,7 +258,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getSimplePurchaseOrders,setPageNumber } = this.props;
+    const { getSimplePurchaseOrders, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getSimplePurchaseOrders();
   }

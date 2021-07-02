@@ -295,6 +295,7 @@ Rails.application.routes.draw do
           post :email_invoice
           post :approve
           patch :update_bol_date
+          post :update_invoice
         end
       end
       resources :users do
@@ -302,6 +303,7 @@ Rails.application.routes.draw do
           post :add_vendor
           delete :remove_account
           get :all_users
+          get :users_for_pending_po_indices
           post :add_lms_id
           get :referral_users
         end
@@ -378,6 +380,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :location_items, only: [:index, :create, :update, :destroy]
+
       resources :storage_invoices do
         member do
           post :approve
@@ -417,6 +421,7 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          patch :update_profit_percentage
         end
         member do
           get :by_user
@@ -433,7 +438,14 @@ Rails.application.routes.draw do
           get :export_for_expiry_dates
           get :combined_data_of_pos
           get :incomplete
-          patch :received
+          post :marked_as_arrived
+          get :pos
+          get :items_after_approval
+          get :items_before_approval
+          get :presigned_url
+          get :users
+          get :po_data_stats
+          get :receiving_users
         end
         member do
           post :send_email
@@ -444,8 +456,16 @@ Rails.application.routes.draw do
           get :stats
           delete :remove_ppoi_from_order_id
           post :send_invoice_confirmation_email
+          post :add_invoice_url
+          get :payment_history
+          patch :mark_as_hide
+          get :pending_pos
+          post :expected_delivery_at
+          patch :amount_adjsutment
         end
       end
+
+      resources :pending_po_index_arriveds
 
       resources :combined_invoices
       resources :outbound_shipments, only: [:index, :destroy, :update] do
@@ -457,6 +477,7 @@ Rails.application.routes.draw do
           post :print_mix_2d_barcode
           put :update_remove_mix_2d_label_data
           post :presigned_urls
+          get :pending_work_orders_of_items
         end
         member do
           get :get_bagger
@@ -467,6 +488,7 @@ Rails.application.routes.draw do
           get :sku_exist_in_shipments
           get :get_2d_label
           get :print_fba_labels
+          post :print_fba_labels_for_new_users
           get :reset_work_order
           put :remove_from_belt
           get :check_sku
@@ -493,6 +515,8 @@ Rails.application.routes.draw do
           put :update_bundle_quantity
           put :update_case_quantity
           get :check_sku
+          post :add_items_to_internal_storage
+          get :received_history
         end
       end
 
@@ -522,6 +546,7 @@ Rails.application.routes.draw do
           post :update_invoice_charges
           get :inbound_shipment_items
           get :print_mix_fba_labels
+          post :print_mix_fba_labels_for_new_users
           post :add_location
           put :release_locations
           get :print_bulk_items_fba_labels
@@ -572,6 +597,7 @@ Rails.application.routes.draw do
           get :detail_by_vendorasin_of_order_id
         end
         member do
+          post :add_items_to_work_order
           get :by_vendor
           post :edit_item
         end
@@ -823,6 +849,7 @@ Rails.application.routes.draw do
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
   get '/react/combined-orders' => 'react/purchase_orders#combined_orders'
   get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
+  get '/react/journal' => 'react/purchase_orders#journal'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
   get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'
@@ -835,7 +862,7 @@ Rails.application.routes.draw do
   get '/react/lister/upload' => 'react/lister#index'
   get '/react/lister/inventory' => 'react/lister#inventory'
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
-  
+
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'

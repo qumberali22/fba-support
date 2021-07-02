@@ -571,7 +571,7 @@ class Grid extends React.Component {
 
     const { vendoritem, bundle_quantity } = pending_po;
     const { seller_sku, title } = vendoritem || {};
-    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
+    const { fnsku, prepinstruction, user, item_name, item_condition } = seller_sku || {};
     const { full_name, company } = user || {};
     const { name: companyName } = company || {};
 
@@ -582,7 +582,7 @@ class Grid extends React.Component {
 
     generateFnskuLabels({
       fnsku: fnsku,
-      title: title,
+      title: (item_name || title),
       condition: label,
       expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
       packageQuantity: bundle_quantity,
@@ -808,26 +808,9 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
-                    key='1'
-                    loading={fetchingCompanies}
-                    maxTagTextLength={10}
-                    showSearch
-                    loading={fetchingCompanies}
-                    allowClear
-                    optionFilterProp='children'
-                    style={{ width: '200px', marginRight: 5 }}
-                    placeholder='Search by Company'
-                    onChange={this.selectCompanyFilter}>
-                    {CompanyOptions}
-                  </Select>
-                )
-              }
-              {
-                isAdmin
-                && (
-                  <Select
                     key='2'
                     maxTagTextLength={10}
+                    getPopupContainer={trigger => trigger.parentNode}
                     showSearch
                     allowClear
                     optionFilterProp="label"
@@ -868,6 +851,25 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
+                  {
+                    isAdmin
+                    && (
+                      <Select
+                        key='1'
+                        loading={fetchingCompanies}
+                        getPopupContainer={trigger => trigger.parentNode}
+                        maxTagTextLength={10}
+                        showSearch
+                        loading={fetchingCompanies}
+                        allowClear
+                        optionFilterProp='children'
+                        style={{ width: '200px', marginRight: 5 }}
+                        placeholder='Search by Company'
+                        onChange={this.selectCompanyFilter}>
+                        {CompanyOptions}
+                      </Select>
+                    )
+                  }
                   <Input
                     suffix={
                       <Tooltip title="PO#/Order ID">
@@ -882,6 +884,7 @@ class Grid extends React.Component {
                     placeholder="PO#/Order ID"
                     style={{ width: '200px' }}
                   />
+
                 </div>
               </div>
             </div>

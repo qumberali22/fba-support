@@ -2,61 +2,190 @@ import { combineReducers } from "redux";
 
 const initialState = {
   fetching: false,
+  fetchingStats: false,
+  fetchingForArrivedData: false,
+  fetchingInternalStorageLocations: false,
+  fetchingForHistories: false,
+  location_items: [],
   pagination: {
     page: 1,
     perPage: 25,
   },
   addresses: [],
+  pending_pos: [],
   pending_po_indices: [],
+  pending_po_index_arriveds: [],
+  users: [],
+  allusers: [],
+  objectsArr: [],
   filters: [],
+  locations: [],
+  obj: {
+    sellable: '',
+    unsellable: ''
+  },
   total: 0,
+  totalArrivedRecords: 0,
+  disableAddToInternalStorage: true
 };
 
 const incommingPOs = (state = initialState, action) => {
   switch (action.type) {
-  case "FETCHING_INCOMING_POS":
-  case "MARKED_AS_RECEIVED_SUCCEED":
-  case "MARKED_AS_RECEIVED_FAILED": {
-    return {
-      ...state,
-      fetching: true,
-    };
-  }
-  case "GOT_ADDRESSES": {
-    const { addresses, pending_po_indices, total } = action.payload.data;
-    return {
-      ...state,
-      addresses,
-      pending_po_indices,
-      fetching: false,
-      total
-    };
-  }
-  case "SET_PAGE_NUMBER":
-  case "SET_PAGE_SIZE": {
-    return {
-      ...state,
-      pagination: {
-        ...state.pagination,
+
+    case 'GET_SAVED_HISTORIES_REQUEST': {
+      return {
+        ...state,
+        fetchingForHistories: true
+      }
+    }
+    case 'GET_SAVED_HISTORIES_SUCCESS': {
+      return {
+        ...state,
         ...action.payload,
-      },
-      fetching: false,
-    };
-  }
-  case "SET_WAREHOUSE_ADMIN":
-  case "SET_KEYWORD_FILTER":
-  case "SET_FILTER": {
-    return {
-      ...state,
-      ...action.payload,
-      fetching: false,
-    };
-  }
-  default: {
-    return {
-      ...state,
-    };
-  }
+        fetchingForHistories: false
+      }
+    }
+    case 'GET_SAVED_HISTORIES_FAILED': {
+      return {
+        ...state,
+        fetchingForHistories: false
+      }
+    }
+    case 'STATE_PERSIST': {
+      return {
+        ...state,
+        ...action.payload,
+        disableAddToInternalStorage: true
+      }
+    }
+    case 'RESET_PERSISTED_STATE': {
+      return {
+        ...state,
+        objectsArr: []
+      }
+    }
+    case 'STATE_PERSIST_ENABLE_BUTTON': {
+      return {
+        ...state,
+        ...action.payload,
+        disableAddToInternalStorage: false
+      }
+    }
+    case "FETCHING_INCOMING_POS":
+    case "MARKED_AS_RECEIVED_SUCCEED":
+    case "MARKED_AS_RECEIVED_FAILED":
+    case "HIDE_INCOMMING_PO_REQUEST":
+    case "GET_USERS_REQUEST":
+    case "GET_ALL_USERS_REQUEST": {
+      return {
+        ...state,
+        fetching: true,
+      };
+    }
+    case 'GET_RECEIVING_STATS_REQUEST': {
+      return {
+        ...state,
+        fetchingStats: true
+      }
+    }
+    case 'GET_RECEIVING_STATS_SUCCESS':
+    case 'GET_RECEIVING_STATS_FAILED': {
+      return {
+        ...state,
+        fetchingStats: false,
+        ...action.payload
+      }
+    }
+    case "GOT_ADDRESSES": {
+      const { addresses, pending_po_indices, total } = action.payload.data;
+      return {
+        ...state,
+        addresses,
+        pending_po_indices,
+        fetching: false,
+        total
+      };
+    }
+    case "SET_PAGE_NUMBER":
+    case "SET_PAGE_SIZE": {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload,
+        },
+        fetching: false,
+      };
+    }
+    case "SET_WAREHOUSE_ADMIN":
+    case "SET_KEYWORD_FILTER":
+    case "SET_FILTER":
+    case "GET_USERS_SUCCESS":
+    case "GET_USERS_FAILED":
+    case 'GET_ALL_USERS_FAILED':
+    case 'GET_ALL_USERS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+      };
+    }
+    case 'GET_PENDING_POS_ID_REQUEST': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: true
+      }
+    }
+    case 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_SUCCESS':
+    case 'GET_LOCATIONS_FOR_INTERNAL_STORAGE_GRID_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+      }
+    }
+    case 'UPDATE_SINGLE_PO': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: false
+      }
+    }
+    case 'GET_PENDING_POS_ID_SUCCESS':
+    case 'GET_PENDING_POS_ID_FAILED': {
+      return {
+        ...state,
+        fetchingInternalStorageLocations: false,
+        ...action.payload,
+      }
+    }
+    case 'GET_ARRIVED_DATA_REQUEST':
+    case 'UPDATE_TRACKING_NUMBER_REQUEST': {
+      return {
+        ...state,
+        fetchingForArrivedData: true
+      }
+    }
+    case 'GET_ARRIVED_DATA_SUCCESS': {
+      const { payload } = action;
+      const { pending_po_index_arriveds, total_records } = payload || {};
+      return {
+        ...state,
+        pending_po_index_arriveds,
+        totalArrivedRecords: total_records,
+        fetchingForArrivedData: false
+      }
+    }
+    case 'GET_ARRIVED_DATA_FAILED':
+    case 'UPDATE_TRACKING_NUMBER_SUCCESS':
+    case 'UPDATE_TRACKING_NUMBER_FAILED': {
+      return {
+        ...state,
+        fetchingForArrivedData: false
+      }
+    }
+    default: {
+      return {
+        ...state,
+      };
+    }
   }
 };
 

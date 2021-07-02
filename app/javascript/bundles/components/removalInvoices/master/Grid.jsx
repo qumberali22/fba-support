@@ -528,6 +528,7 @@ class Grid extends React.Component {
               key='1'
               allowClear
               style={{ width: '125px' }}
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder='Select Status'
               onChange={this.changeInvoiceStatus}>
               <Option value='Open'>Open</Option>
@@ -536,6 +537,7 @@ class Grid extends React.Component {
             <Select
               key='2'
               maxTagTextLength={10}
+              getPopupContainer={trigger => trigger.parentNode}
               showSearch
               allowClear
               optionFilterProp='label'

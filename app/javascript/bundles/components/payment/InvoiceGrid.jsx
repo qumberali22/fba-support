@@ -177,7 +177,7 @@ class Grid extends React.Component {
     getPaymentInvoices();
   }
 
-  handleIsPaid = ({ target: { checked }}) => {
+  handleIsPaid = ({ target: { checked } }) => {
     const { setPaidFilter, getPaymentInvoices } = this.props;
     setPaidFilter(checked);
     getPaymentInvoices();
@@ -240,6 +240,7 @@ class Grid extends React.Component {
               key="4"
               allowClear
               placeholder="Invoice Type"
+              getPopupContainer={trigger => trigger.parentNode}
               style={{
                 width: '150px',
                 marginRight: '-10px'

@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku, :put_to_storage]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :print_fba_labels_for_new_users, :remove_from_belt, :check_sku, :put_to_storage]
   impersonates :user
 
   def update
@@ -339,6 +339,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def print_fba_labels
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.blank?
     ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
 
     ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
@@ -398,6 +399,101 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     rescue => e
       render json: {success: false, message: e.to_s}, status: 422
     end
+  end
+
+  def print_fba_labels_for_new_users
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.blank?
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
+
+    ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
+
+    shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+
+    ((render json: {success: true, message: "Shipment not present!"}, status: 404);return) if shipment.nil?
+
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+
+    start_and_end_indexes = @work_order.setup_label_index(shipment)
+    if params[:labels_to_print].to_i > 0
+      p_l_count = @work_order.printed_labels_count + params[:labels_to_print].to_i
+      l_to_b_p = ((@work_order.label_index + p_l_count) - 1)
+      end_index = @work_order.label_index + @work_order.box_qty
+
+      end_index = (l_to_b_p > end_index) ? @work_order.label_index + @work_order.box_qty : l_to_b_p
+      start_index = (@work_order.label_index + @work_order.printed_labels_count)
+      p_l_count = (p_l_count >= @work_order.box_qty) ? @work_order.box_qty : p_l_count
+
+      start_and_end_indexes = [start_index, end_index]
+      @work_order.update(printed_labels_count: p_l_count)
+    else
+      @work_order.update(printed_labels_count: @work_order.box_qty)
+    end
+
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
+    begin
+      transport_content.generate_transport_content_on_amazon()
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+        Dir.mkdir("public/2d_labels") unless File.exists?("public/2d_labels")
+        base64_file = params[:file].tempfile.open.read
+        _2d_label = Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf")
+        File.open(Rails.root.join('public', '2d_labels', "#{@work_order.shipment_id}_#{@work_order.id}.pdf"), 'wb') do |file|
+          file.write(base64_file)
+        end
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            File.open('public/box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
+          end
+        end
+        shipment_labels = generate_pdf(start_and_end_indexes)
+        resize_pdf("public/box_labels.pdf")
+        combined_labels = merge_content("public/box_labels.pdf", _2d_label)
+
+        system("hexapdf batch 'optimize --force --object-streams delete {} {}' public/box_labels.pdf")
+        s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb'), acl: 'public-read'})
+        render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
+      else
+        render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
+    end
+  end
+
+  def resize_pdf(file)
+    pdf = HexaPDF::Document.open(file)
+    padding = 70
+    pdf.pages.each do |page|
+      page[:MediaBox] = [16, 570, 304, 800]
+    end
+    pdf.write(file)
+  end
+
+  def merge_content(shipment_labels, two_d_labels)
+    pdf = CombinePDF.new
+    product_label = CombinePDF.load(two_d_labels).pages[0]
+    CombinePDF.load(shipment_labels).pages.each_with_index do |page, i|
+      page.resize([0, 0, 304, 1050], false)
+      page << product_label
+      pdf << page
+    end
+    pdf.save "public/box_labels.pdf"
+    final_pdf = CombinePDF.load('public/box_labels.pdf')
+    final_pdf.pages.each do |page|
+      page.resize([0,0,288,432], false)
+    end
+    final_pdf.save("public/box_labels.pdf")
+    "public/box_labels.pdf"
   end
 
   def print_mix_2d_barcode
@@ -512,6 +608,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
   end
 
+  def pending_work_orders_of_items
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    work_orders = OutboundShipment.location_items.where(receiver_id: user.id, shipment_id: nil)
+    render json: {success: true, total_records: work_orders.count, work_orders: work_orders}, status: 200
+  end
+
   def update_remove_mix_2d_label_data
     work_orders = params[:work_orders].to_a
     work_orders = OutboundShipment.mix_2d_removal_update(work_orders)
@@ -567,20 +669,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
     pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos_for_work_orders
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
-
-    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
-
-    work_orders = OutboundShipment.where(id: orders_with_pendings.ids + work_orders.ids).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]) if orders_with_pendings.present?
-
+    final_work_orders_ids = user_work_orders.where(by_new_flow: true, workable_id: warehouse_po_ids).ids
+    if current_user.is_owner?
+        orders_with_pendings_ids = user_work_orders.where(by_new_flow: true).joins(vendoritem: :pending_pos).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day).ids
+        final_work_orders_ids += orders_with_pendings_ids
+    end
+    wo_li_ids = user_work_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']).ids
+    work_orders = OutboundShipment.where(id: (final_work_orders_ids + wo_li_ids).uniq).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
     work_orders = work_orders.where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search)', search: "%#{search}%") if search.present?
     work_orders = work_orders.where(workable_type: @workable_type) if @workable_type.present?
     work_orders = work_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
-
-    wo_po_ids = work_orders.where(workable_id: warehouse_po_ids).ids
-    wo_li_ids = work_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']).ids
-    work_orders = OutboundShipment.where(id: (wo_po_ids + wo_li_ids).uniq).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin])
-
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -639,9 +737,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     (indexs.first..indexs.last).each do |page_num|
       pdf << pages[(page_num-1)]
     end
-
     pdf.save("public/box_labels.pdf")
-    'public/box_labels.pdf'
+    "public/box_labels.pdf"
   end
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)

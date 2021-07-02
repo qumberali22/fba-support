@@ -1,6 +1,6 @@
-<p>Hi <%= @feed.vendor.user.full_name %></p>
-<p> You PO Confirmation for Vendor <strong><%= @feed.vendor.name %></strong> has been processed! </p>
-<p>You can continue from <a href="<%= "#{ENV['DOMAIN']}react/pos/#{@feed.vendor.id}" %>">here</a></p>
+<p>Your Order has been uploaded. We checked it to make sure its not blocked on your account, you dont have any Asin gating , and it is clear for certain categories</p>
+<p> We dont currently check to confirm its good for Meltable, or the following categories</p>
+<p><a href="<%= "#{ENV['DOMAIN']}react/pos/#{@feed.vendor.id}" %>">Click here </a>to add the address and download a copy to send to your supplier!</p>
 <table style="width:60%; border-collapse: collapse; border-spacing: 0; margin: 0 auto" border="1">
   <tbody>
     <tr>
@@ -12,7 +12,7 @@
       <th>BuyBox Price</th>
       <th>Sku Status</th>
     </tr>
-    <% @feed.pos.joins(vendoritem: :seller_sku).each do |po| %>
+    <% @feed.pos.joins(vendoritem: :seller_sku).sort_by { |po| po.vendoritem.seller_sku.sku_status != "OK" ? 0 : 1 }.each do |po| %>
       <tr>
         <td><%= po.vendoritem.asin %></td>
         <td><%= po.vendoritem.cost.to_f %></td>

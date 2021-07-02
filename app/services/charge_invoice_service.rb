@@ -3,10 +3,11 @@ class ChargeInvoiceService
 
   def charge_storage_invoices
     invoices_hash = []
-    users = User.includes(:storage_invoices).where("storage_invoices.paid_at IS NULL AND storage_invoices.payment_requested_at IS NULL AND storage_invoices.status = ?", 'Closed').references(:storage_invoices).distinct
-
+    public_warehouse_ids = User.where.not(role_id: Role.where(name: "Worker").pluck(:id)).where(company_id: Company.where(id: Address.where(owner_address: true).pluck(:addressable_id)) ).pluck(:id)
+    invoiced_user_ids = StorageInvoice.where(warehouse_id: public_warehouse_ids).where("paid_at IS NULL AND payment_requested_at IS NULL AND status = ?", 'Closed').pluck(:user_id)
+    users = User.where(id: invoiced_user_ids)
     users.each do |user|
-      invoices = user.storage_invoices
+      invoices = user.storage_invoices.where("paid_at IS NULL AND payment_requested_at IS NULL AND status = ?", 'Closed')
       qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
       unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
@@ -38,7 +39,7 @@ class ChargeInvoiceService
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads, {}, c_name)
+          charge = send_request(url, 'post', payloads, {}, c_name, user)
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],
@@ -69,7 +70,7 @@ class ChargeInvoiceService
     invoices_hash = []
     users = User.includes(:removal_invoices).where("removal_invoices.paid_at IS NULL AND removal_invoices.status = ? AND removal_invoices.payment_requested_at IS NULL", 'Closed').references(:removal_invoices).distinct
     users.each do |user|
-      invoices = user.removal_invoices
+      invoices = user.removal_invoices.where("paid_at IS NULL AND status = ? AND payment_requested_at IS NULL", 'Closed')
       qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
       unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
@@ -101,7 +102,7 @@ class ChargeInvoiceService
             }
             url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
           end
-          charge = send_request(url, 'post', payloads, {}, c_name)
+          charge = send_request(url, 'post', payloads, {}, c_name, user)
 
           if charge[:result]["status"] == "CAPTURED"
             invoice.update(paid_at: Time.current, qb_charge_id: charge[:result]["id"],

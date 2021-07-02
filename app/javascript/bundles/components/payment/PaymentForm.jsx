@@ -72,10 +72,10 @@ class PaymentForm extends React.Component {
             a: cardNumber, b: expiryMonth, c: expiryYear, d: cvc
           });
           const misc = Buffer.from(obj).toString("base64");
-
           createUserCard({ token, misc }).then(({ success }) => {
             if (success) {
               resetFields();
+              saveMisc({ userId: id, misc });
               this.setState({ isCardModalOpen: false });
               getCardsForUser(id);
             } else {
@@ -178,7 +178,7 @@ class PaymentForm extends React.Component {
   }
 
   validateMonth = (rule, value, callback) => {
-    if (!(value > 0 && value < 13)) {
+    if (value && !(value > 0 && value < 13)) {
       callback('Please Enter a valid Month !')
     } else {
       callback()
@@ -407,7 +407,7 @@ class PaymentForm extends React.Component {
                             >
                               {getFieldDecorator('expiryMonth', {
                                 rules: [
-                                  { required: true, message: 'Please enter the correct card expiry Month !' },
+                                  { required: true, message: 'Please enter the correct card expiry Month!' },
                                   { min: 2, max: 2 },
                                   { validator: this.validateMonth }
                                 ]
@@ -422,7 +422,7 @@ class PaymentForm extends React.Component {
                             >
                               {getFieldDecorator('expiryYear', {
                                 rules: [
-                                  { required: true, message: 'Please enter the card expiry Year !' },
+                                  { required: true, message: 'Please enter the card expiry Year!' },
                                   { min: 4, max: 4 }
                                 ]
                               })(

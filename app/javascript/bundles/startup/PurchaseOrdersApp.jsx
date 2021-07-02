@@ -1,6 +1,6 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { BrowserRouter, Switch,  Route } from 'react-router-dom'
+import { BrowserRouter, Switch, Route } from 'react-router-dom'
 
 import configureStore from '../store/purchaseOrdersStore';
 import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoIndicesContainer';
@@ -8,6 +8,7 @@ import PendingPosContainer from '../containers/purchaseOrders/PendingPosContaine
 import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
 import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
 import combinedOrdersContainer from '../containers/purchaseOrders/combinedOrders/combinedOrdersContainer';
+import Journal from '../containers/purchaseOrders/JournalContainer';
 
 import PoInvoicesContainer from '../containers/PoInvoicesContainer';
 import '../../utils/interseptors';
@@ -32,6 +33,7 @@ const PurchaseOrdersApp = (props) => (
         <ContainerRoute exact path="/react/bulk_shipment/:id" component={PurchaseOrderDetailsContainer} />
         <ContainerRoute exact path="/react/combined-orders" component={combinedOrdersContainer} />
         <ContainerRoute exact path="/react/purchase_orders/po_invoices" component={PoInvoicesContainer} />
+        <ContainerRoute exact path="/react/journal" component={Journal} />
       </Switch>
     </BrowserRouter>
   </Provider>
@@ -40,7 +42,7 @@ const PurchaseOrdersApp = (props) => (
 const ContainerRoute = ({ component: Component, ...rest }) => (
   <Route {...rest} render={props => (
     <Component {...props} />
-   )} />
+  )} />
 );
 
 export default PurchaseOrdersApp;

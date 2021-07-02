@@ -116,7 +116,7 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/users/all_users'
+    url: '/api/v2/users/users_for_pending_po_indices'
   }).then(({ data }) => {
     const { users } = data;
     return dispatch({ type: 'GET_USERS_FOR_PENDING_PO_INDICES_SUCCESS', payload: users });
@@ -374,6 +374,7 @@ export const getReconExcel = ({ ids }) => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/pending_po_indices/download_recon_file',
+    // url: 'https://fba-skynets-csvs.s3.amazonaws.com/April_2020_1177_vina728%40gmail.com.pdf'
     params: { ids }
   })
     .then(({ data }) => {
@@ -431,4 +432,47 @@ export const getExtraReconExel = ({ ids }) => (dispatch) => {
       dispatch({ type: 'GET_GRAND_TOTAL_EXCEL_REQUEST_FAILED' });
       return { error }
     });
+}
+
+export const updateExpectedDate = (date, id) => (dispatch) => {
+
+  dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${id}/expected_delivery_at`,
+    data: {
+      expected_delivery_date: date
+    }
+  }).then(({ data }) => {
+    const { message, success } = data || {};
+    if (success) {
+      notification.success({
+        message: 'UPDATE EXPECTED DATE',
+        description: message || 'Date Updated Successfully',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_SUCCESS' });
+    } else {
+      notification.error({
+        message: 'UPDATE EXPECTED DATE',
+        description: message || 'Date Updated Failed',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_FAILED' });
+    }
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET PENDING PO INDICES',
+      description: message || error.message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_FAILED' });
+  })
 }

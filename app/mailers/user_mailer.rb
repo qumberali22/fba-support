@@ -302,10 +302,11 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
   end
 
-  def affiliate_invoices_generated(month)
+  def affiliate_invoices_generated(month, user)
     @month = month
+    @user = user
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address("steven@sales.support"), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
+    mail(to: get_to_address(@user.email), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
   def item_added_to_work_order_by_is(user, seller_sku, asin, quantity, location)
@@ -359,7 +360,7 @@ class UserMailer < ApplicationMailer
 
   def feed_completion(feed)
     @feed = feed
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Your Listing has been created")
+    mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
   end
 
   def feed_processing_error(feed)
@@ -430,4 +431,16 @@ class UserMailer < ApplicationMailer
     mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Subscription Charge Failed!")
   end
 
+  def location_items_in_warehouse(user, location_items_records, quantities_in_warehouse_csv)
+    @user = user
+    @location_items_records = location_items_records
+    attachments["#{@user.full_name}.csv"] = {mime_type: 'text/csv', content: quantities_in_warehouse_csv}
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Items Waiting in Warehouses")
+  end
+
+  def pending_items_in_work_orders(user, work_orders_csv)
+    @user = user
+    attachments["#{@user.full_name}.csv"] = {mime_type: 'text/csv', content: work_orders_csv}
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Your Sales.Support Inventory List")
+  end
 end

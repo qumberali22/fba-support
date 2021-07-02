@@ -414,6 +414,7 @@ class Grid extends React.Component {
       return (
         <Select
           key='6'
+          getPopupContainer={trigger => trigger.parentNode}
           style={{ width: '250px', marginRight: 10 }}
           placeholder='Attach Users To Affiliate Manager'
           value={undefined}
@@ -432,6 +433,7 @@ class Grid extends React.Component {
         <Select
           style={{ width: '250px', marginRight: 10 }}
           placeholder='Attach Users To Affiliate Manager'
+          getPopupContainer={trigger => trigger.parentNode}
           value={undefined}
           disabled={true}>
           {
@@ -504,6 +506,7 @@ class Grid extends React.Component {
             </Tooltip>,
             <Select
               key='4'
+              getPopupContainer={trigger => trigger.parentNode}
               allowClear
               style={{ width: '130px', marginRight: 10 }}
               placeholder='Search Role'

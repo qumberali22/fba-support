@@ -3,11 +3,15 @@ class GenerateAffiliateInvoicesWorker
   include Sidekiq::Status::Worker
 
   sidekiq_options retry: false, backtrace: true, queue: :default
-  def perform(months_ago)
+  def perform(months_ago, user_id = nil)
     date = [months_ago, 1].max.month.ago
     month = I18n.l(date, format: "%B")
     year = I18n.l(date, format: "%Y")
-    User.affiliate_managers.includes(:affiliates).each do |manager|
+
+    user = User.find_by(id: user_id)
+
+    affiliate_managers = user.is_owner? ? User.affiliate_managers.includes(:affiliates) : User.affiliate_managers.where(id: user_id).includes(:affiliates)
+    affiliate_managers.each do |manager|
       manager.affiliates.each do |affiliate|
         pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
         shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum(:shipping_handling_fee)
@@ -37,6 +41,6 @@ class GenerateAffiliateInvoicesWorker
       end
       AffiliateInvoiceService.new.upload_zip(month, year, manager)
     end
-    UserMailer.affiliate_invoices_generated(month).deliver_now
+    UserMailer.affiliate_invoices_generated(month, user).deliver_now
   end
 end

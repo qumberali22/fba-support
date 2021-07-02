@@ -5,11 +5,19 @@ const initialState = {
     per_page: 25
   },
   total: 0,
-  profitableProducts: []
+  profitableProducts: [],
+  search_term: ''
 };
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_FILTER': {
+      return {
+        ...state,
+        fetching: true,
+        ...action.payload
+      }
+    }
     case 'SUBMIT_WALMART_FILE_FOR_JSON_FAILED':
     case 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS':
     case 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST': {
@@ -18,7 +26,8 @@ const reducer = (state = initialState, action) => {
         ...action.payload
       }
     }
-    case 'GET_LIST_MATCHES_REQUEST': {
+    case 'GET_LIST_MATCHES_REQUEST':
+    case 'DELETE_ITEM_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -32,7 +41,9 @@ const reducer = (state = initialState, action) => {
         total: action.payload.total
       }
     }
-    case 'GET_LIST_MATCHES_FAILED': {
+    case 'GET_LIST_MATCHES_FAILED':
+    case 'DELETE_ITEM_SUCCESS':
+    case 'DELETE_ITEM_FAILED': {
       return {
         ...state,
         fetching: false

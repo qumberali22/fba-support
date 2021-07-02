@@ -1107,7 +1107,7 @@ class Grid extends React.Component {
           style={{ height: '95px', marginTop: '-15px' }}
           title={headerTitle}
           extra={
-            <div style={{ width: 'calc(100vw - 350px)'}}>
+            <div style={{ width: 'calc(100vw - 350px)' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                 <Checkbox
                   onClick={this.setFilterExpireInMonth}
@@ -1139,21 +1139,22 @@ class Grid extends React.Component {
                       Not Found
                     </div>
                   }>
-                    {vendorNamesList}
+                  {vendorNamesList}
                 </SuperSelect>
                 {
                   isAffiliateManager
                   && (
                     <Select
                       key='7'
+                      getPopupContainer={trigger => trigger.parentNode}
                       optionFilterProp='children'
                       optionFilterProp='children'
                       allowClear={true}
                       style={{ width: '150px', marginRight: 3 }}
                       placeholder='Profit Calculation'
                       onChange={this.selectSkipFromCalculation}>
-                        <Option key={'no'}>Included</Option>
-                        <Option key={'yes'}>Excluded</Option>
+                      <Option key={'no'}>Included</Option>
+                      <Option key={'yes'}>Excluded</Option>
                     </Select>
                   )
                 }

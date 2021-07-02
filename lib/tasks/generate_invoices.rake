@@ -31,7 +31,7 @@ namespace :generate_invoices do
     previous_month_storage_invoices.each do |previous_invoice|
       user = previous_invoice.user
       user.locations.where(warehouse_id: previous_invoice.warehouse_id).each do |location|
-        current_invoice = user.storage_invoices.where(month: "November", year: "2020", warehouse_id: location.warehouse_id).first_or_create
+        current_invoice = user.storage_invoices.where(month: I18n.l(Date.today, format: "%B"), year: I18n.l(Date.today, format: "%Y"), warehouse_id: location.warehouse_id).first_or_create
         current_invoice.storage_invoice_line_items.where(location_id: location.id, month: I18n.l(Date.today, format: "%B"), year: I18n.l(Date.today, format: "%Y") ).first_or_create
       end
       old_line_items = previous_invoice.storage_invoice_line_items.where(in_use: true)

@@ -81,11 +81,11 @@
         <div class="panel-body">
           <div class="form-group has-feedback">
             <%= f.label :walmart_consumer_key %><br />
-            <%= f.text_field :walmart_consumer_key, class: 'form-control', autocomplete: "off" %>
+            <%= f.text_field :walmart_consumer_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_consumer_key %>
           </div>
           <div class="form-group has-feedback">
             <%= f.label :walmart_secret_key %><br />
-            <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off" %>
+            <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_secret_key %>
           </div>
           <div class="actions">
             <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
@@ -93,6 +93,32 @@
         </div>
       </div>
     <% end %>
+
+    <%= form_for @user do |f| %>
+      <div class="panel panel-default" id="edit-walmart-credentials">
+        <div class="panel-heading">
+          <div class="panel-title">INFORMED CREDENTIALS</div>
+        </div>
+        <div class="panel-body">
+          <div class="custom-control custom-switch">
+            <label class="switch switch-primary">
+              <%= f.check_box :informed_api_key_flag, class: "custom-control-input", id: "customSwitch1", checked: current_user.informed_api_key_flag   %>
+              <span></span>
+            </label>
+          </div>
+          <div id="walmart_informed_service">
+            <div class="form-group has-feedback">
+              <%= f.label "Informed Key" %><br />
+              <%= f.text_field :informed_marketplace_id, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_id, disabled: !(current_user.informed_api_key_flag) %>
+            </div>
+            <div class="actions">
+              <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
     <div class="panel panel-default">
       <div class="panel-heading">
         <div class="panel-title">Link For informed.co. </div>

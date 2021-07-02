@@ -137,6 +137,9 @@ class SellerSku < ApplicationRecord
   scope :allowed_for_profit, -> { where(skip_from_calculation: false) }
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
+  scope :fulfilled_by_merchant, -> { where.not(fulfillment_channel: "AMAZON_NA") }
+  scope :fulfilled_by_amazon, -> { where(fulfillment_channel: "AMAZON_NA") }
+
   after_save :update_filterable_data
   after_update :update_sibling_skus, if: :pack_count_changed?
   after_save :call_repricer_api, if: :cost_changed?
@@ -399,8 +402,25 @@ class SellerSku < ApplicationRecord
     @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
+  def quantity_in_inventory_history
+    inventory_history = inventory_histories.last
+    inventory_history&.fulfillable_quantity.to_i + inventory_history&.unsellable_quantity.to_i + inventory_history&.reserved_quantity.to_i
+  end
+
+  def quantity_in_inventory
+    @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : quantity_in_inventory_history
+  end
+
   def sellable_cost
-    quantity_for_restocking * cost.to_f
+    quantity_for_restocking * pack_count * cost.to_f
+  end
+
+  def inventory_cost
+    quantity_in_inventory * pack_count * cost.to_f
+  end
+
+  def inventory_price
+    quantity_in_inventory * price.to_f
   end
 
   def update_filterable_data

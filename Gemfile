@@ -49,6 +49,7 @@ gem 'combine_pdf'
 gem 'quickbooks-ruby'
 gem "intuit-oauth"
 gem "rest-client"
+gem 'hexapdf'
 
 group :development do
   gem 'web-console', '>= 3.3.0'

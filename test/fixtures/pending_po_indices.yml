@@ -37,6 +37,12 @@
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
+#  marked_as_hide             :boolean          default(FALSE)
+#  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
+#  expected_delivery_at       :datetime
+#  fulfilled_to_work_order    :boolean
+#  po_for_distro              :boolean          default(FALSE)
 #
 # Indexes
 #

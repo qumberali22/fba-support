@@ -32,7 +32,7 @@ class SaveFinancialDataService < BaseService
       @user.report_logs.create(report_type: "FinancialEvent", status: "Done", message: "Completed Successfully!", start_time: options[:posted_after], end_time: options[:posted_before], last_ran_at: @datetime) if financial_type == "list_financial_events"
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
-      error_mail(error_details, @user)
+      error_mail(error_details, @user) unless e.message.include?("throttled")
       puts error_details
     end
   end
@@ -148,17 +148,19 @@ class SaveFinancialDataService < BaseService
     puts "Quantity : #{financial_event["quantity"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
-    # REMOVE AFTER RUNNING FOR 1 MONTH
-    record = @user.financial_events.where(posted_date: @datetime.to_time,
-                                  amount_type: financial_event["amount_type"],
-                                  amazon_order_id: financial_event['amazon_order_id'],
-                                  transaction_type: financial_event['transaction_type'],
-                                  seller_sku_id: seller_sku.try(:id)).first_or_create
-    mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
-
-    mws_order.update(reconcile_status: "pending") if mws_order
-    financial_event["reconcile_status"] = "pending"
-    record.update!(financial_event.except("seller_sku"))
+    f_event = @user.financial_events.find_or_create_by(
+      amazon_order_id: financial_event['amazon_order_id'],
+      amount_type: financial_event["amount_type"],
+      posted_date: Time.parse(@datetime).getutc,
+      seller_sku_id: seller_sku.try(:id),
+      transaction_type: financial_event['transaction_type']
+    )
+    f_event.update(
+      quantity: financial_event["quantity"],
+      amount: financial_event['amount'],
+      currency_code: financial_event['currency_code'],
+      reconcile_status: "pending",
+    )
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)

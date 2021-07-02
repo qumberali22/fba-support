@@ -6,7 +6,7 @@ const initialState = {
   strategies: [],
   strategiesNames: [],
   filters: [],
-  sortOptions: [],
+  sortOptions: {},
   selectedItems: [],
   pagination: {
     pageNumber: 1,
@@ -95,6 +95,13 @@ const Products = (state = initialState, action) => {
       return {
         ...state,
         filters
+      };
+    }
+    case 'SET_SORT_OPTIONS_FOR_PRODUCTS': {
+      const { sortOptions } = action.payload;
+      return {
+        ...state,
+        sortOptions
       };
     }
     case 'SET_SELECTED_ITEMS': {

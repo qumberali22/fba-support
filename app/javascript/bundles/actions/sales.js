@@ -3,7 +3,7 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const getProducts = ( startDate, endDate ) => (dispatch, getState) => {
+export const getProducts = (startDate, endDate) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;
   dispatch({ type: 'GET_SALES_REQUEST' });
@@ -111,8 +111,8 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().sales;
-  
-  const filterIndex = findIndex(filters, { field: 'keyword'  });
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({

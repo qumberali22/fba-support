@@ -18,14 +18,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
-    vendors = vendors.where(query)
-    render json:
-    {
-      vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
-        methods: [:po_order_costs, :po_order_skus, :po_order_qty,
-                  :po_order_profit, :auto_po_order_qty, :auto_po_order_costs,
-                  :auto_po_order_profit, :auto_po_order_skus],
-      ),
+
+    if params[:filters_hash][:sortOptions].present?
+      column = params[:filters_hash][:sortOptions].first[0]
+      sort_type = params[:filters_hash][:sortOptions].first[1]
+      vendors = vendors.order("#{column} #{sort_type}")
+    else
+      vendors = vendors.where(query).order("auto_po_order_profit_info DESC")
+    end
+
+    render json: {
+      vendors: vendors.page(params[:page] || 1).per(params[:per] || 10),
       total_records: vendors.count
     }
   end
@@ -188,7 +191,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
             order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
             cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
             location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
-            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee
+            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
+            fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
+            commissiionfee: po_item.vendoritem.vendorasin.commissiionfee , storage_fee: po_item.vendoritem.current_storage_fee
           }])
         po_item.destroy
       end
@@ -207,10 +212,11 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def stats_by_order_id
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
     filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where.not(pending_po_indices: {order_id: [nil, ""]}).order(created_at: :desc).group(['pending_po_indices.order_id']).select(("pending_po_indices.order_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
-
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where(users: {id: filter["value"]}) if filter["field"] == "user_id"
       filtered_records = filtered_records.where('pending_po_indices.order_id LIKE ?', "%#{filter["value"]}%") if filter["field"] == "keyword"
+      filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
+      filtered_records = filtered_records.where(pending_po_indices: {po_code: filter["value"]}) if filter["field"] == "po_code"
     end
 
     final_data = filtered_records.page(params[:page]).per(params[:per])
@@ -224,11 +230,19 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id_ppoi_based
-    ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
-    filtered_records = PendingPo.joins(:pending_po_index, vendoritem: [vendor: :user]).where(pending_po_indices: {order_id: params[:order_id]}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
-    final_data = filtered_records.map(&:attributes)
+    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
+
+    filters_array["filters"].each do |filter|
+      filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{filter["value"]}%", "%#{filter["value"]}%") if filter["field"] == "keyword"
+      filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
+      filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "re_approved_invoices"
+    end
+
+    final_data = filtered_records.page(params[:page]).per(params[:per])
+    final_data = final_data.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
-    render json: { records: parsed_data }, status: 200
+    render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
   end
 
   def cost_by_order_id
@@ -274,16 +288,61 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     }
   end
 
+  def add_items_to_work_order
+    pending_po_index = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Invalid Po Id!"}, status: 422);return) if pending_po_index.nil?
+    user = pending_po_index&.vendor.user
+    ((render json: {success: false, message: "Please check the Amazon Key on your profile."}, status: 422);return) unless user.mws_key_valid
+
+    pending_pos = pending_po_index.pending_pos
+    pending_pos.each do |pending_po|
+      total_quantity = pending_po.available_quantity
+      next if total_quantity.zero?
+
+      po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
+      vendoritem = pending_po.vendoritem
+      seller_sku = pending_po.vendoritem&.seller_sku
+      ppo_bundle_quantity = pending_po.bundle_quantity
+      total_quantity *= ppo_bundle_quantity
+
+      if seller_sku.needed_refresh_prep
+        update_prepinstructions(seller_sku.id)
+        seller_sku.reload
+      end
+
+      if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
+        update_shipplaninformation(seller_sku.id)
+        seller_sku.reload
+      end
+
+      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC")
+      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id).where("vendorasins.asin = ?", pending_po&.vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") if location_items.blank?
+      next if location_items.blank?
+
+      location_items.each do |location_item|
+        break if total_quantity <= 0
+
+        quantity = total_quantity  <= location_item.sellable_quantity ? total_quantity : location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % ppo_bundle_quantity)
+        location_item.update_sellable_quantity(quantity)
+        pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item.id})
+        pending_po.update(received_quantity: pending_po.received_quantity + quantity)
+        total_quantity = total_quantity - quantity
+      end
+    end
+    pending_po_index.update(fulfilled_to_work_order: true)
+    render json: {success: true, message: 'Added to Work Orders successfully! '}
+  end
+
   def attach_pos_with_order_id
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:order_id], params[:po_names]].any?(&:blank?)
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:po_names]].any?(&:blank?)
     pending_po_indices = PendingPoIndex.where(po_code: params[:po_names]).or(PendingPoIndex.where(po_name: params[:po_names]))
     ((render json: {success: false, message: 'PO Not Found !'}, status: 404);return) if pending_po_indices.blank?
-    pending_po_indices.each do |ppoi|
-      next if ppoi.order_id == params[:order_id]
-      ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
-    end
-    OrderInvoice.where(order_id: params[:order_id]).first_or_create
-    pending_po_indices.update_all(order_id: params[:order_id])
+    # pending_po_indices.each do |ppoi|
+    #   next if ppoi.order_id == params[:order_id]
+    #   ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
+    # end
+    # OrderInvoice.where(order_id: params[:order_id]).first_or_create
+    pending_po_indices.update_all(po_for_distro: true)
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end
 

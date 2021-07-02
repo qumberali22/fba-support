@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { Tag } from 'antd';
 import React from 'react';
-import { isEmpty, findIndex } from 'lodash';
+import FileSaver from 'file-saver'
+import { isEmpty, findIndex, extend } from 'lodash';
 import { notification } from 'antd';
 
 export const getStagingInventory = () => (dispatch, getState) => {
@@ -214,7 +215,8 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
       shipment_id: shipmentId
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { work_order } = data || {};
       notification.success({
         message: 'ADD TO EXISTING SHIPMENT',
         description: 'Item has been added to existing shipment',
@@ -222,6 +224,7 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
       });
 
       dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_SUCCESS' });
+      return { work_order }
     })
     .catch((error) => {
       const { response } = error || {};
@@ -647,6 +650,7 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
 
+
 export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
@@ -703,6 +707,105 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
           top: 65
         });
       }
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      return { error };
+    });
+};
+
+
+export const GetFBALabelForApi = ({ stageId, noOfLabels, pdfDoc, shipmentId }) => (dispatch) => {
+
+
+  const name = `${shipmentId || 'CONTENT_LABEL'}.pdf`
+
+  const byteString = atob(pdfDoc.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob, name);
+
+
+
+
+  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels_for_new_users`,
+    params: {
+      labels_to_print: noOfLabels
+    },
+    data
+  })
+    .then(({ data }) => {
+      const { s3_file_link, success, message } = data || {};
+      if (success) {
+        if (s3_file_link) {
+          axios({
+            method: 'get',
+            url: s3_file_link,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Access-Control-Allow-Origin': '*'
+            },
+            responseType: 'blob',
+          }).then(({ data }) => {
+            const blob = new Blob([data], { type: 'arraybuffer' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+            link.click();
+
+          }).catch((error) => {
+            const { response } = error || {};
+            const { data } = response || {};
+            const { message } = data || {}
+
+            notification.error({
+              message: 'FBA LABEL',
+              description: message || error.message || "Can't download Fba Labels",
+              top: 65
+            });
+          })
+          notification.success({
+            message: 'GET FBA LABEL FOR',
+            description: 'FBA Label found successfully',
+            top: 65
+          });
+
+          dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+          return { isDownloaded: true };
+
+        } else {
+          dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+          return { isDownloaded: false };
+        }
+      } else {
+
+        dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+        return { isDownloaded: false };
+      }
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {}
+
+      notification.error({
+        message: 'GET FBA LABEL',
+        description: message || error.message || "Can't get Fba Labels",
+        top: 65
+      });
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
       return { error };
     });
@@ -886,9 +989,9 @@ export const setFilter = ({ field, value, operator }) => (dispatch, getState) =>
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const getLocations = ({ userId }) => ( dispatch ) => {
+export const getLocations = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_LOCATIONS_BY_USER_FOR_WORK_ORDER_REQUEST' });
-  
+
   return axios({
     method: 'GET',
     url: '/api/v2/locations/get',
@@ -903,7 +1006,7 @@ export const getLocations = ({ userId }) => ( dispatch ) => {
       });
       return { locations: data };
     })
-    .catch(( error ) => {
+    .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};
@@ -919,7 +1022,7 @@ export const getLocations = ({ userId }) => ( dispatch ) => {
 };
 
 
-export const saveNewLocation = ({ row, pallet, userId }) => ( dispatch ) => {
+export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
   dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_REQUEST' });
 
   return axios({
@@ -960,7 +1063,7 @@ export const saveNewLocation = ({ row, pallet, userId }) => ( dispatch ) => {
 
 
 
-export const putToStorage = ({location_id, id}) => ( dispatch ) => {
+export const putToStorage = ({ location_id, id }) => (dispatch) => {
   dispatch({ type: 'PUT_TO_STORAGE_REQUEST' });
 
   return axios({
@@ -969,16 +1072,16 @@ export const putToStorage = ({location_id, id}) => ( dispatch ) => {
     params: {
       location_id: location_id
     }
-  }).then(({ data })=>{
+  }).then(({ data }) => {
 
     notification.success({
       message: 'PUT TO STORAGE SUCCEED',
       description: data.message,
-      top:65
+      top: 65
     });
     dispatch({ type: 'PUT_TO_STORAGE_SUCCESS' });
     return { work_order: data.work_order }
-  }).catch((error)=>{
+  }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
     const { message } = data || {};
@@ -988,8 +1091,45 @@ export const putToStorage = ({location_id, id}) => ( dispatch ) => {
       description: message || error.message,
       top: 65
     })
-    
+
     dispatch({ type: 'PUT_TO_STORAGE_FAILED' })
     return { error };
+  })
+}
+
+export const getWorkOrdersData = () => (dispatch) => {
+
+  dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/outbound_shipments/pending_work_orders_of_items`
+  }).then(({ data }) => {
+
+    const { success, work_orders, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_SUCCESS', payload: { work_orders } })
+    } else {
+      notification.error({
+        message: 'GET WORK ORDERS',
+        description: message || 'Failed to fetch Work Orders',
+        top: 65
+      });
+
+      return dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_FAILED' })
+    }
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET WORK ORDERS',
+      description: message || error.message || 'Failed to fetch Work Orders',
+      top: 65
+    });
+
+    return dispatch({ type: 'WORK_ORDER_DOWNLOAD_DATA_FAILED' })
   })
 }

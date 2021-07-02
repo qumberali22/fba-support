@@ -29,7 +29,7 @@ class UsersController < ApplicationController
         set_flash_for_user(updated)
         # redirect_to company_path(@user.company_id)
       else
-        flash[:notice] = @user.errors.full_messages.join(", ")
+        flash[:error] = @user.errors.full_messages.join(", ")
         # redirect_to edit_user_path(@user)
       end
     else
@@ -159,11 +159,11 @@ class UsersController < ApplicationController
     page = params[:page]
     if page.nil? && page != 'profile'
       params.require(:user).permit(:email, :role_id, :walmart_consumer_key,
-                                   :walmart_secret_key)
+                                   :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag)
     else
       params.require(:user).permit(:email, :seller_id, :mws_access_token,
                                    :first_name, :last_name,
-                                   :walmart_consumer_key, :walmart_secret_key)
+                                   :walmart_consumer_key, :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag)
     end
 
   end
