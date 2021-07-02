@@ -1,5 +1,6 @@
 import { Modal, Table } from 'antd';
 import React from 'react';
+import moment from 'moment';
 
 
 
@@ -27,7 +28,10 @@ const UnitsModal = (props) => {
       title: 'Received At',
       dataIndex: 'received_at',
       key: '4',
-      width: 100
+      width: 100,
+      render: (text) => {
+        return moment(text).format('MMM, DD YYYY hh:mm')
+      }
     },
     {
       title: 'Units Arrived Not Received',
