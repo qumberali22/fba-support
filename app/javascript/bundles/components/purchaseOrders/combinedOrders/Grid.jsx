@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -1097,7 +1097,9 @@ const Grid = (props) => {
     setReAprovedFilterAction,
     getPaymentHistoryDetails,
     payment_history,
-    pendingPoStats
+    pendingPoStats,
+    getRemainingReApprovedInvoices,
+    re_approved_invoice_count
   } = props;
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1119,7 +1121,9 @@ const Grid = (props) => {
 
 
   useEffect(() => {
+    getRemainingReApprovedInvoices();
     getStatsByOrderId();
+
     // getCombinedOrders();
   }, []);
   return (
@@ -1128,7 +1132,11 @@ const Grid = (props) => {
         style={{ height: '54px' }}
         title='Distro POs'
         extra={[
-          <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />,
+          // <span style={{ background: '#73bdd1', margin: '0 0.2rem 0 0 ', width: '2rem', height: '2rem', padding: '0 0.5rem' }}>6</span>,
+          <Tooltip>
+            <Badge count={re_approved_invoice_count} showZero ></Badge>
+            <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />
+          </Tooltip>,
           // <Button
           //   type="primary"
           //   onClick={() => handleClickedForTesting(props, setInvoicePDF, setIsPdfDrawerVisible)}

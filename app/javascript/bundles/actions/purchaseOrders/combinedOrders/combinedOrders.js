@@ -1120,3 +1120,40 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
       return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
     })
 }
+
+export const getRemainingReApprovedInvoices = () => (dispatch) => {
+
+  dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/purchase_orders/re_approve_invoices_count',
+  }).then(({ data }) => {
+    console.log('this is the data: ', data);
+    const { re_approved_invoice_count, success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_SUCCCESS', payload: { re_approved_invoice_count } })
+    } else {
+      notification.error({
+        message: 'Re-Approved Invoices Count',
+        description: message || 'Failed to get',
+        top: 65
+      })
+      dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_FAILED' })
+
+    }
+  }).catch((error) => {
+    console.log('this is the error: ', error)
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Re-Approved Invoices Count',
+      description: message || error.message || 'Failed to get',
+      top: 65
+    });
+
+    dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_FAILED' });
+  })
+}
