@@ -25,7 +25,6 @@ const UnitsModal = (props) => {
       key: '3',
     },
     {
-<<<<<<< HEAD
       title: 'Received At',
       dataIndex: 'received_at',
       key: '4',
@@ -35,8 +34,6 @@ const UnitsModal = (props) => {
       }
     },
     {
-=======
->>>>>>> 5806a8092f6811399d65fd4bfb9f192264196887
       title: 'Units Arrived Not Received',
       dataIndex: 'units_arrived_not_recieved',
       key: '5',
