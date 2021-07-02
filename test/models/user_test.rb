@@ -77,7 +77,11 @@
 #  walmart_secret_key               :string(255)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
-#  with_new_qb_account              :boolean          default(TRUE)
+#  with_new_qb_account              :boolean          default(FALSE)
+#  walmart_key_valid                :boolean          default(FALSE)
+#  auto_ordering_auth_token         :string(255)
+#  allow_editing_of_costs           :boolean          default(TRUE)
+#  profit_percentage                :integer          default(30)
 #
 # Indexes
 #

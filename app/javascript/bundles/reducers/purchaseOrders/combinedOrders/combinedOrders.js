@@ -380,7 +380,8 @@ const combinedOrders = (state = initialState, action) => {
     case 'UPDATE_VENDOR_SKU_REQUEST': {
       return {
         ...state,
-        fetchingPendingPosDrawerData: true
+        fetchingPendingPosDrawerData: true,
+        fetching: true
       }
     }
     case 'GET_PENDING_POS_SUCCESS':
@@ -390,6 +391,7 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingPendingPosDrawerData: false,
+        fetching: false,
         ...action.payload
       }
     }
