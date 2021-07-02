@@ -13,16 +13,25 @@ const UnitsModal = (props) => {
       title: 'PO #',
       dataIndex: 'po_code',
       key: '2',
+      width: 80
     },
     {
       title: 'Arrived Units',
       dataIndex: 'arrived_units',
       key: '1',
+      width: 60
     },
     {
       title: 'Received Units',
       dataIndex: 'received_units',
       key: '3',
+      width: 60
+    },
+    {
+      title: 'Units Arrived Not Received',
+      dataIndex: 'units_arrived_not_recieved',
+      key: '5',
+      width: 150
     },
     {
       title: 'Received At',
@@ -30,20 +39,8 @@ const UnitsModal = (props) => {
       key: '4',
       width: 100,
       render: (text) => {
-        return moment(text).format('MMM, DD YYYY hh:mm')
+        return moment(text).format('MM, DD YYYY hh:mm')
       }
-    },
-    {
-      title: 'Units Arrived Not Received',
-      dataIndex: 'units_arrived_not_recieved',
-      key: '5',
-      width: 200
-    },
-    {
-      title: 'Received At',
-      dataIndex: 'received_at',
-      key: '4',
-      width: 100
     },
   ]
 
