@@ -447,6 +447,7 @@ Rails.application.routes.draw do
           get :po_data_stats
           get :receiving_users
           get :units_arrived_in_not_recieved_info
+          get :invoice_numbers
         end
         member do
           post :send_email
@@ -596,6 +597,7 @@ Rails.application.routes.draw do
           put :attach_pos_with_order_id
           get :cost_by_order_id
           get :detail_by_vendorasin_of_order_id
+          get :re_approve_invoices_count
         end
         member do
           post :add_items_to_work_order
@@ -851,6 +853,7 @@ Rails.application.routes.draw do
   get '/react/combined-orders' => 'react/purchase_orders#combined_orders'
   get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
   get '/react/journal' => 'react/purchase_orders#journal'
+  get '/react/purchase_orders/invoices' => 'react/purchase_orders#invoices'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
   get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'

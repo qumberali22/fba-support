@@ -568,7 +568,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(user && user.full_name && user.full_name.trim() ? `${user.full_name} - ${user.company.name || 'N/A'}` : 'N/A', 25, 185);
+  pdfDoc.text(user && user.name && user.name.trim() ? `${user.name} - ${user.company || 'N/A'}` : 'N/A', 25, 185);
 
   let mappedData;
   let subTotalOrder;

@@ -9,14 +9,19 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)  unless params[:without_pagination]
     render json: {
       total_records: total_records,
-      pending_po_indices: pending_po_indices.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity, :invoice_numbers],
-                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}], user: current_user)
+      pending_po_indices: pending_po_indices.as_json(
+        methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity,
+                  :total_shipped_pack, :sku_count, :missing_quantity, :invoice_numbers,
+                  :total_warehouse_received_quantity, :total_warehouse_received_quantity_in_units,
+                  :total_warehouse_pending_quantity_in_units, :total_amz_received_quantity_in_units,
+                  :total_reimbursed, :total_on_invoice, :total_shipped_pack_to_amz_in_units,
+                  :total_shipped_pack_to_amz, :first_received_48_hours_ago],
+        include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}], user: current_user)
     }
   end
 
   def show
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"UARDIA\"}] }"
-    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     ppo_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
@@ -276,7 +281,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
 
-    pending_po_indices = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false)
+    pending_po_indices = PendingPoIndex.includes(:pending_pos).incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 
@@ -291,8 +296,48 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       status: 200,
       addresses: addresses,
       total: pending_po_indices.count,
-      pending_po_indices: Kaminari.paginate_array(pending_po_indices.as_json(methods: %i[invoice_numbers])).page(params[:page] || 1).per(params[:per_page] || 10)
+      pending_po_indices: Kaminari.paginate_array(pending_po_indices).page(params[:page] || 1).per(params[:per_page] || 10)
     }
+  end
+
+  def invoice_numbers
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+
+    if user.is_owner?
+      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).distinct
+    else
+      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).includes(pending_po_index: [vendor: :user]).where(pending_po_indices: {vendors: {users: {id: user.id}}}).distinct
+    end
+
+    data_array = []
+    pending_pos_records = []
+
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
+    filters = params[:filters_hash][:filters] || []
+
+    filters.each do |filter|
+      pending_pos = pending_pos.where("pending_pos.invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
+    end
+
+    pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
+    grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
+    total_records = grouped_data.count
+    grouped_data = Kaminari.paginate_array(grouped_data.to_a).page(params[:page] || 1).per(params[:per_page] || 10)
+
+    grouped_data.to_h.keys.each_with_index do |grouped_item, group_index|
+      sub_item = grouped_data.to_h[grouped_item]
+      pending_pos_records << {
+        invoice_number: sub_item.first["invoice #"],
+        total_order_quantity: sub_item.sum{|s| s["total_order_quantity"] },
+        total_order_quantity_cost: sub_item.sum{|s| s["total_order_quantity_cost"] }.round(2),
+        total_quantity_received_in_warehouse: sub_item.sum{|s| s["total_quantity_received_in_warehouse"] },
+        total_quantity_received_in_warehouse_cost: sub_item.sum{|s| s["total_quantity_received_in_warehouse_cost"] }.round(2)
+      }
+    end
+    render json: {
+      success: true,
+      total_records: total_records,
+      pending_pos_records: pending_pos_records}
   end
 
   def expected_delivery_at
@@ -455,7 +500,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         received_at: pending_po_index.received_at
       }
     end
-    render json: {success: true, total_records: total_records, records: records}
+    render json: {success: true, records: records}
   end
 
   private
@@ -492,7 +537,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                           else
                             current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
-    pending_po_indices = pending_po_indices.where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
+    pending_po_indices = pending_po_indices.includes(:pending_pos).where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices
   end
 
