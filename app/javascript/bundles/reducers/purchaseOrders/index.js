@@ -8,6 +8,7 @@ import purchaseOrderDetails from './newPurchaseOrders/purchaseOrderDetails';
 import pendingPos from './newPurchaseOrders/pendingPos';
 import combinedOrders from './combinedOrders/combinedOrders';
 import poInvoices from './newPurchaseOrders/poInvoices';
+import purchasingInvoices from './newPurchaseOrders/purchasingInvoices';
 import journal from './journal';
 
 export default combineReducers({
@@ -22,5 +23,6 @@ export default combineReducers({
   allOrders,
   combinedOrders,
   poInvoices,
+  purchasingInvoices,
   user: (state = {}) => state
 });

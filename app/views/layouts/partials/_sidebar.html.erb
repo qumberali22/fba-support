@@ -127,6 +127,11 @@
                         <%= link_to 'Reconciliation', react_purchase_orders_po_invoices_path %>
                     </li>
                     <% end %>
+                    <% if current_user.global_workable? %>
+                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('invoices') %>">
+                        <%= link_to 'Invoices', react_purchase_orders_invoices_path %>
+                    </li>
+                    <% end %>
                 </ul>
             </li>
 
