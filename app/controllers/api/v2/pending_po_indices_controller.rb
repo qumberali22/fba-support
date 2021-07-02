@@ -500,7 +500,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         received_at: pending_po_index.received_at
       }
     end
-    render json: {success: true, total_records: total_records, records: records}
+    render json: {success: true, records: records}
   end
 
   private

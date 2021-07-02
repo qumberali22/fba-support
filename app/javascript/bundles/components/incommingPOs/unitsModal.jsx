@@ -9,14 +9,14 @@ const UnitsModal = (props) => {
 
   const columns = [
     {
-      title: 'Arrived Units',
-      dataIndex: 'arrived_units',
-      key: '1',
-    },
-    {
       title: 'PO #',
       dataIndex: 'po_code',
       key: '2',
+    },
+    {
+      title: 'Arrived Units',
+      dataIndex: 'arrived_units',
+      key: '1',
     },
     {
       title: 'Received Units',
@@ -24,16 +24,16 @@ const UnitsModal = (props) => {
       key: '3',
     },
     {
-      title: 'Received At',
-      dataIndex: 'received_at',
-      key: '4',
-      width: 100
-    },
-    {
       title: 'Units Arrived Not Received',
       dataIndex: 'units_arrived_not_recieved',
       key: '5',
       width: 200
+    },
+    {
+      title: 'Received At',
+      dataIndex: 'received_at',
+      key: '4',
+      width: 100
     },
   ]
 
