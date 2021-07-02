@@ -174,7 +174,11 @@ class UsersController < ApplicationController
 
   def set_flash_for_user(data_updated)
     if params[:user][:walmart_consumer_key] || params[:user][:walmart_secret_key]
-      flash[:notice] = "Walmart Credentials Update Successful."
+      if @user.walmart_consumer_key.nil? || @user.walmart_secret_key.nil?
+        flash[:error] = @user.errors.full_messages.join(", ")
+      else
+        flash[:notice] = "Walmart Credentials Update Successful."
+      end
     else
       mws_token_updated = @user.mws_token_updated
       @user.reload
