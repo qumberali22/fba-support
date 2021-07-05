@@ -3,6 +3,7 @@ import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, B
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
+import PaymentHistory from './JournalsPyamentHistory';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -22,7 +23,8 @@ class JournalGrid extends Component {
 
   state = {
     isModalOpen: false,
-    selectedPendingId: ""
+    selectedPendingId: "",
+    openPaymentHistoryDrawer: false
   }
 
   componentDidMount() {
@@ -75,6 +77,12 @@ class JournalGrid extends Component {
       headerName: 'Total Charged',
       children: [
         {
+          headerName: 'Total',
+          field: '',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
           headerName: 'By Card',
           children: [
             {
@@ -96,6 +104,12 @@ class JournalGrid extends Component {
               cellRenderer: ({ value }) => value ? value : 'N/A'
             }
           ],
+        }, {
+          headerName: 'Credit Used',
+          field: '',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+
         }
       ],
     },
@@ -149,6 +163,14 @@ class JournalGrid extends Component {
                 disabled={adjustment_date === null ? false : true}
                 onClick={() => this.setCreditAdjustment(id)}
               />
+            </Tooltip>
+            <Tooltip title="Payment History">
+              <Button
+                size="small"
+                icon="dollar"
+                onClick={() => this.setState({ openPaymentHistoryDrawer: true })}
+              />
+
             </Tooltip>
           </Group>
         )
@@ -235,6 +257,11 @@ class JournalGrid extends Component {
     }
     callback()
   }
+
+  closePaymentHistoryDrawer = () => {
+    this.setState({ openPaymentHistoryDrawer: false })
+  }
+
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
     const { getFieldDecorator } = form;
@@ -381,12 +408,14 @@ class JournalGrid extends Component {
                 )
                 }
               </Form.Item>
-
             </Form>
-
           </div>
-
         </Modal>
+        <PaymentHistory
+          {...this.state}
+          {...this.props}
+          closePaymentHistoryDrawer={this.closePaymentHistoryDrawer}
+        />
       </div>
     )
   }
