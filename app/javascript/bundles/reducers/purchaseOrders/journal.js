@@ -8,14 +8,15 @@ const initialState = {
   },
   total: 0,
   user_id: null,
-  message:""
+  message: "",
+  journal_payment_history: []
 }
-
 
 const journal = (state = initialState, action) => {
   switch (action.type) {
     case 'FETCH_JOURNAL_REQUEST':
-    case 'FETCH_USERS_LIST_REQUEST': {
+    case 'FETCH_USERS_LIST_REQUEST':
+    case 'GET_PYAMENT_HISTORY_REQUEST': {
       return {
         ...state,
         fetchJournals: true
@@ -24,7 +25,9 @@ const journal = (state = initialState, action) => {
     case 'SET_FILTERS_FOR_JOURNALS_PAGE':
     case 'FETCH_JOURNAL_SUCCESS':
     case 'FETCH_USERS_LIST_SUCCESS':
-    case 'FETCH_USERS_LIST_FAILED': {
+    case 'FETCH_USERS_LIST_FAILED':
+    case 'GET_PYAMENT_HISTORY_SUCCESS':
+    case 'GET_PYAMENT_HISTORY_FAILED': {
       return {
         ...state,
         ...action.payload,
@@ -49,7 +52,7 @@ const journal = (state = initialState, action) => {
     }
     case 'AMOUNT_ADJUSTMENT_REQUEST':
     case 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS':
-      case 'AMOUNT_ADJUSTMENT_REQUEST_FAILED':{
+    case 'AMOUNT_ADJUSTMENT_REQUEST_FAILED': {
       return {
         ...state,
         ...action.payload

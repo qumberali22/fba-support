@@ -2,16 +2,9 @@ import React, { Component } from 'react';
 import { Drawer, Spin } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
-
-
-
+import { round } from 'lodash'
 
 class JournalPaymentHistoryDrawer extends Component {
-
-  componentDidMount() {
-    console.log('what the hell is this ');
-  }
-
 
   formatAmount = (amount) => {
     let value = 'N/A';
@@ -25,43 +18,57 @@ class JournalPaymentHistoryDrawer extends Component {
   columnDefinitions = [
     {
       headerName: 'Date',
-      field: '',
+      field: 'action_time',
       width: 150,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
       headerName: 'Po #',
-      field: '',
+      field: 'po_name',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Action',
-      field: '',
+      field: 'action_type',
       width: 140,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => {
+        if (value && value.includes('manual')) {
+          return 'Manual Adjustment'
+        } else if (value && value.includes('charged')) {
+          return 'Sales Confirmation'
+        } else if (value && value.includes('approved')) {
+          return 'Received'
+        } else {
+          return 'N/A'
+        }
+      }
     },
     {
       headerName: 'Credit Before',
       field: '',
       width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ data }) => {
+        const { credit_used, credit } = data || {};
+        let value = credit_used + credit;
+        return this.formatAmount(value)
+      }
     },
     {
       headerName: 'Total Amount',
-      field: '',
+      field: 'amount',
       width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Credit Used',
-      field: '',
+      field: 'credit_used',
       width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Credit After',
-      field: '',
+      field: 'credit',
       width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }
@@ -77,10 +84,8 @@ class JournalPaymentHistoryDrawer extends Component {
     this.columnApi = params.columnApi;
   }
 
-
-
   render() {
-    const { openPaymentHistoryDrawer, closePaymentHistoryDrawer } = this.props
+    const { openPaymentHistoryDrawer, closePaymentHistoryDrawer, journal_payment_history } = this.props
     return (
       <Drawer
         destroyOnClose={true}
@@ -108,10 +113,9 @@ class JournalPaymentHistoryDrawer extends Component {
                 deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
-                // rowData={paymentHistoryData}
-                rowData={[]}
+                rowData={journal_payment_history}
+                // rowData={[]}
                 rowHeight={30}
-                // getRowNodeId={({ po_code }) => po_code}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
@@ -122,10 +126,8 @@ class JournalPaymentHistoryDrawer extends Component {
           </Spin>
         </div>
       </Drawer>
-
     )
   }
 };
-
 
 export default JournalPaymentHistoryDrawer;

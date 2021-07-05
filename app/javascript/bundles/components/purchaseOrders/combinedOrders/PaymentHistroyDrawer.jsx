@@ -4,7 +4,6 @@ import { AgGridReact, } from 'ag-grid-react';
 import moment from 'moment';
 import { round } from 'lodash';
 
-
 let gridApi;
 let columnApi;
 
@@ -16,8 +15,6 @@ const formatAmount = (amount) => {
   }
   return value;
 }
-
-
 
 const getColumnDefinitions = (props) => {
   return [
@@ -103,7 +100,6 @@ const PaymentHistroyDrawer = (props) => {
               animateRows={true}
               columnDefs={columnDefinitions}
               rowData={paymentHistoryData}
-              // rowData={[]}
               rowHeight={30}
               // getRowNodeId={({ po_code }) => po_code}
               pagination={false}
@@ -116,7 +112,6 @@ const PaymentHistroyDrawer = (props) => {
         </Spin>
       </div>
     </Drawer>
-
   )
 }
 

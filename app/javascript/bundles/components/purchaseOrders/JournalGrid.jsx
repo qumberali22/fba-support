@@ -24,7 +24,7 @@ class JournalGrid extends Component {
   state = {
     isModalOpen: false,
     selectedPendingId: "",
-    openPaymentHistoryDrawer: false
+    openPaymentHistoryDrawer: false,
   }
 
   componentDidMount() {
@@ -78,38 +78,38 @@ class JournalGrid extends Component {
       children: [
         {
           headerName: 'Total',
-          field: '',
+          field: 'total_charged.amount',
           width: 100,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value, data }) => this.formatAmount(value)
+
         },
         {
           headerName: 'By Card',
           children: [
             {
               headerName: 'Amount',
-              field: '',
+              field: 'total_charged.by_card.amount',
               width: 120,
-              cellRenderer: ({ value }) => value ? value : 'N/A'
+              cellRenderer: ({ value }) => this.formatAmount(value)
             },
             {
               headerName: 'Source',
-              field: '',
+              field: 'total_charged.by_card.source',
               width: 120,
               cellRenderer: ({ value }) => value ? value : 'N/A'
             },
             {
               headerName: 'Notes',
-              field: '',
+              field: 'total_charged.by_card.note',
               width: 120,
               cellRenderer: ({ value }) => value ? value : 'N/A'
             }
           ],
         }, {
           headerName: 'Credit Used',
-          field: '',
+          field: 'total_charged.credit_used',
           width: 120,
           cellRenderer: ({ value }) => value ? value : 'N/A'
-
         }
       ],
     },
@@ -168,7 +168,7 @@ class JournalGrid extends Component {
               <Button
                 size="small"
                 icon="dollar"
-                onClick={() => this.setState({ openPaymentHistoryDrawer: true })}
+                onClick={() => this.openPaymentHistoryDrawer(id)}
               />
 
             </Tooltip>
@@ -260,6 +260,15 @@ class JournalGrid extends Component {
 
   closePaymentHistoryDrawer = () => {
     this.setState({ openPaymentHistoryDrawer: false })
+  }
+  openPaymentHistoryDrawer = (id) => {
+    const { getPaymentHistory } = this.props;
+    getPaymentHistory(id).then((response) => {
+      const { payload } = response || {};
+      if (payload) {
+        this.setState({ openPaymentHistoryDrawer: true })
+      }
+    })
   }
 
   render() {
