@@ -377,12 +377,21 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
 
     pending_po_indices = pending_po_indices.map do |ppoi|
+      distro_history = ppoi.distro_histories.where(action_type: "charge").last
       { id: ppoi.id,
         username: ppoi.vendor.user.full_name,
         email: ppoi.vendor.user.email,
         order_id: ppoi.order_id,
         po_code: ppoi.po_code || ppoi.po_name,
-        charged_amount: ppoi.charged_amount.to_f,
+        total_charged: {
+          amount: ppoi.charged_amount.to_f,
+          by_card: {
+            amount: ppoi.charged_by_card.to_f,
+            note: distro_history&.note,
+            source: distro_history&.source
+          },
+          credit_used:  ppoi.credit_used.to_f
+        },
         warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f,
         credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f + ppoi.adjustment_amount.to_f),
         adjustment_amount: ppoi.adjustment_amount.to_f,
