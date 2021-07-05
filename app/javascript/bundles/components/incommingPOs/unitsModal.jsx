@@ -39,7 +39,7 @@ const UnitsModal = (props) => {
       key: '4',
       width: 100,
       render: (text) => {
-        return moment(text).format('MM, DD YYYY hh:mm')
+        return moment(text).format('MMM, DD YYYY hh:mm')
       }
     },
   ]
@@ -48,7 +48,7 @@ const UnitsModal = (props) => {
     <Modal
       visible={openUnitsModal}
       destroyOnClose
-      width='50%'
+      width='60%'
       title='Units Records'
       destroyOnClose={true}
       footer={null}
@@ -57,6 +57,7 @@ const UnitsModal = (props) => {
       <Table
         columns={columns}
         dataSource={units_record}
+        size="small"
       />
     </Modal>
   )

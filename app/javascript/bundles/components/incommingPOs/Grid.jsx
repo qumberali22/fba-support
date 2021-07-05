@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react';
-import { Tabs, Spin, Row, Col, Card, Statistic, Modal } from 'antd';
+import { Tabs, Spin, Row, Col, Card, Statistic, Modal, Badge, Icon, Tooltip } from 'antd';
 import IncommingGrid from './incommingPOs';
 import ArrivalGrid from './Arrivals';
 import { camelCase } from 'lodash';
@@ -60,8 +60,13 @@ class Grid extends Component {
           <Spin spinning={fetchingStats} tip="Loading ....." size="small">
             <Row gutter={12}>
               <Col span={6}>
-                <Card size="small" onClick={() => this.showUnitsRecords()}>
-                  <Statistic title="Units Arrived In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
+                <Card size="small" >
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Statistic title="Units Arrived In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
+                    <Tooltip title="View Record">
+                      <Icon type="info-circle" style={{ color: '#f5222d' }} onClick={() => this.showUnitsRecords()} />
+                    </Tooltip>
+                  </div>
                 </Card>
               </Col>
               <Col span={6}>
@@ -110,7 +115,7 @@ class Grid extends Component {
         >
 
         </Modal> */}
-      </Fragment>
+      </Fragment >
     )
   }
 }
