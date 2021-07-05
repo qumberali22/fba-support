@@ -479,7 +479,10 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
 
 export const markInvoiceAsCharged = ({
   amount,
-  pendingPoIndexId
+  pendingPoIndexId,
+  credit,
+  source,
+  note
 }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_INVOICE_CHARGED_REQUEST' });
   return axios({
@@ -490,7 +493,10 @@ export const markInvoiceAsCharged = ({
     },
     data: {
       amount,
-      pending_po_index_id: pendingPoIndexId
+      pending_po_index_id: pendingPoIndexId,
+      credit,
+      source,
+      note
     }
   }).then(({ data }) => {
     const {
@@ -1129,7 +1135,6 @@ export const getRemainingReApprovedInvoices = () => (dispatch) => {
     method: 'get',
     url: '/api/v2/purchase_orders/re_approve_invoices_count',
   }).then(({ data }) => {
-    console.log('this is the data: ', data);
     const { re_approved_invoice_count, success, message } = data || {};
     if (success) {
       return dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_SUCCCESS', payload: { re_approved_invoice_count } })
@@ -1143,7 +1148,6 @@ export const getRemainingReApprovedInvoices = () => (dispatch) => {
 
     }
   }).catch((error) => {
-    console.log('this is the error: ', error)
     const { response } = error;
     const { data } = response || {};
     const { message } = data || {};

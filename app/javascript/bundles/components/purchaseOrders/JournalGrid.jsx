@@ -73,9 +73,31 @@ class JournalGrid extends Component {
     },
     {
       headerName: 'Total Charged',
-      field: 'charged_amount',
-      width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      children: [
+        {
+          headerName: 'By Card',
+          children: [
+            {
+              headerName: 'Amount',
+              field: '',
+              width: 120,
+              cellRenderer: ({ value }) => value ? value : 'N/A'
+            },
+            {
+              headerName: 'Source',
+              field: '',
+              width: 120,
+              cellRenderer: ({ value }) => value ? value : 'N/A'
+            },
+            {
+              headerName: 'Notes',
+              field: '',
+              width: 120,
+              cellRenderer: ({ value }) => value ? value : 'N/A'
+            }
+          ],
+        }
+      ],
     },
     {
       headerName: 'Invoice Amount',
