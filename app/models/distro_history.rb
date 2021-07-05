@@ -21,4 +21,11 @@
 
 class DistroHistory < ApplicationRecord
   belongs_to :pending_po_index
+
+  def as_json(opt = {})
+    super.except("updated_at").tap do |hash|
+      hash[:po_name] = pending_po_index.formatted_po_name()
+    end
+  end
+
 end
