@@ -484,6 +484,25 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}
   end
 
+  def units_arrived_in_not_recieved_info
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
+    records = []
+    pending_po_indices.each do |pending_po_index|
+      arrrived_units = pending_po_index.checked_in_units
+      received_units = pending_po_index.received_units
+      records << {
+        po_code: pending_po_index.po_code,
+        arrived_units: arrrived_units,
+        received_units: received_units,
+        units_arrived_not_recieved: arrrived_units - received_units,
+        received_at: pending_po_index.received_at
+      }
+    end
+    render json: {success: true, records: records}
+  end
+
   private
 
   def set_pending_po_index
