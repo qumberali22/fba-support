@@ -1133,8 +1133,9 @@ const Grid = (props) => {
         title='Distro POs'
         extra={[
           <Tooltip>
-            <Badge count={re_approved_invoice_count} showZero ></Badge>
-            <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />
+            <Badge count={re_approved_invoice_count} showZero >
+              <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />
+            </Badge>
           </Tooltip>,
           // <Button
           //   type="primary"
