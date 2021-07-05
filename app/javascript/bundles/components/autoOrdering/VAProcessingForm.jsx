@@ -20,12 +20,17 @@ class VAModal extends React.Component {
     const { formFilled } = this.state;
 
     if (activeOrder && !formFilled) {
-      const { setFieldsValue } = this.props.form;
-
+      const { form: { setFieldsValue }, activeOrder } = this.props;
+      const cost = activeOrder.cost || 0;
+      const shippingCost = activeOrder.shippingCost || 0;
+      const quantity = activeOrder.quantity || 0;
+      const tax = activeOrder.tax || 0;
+      const promotions = activeOrder.promotions || 0;
+      const  orderTotal = (cost * quantity) + shippingCost + promotions + tax;
       setFieldsValue({
-        ...activeOrder
+        ...activeOrder,
+        orderTotal
       });
-
       this.setState({ formFilled: true });
     }
   }
@@ -37,7 +42,7 @@ class VAModal extends React.Component {
       const { markCompleted, getOrders } = this.props;
       if (!err) {
         if (activeOrder) {
-          const data = { ...values, orderId: activeOrder.orderId, orderItemId: activeOrder.id };
+          const data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id };
           markCompleted(data).then(() => {
             getOrders();
             this.cancelVAUpdate();
@@ -46,34 +51,24 @@ class VAModal extends React.Component {
       }
     });
   }
-
+  handleOnChange = (e) => {
+    const { setFieldsValue, getFieldValue } = this.props.form;
+    const cost = getFieldValue("cost") || 0;
+    const shippingCost = getFieldValue("shippingCost") || 0;
+    const quantity = getFieldValue("quantity") || 0;
+    const tax = getFieldValue("tax") || 0;
+    const promotions = getFieldValue("promotions") || 0;
+    const  orderTotal = (cost * quantity) + shippingCost + promotions + tax;
+    setFieldsValue({ orderTotal });
+  }
   renderFormVA = () => {
-    const statesOptions = STATES.map(({value, name}, index) => {
-      return <Option value={value} key={index}>{name}</Option>;
-    });
     const { fetching, form, activeOrder } = this.props;
     const { getFieldDecorator } = form;
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
           <Row gutter={24}>
-            <Col span={12}>
-              <Form.Item label="Order Title">
-                {getFieldDecorator('title', {
-                    rules: [
-                    {
-                      required: true,
-                      type: 'string',
-                      max: 100,
-                      message: 'Enter a Order Title'
-                    },
-                  ],
-                })(
-                  <Input />
-                  )}
-              </Form.Item>
-            </Col>
-            <Col span={12}>
+            <Col span={24}>
               <Form.Item label="Amazon order Id">
                 {getFieldDecorator('amazonOrderId', {
                     rules: [
@@ -102,7 +97,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber style={{width: "100%"}} />
+                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -117,7 +112,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber style={{width: "100%"}} />
+                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -132,7 +127,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber style={{width: "100%"}} />
+                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -149,7 +144,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber style={{width: "100%"}} />
+                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -164,7 +159,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber style={{width: "100%"}} />
+                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>

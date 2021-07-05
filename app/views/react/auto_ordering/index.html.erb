@@ -149,7 +149,40 @@
         .filter-order-type .ant-select-selection--single {
           width: 170px;
         }
-
+        .order-item-boxes-wrapper {
+          display: flex;
+          justify-content: space-between;
+          margin: 20px 20px;
+        }
+        .order-item-info-box {
+          width: 33%;
+          background-color: white;
+          padding: 20px;
+          border-radius: 10px;
+          margin-right: 20px;
+        }
+        .order-item-info-box-heading {
+          font-size: 17px;
+        }
+        .info-item-heading {
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .info-item-sub-heading {
+          font-size: 12px;
+        }
+        .order-item-info-flex-col{
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .order-item-status-container {
+          font-size: 12px;
+          color: white;
+          background: green;
+          padding: 2px 8px;
+          border-radius: 10px;
+        }
 
 </style>
 <%= react_component("AutoOrderingApp", props: { currentUser: { id: current_user.id, authToken: current_user.auto_ordering_auth_token } }, prerender: false, id: "AutoOrderingApp-parent-component") %>
