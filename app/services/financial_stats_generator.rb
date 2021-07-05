@@ -186,7 +186,7 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def calculate_product_cost_for_merchant(skus)
-    affiliate_skus = SellerSku.where(sku: skus).where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
+    affiliate_skus = SellerSku.where(sku: skus).where(skip_from_calculation: false).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
     costs = []
     affiliate_skus.each do |seller_sku|
       total_pack_cost = 0
@@ -219,7 +219,7 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def calculate_beta_prep_fee
-    affiliate_skus = @user.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
+    affiliate_skus = @user.seller_skus.where(skip_from_calculation: false).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(@query_for_financial__events).uniq
     skus = []
     affiliate_skus.each do |seller_sku|
       channel = fulfillment_channel(seller_sku.fulfillment_channel)
