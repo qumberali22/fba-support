@@ -2,14 +2,18 @@ import React from 'react';
 import XLSX from 'xlsx';
 import { Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, invert } from 'lodash'
+import { round, invert, isNull } from 'lodash'
 import moment from 'moment';
 import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
+import CheckIcon from '@material-ui/icons/Check';
+import VAProcessingForm from './VAProcessingForm';
 const { Option } = Select;
+const { TabPane } = Tabs;
 message.config({ top: 60 });
+const { RangePicker } = DatePicker;
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],
@@ -17,13 +21,34 @@ class OrdersGrid extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: [],
+    isVAModalVisible: false,
+    activeOrder: null,
+    activeRangeFilter: false
   }
   componentDidMount() {
-    const { getOrders, resetFilters } = this.props || {};
+    const { getOrders, resetFilters, addToFilters } = this.props || {};
     resetFilters();
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: 'New'
+    }
+    addToFilters(data);
     getOrders();
   }
+  closeVAModal = () => {
+    this.setState({
+      activeOrder: null,
+      isVAModalVisible: false,
+    })
+  }
 
+  showVAModal = (data) => {
+    this.setState({
+      activeOrder: data ,
+      isVAModalVisible: true,
+    })
+  }
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -42,7 +67,6 @@ class OrdersGrid extends React.Component {
     }
     return value;
   }
-
   columnDefinitions = [
     {
       headerName: 'Title',
@@ -144,6 +168,25 @@ class OrdersGrid extends React.Component {
           cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
         }
       ]
+    }, {
+      headerName: 'Actions',
+      width: 100,
+      cellRendererFramework: (params) => {
+        const data = params.data;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+            <Tooltip title='Mark Fulfilled By VA'>
+                <Button
+                    style={{ width:35, marginRight: '15px' }}
+                    size='small'
+                    onClick={() => this.showVAModal(data)}
+                    >
+                    <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
+        </div>
+        )
+      }
     }
   ]
 
@@ -175,57 +218,47 @@ class OrdersGrid extends React.Component {
     addToFilters(data);
     getOrders();
   }, 500);
-  changeAoStatus = (value) => {
-    const { getOrders, addToFilters } = this.props || {};
-    const aoStatus = ORDER_ITEM_STATES[value];
-    const data = {
-      field: "aoStatus",
-      operator: "equal",
-      value: aoStatus
-    }
-    addToFilters(data);
-    getOrders();
-  }
   resetFilters = () => {
     const { resetFilters, getOrders } = this.props || {};
     resetFilters();
     getOrders();
   }
-  render() {
-    const { form, currentUser, orders: redOrder } = this.props;
-    const { pagination, total, orders, filters } = redOrder;
-    // const aoStatusFilter = filters?.find(item => item.field === "aoStatus");
-    // const aoStatus = invert(ORDER_ITEM_STATES)[aoStatusFilter?.value];
-    // const searchTextFilter = filters?.find(item => item.field === "searchText");
+  handleChangeRange = (range) => {
+    const { getOrders, resetFilters, addToFilters } = this.props || {};
+    const startDate = range[0].format();
+    const endDate = range[1].format();
+    const data = {
+      field: "processingDate",
+      operator: "equal",
+      value: [startDate, endDate]
+    }
+    resetFilters();
+    addToFilters(data);
+    getOrders();
+  }
+
+  handleExportOrders = (dates) => {
+    const { exportOrders } = this.props || {};
+    exportOrders(dates);
+  }
+  tabsCallback = (key) => {
+    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    key === "Processed" ? this.setState({ activeRangeFilter: true }) : this.setState({ activeRangeFilter: false });
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: key
+    }
+    setPageNum(1);
+    addToFilters(data);
+    getOrders();
+  }
+  ordersGrid = () => {
+    const { orders: redOrder } = this.props;
+    const { pagination, total, orders } = redOrder;
     const { per_page, page_num } = pagination || {};
-    const { id } = currentUser || {};
-    const orderStatus = Object.keys(ORDER_ITEM_STATES);
     return (
-      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Row>
-            <Select placeholder="select status" className="filter-ao-status" onChange={this.changeAoStatus}>
-              { orderStatus.map((item) => <Option value={item}>{item}</Option>) }
-            </Select>
-          </Row>
-          <Row>
-            <Input
-              key="2"
-              onChange={(e) => {
-                e.persist();
-                this.searchOrder(e);
-              }}
-              placeholder="Search Order by Title"
-              style={{ width: 200, marginRight: "5px" }}
-            />
-            {/* <Button
-              onClick={this.resetFilters}
-              key="2"
-              type="primary"
-              icon="reload"
-            > Reset</Button> */}
-          </Row>
-        </div>
+      <>
         <div className="ag-theme-balham" style={{ height: 'calc(100% - 75px)', padding: '10px', paddingTop: 0 }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
             <div style={{ height: '100%', margin: '0px 0px' }}>
@@ -271,6 +304,76 @@ class OrdersGrid extends React.Component {
             </Col>
           </Row>
         </div>
+      </>
+    )
+  }
+  render() {
+    const { orders: redOrder, markCompleted, getOrders } = this.props;
+    const { filters } = redOrder;
+    const dateFilter = filters.find(item => item.field === "processingDate");
+    const { isVAModalVisible, activeOrder, activeRangeFilter } = this.state;
+    return (
+      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Row>
+            <Input
+              suffix={
+                <Tooltip title="Order Id/Title/SKU">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              key="2"
+              onChange={(e) => {
+                e.persist();
+                this.searchOrder(e);
+              }}
+              placeholder="Search Order"
+              style={{ width: 200, marginLeft: 5 }}
+            />
+          </Row>
+          <Row>
+            {activeRangeFilter &&
+              <>
+                <RangePicker
+                  onChange={this.handleChangeRange}
+                  style={{marginRight: 5}}
+                />
+                <Tooltip title={!dateFilter ? "Select date first" : "Export"}>
+                  <Button
+                    key="2"
+                    type="primary"
+                    disabled = {!dateFilter ? true: false}
+                    onClick={() => this.handleExportOrders(dateFilter.value)}
+                  > Export </Button>
+                </Tooltip>
+              </>
+            }
+          </Row>
+        </div>
+        <Tabs defaultActiveKey="1" onChange={this.tabsCallback}>
+          <TabPane tab="New" key="New">
+            {this.ordersGrid()}
+          </TabPane>
+          <TabPane tab="In Queue" key="In Queue">
+            {this.ordersGrid()}
+          </TabPane>
+          <TabPane tab="Processed" key="Processed">
+            {this.ordersGrid()}
+          </TabPane>
+          <TabPane tab="Shipped" key="Shipped">
+            {this.ordersGrid()}
+          </TabPane>
+          <TabPane tab="Issue" key="Issue">
+            {this.ordersGrid()}
+          </TabPane>
+        </Tabs>
+        <VAProcessingForm
+         isVAModalVisible={isVAModalVisible}
+         closeVAModal={this.closeVAModal}
+         markCompleted={markCompleted}
+         getOrders={getOrders}
+         activeOrder={activeOrder}
+        />
       </div>
     );
   }

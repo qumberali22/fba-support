@@ -96,6 +96,57 @@ export const getStats = (dates) => (dispatch, getState) => {
   })
 }
 
+export const markCompleted = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'ORDER_COMPLETE_REQUEST' })
+  return axios({
+    method: 'POST',
+    data: data,
+    url: `${process.env.AO_API_URL}/order/mark-completed`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Suppliers FAILED',
+      description: error.message || 'Fetching Suppliers Failed',
+      top: 65
+    });
+    dispatch({ type: 'ORDER_COMPLETE_FAILED' });
+    return { error };
+  })
+}
+
+export const exportOrders = (processingDate) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  const params = {
+    processingDate: JSON.stringify(processingDate)
+  }
+  const getQueryString = (p) => {
+    const esc = encodeURIComponent;
+    return Object.keys(p)
+      .map(k => `${esc(k)}=${esc(params[k])}`)
+      .join('&');
+  };
+  fetch(
+    `${process.env.AO_API_URL}/order/export-orders?${getQueryString(params)}`, {
+      headers:{ 'Authorization': `Bearer ${authToken}` }
+    }).then((response) => response.blob())
+    .then((blob) => {
+      var _url = window.URL.createObjectURL(blob);
+      var fileLink = document.createElement('a');
+      fileLink.href = _url;
+      fileLink.download = 'orders.csv';
+      fileLink.click();
+  }).catch((err) => {
+    console.log(err);
+  });
+}
+
 export const setPageNum = (page_num) => (dispatch) => {
   dispatch({ type: 'SET_ORDERS_PAGE_NO', payload: { page_num } })
 }
