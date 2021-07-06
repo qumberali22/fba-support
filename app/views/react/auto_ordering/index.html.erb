@@ -170,6 +170,7 @@
         }
         .info-item-sub-heading {
           font-size: 12px;
+          overflow-wrap: break-word;
         }
         .order-item-info-flex-col{
           display: flex;
@@ -183,6 +184,33 @@
           padding: 2px 8px;
           border-radius: 10px;
         }
-
+        .supplier-order-item-container {
+          display: flex;
+          justify-content: space-between;
+        }
+        .back-icon {
+          margin-left: 20px;
+          margin-top: 20px;
+          height: 30px;
+          width: 30px;
+          background-color: white;
+          padding: 5px;
+          border-radius: 25px;
+          color: black;
+        }
+        .order-attempts-table {
+          margin: 0 35px;
+        }
+        .order-attempts-table td,th{
+          width: 100px;
+          overflow-wrap: break-word;
+        }
+        .order-attempts-table-header {
+          background-color: #a9a9a9
+        }
+        .order-info-div {
+          overflow-y: scroll;
+          height: 600px;
+        }
 </style>
 <%= react_component("AutoOrderingApp", props: { currentUser: { id: current_user.id, authToken: current_user.auto_ordering_auth_token } }, prerender: false, id: "AutoOrderingApp-parent-component") %>

@@ -6,7 +6,7 @@ import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, 
 import { AgGridReact } from 'ag-grid-react';
 import { round, invert, isNull } from 'lodash'
 import moment from 'moment';
-import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
 import InfoIcon from '@material-ui/icons/Info';
@@ -48,8 +48,26 @@ class OrdersGrid extends React.Component {
   }
 
   showVAModal = (data) => {
+    const { activeTab } = this.state;
+    let modalData = data;
+    console.log("🚀 ~ file: Orders.jsx ~ line 53 ~ OrdersGrid ~ modalData", modalData)
+    if(activeTab === "Processed") {
+      const { supplierOrder: { amazonOrderId, cost, shippingCost, quantity, tax, promotions, orderTotal }, title, orderId, id } = data;
+      modalData = {
+        amazonOrderId,
+        cost,
+        shippingCost,
+        quantity,
+        tax,
+        promotions,
+        orderTotal,
+        title,
+        orderId,
+        id
+      }
+    }
     this.setState({
-      activeOrder: data ,
+      activeOrder: modalData ,
       isVAModalVisible: true,
     })
   }
@@ -108,6 +126,16 @@ class OrdersGrid extends React.Component {
       field: 'status',
       width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Status Message',
+      field: 'aoStatus',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { aoStatus } = params.data;
+        return (
+          <span>{ORDER_ITEM_STATES_MESSAGES[aoStatus]}</span>
+        )
+      }
     }, {
       headerName: 'AO Status',
       field: 'aoStatus',
@@ -380,7 +408,7 @@ class OrdersGrid extends React.Component {
           </Row>
         </div>
         { activeType === "Tab" ?
-          <Tabs defaultActiveKey="1" onChange={this.tabsCallback}>
+          <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
             <TabPane tab="New" key="New">
               {this.ordersGrid()}
             </TabPane>
@@ -398,110 +426,136 @@ class OrdersGrid extends React.Component {
             </TabPane>
           </Tabs>
           :
-          <>
-            <KeyboardBackspaceIcon onClick={this.showOrderItemTabs}/>
-            <div className="order-item-boxes-wrapper">
-              <div className="order-item-info-box">
-                <h1 className="order-item-info-box-heading">Customer Info</h1>
-                <div>
-                  <h3 className="info-item-heading">Shipping Name</h3>
-                  <p className="info-item-sub-heading">Jason Mammoa</p>
+          <div className="order-info-div">
+            <KeyboardBackspaceIcon className="back-icon" onClick={this.showOrderItemTabs}/>
+            {activeOrder &&
+            <>
+              <div className="order-item-boxes-wrapper">
+                <div className="order-item-info-box">
+                  <h1 className="order-item-info-box-heading">Customer Info</h1>
+                  <br />
+                  <div>
+                    <h3 className="info-item-heading">Shipping Name</h3>
+                    <p className="info-item-sub-heading">{activeOrder.order?.sourceOrderAddress?.name}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Email</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.order?.sourceOrderAddress?.email}</p>
+                  </div>
+                  <p className="info-item-sub-heading" ><b> Address Line 1: </b> {activeOrder.order?.sourceOrderAddress?.address1}</p>
+                  <p className="info-item-sub-heading" ><b> Address Line 2: </b> {activeOrder.order?.sourceOrderAddress?.address2 || "---"}</p>
+                  <p className="info-item-sub-heading" ><b> City: </b> {activeOrder.order?.sourceOrderAddress?.city}</p>
+                  <p className="info-item-sub-heading" ><b> State: </b> {activeOrder.order?.sourceOrderAddress?.state}</p>
+                  <p className="info-item-sub-heading" ><b> PostalCode: </b> {activeOrder.order?.sourceOrderAddress?.postalCode}</p>
+                  <p className="info-item-sub-heading" ><b> Country: </b>{activeOrder.order?.sourceOrderAddress?.country}</p>
+                  <p className="info-item-sub-heading" ><b> PhoneNo: </b>{activeOrder.order?.sourceOrderAddress?.phoneNo}</p>
                 </div>
-                <div>
-                  <h3 className="info-item-heading">Email</h3>
-                  <p className="info-item-sub-heading" >jason.mammoa@gmail.com</p>
+                <div className="order-item-info-box">
+                  <h1 className="order-item-info-box-heading">Cost Details</h1>
+                  <br />
+                  <div className="order-item-info-flex-col">
+                    <div>
+                      <h3 className="info-item-heading">Price</h3>
+                      <p className="info-item-sub-heading" >${activeOrder.price}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Qty</h3>
+                      <p className="info-item-sub-heading" >{activeOrder.quantity}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Tax</h3>
+                      <p className="info-item-sub-heading" >{activeOrder.tax}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Shipping</h3>
+                      <p className="info-item-sub-heading" >{activeOrder.shipping}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Total</h3>
+                      <p className="info-item-sub-heading">${round(activeOrder.price * activeOrder.quantity + activeOrder.tax + activeOrder.shipping, 2)}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Order Date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.orderDate).toDateString()}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Expected Ship Date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.estimatedShipDate).toDateString()}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Expected Delivery date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.estimatedDeliveryDate).toDateString()}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Marketplace Status</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.status}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Refreshed At</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.statusDate).toDateString()}</p>
+                  </div>
                 </div>
-                <p className="info-item-sub-heading" >Address 1</p>
-                <p className="info-item-sub-heading" >Address 2</p>
-                <p className="info-item-sub-heading" >Reciever Name</p>
-                <p className="info-item-sub-heading" >City</p>
-                <p className="info-item-sub-heading" >State</p>
-                <p className="info-item-sub-heading" >Postal Code</p>
-                <p className="info-item-sub-heading" >Country</p>
-                <p className="info-item-sub-heading" >Phone Number</p>
+                <div className="order-item-info-box">
+                  <h1 className="order-item-info-box-heading">Order Status {" "}<span className="order-item-status-container">{activeOrder.aoStatus === 20 ? "Fulfiled By VA" : activeOrder.aoStatus === 18 ? "Fulfiled By AO" : "In Process"}</span></h1>
+                  <br />
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">SKU</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.sku}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Supplier OrderId</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.amazonOrderId}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Qty</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.quantity}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Cost</h3>
+                    <p className="info-item-sub-heading" >${activeOrder.supplierOrder?.cost}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Total</h3>
+                    <p className="info-item-sub-heading" >${ round(activeOrder.supplierOrder?.cost *
+                    activeOrder.supplierOrder?.quantity +
+                    activeOrder.supplierOrder?.tax +
+                    activeOrder.supplierOrder?.shippingCost +
+                    activeOrder.supplierOrder?.promotions
+                    , 2)
+                    }</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Order Date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder.orderDate).toDateString()}</p>
+                  </div>
+                </div>
               </div>
-              <div className="order-item-info-box">
-                <h1 className="order-item-info-box-heading">Total Cost Details</h1>
-                <div className="order-item-info-flex-col">
-                  <div>
-                    <h3 className="info-item-heading">Total Price</h3>
-                    <p className="info-item-sub-heading">20</p>
-                  </div>
-                  <div>
-                    <h3 className="info-item-heading">Total Cost</h3>
-                    <p className="info-item-sub-heading" >10</p>
-                  </div>
-                  <div>
-                    <h3 className="info-item-heading">Profit</h3>
-                    <p className="info-item-sub-heading" >3</p>
-                  </div>
+              {activeOrder.orderAttempts &&
+                <div className="order-attempts-table">
+                  <table style={{width: "100%"}}>
+                      <tr className="order-attempts-table-header">
+                        <th>Attempt Time</th>
+                        <th>AO Status</th>
+                        <th>Try Number</th>
+                        <th>Error Message</th>
+                        <th>Screenshots</th>
+                      </tr>
+                      {activeOrder.orderAttempts.map(item =>
+                        <tr>
+                          <td>{new Date(item.attemptTime).toDateString()}</td>
+                          <td>{Object.keys(ORDER_ITEM_STATES).find(k=>ORDER_ITEM_STATES[k]===item.aoStatus)}</td>
+                          <td>{item.tryNumber}</td>
+                          <td>{item.errorMessage || "NULL"}</td>
+                          <td><a href={item.attemptScreenshots} target="_blank">open</a></td>
+                        </tr>
+                      ) }
+                    </table>
                 </div>
-                <div className="order-item-info-flex-col">
-                  <div>
-                    <h3 className="info-item-heading">AO Price</h3>
-                    <p className="info-item-sub-heading">20</p>
-                  </div>
-                  <div>
-                    <h3 className="info-item-heading">Supplier Price</h3>
-                    <p className="info-item-sub-heading" >10</p>
-                  </div>
-                  <div>
-                    <h3 className="info-item-heading">Profit</h3>
-                    <p className="info-item-sub-heading" >3</p>
-                  </div>
-                </div>
-                <div>
-                  <h3 className="info-item-heading">Break Even Price</h3>
-                  <p className="info-item-sub-heading" >3</p>
-                </div>
-                <div>
-                  <h3 className="info-item-heading">Order Date</h3>
-                  <p className="info-item-sub-heading" >2021 july 1 12:00:00 pm</p>
-                </div>
-                <div>
-                  <h3 className="info-item-heading">Expected Ship Date</h3>
-                  <p className="info-item-sub-heading" >2021 july 1 12:00:00 pm</p>
-                </div>
-                <div>
-                  <h3 className="info-item-heading">Expected Delivery date</h3>
-                  <p className="info-item-sub-heading" >2021 july 1 12:00:00 pm</p>
-                </div>
-                <div>
-                  <h3 className="info-item-heading">Marketplace Status</h3>
-                  <p className="info-item-sub-heading" >Acknowledged</p>
-                </div>
-                <div>
-                  <h3 className="info-item-heading">Refreshed At</h3>
-                  <p className="info-item-sub-heading" >2021 july 1 12:00:00 pm</p>
-                </div>
-              </div>
-              <div className="order-item-info-box">
-                <h1 className="order-item-info-box-heading">Order Status {" "}<span className="order-item-status-container">Processed</span></h1>
-                <table style={{width: "100%"}}>
-                  <tr style={{backgroundColor: "darkgray"}}>
-                    <th>Created By</th>
-                    <th>Added On</th>
-                    <th>Note</th>
-                  </tr>
-                  <tr>
-                    <td>AO_BOT</td>
-                    <td>2021 july 1</td>
-                    <td>Shipped</td>
-                  </tr>
-                  <tr>
-                    <td>AO_BOT</td>
-                    <td>2021 july 1</td>
-                    <td>Shipped</td>
-                  </tr>
-                  <tr>
-                    <td>FETCH_ORDER_BOT</td>
-                    <td>2021 july 1</td>
-                    <td>Shipped</td>
-                  </tr>
-                </table>
-              </div>
-            </div>
-          </>
+              }
+            </>
+            }
+          </div>
         }
         <VAProcessingForm
          isVAModalVisible={isVAModalVisible}

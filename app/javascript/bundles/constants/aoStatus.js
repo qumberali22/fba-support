@@ -17,6 +17,31 @@ export const ORDER_ITEM_STATES = {
   LICENSING_ERROR: 15, //some products needs license to purchase (cannot be done automatically)
   CHECKOUT_ERROR: 16, //for some reason after clicking on Place the order button at checkout, amazon crashed or order id not found
   OTHER_ERROR: 17, //some unknow error
-  FULFILLED: 18 //successfully fulfilled to user.
+  FULFILLED: 18, //successfully fulfilled to user.
+  NON_ORDERABLE: 19, //Order is not orderable
+  FULFILLED_BY_VA: 20 //Order marked completed by VA
+};
 
+export const ORDER_ITEM_STATES_MESSAGES = {
+  0: "Not in Queue",
+  1: "Pused to AO",
+  2: "Asin not Found",
+  3: "Billing address missing",
+  4: "Queue Error",
+  5: "shipping address issue",
+  6: "seller does not have enough qty",
+  7: "offer not present",
+  8: "seller quantity limit",
+  9 : "card is not valid",
+  10: "order price is more then walmart",
+  11: "no shipping option",
+  12: "AO crashed",
+  13: "AO cannot login ",
+  14: "Mutiple ASIN found",
+  15: "products needs license",
+  16: "order id not found",
+  17: "un known error",
+  18: "completed by AO",
+  19: "Order is not orderable",
+  20: "completed by VA"
 };

@@ -7,6 +7,13 @@ const { Option } = Select;
 class VAModal extends React.Component {
   state = {
     visible: true,
+    formData: {
+      cost: 0,
+      quantity: 0,
+      shippingCost: 0,
+      promotions: 0,
+      tax: 0,
+    },
     formFilled: false,
     selectedAddress: null,
     isVAModalVisible: false
@@ -17,7 +24,7 @@ class VAModal extends React.Component {
 
   componentDidUpdate(prevProps) {
     const { activeOrder } = this.props;
-    const { formFilled } = this.state;
+    const { formFilled, formData } = this.state;
 
     if (activeOrder && !formFilled) {
       const { form: { setFieldsValue }, activeOrder } = this.props;
@@ -31,6 +38,13 @@ class VAModal extends React.Component {
         ...activeOrder,
         orderTotal
       });
+      this.setState({
+        formData: {
+        ...formData,
+        ...activeOrder,
+        orderTotal
+        }
+      })
       this.setState({ formFilled: true });
     }
   }
@@ -51,19 +65,19 @@ class VAModal extends React.Component {
       }
     });
   }
-  handleOnChange = (e) => {
-    const { setFieldsValue, getFieldValue } = this.props.form;
-    const cost = getFieldValue("cost") || 0;
-    const shippingCost = getFieldValue("shippingCost") || 0;
-    const quantity = getFieldValue("quantity") || 0;
-    const tax = getFieldValue("tax") || 0;
-    const promotions = getFieldValue("promotions") || 0;
+  handleOnChange = (e, key) => {
+    const { setFieldsValue } = this.props.form;
+    const { formData } = this.state;
+    const newFormData = {...formData, [key]: e}
+    this.setState({ formData: newFormData });
+    const { cost, quantity, shippingCost, promotions, tax } = newFormData;
     const  orderTotal = (cost * quantity) + shippingCost + promotions + tax;
     setFieldsValue({ orderTotal });
   }
   renderFormVA = () => {
     const { fetching, form, activeOrder } = this.props;
     const { getFieldDecorator } = form;
+    const { formData } = this.state;
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
@@ -97,7 +111,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'cost')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -112,7 +126,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'shippingCost')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -127,7 +141,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -144,7 +158,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'tax')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -159,7 +173,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={this.handleOnChange} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'promotions')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
