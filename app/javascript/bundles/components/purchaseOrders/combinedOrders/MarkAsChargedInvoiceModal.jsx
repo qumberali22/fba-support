@@ -95,17 +95,17 @@ const InvoiceModal = (props) => {
         <List size="small" >
           <List.Item>
             <List.Item.Meta
-              title={`Current User Credit: ${credit_amount ? credit_amount : 0}`}
+              title={`Current User Credit: ${credit_amount ? `${credit_amount}` : `${0}`}`}
             />
           </List.Item>
           <List.Item>
             <List.Item.Meta
-              title={`Total Sales Confirmation Amount: ${balanceDue ? balanceDue : 0}`}
+              title={`Total Sales Confirmation Amount: ${balanceDue ? `$${balanceDue}` : `$${0}`}`}
             />
           </List.Item>
           <List.Item>
             <List.Item.Meta
-              title={`Amount needs to be Charged from QB: ${credit_amount ? (qb_chargement > 0 ? qb_chargement : 0) : balanceDue}`}
+              title={`Amount needs to be Charged from QB: ${credit_amount ? (qb_chargement > 0 ? `$${qb_chargement}` : `$${0}`) : `$${balanceDue}`}`}
             />
           </List.Item>
           <List.Item style={{ display: 'flex', justifyContent: 'space-between' }}>
