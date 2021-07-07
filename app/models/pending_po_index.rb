@@ -352,7 +352,11 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def generate_customer_code(ppoi_code = nil)
-    self.customer_code = vendor.user.id.to_s.rjust(4, '0')
+    self.customer_code = generate_po_code
+  end
+
+  def generate_po_code
+    vendor.user.id.to_s.rjust(4, '0')
   end
 
   def company
