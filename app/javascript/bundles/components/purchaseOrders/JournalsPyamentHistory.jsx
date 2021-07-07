@@ -35,9 +35,9 @@ class JournalPaymentHistoryDrawer extends Component {
       cellRenderer: ({ value }) => {
         if (value && value.includes('manual')) {
           return 'Manual Adjustment'
-        } else if (value && value.includes('charged')) {
+        } else if (value && value.includes('charge')) {
           return 'Sales Confirmation'
-        } else if (value && value.includes('approved')) {
+        } else if (value && value.includes('approve')) {
           return 'Received'
         } else {
           return 'N/A'
