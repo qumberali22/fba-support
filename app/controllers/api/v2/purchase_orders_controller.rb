@@ -180,7 +180,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     vendor = Vendor.find_by(id: params[:vendor_id])
     po_code = params[:po_code] || vendor.file_as_po_name
-    pending_po_index = vendor.pending_po_indices.first_or_create_by(po_code: params[:po_code])
+    pending_po_index = vendor.pending_po_indices.first_or_create(po_code: params[:po_code])
     pending_po_index.generate_customer_code(po_code)
     if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], invoice_number: params[:invoice_number])
       pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
