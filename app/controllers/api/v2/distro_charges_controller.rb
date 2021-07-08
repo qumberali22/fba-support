@@ -39,7 +39,7 @@ class Api::V2::DistroChargesController < ActionController::API
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
-
+      credit_used = 0.0
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
       distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
@@ -95,33 +95,31 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def mark_as_charged
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].blank?
-    ((render json: {success: false, message: 'User credit has been changed!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
+    ((render json: {success: false, message: 'User credit has been updated recentlyt, please reload and try again!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
 
+    credit_used = 0.0
     credit = @user.credit_amount.to_f
     amount = params[:amount].to_f
-    distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
     if credit > 0.0
       if credit >= amount
-        @user.update_columns(credit_amount: (credit - amount))
+        @user.credit_amount = (credit - amount)
         credit_used = amount
         amount = 0
       else
-        @user.update_columns(credit_amount: 0.0)
+        @user.credit_amount = 0.0
         amount = amount - credit
         credit_used = credit
       end
     else
-      @user.update(credit_amount: 0.0)
+      @user.credit_amount = 0.0
       amount = amount + credit.abs
     end
-    distro_history.amount = amount
-    distro_history.credit_used = credit_used
-    distro_history.source = params[:source]
-    distro_history.note = params[:note]
-    distro_history.save
-
     @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
-    render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
+    if @pending_po_index.save
+      @user.save
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", credit: @user.credit_amount, amount: amount, credit_used: credit_used, source: params[:source], note: params[:note])
+    end
+    render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
 
   private
