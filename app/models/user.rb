@@ -78,7 +78,6 @@
 #  referral_code                    :string(255)
 #  referral_id                      :integer
 #  with_new_qb_account              :boolean          default(FALSE)
-#  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
 #  allow_editing_of_costs           :boolean          default(TRUE)
 #  profit_percentage                :integer          default(30)
@@ -179,6 +178,7 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+  before_update :manage_walmart_credentials
   before_update :manage_walmart_informed_service
 
 
@@ -757,6 +757,36 @@ class User < ApplicationRecord
       true
     else
       return true
+    end
+  end
+
+  def manage_walmart_credentials
+    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+      if check_walmart_credentials?
+        return true
+      else
+        update_columns(walmart_consumer_key: nil, walmart_secret_key: nil)
+      end
+    else
+      return true
+    end
+  end
+
+  def check_walmart_credentials?
+    payload = {
+      account_title: account_title_for_lister,
+      walmart_public_key: walmart_consumer_key,
+      walmart_secret_key: walmart_secret_key,
+      user_id: id,
+      email: email
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/validate_credentials", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    puts response.parsed_response
+    if response.parsed_response["success"]
+      return true
+    else
+      errors.add(:base, response.parsed_response["message"])
+      return false
     end
   end
 
