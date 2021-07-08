@@ -327,7 +327,8 @@ class ReceiveModal extends Component {
             getFieldDecorator('labelType', {
               rules: [
                 { required: true, message: 'Please Select Label Type' },
-              ]
+              ],
+              initialValue: `${this.state.labelType}`
             })(
               <Select
                 style={{ width: "calc(100% - 33px)" }}
