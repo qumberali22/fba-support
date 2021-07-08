@@ -14,6 +14,7 @@ import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { Option } = Select;
 const { Group } = Input;
+const ButtonGroup = Button.Group;
 
 const sideBar = {
   toolPanels: [{
@@ -101,11 +102,51 @@ class Grid extends React.Component {
       });
     });
   };
+
+  convertBase64toBuffer = (file) => {
+    const lts = file.split(',')[1];
+    const buffer = Buffer.from(lts, 'base64')
+    return buffer;
+  }
+
   uploadFile = (uploadedFile, id, params) => {
+    const { node } = params;
+    const { data } = node || data || {};
+    const { vendor, cpo_invoice_urls } = data || {};
+    const { user } = vendor || {};
+    const { getPreSignedUrl, saveUrlInDatabase, uploadVendorInvoiceToS3 } = this.props || {};
+
     const { fileList, file } = uploadedFile;
-    this.setState({ fileList, uploading: true });
-    this.getImageAsBase64(file, id, params);
+    const { name } = file;
+
+    const file_name = `${name}_${cpo_invoice_urls.length + 1}_${user?.id}`;
+
+    Promise.all([
+      getPreSignedUrl(file_name),
+      this.getBase64(file)
+    ]).then(([url, buffer]) => {
+
+      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
+      const { preSignedUrl } = url || {};
+
+      if (preSignedUrl) {
+        uploadVendorInvoiceToS3({ url: preSignedUrl, buffer: bufferToUploadonS3 }).then((status) => {
+          if (status) {
+            saveUrlInDatabase(preSignedUrl, id).then((response) => {
+              const { pending_po_index } = response || {};
+              if (pending_po_index) {
+                node.data = pending_po_index;
+                this.gridApi.redrawRows({
+                  rowNodes: [node],
+                });
+              }
+            })
+          }
+        })
+      }
+    })
   };
+
   pendingPoUpdate = (params) => {
     const { updatePendingPoIndices } = this.props;
     let { newValue, oldValue, colDef, node } = params;
@@ -417,7 +458,6 @@ class Grid extends React.Component {
             key='3'
             size='small'
             maxTagTextLength={10}
-            // getPopupContainer={trigger => trigger.parentNode}
             style={{ width: '100%' }}
             placeholder='Select Ship To'
             defaultValue={value}
@@ -717,19 +757,34 @@ class Grid extends React.Component {
           },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
-        let { value } = params;
 
-        if (value) {
+        let { value, data } = params;
+        const { downloadVendorInvoice } = this.props;
+        const { cpo_invoice_urls, vendor } = data || {};
+        const { user } = vendor || {};
+
+        const urls = cpo_invoice_urls?.map((invoice_url, index) => {
+          const tagContentArray = invoice_url?.split('/');
+          const tagContentSplitted = tagContentArray[tagContentArray.length - 1]?.split('.');
+          const tagContent = `${tagContentSplitted[0]}_${cpo_invoice_urls.length}_${user?.id}`;
+
           return (
-            <div>
-              <a href={value} target="_blank">
-                {value}
-              </a>
-            </div>
-          );
-        }
-
-        return <div>N/A</div>;
+            <ButtonGroup style={{ marginLeft: '0.3rem' }}>
+              <Button size="small" type="primary">{tagContent}</Button>
+              <Popconfirm
+                placement='bottomRight'
+                title='Are you sure you want to delete this vendor Invoice?'
+                onConfirm={() => this.deleteInvoiceUrl({ pending_po_indeces_id: data?.id, invoice_url, params })}
+                okText='Yes'
+                cancelText='No'
+              >
+                <Button type="primary" size="small" icon="close" />
+              </Popconfirm>
+              <Button type="primary" size="small" icon="download" onClick={() => downloadVendorInvoice(invoice_url, tagContent)} />
+            </ButtonGroup>
+          )
+        })
+        return urls
       },
       valueSetter: this.pendingPoUpdate,
     },
@@ -787,13 +842,13 @@ class Grid extends React.Component {
           return (
             <Upload
               fileList={fileList}
-              onChange={(file) => this.uploadFile(file, data.id, params)}
+              onChange={(file) => this.uploadFile(file, data?.id, params)}
               beforeUpload={() => {
                 return false;
               }}
               {...this.uploadFileProps}
             >
-              <Tooltip title="Upload/Replace Vendor Invoice">
+              <Tooltip title="Upload Vendor Invoice">
                 <Button
                   style={{ width: 35, marginRight: "5px" }}
                   size="small"
@@ -872,6 +927,20 @@ class Grid extends React.Component {
       },
     },
   ];
+
+  deleteInvoiceUrl = ({ pending_po_indeces_id, invoice_url, params }) => {
+    const { node } = params
+    const { deleteVendorInvoice } = this.props || {};
+    deleteVendorInvoice({ pending_po_indeces_id, invoice_url }).then((response) => {
+      const { pending_po_index } = response;
+      if (pending_po_index) {
+        node.data = pending_po_index;
+        this.gridApi.redrawRows({
+          rowNodes: [node],
+        });
+      }
+    })
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getPendingPoIndices } = this.props;

@@ -452,6 +452,7 @@ Rails.application.routes.draw do
           post :generate_labels_for_shipments
           get :check_labels_status
           post :upload_invoice_file
+          delete :remove_cpo_invoice
           get :get_ppoi
           get :stats
           delete :remove_ppoi_from_order_id

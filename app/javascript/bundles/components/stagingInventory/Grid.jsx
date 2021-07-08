@@ -17,7 +17,8 @@ import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
 import AddToStorageModal from './AddToStorageModal';
 import { CONDITION_TYPE } from '../../constants/products';
-import generateFnskuLabels from '../../../utils/utils';
+import thirtyUpLabels from '../../../utils/utils';
+import zebraLabels from '../../../utils/zebraLabels';
 import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
@@ -474,10 +475,10 @@ class Grid extends React.Component {
               }}
               onClickModal={() => this.modalHandler({ node })}
               allowDisable={disable}
-              onClickDownload={() => {
+              onClickDownload={(labelType) => {
                 let qty;
                 loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
-                return this.handleGetSticker(id, qty, expired_date);
+                return this.handleGetSticker(id, qty, expired_date, labelType);
               }}
             />
           );
@@ -497,10 +498,10 @@ class Grid extends React.Component {
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
             onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, selectedshipment: data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
-            onClickDownload={() => {
+            onClickDownload={(labelType) => {
               let qty;
               loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
-              return this.handleGetSticker(id, qty, expired_date);
+              return this.handleGetSticker(id, qty, expired_date, labelType);
             }
             }
           />
@@ -669,7 +670,7 @@ class Grid extends React.Component {
 
   }
 
-  handleGetSticker = (id, stickerCount, expiryDate) => {
+  handleGetSticker = (id, stickerCount, expiryDate, labelType) => {
     const { workOrders } = this.props;
     const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
     if (!workOrder) return;
@@ -685,17 +686,31 @@ class Grid extends React.Component {
 
     if (!fnsku) return;
 
-    generateFnskuLabels({
-      fnsku: fnsku,
-      title: (item_name || vendortitle),
-      condition: label,
-      expiryDate: expiryDate ? expiryDate : 'N/A',
-      packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || 1) / bundle_quantity,
-      username: full_name,
-      companyName,
-      prepInstruction: prepinstruction
-    });
+    if (labelType?.includes('30 Up Labels')) {
+      thirtyUpLabels({
+        fnsku: fnsku,
+        title: (item_name || vendortitle),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: (stickerCount || 1),
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    } else {
+      zebraLabels({
+        fnsku: fnsku,
+        title: (item_name || vendortitle),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: (stickerCount || 1),
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    }
   }
 
 
