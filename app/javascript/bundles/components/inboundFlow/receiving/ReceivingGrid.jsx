@@ -139,7 +139,7 @@ class Grid extends React.Component {
       const { vendoritem } = pending_po || {};
       const { seller_sku, vendortitle } = vendoritem || {};
       const { item_name } = seller_sku || {};
-      return item_name || value || vendortitle;
+      return (item_name || vendortitle || value || 'N/A');
     }
   }, {
     headerName: 'ASIN',

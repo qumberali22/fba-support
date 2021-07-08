@@ -1028,9 +1028,9 @@ class Grid extends React.Component {
           width: 130,
           cellRenderer: ({ value, data }) => {
             const { vendoritem } = data || {};
-            const { seller_sku, vendortitle, vendorasin } = vendoritem || {};
-            const { brand } = vendorasin || {}
-            return seller_sku.item_name || vendortitle || brand.name || 'N/A'
+            const { vendortitle, vendorasin } = vendoritem || {};
+            const { name } = vendorasin || {};
+            return (value || vendortitle || name || 'N/A');
           }
         },
         {
