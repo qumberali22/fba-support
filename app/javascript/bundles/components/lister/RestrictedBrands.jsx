@@ -12,9 +12,8 @@ class RestrictedBrandsGrid extends Component {
   }
 
   componentDidMount() {
-    // const { getProfitableMatches, currentUser } = this.props;
-    // const { id } = currentUser || {};
-    // getProfitableMatches(id)
+    const { getRestrictedBrands } = this.props;
+    getRestrictedBrands();
   }
 
   defaultColDef = {
@@ -36,139 +35,37 @@ class RestrictedBrandsGrid extends Component {
 
   columnDefinitions = [
     {
-      headerName: 'UPC',
-      field: 'upc',
-      width: 150,
+      headerName: 'Name',
+      field: 'name',
+      width: 420,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Soucrce Type',
-      field: 'source_type',
-      width: 150,
+      headerName: 'Added By',
+      field: 'added_by',
+      width: 420,
       cellRenderer: ({ value }) => value ? value : 'N/A'
 
-    },
-    {
-      headerName: 'Source Identifier',
-      field: 'source_path',
-      cellRendererFramework: ({ value, data }) => {
-        const { source_identifier } = data || {}
-        return value ? <a href={`${value}`} target={'_blank'}>{source_identifier}</a> : 'N/A'
-      }
-    },
-    {
-      headerName: 'Source Price',
-      field: 'source_price',
-      width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-
-    {
-      headerName: 'Destination Type',
-      field: 'destination_type',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
-      headerName: 'Destination Identifier',
-      field: 'destination_path',
-      cellRendererFramework: ({ value, data }) => {
-        const { destination_identifier } = data || {}
-        return value ? <a href={`${value}`} target={'_blank'}>{destination_identifier}</a> : 'N/A'
-      }
-    },
-    {
-      headerName: 'Destination Price',
-      field: 'destination_price',
-      width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Profitable',
-      field: 'profitable',
-      width: 120,
-      cellRendererFramework: ({ value }) => value ? <div style={{ textAlign: 'center' }}><Icon type="check" /></div> : <div style={{ textAlign: 'center' }}><Icon type="close" /></div>
-    },
-    {
-      headerName: 'Category',
-      field: 'category',
-      width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
-      headerName: 'Sub-Category',
-      field: 'sub_category',
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
-    {
-      headerName: 'Actions',
-      width: 200,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: ({ node }) => {
-        const { data } = node || {};
-        const { id, destination_identifier, status, related_products } = data || {};
-        const { matches } = related_products || {}
-        if (status == 'PENDING') {
-          return (
-            <Group >
-              <Tooltip title="Approve">
-                <Button
-                  type="success"
-                  style={{ color: '#fff', background: '#52c41a', }}
-                  onClick={() => { }}
-                  disabled={status === 'PENDING' ? false : true}
-                  size="small"
-                >
-                  Approve
-                </Button>
-              </Tooltip>
-              <Tooltip title="Disapprove">
-                <Button
-                  type="danger"
-                  style={{ color: '#fff', background: '#FF4848', }}
-                  onClick={() => {}}
-                  disabled={status === 'PENDING' ? false : true}
-                  size="small"
-                >
-                  DisApprove
-                </Button>
-              </Tooltip>
-            </Group>
-          )
-        } else if (status == 'APPROVED') {
-          return <div>
-            <Tag color="#52c41a">Approved</Tag>
-          </div>
-        } else {
-          return <div>
-            <Tag color="#FF4848">Disapproved</Tag>
-          </div>
-        }
-      }
     }
   ]
 
   onPageSizeChange = (current, per_page) => {
-    const { changePageSize, changePage, getProfitableMatches, currentUser } = this.props;
-    const { id } = currentUser || {}
+    const { changePageSize, changePage, getRestrictedBrands } = this.props;
     changePage(1);
     changePageSize(per_page);
-    // getProfitableMatches(id);
+    getRestrictedBrands();
 
   }
 
   onPageChange = (pageNumber) => {
-    const { changePage, getProfitableMatches, currentUser } = this.props;
-    const { id } = currentUser || {}
+    const { changePage, getRestrictedBrands } = this.props;
     changePage(pageNumber);
-    // getProfitableMatches(id);
+    getRestrictedBrands();
   }
 
   refreshGrid = () => {
-    const { getProfitableMatches, currentUser } = this.props;
-    const { id } = currentUser || {};
-    // getProfitableMatches(id)
+    const { getRestrictedBrands } = this.props;
+    getRestrictedBrands()
   }
 
   addNewBrand = () => {
@@ -176,14 +73,24 @@ class RestrictedBrandsGrid extends Component {
   }
   addSingleBrands = (data) => {
     const { brandsList } = this.state;
-    const newBrandsList = [ ...brandsList, data ];
-    this.setState({ brandsList: newBrandsList });
+    if(!brandsList.map(item => item.brandName).includes(data.brandName)){
+      const newBrandsList = [ ...brandsList, data ];
+      this.setState({ brandsList: newBrandsList });
+    } else {
+      notification.warning({
+        message: 'Brand Name already exists',
+        top: 65
+      });
+    }
   }
   submitBrands = () => {
     const { brandsList } = this.state;
-    const { addBrands, currentUser: { id: user_id } } = this.props;
-    const restricted_brand = brandsList.map(item => item.brandName);
-    addBrands({ restricted_brand, user_id});
+    const { addBrands, currentUser: { id: user_id }, getRestrictedBrands, changePage } = this.props;
+    const restricted_brands = brandsList.map(item => item.brandName);
+    getRestrictedBrands();
+    changePage(1);
+    addBrands({ restricted_brands, user_id});
+    this.setState({ isNewBrandsModalVisible: false, brandsList: [] });
   }
   removeSingleBrands = (id) => {
     const { brandsList } = this.state;
@@ -191,16 +98,15 @@ class RestrictedBrandsGrid extends Component {
     this.setState({ brandsList: newBrandsList });
   }
   setKeywordFilter = _.debounce(({ target: { value } }) => {
-    const { keywordFilter, getProfitableMatches, currentUser, changePage } = this.props;
-    const { id } = currentUser || {};
+    const { keywordFilter, getRestrictedBrands, changePage } = this.props;
     keywordFilter(value);
     changePage(1)
-    // getProfitableMatches(id)
+    getRestrictedBrands();
   }, 500)
 
   render() {
     const { isNewBrandsModalVisible, brandsList } = this.state;
-    const { fetching, pagination, total, gridData, addBrands, getBrands } = this.props;
+    const { fetching, pagination, total, restrictedBrandsList } = this.props;
     return (
       <div id="profit-able-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -229,7 +135,7 @@ class RestrictedBrandsGrid extends Component {
                 animateRows={true}
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
-                rowData={gridData}
+                rowData={restrictedBrandsList}
                 rowHeight={30}
                 enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
@@ -271,7 +177,6 @@ class RestrictedBrandsGrid extends Component {
           removeSingleBrands={this.removeSingleBrands}
           brandsList = { brandsList }
           submitBrands={this.submitBrands}
-          getBrands={getBrands}
         />
       </div>
     )

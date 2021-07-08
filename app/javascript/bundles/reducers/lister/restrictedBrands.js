@@ -6,6 +6,7 @@ const inittialState = {
     page_num: 1,
     per_page: 25
   },
+  restrictedBrandsList: [],
   filters: []
 }
 
@@ -31,7 +32,26 @@ const reducer = (state = inittialState, action) => {
         fetching: false
       }
     }
-
+    case 'FETCHING_RESTRICTED_BRANDS_REQUEST': {
+      return {
+        ...state,
+        restrictedBrandsList: [],
+        fetching: true
+      }
+    }
+    case 'FETCHING_RESTRICTED_BRANDS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'FETCHING_RESTRICTED_BRANDS_FALSE': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
     case 'SET_FILTER': {
       return {
         ...state,
