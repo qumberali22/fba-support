@@ -118,8 +118,9 @@ class Grid extends React.Component {
 
     const { fileList, file } = uploadedFile;
     const { name } = file;
+    const name_without_pdf = name?.split('.pdf');
 
-    const file_name = `${name}_${cpo_invoice_urls.length + 1}_${user?.id}`;
+    const file_name = `${name_without_pdf[0]}_${cpo_invoice_urls.length + 1}_${user?.id}`;
 
     Promise.all([
       getPreSignedUrl(file_name),

@@ -1,7 +1,6 @@
 import JsPDF from 'jspdf';
 import JsBarcode from 'jsbarcode';
 
-let totalNumberOfLabels;
 const genrateFNSkuBarCode = (sku) => {
   const canvas = document.createElement('canvas');
   JsBarcode(canvas, sku, {
@@ -31,7 +30,7 @@ const formatpdf = (pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDat
   }
 };
 
-const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title) => {
+const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title, totalNumberOfLabels) => {
   let y = 0;
   const centerX = 81;
   const x = 8;
@@ -83,9 +82,9 @@ const zebraLabels = ({
   companyName,
   prepInstruction = []
 }) => {
-  totalNumberOfLabels = Math.ceil(numberOfLabels);
+  let totalNumberOfLabels = Math.ceil(numberOfLabels);
   let pdfDoc = new JsPDF('landscape', 'pt', [162, 90]);
-  pdfDoc = instructionLabel(pdfDoc, username, prepInstruction, packageQuantity, title);
+  pdfDoc = instructionLabel(pdfDoc, username, prepInstruction, packageQuantity, title, totalNumberOfLabels);
 
   const barcode = genrateFNSkuBarCode(fnsku);
   pdfDoc.setFont('times', 'normal');

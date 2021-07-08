@@ -1,8 +1,6 @@
 import JsPDF from 'jspdf';
 import JsBarcode from 'jsbarcode';
 
-let totalNumberOfLabels;
-
 const genrateFNSkuBarCode = (sku) => {
   const canvas = document.createElement('canvas');
   JsBarcode(canvas, sku, {
@@ -19,7 +17,7 @@ const genrateFNSkuBarCode = (sku) => {
 };
 
 
-const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels, pageNumber }) => {
+const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels, pageNumber, totalNumberOfLabels }) => {
   let x = 40;
   let y = 30;
   let circle = 1;
@@ -36,7 +34,7 @@ const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryD
     }
 
     if (i == 0 && (pageNumber && pageNumber - 1 == 0)) {
-      pdfDoc = instructionLabel(pdfDoc, username, prepInstruction, packageQuantity, title, x, y);
+      pdfDoc = instructionLabel(pdfDoc, username, prepInstruction, packageQuantity, title, x, y, totalNumberOfLabels);
       y += 80
     } else {
       pdfDoc.setFontSize(8);
@@ -59,7 +57,7 @@ const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryD
   return pdfDoc;
 };
 
-const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title, xaxis, yaxis) => {
+const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title, xaxis, yaxis, totalNumberOfLabels) => {
 
   let y = yaxis;
   const centerX = 81;
@@ -67,7 +65,7 @@ const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, t
 
   let titleLines = pdfDoc.splitTextToSize(title, 250);
 
-  titleLines = titleLines.slice(0, 2);
+  titleLines = titleLines.slice(0, 2).join('')
 
 
   pdfDoc.setFont('sans-serif');
@@ -75,7 +73,7 @@ const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, t
   y += 15;
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(username, centerX, y, 'center');
+  pdfDoc.text(username, centerX, y, 'center')
 
   const instructions = pdfDoc.splitTextToSize(`Prep. Instructions: ${prapInstructions ? prapInstructions.toString() : 'N/A'}`, 150);
   y += 10;
@@ -112,7 +110,7 @@ const thirtyUpLabels = ({
   prepInstruction = []
 }) => {
 
-  totalNumberOfLabels = Math.ceil(numberOfLabels);
+  let totalNumberOfLabels = Math.ceil(numberOfLabels);
   const labelsPerPage = 30;
 
   let numberOfLabelsPerPage = numberOfLabels;
@@ -124,14 +122,14 @@ const thirtyUpLabels = ({
 
   if (numberOfLabels > 30) {
     for (let i = 0; i < Math.ceil(numberOfLabels / labelsPerPage); i++) {
-      pdfDoc = formatpdf({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels: (numberOfLabelsPerPage > 30 && numberOfLabelsPerPage > 0) ? labelsPerPage : numberOfLabelsPerPage, pageNumber });
+      pdfDoc = formatpdf({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels: (numberOfLabelsPerPage > 30 && numberOfLabelsPerPage > 0) ? labelsPerPage : numberOfLabelsPerPage, pageNumber, totalNumberOfLabels });
       pageNumber++;
       numberOfLabelsPerPage = numberOfLabelsPerPage - 30;
       if (numberOfLabelsPerPage > 0) pdfDoc.addPage('letter', 'p');
     }
   }
   else {
-    pdfDoc = formatpdf({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels: numberOfLabelsPerPage, pageNumber });
+    pdfDoc = formatpdf({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels: numberOfLabelsPerPage, pageNumber, totalNumberOfLabels });
 
   };
   pdfDoc.save(`${fnsku}.pdf`);

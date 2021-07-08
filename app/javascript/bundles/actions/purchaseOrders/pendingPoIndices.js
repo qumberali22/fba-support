@@ -177,12 +177,14 @@ export const getStatsForPendingPoIndices = () => (dispatch, getState) => {
 };
 
 export const getPreSignedUrl = (vendor_invoice_name) => (dispatch) => {
+
+
   dispatch({ type: 'GET_PRE_SIGNED_URL_REQUEST' });
   return axios({
     method: 'GET',
     url: '/api/v2/pending_po_indices/presigned_url',
     params: {
-      file_name: vendor_invoice_name
+      file_name: `vendor_invoices/${vendor_invoice_name}`
     }
   }).then(({ data }) => {
     const { url } = data || {}
