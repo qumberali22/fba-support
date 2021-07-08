@@ -20,6 +20,8 @@ import {
 import { reduce } from "highcharts";
 import { find, findIndex } from "lodash";
 import { STATES } from "../../constants/vendors";
+import { countries } from '../../constants/Countries';
+import SuperSelect from '../customComponents/SuperSelect';
 
 const { Option } = Select;
 
@@ -30,7 +32,8 @@ class AddressModal extends React.Component {
       visible: false,
       labelVisible: false,
       isAddressModalVisible: false,
-      formFilled: false
+      formFilled: false,
+      selectedCountry: 'US'
     };
   }
 
@@ -65,6 +68,7 @@ class AddressModal extends React.Component {
     const { form, selectedAddress } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       const { updateAddress, addAddress, closeAddressModal } = this.props;
+
       if (!err) {
         if (selectedAddress) {
           const { title } = selectedAddress;
@@ -79,6 +83,18 @@ class AddressModal extends React.Component {
       }
     });
   };
+
+  selectCountryHandler = (selectedCountry) => {
+    const { form } = this.props;
+    const { setFieldsValue } = form;
+    if (selectedCountry) {
+      setFieldsValue({
+        state_or_province: undefined
+      });
+      this.setState({ selectedCountry });
+    }
+  }
+
   renderFormForAddresses = selectedAddress => {
     const { getFieldDecorator } = this.props.form;
     const { isAddressModalVisible } = this.props;
@@ -89,6 +105,16 @@ class AddressModal extends React.Component {
         </Option>
       );
     });
+
+    const countryList = countries?.map(({ name, code }, index) => {
+      let label = name;
+      return (
+        <Option key={code} value={code} label={label}>
+          <div>{name}</div>
+        </Option>
+      );
+    });
+
     return (
       <Modal
         title={
@@ -196,9 +222,11 @@ class AddressModal extends React.Component {
                       }
                     ]
                   })(
-                    <Select optionFilterProp="children" showSearch getPopupContainer={trigger => trigger.parentNode}>
-                      {statesOptions}
-                    </Select>
+                    this.state.selectedCountry?.includes('US') || this.state.selectedCountry?.includes('United States of America') ?
+                      <Select optionFilterProp="children" showSearch getPopupContainer={trigger => trigger.parentNode}>
+                        {statesOptions}
+                      </Select> :
+                      <Input />
                   )}
                 </Form.Item>
               </Col>
@@ -229,11 +257,25 @@ class AddressModal extends React.Component {
                     ],
                     initialValue: "US"
                   })(
-                    <Select disabled getPopupContainer={trigger => trigger.parentNode}>
-                      <Option value={"US"} key={"US"}>
-                        United States
-                      </Option>
-                    </Select>
+                    <SuperSelect
+                      key="super select"
+                      showSearch
+                      optionFilterProp='children'
+                      maxTagCount={1}
+                      maxTagTextLength={6}
+                      allowClear
+                      optionFilterProp='label'
+                      style={{ width: '100%', marginRight: 3 }}
+                      placeholder="Select a Country"
+                      onChange={this.selectCountryHandler}
+                      notFoundContent={
+                        <div style={{ textAlign: 'center' }}>
+                          Not Found
+                      </div>
+                      }
+                    >
+                      {countryList}
+                    </SuperSelect>
                   )}
                 </Form.Item>
               </Col>

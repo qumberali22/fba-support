@@ -30,7 +30,9 @@ import {
   setFilter as setShipmentFilter
 } from '../../../actions/inboundFlow/shipment';
 
-import generateFnskuLabels from '../../../../utils/utils';
+import thirtyUpLabels from '../../../../utils/utils';
+import zebraLabels from '../../../../utils/zebraLabels';
+
 import { CONDITION_TYPE } from '../../../constants/products';
 import ReceiveModal from './ReceiveModal';
 import InternalStorageModal from './InternalStorageModal';
@@ -291,6 +293,7 @@ class Grid extends React.Component {
 
       let expiryDate;
       let qty = 1;
+      let isAdditional = true;
       return (
         <div>
           <Group compact>
@@ -352,16 +355,40 @@ class Grid extends React.Component {
                       marginTop: '-1px'
                     }}
                   />
-                  <Button
-                    type='primary'
-                    disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
-                    icon='download'
-                    style={{
-                      marginLeft: '8px',
-                      marginTop: '-1px'
-                    }}
-                    size="small" />
+                  <Popover
+                    placement="bottom"
+                    trigger="click"
+                    content={
+                      <Group>
+                        <Button
+                          style={{ marginRight: '0.2rem' }}
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, 'zebra', isAdditional)}
+                        >
+                          Zebra Labels
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, '30 Up Labels', isAdditional)}
+                        >
+                          30 Up labels
+                        </Button>
+                      </Group>
+                    }
+                  >
+                    <Button
+                      type='primary'
+                      disabled={!fnsku}
+                      icon='download'
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                      size="small" />
+
+                  </Popover>
                 </div>
               }>
               <Tooltip
@@ -406,6 +433,7 @@ class Grid extends React.Component {
 
       let expiryDate;
       let qty = 1;
+      let isAdditional = true;
       return (
         <div>
           <Group compact>
@@ -448,16 +476,40 @@ class Grid extends React.Component {
                       marginTop: '-1px'
                     }}
                   />
-                  <Button
-                    type='primary'
-                    disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
-                    icon='download'
-                    style={{
-                      marginLeft: '8px',
-                      marginTop: '-1px'
-                    }}
-                    size="small" />
+                  <Popover
+                    placement="bottom"
+                    trigger="click"
+                    content={
+                      <Group>
+                        <Button
+                          style={{ marginRight: '0.2rem' }}
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, 'zebra', isAdditional)}
+                        >
+                          Zebra Labels
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, '30 Up Labels', isAdditional)}
+                        >
+                          30 Up labels
+                        </Button>
+                      </Group>
+                    }
+                  >
+                    <Button
+                      type='primary'
+                      disabled={!fnsku}
+                      icon='download'
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                      size="small" />
+
+                  </Popover>
                 </div>
               }>
               <Tooltip
@@ -564,7 +616,7 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  handleGetSticker = (id, stickerCount, expiryDate) => {
+  handleGetSticker = (id, stickerCount, expiryDate, labelType, isAdditional) => {
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
@@ -580,17 +632,31 @@ class Grid extends React.Component {
 
     if (!fnsku) return;
 
-    generateFnskuLabels({
-      fnsku: fnsku,
-      title: (item_name || title),
-      condition: label,
-      expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
-      packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || 1) / bundle_quantity,
-      username: full_name,
-      companyName,
-      prepInstruction: prepinstruction
-    });
+    if (labelType?.includes('30 Up Labels')) {
+      thirtyUpLabels({
+        fnsku: fnsku,
+        title: (item_name || title),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: isAdditional ? stickerCount : (stickerCount || 1) / bundle_quantity,
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    } else {
+      zebraLabels({
+        fnsku: fnsku,
+        title: (item_name || title),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: isAdditional ? stickerCount : (stickerCount || 1) / bundle_quantity,
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    }
   }
 
   defaultColDef = {
