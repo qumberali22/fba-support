@@ -25,30 +25,56 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
-      headerName: 'Action',
-      field: 'action_type',
-      width: 150,
+      headerName: 'Po #',
+      field: 'po_name',
+      width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Credit',
-      field: 'credit',
+      headerName: 'Action',
+      field: 'action_type',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value && value.includes('manual')) {
+          return 'Manual Adjustment'
+        } else if (value && value.includes('charge')) {
+          return 'Sales Confirmation'
+        } else if (value && value.includes('approve')) {
+          return 'Received'
+        } else {
+          return 'N/A'
+        }
+      }
+    },
+    {
+      headerName: 'Credit Before',
+      field: '',
+      width: 120,
+      cellRenderer: ({ data }) => {
+        const { credit_used, credit } = data || {};
+        let value = credit_used + credit;
+        return formatAmount(value)
+      }
+    },
+    {
+      headerName: 'Total Amount',
+      field: 'amount',
       width: 120,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Credit Change',
+      headerName: 'Credit Used',
       field: 'credit_used',
-      width: 130,
+      width: 120,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Amount',
-      field: 'amount',
-      width: 130,
+      headerName: 'Credit After',
+      field: 'credit',
+      width: 120,
       cellRenderer: ({ value }) => formatAmount(value)
     }
-  ];
+  ]
 };
 
 const PaymentHistroyDrawer = (props) => {
