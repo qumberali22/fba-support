@@ -36,6 +36,11 @@ const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, t
   const centerX = 81;
   const x = 8;
 
+
+  let titleLines = pdfDoc.splitTextToSize(title, 250);
+
+  titleLines = titleLines.slice(0, 2);
+
   pdfDoc.setFont('sans-serif');
 
   y += 15;
@@ -50,7 +55,7 @@ const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, t
   pdfDoc.text(instructions, x, y);
   y += 5;
 
-  const product = pdfDoc.splitTextToSize(`Pack of ${packageQuantity}, ${title}`, 150);
+  const product = pdfDoc.splitTextToSize(`Pack of ${packageQuantity}, ${titleLines}`, 150);
   y += 15;
   pdfDoc.setFontSize(7);
   pdfDoc.setFontStyle('normal');

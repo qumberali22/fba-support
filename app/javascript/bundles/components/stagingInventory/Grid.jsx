@@ -671,6 +671,7 @@ class Grid extends React.Component {
   }
 
   handleGetSticker = (id, stickerCount, expiryDate, labelType) => {
+
     const { workOrders } = this.props;
     const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
     if (!workOrder) return;

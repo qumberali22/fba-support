@@ -60,10 +60,15 @@ const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryD
 };
 
 const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title, xaxis, yaxis) => {
-  // let y = 0;
+
   let y = yaxis;
   const centerX = 81;
   const x = xaxis;
+
+  let titleLines = pdfDoc.splitTextToSize(title, 250);
+
+  titleLines = titleLines.slice(0, 2);
+
 
   pdfDoc.setFont('sans-serif');
 
@@ -78,7 +83,7 @@ const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, t
   pdfDoc.setFontStyle('bold');
   pdfDoc.text(instructions, x, y);
 
-  const product = pdfDoc.splitTextToSize(`Pack of ${packageQuantity}, ${title}`, 150);
+  const product = pdfDoc.splitTextToSize(`Pack of ${packageQuantity}, ${titleLines}`, 150);
   y += 15;
   pdfDoc.setFontSize(7);
   pdfDoc.setFontStyle('normal');
