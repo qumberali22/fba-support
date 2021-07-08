@@ -766,8 +766,8 @@ class Grid extends React.Component {
 
         const urls = cpo_invoice_urls?.map((invoice_url, index) => {
           const tagContentArray = invoice_url?.split('/');
-          const tagContentSplitted = tagContentArray[tagContentArray.length - 1]?.split('.');
-          const tagContent = `${tagContentSplitted[0]}_${cpo_invoice_urls.length}_${user?.id}`;
+          const tagContentSplitted = tagContentArray[tagContentArray.length - 1];
+          const tagContent = `${tagContentSplitted}`;
 
           return (
             <ButtonGroup style={{ marginLeft: '0.3rem' }}>
