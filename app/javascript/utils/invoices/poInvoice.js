@@ -782,7 +782,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   }
   return {
     pdfDoc,
-    balanceDue: balanceDueForOrder
+    balanceDue: balanceDueForReceived
   };
 };
 

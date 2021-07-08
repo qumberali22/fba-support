@@ -833,6 +833,7 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     pendingPoData,
     isPdfSimple: true,
   });
+
   disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
     if (invoiceItem.warehouse_received_quantity_in_units > 0) {
       return invoiceItem;
