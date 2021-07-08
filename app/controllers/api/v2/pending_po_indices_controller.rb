@@ -21,8 +21,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def show
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"UARDIA\"}] }"
-    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     ppo_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
@@ -315,6 +314,46 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def invoice_numbers
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+
+    if user.is_owner?
+      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).distinct
+    else
+      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).includes(pending_po_index: [vendor: :user]).where(pending_po_indices: {vendors: {users: {id: user.id}}}).distinct
+    end
+
+    data_array = []
+    pending_pos_records = []
+
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
+    filters = params[:filters_hash][:filters] || []
+
+    filters.each do |filter|
+      pending_pos = pending_pos.where("pending_pos.invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
+    end
+
+    pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
+    grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
+    total_records = grouped_data.count
+    grouped_data = Kaminari.paginate_array(grouped_data.to_a).page(params[:page] || 1).per(params[:per_page] || 10)
+
+    grouped_data.to_h.keys.each_with_index do |grouped_item, group_index|
+      sub_item = grouped_data.to_h[grouped_item]
+      pending_pos_records << {
+        invoice_number: sub_item.first["invoice #"],
+        total_order_quantity: sub_item.sum{|s| s["total_order_quantity"] },
+        total_order_quantity_cost: sub_item.sum{|s| s["total_order_quantity_cost"] }.round(2),
+        total_quantity_received_in_warehouse: sub_item.sum{|s| s["total_quantity_received_in_warehouse"] },
+        total_quantity_received_in_warehouse_cost: sub_item.sum{|s| s["total_quantity_received_in_warehouse_cost"] }.round(2)
+      }
+    end
+    render json: {
+      success: true,
+      total_records: total_records,
+      pending_pos_records: pending_pos_records}
+  end
+
   def expected_delivery_at
     pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless pending_po_index
@@ -457,6 +496,25 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       checked_in_today: (ppos_today.map(&:checked_in_units).sum)
     }
     render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}
+  end
+
+  def units_arrived_in_not_recieved_info
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
+    records = []
+    pending_po_indices.each do |pending_po_index|
+      arrrived_units = pending_po_index.checked_in_units
+      received_units = pending_po_index.received_units
+      records << {
+        po_code: pending_po_index.po_code,
+        arrived_units: arrrived_units,
+        received_units: received_units,
+        units_arrived_not_recieved: arrrived_units - received_units,
+        received_at: pending_po_index.received_at
+      }
+    end
+    render json: {success: true, records: records}
   end
 
   private

@@ -131,7 +131,9 @@ class AffiliateInvoiceService
 
     user_skus.each do |skue|
       skue[:orders].each do |order|
-        sheet_1.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], skue[:fulfillment_channel], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:beta_prep_fee], order[:beta_sales_price_profit], order[:beta_sales_price_profit].to_f * affiliate.profit_percentage * 0.01]
+        t_pack_cost = order[:total_pack_cost].to_f.zero? ? 0 : order[:order_type] == "Order" ? -order[:total_pack_cost].to_f : order[:total_pack_cost].to_f
+        prep_and_pack_fee = order[:beta_prep_fee].to_f.zero? ? 0 : -order[:beta_prep_fee].to_f
+        sheet_1.add_row [order[:amazon_order_id], order[:order_type], skue[:sku], skue[:fulfillment_channel], order[:sales_units], order[:sales_amount].to_f, t_pack_cost, order[:amazon_finalcials_total].to_f, order[:amazon_promotions_total].to_f, order[:amazon_fee_total].to_f, prep_and_pack_fee, order[:beta_sales_price_profit].to_f.round(3), (order[:beta_sales_price_profit].to_f * affiliate.profit_percentage * 0.01).round(3)]
       end
     end
 
