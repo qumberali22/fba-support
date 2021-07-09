@@ -73,7 +73,7 @@ class RestrictedBrandsGrid extends Component {
   }
   addSingleBrands = (data) => {
     const { brandsList } = this.state;
-    if(!brandsList.map(item => item.brandName).includes(data.brandName)){
+    if(!brandsList.map(item => item.brandName.toLowerCase().trim()).includes(data.brandName.toLowerCase().trim())){
       const newBrandsList = [ ...brandsList, data ];
       this.setState({ brandsList: newBrandsList });
     } else {
