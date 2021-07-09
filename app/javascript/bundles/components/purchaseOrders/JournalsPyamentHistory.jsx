@@ -50,7 +50,7 @@ class JournalPaymentHistoryDrawer extends Component {
       width: 120,
       cellRenderer: ({ data }) => {
         const { credit_used, credit } = data || {};
-        let value = credit_used + credit;
+        let value = Math.abs(credit_used) + credit;
         return this.formatAmount(value)
       }
     },
