@@ -264,7 +264,7 @@ class OrdersGrid extends React.Component {
               <Button
                   style={{ width:35 }}
                   size='small'
-                  onClick={() => this.showVerifyMatchModal(data)}
+                  onClick={() => this.showVerifyMatchModal(data.id)}
                   >
                   <VerifiedUserIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
@@ -393,17 +393,17 @@ class OrdersGrid extends React.Component {
       </>
     )
   }
-  showVerifyMatchModal = (data) => {
+  showVerifyMatchModal = (id) => {
     const { getOrderItemInfo } = this.props;
-    this.setState({isVerifyMatchModalVisible : true, activeMatchId: data.id});
-    getOrderItemInfo(data.id);
+    getOrderItemInfo(id);
+    this.setState({isVerifyMatchModalVisible : true, activeMatchId: id});
   };
 
   handleVerifyMatch = () => {
     const { verifyMatch, getOrders } = this.props;
     const { activeMatchId } = this.state;
     this.setState({isVerifyMatchModalVisible : false, });
-    verifyMatch(activeMatchId).then(() => {
+    verifyMatch(activeMatchId, found).then(() => {
       getOrders();
     });
   };
@@ -413,8 +413,7 @@ class OrdersGrid extends React.Component {
   };
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
-    const { filters, infoData } = redOrder;
-    console.log("🚀 ~ file: Orders.jsx ~ line 417 ~ OrdersGrid ~ render ~ infoData", infoData)
+    const { filters, infoData, fetching } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
     const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible } = this.state;
     return (
@@ -605,10 +604,24 @@ class OrdersGrid extends React.Component {
             }
           </div>
         }
-        <Modal title="Verify Match" visible={isVerifyMatchModalVisible} onOk={this.handleVerifyMatch} onCancel={this.handleCancelMatch}>
-        <p>Some contents...</p>
-        <p>Some contents...</p>
-        <p>Some contents...</p>
+        <Modal title="Verify Match" visible={isVerifyMatchModalVisible} okButtonProps={infoData?.walmart_id && infoData?.asin ? {} : { disabled: true }} okText={infoData?.walmart_id && infoData?.asin ? "Confirm" :"Ok"} onOk={() => this.handleVerifyMatch()} onCancel={this.handleCancelMatch}>
+          <Spin spinning={fetching}>
+            { infoData?.walmart_id && infoData?.asin ?
+              <>
+                <p style={{marginBottom: 0, fontSize: 20}}>We have identified following product</p>
+                <p><b>Note:</b> kindly verify the if both of the items are same</p>
+                <br />
+                <div>
+                  <a className="verify-link-button" href={`https://www.walmart.com/product/${infoData?.walmart_id}`} target="_blank">Check on Walmart</a>
+                  <a className="verify-link-button" href={`https://www.amazon.com/gp/product/${infoData?.asin}`} target="_blank">Check on Amazon</a>
+                </div>
+              </>
+              :
+              <>
+              <p style={{marginBottom: 0, fontSize: 20}}>Opps, we didn't find any match with this product</p>
+              </>
+            }
+          </Spin>
         </Modal>
         <VAProcessingForm
          isVAModalVisible={isVAModalVisible}

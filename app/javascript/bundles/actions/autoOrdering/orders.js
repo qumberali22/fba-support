@@ -146,12 +146,12 @@ export const getOrderItemInfo = (id) => (dispatch, getState) => {
   })
 }
 
-export const verifyMatch = (data) => (dispatch, getState) => {
+export const verifyMatch = (activeMatchId) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'VERIFY_MATCH_REQUEST' })
   return axios({
     method: 'POST',
-    data: data,
+    data: { id: activeMatchId },
     url: `${process.env.AO_API_URL}/order/item/verify-match`,
     headers: {
       'Authorization': `Bearer ${authToken}`
