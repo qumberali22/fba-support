@@ -19,7 +19,9 @@ export const ORDER_ITEM_STATES = {
   OTHER_ERROR: 17, //some unknow error
   FULFILLED: 18, //successfully fulfilled to user.
   NON_ORDERABLE: 19, //Order is not orderable
-  FULFILLED_BY_VA: 20 //Order marked completed by VA
+  FULFILLED_BY_VA: 20, //Order marked completed by VA
+  MATCH_NOT_VERIFIED: 21 //match not verified manually
+
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -43,5 +45,6 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   17: "un known error",
   18: "completed by AO",
   19: "Order is not orderable",
-  20: "completed by VA"
+  20: "completed by VA",
+  21: "match not verified manually"
 };

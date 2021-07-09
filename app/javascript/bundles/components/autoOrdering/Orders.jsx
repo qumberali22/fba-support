@@ -10,9 +10,11 @@ import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/a
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
 import InfoIcon from '@material-ui/icons/Info';
+import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
 const { Option } = Select;
+const { confirm } = Modal;
 const { TabPane } = Tabs;
 message.config({ top: 60 });
 const { RangePicker } = DatePicker;
@@ -26,8 +28,9 @@ class OrdersGrid extends React.Component {
     isVAModalVisible: false,
     activeOrder: null,
     activeTab: "New",
-    activeType: "Tab"
-
+    activeType: "Tab",
+    isVerifyMatchModalVisible: false,
+    activeMatchId: null
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -50,7 +53,6 @@ class OrdersGrid extends React.Component {
   showVAModal = (data) => {
     const { activeTab } = this.state;
     let modalData = data;
-    console.log("🚀 ~ file: Orders.jsx ~ line 53 ~ OrdersGrid ~ modalData", modalData)
     if(activeTab === "Processed") {
       const { supplierOrder: { amazonOrderId, cost, shippingCost, quantity, tax, promotions, orderTotal }, title, orderId, id } = data;
       modalData = {
@@ -71,6 +73,22 @@ class OrdersGrid extends React.Component {
       isVAModalVisible: true,
     })
   }
+
+  // handleVerifyMatch = (id) => {
+  //   const { verifyMatch, getOrders } = this.props;
+
+  //   confirm({
+  //     okText: 'Verify',
+  //     cancelText: 'Cancel',
+  //     title: 'Are you sure you want to Verify this Match?',
+  //     onOk() {
+  //       verifyMatch(id).then(() => {
+  //         getOrders();
+  //       });
+  //     },
+  //     onCancel() {},
+  //   });
+  // }
   showOrderItemInfo = (data) => {
     this.setState({
       activeType: "Info",
@@ -241,6 +259,17 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
+          {this.state.activeTab === "New" &&
+            <Tooltip title='Verify Match'>
+              <Button
+                  style={{ width:35 }}
+                  size='small'
+                  onClick={() => this.showVerifyMatchModal(data)}
+                  >
+                  <VerifiedUserIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+          }
         </div>
         )
       }
@@ -364,11 +393,30 @@ class OrdersGrid extends React.Component {
       </>
     )
   }
+  showVerifyMatchModal = (data) => {
+    const { getOrderItemInfo } = this.props;
+    this.setState({isVerifyMatchModalVisible : true, activeMatchId: data.id});
+    getOrderItemInfo(data.id);
+  };
+
+  handleVerifyMatch = () => {
+    const { verifyMatch, getOrders } = this.props;
+    const { activeMatchId } = this.state;
+    this.setState({isVerifyMatchModalVisible : false, });
+    verifyMatch(activeMatchId).then(() => {
+      getOrders();
+    });
+  };
+
+  handleCancelMatch = () => {
+    this.setState({isVerifyMatchModalVisible : false, activeMatchId: null});
+  };
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
-    const { filters } = redOrder;
+    const { filters, infoData } = redOrder;
+    console.log("🚀 ~ file: Orders.jsx ~ line 417 ~ OrdersGrid ~ render ~ infoData", infoData)
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -557,6 +605,11 @@ class OrdersGrid extends React.Component {
             }
           </div>
         }
+        <Modal title="Verify Match" visible={isVerifyMatchModalVisible} onOk={this.handleVerifyMatch} onCancel={this.handleCancelMatch}>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        </Modal>
         <VAProcessingForm
          isVAModalVisible={isVAModalVisible}
          closeVAModal={this.closeVAModal}

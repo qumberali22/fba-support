@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from "lodash";
-import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
+import { ORDER_ITEM_STATES } from '../../constants/aoStatus';
 export const getOrders = () => (dispatch, getState) => {
   const { currentUser: { authToken }, orders: { pagination, filters } } = getState();
   dispatch({ type: 'FETCHING_ORDERS_REQUEST' })
@@ -112,14 +112,65 @@ export const markCompleted = (data) => (dispatch, getState) => {
     }
   }).catch((error) => {
     notification.error({
-      message: 'FETCHING Suppliers FAILED',
-      description: error.message || 'Fetching Suppliers Failed',
+      message: 'Mark completed FAILED',
+      description: error.message || 'Mark completed Failed',
       top: 65
     });
     dispatch({ type: 'ORDER_COMPLETE_FAILED' });
     return { error };
   })
 }
+
+export const getOrderItemInfo = (id) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'FETCHING_ORDER_ITEM_INFO_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/order/item/info/${id}`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { info } = data || {};
+      return dispatch({ type: 'FETCHING_ORDER_ITEM_INFO_SUCCESS', payload: { infoData: info } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Suppliers FAILED',
+      description: error.message || 'Fetching Suppliers Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_ORDER_ITEM_INFO_FAILED' });
+    return { error };
+  })
+}
+
+export const verifyMatch = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'VERIFY_MATCH_REQUEST' })
+  return axios({
+    method: 'POST',
+    data: data,
+    url: `${process.env.AO_API_URL}/order/item/verify-match`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'VERIFY_MATCH_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'Verify Match FAILED',
+      description: error.message || 'Verify Match Failed',
+      top: 65
+    });
+    dispatch({ type: 'VERIFY_MATCH_FAILED' });
+    return { error };
+  })
+}
+
 
 export const exportOrders = (processingDate) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();

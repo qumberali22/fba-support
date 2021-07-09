@@ -5,6 +5,7 @@ const initialState = {
     page_num: 1,
     per_page: 25
   },
+  infoData: null,
   total: 0,
   orders: []
 };
@@ -50,6 +51,28 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
+
+    case 'FETCHING_ORDER_ITEM_INFO_REQUEST': {
+      return {
+        ...state,
+        infoData: null,
+        fetching: true
+      }
+    }
+    case 'FETCHING_ORDER_ITEM_INFO_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'FETCHING_ORDER_ITEM_INFO_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+
 
     case 'ADD_TO_FILTERS': {
       return {
