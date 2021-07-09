@@ -111,11 +111,11 @@ class RestrictedBrandsGrid extends Component {
       <div id="profit-able-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title="Restricted Accounts"
+          title="Restricted Brands"
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: "0 10px", backgroundColor: "#fff" }}>
           <Input
-            placeholder="Search Source Identifier"
+            placeholder="Search By Brand"
             style={{ width: '20rem', marginRight: 20 }}
             onChange={(e) => {
               e.persist();
