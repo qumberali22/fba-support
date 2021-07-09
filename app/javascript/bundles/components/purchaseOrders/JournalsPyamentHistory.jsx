@@ -45,7 +45,7 @@ class JournalPaymentHistoryDrawer extends Component {
       }
     },
     {
-      headerName: 'Credit Changed',
+      headerName: 'Credit Before',
       field: '',
       width: 143,
       cellRenderer: ({ data }) => {
@@ -61,7 +61,7 @@ class JournalPaymentHistoryDrawer extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'Credit Used',
+      headerName: 'Credit Changed',
       field: 'credit_used',
       width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
