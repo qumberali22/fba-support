@@ -45,9 +45,9 @@ class JournalPaymentHistoryDrawer extends Component {
       }
     },
     {
-      headerName: 'Credit Before',
+      headerName: 'Credit Changed',
       field: '',
-      width: 120,
+      width: 143,
       cellRenderer: ({ data }) => {
         const { credit_used, credit } = data || {};
         let value = Math.abs(credit_used) + credit;
@@ -55,9 +55,9 @@ class JournalPaymentHistoryDrawer extends Component {
       }
     },
     {
-      headerName: 'Total Amount',
+      headerName: 'Action Amount',
       field: 'amount',
-      width: 120,
+      width: 143,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {

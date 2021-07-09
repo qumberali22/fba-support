@@ -47,9 +47,9 @@ const getColumnDefinitions = (props) => {
       }
     },
     {
-      headerName: 'Credit Before',
+      headerName: 'Credit Changed',
       field: '',
-      width: 120,
+      width: 143,
       cellRenderer: ({ data }) => {
         const { credit_used, credit } = data || {};
 
@@ -58,9 +58,9 @@ const getColumnDefinitions = (props) => {
       }
     },
     {
-      headerName: 'Total Amount',
+      headerName: 'Action Amount',
       field: 'amount',
-      width: 120,
+      width: 143,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
