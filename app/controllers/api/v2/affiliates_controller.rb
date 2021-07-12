@@ -23,6 +23,20 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def list_all_users
+    @users = User.all
+    filter_records
+    sort_records
+
+    total_records = @users.count
+    render json: {
+      users: @users.page(params[:page] || 1).per(params[:per_page] || 10),
+      roles: Role.all,
+      affiliate_managers: User.affiliate_manager_information,
+      total_records: total_records
+    }
+  end
+
   def all_users_of_affiliate
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
