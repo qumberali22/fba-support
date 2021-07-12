@@ -18,59 +18,68 @@ class JournalPaymentHistoryDrawer extends Component {
   columnDefinitions = [
     {
       headerName: 'Date',
-      field: '',
+      field: 'action_time',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
       headerName: 'PO #',
-      field: '',
-      width: 120,
+      field: 'po_name',
+      width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'PO Amount',
-      field: '',
+      field: 'amount',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Invoice Amount',
-      field: '',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      field: 'charge_by_qb',
+      width: 135,
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Payment',
       children: [
         {
           headerName: 'Credit Before',
-          field: '',
+          field: 'credit_before',
           width: 143,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
           headerName: 'Action',
-          field: '',
+          field: 'action_type',
           width: 160,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value, data }) => {
+            const { amount } = data || {}
+            if (value && value.includes('manual')) {
+              return `Manual Adjustment: ${amount ? amount : null}$`
+            } else if (value && value.includes('charge')) {
+              return `Sales Confirmation: ${amount ? amount : null}$`
+            } else {
+              return `Received: ${amount ? amount : null}$`
+            }
+          }
         },
         {
           headerName: 'By QB',
-          field: '',
-          width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          field: 'charge_by_qb',
+          width: 90,
+          cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
           headerName: 'Credit Changed',
-          field: '',
+          field: 'credit_used',
           width: 143,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         },
         {
           headerName: 'Credit After',
-          field: '',
-          width: 130,
+          field: 'credit',
+          width: 113,
           cellRenderer: ({ value }) => value ? value : 'N/A'
         }
       ]
