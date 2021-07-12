@@ -278,6 +278,18 @@ class Grid extends React.Component {
         return (value || 'N/A');
       }
     }, {
+      headerName: 'Channel',
+      field: 'fulfillment_channel',
+      width: 130,
+      sortable: false,
+      cellRenderer: ({ value }) => {
+        if (value === "AMAZON_NA") {
+          return "FBA"
+        } else {
+          return "FBM"
+        }
+      }
+    }, {
       headerName: 'Quantity',
       children: [
         {
