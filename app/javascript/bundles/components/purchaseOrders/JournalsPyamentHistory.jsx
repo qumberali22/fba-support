@@ -18,60 +18,63 @@ class JournalPaymentHistoryDrawer extends Component {
   columnDefinitions = [
     {
       headerName: 'Date',
-      field: 'action_time',
-      width: 150,
-      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
-    },
-    {
-      headerName: 'Po #',
-      field: 'po_name',
+      field: '',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Action',
-      field: 'action_type',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value && value.includes('manual')) {
-          return 'Manual Adjustment'
-        } else if (value && value.includes('charge')) {
-          return 'Sales Confirmation'
-        } else if (value && value.includes('approve')) {
-          return 'Received'
-        } else {
-          return 'N/A'
-        }
-      }
-    },
-    {
-      headerName: 'Credit Before',
+      headerName: 'PO #',
       field: '',
-      width: 143,
-      cellRenderer: ({ data }) => {
-        const { credit_used, credit } = data || {};
-        let value = Math.abs(credit_used) + credit;
-        return this.formatAmount(value)
-      }
-    },
-    {
-      headerName: 'Action Amount',
-      field: 'amount',
-      width: 143,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Credit Changed',
-      field: 'credit_used',
       width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Credit After',
-      field: 'credit',
+      headerName: 'PO Amount',
+      field: '',
       width: 120,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Invoice Amount',
+      field: '',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Payment',
+      children: [
+        {
+          headerName: 'Credit Before',
+          field: '',
+          width: 143,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Action',
+          field: '',
+          width: 160,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'By QB',
+          field: '',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Credit Changed',
+          field: '',
+          width: 143,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Credit After',
+          field: '',
+          width: 130,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
   ]
 
   defaultColDef = {
