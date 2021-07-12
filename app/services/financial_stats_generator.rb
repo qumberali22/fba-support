@@ -157,8 +157,15 @@ class FinancialStatsGenerator < ApplicationService
 
       prep_fee: prep_fee,
       beta_prep_fee: beta_prep_fee,
+
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
+      total_gross_profit_fulfilled_by_merchant: (financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f - financials_with_sku_stats_fulfilled_by_merchant&.total_sale_cost_price.to_f).round(2),
+      total_gross_profit_fulfilled_by_amazon: (financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f - financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f).round(2),
+
       total_net_profit: total_net_profit,
+      total_net_profit_fulfilled_by_merchant: (financials_with_sku_stats_fulfilled_by_merchant&.total_income_sum.to_f - financials_with_sku_stats_fulfilled_by_merchant&.total_fee_sum.to_f.abs - financials_with_sku_stats_fulfilled_by_merchant&.total_sale_cost_price.to_f).round(2),
+      total_net_profit_fulfilled_by_amazon: (financials_with_sku_stats_fulfilled_by_amazon&.total_income_sum.to_f - financials_with_sku_stats_fulfilled_by_amazon&.total_fee_sum.to_f.abs - financials_with_sku_stats_fulfilled_by_amazon&.total_sale_cost_price.to_f).round(2),
+
       sale_price_profit: sale_price_profit,
       missing_cost_skus: missing_cost_skus.count,
       margin: margin.nan? ? 0 : margin
