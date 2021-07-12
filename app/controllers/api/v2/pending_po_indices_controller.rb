@@ -383,6 +383,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       distro_history = ppoi.distro_histories.where(action_type: "charge").last
       { id: ppoi.id,
         username: ppoi.vendor.user.full_name,
+        user_id: ppoi.vendor.user.id,
         email: ppoi.vendor.user.email,
         order_id: ppoi.order_id,
         po_code: ppoi.po_code || ppoi.po_name,
