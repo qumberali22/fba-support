@@ -89,6 +89,19 @@ class Api::V2::VendorsController < ActionController::API
     }
   end
 
+  def checking_po_code
+    vendor = Vendor.find(params[:id])
+    ((render json: {success: false, message: "Vendor does not exist!"}, status: 404);return) unless vendor
+    pending_po_index = PendingPoIndex.find_by(po_code: params[:po_code])
+    ((render json: {success: true, tag: "New PO"}, status: 200);return) if pending_po_index.blank?
+
+    if pending_po_index.present? && pending_po_index.vendor.id != vendor.id
+      ((render json: {success: false, tag: "Existing PO:", message: "This PO # belongs to different vendor"}, status: 422);return)
+    else
+      ((render json: {success: true, tag: "Existing PO"}, status: 200);return) unless vendor
+    end
+  end
+
   private
 
   def vendor_params

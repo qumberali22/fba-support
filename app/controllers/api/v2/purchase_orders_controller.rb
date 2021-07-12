@@ -180,13 +180,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     vendor = Vendor.find_by(id: params[:vendor_id])
     po_code = params[:po_code] || vendor.file_as_po_name
-    pending_po_index = vendor.pending_po_indices.first_or_create(po_code: params[:po_code])
+    pending_po_index = vendor.pending_po_indices.find_or_create_by(po_code: params[:po_code])
     pending_po_index.generate_customer_code(po_code)
     if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], invoice_number: params[:invoice_number])
       pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
       po_items.each do |po_item|
         hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
-        pending_po = pending_po_index.pending_pos.first_or_create(vendoritem_id: po_item.vendoritem_id)
+        pending_po = pending_po_index.pending_pos.find_or_create_by(vendoritem_id: po_item.vendoritem_id)
         pending_po.update(
           order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,

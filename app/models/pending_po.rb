@@ -77,7 +77,7 @@ class PendingPo < ApplicationRecord
   has_one :staging_inventory, as: :stageable
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
-  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}
+  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}, allow_blank: true
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
