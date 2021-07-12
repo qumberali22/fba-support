@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210701104618) do
+ActiveRecord::Schema.define(version: 20210712091408) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -169,6 +169,8 @@ ActiveRecord::Schema.define(version: 20210701104618) do
     t.datetime "updated_at",                        null: false
     t.string   "source"
     t.text     "note",                limit: 65535
+    t.float    "charge_by_qb",        limit: 24
+    t.float    "credit_before",       limit: 24
     t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
   end
 

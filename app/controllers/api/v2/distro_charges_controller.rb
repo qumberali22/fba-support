@@ -60,7 +60,7 @@ class Api::V2::DistroChargesController < ActionController::API
       distro_history.amount = params[:amount].to_f
       distro_history.credit_used = credit_used
       if amount <= 0
-        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
         ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
       end
@@ -81,7 +81,7 @@ class Api::V2::DistroChargesController < ActionController::API
       charge = send_request(url, 'post', payloads, {}, "distro", @user)
 
       if charge[:result]["status"] == "CAPTURED"
-        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
       end
 
@@ -98,6 +98,7 @@ class Api::V2::DistroChargesController < ActionController::API
     ((render json: {success: false, message: 'User credit has been updated recentlyt, please reload and try again!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
 
     credit_used = 0.0
+    credit_before = @user.credit_amount.to_f
     credit = @user.credit_amount.to_f
     amount = params[:amount].to_f
     if credit > 0.0
@@ -117,7 +118,7 @@ class Api::V2::DistroChargesController < ActionController::API
     @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
     if @pending_po_index.save
       @user.save
-      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used, source: params[:source], note: params[:note])
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
     end
     render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end

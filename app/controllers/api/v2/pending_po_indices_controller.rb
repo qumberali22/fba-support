@@ -127,16 +127,17 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         filtered_records_by_ppoi = filtered_records.where(pending_po_indices: {id: @pending_po_index.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
         ppoi_data = filtered_records_by_ppoi.map(&:attributes).first
         ppoi_data = GenerateFileOutputService.ppoi_detail_data(@pending_po_index, ppoi_data)
+        credit_before = user.credit_amount.to_f
         if approved_once
           credit = @pending_po_index.charged_amount.to_f - params[:new_received_amount].to_f
           user.update_attributes(credit_amount: user.credit_amount.to_f + credit)
           user.reload
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: credit ,amount: params[:new_received_amount].to_f)
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: credit ,amount: params[:new_received_amount].to_f, credit_before: credit_before)
         else
           credit = user.credit_amount.to_f - params[:new_received_amount].to_f
           user.update_attributes(credit_amount: credit)
           user.reload
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: (params[:new_received_amount].to_f) * (-1), amount: params[:new_received_amount].to_f)
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: (params[:new_received_amount].to_f) * (-1), amount: params[:new_received_amount].to_f, credit_before: credit_before)
         end
       end
 

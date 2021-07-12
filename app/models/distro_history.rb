@@ -13,6 +13,8 @@
 #  updated_at          :datetime         not null
 #  source              :string(255)
 #  note                :text(65535)
+#  charge_by_qb        :float(24)
+#  credit_before       :float(24)
 #
 # Indexes
 #
