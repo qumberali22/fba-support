@@ -11,6 +11,7 @@ import FeedJobModal from './FeedJobModal.jsx';
 
 import { exportAsXlsx } from '../../../../actions/utils/export';
 import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
+import { _ } from "ag-grid-community";
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -52,17 +53,27 @@ const sideBar = {
 let nodeToBeUpdated;
 
 class Grid extends React.Component {
+
+  state = {
+    tag: ''
+  }
+
   componentDidMount() {
     const queryString = location.pathname;
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId } = this.props;
+    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId, validatePoCode } = this.props;
     setVendorId(vendorId);
 
     getFeedJobs(vendorId);
     getPurchaseOrderDetails().then(({ payload }) => {
-      const { vendor_addresses, company } = payload || {};
+      const { vendor_addresses, company, vendor } = payload || {};
+      const { id, file_as_po_name } = vendor || {};
+      validatePoCode(id, file_as_po_name).then((res) => {
+        const { tag, message } = res || {}
+        this.setState({ tag })
+      })
       if (vendor_addresses && vendor_addresses.length) {
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
         this.setState({
@@ -1083,18 +1094,29 @@ class Grid extends React.Component {
     });
   };
 
-  poNameHandler = ({ target: { value } }) => {
-    const { setPoName } = this.props;
-    if (value.trim() == '' || value == null) {
-      notification.error({
-        message: 'Validation',
-        description: 'Please Enter valid value for PO #',
-        top: 65
+  // poNameHandler = ({ target: { value } }) => {
+  //   const { setPoName } = this.props;
+  //   if (value.trim() == '' || value == null) {
+  //     notification.error({
+  //       message: 'Validation',
+  //       description: 'Please Enter valid value for PO #',
+  //       top: 65
+  //     })
+  //   } else {
+  //     setPoName(value)
+  //   }
+  // }
+
+  poNameHandler = _.debounce(({ target: { value } }) => {
+    const { validatePoCode, vendor } = this.props;
+    const { id, file_as_po_name } = vendor || {};
+    if (vendor) {
+      validatePoCode(id, value).then((res) => {
+        const { tag, message } = res || {}
+        this.setState({ tag });
       })
-    } else {
-      setPoName(value)
     }
-  }
+  }, 1000)
 
   invoiceNumberHandler = ({ target: { value } }) => {
     const { setInvoiceValue } = this.props;
@@ -1193,11 +1215,17 @@ class Grid extends React.Component {
                   <div style={{ marginBottom: 20 }}>
                     <Row gutter={12}>
                       <Col span={8}>
-                        <h5>PO #:</h5>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <h5>PO #:</h5>
+                          <Tag color='green' >{this.state.tag ? this.state.tag : null}</Tag>
+                        </div>
                         <Input
                           placeholder="PO #"
                           defaultValue={po_name}
-                          onChange={this.poNameHandler}
+                          onChange={(e) => {
+                            e.persist();
+                            this.poNameHandler(e)
+                          }}
                         />
                       </Col>
                       <Col span={13}>

@@ -787,3 +787,24 @@ export const setPoName = (value) => (dispatch) => {
 export const setInvoiceValue = (value) => (dispatch) => {
   dispatch({ type: 'SET_INVOICE_NAME', payload: { invoice_number: value } })
 }
+
+export const validatePoCode = (vendor_id, po_code) => (dispatch) => {
+  dispatch({ type: 'VALIDATE_PO_CODE_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/vendors/${vendor_id}/checking_po_code`,
+    params: {
+      po_code
+    }
+  }).then(({ data }) => {
+    const { tag, success, message } = data || {};
+    if (success) {
+      dispatch({ type: 'VALIDATE_PO_CODE_SUCCESS' });
+      return { tag, message }
+    }
+  }).catch((error) => {
+    dispatch({ type: 'VALIDATE_PO_CODE_FAILED' });
+    return
+  })
+}
