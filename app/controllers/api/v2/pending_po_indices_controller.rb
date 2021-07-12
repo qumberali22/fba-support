@@ -472,14 +472,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @pending_po_index
     @pending_po_index.update(adjustment_amount: params[:adjustment_amount], adjustment_reason: params[:adjustment_reason], adjustment_date: DateTime.now)
     user = @pending_po_index.vendor.user
+    credit_before = user.credit_amount.to_f
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:adjustment_amount].to_f)
     user.reload
-    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f)
+    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f, credit_before: credit_before)
     render json: {success: true, message: "Adjusment Done Successfully!"}, status: 200
   end
 
   def payment_history
-    render json: {success: true, payment_history: @ppo_index.distro_histories}, status: 200
+    if params[:user_id].present?
+      distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user]).where(users: {id: params[:user_id]})
+    else
+      distro_histories = @ppo_index.distro_histories
+    end
+    render json: {success: true, payment_history: distro_histories}, status: 200
   end
 
   def po_data_stats
