@@ -700,30 +700,76 @@ class Grid extends React.Component {
         salesList.push({ key: 'Orders', value, color: '#E9AD02' });
       } else if (key === 'total_units_sold') {
         salesList.push({ key: 'Units Sold', value, color: '#27292A' });
+      } else if (key === 'total_units_sold_fulfilled_by_amazon') {
+        salesList.push({ key: 'Units Sold by FBA', value, color: '#27292A' });
+      } else if (key === 'total_units_sold_fulfilled_by_merchant') {
+        salesList.push({ key: 'Units Sold by FBM', value, color: '#27292A' });
       } else if (key === 'total_sale_amount') {
         const sales = this.formatAmount(value);
         salesList.push({ key: 'Sale', value: sales, color: '#DEDEDE' });
+      } else if (key === 'total_sale_amount_fulfilled_by_amazon') {
+        const sales = this.formatAmount(value);
+        salesList.push({ key: 'Sale by FBA', value: sales, color: '#DEDEDE' });
+      } else if (key === 'total_sale_amount_fulfilled_by_merchant') {
+        const sales = this.formatAmount(value);
+        salesList.push({ key: 'Sale by FBM', value: sales, color: '#DEDEDE' });
       } else if (key === 'total_sale_cost_price') {
         const costPrice = this.formatAmount(value);
         salesList.push({ key: 'Cost Price', value: costPrice, color: '#1679C1' });
+      } else if (key === 'total_sale_cost_price_fulfilled_by_amazon') {
+        const costPrice = this.formatAmount(value);
+        salesList.push({ key: 'Cost Price by FBA', value: costPrice, color: '#1679C1' });
+      } else if (key === 'total_sale_cost_price_fulfilled_by_merchant') {
+        const costPrice = this.formatAmount(value);
+        salesList.push({ key: 'Cost Price by FBM', value: costPrice, color: '#1679C1' });
       } else if (key === 'total_amazon_fee') {
         const amazonFees = this.formatAmount(value);
         salesList.push({ key: 'Amazon Fees', value: amazonFees, color: '#CF191A' });
+      } else if (key === 'total_amazon_fee_fulfilled_by_amazon') {
+        const amazonFees = this.formatAmount(value);
+        salesList.push({ key: 'Amazon Fees by FBA', value: amazonFees, color: '#CF191A' });
+      } else if (key === 'total_amazon_fee_fulfilled_by_merchant') {
+        const amazonFees = this.formatAmount(value);
+        salesList.push({ key: 'Amazon Fees by FBM', value: amazonFees, color: '#CF191A' });
       } else if (key === 'total_taxes') {
         const taxes = this.formatAmount(value);
         salesList.push({ key: 'Taxes', value: taxes, color: '#D837FF' });
       } else if (key === 'total_promotions') {
         const promotions = this.formatAmount(value);
         salesList.push({ key: 'Promotions', value: promotions, color: 'orange' });
+      } else if (key === 'total_promotions_fulfilled_by_amazon') {
+        const promotions = this.formatAmount(value);
+        salesList.push({ key: 'Promotions by FBA', value: promotions, color: 'orange' });
+      } else if (key === 'total_promotions_fulfilled_by_merchant') {
+        const promotions = this.formatAmount(value);
+        salesList.push({ key: 'Promotions by FBM', value: promotions, color: 'orange' });
       } else if (key === 'total_other_finances') {
         const finances = this.formatAmount(value);
         salesList.push({ key: 'Others', value: finances, color: '#965B33' });
+      } else if (key === 'total_other_finances_fulfilled_by_amazon') {
+        const finances = this.formatAmount(value);
+        salesList.push({ key: 'Others by FBA', value: finances, color: '#965B33' });
+      } else if (key === 'total_other_finances_fulfilled_by_merchant') {
+        const finances = this.formatAmount(value);
+        salesList.push({ key: 'Others by FBM', value: finances, color: '#965B33' });
       } else if (key === 'total_gross_profit') {
         const grossProfit = this.formatAmount(value);
         salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
+      } else if (key === 'total_gross_profit_fulfilled_by_amazon') {
+        const grossProfit = this.formatAmount(value);
+        salesList.push({ key: 'Gross Profit by FBA', value: grossProfit, color: '#DEDEDE' });
+      } else if (key === 'total_gross_profit_fulfilled_by_merchant') {
+        const grossProfit = this.formatAmount(value);
+        salesList.push({ key: 'Gross Profit by FBM', value: grossProfit, color: '#DEDEDE' });
       } else if (key === 'total_net_profit') {
         const netProfit = this.formatAmount(value);
         salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
+      } else if (key === 'total_net_profit_fulfilled_by_amazon') {
+        const netProfit = this.formatAmount(value);
+        salesList.push({ key: 'Net Profit by FBA', value: netProfit, color: '#16AA3A' });
+      } else if (key === 'total_net_profit_fulfilled_by_merchant') {
+        const netProfit = this.formatAmount(value);
+        salesList.push({ key: 'Net Profit by FBM', value: netProfit, color: '#16AA3A' });
       }
     });
     return salesList
