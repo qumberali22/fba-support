@@ -261,7 +261,6 @@ const combinedOrders = (state = initialState, action) => {
       };
     }
     case 'GET_REAPPROVED_INVOICES_COUNT_SUCCCESS': {
-      console.log({ payload: action.payload });
       return {
         ...state,
         ...action.payload

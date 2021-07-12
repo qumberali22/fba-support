@@ -35,13 +35,37 @@ const getColumnDefinitions = (props) => {
       headerName: 'PO Amount',
       field: 'amount',
       width: 120,
-      cellRenderer: ({ value }) => formatAmount(value)
+      cellRenderer: ({ value, data }) => {
+        const { action_type } = data || {};
+        if (action_type == "charge") {
+          let amount;
+          if (value || value === 0) {
+            amount = round(value, 2).toFixed(2);
+            amount = `$${amount}`;
+          }
+          return amount;
+        } else {
+          return ''
+        }
+      }
     },
     {
       headerName: 'Invoice Amount',
       field: 'charge_by_qb',
       width: 135,
-      cellRenderer: ({ value }) => formatAmount(value)
+      cellRenderer: ({ value, data }) => {
+        const { action_type } = data || {};
+        if (action_type == "charge") {
+          let amount;
+          if (value || value === 0) {
+            amount = round(value, 2).toFixed(2);
+            amount = `$${amount}`;
+          }
+          return amount;
+        } else {
+          return ''
+        }
+      }
     },
     {
       headerName: 'Payment',
@@ -59,11 +83,11 @@ const getColumnDefinitions = (props) => {
           cellRenderer: ({ value, data }) => {
             const { amount } = data || {}
             if (value && value.includes('manual')) {
-              return `Manual Adjustment: ${amount ? amount : null}$`
+              return `Manual Adjustment: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
             } else if (value && value.includes('charge')) {
-              return `Sales Confirmation: ${amount ? amount : null}$`
+              return `Sales Confirmation: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
             } else {
-              return `Received: ${amount ? amount : null}$`
+              return `Received: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
             }
           }
         },
