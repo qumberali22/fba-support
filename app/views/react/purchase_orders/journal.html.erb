@@ -18,6 +18,14 @@
     #JournalPaymentHistoryGrid .ant-spin-nested-loading .ant-spin-container {
         height: 100%;
     }
+
+    .ant-tabs-content {
+        height: 100% !important
+    }
+
+    .ant-drawer-wrapper-body {
+        overflow: hidden !important
+    }
 </style>
 
 <%= react_component("PurchaseOrdersApp", props: {currentUser: current_user.full_name}, prerender: false, id: "PurchaseOrdersApp-parent-component") %>

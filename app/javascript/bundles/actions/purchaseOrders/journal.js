@@ -115,12 +115,15 @@ export const searchByKeyword = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_FOR_JOURNALS_PAGE', payload: { filters } });
 }
 
-export const getPaymentHistory = (pending_po_index_id) => (dispatch) => {
+export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) => {
   dispatch({ type: 'GET_PYAMENT_HISTORY_REQUEST' })
 
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`,
+    params: {
+      user_id: user_id ? user_id : null
+    }
   }).then(({ data }) => {
     const { success, payment_history } = data || {};
     if (success) {

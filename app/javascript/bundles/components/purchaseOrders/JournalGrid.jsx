@@ -25,6 +25,7 @@ class JournalGrid extends Component {
     isModalOpen: false,
     selectedPendingId: "",
     openPaymentHistoryDrawer: false,
+    selectedUserId: ''
   }
 
   componentDidMount() {
@@ -168,7 +169,7 @@ class JournalGrid extends Component {
               <Button
                 size="small"
                 icon="dollar"
-                onClick={() => this.openPaymentHistoryDrawer(id)}
+                onClick={() => this.openPaymentHistoryDrawer(id, data)}
               />
 
             </Tooltip>
@@ -261,14 +262,11 @@ class JournalGrid extends Component {
   closePaymentHistoryDrawer = () => {
     this.setState({ openPaymentHistoryDrawer: false })
   }
-  openPaymentHistoryDrawer = (id) => {
+  openPaymentHistoryDrawer = (id, data) => {
+    const { user_id } = data || {};
     const { getPaymentHistory } = this.props;
-    getPaymentHistory(id).then((response) => {
-      const { payload } = response || {};
-      if (payload) {
-        this.setState({ openPaymentHistoryDrawer: true })
-      }
-    })
+    this.setState({ openPaymentHistoryDrawer: true, selectedPendingId: id, selectedUserId: user_id })
+    getPaymentHistory(id)
   }
 
   render() {

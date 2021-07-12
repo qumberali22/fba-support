@@ -9,25 +9,37 @@ const initialState = {
   total: 0,
   user_id: null,
   message: "",
-  journal_payment_history: []
+  journal_payment_history: [],
+  fetchingPaymentHistory: false
 }
 
 const journal = (state = initialState, action) => {
   switch (action.type) {
     case 'FETCH_JOURNAL_REQUEST':
-    case 'FETCH_USERS_LIST_REQUEST':
-    case 'GET_PYAMENT_HISTORY_REQUEST': {
+    case 'FETCH_USERS_LIST_REQUEST': {
       return {
         ...state,
         fetchJournals: true
       }
     }
+    case 'GET_PYAMENT_HISTORY_REQUEST': {
+      return {
+        ...state,
+        fetchingPaymentHistory: true
+      }
+    }
+    case 'GET_PYAMENT_HISTORY_SUCCESS':
+    case 'GET_PYAMENT_HISTORY_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingPaymentHistory: false
+      }
+    }
     case 'SET_FILTERS_FOR_JOURNALS_PAGE':
     case 'FETCH_JOURNAL_SUCCESS':
     case 'FETCH_USERS_LIST_SUCCESS':
-    case 'FETCH_USERS_LIST_FAILED':
-    case 'GET_PYAMENT_HISTORY_SUCCESS':
-    case 'GET_PYAMENT_HISTORY_FAILED': {
+    case 'FETCH_USERS_LIST_FAILED': {
       return {
         ...state,
         ...action.payload,

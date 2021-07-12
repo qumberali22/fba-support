@@ -1055,13 +1055,16 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
   })
 }
 
-export const getPaymentHistoryDetails = (pending_po_index_id) => (dispatch) => {
+export const getPaymentHistoryPoVise = (pending_po_index_id, selectPoUserId) => (dispatch) => {
 
   dispatch({ type: 'GET_PAYMENT_HISTORY_REQUEST' });
 
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`,
+    params: {
+      user_id: selectPoUserId ? selectPoUserId : null
+    }
   }).then(({ data }) => {
     const { payment_history, success, message } = data || {}
     if (success) {
