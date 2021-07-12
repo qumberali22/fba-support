@@ -55,7 +55,8 @@ let nodeToBeUpdated;
 class Grid extends React.Component {
 
   state = {
-    tag: ''
+    tag: '',
+    message: ''
   }
 
   componentDidMount() {
@@ -71,7 +72,7 @@ class Grid extends React.Component {
       const { vendor_addresses, company, vendor } = payload || {};
       const { id, file_as_po_name } = vendor || {};
       validatePoCode(id, file_as_po_name).then((res) => {
-        const { tag, message } = res || {}
+        const { tag, message, success } = res || {}
         this.setState({ tag })
       })
       if (vendor_addresses && vendor_addresses.length) {
@@ -1112,8 +1113,12 @@ class Grid extends React.Component {
     const { id, file_as_po_name } = vendor || {};
     if (vendor) {
       validatePoCode(id, value).then((res) => {
-        const { tag, message } = res || {}
-        this.setState({ tag });
+        const { tag, message, success } = res || {}
+        if (succes) {
+          this.setState({ tag });
+        } else {
+          this.setState({ tag, message })
+        }
       })
     }
   }, 1000)
@@ -1395,6 +1400,7 @@ class Grid extends React.Component {
                 <Checkbox defaultChecked={true} onChange={(e) => { this.setState({ sendEmail: e.target.checked }) }}>Send Purchase Order Confirmation Email?</Checkbox>
                 <Button
                   style={{ marginRight: '20px' }}
+                  disabled={this.state.message}
                   type='primary'
                   loading={fetching}
                   onClick={this.handleConfirm}>

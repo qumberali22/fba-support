@@ -801,10 +801,23 @@ export const validatePoCode = (vendor_id, po_code) => (dispatch) => {
     const { tag, success, message } = data || {};
     if (success) {
       dispatch({ type: 'VALIDATE_PO_CODE_SUCCESS' });
-      return { tag, message }
+      return { tag, message, success }
+    } else {
+      dispatch({ type: 'VALIDATE_PO_CODE_SUCCESS' });
+      return { tag, message, success }
     }
   }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Validate PO #',
+      description: message || error.message || 'Failed to validate PO #',
+      top: 65
+    })
     dispatch({ type: 'VALIDATE_PO_CODE_FAILED' });
-    return
+    return { error }
   })
 }
