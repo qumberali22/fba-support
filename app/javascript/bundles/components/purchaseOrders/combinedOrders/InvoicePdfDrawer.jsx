@@ -355,7 +355,6 @@ const InvoicePdfPreview = (props) => {
                     style={{ marginLeft: 5 }}>
                     {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
                   </Button>
-
                 </Tooltip>
               </div> :
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
