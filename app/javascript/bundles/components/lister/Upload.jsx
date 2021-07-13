@@ -5,6 +5,7 @@ import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, 
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
+import RemoveItemModal from './RemoveItemModal';
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -20,6 +21,7 @@ class UploadForm extends React.Component {
     fileData: [],
     columnOptions: [],
     source_type: ['Walmart', 'Amazon'],
+    openRemoveModal: false
   }
   componentDidMount() {
     const { getDataForGrid, currentUser } = this.props || {};
@@ -203,9 +205,13 @@ class UploadForm extends React.Component {
   removeItem = (listing_sku, userId) => {
     const { deleteItem, getDataForGrid, currentUser } = this.props || {}
     const { id } = currentUser;
-    deleteItem(listing_sku, userId).then(() => {
-      getDataForGrid(id)
-    })
+    this.setState({ openRemoveModal: true })
+    // deleteItem(listing_sku, userId).then(() => {
+    //   getDataForGrid(id)
+    // })
+  }
+  closeModal = () => {
+    this.setState({ openRemoveModal: false })
   }
 
   columnDefinitions = [
@@ -286,6 +292,7 @@ class UploadForm extends React.Component {
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"
+                    // onClick={() => this.removeItem(listing_sku, id)}
                     onClick={() => this.removeItem(listing_sku, id)}
                   >
                     <Icon type='delete' />
@@ -490,6 +497,11 @@ class UploadForm extends React.Component {
             </Row>
           </div>
         </div>
+        <RemoveItemModal
+          {...this.props}
+          {...this.state}
+          onClose={this.closeModal}
+        />
       </div>
     );
   }
