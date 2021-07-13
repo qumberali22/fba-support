@@ -553,7 +553,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(['PO #:', 'OrderID:'], 400, 90);
+  pdfDoc.text(['PO #:'], 400, 90);
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');

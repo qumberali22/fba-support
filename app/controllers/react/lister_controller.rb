@@ -11,6 +11,9 @@ class React::ListerController < ApplicationController
   def profitable_matches
   end
 
+  def restricted_brands
+  end
+
   private
 
   def check_walmart_credentials

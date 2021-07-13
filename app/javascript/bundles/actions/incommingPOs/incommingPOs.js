@@ -561,3 +561,40 @@ export const getAllUsers = () => (dispatch) => {
 
   })
 }
+
+
+export const getUnitsRecord = () => (dispatch) => {
+  dispatch({ type: 'GET_UNITS_RECORD_REQUEST' })
+
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/units_arrived_in_not_recieved_info',
+  }).then(({ data }) => {
+
+    const { records, success, total_records, message } = data || {};
+    if (success) {
+      dispatch({ type: 'GET_UNITS_RECORD_SUCCESS', payload: { units_record: records, total_units_records: total_records } });
+      return { records_fetched: true }
+    } else {
+      notification.error({
+        message: 'UNITS RECORDS',
+        description: message || 'Failed to Get Records',
+        top: 65
+      });
+      return dispatch({ type: 'GET_UNITS_RECORD_FAILED' })
+    }
+
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'UNITS RECORDS',
+      description: message || error.message || 'Failed to Get Records',
+      top: 65
+    })
+    return dispatch({ type: 'GET_UNITS_RECORD_FAILED' })
+  })
+}

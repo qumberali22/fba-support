@@ -5,6 +5,7 @@ import configureStore from '../store/listerStore';
 import InvoicesContainer from '../containers/lister/ListerContainer';
 import InventoryContainer from '../containers/lister/listerInventoryContainer';
 import ProfitableMatches from '../containers/lister/ProfitableMatches'
+import RestrictedBrands from '../containers/lister/RestrictedBrands'
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
@@ -15,6 +16,7 @@ const InvoicesApp = (props) => (
       <Switch>
         <Route exact path="/react/lister/upload" component={InvoicesContainer} />
         <Route exact path="/react/lister/inventory" component={InventoryContainer} />
+        <Route exact path="/react/lister/restricted_brands" component={RestrictedBrands} />
         <Route exact path="/react/lister/profitable_matches" component={ProfitableMatches} />
       </Switch>
     </BrowserRouter>
