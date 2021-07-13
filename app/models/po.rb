@@ -101,7 +101,7 @@ class Po < ApplicationRecord
       order_quantity: order_quantity,
       order_cost: order_cost,
       received_qty: received_qty,
-      sku: vendoritem.try(:seller_sku).try(:sku),
+      sku: sku,
       sku_status: formatted_sku_status,
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
@@ -114,6 +114,9 @@ class Po < ApplicationRecord
     }
   end
 
+  def sku
+    vendoritem.try(:seller_sku).try(:id).nil? ?  vendoritem.try(:pre_defined_sku) : vendoritem.try(:seller_sku).try(:sku)
+  end
 
   def missing_quantity
     vendoritem.pending_pos.sum{|ppo| ppo.missing}
@@ -186,8 +189,13 @@ class Po < ApplicationRecord
   end
 
   def formatted_sku_status
-    seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
-    seller_sku_status.present? ? seller_sku_status : sku_status
+    seller_sku = vendoritem.try(:seller_sku)
+    if seller_sku&.id.nil?
+      "TO BE Created"
+    else
+      seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
+      seller_sku_status.present? ? seller_sku_status : sku_status
+    end
   end
 
   def seller_sku_json(days_of_sale = 90)
