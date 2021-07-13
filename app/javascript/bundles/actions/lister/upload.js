@@ -51,7 +51,7 @@ export const setFetching = ({ fetching }) => (dispatch) => {
   });
 }
 
-export const deleteItem = (listing_sku, userId) => (dispatch) => {
+export const deleteItem = (listing_sku, userId, reason) => (dispatch) => {
   dispatch({ type: 'DELETE_ITEM_REQUEST' });
 
   return axios({
@@ -59,7 +59,8 @@ export const deleteItem = (listing_sku, userId) => (dispatch) => {
     url: `${process.env.LISTER_BASE_URL}/api/remove_walmart_item`,
     data: {
       listing_sku,
-      sales_support_user_id: userId
+      sales_support_user_id: userId,
+      reason
     }
   }).then(({ data }) => {
     const { success, message } = data || {};
@@ -121,4 +122,36 @@ export const setPageNum = (page_num) => (dispatch) => {
 
 export const setPerPage = (per_page) => (dispatch) => {
   dispatch({ type: 'SET_PER_PAGE', payload: { per_page } })
+}
+
+export const getReasonSuggestions = () => (dispatch) => {
+  dispatch({ type: 'GET_REMOVAL_SUGGESTIONS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `${process.env.LISTER_BASE_URL}/api/matches/get_reasons`
+  }).then(({ data }) => {
+    const { success, reasons, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_REMOVAL_SUGGESTIONS_SUCCESS', payload: { removeForReasons: reasons } })
+    } else {
+      notification.error({
+        message: 'REMOVAL REASONS',
+        description: message || 'Failed to Fetch',
+        top: 65
+      });
+      return dispatch({ type: 'GET_REMOVAL_SUGGESTIONS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'REMOVAL REASONS',
+      description: message || error.message || 'Failed to Fetch',
+      top: 65
+    })
+    return dispatch({ type: 'GET_REMOVAL_SUGGESTIONS_FAILED' })
+  })
 }

@@ -1,21 +1,40 @@
 import React, { useState } from 'react';
 
-import { Modal, Input } from 'antd';
+import { Modal, Input, Button, Tooltip, Select } from 'antd';
 
-
+const { Group } = Button;
+const { Option } = Select
 
 
 const RemoveItemModal = (props) => {
-  const { openRemoveModal, onClose } = props || {};
+  const { openRemoveModal, onClose, removeForReasons, deleteItem, selectedListingSku, selectedUserId, currentUser, getDataForGrid } = props || {};
   const [reason, setReason] = useState('');
+  const [inputAvailable, setInputAvailable] = useState(false);
 
 
   const reasonChangeHandler = ({ target: { value } }) => {
-    console.log('this is the value of the input: ', value);
     setReason(value)
   }
 
+  const setReasonHandler = (value) => {
+    setReason(value)
+  }
 
+  const enableInputButton = () => {
+    setReason('');
+    setInputAvailable(!inputAvailable);
+  }
+  const closeModal = () => {
+    setReason('');
+    onClose();
+  }
+  const deleteListingSku = () => {
+    deleteItem(selectedListingSku, selectedUserId, reason).then(() => {
+      setReason('');
+      onClose();
+      getDataForGrid(currentUser?.id);
+    })
+  }
 
 
   return (
@@ -24,18 +43,47 @@ const RemoveItemModal = (props) => {
       destroyOnClose={true}
       maskClosable={false}
       title="Remove Item"
-      onCancel={onClose}
+      onOk={deleteListingSku}
+      onCancel={closeModal}
       okButtonProps={{
         disabled: !reason
       }}
     >
       <div>
         <h5>Are you sure you want to delete this item? Please state the reason.</h5>
-        <Input
-          addonBefore="Reason"
-          onChange={reasonChangeHandler}
-          style={{ marginTop: '1rem' }}
-        />
+        <div style={{ display: 'flex' }}>
+          {
+            !inputAvailable ?
+              <Select
+                key='4'
+                allowClear
+                style={{ width: '90%', marginTop: '1rem' }}
+                placeholder='Search Role'
+                optionFilterProp="label"
+                onChange={setReasonHandler}
+              >
+                {
+                  removeForReasons?.map((reason, index) => {
+                    return <Option key={index} value={reason} label={reason} >{reason}</Option>
+                  })
+                }
+              </Select> :
+              <Input
+                addonBefore="Reason"
+                onChange={reasonChangeHandler}
+                style={{ marginTop: '1rem' }}
+              />
+          }
+          <Tooltip title='Add reason'>
+            <Button
+              style={{ margin: '1rem 0 0 0.2rem' }}
+              type="primary"
+              onClick={() => enableInputButton()}
+            >
+              Manually Add Reason
+            </Button>
+          </Tooltip>
+        </div>
       </div>
     </Modal>
   )

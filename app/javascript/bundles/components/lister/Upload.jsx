@@ -21,7 +21,9 @@ class UploadForm extends React.Component {
     fileData: [],
     columnOptions: [],
     source_type: ['Walmart', 'Amazon'],
-    openRemoveModal: false
+    openRemoveModal: false,
+    selectedListingSku: '',
+    selectedUserId: ''
   }
   componentDidMount() {
     const { getDataForGrid, currentUser } = this.props || {};
@@ -203,12 +205,13 @@ class UploadForm extends React.Component {
   }
 
   removeItem = (listing_sku, userId) => {
-    const { deleteItem, getDataForGrid, currentUser } = this.props || {}
-    const { id } = currentUser;
-    this.setState({ openRemoveModal: true })
-    // deleteItem(listing_sku, userId).then(() => {
-    //   getDataForGrid(id)
-    // })
+    const { getReasonSuggestions } = this.props || {}
+    getReasonSuggestions().then((res) => {
+      const { payload } = res || {};
+      if (payload) {
+        this.setState({ openRemoveModal: true, selectedListingSku: listing_sku, selectedUserId: userId });
+      }
+    })
   }
   closeModal = () => {
     this.setState({ openRemoveModal: false })
