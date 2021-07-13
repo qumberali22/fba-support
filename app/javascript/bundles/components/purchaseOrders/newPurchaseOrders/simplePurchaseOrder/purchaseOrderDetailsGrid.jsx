@@ -364,11 +364,9 @@ class Grid extends React.Component {
       field: 'vendortitle',
       width: 220,
       cellRenderer: ({ value, data }) => {
-        const { vendoritem } = data || {};
-        const { seller_sku, vendortitle, vendorasin } = vendoritem || {};
-        const { name } = vendorasin || {};
+        const { seller_sku } = data || {};
         const { item_name } = seller_sku || {};
-        return (item_name || vendortitle || name || 'N/A')
+        return (value || item_name || 'N/A')
       }
     }, {
       headerName: 'SKU',
