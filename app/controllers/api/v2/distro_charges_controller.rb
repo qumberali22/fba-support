@@ -95,7 +95,7 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def mark_as_charged
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].blank?
-    ((render json: {success: false, message: 'User credit has been updated recentlyt, please reload and try again!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
+    ((render json: {success: false, message: 'User credit has been updated recently, please reload and try again!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
 
     credit_used = 0.0
     credit_before = @user.credit_amount.to_f
