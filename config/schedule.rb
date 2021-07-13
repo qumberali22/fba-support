@@ -70,9 +70,9 @@ when 'production'
     runner "PullInboundShipmentWorker.perform_async()", :environment => :production
   end
 
-  every 2.hour do
-    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
-  end
+  # every 2.hour do
+  #   runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
+  # end
 
   every 1.day, at: '10:00 am' do
     runner "InventoryHealthWorker.perform_async()", :environment => :production

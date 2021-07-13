@@ -48,7 +48,6 @@ class SyncInventoryHistory
       end
     end
 
-    sleep(30)
     UserInventoryUpdater.call(user: user)
   end
 end
