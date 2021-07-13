@@ -4,7 +4,6 @@ import { AgGridReact, } from 'ag-grid-react';
 import moment from 'moment';
 import { round } from 'lodash';
 
-
 let gridApi;
 let columnApi;
 
@@ -17,42 +16,78 @@ const formatAmount = (amount) => {
   return value;
 }
 
-
-
 const getColumnDefinitions = (props) => {
   return [
     {
       headerName: 'Date',
       field: 'action_time',
-      width: 150,
+      width: 160,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
-      headerName: 'Action',
-      field: 'action_type',
-      width: 150,
+      headerName: 'PO #',
+      field: 'po_name',
+      width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Credit',
-      field: 'credit',
+      headerName: 'PO Amount',
+      field: 'amount',
       width: 120,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Credit Change',
-      field: 'credit_used',
-      width: 130,
+      headerName: 'Invoice Amount',
+      field: 'charge_by_qb',
+      width: 135,
       cellRenderer: ({ value }) => formatAmount(value)
     },
     {
-      headerName: 'Amount',
-      field: 'amount',
-      width: 130,
-      cellRenderer: ({ value }) => formatAmount(value)
-    }
-  ];
-};
+      headerName: 'Payment',
+      children: [
+        {
+          headerName: 'Credit Before',
+          field: 'credit_before',
+          width: 143,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Action',
+          field: 'action_type',
+          width: 160,
+          cellRenderer: ({ value, data }) => {
+            const { amount } = data || {}
+            if (value && value.includes('manual')) {
+              return `Manual Adjustment: ${amount ? amount : null}$`
+            } else if (value && value.includes('charge')) {
+              return `Sales Confirmation: ${amount ? amount : null}$`
+            } else {
+              return `Received: ${amount ? amount : null}$`
+            }
+          }
+        },
+        {
+          headerName: 'By QB',
+          field: 'charge_by_qb',
+          width: 120,
+          cellRenderer: ({ value }) => formatAmount(value)
+        },
+        {
+          headerName: 'Credit Changed',
+          field: 'credit_used',
+          width: 143,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+        {
+          headerName: 'Credit After',
+          field: 'credit',
+          width: 113,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ]
+    },
+  ]
+}
 
 const PaymentHistroyDrawer = (props) => {
   const {
@@ -103,7 +138,6 @@ const PaymentHistroyDrawer = (props) => {
               animateRows={true}
               columnDefs={columnDefinitions}
               rowData={paymentHistoryData}
-              // rowData={[]}
               rowHeight={30}
               // getRowNodeId={({ po_code }) => po_code}
               pagination={false}
@@ -116,7 +150,6 @@ const PaymentHistroyDrawer = (props) => {
         </Spin>
       </div>
     </Drawer>
-
   )
 }
 

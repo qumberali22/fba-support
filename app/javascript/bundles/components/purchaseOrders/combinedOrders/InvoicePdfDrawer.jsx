@@ -97,12 +97,13 @@ const uploadToS3 = ({ url, buffer, type, name }) => {
 
 const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer) => {
   const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, saveApprovedInvoiceUrl, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
+
   let name = `${userId}_${po_name}_1.pdf`;
   let type = 'application/pdf';
   let invoice_version = invoice_urls.length + 1;
-  const { warehouse_received_cost_in_units } = drawerExtras || {};
+  const { warehouse_received_cost_in_units, balanceDue } = drawerExtras || {};
 
-  approveInvoice(pendingPoIndexId, warehouse_received_cost_in_units).then(({ payload }) => {
+  approveInvoice(pendingPoIndexId, balanceDue).then(({ payload }) => {
     const { poData, orderData } = payload;
     const { invoice_approved_at } = poData;
     const updatedDrawerExtras = {
@@ -353,7 +354,6 @@ const InvoicePdfPreview = (props) => {
                     style={{ marginLeft: 5 }}>
                     {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
                   </Button>
-
                 </Tooltip>
               </div> :
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?

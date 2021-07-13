@@ -3,6 +3,7 @@ import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, B
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
+import PaymentHistory from './JournalsPyamentHistory';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -22,7 +23,9 @@ class JournalGrid extends Component {
 
   state = {
     isModalOpen: false,
-    selectedPendingId: ""
+    selectedPendingId: "",
+    openPaymentHistoryDrawer: false,
+    selectedUserId: ''
   }
 
   componentDidMount() {
@@ -73,9 +76,43 @@ class JournalGrid extends Component {
     },
     {
       headerName: 'Total Charged',
-      field: 'charged_amount',
-      width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      children: [
+        {
+          headerName: 'Total',
+          field: 'total_charged.amount',
+          width: 100,
+          cellRenderer: ({ value, data }) => this.formatAmount(value)
+
+        },
+        {
+          headerName: 'By Card',
+          children: [
+            {
+              headerName: 'Amount',
+              field: 'total_charged.by_card.amount',
+              width: 120,
+              cellRenderer: ({ value }) => this.formatAmount(value)
+            },
+            {
+              headerName: 'Source',
+              field: 'total_charged.by_card.source',
+              width: 120,
+              cellRenderer: ({ value }) => value ? value : 'N/A'
+            },
+            {
+              headerName: 'Notes',
+              field: 'total_charged.by_card.note',
+              width: 120,
+              cellRenderer: ({ value }) => value ? value : 'N/A'
+            }
+          ],
+        }, {
+          headerName: 'Credit Used',
+          field: 'total_charged.credit_used',
+          width: 120,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }
+      ],
     },
     {
       headerName: 'Invoice Amount',
@@ -123,10 +160,18 @@ class JournalGrid extends Component {
             <Tooltip title="Add Manual Adjustment">
               <Button
                 size="small"
-                icon="dollar"
+                icon="credit-card"
                 disabled={adjustment_date === null ? false : true}
                 onClick={() => this.setCreditAdjustment(id)}
               />
+            </Tooltip>
+            <Tooltip title="Payment History">
+              <Button
+                size="small"
+                icon="dollar"
+                onClick={() => this.openPaymentHistoryDrawer(id, data)}
+              />
+
             </Tooltip>
           </Group>
         )
@@ -213,6 +258,17 @@ class JournalGrid extends Component {
     }
     callback()
   }
+
+  closePaymentHistoryDrawer = () => {
+    this.setState({ openPaymentHistoryDrawer: false })
+  }
+  openPaymentHistoryDrawer = (id, data) => {
+    const { user_id } = data || {};
+    const { getPaymentHistory } = this.props;
+    this.setState({ openPaymentHistoryDrawer: true, selectedPendingId: id, selectedUserId: user_id })
+    getPaymentHistory(id)
+  }
+
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
     const { getFieldDecorator } = form;
@@ -359,12 +415,14 @@ class JournalGrid extends Component {
                 )
                 }
               </Form.Item>
-
             </Form>
-
           </div>
-
         </Modal>
+        <PaymentHistory
+          {...this.state}
+          {...this.props}
+          closePaymentHistoryDrawer={this.closePaymentHistoryDrawer}
+        />
       </div>
     )
   }

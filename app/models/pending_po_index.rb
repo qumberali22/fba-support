@@ -34,6 +34,9 @@
 #  credit_used                :float(24)
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
+#  received_at                :datetime
+#  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
