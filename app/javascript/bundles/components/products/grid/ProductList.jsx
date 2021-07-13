@@ -70,19 +70,30 @@ class Grid extends React.Component {
 
   maxPriceSetter = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0 && params.newValue <= 9999) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, cost, min_price, pack_count } = data;
         updateProductInformation(id, { cost, min_price, max_price: params.newValue, pack_count });
         return true;
       } else {
-        notification['warning']({
-          message: 'Please enter a valid amount!',
-          duration: 3,
-          top: 65
-        });
-        return false;
+        if (params.newValue > 9999) {
+          notification['warning']({
+            message: 'Please enter an amount upto $9999!',
+            duration: 3,
+            top: 65
+          });
+
+          return false;
+        } else {
+
+          notification['warning']({
+            message: 'Please enter a valid amount!',
+            duration: 3,
+            top: 65
+          });
+          return false;
+        }
       }
     }
 
@@ -90,19 +101,29 @@ class Grid extends React.Component {
   }
   minPriceSetter = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0 && params.newValue <= 9999) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, cost, max_price, pack_count } = data;
         updateProductInformation(id, { cost, min_price: params.newValue, max_price, pack_count });
         return true;
       } else {
-        notification['warning']({
-          message: 'Please enter a valid amount!',
-          duration: 3,
-          top: 65
-        });
-        return false;
+        if (params.newValue > 9999) {
+          notification['warning']({
+            message: 'Please enter an amount upto $9999!',
+            duration: 3,
+            top: 65
+          });
+
+          return false;
+        } else {
+          notification['warning']({
+            message: 'Please enter a valid amount!',
+            duration: 3,
+            top: 65
+          });
+          return false;
+        }
       }
     }
 
