@@ -225,7 +225,11 @@ class Grid extends React.Component {
         bodyStyle={{ backgroundColor: 'rgb(240, 242, 245)' }}
         width='55%'
         destroyOnClose={true}
-        onCancel={() => closeModalForCompanyAddress()}
+        onCancel={() => {
+          this.setState({ selectedCountry: 'US' })
+          return closeModalForCompanyAddress()
+        }
+        }
       >
         {this.renderFormForAddresses()}
       </Modal>
