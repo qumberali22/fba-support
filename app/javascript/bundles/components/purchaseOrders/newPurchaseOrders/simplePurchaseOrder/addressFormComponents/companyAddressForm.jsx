@@ -160,13 +160,6 @@ class Grid extends React.Component {
                     </Select>
                     :
                     <Input />
-                  // <Select
-                  //   optionFilterProp='children'
-                  //   showSearch
-                  //   getPopupContainer={trigger => trigger.parentNode}
-                  // >
-                  //   {statesOptions}
-                  // </Select>
                 )}
               </Form.Item>
             </Col>
@@ -216,7 +209,6 @@ class Grid extends React.Component {
                   >
                     {countryList}
                   </SuperSelect>
-                  // <Input disabled />
                 )}
               </Form.Item>
             </Col>
