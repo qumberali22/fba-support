@@ -26,7 +26,9 @@ const initialState = {
   },
   total: 0,
   totalArrivedRecords: 0,
-  disableAddToInternalStorage: true
+  disableAddToInternalStorage: true,
+  units_record: [],
+  total_units_records: 0
 };
 
 const incommingPOs = (state = initialState, action) => {
@@ -82,14 +84,17 @@ const incommingPOs = (state = initialState, action) => {
         fetching: true,
       };
     }
-    case 'GET_RECEIVING_STATS_REQUEST': {
+    case 'GET_RECEIVING_STATS_REQUEST':
+    case 'GET_UNITS_RECORD_REQUEST': {
       return {
         ...state,
         fetchingStats: true
       }
     }
     case 'GET_RECEIVING_STATS_SUCCESS':
-    case 'GET_RECEIVING_STATS_FAILED': {
+    case 'GET_RECEIVING_STATS_FAILED':
+    case 'GET_UNITS_RECORD_SUCCESS':
+    case 'GET_UNITS_RECORD_FAILED': {
       return {
         ...state,
         fetchingStats: false,

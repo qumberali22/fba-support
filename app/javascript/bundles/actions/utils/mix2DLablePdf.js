@@ -111,10 +111,9 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, heigh
 
 const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) => {
   y += 6;
-  if (title.length > 100) {
-    title = title.slice(0, 200).trim() + '...';
-  }
-  const titleLines = pdfDoc.splitTextToSize(title, width - 10);
+
+  let titleLines = pdfDoc.splitTextToSize(title, width - 10);
+  titleLines = titleLines.slice(0, 2);
 
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(titleLines, x + 1, y);

@@ -244,6 +244,9 @@
                     <li class="<%= 'active' if controller?('lister') && action?('profitable_matches') %>">
                         <%= link_to 'Profitable Matches', react_lister_profitable_matches_path %>
                     </li>
+                    <li class="<%= 'active' if controller?('lister') && action?('restricted_brands') %>">
+                        <%= link_to 'Restricted Brands', react_lister_restricted_brands_path %>
+                    </li>
                 </ul>
             </li>
 

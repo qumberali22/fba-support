@@ -19,12 +19,11 @@ const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoic
     po_name: poName,
     user
   } = drawerExtras;
-  const { full_name: userName } = user;
+  const { name: userName } = user;
   confirm({
     title: 'Are you sure you want to send email for this PO ?',
     content: <div>
       <p style={{ color: 'black', marginTop: '15px', marginBottom: 0 }}>PO#: <b>{poName || 'N/A'}</b></p>
-      <p style={{ color: 'black' }}>OrderID: <b>{orderId || 'N/A'}</b></p>
     </div>,
     okText: 'Yes',
     cancelText: 'No',

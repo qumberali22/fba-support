@@ -43,13 +43,13 @@ const PaymentHistoryDrawer = (props) => {
         onChange={tabChangeHandler}
       >
         <TabPane
-          tab="PO Vise"
+          tab="PO View"
           key="1"
           style={{ height: '100%' }}
         >
           <PaymentHistoryPo {...props} />
         </TabPane>
-        <TabPane tab="User Vice" key="2">
+        <TabPane tab="User View" key="2">
           <PaymentHistoryPo {...props} />
         </TabPane>
       </Tabs>

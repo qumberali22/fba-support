@@ -160,7 +160,7 @@ class JournalGrid extends Component {
             <Tooltip title="Add Manual Adjustment">
               <Button
                 size="small"
-                icon="dollar"
+                icon="credit-card"
                 disabled={adjustment_date === null ? false : true}
                 onClick={() => this.setCreditAdjustment(id)}
               />

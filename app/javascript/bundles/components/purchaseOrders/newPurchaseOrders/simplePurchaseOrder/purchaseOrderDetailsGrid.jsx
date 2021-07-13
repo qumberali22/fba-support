@@ -363,11 +363,10 @@ class Grid extends React.Component {
       headerName: 'Name',
       field: 'vendortitle',
       width: 220,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRenderer: ({ value, data }) => {
+        const { seller_sku } = data || {};
+        const { item_name } = seller_sku || {};
+        return (value || item_name || 'N/A')
       }
     }, {
       headerName: 'SKU',
