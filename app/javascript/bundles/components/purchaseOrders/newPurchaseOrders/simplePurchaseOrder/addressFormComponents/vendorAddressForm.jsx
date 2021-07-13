@@ -168,6 +168,21 @@ class Grid extends React.Component {
                     },
                   ],
                 })(
+                  <Input />
+                )}
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Country">
+                {getFieldDecorator('country', {
+                  rules: [
+                    {
+                      required: true,
+                      message: 'Enter your country code'
+                    },
+                  ],
+                  initialValue: 'US'
+                })(
                   <SuperSelect
                     key="super select"
                     showSearch
@@ -187,21 +202,6 @@ class Grid extends React.Component {
                   >
                     {countryList}
                   </SuperSelect>
-                )}
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item label="Country">
-                {getFieldDecorator('country', {
-                  rules: [
-                    {
-                      required: true,
-                      message: 'Enter your country code'
-                    },
-                  ],
-                  initialValue: 'US'
-                })(
-                  <Input disabled />
                 )}
               </Form.Item>
             </Col>
@@ -229,7 +229,10 @@ class Grid extends React.Component {
           bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
           width="55%"
           destroyOnClose={true}
-          onCancel={() => closeModalForVendorAddress()}
+          onCancel={() => {
+            this.setState({ countrySelected: 'US' })
+            return closeModalForVendorAddress()
+          }}
         >
           {this.renderFormForAddresses()}
         </Modal>

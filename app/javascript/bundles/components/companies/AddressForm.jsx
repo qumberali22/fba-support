@@ -46,6 +46,7 @@ class AddressModal extends React.Component {
   };
   cancelAddressUpdate = () => {
     const { closeAddressModal } = this.props;
+    this.setState({ selectedCountry: 'US' })
     closeAddressModal();
     this.props.form.resetFields();
   };
