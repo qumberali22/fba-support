@@ -178,12 +178,27 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def upload_invoice_file
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    if params[:invoice_file].try(:original_filename) == 'blob'
-      params[:invoice_file].original_filename << '.pdf'
-    end
-
-    @pending_po_index.update(invoice_file: params[:invoice_file])
+    @pending_po_index.cpo_invoice_urls << params[:file_link]
     if @pending_po_index.save
+      response = {
+        success: true,
+        pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
+                          include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+      }
+    else
+      response = {
+        success: false,
+        message: @pending_po_index.errors.full_messages
+      }
+    end
+    render json: response
+  end
+
+  def remove_cpo_invoice
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.cpo_invoice_urls.delete(params[:file_link])
+    if @pending_po_index.save
+      s3_object = S3_CLIENT.delete_object({ bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"], key: "vendor_invoices/" + params[:file_link].split("/").last})
       response = {
         success: true,
         pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
@@ -501,6 +516,25 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       checked_in_today: (ppos_today.map(&:checked_in_units).sum)
     }
     render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}
+  end
+
+  def units_arrived_in_not_recieved_info
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
+    records = []
+    pending_po_indices.each do |pending_po_index|
+      arrrived_units = pending_po_index.checked_in_units
+      received_units = pending_po_index.received_units
+      records << {
+        po_code: pending_po_index.po_code,
+        arrived_units: arrrived_units,
+        received_units: received_units,
+        units_arrived_not_recieved: arrrived_units - received_units,
+        received_at: pending_po_index.received_at
+      }
+    end
+    render json: {success: true, records: records}
   end
 
   private

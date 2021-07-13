@@ -31,7 +31,8 @@ class ReceiveModal extends Component {
     noOfStecker: 1,
     packcount: '',
     expiryDate: '',
-    isLocationPanelOpen: false
+    isLocationPanelOpen: false,
+    labelType: 'Zebra Labels'
   }
   componentDidMount() {
     const { handleChildInstance } = this.props;
@@ -41,13 +42,13 @@ class ReceiveModal extends Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived, isReceivedForShipment, newWorkOrder, setUpdatePackcount } = nextProps;
     const { clearNewReceived, getSticker, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, form, setCasePackFilter } = this.props;
-    const { noOfStecker, isLooseQty, expiryDate } = this.state;
+    const { noOfStecker, isLooseQty, expiryDate, labelType } = this.state;
 
     if (newReceived) {
       const { pending_po: pendingPo, } = newReceived;
       const { id } = pendingPo || {};
 
-      getSticker(id, noOfStecker, expiryDate);
+      getSticker(id, noOfStecker, expiryDate, labelType);
       clearNewReceived();
 
       if (!isReceivedForShipment) {
@@ -85,7 +86,7 @@ class ReceiveModal extends Component {
     form.validateFields();
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { boxQty, boxInQty, expiry, looseQty, location } = values;
+        const { boxQty, boxInQty, expiry, looseQty, location, labelType } = values;
 
         submitReceiving({
           boxQty,
@@ -127,7 +128,7 @@ class ReceiveModal extends Component {
           });
 
         const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
-        this.setState({ noOfStecker, expiryDate: expiry });
+        this.setState({ noOfStecker, expiryDate: expiry, labelType });
       }
     });
   }
@@ -297,6 +298,7 @@ class ReceiveModal extends Component {
     const { isLooseQty } = this.state;
 
     const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
+    const labelTypes = ['Zebra Labels', '30 Up Labels'].map((type, index) => <Option key={index} value={type}>{type}</Option>)
     return (
       <Form
         {...formItemLayout}
@@ -320,6 +322,24 @@ class ReceiveModal extends Component {
         </Form.Item>
         {!isLooseQty && this.shipmentTypeFormItem(getFieldDecorator)}
         {sku_status != 'OK' && this.locationFormItem(getFieldDecorator, locationOptions)}
+        <Form.Item label="Label Type" {...formItemStyle}>
+          {
+            getFieldDecorator('labelType', {
+              rules: [
+                { required: true, message: 'Please Select Label Type' },
+              ],
+              initialValue: `${this.state.labelType}`
+            })(
+              <Select
+                style={{ width: "calc(100% - 33px)" }}
+                getPopupContainer={trigger => trigger.parentNode}
+                placeholder="Select Location"
+              >
+                {labelTypes}
+              </Select>
+            )
+          }
+        </Form.Item>
       </Form>
     );
   }
