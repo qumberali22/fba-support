@@ -168,6 +168,21 @@ class Grid extends React.Component {
                     },
                   ],
                 })(
+                  <Input />
+                )}
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Country">
+                {getFieldDecorator('country', {
+                  rules: [
+                    {
+                      required: true,
+                      message: 'Enter your country code'
+                    },
+                  ],
+                  initialValue: 'US'
+                })(
                   <SuperSelect
                     key="super select"
                     showSearch
@@ -187,21 +202,6 @@ class Grid extends React.Component {
                   >
                     {countryList}
                   </SuperSelect>
-                )}
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item label="Country">
-                {getFieldDecorator('country', {
-                  rules: [
-                    {
-                      required: true,
-                      message: 'Enter your country code'
-                    },
-                  ],
-                  initialValue: 'US'
-                })(
-                  <Input disabled />
                 )}
               </Form.Item>
             </Col>
