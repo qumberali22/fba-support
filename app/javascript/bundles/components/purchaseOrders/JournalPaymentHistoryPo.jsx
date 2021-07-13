@@ -9,13 +9,14 @@ let gridApi, columnApi;
 
 
 const formatAmount = (amount) => {
-  let value = 'N/A';
+  let value = '';
   if (amount || amount === 0) {
     value = round(amount, 2).toFixed(2);
     value = `$${value}`;
   }
   return value;
 }
+
 
 const getColumnDefinitions = (props) => {
   return [
@@ -38,12 +39,7 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value, data }) => {
         const { action_type } = data || {};
         if (action_type == "charge") {
-          let amount;
-          if (value || value === 0) {
-            amount = round(value, 2).toFixed(2);
-            amount = `$${amount}`;
-          }
-          return amount;
+          return formatAmount(value)
         } else {
           return ''
         }
@@ -56,12 +52,7 @@ const getColumnDefinitions = (props) => {
       cellRenderer: ({ value, data }) => {
         const { action_type } = data || {};
         if (action_type == "charge") {
-          let amount;
-          if (value || value === 0) {
-            amount = round(value, 2).toFixed(2);
-            amount = `$${amount}`;
-          }
-          return amount;
+          return formatAmount(value)
         } else {
           return ''
         }
@@ -74,7 +65,7 @@ const getColumnDefinitions = (props) => {
           headerName: 'Credit Before',
           field: 'credit_before',
           width: 143,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => value ? value : '0'
         },
         {
           headerName: 'Action',
@@ -95,19 +86,25 @@ const getColumnDefinitions = (props) => {
           headerName: 'By QB',
           field: 'charge_by_qb',
           width: 90,
-          cellRenderer: ({ value }) => formatAmount(value)
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return formatAmount(value)
+            } else {
+              return ''
+            }
+          }
         },
         {
           headerName: 'Credit Changed',
           field: 'credit_used',
           width: 143,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => value ? value : '0'
         },
         {
           headerName: 'Credit After',
           field: 'credit',
           width: 113,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => value ? value : '0'
         }
       ]
     },
@@ -115,7 +112,7 @@ const getColumnDefinitions = (props) => {
 }
 
 const defaultColDef = {
-  resizeable: true
+  resizable: true
 }
 
 const gridReady = (params) => {
