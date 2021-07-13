@@ -482,9 +482,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def payment_history
     if params[:user_id].present?
-      distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user]).where(users: {id: params[:user_id]})
+      distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user]).where(users: {id: params[:user_id]}).order('distro_histories.created_at ASC')
     else
-      distro_histories = @ppo_index.distro_histories
+      distro_histories = @ppo_index.distro_histories.order('distro_histories.created_at ASC')
     end
     render json: {success: true, payment_history: distro_histories}, status: 200
   end
