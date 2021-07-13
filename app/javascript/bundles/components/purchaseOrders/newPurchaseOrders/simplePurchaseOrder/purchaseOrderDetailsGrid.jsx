@@ -391,6 +391,14 @@ class Grid extends React.Component {
               <Tag color='#23C220'>{value}</Tag>
             </div>
           );
+        } else if (value && value === "TO BE CREATED"){
+          return (
+            <div>
+              <Tooltip placement="leftBottom" title={value}>
+                <Tag color='#FFC300'>{value}</Tag>
+              </Tooltip>
+            </div>
+          );
         } else if (value && value !== 'OK') {
           return (
             <div>

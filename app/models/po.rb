@@ -191,7 +191,7 @@ class Po < ApplicationRecord
   def formatted_sku_status
     seller_sku = vendoritem.try(:seller_sku)
     if seller_sku&.id.nil?
-      "TO BE Created"
+      "TO BE CREATED"
     else
       seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
       seller_sku_status.present? ? seller_sku_status : sku_status
