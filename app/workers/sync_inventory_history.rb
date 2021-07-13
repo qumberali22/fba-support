@@ -33,7 +33,22 @@ class SyncInventoryHistory
       puts error
       return
     end
-    GlobalRequestListReportWorker.new.perform(report, [user.id])
+
+    retries = 1
+    sleep(30)
+
+    while(retries <= 4)
+      GlobalRequestListReportWorker.new.perform(report, [user.id])
+      report_status = user.mws_report_requests.where(report_request_id: report_request_id, report_type: "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_").last&.report_read_status
+      if report_status != "ready" && report_status != "read"
+        retries +=1
+        sleep(30 * retries)
+      else
+        break
+      end
+    end
+
+    sleep(30)
     UserInventoryUpdater.call(user: user)
   end
 end
