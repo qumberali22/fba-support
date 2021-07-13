@@ -52,6 +52,26 @@ const reducer = (state = initialState, action) => {
       }
     }
 
+    case 'VERIFY_MATCH_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'VERIFY_MATCH_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'VERIFY_MATCH_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+
     case 'FETCHING_ORDER_ITEM_INFO_REQUEST': {
       return {
         ...state,

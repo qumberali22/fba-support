@@ -341,55 +341,57 @@ class OrdersGrid extends React.Component {
   }
   ordersGrid = () => {
     const { orders: redOrder } = this.props;
-    const { pagination, total, orders } = redOrder;
+    const { pagination, total, orders, fetching } = redOrder;
     const { per_page, page_num } = pagination || {};
     return (
       <>
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 140px)', padding: '10px', paddingTop: 0 }}>
-          <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
-            <div style={{ height: '100%', margin: '0px 0px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                deltaRowDataMode={false}
-                animateRows={false}
-                defaultColDef={this.defaultColDef}
-                columnDefs={this.columnDefinitions}
-                rowData={orders}
-                rowHeight={30}
-                enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-              />
-            </div>
-          </Spin>
-        </div>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={page_num}
-                defaultPageSize={per_page ? per_page : 25}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+       <Spin spinning={fetching}>
+          <div className="ag-theme-balham" style={{ height: 'calc(100% - 140px)', padding: '10px', paddingTop: 0 }}>
+            <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
+              <div style={{ height: '100%', margin: '0px 0px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  deltaRowDataMode={false}
+                  animateRows={false}
+                  defaultColDef={this.defaultColDef}
+                  columnDefs={this.columnDefinitions}
+                  rowData={orders}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                />
               </div>
-            </Col>
-          </Row>
-        </div>
+            </Spin>
+          </div>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={page_num}
+                  defaultPageSize={per_page ? per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </Spin>
       </>
     )
   }
@@ -403,7 +405,7 @@ class OrdersGrid extends React.Component {
     const { verifyMatch, getOrders } = this.props;
     const { activeMatchId } = this.state;
     this.setState({isVerifyMatchModalVisible : false, });
-    verifyMatch(activeMatchId, found).then(() => {
+    verifyMatch(activeMatchId).then(() => {
       getOrders();
     });
   };
