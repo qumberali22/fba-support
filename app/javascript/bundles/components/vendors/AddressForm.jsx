@@ -2,6 +2,11 @@ import React from "react";
 import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
 import { STATES } from '../../constants/vendors';
 
+
+import { countries } from '../../constants/Countries';
+import SuperSelect from '../customComponents/SuperSelect';
+
+
 const { Option } = Select;
 
 class AddressModal extends React.Component {
@@ -9,7 +14,8 @@ class AddressModal extends React.Component {
     visible: true,
     formFilled: false,
     selectedAddress: null,
-    isAddressModalVisible: false
+    isAddressModalVisible: false,
+    selectedCountry: 'US'
   }
 
   componentDidMount() {
@@ -49,12 +55,33 @@ class AddressModal extends React.Component {
     });
   }
 
+  selectCountryHandler = (selectedCountry) => {
+    const { form } = this.props;
+    const { setFieldsValue } = form;
+    if (selectedCountry) {
+      setFieldsValue({
+        state_or_province: undefined
+      });
+      this.setState({ selectedCountry });
+    }
+  }
+
   renderFormForAddresses = () => {
     const statesOptions = STATES.map(({ value, name }, index) => {
       return <Option value={value} key={index}>{name}</Option>;
     });
     const { fetching, form } = this.props;
     const { getFieldDecorator } = form;
+
+    const countryList = countries?.map(({ name, code }, index) => {
+      let label = name;
+      return (
+        <Option key={code} value={code} label={label}>
+          <div>{name}</div>
+        </Option>
+      );
+    });
+
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
@@ -139,13 +166,18 @@ class AddressModal extends React.Component {
                     },
                   ],
                 })(
-                  <Select
-                    optionFilterProp='children'
-                    getPopupContainer={trigger => trigger.parentNode}
-                    showSearch
-                  >
-                    {statesOptions}
-                  </Select>
+                  this.state.selectedCountry?.includes('US') || this.state.selectedCountry?.includes('United States of America') ?
+                    <Select optionFilterProp="children" showSearch getPopupContainer={trigger => trigger.parentNode}>
+                      {statesOptions}
+                    </Select> :
+                    <Input />
+                  // <Select
+                  //   optionFilterProp='children'
+                  //   getPopupContainer={trigger => trigger.parentNode}
+                  //   showSearch
+                  // >
+                  //   {statesOptions}
+                  // </Select>
                 )}
               </Form.Item>
             </Col>
@@ -176,9 +208,28 @@ class AddressModal extends React.Component {
                   ],
                   initialValue: 'US'
                 })(
-                  <Select disabled getPopupContainer={trigger => trigger.parentNode}>
-                    <Option value={'US'} key={'US'}>United States</Option>
-                  </Select>
+                  // <Select disabled getPopupContainer={trigger => trigger.parentNode}>
+                  //   <Option value={'US'} key={'US'}>United States</Option>
+                  // </Select>
+                  <SuperSelect
+                    key="super select"
+                    showSearch
+                    optionFilterProp='children'
+                    maxTagCount={1}
+                    maxTagTextLength={6}
+                    allowClear
+                    optionFilterProp='label'
+                    style={{ width: '100%', marginRight: 3 }}
+                    placeholder="Select a Country"
+                    onChange={this.selectCountryHandler}
+                    notFoundContent={
+                      <div style={{ textAlign: 'center' }}>
+                        Not Found
+                      </div>
+                    }
+                  >
+                    {countryList}
+                  </SuperSelect>
                 )}
               </Form.Item>
             </Col>
@@ -197,7 +248,7 @@ class AddressModal extends React.Component {
   cancelAddressUpdate = () => {
     const { closeAddressModal } = this.props;
     closeAddressModal();
-    this.setState({ formFilled: false });
+    this.setState({ formFilled: false, selectedCountry: 'US' });
   }
 
   renderModalForCompanyAddress = () => {

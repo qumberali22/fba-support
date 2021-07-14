@@ -236,7 +236,7 @@ class JournalGrid extends Component {
   }
 
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment } = this.props || {};
     const { getFieldDecorator } = form;
     const { isModalOpen, selectedPendingId } = this.state;
 
@@ -349,6 +349,9 @@ class JournalGrid extends Component {
           visible={isModalOpen}
           closable={true}
           destroyOnClose={true}
+          okButtonProps={{
+            loading: addingManualAdjustment
+          }}
           onCancel={() => this.setState({ isModalOpen: false, selectedPendingId: "" })}
           onOk={() => this.amountAdjustment(selectedPendingId)}
         >
