@@ -9,7 +9,7 @@ const initialState = {
   total: 0,
   user_id: null,
   message: "",
-  journal_payment_history: [],
+  payment_history: [],
   fetchingPaymentHistory: false
 }
 

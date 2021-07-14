@@ -48,7 +48,6 @@ class JournalGrid extends Component {
     return value;
   }
 
-
   setCreditAdjustment = () => {
     this.setState({ isModalOpen: true, })
   }
@@ -73,7 +72,7 @@ class JournalGrid extends Component {
       cellRenderer: ({ value, data }) => {
         const { action_type } = data || {};
         if (action_type == "charge") {
-          return formatAmount(value)
+          return this.formatAmount(value)
         } else {
           return ''
         }
@@ -86,7 +85,7 @@ class JournalGrid extends Component {
       cellRenderer: ({ value, data }) => {
         const { action_type } = data || {};
         if (action_type == "charge") {
-          return formatAmount(value)
+          return this.formatAmount(value)
         } else {
           return ''
         }
@@ -104,7 +103,7 @@ class JournalGrid extends Component {
         {
           headerName: 'Action',
           field: 'action_type',
-          width: 140,
+          width: 160,
           cellRenderer: ({ value, data }) => {
             const { amount } = data || {}
             if (value && value.includes('manual')) {
@@ -121,33 +120,22 @@ class JournalGrid extends Component {
           children: [
             {
               headerName: 'Amount',
-              field: '',
+              field: 'charge_by_qb',
               width: 120,
               cellRenderer: ({ value }) => this.formatAmount(value)
             }, {
               headerName: 'Source',
-              // field: 'total_charged.by_card.source',
-              field: '',
+              field: 'source',
               width: 120,
-              cellRenderer: ({ value }) => value ? value : 'N/A'
+              cellRenderer: ({ value }) => value ? value : ''
             },
             {
               headerName: 'Notes',
-              // field: 'total_charged.by_card.note',
-              field: '',
+              field: 'note',
               width: 120,
-              cellRenderer: ({ value }) => value ? value : 'N/A'
+              cellRenderer: ({ value }) => value ? value : ''
             }
           ]
-          // field: 'charge_by_qb',
-          // width: 90,
-          // cellRenderer: ({ value }) => {
-          //   if (value) {
-          //     return formatAmount(value)
-          //   } else {
-          //     return ''
-          //   }
-          // }
         },
         {
           headerName: 'Credit Changed',
@@ -167,8 +155,8 @@ class JournalGrid extends Component {
 
 
   onKeywordFilterChange = _.debounce(({ target: { value } }) => {
-    const { searchByKeyword, getJournals, setPage } = this.props;
-    searchByKeyword(value);
+    const { applyFilter, getJournals, setPage } = this.props;
+    applyFilter(value, 'po_code');
     setPage(1);
     getJournals();
 
@@ -179,8 +167,8 @@ class JournalGrid extends Component {
   }
 
   selectUserFilter = (params) => {
-    const { setUserIdFilter, getJournals, setPage } = this.props
-    setUserIdFilter(params);
+    const { getJournals, setPage, applyFilter } = this.props
+    applyFilter(params, 'user_id');
     getJournals();
     setPage(1);
   }
@@ -201,6 +189,7 @@ class JournalGrid extends Component {
     setPage(pageNumber);
     getJournals()
   }
+
   amountAdjustment = (id) => {
     const { amountAdjustment, form, getJournals } = this.props;
     form.validateFieldsAndScroll((err, values) => {
@@ -208,7 +197,7 @@ class JournalGrid extends Component {
         return
       }
       const { creditAdjusted, reasonForAdjustment, poCode } = values;
-      amountAdjustment(id, creditAdjusted, reasonForAdjustment).then(() => {
+      amountAdjustment(creditAdjusted, reasonForAdjustment, poCode).then(() => {
         this.setState({ isModalOpen: false })
         getJournals();
       })
@@ -247,7 +236,7 @@ class JournalGrid extends Component {
   }
 
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history } = this.props || {};
     const { getFieldDecorator } = form;
     const { isModalOpen, selectedPendingId } = this.state;
 
@@ -321,7 +310,7 @@ class JournalGrid extends Component {
                   defaultColDef={this.defaultColDef}
                   columnDefs={this.columnDefs}
                   // rowData={pending_po_indices || []}
-                  rowData={[]}
+                  rowData={payment_history || []}
                   rowHeight={30}
                   enableCellTextSelection={true}
                   getRowNodeId={({ po_code }) => po_code}
