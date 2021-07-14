@@ -818,6 +818,6 @@ export const validatePoCode = (vendor_id, po_code) => (dispatch) => {
       top: 65
     })
     dispatch({ type: 'VALIDATE_PO_CODE_FAILED' });
-    return { error }
+    return { error: error?.response?.data }
   })
 }

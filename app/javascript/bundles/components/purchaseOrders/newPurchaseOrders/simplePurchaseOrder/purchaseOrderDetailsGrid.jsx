@@ -1113,10 +1113,12 @@ class Grid extends React.Component {
     const { id, file_as_po_name } = vendor || {};
     if (vendor) {
       validatePoCode(id, value).then((res) => {
-        const { tag, message, success } = res || {}
-        if (succes) {
+        console.log('this is the response: ', res)
+        const { tag, message, success, error } = res || {}
+        if (success) {
           this.setState({ tag });
         } else {
+          const { tag, message } = error || {};
           this.setState({ tag, message })
         }
       })
@@ -1201,6 +1203,7 @@ class Grid extends React.Component {
           style={{ marginTop: '55px' }}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
+            this.setState({ tag: '', message: '' })
             this.clearLocalState();
             clearValidatedOrderItems();
             clearSelectedItems();
@@ -1222,7 +1225,7 @@ class Grid extends React.Component {
                       <Col span={8}>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <h5>PO #:</h5>
-                          <Tag color='green' >{this.state.tag ? this.state.tag : null}</Tag>
+                          <Tag color={this.state.message ? 'red' : 'green'} >{this.state.tag ? this.state.tag : null}</Tag>
                         </div>
                         <Input
                           placeholder="PO #"
