@@ -82,10 +82,6 @@ const generateMix2DLabelPdf = ({
   pdfDoc.setFontSize(15);
   pdfDoc.text(dateCreated, centerX, y, 'center');
 
-  //////////////////////// BRAND TEXT /////////////////////
-  pdfDoc.setFontSize(10);
-  pdfDoc.text('Thank you for shipping with Sales.Support', centerX, height - 3, 'center' );
-
   return pdfDoc;
 };
 

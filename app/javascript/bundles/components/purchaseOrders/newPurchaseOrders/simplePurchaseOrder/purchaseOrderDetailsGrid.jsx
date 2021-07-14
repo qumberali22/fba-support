@@ -363,11 +363,10 @@ class Grid extends React.Component {
       headerName: 'Name',
       field: 'vendortitle',
       width: 220,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRenderer: ({ value, data }) => {
+        const { seller_sku } = data || {};
+        const { item_name } = seller_sku || {};
+        return (value || item_name || 'N/A')
       }
     }, {
       headerName: 'SKU',
@@ -388,6 +387,14 @@ class Grid extends React.Component {
           return (
             <div>
               <Tag color='#23C220'>{value}</Tag>
+            </div>
+          );
+        } else if (value && value === "TO BE CREATED"){
+          return (
+            <div>
+              <Tooltip placement="leftBottom" title={value}>
+                <Tag color='#FFC300'>{value}</Tag>
+              </Tooltip>
             </div>
           );
         } else if (value && value !== 'OK') {

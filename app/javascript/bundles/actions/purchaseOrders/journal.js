@@ -114,3 +114,37 @@ export const searchByKeyword = (keyword) => (dispatch, getState) => {
   }
   dispatch({ type: 'SET_FILTERS_FOR_JOURNALS_PAGE', payload: { filters } });
 }
+
+export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) => {
+  dispatch({ type: 'GET_PYAMENT_HISTORY_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`,
+    params: {
+      user_id: user_id ? user_id : null
+    }
+  }).then(({ data }) => {
+    const { success, payment_history } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_PYAMENT_HISTORY_SUCCESS', payload: { journal_payment_history: payment_history } })
+    } else {
+      notification.error({
+        message: 'PAYMENT HISTORY',
+        description: mesage || 'Failed to get',
+        top: 65
+      });
+      return dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'PAYMENT HISTORY',
+      description: mesage || error.message || 'Failed to get',
+      top: 65
+    });
+    dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
+  })
+}

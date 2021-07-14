@@ -447,6 +447,7 @@ Rails.application.routes.draw do
           get :users
           get :po_data_stats
           get :receiving_users
+          get :units_arrived_in_not_recieved_info
           get :invoice_numbers
         end
         member do
@@ -454,6 +455,7 @@ Rails.application.routes.draw do
           post :generate_labels_for_shipments
           get :check_labels_status
           post :upload_invoice_file
+          delete :remove_cpo_invoice
           get :get_ppoi
           get :stats
           delete :remove_ppoi_from_order_id
@@ -866,7 +868,7 @@ Rails.application.routes.draw do
   get '/react/lister/upload' => 'react/lister#index'
   get '/react/lister/inventory' => 'react/lister#inventory'
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
-
+  get '/react/lister/restricted_brands' => 'react/lister#restricted_brands'
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'

@@ -163,18 +163,41 @@ export default ({
           />
         </Tooltip>
       </Popconfirm>
-      <Tooltip
-        title="Print Additional Units"
+      <Popover
+        placement="bottomLeft"
+        trigger="click"
+        content={
+          <Group>
+            <Button
+              style={{ marginRight: '0.2rem' }}
+              size="small"
+              type="primary"
+              onClick={() => onClickDownload('zebra')}
+            >
+              Zebra Labels
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => onClickDownload('30 Up Labels')}
+            >
+              30 Up labels
+            </Button>
+          </Group>
+        }
       >
-        <Button
-          style={{ width: 35 }}
-          size="small"
-          onClick={onClickDownload}
+        <Tooltip
+          title="Print Additional Units"
         >
-          <Icon type="barcode" />
-        </Button>
+          <Button
+            style={{ width: 35 }}
+            size="small"
+          >
+            <Icon type="barcode" />
+          </Button>
 
-      </Tooltip>
+        </Tooltip>
+      </Popover>
     </Group>
   );
 }

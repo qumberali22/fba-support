@@ -127,14 +127,17 @@ class Api::V2::PendingPoIndicesController < ActionController::API
         filtered_records_by_ppoi = filtered_records.where(pending_po_indices: {id: @pending_po_index.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
         ppoi_data = filtered_records_by_ppoi.map(&:attributes).first
         ppoi_data = GenerateFileOutputService.ppoi_detail_data(@pending_po_index, ppoi_data)
+        credit_before = user.credit_amount.to_f
         if approved_once
           credit = @pending_po_index.charged_amount.to_f - params[:new_received_amount].to_f
           user.update_attributes(credit_amount: user.credit_amount.to_f + credit)
           user.reload
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: credit ,amount: params[:new_received_amount].to_f)
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: credit ,amount: params[:new_received_amount].to_f, credit_before: credit_before)
         else
-          user.update_attributes(credit_amount: user.credit_amount.to_f - params[:new_received_amount].to_f)
-          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: (user.credit_amount.to_f - params[:new_received_amount].to_f), credit_used: (params[:new_received_amount].to_f) * (-1), amount: params[:new_received_amount].to_f)
+          credit = user.credit_amount.to_f - params[:new_received_amount].to_f
+          user.update_attributes(credit_amount: credit)
+          user.reload
+          @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "approve", credit: user.credit_amount, credit_used: (params[:new_received_amount].to_f) * (-1), amount: params[:new_received_amount].to_f, credit_before: credit_before)
         end
       end
 
@@ -175,12 +178,27 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def upload_invoice_file
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    if params[:invoice_file].try(:original_filename) == 'blob'
-      params[:invoice_file].original_filename << '.pdf'
-    end
-
-    @pending_po_index.update(invoice_file: params[:invoice_file])
+    @pending_po_index.cpo_invoice_urls << params[:file_link]
     if @pending_po_index.save
+      response = {
+        success: true,
+        pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
+                          include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+      }
+    else
+      response = {
+        success: false,
+        message: @pending_po_index.errors.full_messages
+      }
+    end
+    render json: response
+  end
+
+  def remove_cpo_invoice
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.cpo_invoice_urls.delete(params[:file_link])
+    if @pending_po_index.save
+      s3_object = S3_CLIENT.delete_object({ bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"], key: "vendor_invoices/" + params[:file_link].split("/").last})
       response = {
         success: true,
         pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
@@ -377,12 +395,22 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
 
     pending_po_indices = pending_po_indices.map do |ppoi|
+      distro_history = ppoi.distro_histories.where(action_type: "charge").last
       { id: ppoi.id,
         username: ppoi.vendor.user.full_name,
+        user_id: ppoi.vendor.user.id,
         email: ppoi.vendor.user.email,
         order_id: ppoi.order_id,
         po_code: ppoi.po_code || ppoi.po_name,
-        charged_amount: ppoi.charged_amount.to_f,
+        total_charged: {
+          amount: ppoi.charged_amount.to_f,
+          by_card: {
+            amount: ppoi.charged_by_card.to_f,
+            note: distro_history&.note,
+            source: distro_history&.source
+          },
+          credit_used:  ppoi.credit_used.to_f
+        },
         warehouse_received_cost_in_units: ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f,
         credit: (ppoi.charged_amount.to_f - ppoi.pending_pos.sum(&:warehouse_received_cost_in_units).to_f + ppoi.adjustment_amount.to_f),
         adjustment_amount: ppoi.adjustment_amount.to_f,
@@ -460,14 +488,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @pending_po_index
     @pending_po_index.update(adjustment_amount: params[:adjustment_amount], adjustment_reason: params[:adjustment_reason], adjustment_date: DateTime.now)
     user = @pending_po_index.vendor.user
+    credit_before = user.credit_amount.to_f
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:adjustment_amount].to_f)
     user.reload
-    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f)
+    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f, credit_before: credit_before)
     render json: {success: true, message: "Adjusment Done Successfully!"}, status: 200
   end
 
   def payment_history
-    render json: {success: true, payment_history: @ppo_index.distro_histories}, status: 200
+    if params[:user_id].present?
+      distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user]).where(users: {id: params[:user_id]}).order('distro_histories.created_at ASC')
+    else
+      distro_histories = @ppo_index.distro_histories.order('distro_histories.created_at ASC')
+    end
+    render json: {success: true, payment_history: distro_histories}, status: 200
   end
 
   def po_data_stats
@@ -482,6 +516,25 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       checked_in_today: (ppos_today.map(&:checked_in_units).sum)
     }
     render json: {stats: stats, status: 200, success: true, message: "Successfully Fetched!"}
+  end
+
+  def units_arrived_in_not_recieved_info
+    address_ids = current_user.company.addresses.ids
+    addresses = Address.where(id: address_ids)
+    pending_po_indices = PendingPoIndex.incomplete(address_ids).where.not(received_at: nil)
+    records = []
+    pending_po_indices.each do |pending_po_index|
+      arrrived_units = pending_po_index.checked_in_units
+      received_units = pending_po_index.received_units
+      records << {
+        po_code: pending_po_index.po_code,
+        arrived_units: arrrived_units,
+        received_units: received_units,
+        units_arrived_not_recieved: arrrived_units - received_units,
+        received_at: pending_po_index.received_at
+      }
+    end
+    render json: {success: true, records: records}
   end
 
   private

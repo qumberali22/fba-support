@@ -1,9 +1,16 @@
 import React from "react";
 import { Row, Col, Input, Divider, Button, Modal, Form, Select } from 'antd';
 import states from '../../../../constants/states';
+import { countries } from '../../../../constants/Countries';
+import SuperSelect from '../../../customComponents/SuperSelect';
 const { Option } = Select;
 
 class Grid extends React.Component {
+
+  state = {
+    selectedCountry: 'US'
+  }
+
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
     const { warehousesProp, form } = this.props;
@@ -24,12 +31,34 @@ class Grid extends React.Component {
       }
     });
   }
+
+  selectCountryHandler = (selectedCountry) => {
+    const { form } = this.props;
+    const { setFieldsValue } = form;
+    if (selectedCountry) {
+      setFieldsValue({
+        stateProvince: undefined
+      });
+      this.setState({ selectedCountry });
+    }
+  }
+
   renderFormForAddresses = () => {
     const statesOptions = states.map(({ value, name }, index) => {
       return <Option value={value} key={index}>{name}</Option>;
     });
     const { fetching, form } = this.props;
     const { getFieldDecorator } = form;
+
+    const countryList = countries?.map(({ name, code }, index) => {
+      let label = name;
+      return (
+        <Option key={code} value={code} label={label}>
+          <div>{name}</div>
+        </Option>
+      );
+    });
+
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
@@ -114,13 +143,11 @@ class Grid extends React.Component {
                     },
                   ],
                 })(
-                  <Select
-                    getPopupContainer={trigger => trigger.parentNode}
-                    optionFilterProp='children'
-                    showSearch
-                  >
-                    {statesOptions}
-                  </Select>
+                  this.state.selectedCountry?.includes('US') || this.state.selectedCountry?.includes('United States of America') ?
+                    <Select optionFilterProp="children" showSearch getPopupContainer={trigger => trigger.parentNode}>
+                      {statesOptions}
+                    </Select> :
+                    <Input />
                 )}
               </Form.Item>
             </Col>
@@ -151,7 +178,25 @@ class Grid extends React.Component {
                   ],
                   initialValue: 'US'
                 })(
-                  <Input disabled />
+                  <SuperSelect
+                    key="super select"
+                    showSearch
+                    optionFilterProp='children'
+                    maxTagCount={1}
+                    maxTagTextLength={6}
+                    allowClear
+                    optionFilterProp='label'
+                    style={{ width: '100%', marginRight: 3 }}
+                    placeholder="Select a Country"
+                    onChange={this.selectCountryHandler}
+                    notFoundContent={
+                      <div style={{ textAlign: 'center' }}>
+                        Not Found
+                  </div>
+                    }
+                  >
+                    {countryList}
+                  </SuperSelect>
                 )}
               </Form.Item>
             </Col>
@@ -180,7 +225,11 @@ class Grid extends React.Component {
         bodyStyle={{ backgroundColor: 'rgb(240, 242, 245)' }}
         width='55%'
         destroyOnClose={true}
-        onCancel={() => closeModalForCompanyAddress()}
+        onCancel={() => {
+          this.setState({ selectedCountry: 'US' })
+          return closeModalForCompanyAddress()
+        }
+        }
       >
         {this.renderFormForAddresses()}
       </Modal>
