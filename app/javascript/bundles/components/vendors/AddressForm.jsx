@@ -171,13 +171,6 @@ class AddressModal extends React.Component {
                       {statesOptions}
                     </Select> :
                     <Input />
-                  // <Select
-                  //   optionFilterProp='children'
-                  //   getPopupContainer={trigger => trigger.parentNode}
-                  //   showSearch
-                  // >
-                  //   {statesOptions}
-                  // </Select>
                 )}
               </Form.Item>
             </Col>
@@ -208,9 +201,6 @@ class AddressModal extends React.Component {
                   ],
                   initialValue: 'US'
                 })(
-                  // <Select disabled getPopupContainer={trigger => trigger.parentNode}>
-                  //   <Option value={'US'} key={'US'}>United States</Option>
-                  // </Select>
                   <SuperSelect
                     key="super select"
                     showSearch
