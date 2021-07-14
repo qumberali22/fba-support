@@ -484,14 +484,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def amount_adjsutment
-    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index = PendingPoIndex.find_by_po_code(params[:po_code]) || PendingPoIndex.find_by_po_name(params[:po_code])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @pending_po_index
-    @pending_po_index.update(adjustment_amount: params[:adjustment_amount], adjustment_reason: params[:adjustment_reason], adjustment_date: DateTime.now)
     user = @pending_po_index.vendor.user
     credit_before = user.credit_amount.to_f
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:adjustment_amount].to_f)
     user.reload
-    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f, credit_before: credit_before)
+    @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "manual", credit: user.credit_amount, credit_used: params[:adjustment_amount].to_f ,amount: params[:adjustment_amount].to_f, credit_before: credit_before, reason: params[:adjustment_reason])
     render json: {success: true, message: "Adjusment Done Successfully!"}, status: 200
   end
 

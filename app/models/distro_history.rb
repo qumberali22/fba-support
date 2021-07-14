@@ -15,6 +15,7 @@
 #  note                :text(65535)
 #  charge_by_qb        :float(24)
 #  credit_before       :float(24)
+#  reason              :text(65535)
 #
 # Indexes
 #
