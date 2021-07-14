@@ -338,6 +338,7 @@ Rails.application.routes.draw do
           get :list_cards
           post :create_charge
           post :mark_as_charged
+          get :distro_history
         end
       end
       resources :companies do

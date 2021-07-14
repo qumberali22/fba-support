@@ -19,6 +19,28 @@ class Api::V2::DistroChargesController < ActionController::API
     end
   end
 
+  def distro_history
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
+    distro_histories = map_filters(params[:filters_hash])
+    total_records = distro_histories.count
+    distro_histories = distro_histories.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
+    render json: {success: true, payment_history: distro_histories, total_records: total_records}, status: 200
+  end
+
+  def map_filters(filters_hash)
+    distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user])
+    return distro_histories if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "user_id"
+        distro_histories = distro_histories.where(users: {id: filter[:value]})
+      when "po_code"
+        distro_histories = distro_histories.where("pending_po_indices.po_code = ? or pending_po_indices.po_name = ? ", filter[:value], filter[:value])
+      end
+    end
+    distro_histories
+  end
+
   def list_cards
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
