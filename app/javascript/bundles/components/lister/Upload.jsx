@@ -279,6 +279,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
+      headerName: 'Reason',
+      field: 'retire_reason',
+      width: 140,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Actions',
       width: 100,
       sortable: false,
@@ -287,15 +293,14 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku, listing_status } = data || {};
+        const { listing_sku, listing_status, is_match_valid } = data || {};
         return (
           <Group>
             {
-              listing_status === 'pending' ? null :
+              (listing_status === 'pending' && !is_match_valid) ? null :
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"
-                    // onClick={() => this.removeItem(listing_sku, id)}
                     onClick={() => this.removeItem(listing_sku, id)}
                   >
                     <Icon type='delete' />
