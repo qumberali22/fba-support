@@ -27,7 +27,7 @@ class DistroHistory < ApplicationRecord
 
   def as_json(opt = {})
     super.except("updated_at").tap do |hash|
-      hash[:po_name] = pending_po_index.formatted_po_name()
+      hash[:po_name] = pending_po_index&.formatted_po_name()
     end
   end
 
