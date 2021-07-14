@@ -73,22 +73,6 @@ class OrdersGrid extends React.Component {
       isVAModalVisible: true,
     })
   }
-
-  // handleVerifyMatch = (id) => {
-  //   const { verifyMatch, getOrders } = this.props;
-
-  //   confirm({
-  //     okText: 'Verify',
-  //     cancelText: 'Cancel',
-  //     title: 'Are you sure you want to Verify this Match?',
-  //     onOk() {
-  //       verifyMatch(id).then(() => {
-  //         getOrders();
-  //       });
-  //     },
-  //     onCancel() {},
-  //   });
-  // }
   showOrderItemInfo = (data) => {
     this.setState({
       activeType: "Info",
@@ -248,7 +232,7 @@ class OrdersGrid extends React.Component {
                 </Button>
             </Tooltip>
           }
-          {this.state.activeTab === "Processed" &&
+          {/* {this.state.activeTab === "Processed" && */}
             <Tooltip title='Order Item Info'>
               <Button
                   style={{ width:35 }}
@@ -258,8 +242,8 @@ class OrdersGrid extends React.Component {
                   <InfoIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
             </Tooltip>
-          }
-          {this.state.activeTab === "New" &&
+          {/* } */}
+          {this.state.activeTab === "Verify Match" &&
             <Tooltip title='Verify Match'>
               <Button
                   style={{ width:35 }}
@@ -402,10 +386,10 @@ class OrdersGrid extends React.Component {
   };
 
   handleVerifyMatch = () => {
-    const { verifyMatch, getOrders } = this.props;
+    const { verifyMatch, getOrders, orders: { infoData } } = this.props;
     const { activeMatchId } = this.state;
     this.setState({isVerifyMatchModalVisible : false, });
-    verifyMatch(activeMatchId).then(() => {
+    verifyMatch(activeMatchId, infoData.asin).then(() => {
       getOrders();
     });
   };
@@ -464,13 +448,22 @@ class OrdersGrid extends React.Component {
             <TabPane tab="In Queue" key="In Queue">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Processed" key="Processed">
+            <TabPane tab="Verify Match(VA)" key="Verify Match">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Fulfilled(VA)" key="Processed">
               {this.ordersGrid()}
             </TabPane>
             <TabPane tab="Shipped" key="Shipped">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Issue" key="Issue">
+            <TabPane tab="Issue(VA)" key="Issue">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Cancelled" key="Cancelled">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Refunded" key="Refunded">
               {this.ordersGrid()}
             </TabPane>
           </Tabs>
@@ -576,7 +569,7 @@ class OrdersGrid extends React.Component {
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Order Date</h3>
-                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder.orderDate).toDateString()}</p>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder?.orderDate).toDateString()}</p>
                   </div>
                 </div>
               </div>
