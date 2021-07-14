@@ -50,7 +50,7 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal, balanceDue, credit
 };
 
 const InvoiceModal = (props) => {
-  const [chargeSources, setChargeSources] = useState(['Credit Card', 'ACH', 'Wire']);
+  const [chargeSources, setChargeSources] = useState(['Credit Card', 'ACH', 'Wire', 'Credit Used']);
   const [notes, setNotes] = useState('');
   const [sourceCharge, setSourceCharge] = useState('');
 

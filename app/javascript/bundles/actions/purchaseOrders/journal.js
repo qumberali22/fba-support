@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { findIndex } from 'lodash';
-import { message, notification } from 'antd';
+import { notification } from 'antd';
 
 export const getJournals = (without_pagination = false) => (dispatch, getState) => {
   const { pagination, user_id, filters } = getState().journal;

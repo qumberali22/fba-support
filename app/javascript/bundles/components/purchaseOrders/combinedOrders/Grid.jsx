@@ -476,9 +476,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Tooltip title='View Credit Summary'>
                   <Button onClick={() => openCreditSummary(props, data, setCreditSummaryDrawerVisible, setDrawerExtras)} style={{ marginRight: 5 }} size='small' icon='unordered-list' />
                 </Tooltip>
-                <Tooltip title="View Payment History">
+                {/* <Tooltip title="View Payment History">
                   <Button size="small" icon="dollar" onClick={() => openPaymentHistory(props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryPoVise, pending_po_index_id, setPendingPoIndexId, selectedPoUserId)} />
-                </Tooltip>
+                </Tooltip> */}
                 <Tooltip title="Edit Distro Cost">
                   <Button size="small" onClick={() => openPendingPoDrawer(props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node)}>
                     <Icon type="edit" />
