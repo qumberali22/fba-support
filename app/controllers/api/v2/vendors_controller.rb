@@ -98,7 +98,7 @@ class Api::V2::VendorsController < ActionController::API
     if pending_po_index && pending_po_index.vendor.id != vendor.id
       ((render json: {success: false, tag: "Existing PO:", message: "This PO # belongs to different vendor"}, status: 422);return)
     else
-      ((render json: {success: true, tag: "Existing PO"}, status: 200);return) unless vendor
+      ((render json: {success: true, tag: "Existing PO"}, status: 200);return)
     end
   end
 
