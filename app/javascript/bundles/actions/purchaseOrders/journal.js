@@ -76,9 +76,13 @@ export const amountAdjustment = (adjustment_amount, adjustment_reason, po_code) 
         return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
     }).catch((error) => {
 
+      const { response } = error;
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'AMOUNT ADJUSTMENT',
-        description: error.message || 'Adjustment Failed',
+        description: message || error.message || 'Adjustment Failed',
         top: 65
       });
       return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
