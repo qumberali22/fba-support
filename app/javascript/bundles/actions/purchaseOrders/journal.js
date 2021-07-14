@@ -8,11 +8,10 @@ export const getJournals = (without_pagination = false) => (dispatch, getState) 
   dispatch({ type: 'FETCH_JOURNAL_REQUEST' });
   return axios({
     method: 'GET',
-    url: '/api/v2/pending_po_indices/pos',
+    url: '/api/v2/distro_charges/distro_history',
     params: {
       page_num: page_num || 1,
       per_page: per_page || 25,
-      user_id: user_id || null,
       without_pagination,
       filters_hash: {
         filters: (filters || [])
@@ -52,14 +51,15 @@ export const getUserList = () => (dispatch, getState) => {
       return dispatch({ type: 'FETCH_USERS_LIST_FAILED' })
     })
 }
-export const amountAdjustment = (id, adjustment_amount, adjustment_reason) => (dispatch) => {
+export const amountAdjustment = (adjustment_amount, adjustment_reason, po_code) => (dispatch) => {
   dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST' });
   return axios({
     method: 'patch',
-    url: `/api/v2/pending_po_indices/${id}/amount_adjsutment`,
+    url: `/api/v2/pending_po_indices/amount_adjsutment`,
     params: {
       adjustment_amount,
-      adjustment_reason
+      adjustment_reason,
+      po_code
     }
   })
     .then(({ data }) => {
@@ -97,13 +97,14 @@ export const setUserIdFilter = (user_id) => (dispatch) => {
 }
 
 
-export const searchByKeyword = (keyword) => (dispatch, getState) => {
+export const applyFilter = (keyword, field) => (dispatch, getState) => {
   const { filters } = getState().combinedOrders;
-  const filterIndex = findIndex(filters, { field: 'keyword' });
+  const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
-        field: 'keyword',
+        field,
+        operator: '=',
         value: keyword
       });
     }
