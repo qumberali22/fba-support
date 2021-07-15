@@ -16,19 +16,23 @@ class Grid extends Component {
   }
 
   componentDidMount() {
-    const { getAddresses, getReceivingStats, getUsers } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getAllUsers, } = this.props;
     getAddresses();
     getReceivingStats();
-    getUsers();
+    getAllUsers();
   }
 
   tabChangeHandler = (key) => {
-    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers, setPageNumber, setPageSize } = this.props;
     if (key == 1) {
+      setPageNumber(1);
+      setPageSize(25)
       getAddresses();
-      getUsers();
+      getAllUsers();
       getReceivingStats();
     } else {
+      setPageNumber(1);
+      setPageSize(25);
       getArrivedData();
       getAllUsers();
     }
