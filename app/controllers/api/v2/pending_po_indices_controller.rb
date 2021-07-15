@@ -299,14 +299,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
 
-    pending_po_indices = PendingPoIndex.includes(:pending_pos).incomplete(address_ids).where(marked_as_hide: false)
+    pending_po_indices = PendingPoIndex.joins(vendor: :user).includes(:pending_pos).incomplete(address_ids).where(marked_as_hide: false)
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 
     filters.each do |filter|
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
-      pending_po_indices = pending_po_indices.joins(vendor: :user).where(vendors: {users: { id: filter[:value] }}) if filter[:field] == "user_id" && filter[:value]
+      pending_po_indices = pending_po_indices.where(vendors: {users: { id: filter[:value] }}) if filter[:field] == "user_id" && filter[:value]
     end
     pending_po_indices = pending_po_indices.order(:expected_delivery_at).sort_by { |p| p.expected_delivery_at.nil?  ? 1 : 0 }
 
