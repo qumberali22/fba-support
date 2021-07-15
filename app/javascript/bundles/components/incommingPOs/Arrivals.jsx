@@ -171,9 +171,9 @@ class Arrivals extends Component {
 
 
   render() {
-    const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData, allusers, users } = this.props || {};
+    const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData, allusers } = this.props || {};
 
-    const usersList = users && users.map(({ id, full_name, email }) => {
+    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
       let label = email;
       if (full_name) label = `${full_name}${email}`;

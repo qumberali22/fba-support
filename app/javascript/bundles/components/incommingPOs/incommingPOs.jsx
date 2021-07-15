@@ -264,11 +264,11 @@ class IncommingPosComponent extends Component {
   }
 
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total, allusers, users } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total, allusers } = this.props;
     const { openArrivalModal, modalData } = this.state || {};
 
 
-    const usersList = users && users.map(({ id, full_name, email }) => {
+    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
       let label = email;
       if (full_name) label = `${full_name}${email}`;
