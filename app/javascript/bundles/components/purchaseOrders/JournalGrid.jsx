@@ -209,17 +209,29 @@ class JournalGrid extends Component {
     const { getJournals } = this.props;
 
     getJournals(true).then(({ payload }) => {
-      const { pending_po_indices } = payload || {};
+      const { payment_history } = payload || {};
 
-      if (!pending_po_indices || !pending_po_indices.length) return;
+      if (!payment_history || !payment_history.length) return;
 
       const columns = this.columnApi
         .getAllDisplayedColumns()
-        .map(({ colDef }) => colDef)
-        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+        .map(({ colDef }) => {
+          if (colDef?.headerName === 'Amount' || colDef?.headerName === 'Notes' || colDef?.headerName === 'Source') {
+            const newColDef = {
+              ...colDef,
+            }
+            newColDef.headerName = 'QB ' + colDef.headerName
+            return newColDef
+          } else {
+            return colDef
+          }
+        })
+        .filter(({ headerName }) => {
+          return headerName && headerName !== 'Action'
+        });
 
       exportAsXlsx({
-        gridData: pending_po_indices,
+        gridData: payment_history,
         columns,
         sheetName: 'Distro_Journal',
         fileName: `Distro_Journal_${Date.now()}`,
