@@ -9,8 +9,9 @@ const initialState = {
   total: 0,
   user_id: null,
   message: "",
-  journal_payment_history: [],
-  fetchingPaymentHistory: false
+  payment_history: [],
+  fetchingPaymentHistory: false,
+  addingManualAdjustment: false
 }
 
 const journal = (state = initialState, action) => {
@@ -62,12 +63,18 @@ const journal = (state = initialState, action) => {
         ...action.payload
       }
     }
-    case 'AMOUNT_ADJUSTMENT_REQUEST':
+    case 'AMOUNT_ADJUSTMENT_REQUEST': {
+      return {
+        ...state,
+        addingManualAdjustment: true
+      }
+    }
     case 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS':
     case 'AMOUNT_ADJUSTMENT_REQUEST_FAILED': {
       return {
         ...state,
-        ...action.payload
+        ...action.payload,
+        addingManualAdjustment: false
       }
     }
     default: {

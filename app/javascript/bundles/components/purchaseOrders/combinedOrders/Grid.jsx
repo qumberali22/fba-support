@@ -10,16 +10,13 @@ import { formatDefaultCurrency } from '../../../../utils/format';
 import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
-import { getPreviewForPDF, getPreviewForCreditMemoPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
+import { getPreviewForPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
 import PendingPosDrawer from './PendingPosDrawer';
-
-// import PaymentHistoryDrawer from './PaymentHistroyPo';
-import PaymentHistoryDrawer from './PaymentHistoryDrawer';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -172,15 +169,7 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
   }
 };
 
-const openPaymentHistory = (props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryPoVise, pending_po_index_id, setPendingPoIndexId, selectedPoUserId) => {
-  setOpenPaymentHistoryDrawer(true);
-  const { user } = data || {};
-  setPendingPoIndexId(pending_po_index_id);
-  selectedPoUserId(user?.id);
-  getPaymentHistoryPoVise(pending_po_index_id)
-}
-
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setOpenPaymentHistoryDrawer, getPaymentHistoryPoVise, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, selectedPoUserId) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
   return [
     {
       headerName: 'PO #',
@@ -475,9 +464,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
               <div>
                 <Tooltip title='View Credit Summary'>
                   <Button onClick={() => openCreditSummary(props, data, setCreditSummaryDrawerVisible, setDrawerExtras)} style={{ marginRight: 5 }} size='small' icon='unordered-list' />
-                </Tooltip>
-                <Tooltip title="View Payment History">
-                  <Button size="small" icon="dollar" onClick={() => openPaymentHistory(props, data, setOpenPaymentHistoryDrawer, getPaymentHistoryPoVise, pending_po_index_id, setPendingPoIndexId, selectedPoUserId)} />
                 </Tooltip>
                 <Tooltip title="Edit Distro Cost">
                   <Button size="small" onClick={() => openPendingPoDrawer(props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node)}>
@@ -1100,7 +1086,6 @@ const Grid = (props) => {
     updatePendingPoIndices,
     resetCards,
     setReAprovedFilterAction,
-    getPaymentHistoryPoVise,
     payment_history,
     pendingPoStats,
     getRemainingReApprovedInvoices,
@@ -1118,19 +1103,14 @@ const Grid = (props) => {
   const [pending_pos_data, setPendingPOSData] = useState([]);
   const [pending_po_index_id, setPendingPoIndexId] = useState("");
 
-  const [openPaymentHistoryDrawer, setOpenPaymentHistoryDrawer] = useState(false);
   const [user_id, selectedPoUserId] = useState('')
 
-  // const columnDefinitions = getColumnDefinitions(props, setIsPendingPoDrawerOpen, setDrawerExtras);
-
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setOpenPaymentHistoryDrawer, getPaymentHistoryPoVise, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, selectedPoUserId)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)
 
 
   useEffect(() => {
     getRemainingReApprovedInvoices();
     getStatsByOrderId();
-
-    // getCombinedOrders();
   }, []);
   return (
     <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -1257,14 +1237,6 @@ const Grid = (props) => {
           // const { getStatsByOrderId } = props;
           closePendingPosDrawer={() => closePendingPOsDrawer(props, setveiwPendingPos, pending_pos_data, getStatsByOrderId)}
           pendingPOS={pending_pos_data}
-          {...props}
-        />
-        <PaymentHistoryDrawer
-          visible={openPaymentHistoryDrawer}
-          closeDrawer={setOpenPaymentHistoryDrawer}
-          paymentHistoryData={payment_history}
-          selectedPendingPoIndexId={pending_po_index_id}
-          selectedPoUserId={user_id}
           {...props}
         />
         <InvoicePdfDrawer

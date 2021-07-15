@@ -15,6 +15,7 @@
 #  note                :text(65535)
 #  charge_by_qb        :float(24)
 #  credit_before       :float(24)
+#  reason              :text(65535)
 #
 # Indexes
 #
@@ -26,7 +27,7 @@ class DistroHistory < ApplicationRecord
 
   def as_json(opt = {})
     super.except("updated_at").tap do |hash|
-      hash[:po_name] = pending_po_index.formatted_po_name()
+      hash[:po_name] = pending_po_index&.formatted_po_name()
     end
   end
 
