@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from "lodash";
-import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
+import { ORDER_ITEM_STATES } from '../../constants/aoStatus';
 export const getOrders = () => (dispatch, getState) => {
   const { currentUser: { authToken }, orders: { pagination, filters } } = getState();
   dispatch({ type: 'FETCHING_ORDERS_REQUEST' })
@@ -40,48 +40,17 @@ export const getStats = (dates) => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     if (data) {
-      const { stats: statsData } = data || {};
-      const reTryableErrors = [
-        ORDER_ITEM_STATES.LESS_STOCK,
-        ORDER_ITEM_STATES.ITEM_OUT_OF_STOCK,
-        ORDER_ITEM_STATES.OUT_OF_SELLING_QUANTITY_LIMIT,
-        ORDER_ITEM_STATES.PAYMENT_ERROR,
-        ORDER_ITEM_STATES.LOSING_MONEY,
-        ORDER_ITEM_STATES.DELIVERY_DATE_LIMIT_EXCEEDED,
-        ORDER_ITEM_STATES.INTERNAL_SERVER_ERROR,
-        ORDER_ITEM_STATES.SIGN_IN_ERROR,
-        ORDER_ITEM_STATES.MATCH_NOT_FOUND,
-        ORDER_ITEM_STATES.NO_BILLING_ADDRESS,
-        ORDER_ITEM_STATES.SQS_ERROR,
-        ORDER_ITEM_STATES.OTHER_ERROR
-      ];
-      let totalCount = 0;
-      let retryableCount = 0;
-      let pushedToAoCount = 0;
-      let fulfilledCount = 0;
-      let asinNotfoundCount = 0;
-      let errorCount = 0;
-      statsData.forEach(element => {
-        totalCount += parseInt(element.count);
-        if(reTryableErrors.includes(element.aoStatus)){
-          retryableCount += parseInt(element.count);
-        } else if( element.aoStatus === ORDER_ITEM_STATES.PUSHED_TO_AO){
-          pushedToAoCount += parseInt(element.count);
-        } else if(element.aoStatus === ORDER_ITEM_STATES.FULFILLED) {
-          fulfilledCount += parseInt(element.count);
-        } else if(element.aoStatus === ORDER_ITEM_STATES.MATCH_NOT_FOUND) {
-          asinNotfoundCount += parseInt(element.count);
-        } else {
-          errorCount += parseInt(element.count);
-        }
-      });
+      const { stats: dataStats } = data || {};
       const stats = [
-        {name: "Total Orders", value: totalCount},
-        {name: "Retryable", value: retryableCount},
-        {name: "Pushed To AO", value: pushedToAoCount},
-        {name: "Fulfilled", value: fulfilledCount},
-        {name: "Asin Not Found", value: asinNotfoundCount},
-        {name: "Errors", value: errorCount}
+        {name: "Total Orders", value: dataStats.total},
+        {name: "New Orders", value: dataStats.new},
+        {name: "Verify Match", value: dataStats.verifyMatch},
+        {name: "Retryable", value: dataStats.inQueue},
+        {name: "Fulfilled", value: dataStats.processed},
+        {name: "Shipped", value: dataStats.shipped},
+        {name: "Cancelled", value: dataStats.cancelled},
+        {name: "Refunded", value: dataStats.refunded},
+        {name: "Errors", value: dataStats.issue}
       ]
       return dispatch({ type: 'FETCHING_STATS_SUCCESS', payload: { stats } });
     }
@@ -94,6 +63,108 @@ export const getStats = (dates) => (dispatch, getState) => {
     dispatch({ type: 'FETCHING_STATS_FAILED' });
     return { error };
   })
+}
+
+export const markCompleted = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'ORDER_COMPLETE_REQUEST' })
+  return axios({
+    method: 'POST',
+    data: data,
+    url: `${process.env.AO_API_URL}/order/mark-completed`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'Mark completed FAILED',
+      description: error.message || 'Mark completed Failed',
+      top: 65
+    });
+    dispatch({ type: 'ORDER_COMPLETE_FAILED' });
+    return { error };
+  })
+}
+
+export const getOrderItemInfo = (id) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'FETCHING_ORDER_ITEM_INFO_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/order/item/info/${id}`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { info } = data || {};
+      return dispatch({ type: 'FETCHING_ORDER_ITEM_INFO_SUCCESS', payload: { infoData: info } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Suppliers FAILED',
+      description: error.message || 'Fetching Suppliers Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_ORDER_ITEM_INFO_FAILED' });
+    return { error };
+  })
+}
+
+export const verifyMatch = (activeMatchId, asin) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'VERIFY_MATCH_REQUEST' })
+  return axios({
+    method: 'POST',
+    data: { id: activeMatchId, asin },
+    url: `${process.env.AO_API_URL}/order/item/verify-match`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'VERIFY_MATCH_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'Verify Match FAILED',
+      description: error.message || 'Verify Match Failed',
+      top: 65
+    });
+    dispatch({ type: 'VERIFY_MATCH_FAILED' });
+    return { error };
+  })
+}
+
+
+export const exportOrders = (processingDate) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  const params = {
+    processingDate: JSON.stringify(processingDate)
+  }
+  const getQueryString = (p) => {
+    const esc = encodeURIComponent;
+    return Object.keys(p)
+      .map(k => `${esc(k)}=${esc(params[k])}`)
+      .join('&');
+  };
+  fetch(
+    `${process.env.AO_API_URL}/order/export-orders?${getQueryString(params)}`, {
+      headers:{ 'Authorization': `Bearer ${authToken}` }
+    }).then((response) => response.blob())
+    .then((blob) => {
+      var _url = window.URL.createObjectURL(blob);
+      var fileLink = document.createElement('a');
+      fileLink.href = _url;
+      fileLink.download = 'orders.csv';
+      fileLink.click();
+  }).catch((err) => {
+    console.log(err);
+  });
 }
 
 export const setPageNum = (page_num) => (dispatch) => {

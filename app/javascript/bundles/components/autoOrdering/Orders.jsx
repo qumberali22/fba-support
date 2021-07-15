@@ -2,14 +2,22 @@ import React from 'react';
 import XLSX from 'xlsx';
 import { Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, invert } from 'lodash'
+import { round, invert, isNull } from 'lodash'
 import moment from 'moment';
-import { ORDER_ITEM_STATES } from '../../constants/aoStatus'
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
+import CheckIcon from '@material-ui/icons/Check';
+import InfoIcon from '@material-ui/icons/Info';
+import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
+import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
+import VAProcessingForm from './VAProcessingForm';
 const { Option } = Select;
+const { confirm } = Modal;
+const { TabPane } = Tabs;
 message.config({ top: 60 });
+const { RangePicker } = DatePicker;
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],
@@ -17,13 +25,65 @@ class OrdersGrid extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: [],
+    isVAModalVisible: false,
+    activeOrder: null,
+    activeTab: "New",
+    activeType: "Tab",
+    isVerifyMatchModalVisible: false,
+    activeMatchId: null
   }
   componentDidMount() {
-    const { getOrders, resetFilters } = this.props || {};
+    const { getOrders, resetFilters, addToFilters } = this.props || {};
     resetFilters();
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: 'New'
+    }
+    addToFilters(data);
     getOrders();
   }
+  closeVAModal = () => {
+    this.setState({
+      activeOrder: null,
+      isVAModalVisible: false,
+    })
+  }
 
+  showVAModal = (data) => {
+    const { activeTab } = this.state;
+    let modalData = data;
+    if(activeTab === "Processed") {
+      const { supplierOrder: { amazonOrderId, cost, shippingCost, quantity, tax, promotions, orderTotal }, title, orderId, id } = data;
+      modalData = {
+        amazonOrderId,
+        cost,
+        shippingCost,
+        quantity,
+        tax,
+        promotions,
+        orderTotal,
+        title,
+        orderId,
+        id
+      }
+    }
+    this.setState({
+      activeOrder: modalData ,
+      isVAModalVisible: true,
+    })
+  }
+  showOrderItemInfo = (data) => {
+    this.setState({
+      activeType: "Info",
+      activeOrder: data
+    })
+  }
+  showOrderItemTabs = () => {
+    this.setState({
+      activeType: "Tab"
+    })
+  }
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -42,7 +102,6 @@ class OrdersGrid extends React.Component {
     }
     return value;
   }
-
   columnDefinitions = [
     {
       headerName: 'Title',
@@ -69,6 +128,16 @@ class OrdersGrid extends React.Component {
       field: 'status',
       width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Status Message',
+      field: 'aoStatus',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { aoStatus } = params.data;
+        return (
+          <span>{ORDER_ITEM_STATES_MESSAGES[aoStatus]}</span>
+        )
+      }
     }, {
       headerName: 'AO Status',
       field: 'aoStatus',
@@ -144,6 +213,50 @@ class OrdersGrid extends React.Component {
           cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
         }
       ]
+    }, {
+      headerName: 'Actions',
+      width: 130,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {(this.state.activeTab === "Processed" || this.state.activeTab === "Issue")  &&
+            <Tooltip title='Mark Fulfilled By VA'>
+                <Button
+                    style={{ width:35, marginRight: '15px' }}
+                    size='small'
+                    onClick={() => this.showVAModal(data)}
+                    >
+                    <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
+          }
+          {/* {this.state.activeTab === "Processed" && */}
+            <Tooltip title='Order Item Info'>
+              <Button
+                  style={{ width:35 }}
+                  size='small'
+                  onClick={() => this.showOrderItemInfo(data)}
+                  >
+                  <InfoIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+          {/* } */}
+          {this.state.activeTab === "Verify Match" &&
+            <Tooltip title='Verify Match'>
+              <Button
+                  style={{ width:35 }}
+                  size='small'
+                  onClick={() => this.showVerifyMatchModal(data.id)}
+                  >
+                  <VerifiedUserIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+          }
+        </div>
+        )
+      }
     }
   ]
 
@@ -175,102 +288,357 @@ class OrdersGrid extends React.Component {
     addToFilters(data);
     getOrders();
   }, 500);
-  changeAoStatus = (value) => {
-    const { getOrders, addToFilters } = this.props || {};
-    const aoStatus = ORDER_ITEM_STATES[value];
-    const data = {
-      field: "aoStatus",
-      operator: "equal",
-      value: aoStatus
-    }
-    addToFilters(data);
-    getOrders();
-  }
   resetFilters = () => {
     const { resetFilters, getOrders } = this.props || {};
     resetFilters();
     getOrders();
   }
-  render() {
-    const { form, currentUser, orders: redOrder } = this.props;
-    const { pagination, total, orders, filters } = redOrder;
-    // const aoStatusFilter = filters?.find(item => item.field === "aoStatus");
-    // const aoStatus = invert(ORDER_ITEM_STATES)[aoStatusFilter?.value];
-    // const searchTextFilter = filters?.find(item => item.field === "searchText");
+  handleChangeRange = (range) => {
+    const { getOrders, resetFilters, addToFilters, setPageNum } = this.props || {};
+    if(range[0] && range[1]) {
+      const startDate = range[0].format();
+      const endDate = range[1].format();
+      const data = {
+        field: "processingDate",
+        operator: "equal",
+        value: [startDate, endDate]
+      }
+      resetFilters();
+      addToFilters(data);
+      getOrders();
+    } else {
+      setPageNum(1);
+      resetFilters();
+      const data = {
+        field: "tab",
+        operator: "equal",
+        value: "Processed"
+      }
+      addToFilters(data);
+      getOrders();
+    }
+  }
+
+  handleExportOrders = (dates) => {
+    const { exportOrders } = this.props || {};
+    exportOrders(dates);
+  }
+  tabsCallback = (key) => {
+    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
+    this.setState({ activeTab: key });
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: key
+    }
+    setPageNum(1);
+    resetFilters();
+    addToFilters(data);
+    getOrders();
+  }
+  ordersGrid = () => {
+    const { orders: redOrder } = this.props;
+    const { pagination, total, orders, fetching } = redOrder;
     const { per_page, page_num } = pagination || {};
-    const { id } = currentUser || {};
-    const orderStatus = Object.keys(ORDER_ITEM_STATES);
+    return (
+      <>
+       <Spin spinning={fetching}>
+          <div className="ag-theme-balham" style={{ height: 'calc(100% - 140px)', padding: '10px', paddingTop: 0 }}>
+            <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
+              <div style={{ height: '100%', margin: '0px 0px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  deltaRowDataMode={false}
+                  animateRows={false}
+                  defaultColDef={this.defaultColDef}
+                  columnDefs={this.columnDefinitions}
+                  rowData={orders}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                />
+              </div>
+            </Spin>
+          </div>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={page_num}
+                  defaultPageSize={per_page ? per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </Spin>
+      </>
+    )
+  }
+  showVerifyMatchModal = (id) => {
+    const { getOrderItemInfo } = this.props;
+    getOrderItemInfo(id);
+    this.setState({isVerifyMatchModalVisible : true, activeMatchId: id});
+  };
+
+  handleVerifyMatch = () => {
+    const { verifyMatch, getOrders, orders: { infoData } } = this.props;
+    const { activeMatchId } = this.state;
+    this.setState({isVerifyMatchModalVisible : false, });
+    verifyMatch(activeMatchId, infoData.asin).then(() => {
+      getOrders();
+    });
+  };
+
+  handleCancelMatch = () => {
+    this.setState({isVerifyMatchModalVisible : false, activeMatchId: null});
+  };
+  render() {
+    const { orders: redOrder, markCompleted, getOrders } = this.props;
+    const { filters, infoData, fetching } = redOrder;
+    const dateFilter = filters.find(item => item.field === "processingDate");
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Row>
-            <Select placeholder="select status" className="filter-ao-status" onChange={this.changeAoStatus}>
-              { orderStatus.map((item) => <Option value={item}>{item}</Option>) }
-            </Select>
-          </Row>
-          <Row>
             <Input
+              suffix={
+                <Tooltip title="Order Id/Title/SKU">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
               key="2"
               onChange={(e) => {
                 e.persist();
                 this.searchOrder(e);
               }}
-              placeholder="Search Order by Title"
-              style={{ width: 200, marginRight: "5px" }}
+              placeholder="Search Order"
+              style={{ width: 200, marginLeft: 5 }}
             />
-            {/* <Button
-              onClick={this.resetFilters}
-              key="2"
-              type="primary"
-              icon="reload"
-            > Reset</Button> */}
+          </Row>
+          <Row>
+            {activeTab === "Processed" &&
+              <>
+                <RangePicker
+                  onChange={this.handleChangeRange}
+                  style={{marginRight: 5}}
+                />
+                <Tooltip title={!dateFilter ? "Select date first" : "Export"}>
+                  <Button
+                    key="2"
+                    type="primary"
+                    disabled = {!dateFilter ? true: false}
+                    onClick={() => this.handleExportOrders(dateFilter.value)}
+                  > Export </Button>
+                </Tooltip>
+              </>
+            }
           </Row>
         </div>
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 75px)', padding: '10px', paddingTop: 0 }}>
-          <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
-            <div style={{ height: '100%', margin: '0px 0px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                deltaRowDataMode={false}
-                animateRows={false}
-                defaultColDef={this.defaultColDef}
-                columnDefs={this.columnDefinitions}
-                rowData={orders}
-                rowHeight={30}
-                enableCellTextSelection={true}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-              />
-            </div>
-          </Spin>
-        </div>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={page_num}
-                defaultPageSize={per_page ? per_page : 25}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+        { activeType === "Tab" ?
+          <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
+            <TabPane tab="New" key="New">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="In Queue" key="In Queue">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Verify Match(VA)" key="Verify Match">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Fulfilled(VA)" key="Processed">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Shipped" key="Shipped">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Issue(VA)" key="Issue">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Cancelled" key="Cancelled">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab="Refunded" key="Refunded">
+              {this.ordersGrid()}
+            </TabPane>
+          </Tabs>
+          :
+          <div className="order-info-div">
+            <KeyboardBackspaceIcon className="back-icon" onClick={this.showOrderItemTabs}/>
+            {activeOrder &&
+            <>
+              <div className="order-item-boxes-wrapper">
+                <div className="order-item-info-box">
+                  <h1 className="order-item-info-box-heading">Customer Info</h1>
+                  <br />
+                  <div>
+                    <h3 className="info-item-heading">Shipping Name</h3>
+                    <p className="info-item-sub-heading">{activeOrder.order?.sourceOrderAddress?.name}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Email</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.order?.sourceOrderAddress?.email}</p>
+                  </div>
+                  <p className="info-item-sub-heading" ><b> Address Line 1: </b> {activeOrder.order?.sourceOrderAddress?.address1}</p>
+                  <p className="info-item-sub-heading" ><b> Address Line 2: </b> {activeOrder.order?.sourceOrderAddress?.address2 || "---"}</p>
+                  <p className="info-item-sub-heading" ><b> City: </b> {activeOrder.order?.sourceOrderAddress?.city}</p>
+                  <p className="info-item-sub-heading" ><b> State: </b> {activeOrder.order?.sourceOrderAddress?.state}</p>
+                  <p className="info-item-sub-heading" ><b> PostalCode: </b> {activeOrder.order?.sourceOrderAddress?.postalCode}</p>
+                  <p className="info-item-sub-heading" ><b> Country: </b>{activeOrder.order?.sourceOrderAddress?.country}</p>
+                  <p className="info-item-sub-heading" ><b> PhoneNo: </b>{activeOrder.order?.sourceOrderAddress?.phoneNo}</p>
+                </div>
+                <div className="order-item-info-box">
+                  <h1 className="order-item-info-box-heading">Cost Details</h1>
+                  <br />
+                  <div className="order-item-info-flex-col">
+                    <div>
+                      <h3 className="info-item-heading">Price</h3>
+                      <p className="info-item-sub-heading" >${activeOrder.price}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Qty</h3>
+                      <p className="info-item-sub-heading" >{activeOrder.quantity}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Tax</h3>
+                      <p className="info-item-sub-heading" >{activeOrder.tax}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Shipping</h3>
+                      <p className="info-item-sub-heading" >{activeOrder.shipping}</p>
+                    </div>
+                    <div>
+                      <h3 className="info-item-heading">Total</h3>
+                      <p className="info-item-sub-heading">${round(activeOrder.price * activeOrder.quantity + activeOrder.tax + activeOrder.shipping, 2)}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Order Date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.orderDate).toDateString()}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Expected Ship Date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.estimatedShipDate).toDateString()}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Expected Delivery date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.estimatedDeliveryDate).toDateString()}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Marketplace Status</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.status}</p>
+                  </div>
+                  <div>
+                    <h3 className="info-item-heading">Refreshed At</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.statusDate).toDateString()}</p>
+                  </div>
+                </div>
+                <div className="order-item-info-box">
+                  <h1 className="order-item-info-box-heading">Order Status {" "}<span className="order-item-status-container">{activeOrder.aoStatus === 20 ? "Fulfiled By VA" : activeOrder.aoStatus === 18 ? "Fulfiled By AO" : "In Process"}</span></h1>
+                  <br />
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">SKU</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.sku}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Supplier OrderId</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.amazonOrderId}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Qty</h3>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.quantity}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Cost</h3>
+                    <p className="info-item-sub-heading" >${activeOrder.supplierOrder?.cost}</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Total</h3>
+                    <p className="info-item-sub-heading" >${ round(activeOrder.supplierOrder?.cost *
+                    activeOrder.supplierOrder?.quantity +
+                    activeOrder.supplierOrder?.tax +
+                    activeOrder.supplierOrder?.shippingCost +
+                    activeOrder.supplierOrder?.promotions
+                    , 2)
+                    }</p>
+                  </div>
+                  <div className="supplier-order-item-container">
+                    <h3 className="info-item-heading">Order Date</h3>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder?.orderDate).toDateString()}</p>
+                  </div>
+                </div>
               </div>
-            </Col>
-          </Row>
-        </div>
+              {activeOrder.orderAttempts &&
+                <div className="order-attempts-table">
+                  <table style={{width: "100%"}}>
+                      <tr className="order-attempts-table-header">
+                        <th>Attempt Time</th>
+                        <th>AO Status</th>
+                        <th>Try Number</th>
+                        <th>Error Message</th>
+                        <th>Screenshots</th>
+                      </tr>
+                      {activeOrder.orderAttempts.map(item =>
+                        <tr>
+                          <td>{new Date(item.attemptTime).toDateString()}</td>
+                          <td>{Object.keys(ORDER_ITEM_STATES).find(k=>ORDER_ITEM_STATES[k]===item.aoStatus)}</td>
+                          <td>{item.tryNumber}</td>
+                          <td>{item.errorMessage || "NULL"}</td>
+                          <td><a href={item.attemptScreenshots} target="_blank">open</a></td>
+                        </tr>
+                      ) }
+                    </table>
+                </div>
+              }
+            </>
+            }
+          </div>
+        }
+        <Modal title="Verify Match" visible={isVerifyMatchModalVisible} okButtonProps={infoData?.walmart_id && infoData?.asin ? {} : { disabled: true }} okText={infoData?.walmart_id && infoData?.asin ? "Confirm" :"Ok"} onOk={() => this.handleVerifyMatch()} onCancel={this.handleCancelMatch}>
+          <Spin spinning={fetching}>
+            { infoData?.walmart_id && infoData?.asin ?
+              <>
+                <p style={{marginBottom: 0, fontSize: 20}}>We have identified following product</p>
+                <p><b>Note:</b> kindly verify the if both of the items are same</p>
+                <br />
+                <div>
+                  <a className="verify-link-button" href={`https://www.walmart.com/product/${infoData?.walmart_id}`} target="_blank">Check on Walmart</a>
+                  <a className="verify-link-button" href={`https://www.amazon.com/gp/product/${infoData?.asin}`} target="_blank">Check on Amazon</a>
+                </div>
+              </>
+              :
+              <>
+              <p style={{marginBottom: 0, fontSize: 20}}>Opps, we didn't find any match with this product</p>
+              </>
+            }
+          </Spin>
+        </Modal>
+        <VAProcessingForm
+         isVAModalVisible={isVAModalVisible}
+         closeVAModal={this.closeVAModal}
+         markCompleted={markCompleted}
+         getOrders={getOrders}
+         activeTab={activeTab}
+         activeOrder={activeOrder}
+        />
       </div>
     );
   }
