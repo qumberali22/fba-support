@@ -58,7 +58,7 @@ const RemoveItemModal = (props) => {
                 key='4'
                 allowClear
                 style={{ width: '90%', marginTop: '1rem' }}
-                placeholder='Search Role'
+                placeholder='Search Reason'
                 optionFilterProp="label"
                 onChange={setReasonHandler}
               >
@@ -80,7 +80,7 @@ const RemoveItemModal = (props) => {
               type="primary"
               onClick={() => enableInputButton()}
             >
-              Manually Add Reason
+              {inputAvailable ? 'Search Reason' : 'Manually Add Reason'}
             </Button>
           </Tooltip>
         </div>
