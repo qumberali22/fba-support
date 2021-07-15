@@ -39,14 +39,25 @@ class JournalGrid extends Component {
   }
 
 
-  formatAmount = (amount) => {
+  formatAmount = (amount, default0 = false) => {
     let value = '';
-    if (amount || amount === 0) {
+    if (default0) {
+      return '0';
+    } else if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
     }
     return value;
   }
+
+  // formatDesfault0Amount = (amount) => {
+  //   let value = '0';
+  //   if (amount || amount === 0) {
+  //     value = round(amount, 2).toFixed(2);
+  //     value = `$${value}`;
+  //   }
+  //   return value;
+  // }
 
   setCreditAdjustment = () => {
     this.setState({ isModalOpen: true, })
@@ -98,7 +109,7 @@ class JournalGrid extends Component {
           headerName: 'Credit Before',
           field: 'credit_before',
           width: 143,
-          cellRenderer: ({ value }) => value ? value : '0'
+          cellRenderer: ({ value }) => value ? value : this.formatAmount(value, true)
         },
         {
           headerName: 'Action',
@@ -141,13 +152,13 @@ class JournalGrid extends Component {
           headerName: 'Credit Changed',
           field: 'credit_used',
           width: 143,
-          cellRenderer: ({ value }) => value ? value : '0'
+          cellRenderer: ({ value }) => value ? value : this.formatAmount(value, true)
         },
         {
           headerName: 'Credit After',
           field: 'credit',
           width: 113,
-          cellRenderer: ({ value }) => value ? value : '0'
+          cellRenderer: ({ value }) => value ? value : this.formatAmount(value, true)
         }
       ]
     },
