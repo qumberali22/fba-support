@@ -235,7 +235,7 @@ class Arrivals extends Component {
                   style={{ float: 'right' }}
                   current={pagination.page}
                   defaultPageSize={pagination.per_page ? pagination.per_page : 25}
-                  pageSizeOptions={['2', '25', '50', '100']}
+                  pageSizeOptions={['25', '50', '100']}
                   showSizeChanger
                   onShowSizeChange={this.onPageSizeChange}
                   showQuickJumper
