@@ -20,8 +20,10 @@ export const ORDER_ITEM_STATES = {
   FULFILLED: 18, //successfully fulfilled to user.
   NON_ORDERABLE: 19, //Order is not orderable
   FULFILLED_BY_VA: 20, //Order marked completed by VA
-  MATCH_NOT_VERIFIED: 21 //match not verified manually
-
+  MATCH_NOT_VERIFIED: 21, //match not verified manually
+  MATCH_VERIFIED: 22, //match verified manually
+  ERROR_IN_ACKNOWLEDGEMENT: 23, //some error occured in acknowledgement
+  ERROR_IN_GET_ASIN: 24 //some error occured in getting asin
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -46,5 +48,8 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   18: "completed by AO",
   19: "Order is not orderable",
   20: "completed by VA",
-  21: "match not verified manually"
+  21: "match not verified manually",
+  22: "match verified manually",
+  23: "some error occured in acknowledgement",
+  24: "some error occured in getting asin"
 };

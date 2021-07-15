@@ -294,17 +294,29 @@ class OrdersGrid extends React.Component {
     getOrders();
   }
   handleChangeRange = (range) => {
-    const { getOrders, resetFilters, addToFilters } = this.props || {};
-    const startDate = range[0].format();
-    const endDate = range[1].format();
-    const data = {
-      field: "processingDate",
-      operator: "equal",
-      value: [startDate, endDate]
+    const { getOrders, resetFilters, addToFilters, setPageNum } = this.props || {};
+    if(range[0] && range[1]) {
+      const startDate = range[0].format();
+      const endDate = range[1].format();
+      const data = {
+        field: "processingDate",
+        operator: "equal",
+        value: [startDate, endDate]
+      }
+      resetFilters();
+      addToFilters(data);
+      getOrders();
+    } else {
+      setPageNum(1);
+      resetFilters();
+      const data = {
+        field: "tab",
+        operator: "equal",
+        value: "Processed"
+      }
+      addToFilters(data);
+      getOrders();
     }
-    resetFilters();
-    addToFilters(data);
-    getOrders();
   }
 
   handleExportOrders = (dates) => {
@@ -312,7 +324,7 @@ class OrdersGrid extends React.Component {
     exportOrders(dates);
   }
   tabsCallback = (key) => {
-    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
     this.setState({ activeTab: key });
     const data = {
       field: "tab",
@@ -320,6 +332,7 @@ class OrdersGrid extends React.Component {
       value: key
     }
     setPageNum(1);
+    resetFilters();
     addToFilters(data);
     getOrders();
   }
@@ -623,6 +636,7 @@ class OrdersGrid extends React.Component {
          closeVAModal={this.closeVAModal}
          markCompleted={markCompleted}
          getOrders={getOrders}
+         activeTab={activeTab}
          activeOrder={activeOrder}
         />
       </div>

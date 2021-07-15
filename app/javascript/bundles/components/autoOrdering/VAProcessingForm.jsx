@@ -9,10 +9,11 @@ class VAModal extends React.Component {
     visible: true,
     formData: {
       cost: 0,
-      quantity: 0,
+      quantity: 1,
       shippingCost: 0,
       promotions: 0,
       tax: 0,
+      orderTotal: 0,
     },
     formFilled: false,
     selectedAddress: null,
@@ -23,7 +24,7 @@ class VAModal extends React.Component {
   }
 
   componentDidUpdate(prevProps) {
-    const { activeOrder } = this.props;
+    const { activeOrder, activeTab } = this.props;
     const { formFilled, formData } = this.state;
 
     if (activeOrder && !formFilled) {
@@ -34,17 +35,30 @@ class VAModal extends React.Component {
       const tax = activeOrder.tax || 0;
       const promotions = activeOrder.promotions || 0;
       const  orderTotal = (cost * quantity) + shippingCost + promotions + tax;
-      setFieldsValue({
-        ...activeOrder,
-        orderTotal
-      });
-      this.setState({
-        formData: {
-        ...formData,
-        ...activeOrder,
-        orderTotal
-        }
-      })
+      if(activeTab === "Processed") {
+        setFieldsValue({
+          ...activeOrder,
+          orderTotal
+        });
+        this.setState({
+          formData: {
+          ...formData,
+          ...activeOrder,
+          orderTotal
+          }
+        })
+      } else {
+        setFieldsValue({
+          ...formData,
+          orderTotal: 0
+        });
+        this.setState({
+          formData: {
+          ...formData,
+          orderTotal: 0
+          }
+        })
+      }
       this.setState({ formFilled: true });
     }
   }

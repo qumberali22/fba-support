@@ -40,48 +40,17 @@ export const getStats = (dates) => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     if (data) {
-      const { stats: statsData } = data || {};
-      const reTryableErrors = [
-        ORDER_ITEM_STATES.LESS_STOCK,
-        ORDER_ITEM_STATES.ITEM_OUT_OF_STOCK,
-        ORDER_ITEM_STATES.OUT_OF_SELLING_QUANTITY_LIMIT,
-        ORDER_ITEM_STATES.PAYMENT_ERROR,
-        ORDER_ITEM_STATES.LOSING_MONEY,
-        ORDER_ITEM_STATES.DELIVERY_DATE_LIMIT_EXCEEDED,
-        ORDER_ITEM_STATES.INTERNAL_SERVER_ERROR,
-        ORDER_ITEM_STATES.SIGN_IN_ERROR,
-        ORDER_ITEM_STATES.MATCH_NOT_FOUND,
-        ORDER_ITEM_STATES.NO_BILLING_ADDRESS,
-        ORDER_ITEM_STATES.SQS_ERROR,
-        ORDER_ITEM_STATES.OTHER_ERROR
-      ];
-      let totalCount = 0;
-      let retryableCount = 0;
-      let pushedToAoCount = 0;
-      let fulfilledCount = 0;
-      let asinNotfoundCount = 0;
-      let errorCount = 0;
-      statsData.forEach(element => {
-        totalCount += parseInt(element.count);
-        if(reTryableErrors.includes(element.aoStatus)){
-          retryableCount += parseInt(element.count);
-        } else if( element.aoStatus === ORDER_ITEM_STATES.PUSHED_TO_AO){
-          pushedToAoCount += parseInt(element.count);
-        } else if(element.aoStatus === ORDER_ITEM_STATES.FULFILLED) {
-          fulfilledCount += parseInt(element.count);
-        } else if(element.aoStatus === ORDER_ITEM_STATES.MATCH_NOT_FOUND) {
-          asinNotfoundCount += parseInt(element.count);
-        } else {
-          errorCount += parseInt(element.count);
-        }
-      });
+      const { stats: dataStats } = data || {};
       const stats = [
-        {name: "Total Orders", value: totalCount},
-        {name: "Retryable", value: retryableCount},
-        {name: "Pushed To AO", value: pushedToAoCount},
-        {name: "Fulfilled", value: fulfilledCount},
-        {name: "Asin Not Found", value: asinNotfoundCount},
-        {name: "Errors", value: errorCount}
+        {name: "Total Orders", value: dataStats.total},
+        {name: "New Orders", value: dataStats.new},
+        {name: "Verify Match", value: dataStats.verifyMatch},
+        {name: "Retryable", value: dataStats.inQueue},
+        {name: "Fulfilled", value: dataStats.processed},
+        {name: "Shipped", value: dataStats.shipped},
+        {name: "Cancelled", value: dataStats.cancelled},
+        {name: "Refunded", value: dataStats.refunded},
+        {name: "Errors", value: dataStats.issue}
       ]
       return dispatch({ type: 'FETCHING_STATS_SUCCESS', payload: { stats } });
     }
