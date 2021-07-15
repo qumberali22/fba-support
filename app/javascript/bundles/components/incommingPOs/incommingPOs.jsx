@@ -300,15 +300,12 @@ class IncommingPosComponent extends Component {
                   />
                 </Button>
               </Tooltip>,
-
               <Select
                 key='1'
                 style={{ width: '18rem', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
-                getPopupContainer={trigger => trigger.parentNode}
                 allowClear
-                getPopupContainer={trigger => trigger.parentNode}
               >
                 {
                   addresses.map((item) => {
@@ -321,7 +318,7 @@ class IncommingPosComponent extends Component {
               </Select>,
               <Select
                 key="3"
-                style={{ width: '18rem', marginRight: 5 }}
+                style={{ width: 180, marginRight: 5 }}
                 allowClear
                 showSearch
                 optionFilterProp="label"
@@ -330,7 +327,6 @@ class IncommingPosComponent extends Component {
               >
                 {usersList}
               </Select>,
-
               <Input
                 suffix={
                   <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo/InvoiceNo">
@@ -377,7 +373,7 @@ class IncommingPosComponent extends Component {
                   style={{ float: 'right' }}
                   current={pagination.page}
                   defaultPageSize={pagination.per_page ? pagination.per_page : 25}
-                  pageSizeOptions={['25', '50', '100']}
+                  pageSizeOptions={['2', '25', '50', '100']}
                   showSizeChanger
                   onShowSizeChange={this.onPageSizeChange}
                   showQuickJumper
