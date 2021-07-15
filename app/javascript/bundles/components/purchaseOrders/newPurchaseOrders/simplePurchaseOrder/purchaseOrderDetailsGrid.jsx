@@ -56,7 +56,7 @@ class Grid extends React.Component {
 
   state = {
     tag: '',
-    message: ''
+    message: '',
   }
 
   componentDidMount() {
@@ -1255,6 +1255,7 @@ class Grid extends React.Component {
                           optionFilterProp='children'
                           showSearch
                           style={{ width: '80%' }}
+                          disabled={(this.state.tag === 'Existing PO' && !this.state.message)}
                           onChange={this.selectVendorAddress}>
                           {vendorAddressList}
                         </Select>
@@ -1270,6 +1271,7 @@ class Grid extends React.Component {
                           optionFilterProp='children'
                           showSearch
                           style={{ width: '80%' }}
+                          disabled={(this.state.tag === 'Existing PO' && !this.state.message)}
                           onChange={this.selectCompanyAddress}>
                           {companyAddressList}
                         </Select>
@@ -1400,14 +1402,16 @@ class Grid extends React.Component {
               </div> :
               <div>
                 <Checkbox defaultChecked={true} onChange={(e) => { this.setState({ sendEmail: e.target.checked }) }}>Send Purchase Order Confirmation Email?</Checkbox>
-                <Button
-                  style={{ marginRight: '20px' }}
-                  disabled={this.state.message}
-                  type='primary'
-                  loading={fetching}
-                  onClick={this.handleConfirm}>
-                  {fetching ? 'Confirming' : 'Confirm'}
-                </Button>
+                <Tooltip title={this.state.message ? "This PO # belongs to different vendor.You can only add PO# of same vendor" : ""}>
+                  <Button
+                    style={{ marginRight: '20px' }}
+                    disabled={this.state.message}
+                    type='primary'
+                    loading={fetching}
+                    onClick={this.handleConfirm}>
+                    {fetching ? 'Confirming' : 'Confirm'}
+                  </Button>
+                </Tooltip>
               </div>
         }
       </div>
