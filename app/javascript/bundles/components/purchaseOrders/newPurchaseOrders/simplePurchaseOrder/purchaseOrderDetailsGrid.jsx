@@ -1248,7 +1248,13 @@ class Grid extends React.Component {
                           {vendorAddressList}
                         </Select>
                         <Tooltip title='Add a new Vendor Address'>
-                          <Button onClick={() => this.setState({ isModalForVendorAddressVisible: true })} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                          <Button
+                            onClick={() => this.setState({ isModalForVendorAddressVisible: true })}
+                            style={{ marginLeft: 5 }}
+                            type='primary'
+                            icon='plus'
+                            disabled={this.state.tag === 'Existing PO' && !this.state.poNameErrorMessage}
+                          ></Button>
                         </Tooltip>
                       </Col>
                       <Col span={16}>
@@ -1266,7 +1272,13 @@ class Grid extends React.Component {
                         {!appWarehouses
                           ? (
                             <Tooltip title='Add a new warehouse Address'>
-                              <Button onClick={() => this.setState({ isModalForCompanyAddressVisible: true })} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                              <Button
+                                onClick={() => this.setState({ isModalForCompanyAddressVisible: true })}
+                                style={{ marginLeft: 5 }}
+                                type='primary'
+                                icon='plus'
+                                disabled={(this.state.tag === 'Existing PO' && !this.state.poNameErrorMessage)}
+                              ></Button>
                             </Tooltip>
                           )
                           : null}
