@@ -1390,7 +1390,7 @@ class Grid extends React.Component {
               </div> :
               <div>
                 <Checkbox defaultChecked={true} onChange={(e) => { this.setState({ sendEmail: e.target.checked }) }}>Send Purchase Order Confirmation Email?</Checkbox>
-                <Tooltip title={this.state.poNameErrorMessage ? "This PO # belongs to different vendor.You can only add PO# of same vendor" : ""}>
+                <Tooltip title={this.state.poNameErrorMessage ? "This PO # belongs to different vendor, you can only add to existing PO of same vendor." : ""}>
                   <Button
                     style={{ marginRight: '20px' }}
                     disabled={this.state.poNameErrorMessage}
