@@ -297,7 +297,7 @@ class UploadForm extends React.Component {
         return (
           <Group>
             {
-              (listing_status === 'pending' || is_match_valid == false) ? null :
+              (listing_status === 'SUCCESS' && is_match_valid == true) ?
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"
@@ -305,7 +305,7 @@ class UploadForm extends React.Component {
                   >
                     <Icon type='delete' />
                   </Button>
-                </Tooltip>
+                </Tooltip> : null
             }
           </Group>
         )
