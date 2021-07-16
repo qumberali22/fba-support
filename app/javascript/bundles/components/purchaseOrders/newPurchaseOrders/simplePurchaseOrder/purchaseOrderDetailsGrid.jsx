@@ -11,7 +11,6 @@ import FeedJobModal from './FeedJobModal.jsx';
 
 import { exportAsXlsx } from '../../../../actions/utils/export';
 import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
-import { _ } from "ag-grid-community";
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -56,7 +55,7 @@ class Grid extends React.Component {
 
   state = {
     tag: '',
-    message: '',
+    poNameErrorMessage: '',
   }
 
   componentDidMount() {
@@ -957,6 +956,7 @@ class Grid extends React.Component {
       const hold_for_pictures = holdForPictureIdList.includes(id)
       return { id, hold_for_pictures };
     });
+
     createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({ payload }) => {
       const { success } = payload;
       if (success) {
@@ -1095,30 +1095,18 @@ class Grid extends React.Component {
     });
   };
 
-  // poNameHandler = ({ target: { value } }) => {
-  //   const { setPoName } = this.props;
-  //   if (value.trim() == '' || value == null) {
-  //     notification.error({
-  //       message: 'Validation',
-  //       description: 'Please Enter valid value for PO #',
-  //       top: 65
-  //     })
-  //   } else {
-  //     setPoName(value)
-  //   }
-  // }
-
   poNameHandler = _.debounce(({ target: { value } }) => {
-    const { validatePoCode, vendor } = this.props;
+    const { validatePoCode, vendor, setPoName } = this.props;
     const { id, file_as_po_name } = vendor || {};
+    setPoName(value);
     if (vendor) {
       validatePoCode(id, value).then((res) => {
         const { tag, message, success, error } = res || {}
         if (success) {
-          this.setState({ tag, message: '' });
+          this.setState({ tag, poNameErrorMessage: '' });
         } else {
           const { tag, message } = error || {};
-          this.setState({ tag, message })
+          this.setState({ tag, poNameErrorMessage: message })
         }
       })
     }
@@ -1202,7 +1190,7 @@ class Grid extends React.Component {
           style={{ marginTop: '55px' }}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
-            this.setState({ tag: 'New PO', message: '' })
+            this.setState({ tag: 'New PO', poNameErrorMessage: '' })
             this.clearLocalState();
             clearValidatedOrderItems();
             clearSelectedItems();
@@ -1224,7 +1212,7 @@ class Grid extends React.Component {
                       <Col span={8}>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <h5>PO #:</h5>
-                          <Tag color={this.state.message ? 'red' : 'green'} >{this.state.tag ? this.state.tag : null}</Tag>
+                          <Tag color={this.state.poNameErrorMessage ? 'red' : 'green'} >{this.state.tag ? this.state.tag : null}</Tag>
                         </div>
                         <Input
                           placeholder="PO #"
@@ -1255,7 +1243,7 @@ class Grid extends React.Component {
                           optionFilterProp='children'
                           showSearch
                           style={{ width: '80%' }}
-                          disabled={(this.state.tag === 'Existing PO' && !this.state.message)}
+                          disabled={(this.state.tag === 'Existing PO' && !this.state.poNameErrorMessage)}
                           onChange={this.selectVendorAddress}>
                           {vendorAddressList}
                         </Select>
@@ -1271,7 +1259,7 @@ class Grid extends React.Component {
                           optionFilterProp='children'
                           showSearch
                           style={{ width: '80%' }}
-                          disabled={(this.state.tag === 'Existing PO' && !this.state.message)}
+                          disabled={(this.state.tag === 'Existing PO' && !this.state.poNameErrorMessage)}
                           onChange={this.selectCompanyAddress}>
                           {companyAddressList}
                         </Select>
@@ -1402,10 +1390,10 @@ class Grid extends React.Component {
               </div> :
               <div>
                 <Checkbox defaultChecked={true} onChange={(e) => { this.setState({ sendEmail: e.target.checked }) }}>Send Purchase Order Confirmation Email?</Checkbox>
-                <Tooltip title={this.state.message ? "This PO # belongs to different vendor.You can only add PO# of same vendor" : ""}>
+                <Tooltip title={this.state.poNameErrorMessage ? "This PO # belongs to different vendor.You can only add PO# of same vendor" : ""}>
                   <Button
                     style={{ marginRight: '20px' }}
-                    disabled={this.state.message}
+                    disabled={this.state.poNameErrorMessage}
                     type='primary'
                     loading={fetching}
                     onClick={this.handleConfirm}>
