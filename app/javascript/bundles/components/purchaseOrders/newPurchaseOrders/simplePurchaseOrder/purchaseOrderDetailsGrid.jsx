@@ -957,6 +957,7 @@ class Grid extends React.Component {
       const hold_for_pictures = holdForPictureIdList.includes(id)
       return { id, hold_for_pictures };
     });
+
     createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({ payload }) => {
       const { success } = payload;
       if (success) {
@@ -1095,22 +1096,10 @@ class Grid extends React.Component {
     });
   };
 
-  // poNameHandler = ({ target: { value } }) => {
-  //   const { setPoName } = this.props;
-  //   if (value.trim() == '' || value == null) {
-  //     notification.error({
-  //       message: 'Validation',
-  //       description: 'Please Enter valid value for PO #',
-  //       top: 65
-  //     })
-  //   } else {
-  //     setPoName(value)
-  //   }
-  // }
-
   poNameHandler = _.debounce(({ target: { value } }) => {
-    const { validatePoCode, vendor } = this.props;
+    const { validatePoCode, vendor, setPoName } = this.props;
     const { id, file_as_po_name } = vendor || {};
+    setPoName(value);
     if (vendor) {
       validatePoCode(id, value).then((res) => {
         const { tag, message, success, error } = res || {}
