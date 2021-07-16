@@ -343,6 +343,7 @@ class Grid extends React.Component {
           <Select
             showSearch
             optionFilterProp="label"
+            getPopupContainer={trigger => trigger.parentNode}
             loading={fetchingUsers}
             key='affiliate_manager'
             style={{ width: '200px', marginRight: 5, height: '30px' }}
@@ -462,6 +463,7 @@ class Grid extends React.Component {
                 <Select
                   loading={fetchingUsers}
                   placeholder="Select a User"
+                  getPopupContainer={trigger => trigger.parentNode}
                   showSearch
                   optionFilterProp="label"
                   allowClear={true}
@@ -497,7 +499,7 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
-                  {/* <Popconfirm
+                  <Popconfirm
                     title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
                     onConfirm={regeneratePreviousMonthInvoices}
                     placement='left'
@@ -505,13 +507,13 @@ class Grid extends React.Component {
                     cancelText='No'
                     disabled={!isRegenerateInvoice}>
                     <Button
-                      disabled={true}
-                      //disabled={!isRegenerateInvoice}
+                      // disabled={true}
+                      disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
                   </Button>
-                  </Popconfirm> */}
+                  </Popconfirm>
                 </div>
               </div>
             </div>

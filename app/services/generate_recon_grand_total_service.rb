@@ -36,13 +36,13 @@ class GenerateReconGrandTotalService
           "PO date" => pending_po_index.created_at,
           "PO#" => pending_po_index.po_code || "N/A",
           "VENDOR" => pending_po_index.vendor.name,
-          "CC CHARGE" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.credit_charge },
+          "CC CHARGE" => pending_po_index.credit_charge,
           "Total SHIPPED Units" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units },
           "Shipped Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.shipped_to_amz_in_units * pending_po.cost}}",
           "Total RECEIVED Units @ AMAZON" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units },
           "Amazon Total" => "$#{pending_po_index.pending_pos.sum{ |pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}}",
           "SHIPMENTS" => shipments.size > 0 ? shipments : "N/A",
-          "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.amazon_credit }
+          "AMAZON CREDIT" => pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_f }
         }.values), widths: [:auto, :auto, :auto, :auto, :auto, :auto, :auto, :auto, 50, :auto]
       end
     end

@@ -82,7 +82,7 @@ class Grid extends React.Component {
     const fieldsData = {
       strategyName: hashFromBackend.name
     };
-    
+
     // Competition
     this.setState({ strategyType: hashFromBackend.competitionType });
     // if(hashFromBackend.competitionType === 'onlyBuyBox') {
@@ -278,11 +278,11 @@ class Grid extends React.Component {
         this.setState({ extremeSectionOnlySeller: hashFromBackend.ifYouAreOnlySeller });
       }
     }
-    
+
     // Min Max Pricing Section
     if (hashFromBackend.minMaxPricing) {
       this.setState({ profitType: hashFromBackend.minMaxPricing.profitType });
-      if(hashFromBackend.minMaxPricing.profitType !== 'manualPricing') {
+      if (hashFromBackend.minMaxPricing.profitType !== 'manualPricing') {
         fieldsData.minimumProfit = hashFromBackend.minMaxPricing.minimumProfit;
         fieldsData.maximumProfit = hashFromBackend.minMaxPricing.maximumProfit;
         fieldsData.fixedFee = hashFromBackend.minMaxPricing.fixedFee;
@@ -329,12 +329,12 @@ class Grid extends React.Component {
     if (profitType === 'manualPricing') {
       modifiedValues.minimumProfit = null;
       modifiedValues.maximumProfit = null;
-    // } else if (profitType === 'roiPercentage' || profitType === 'profitMargin') {
-    //   modifiedValues.minMaxPricingOperator = '%';
-    //   modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
-    //   modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
+      // } else if (profitType === 'roiPercentage' || profitType === 'profitMargin') {
+      //   modifiedValues.minMaxPricingOperator = '%';
+      //   modifiedValues.minimumProfit = parseFloat(values.minimumProfit);
+      //   modifiedValues.maximumProfit = parseFloat(values.maximumProfit);
     } else {
-      const { minimumProfit, maximumProfit , fixedFee } = values;
+      const { minimumProfit, maximumProfit, fixedFee } = values;
       modifiedValues.minMaxPricingOperator = '%';
       modifiedValues.minimumProfit = parseFloat(minimumProfit);
       modifiedValues.maximumProfit = parseFloat(maximumProfit);
@@ -346,11 +346,11 @@ class Grid extends React.Component {
     } else {
       modifiedValues.assignAllProduct = false;
     }
-    
-    return modifiedValues;    
+
+    return modifiedValues;
   }
 
-  generateHashForBackend  = (values) => {
+  generateHashForBackend = (values) => {
     const hashForBackend = {
       userId: this.props.currentUser.id,
       // companyId: this.props.currentUser.company_id,
@@ -568,7 +568,7 @@ class Grid extends React.Component {
 
   getStepState = (stepNo) => {
     const { currentStep } = this.state;
-    if(stepNo === currentStep) {
+    if (stepNo === currentStep) {
       return 'process'
     } else if (stepNo > currentStep) {
       return 'wait'
@@ -592,7 +592,7 @@ class Grid extends React.Component {
   isNumberValidator = (rule, value, callback) => {
     if (value && isNaN(value)) {
       callback('Please enter a number!');
-    } else if(!value){
+    } else if (!value) {
       callback('Please enter a number!');
     }
     callback();
@@ -633,7 +633,7 @@ class Grid extends React.Component {
       return className;
     }
   }
-  
+
   resetFormState = () => {
     this.setState({
       currentStep: 0,
@@ -672,34 +672,34 @@ class Grid extends React.Component {
     e.preventDefault();
     // const isStep5Valid = this.onStep5();
     // if (isStep5Valid) {
-      this.setState({ disableDone: true });
+    this.setState({ disableDone: true });
 
-      const { form, updateStrategy } = this.props;
-      form.validateFieldsAndScroll((err, values) => {
-        if (!err) {
-          const modifiedValues = this.prepareValuesForHashGenerator(values);
-          const hashForBackend = this.generateHashForBackend(modifiedValues);
-          loading = true;
-          
-          updateStrategy(hashForBackend)
-            .then((move) => {
-              this.setState({ disableDone: false });
-              if (move.type != 'UPDATE_STRATEGY_FAILED') {
-                window.location.assign('/react/reprice/strategies');
-                // form.resetFields();
-                // this.resetFormState();
-              }
-              else {
-                loading = false;
-                this.setState((state) => ({ ...state }));
-              }
+    const { form, updateStrategy } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const modifiedValues = this.prepareValuesForHashGenerator(values);
+        const hashForBackend = this.generateHashForBackend(modifiedValues);
+        loading = true;
 
-            })
-            .catch(() => {
-              this.setState({ disableDone: false });
-            });
-        }
-      });
+        updateStrategy(hashForBackend)
+          .then((move) => {
+            this.setState({ disableDone: false });
+            if (move.type != 'UPDATE_STRATEGY_FAILED') {
+              window.location.assign('/react/reprice/strategies');
+              // form.resetFields();
+              // this.resetFormState();
+            }
+            else {
+              loading = false;
+              this.setState((state) => ({ ...state }));
+            }
+
+          })
+          .catch(() => {
+            this.setState({ disableDone: false });
+          });
+      }
+    });
     // }
   }
 
@@ -709,31 +709,31 @@ class Grid extends React.Component {
     this.setState({ disableDone: true });
     // const isStep5Valid = this.onStep5();
     // if (isStep5Valid) {
-      const { form } = this.props;
-      form.validateFieldsAndScroll((err, values) => {
-        if (!err) {
-          const modifiedValues = this.prepareValuesForHashGenerator(values);
-          const hashForBackend = this.generateHashForBackend(modifiedValues);
+    const { form } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const modifiedValues = this.prepareValuesForHashGenerator(values);
+        const hashForBackend = this.generateHashForBackend(modifiedValues);
 
-          this.props.addStrategy(hashForBackend)
-            .then((move) => {
-              loading = true;
-              this.setState({ disableDone: false });
-              if (move.type !== 'ADD_STRATEGY_FAILED') {
-                window.location.assign('/react/reprice/strategies');
-                // form.resetFields();
-                // this.resetFormState();
-              } else {
-                loading = false;
-              }
-            })
-            .catch(() => {
-              this.setState({ disableDone: false });
-            });
-        } else {
-          console.log(err);
-        }
-      });
+        this.props.addStrategy(hashForBackend)
+          .then((move) => {
+            loading = true;
+            this.setState({ disableDone: false });
+            if (move.type !== 'ADD_STRATEGY_FAILED') {
+              window.location.assign('/react/reprice/strategies');
+              // form.resetFields();
+              // this.resetFormState();
+            } else {
+              loading = false;
+            }
+          })
+          .catch(() => {
+            this.setState({ disableDone: false });
+          });
+      } else {
+        console.log(err);
+      }
+    });
     // }
   }
 
@@ -754,7 +754,7 @@ class Grid extends React.Component {
       maximumSellPrice: round(maximumPrice, 2)
     };
   }
-x
+  x
   calculateMinMaxByProfitMargin = ({ operator, minimumProfit, maximumProfit, costPrice, fee }) => {
     let { feePercentage } = fee;
     feePercentage = (feePercentage * 0.01);
@@ -838,8 +838,8 @@ x
       let { costPrice, bundleQuantity, fee } = productForMinMaxPricing;
       costPrice = (costPrice * (bundleQuantity || 1)); //Bundle Cost
       costPrice = costPrice + (minMaxParams.fixedFee || 0); //Bundle Cost + Fixed Fees
-      let result = {};      
-      
+      let result = {};
+
       switch (this.state.profitType) {
         case 'roiPercentage':
           result = this.calculateMinMaxByROI({
@@ -905,7 +905,7 @@ x
       'noCompetitorPriceValue',
       'offerBelowYourMinimumPriceValue',
       'offerAboveYourMaximumPriceValue'
-    ],(err, values) => {
+    ], (err, values) => {
       if (!err) {
         this.setState({
           currentStep: currentStep + 1,
@@ -1042,24 +1042,24 @@ x
 
     return (
       <div style={{ height: '100%', overflowY: 'auto' }}>
-      <Spin
-        style={{ color: 'red', fontSize: 16 }}
-        tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
-        spinning={showSyncSpin}
-        indicator={<div style={{margin: '-60px'}} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
-      >
-        <div style={{ height: '100%' }}>
-        <Spin spinning={this.state.allShown || loading} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
-          <PageHeader
-            style={{ height: '54px' }}
-            title='Strategy'
-            onBack={() => window.history.back()}
-          />
-          <Card>
-            <div>
-              <Steps>
-                  <Step status={this.getStepState(0)}/>
-                  <Step status={this.getStepState(1)}/>
+        <Spin
+          style={{ color: 'red', fontSize: 16 }}
+          tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
+          spinning={showSyncSpin}
+          indicator={<div style={{ margin: '-60px' }} ><Icon type="info-circle" style={{ fontSize: 60, color: 'red' }} /></div>}
+        >
+          <div style={{ height: '100%' }}>
+            <Spin spinning={this.state.allShown || loading} tip="Loading..." indicator={<Icon type="loading" style={{ fontSize: 24 }} spin />}>
+              <PageHeader
+                style={{ height: '54px' }}
+                title='Strategy'
+                onBack={() => window.history.back()}
+              />
+              <Card>
+                <div>
+                  <Steps>
+                    <Step status={this.getStepState(0)} />
+                    <Step status={this.getStepState(1)} />
                     {!['binarySearch', 'algVersionII'].includes(this.state.strategyType)
                       && <Step status={this.getStepState(2)} />}
 
@@ -1068,425 +1068,425 @@ x
                     <Step status={this.getStepState(4)} />
                     <Step status={this.getStepState(5)} />
                   </Steps>
-              {/* 
+                  {/* 
               <div className="steps complete">1</div>
               <div className="steps active">2</div>
               <div className="steps">3</div>
               <div className="steps">4</div>
               <div className="steps">5</div>
                */}
-            </div>
-          </Card>
-          <div style={{height:'calc(100% - 138px)', textAlign: 'center'}}>
-            <div id="page-content-wrapper">
-              <div className="main-content">
-                
-                <div className="step-1"  style={ (currentStep === 0 || this.state.allShown) ? {} : { display: 'none' }}>
-                  <div className="main-icon">
-                    <img src={require("../../../../assets/images/repricer/strategy-icon.svg")} alt="Strategy Name"/>
-                  </div>
-                  <div className="icon-title pb-4">What’s your strategy name?</div>
-                  <div className="content-wrapper">
-                    <div className="grey-section">
-                    {getFieldDecorator('strategyName', {
-                      rules: [
-                        {
-                          required: true,
-                          message: 'Please input Strategy Name!',
-                        }
-                      ],
-                      initialValue: ''
-                    })(<input type="text" className="form-control input-error" id="" placeholder="Strategy Name" style={this.state.strategyNameError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} /*ref={this.strategyNameRef}*/ />)}
-                    </div>
-                    <div className="btn-section">
-                      <a href="#" className="btn btn-primary" onClick={() => this.step1To2()}>Continue</a>
-                    </div>
-                  </div>
                 </div>
+              </Card>
+              <div style={{ height: 'calc(100% - 138px)', textAlign: 'center' }}>
+                <div id="page-content-wrapper">
+                  <div className="main-content">
 
-                <div className="step-2" style={ (currentStep === 1 || this.state.allShown) ? {} : { display: 'none' }}>
-                  <div className="main-icon">
-                    <img src={require("../../../../assets/images/repricer/strategy-selection.svg")} alt="Strategy Selection"/>
-                  </div>
-                  <div className="icon-title">Let's Select Strategy to Get You Win</div>
-                  <div className="description">
-                    Select any of these prepared special for you strategies to compare against vendors.
-                    Optionally, you can define minimum and maximum price for listings assigned to this strategy.
-                  </div>
-                  <div className="let-thumbnail">
-                    <div className="box-section">
-                      <div className="wrap ML">
-                        <div className="top-title" style={{ color: 'black' }}>OUR RECOMENDATION</div>
-                        <div className="box" onClick={() => this.setState({ strategyType: 'binarySearch' })} style={(strategyType === 'binarySearch') ? activeBoxStyle : {}} >
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/ML.svg")}/></div>
-                          <div className="text-wrapper" style={{ opacity: 1 }}>
-                            <div className="title">Machine Learning (Aggressive)</div>
-                            <div className="sub-heading">The algorithm will go aggressively down to a minimum price to achieve buy box and then in minimal steps will reach the highest profitable point.</div>
-                          </div>
-                        </div>
+                    <div className="step-1" style={(currentStep === 0 || this.state.allShown) ? {} : { display: 'none' }}>
+                      <div className="main-icon">
+                        <img src={require("../../../../assets/images/repricer/strategy-icon.svg")} alt="Strategy Name" />
                       </div>
-                      <div className="wrap FV">
-                        <div className="top-title" style={{ color: 'black' }}>Best Choice</div>
-                        <div className="box" onClick={() => this.setState({ strategyType: 'algVersionII' })} style={(strategyType === 'algVersionII') ? activeBoxStyle : {}} >
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/FV.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="title">Machine Learning</div>
-                            <div className="sub-heading">The algorithm will keep going down by a percentage of price until to achieve a buy box and then keep raising once have a buy box</div>
-                          </div>
+                      <div className="icon-title pb-4">What’s your strategy name?</div>
+                      <div className="content-wrapper">
+                        <div className="grey-section">
+                          {getFieldDecorator('strategyName', {
+                            rules: [
+                              {
+                                required: true,
+                                message: 'Please input Strategy Name!',
+                              }
+                            ],
+                            initialValue: ''
+                          })(<input type="text" className="form-control input-error" id="" placeholder="Strategy Name" style={this.state.strategyNameError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} /*ref={this.strategyNameRef}*/ />)}
                         </div>
-                      </div>
-                      <div className="wrap BB">
-                        <div className="top-title">CUSTOMERS SELECTION</div>
-                        <div className="box" onClick={() => this.setState({ strategyType: 'onlyBuyBox' })} style={(strategyType === 'onlyBuyBox') ? activeBoxStyle : {}} >
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/BB.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="title">Buy Box Strategy</div>
-                            <div className="sub-heading"> Direct Buy Box Competition</div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="wrap LP">
-                        <div className="top-title">CUSTOMERS SELECTION</div>
-                        <div className="top-title d-none d-lg-block"></div>
-                        <div className="box" onClick={() => this.setState({ strategyType: 'onlyLowest' })} style={(strategyType === 'onlyLowest') ? activeBoxStyle : {}}>
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/LP.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="title">Low Price</div>
-                            <div className="sub-heading">Competition with Cheapest Products</div>
-                          </div>
+                        <div className="btn-section">
+                          <a href="#" className="btn btn-primary" onClick={() => this.step1To2()}>Continue</a>
                         </div>
                       </div>
                     </div>
-                    <div className="btn-section">
-                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>Go back</a>
-                      <a href="#" className="btn btn-primary" onClick={() => this.step2To3()}>Continue</a>
+
+                    <div className="step-2" style={(currentStep === 1 || this.state.allShown) ? {} : { display: 'none' }}>
+                      <div className="main-icon">
+                        <img src={require("../../../../assets/images/repricer/strategy-selection.svg")} alt="Strategy Selection" />
+                      </div>
+                      <div className="icon-title">Let's Select Strategy to Get You Win</div>
+                      <div className="description">
+                        Select any of these prepared special for you strategies to compare against vendors.
+                        Optionally, you can define minimum and maximum price for listings assigned to this strategy.
+                  </div>
+                      <div className="let-thumbnail">
+                        <div className="box-section">
+                          <div className="wrap ML">
+                            <div className="top-title" style={{ color: 'black' }}>OUR RECOMENDATION</div>
+                            <div className="box" onClick={() => this.setState({ strategyType: 'binarySearch' })} style={(strategyType === 'binarySearch') ? activeBoxStyle : {}} >
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/ML.svg")} /></div>
+                              <div className="text-wrapper" style={{ opacity: 1 }}>
+                                <div className="title">Machine Learning (Aggressive)</div>
+                                <div className="sub-heading">The algorithm will go aggressively down to a minimum price to achieve buy box and then in minimal steps will reach the highest profitable point.</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="wrap FV">
+                            <div className="top-title" style={{ color: 'black' }}>Best Choice</div>
+                            <div className="box" onClick={() => this.setState({ strategyType: 'algVersionII' })} style={(strategyType === 'algVersionII') ? activeBoxStyle : {}} >
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/FV.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="title">Machine Learning</div>
+                                <div className="sub-heading">The algorithm will keep going down by a percentage of price until to achieve a buy box and then keep raising once have a buy box</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="wrap BB">
+                            <div className="top-title">CUSTOMERS SELECTION</div>
+                            <div className="box" onClick={() => this.setState({ strategyType: 'onlyBuyBox' })} style={(strategyType === 'onlyBuyBox') ? activeBoxStyle : {}} >
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/BB.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="title">Buy Box Strategy</div>
+                                <div className="sub-heading"> Direct Buy Box Competition</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="wrap LP">
+                            <div className="top-title">CUSTOMERS SELECTION</div>
+                            <div className="top-title d-none d-lg-block"></div>
+                            <div className="box" onClick={() => this.setState({ strategyType: 'onlyLowest' })} style={(strategyType === 'onlyLowest') ? activeBoxStyle : {}}>
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/LP.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="title">Low Price</div>
+                                <div className="sub-heading">Competition with Cheapest Products</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="btn-section">
+                          <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>Go back</a>
+                          <a href="#" className="btn btn-primary" onClick={() => this.step2To3()}>Continue</a>
+                        </div>
+                      </div>
                     </div>
+
+                    <div className="step-3" style={(currentStep === 2 || this.state.allShown) ? {} : { display: 'none' }}>
+                      <div className="main-icon">
+                        <img src={require("../../../../assets/images/repricer/startegy-box.svg")} alt="Strategy Box" />
+                      </div>
+                      <div className="icon-title">Customize your strategy for the Buy Box</div>
+                      <div className="description">
+                        Edit your settings to allow Sales.Support to get in the Buy Box.
                   </div>
-                </div>
-
-                <div className="step-3" style={ (currentStep === 2 || this.state.allShown) ? {} : { display: 'none' }}>
-                  <div className="main-icon">
-                    <img src={require("../../../../assets/images/repricer/startegy-box.svg")} alt="Strategy Box"/>
-                  </div>
-                  <div className="icon-title">Customize your strategy for the Buy Box</div>
-                  <div className="description">
-                    Edit your settings to allow Sales.Support to get in the Buy Box.
-                  </div>
-                  <div className="content-wrapper">
-                    <div className="grey-section">
-                      <form action="" className='form' style={{ textAlign: 'left' }} >
-                        <label htmlFor="">Price against the competitor</label>
-                        <div className="select-wrapper">
-                          {getFieldDecorator('defaultRepricingStrategy', {
-                            initialValue: '-',
-                          })(
-                            <Select onChange={(value) => this.setState({ defaultCompetitorFieldFlag: (value === '=') ? false : true })}>
-                              <Option value="+" key="+">Price Above</Option>
-                              <Option value="-" key="-">Price Below</Option>
-                              <Option value="=" key="=">Price Match</Option>
-                            </Select>
-                          )}
-                          <div className="dollor-drop" style={this.state.defaultCompetitorFieldFlag ? {} : { display: 'none' }}>
-                            <div className="price-select">
-                              {getFieldDecorator('defaultRepricingUnit', {
-                                initialValue: '$',
+                      <div className="content-wrapper">
+                        <div className="grey-section">
+                          <form action="" className='form' style={{ textAlign: 'left' }} >
+                            <label htmlFor="">Price against the competitor</label>
+                            <div className="select-wrapper">
+                              {getFieldDecorator('defaultRepricingStrategy', {
+                                initialValue: '-',
                               })(
-                                <select className="selectpicker" style={{ display: 'flex !important' }} >
-                                  <option value="$">$</option>
-                                  <option value="%">%</option>
-                                </select>
+                                <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ defaultCompetitorFieldFlag: (value === '=') ? false : true })}>
+                                  <Option value="+" key="+">Price Above</Option>
+                                  <Option value="-" key="-">Price Below</Option>
+                                  <Option value="=" key="=">Price Match</Option>
+                                </Select>
                               )}
-                            </div>
-                            <div className="form-group">
-                              {getFieldDecorator('defaultRepricingValue', {
-                                rules: [{
-                                  required: true,
-                                //   validator: this.isNumberValidator,
-                                }],
-                                initialValue: 0.01
-                              })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputDefaultCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="price-differntly-wrapper">
-                          <div className="price-toggle">
-                            <div className="price-tile">Price differently against Amazon</div>
-                            <Switch checked={this.state.competeDifferentlyWithAmazon} onChange={(value) => this.setState({ competeDifferentlyWithAmazon: value })} />
-                          </div>
-                        </div>
-                        <div className="select-wrapper" style= { this.state.competeDifferentlyWithAmazon ? {} : { display: 'none' }}>
-                          {getFieldDecorator('amazonRepricingStrategy', {
-                            initialValue: '-',
-                          })(
-                            <Select onChange={(value) => this.setState({ amazonCompetitorFieldFlag: (value === '=') ? false : true })}>
-                              <Option value="+" key="+">Price Above</Option>
-                              <Option value="-" key="-">Price Below</Option>
-                              <Option value="=" key="=">Price Match</Option>
-                            </Select>
-                          )}
-                          <div className="dollor-drop" style={this.state.amazonCompetitorFieldFlag ? {} : { display: 'none' }}>
-                            <div className="price-select">
-                              {getFieldDecorator('amazonRepricingUnit', {
-                                initialValue: '$',
-                              })(
-                                <select className="selectpicker">
-                                  <option value="$">$</option>
-                                  <option value="%">%</option>
-                                </select>
-                              )}
-                            </div>
-                          <div className="form-group">
-                            {getFieldDecorator('amazonRepricingValue', {
-                                rules: [{
-                                  required: true,
-                                //   validator: this.isNumberValidator,
-                                }],
-                              initialValue: 0.01
-                            })(
-                              <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAmazonCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                            )}
-                          </div>
-                          </div>
-                        </div>
-
-                        <div className="price-differntly-wrapper">
-                          <div className="price-toggle">
-                            <div className="price-tile">Price differently against FBA</div>
-                            <Switch checked={this.state.competeDifferentlyWithFBA} onChange={(value) => this.setState({ competeDifferentlyWithFBA: value })} />
-                          </div>
-                        </div>
-                        <div className="select-wrapper" style= { this.state.competeDifferentlyWithFBA ? {} : { display: 'none' }}>
-                          {getFieldDecorator('fbaRepricingStrategy', {
-                            initialValue: '-',
-                          })(
-                            <Select onChange={(value) => this.setState({ fbaCompetitorFieldFlag: (value === '=') ? false : true })}>
-                              <Option value="+" key="+">Price Above</Option>
-                              <Option value="-" key="-">Price Below</Option>
-                              <Option value="=" key="=">Price Match</Option>
-                            </Select>
-                          )}
-                          <div className="dollor-drop" style={this.state.fbaCompetitorFieldFlag ? {} : { display: 'none' }}>
-                            <div className="price-select">
-                              {getFieldDecorator('fbaRepricingUnit', {
-                                initialValue: '$',
-                              })(
-                                <select className="selectpicker">
-                                  <option value="$">$</option>
-                                  <option value="%">%</option>
-                                </select>
-                              )}
-                            </div>
-                          <div className="form-group">
-                          {getFieldDecorator('fbaRepricingValue', {
-                                rules: [{
-                                  required: true,
-                                //   validator: this.isNumberValidator,
-                                }],
-                            initialValue: 0.01
-                          })(
-                            <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBACompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                          )}
-                          </div>
-                          </div>
-                        </div>
-
-                        <div className="price-differntly-wrapper">
-                          <div className="price-toggle">
-                            <div className="price-tile">Price differently against FBM</div>
-                            <Switch checked={this.state.competeDifferentlyWithFBM} onChange={(value) => this.setState({ competeDifferentlyWithFBM: value })} />
-                          </div>
-                        </div>
-                        <div className="select-wrapper" style= { this.state.competeDifferentlyWithFBM ? {} : { display: 'none' }}>
-                          {getFieldDecorator('fbmRepricingStrategy', {
-                            initialValue: '-',
-                          })(
-                            <Select onChange={(value) => this.setState({ fbmCompetitorFieldFlag: (value === '=') ? false : true })}>
-                              <Option value="+" key="+">Price Above</Option>
-                              <Option value="-" key="-">Price Below</Option>
-                              <Option value="=" key="=">Price Match</Option>
-                            </Select>
-                          )}
-                          <div className="dollor-drop" style={this.state.fbmCompetitorFieldFlag ? {} : { display: 'none' }}>
-                            <div className="price-select">
-                              {getFieldDecorator('fbmRepricingUnit', {
-                                initialValue: '$',
-                              })(
-                                <select className="selectpicker">
-                                  <option value="$">$</option>
-                                  <option value="%">%</option>
-                                </select>
-                              )}
-                            </div>
-                            <div className="form-group">
-                              {getFieldDecorator('fbmRepricingValue', {
-                                rules: [{
-                                  required: true,
-                                  // validator: this.isNumberValidator,
-                                }],
-                                initialValue: 0.01
-                              })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBMCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="set-price-section">
-                          <label htmlFor="">Set price if there is no competitor</label>
-                          <div className="choose-price">
-                            {/* <div onClick={()=>this.setState({ extremeSectionNoCompetitor: '' })} className="min brdr">Min</div> */}
-                            <div onClick={()=>this.setState({ extremeSectionNoCompetitor: 'setMaximum' })} className={this.getActiveClassNoCompetitor('setMaximum', 'max brdr')}>Max</div>
-                            <div onClick={()=>this.setState({ extremeSectionNoCompetitor: 'dontReprice' })} className={this.getActiveClassNoCompetitor('dontReprice', 'reprice brdr')}>Don't reprice</div>
-                            <div onClick={()=>this.setState({ extremeSectionNoCompetitor: 'byCompetition' })} className={this.getActiveClassNoCompetitor('byCompetition', 'customize brdr')}>Customize</div>
-                          </div>
-                        </div>
-
-                        <div className="set-to-section" style={this.state.extremeSectionNoCompetitor !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Set price to competition above your minimum price</label>
-                          <div className="select-wrapper">
-                            {getFieldDecorator('noCompetitorPriceStrategy', {
-                              initialValue: '-',
-                            })(
-                              <Select onChange={(value) => this.setState({ extremeSectionNoCompetitorFieldFlag: (value === '=') ? false : true })}>
-                                <Option value="+" key="+">Price Above</Option>
-                                <Option value="-" key="-">Price Below</Option>
-                                <Option value="=" key="=">Price Match</Option>
-                              </Select>
-                            )}
-                            <div className="dollor-drop" style={this.state.extremeSectionNoCompetitorFieldFlag ? {} : { display: 'none' }}>
-                              <div className="price-select">
-                                {getFieldDecorator('noCompetitorPriceUnit', {
-                                  initialValue: '$',
-                                })(
-                                  <select className="selectpicker">
-                                    <option value="$">$</option>
-                                    <option value="%">%</option>
-                                  </select>
-                                )}
-                              </div>
-                              <div className="form-group">
-                                {getFieldDecorator('noCompetitorPriceValue', {
-                                  rules: [{
-                                    required: true,
-                                    // validator: this.isNumberValidator,
-                                  }],
-                                  initialValue: 0.01
-                                })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputNoCompititorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                                )}
+                              <div className="dollor-drop" style={this.state.defaultCompetitorFieldFlag ? {} : { display: 'none' }}>
+                                <div className="price-select">
+                                  {getFieldDecorator('defaultRepricingUnit', {
+                                    initialValue: '$',
+                                  })(
+                                    <select className="selectpicker" style={{ display: 'flex !important' }} >
+                                      <option value="$">$</option>
+                                      <option value="%">%</option>
+                                    </select>
+                                  )}
+                                </div>
+                                <div className="form-group">
+                                  {getFieldDecorator('defaultRepricingValue', {
+                                    rules: [{
+                                      required: true,
+                                      //   validator: this.isNumberValidator,
+                                    }],
+                                    initialValue: 0.01
+                                  })(
+                                    <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputDefaultCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </div>
 
-                        {/* Below your minimum price section */}
-                        <div className="set-price-section">
-                          <label htmlFor="">If the competition is below your minimum price</label>
-                          <div className="choose-price">
-                            <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'setMinimum' })} className={this.getActiveClassOfferBelowYourMinimumPrice('setMinimum', 'max brdr')}>Use Minimum</div>
-                            <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'dontReprice' })} className={this.getActiveClassOfferBelowYourMinimumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
-                            <div onClick={()=>this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'byCompetition' })} className={this.getActiveClassOfferBelowYourMinimumPrice('byCompetition', 'customize brdr')}>Customize</div>
-                          </div>
-                        </div>
-
-                        <div className="set-to-section" style={this.state.extremeSectionOfferBelowYourMinimumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Set price to competition above your minimum price</label>
-                          <div className="select-wrapper">
-                            {getFieldDecorator('offerBelowYourMinimumPriceStrategy', {
-                              initialValue: '-',
-                            })(
-                              <Select onChange={(value) => this.setState({ extremeSectionBelowMinimumPriceFieldFlag: (value === '=') ? false : true })}>
-                                <Option value="+" key="+">Price Above</Option>
-                                <Option value="-" key="-">Price Below</Option>
-                                <Option value="=" key="=">Price Match</Option>
-                              </Select>
-                            )}
-                            <div className="dollor-drop" style={this.state.extremeSectionBelowMinimumPriceFieldFlag ? {} : { display: 'none' }}>
-                              <div className="price-select">
-                                {getFieldDecorator('offerBelowYourMinimumPriceUnit', {
-                                  initialValue: '$',
-                                })(
-                                  <select className="selectpicker">
-                                    <option value="$">$</option>
-                                    <option value="%">%</option>
-                                  </select>
-                                )}
-                              </div>
-                              <div className="form-group">
-                                {getFieldDecorator('offerBelowYourMinimumPriceValue', {
-                                  rules: [{
-                                    required: true,
-                                    // validator: this.isNumberValidator,
-                                  }],
-                                  initialValue: 0.01
-                                })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputBelowMinimumError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                                )}
+                            <div className="price-differntly-wrapper">
+                              <div className="price-toggle">
+                                <div className="price-tile">Price differently against Amazon</div>
+                                <Switch checked={this.state.competeDifferentlyWithAmazon} onChange={(value) => this.setState({ competeDifferentlyWithAmazon: value })} />
                               </div>
                             </div>
-                          </div>
-                        </div>
-
-                        {/* Above maximum price section */}
-                        <div className="set-price-section">
-                          <label htmlFor="">If the competition above your maximum price</label>
-                          <div className="choose-price">
-                            <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'setMaximum' })} className={this.getActiveClassOfferAboveYourMaximumPrice('setMaximum', 'max brdr')}>Use Maximum</div>
-                            <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'dontReprice' })} className={this.getActiveClassOfferAboveYourMaximumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
-                            <div onClick={()=>this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'byCompetition' })} className={this.getActiveClassOfferAboveYourMaximumPrice('byCompetition', 'customize brdr')}>Customize</div>
-                          </div>
-                        </div>
-
-                        <div className="set-to-section" style={this.state.extremeSectionOfferAboveYourMaximumPrice !== 'byCompetition' ? {display: 'none'} : {}}>
-                          <label htmlFor="">Set price to competition below your maximum price</label>
-                          <div className="select-wrapper">
-                            {getFieldDecorator('offerAboveYourMaximumPriceStrategy', {
-                              initialValue: '-',
-                            })(
-                              <Select onChange={(value) => this.setState({ extremeSectionAboveMaximumPriceFieldFlag: (value === '=') ? false : true })}>
-                                <Option value="+" key="+">Price Above</Option>
-                                <Option value="-" key="-">Price Below</Option>
-                                <Option value="=" key="=">Price Match</Option>
-                              </Select>
-                            )}
-                            <div className="dollor-drop" style={this.state.extremeSectionAboveMaximumPriceFieldFlag ? {} : { display: 'none' }}>
-                              <div className="price-select">
-                                {getFieldDecorator('offerAboveYourMaximumPriceUnit', {
-                                  initialValue: '$',
-                                })(
-                                  <select className="selectpicker">
-                                    <option value="$">$</option>
-                                    <option value="%">%</option>
-                                  </select>
-                                )}
-                              </div>
-                              <div className="form-group">
-                                {getFieldDecorator('offerAboveYourMaximumPriceValue', {
-                                  rules: [{
-                                    required: true,
-                                    // validator: this.isNumberValidator,
-                                  }],
-                                  initialValue: 0.01
-                                })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAboveMaximumError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                                )}
+                            <div className="select-wrapper" style={this.state.competeDifferentlyWithAmazon ? {} : { display: 'none' }}>
+                              {getFieldDecorator('amazonRepricingStrategy', {
+                                initialValue: '-',
+                              })(
+                                <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ amazonCompetitorFieldFlag: (value === '=') ? false : true })}>
+                                  <Option value="+" key="+">Price Above</Option>
+                                  <Option value="-" key="-">Price Below</Option>
+                                  <Option value="=" key="=">Price Match</Option>
+                                </Select>
+                              )}
+                              <div className="dollor-drop" style={this.state.amazonCompetitorFieldFlag ? {} : { display: 'none' }}>
+                                <div className="price-select">
+                                  {getFieldDecorator('amazonRepricingUnit', {
+                                    initialValue: '$',
+                                  })(
+                                    <select className="selectpicker">
+                                      <option value="$">$</option>
+                                      <option value="%">%</option>
+                                    </select>
+                                  )}
+                                </div>
+                                <div className="form-group">
+                                  {getFieldDecorator('amazonRepricingValue', {
+                                    rules: [{
+                                      required: true,
+                                      //   validator: this.isNumberValidator,
+                                    }],
+                                    initialValue: 0.01
+                                  })(
+                                    <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAmazonCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </div>
 
-                        <div className="set-price-section">
-                          <label htmlFor="">If You Are Only Seller</label> {/* If your price reaches your min price */}
-                          <div className="choose-price">
-                            <div onClick={()=>this.setState({ extremeSectionOnlySeller: 'setMaximum' })} className={this.getActiveClassOnlySeller('setMaximum', 'max brdr')}>Set to Maximum</div>
-                            <div onClick={()=>this.setState({ extremeSectionOnlySeller: 'dontReprice' })} className={this.getActiveClassOnlySeller('dontReprice', 'reprice brdr')}>Don't reprice</div>
-                          </div>
-                        </div>
+                            <div className="price-differntly-wrapper">
+                              <div className="price-toggle">
+                                <div className="price-tile">Price differently against FBA</div>
+                                <Switch checked={this.state.competeDifferentlyWithFBA} onChange={(value) => this.setState({ competeDifferentlyWithFBA: value })} />
+                              </div>
+                            </div>
+                            <div className="select-wrapper" style={this.state.competeDifferentlyWithFBA ? {} : { display: 'none' }}>
+                              {getFieldDecorator('fbaRepricingStrategy', {
+                                initialValue: '-',
+                              })(
+                                <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ fbaCompetitorFieldFlag: (value === '=') ? false : true })}>
+                                  <Option value="+" key="+">Price Above</Option>
+                                  <Option value="-" key="-">Price Below</Option>
+                                  <Option value="=" key="=">Price Match</Option>
+                                </Select>
+                              )}
+                              <div className="dollor-drop" style={this.state.fbaCompetitorFieldFlag ? {} : { display: 'none' }}>
+                                <div className="price-select">
+                                  {getFieldDecorator('fbaRepricingUnit', {
+                                    initialValue: '$',
+                                  })(
+                                    <select className="selectpicker">
+                                      <option value="$">$</option>
+                                      <option value="%">%</option>
+                                    </select>
+                                  )}
+                                </div>
+                                <div className="form-group">
+                                  {getFieldDecorator('fbaRepricingValue', {
+                                    rules: [{
+                                      required: true,
+                                      //   validator: this.isNumberValidator,
+                                    }],
+                                    initialValue: 0.01
+                                  })(
+                                    <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBACompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                  )}
+                                </div>
+                              </div>
+                            </div>
 
-                        {/* <div className="price-differntly-wrapper pt-0">
+                            <div className="price-differntly-wrapper">
+                              <div className="price-toggle">
+                                <div className="price-tile">Price differently against FBM</div>
+                                <Switch checked={this.state.competeDifferentlyWithFBM} onChange={(value) => this.setState({ competeDifferentlyWithFBM: value })} />
+                              </div>
+                            </div>
+                            <div className="select-wrapper" style={this.state.competeDifferentlyWithFBM ? {} : { display: 'none' }}>
+                              {getFieldDecorator('fbmRepricingStrategy', {
+                                initialValue: '-',
+                              })(
+                                <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ fbmCompetitorFieldFlag: (value === '=') ? false : true })}>
+                                  <Option value="+" key="+">Price Above</Option>
+                                  <Option value="-" key="-">Price Below</Option>
+                                  <Option value="=" key="=">Price Match</Option>
+                                </Select>
+                              )}
+                              <div className="dollor-drop" style={this.state.fbmCompetitorFieldFlag ? {} : { display: 'none' }}>
+                                <div className="price-select">
+                                  {getFieldDecorator('fbmRepricingUnit', {
+                                    initialValue: '$',
+                                  })(
+                                    <select className="selectpicker">
+                                      <option value="$">$</option>
+                                      <option value="%">%</option>
+                                    </select>
+                                  )}
+                                </div>
+                                <div className="form-group">
+                                  {getFieldDecorator('fbmRepricingValue', {
+                                    rules: [{
+                                      required: true,
+                                      // validator: this.isNumberValidator,
+                                    }],
+                                    initialValue: 0.01
+                                  })(
+                                    <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputFBMCompetitorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="set-price-section">
+                              <label htmlFor="">Set price if there is no competitor</label>
+                              <div className="choose-price">
+                                {/* <div onClick={()=>this.setState({ extremeSectionNoCompetitor: '' })} className="min brdr">Min</div> */}
+                                <div onClick={() => this.setState({ extremeSectionNoCompetitor: 'setMaximum' })} className={this.getActiveClassNoCompetitor('setMaximum', 'max brdr')}>Max</div>
+                                <div onClick={() => this.setState({ extremeSectionNoCompetitor: 'dontReprice' })} className={this.getActiveClassNoCompetitor('dontReprice', 'reprice brdr')}>Don't reprice</div>
+                                <div onClick={() => this.setState({ extremeSectionNoCompetitor: 'byCompetition' })} className={this.getActiveClassNoCompetitor('byCompetition', 'customize brdr')}>Customize</div>
+                              </div>
+                            </div>
+
+                            <div className="set-to-section" style={this.state.extremeSectionNoCompetitor !== 'byCompetition' ? { display: 'none' } : {}}>
+                              <label htmlFor="">Set price to competition above your minimum price</label>
+                              <div className="select-wrapper">
+                                {getFieldDecorator('noCompetitorPriceStrategy', {
+                                  initialValue: '-',
+                                })(
+                                  <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ extremeSectionNoCompetitorFieldFlag: (value === '=') ? false : true })}>
+                                    <Option value="+" key="+">Price Above</Option>
+                                    <Option value="-" key="-">Price Below</Option>
+                                    <Option value="=" key="=">Price Match</Option>
+                                  </Select>
+                                )}
+                                <div className="dollor-drop" style={this.state.extremeSectionNoCompetitorFieldFlag ? {} : { display: 'none' }}>
+                                  <div className="price-select">
+                                    {getFieldDecorator('noCompetitorPriceUnit', {
+                                      initialValue: '$',
+                                    })(
+                                      <select className="selectpicker">
+                                        <option value="$">$</option>
+                                        <option value="%">%</option>
+                                      </select>
+                                    )}
+                                  </div>
+                                  <div className="form-group">
+                                    {getFieldDecorator('noCompetitorPriceValue', {
+                                      rules: [{
+                                        required: true,
+                                        // validator: this.isNumberValidator,
+                                      }],
+                                      initialValue: 0.01
+                                    })(
+                                      <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputNoCompititorError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Below your minimum price section */}
+                            <div className="set-price-section">
+                              <label htmlFor="">If the competition is below your minimum price</label>
+                              <div className="choose-price">
+                                <div onClick={() => this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'setMinimum' })} className={this.getActiveClassOfferBelowYourMinimumPrice('setMinimum', 'max brdr')}>Use Minimum</div>
+                                <div onClick={() => this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'dontReprice' })} className={this.getActiveClassOfferBelowYourMinimumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
+                                <div onClick={() => this.setState({ extremeSectionOfferBelowYourMinimumPrice: 'byCompetition' })} className={this.getActiveClassOfferBelowYourMinimumPrice('byCompetition', 'customize brdr')}>Customize</div>
+                              </div>
+                            </div>
+
+                            <div className="set-to-section" style={this.state.extremeSectionOfferBelowYourMinimumPrice !== 'byCompetition' ? { display: 'none' } : {}}>
+                              <label htmlFor="">Set price to competition above your minimum price</label>
+                              <div className="select-wrapper">
+                                {getFieldDecorator('offerBelowYourMinimumPriceStrategy', {
+                                  initialValue: '-',
+                                })(
+                                  <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ extremeSectionBelowMinimumPriceFieldFlag: (value === '=') ? false : true })}>
+                                    <Option value="+" key="+">Price Above</Option>
+                                    <Option value="-" key="-">Price Below</Option>
+                                    <Option value="=" key="=">Price Match</Option>
+                                  </Select>
+                                )}
+                                <div className="dollor-drop" style={this.state.extremeSectionBelowMinimumPriceFieldFlag ? {} : { display: 'none' }}>
+                                  <div className="price-select">
+                                    {getFieldDecorator('offerBelowYourMinimumPriceUnit', {
+                                      initialValue: '$',
+                                    })(
+                                      <select className="selectpicker">
+                                        <option value="$">$</option>
+                                        <option value="%">%</option>
+                                      </select>
+                                    )}
+                                  </div>
+                                  <div className="form-group">
+                                    {getFieldDecorator('offerBelowYourMinimumPriceValue', {
+                                      rules: [{
+                                        required: true,
+                                        // validator: this.isNumberValidator,
+                                      }],
+                                      initialValue: 0.01
+                                    })(
+                                      <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputBelowMinimumError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Above maximum price section */}
+                            <div className="set-price-section">
+                              <label htmlFor="">If the competition above your maximum price</label>
+                              <div className="choose-price">
+                                <div onClick={() => this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'setMaximum' })} className={this.getActiveClassOfferAboveYourMaximumPrice('setMaximum', 'max brdr')}>Use Maximum</div>
+                                <div onClick={() => this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'dontReprice' })} className={this.getActiveClassOfferAboveYourMaximumPrice('dontReprice', 'reprice brdr')}>Don't reprice</div>
+                                <div onClick={() => this.setState({ extremeSectionOfferAboveYourMaximumPrice: 'byCompetition' })} className={this.getActiveClassOfferAboveYourMaximumPrice('byCompetition', 'customize brdr')}>Customize</div>
+                              </div>
+                            </div>
+
+                            <div className="set-to-section" style={this.state.extremeSectionOfferAboveYourMaximumPrice !== 'byCompetition' ? { display: 'none' } : {}}>
+                              <label htmlFor="">Set price to competition below your maximum price</label>
+                              <div className="select-wrapper">
+                                {getFieldDecorator('offerAboveYourMaximumPriceStrategy', {
+                                  initialValue: '-',
+                                })(
+                                  <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ extremeSectionAboveMaximumPriceFieldFlag: (value === '=') ? false : true })}>
+                                    <Option value="+" key="+">Price Above</Option>
+                                    <Option value="-" key="-">Price Below</Option>
+                                    <Option value="=" key="=">Price Match</Option>
+                                  </Select>
+                                )}
+                                <div className="dollor-drop" style={this.state.extremeSectionAboveMaximumPriceFieldFlag ? {} : { display: 'none' }}>
+                                  <div className="price-select">
+                                    {getFieldDecorator('offerAboveYourMaximumPriceUnit', {
+                                      initialValue: '$',
+                                    })(
+                                      <select className="selectpicker">
+                                        <option value="$">$</option>
+                                        <option value="%">%</option>
+                                      </select>
+                                    )}
+                                  </div>
+                                  <div className="form-group">
+                                    {getFieldDecorator('offerAboveYourMaximumPriceValue', {
+                                      rules: [{
+                                        required: true,
+                                        // validator: this.isNumberValidator,
+                                      }],
+                                      initialValue: 0.01
+                                    })(
+                                      <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAboveMaximumError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="set-price-section">
+                              <label htmlFor="">If You Are Only Seller</label> {/* If your price reaches your min price */}
+                              <div className="choose-price">
+                                <div onClick={() => this.setState({ extremeSectionOnlySeller: 'setMaximum' })} className={this.getActiveClassOnlySeller('setMaximum', 'max brdr')}>Set to Maximum</div>
+                                <div onClick={() => this.setState({ extremeSectionOnlySeller: 'dontReprice' })} className={this.getActiveClassOnlySeller('dontReprice', 'reprice brdr')}>Don't reprice</div>
+                              </div>
+                            </div>
+
+                            {/* <div className="price-differntly-wrapper pt-0">
                           <div className="price-toggle">
                             <div className="price-tile">Use max price when out of stock</div>
                             <div className="toggle-btn">
@@ -1498,274 +1498,274 @@ x
                           </div>
                         </div> */}
 
-                      </form>
+                          </form>
+                        </div>
+
+                        <div className="btn-section">
+                          <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>Go back</a>
+                          <a href="#" className="btn btn-primary" onClick={() => this.step3To4()}>Continue</a>
+                        </div>
+
+                      </div>
                     </div>
 
-                    <div className="btn-section">
-                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>Go back</a>
-                      <a href="#" className="btn btn-primary" onClick={() => this.step3To4()}>Continue</a>
-                    </div>
-
-                  </div>
-                </div>
-
-                <div className="step-4"  style={ (currentStep === 3 || this.state.allShown) ? {} : { display: 'none' }}>
-                  <div className="main-icon">
-                    <img src={require("../../../../assets/images/repricer/maximize-icon.svg")} alt="Strategy Name"/>
-                  </div>
-                  <div className="icon-title">Maximize your profit</div>
-                  <div className="description">
-                    We will maximize your profit in the Buy Box once you've won competition.
-                  </div>
-                  <div className="content-wrapper">
-                    <form action="">
-                      <div className="grey-section">
-                        <label htmlFor="">When you've acquired the buy box, Set price to higher competition</label>
-                          <div className="select-wrapper">
-                            {getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
-                              initialValue: '-',
-                            })(
-                              <Select onChange={(value) => this.setState({ acquiredBuyBoxFieldFlag: (value === '=') ? false : true })}>
-                                <Option value="+" key="+">Price Above</Option>
-                                <Option value="-" key="-">Price Below</Option>
-                                <Option value="=" key="=">Price Match</Option>
-                              </Select>
-                            )}
-                            <div className="dollor-drop" style={this.state.acquiredBuyBoxFieldFlag ? {} : { display: 'none' }}>
-                              <div className="price-select">
-                                {getFieldDecorator('noOfferBelowEqualToBuyBoxUnit', {
-                                  initialValue: '$',
-                                })(
-                                  <select className="selectpicker">
-                                    <option value="$">$</option>
-                                    <option value="%">%</option>
-                                  </select>
-                                )}
-                              </div>
-                            <div className="form-group">
-                                {getFieldDecorator('noOfferBelowEqualToBuyBoxValue', {
-                                  rules: [{
-                                    required: true,
-                                    // validator: this.isNumberValidator,
-                                  }],
-                                  initialValue: 0.01
-                                })(
-                                  <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAccuiredBuyBoxError ? { border: '1px solid red', color: 'black' } : { color: 'black' }}/>
-                                )}
-                            </div>
-                            </div>
-                          </div>
+                    <div className="step-4" style={(currentStep === 3 || this.state.allShown) ? {} : { display: 'none' }}>
+                      <div className="main-icon">
+                        <img src={require("../../../../assets/images/repricer/maximize-icon.svg")} alt="Strategy Name" />
                       </div>
-                    </form>
-                    <div className="btn-section">
-                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
-                      <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a>
-                    </div>
+                      <div className="icon-title">Maximize your profit</div>
+                      <div className="description">
+                        We will maximize your profit in the Buy Box once you've won competition.
                   </div>
-                </div>
-
-                <div className="step-5" style={ (currentStep === 4 || this.state.allShown) ? {} : { display: 'none' }}>
-                  <div className="main-icon">
-                    <img src={require("../../../../assets/images/repricer/min-max-icon.svg")} alt="Strategy Selection"/>
-                  </div>
-                  <div className="icon-title">Minimum and Maximum Pricing</div>
-                  <div className="description">
-                    Strategy-wide min and max pricing, based on profit.
-                  </div>
-                  <div className="let-thumbnail">
-                    <div className="box-section">
-                      <div className="wrap ML">
-                        <div className="box" onClick={() => this.setState({ profitType: 'manualPricing' })} style={(profitType === 'manualPricing') ? activeBoxStyle : {}}>
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/manual-icon.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="sub-heading">Manual min/max for Listings</div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="wrap BB">
-                        <div className="box" onClick={() => this.setState({ profitType: 'roiPercentage' })} style={(profitType === 'roiPercentage') ? activeBoxStyle : {}}>
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/investment-icon.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="sub-heading">Return on Investment</div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="wrap FV">
-                        <div className="box" onClick={() => this.setState({ profitType: 'profitMargin' })} style={(profitType === 'profitMargin') ? activeBoxStyle : {}}>
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/profit-icon.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="sub-heading">Profit Margin</div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="wrap LP">
-                        <div className="box" onClick={() => this.setState({ profitType: 'fixedProfit' })} style={(profitType === 'fixedProfit') ? activeBoxStyle : {}}>
-                          <div className="icon"><img src={require("../../../../assets/images/repricer/amount-icon.svg")}/></div>
-                          <div className="text-wrapper">
-                            <div className="sub-heading">Fixed Amount of Profit</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="progress-bar-section" style={(profitType === null) ? { display: 'none' } : {}}>
-                      <div className="progress-alret" style={(profitType !== 'manualPricing') ? { display: 'none' } : {}}>
-                        You'll have to manually specify the minimum and maximum prices for each listing under the Catalogs page.
-                      </div>
-                      <div className="bars-section pt-3" style={(profitType === 'manualPricing') ? { display: 'none' } : {}}>
-                        <div className="min-max-section">
-                          <div style={(profitType === 'manualPricing' || profitType === 'fixedProfit') ? { display: 'none' } : {}} >
-                          {(profitType === 'profitMargin' || profitType === 'roiPercentage') ?
-                            <div>
-                            <label>Fixed Fee</label>
-                            <div className="input-group">
-                              {getFieldDecorator('fixedFee', {
-                                // rules: [{
-                                  // required: true,
-                                  // validator: this.isNumberValidator,
-                                // }],
-                                initialValue: ''
+                      <div className="content-wrapper">
+                        <form action="">
+                          <div className="grey-section">
+                            <label htmlFor="">When you've acquired the buy box, Set price to higher competition</label>
+                            <div className="select-wrapper">
+                              {getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
+                                initialValue: '-',
                               })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}}/>
+                                <Select getPopupContainer={trigger => trigger.parentNode} onChange={(value) => this.setState({ acquiredBuyBoxFieldFlag: (value === '=') ? false : true })}>
+                                  <Option value="+" key="+">Price Above</Option>
+                                  <Option value="-" key="-">Price Below</Option>
+                                  <Option value="=" key="=">Price Match</Option>
+                                </Select>
                               )}
-                              <span className="input-group-append">$</span>
-                              {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
+                              <div className="dollor-drop" style={this.state.acquiredBuyBoxFieldFlag ? {} : { display: 'none' }}>
+                                <div className="price-select">
+                                  {getFieldDecorator('noOfferBelowEqualToBuyBoxUnit', {
+                                    initialValue: '$',
+                                  })(
+                                    <select className="selectpicker">
+                                      <option value="$">$</option>
+                                      <option value="%">%</option>
+                                    </select>
+                                  )}
+                                </div>
+                                <div className="form-group">
+                                  {getFieldDecorator('noOfferBelowEqualToBuyBoxValue', {
+                                    rules: [{
+                                      required: true,
+                                      // validator: this.isNumberValidator,
+                                    }],
+                                    initialValue: 0.01
+                                  })(
+                                    <input type="number" className="form-control" name="" id="" aria-describedby="helpId" placeholder="0,00" style={this.state.inputAccuiredBuyBoxError ? { border: '1px solid red', color: 'black' } : { color: 'black' }} />
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                            </div> : null }
                           </div>
-                        {/* </div>
+                        </form>
+                        <div className="btn-section">
+                          <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
+                          <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="step-5" style={(currentStep === 4 || this.state.allShown) ? {} : { display: 'none' }}>
+                      <div className="main-icon">
+                        <img src={require("../../../../assets/images/repricer/min-max-icon.svg")} alt="Strategy Selection" />
+                      </div>
+                      <div className="icon-title">Minimum and Maximum Pricing</div>
+                      <div className="description">
+                        Strategy-wide min and max pricing, based on profit.
+                  </div>
+                      <div className="let-thumbnail">
+                        <div className="box-section">
+                          <div className="wrap ML">
+                            <div className="box" onClick={() => this.setState({ profitType: 'manualPricing' })} style={(profitType === 'manualPricing') ? activeBoxStyle : {}}>
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/manual-icon.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="sub-heading">Manual min/max for Listings</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="wrap BB">
+                            <div className="box" onClick={() => this.setState({ profitType: 'roiPercentage' })} style={(profitType === 'roiPercentage') ? activeBoxStyle : {}}>
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/investment-icon.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="sub-heading">Return on Investment</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="wrap FV">
+                            <div className="box" onClick={() => this.setState({ profitType: 'profitMargin' })} style={(profitType === 'profitMargin') ? activeBoxStyle : {}}>
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/profit-icon.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="sub-heading">Profit Margin</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="wrap LP">
+                            <div className="box" onClick={() => this.setState({ profitType: 'fixedProfit' })} style={(profitType === 'fixedProfit') ? activeBoxStyle : {}}>
+                              <div className="icon"><img src={require("../../../../assets/images/repricer/amount-icon.svg")} /></div>
+                              <div className="text-wrapper">
+                                <div className="sub-heading">Fixed Amount of Profit</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="progress-bar-section" style={(profitType === null) ? { display: 'none' } : {}}>
+                          <div className="progress-alret" style={(profitType !== 'manualPricing') ? { display: 'none' } : {}}>
+                            You'll have to manually specify the minimum and maximum prices for each listing under the Catalogs page.
+                      </div>
+                          <div className="bars-section pt-3" style={(profitType === 'manualPricing') ? { display: 'none' } : {}}>
+                            <div className="min-max-section">
+                              <div style={(profitType === 'manualPricing' || profitType === 'fixedProfit') ? { display: 'none' } : {}} >
+                                {(profitType === 'profitMargin' || profitType === 'roiPercentage') ?
+                                  <div>
+                                    <label>Fixed Fee</label>
+                                    <div className="input-group">
+                                      {getFieldDecorator('fixedFee', {
+                                        // rules: [{
+                                        // required: true,
+                                        // validator: this.isNumberValidator,
+                                        // }],
+                                        initialValue: ''
+                                      })(
+                                        <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputFixedFeeError ? { border: '1px solid red' } : {}} />
+                                      )}
+                                      <span className="input-group-append">$</span>
+                                      {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
+                                    </div>
+                                  </div> : null}
+                              </div>
+                              {/* </div>
                         <div className="min-max-section"> */}
-                        {(profitType !== 'manualPricing') ? 
-                          <div>
-                            <label>{this.minMaxPricingLabel('Minimum')}</label>
-                            <div className="input-group">
-                              {getFieldDecorator('minimumProfit', {
-                                rules: [{
-                                  required: true,
-                                  // validator: this.isNumberValidator,
-                                }],
-                                initialValue: ''
-                              })(
-                                <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputMinimumProfitError ? { border: '1px solid red' } : {}}/>
-                              )}
-                              <span className="input-group-append">%</span>
-                              {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
-                            </div>
-                          </div> : null }
-                        {(profitType !== 'manualPricing') ? 
-                          <div>
-                            <label>{this.minMaxPricingLabel('Maximum')}</label>
-                            <div className="input-group">
-                              {getFieldDecorator('maximumProfit', {
-                                rules: [{
-                                  required: true,
-                                  // validator: this.isNumberValidator,
-                                }],
-                                initialValue: ''
-                              })(
-                                <input type="number" className="form-control" style={this.state.inputMaximumProfitError ? { border: '1px solid red' } : {}}/>
-                              )}
-                              <span className="input-group-append">%</span>
-                              {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
-                            </div>
-                          </div> : null }
-                        </div>
-
-                        <div className="sample-calculation">
-
-                          <div className="items-grid">
-                            <div className="items-info">
-                              {/* <div><img src={require("../../../../assets/images/repricer/item.png")} alt="item" /></div> */}
-                              <div>
-                                <img
-                                  style={{ width: '50px', height: '60' }}
-                                  src={this.props.Strategies.productForMinMaxPricing ? `http://ecx.images-amazon.com/images/I/${this.props.Strategies.productForMinMaxPricing.imageUrl }` : require("../../../../assets/images/repricer/item.png")}
-                                  alt="item"
-                                />
-                              </div>
-                              <div className="img-info">
-                                {this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.title : 'Title'}
-                                <div className="product"><b>Asin: </b>{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.asin : 'ASIN'}</div>
-                                <div className="product"><b>Cost Price: </b>{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.costPrice : 'Cost Price'}</div>
-                              </div>
-                            </div>
-                            <div className="reload-btn">
-                              <a href="#" onClick={() => this.handleMinMaxPriceCalculation()}>RELOAD</a>
-                            </div>
-                          </div>
-                          <div className="sample-price-bar">
-                            <div className="min-bar">
-                              <div className="progress-bar-warpper">
-                                <div className="progress-circle">
-                                  <div className="barOverflow">
-                                    <div className="bar" style={{ transform: `rotate(${((this.state.minimumSellPrice / 100 ) * 225) + 50}deg)`}}></div>
+                              {(profitType !== 'manualPricing') ?
+                                <div>
+                                  <label>{this.minMaxPricingLabel('Minimum')}</label>
+                                  <div className="input-group">
+                                    {getFieldDecorator('minimumProfit', {
+                                      rules: [{
+                                        required: true,
+                                        // validator: this.isNumberValidator,
+                                      }],
+                                      initialValue: ''
+                                    })(
+                                      <input type="number" className="form-control" name="" id="" aria-describedby="helpId" style={this.state.inputMinimumProfitError ? { border: '1px solid red' } : {}} />
+                                    )}
+                                    <span className="input-group-append">%</span>
+                                    {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
                                   </div>
-                                  <div className="bottom-text">
-                                    <span className="value">${this.state.minimumSellPrice}</span>
-                                    <span>Sample Min Price</span>
+                                </div> : null}
+                              {(profitType !== 'manualPricing') ?
+                                <div>
+                                  <label>{this.minMaxPricingLabel('Maximum')}</label>
+                                  <div className="input-group">
+                                    {getFieldDecorator('maximumProfit', {
+                                      rules: [{
+                                        required: true,
+                                        // validator: this.isNumberValidator,
+                                      }],
+                                      initialValue: ''
+                                    })(
+                                      <input type="number" className="form-control" style={this.state.inputMaximumProfitError ? { border: '1px solid red' } : {}} />
+                                    )}
+                                    <span className="input-group-append">%</span>
+                                    {/* <span className="input-group-append">{(profitType === 'fixedProfit') ? '$' : '%'}</span> */}
+                                  </div>
+                                </div> : null}
+                            </div>
+
+                            <div className="sample-calculation">
+
+                              <div className="items-grid">
+                                <div className="items-info">
+                                  {/* <div><img src={require("../../../../assets/images/repricer/item.png")} alt="item" /></div> */}
+                                  <div>
+                                    <img
+                                      style={{ width: '50px', height: '60' }}
+                                      src={this.props.Strategies.productForMinMaxPricing ? `http://ecx.images-amazon.com/images/I/${this.props.Strategies.productForMinMaxPricing.imageUrl}` : require("../../../../assets/images/repricer/item.png")}
+                                      alt="item"
+                                    />
+                                  </div>
+                                  <div className="img-info">
+                                    {this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.title : 'Title'}
+                                    <div className="product"><b>Asin: </b>{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.asin : 'ASIN'}</div>
+                                    <div className="product"><b>Cost Price: </b>{this.props.Strategies.productForMinMaxPricing ? this.props.Strategies.productForMinMaxPricing.costPrice : 'Cost Price'}</div>
+                                  </div>
+                                </div>
+                                <div className="reload-btn">
+                                  <a href="#" onClick={() => this.handleMinMaxPriceCalculation()}>RELOAD</a>
+                                </div>
+                              </div>
+                              <div className="sample-price-bar">
+                                <div className="min-bar">
+                                  <div className="progress-bar-warpper">
+                                    <div className="progress-circle">
+                                      <div className="barOverflow">
+                                        <div className="bar" style={{ transform: `rotate(${((this.state.minimumSellPrice / 100) * 225) + 50}deg)` }}></div>
+                                      </div>
+                                      <div className="bottom-text">
+                                        <span className="value">${this.state.minimumSellPrice}</span>
+                                        <span>Sample Min Price</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="max-bar">
+                                  <div className="progress-bar-warpper">
+                                    <div className="progress-circle">
+                                      <div className="barOverflow">
+                                        <div className="bar orange" style={{ transform: `rotate(${((this.state.maximumSellPrice / 100) * 225) + 50}deg)` }}></div>
+                                      </div>
+                                      <div className="bottom-text">
+                                        <span className="value orange">${this.state.maximumSellPrice}</span>
+                                        <span>Sample Max Price</span>
+                                      </div>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                            <div className="max-bar">
-                              <div className="progress-bar-warpper">
-                                <div className="progress-circle">
-                                  <div className="barOverflow">
-                                    <div className="bar orange" style={{ transform: `rotate(${((this.state.maximumSellPrice / 100 ) * 225) + 50}deg)` }}></div>
-                                  </div>
-                                  <div className="bottom-text">
-                                    <span className="value orange">${this.state.maximumSellPrice}</span>
-                                    <span>Sample Max Price</span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
                           </div>
+                        </div>
+                        <div className="btn-section">
+                          <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: ['binarySearch', 'algVersionII'].includes(this.state.strategyType) ? (currentStep - 3) : (currentStep - 1) })}>Go back</a>
+                          <a href="#" className="btn btn-primary" onClick={() => this.step5To6()}>Continue</a>
                         </div>
                       </div>
                     </div>
-                    <div className="btn-section">
-                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: ['binarySearch', 'algVersionII'].includes(this.state.strategyType) ? (currentStep - 3) : (currentStep - 1) })}>Go back</a>
-                      <a href="#" className="btn btn-primary" onClick={() => this.step5To6() }>Continue</a>
+
+                    <div className="step-4" style={(currentStep === 5 || this.state.allShown) ? {} : { display: 'none' }}>
+                      <div className="main-icon">
+                        <img src={require("../../../../assets/images/repricer/FV.svg")} alt="Assign Products" />
+                      </div>
+                      <div className="icon-title">Assign to Products</div>
+                      <div className="description">
+                        By checking below option, you are going to assign this strategy to all those products which have not been assigned any strategy yet.
+                  </div>
+                      <div className="content-wrapper">
+                        <form action="">
+                          <div className="grey-section">
+                            <div className="price-differntly-wrapper">
+                              <div className="price-toggle">
+                                <div className="price-tile">Assign strategy to all remaining Products</div>
+                                <Switch checked={this.state.assignAllProduct} onChange={(value) => this.setState({ assignAllProduct: value })} />
+                              </div>
+                            </div>
+                          </div>
+                        </form>
+                        <div className="btn-section">
+                          <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
+                          {/* <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a> */}
+                          {(strategyID !== '+') ?
+                            <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleUpdate(e)}>Update Startegy</a> :
+                            <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleSubmit(e)}>Done!</a>
+                          }
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="step-4"  style={ (currentStep === 5 || this.state.allShown) ? {} : { display: 'none' }}>
-                  <div className="main-icon">
-                    <img src={require("../../../../assets/images/repricer/FV.svg")} alt="Assign Products"/>
-                  </div>
-                  <div className="icon-title">Assign to Products</div>
-                  <div className="description">
-                    By checking below option, you are going to assign this strategy to all those products which have not been assigned any strategy yet.
-                  </div>
-                  <div className="content-wrapper">
-                    <form action="">
-                      <div className="grey-section">
-                        <div className="price-differntly-wrapper">
-                          <div className="price-toggle">
-                            <div className="price-tile">Assign strategy to all remaining Products</div>
-                            <Switch checked={this.state.assignAllProduct} onChange={(value) => this.setState({ assignAllProduct: value })} />
-                          </div>
-                        </div>
-                      </div>
-                    </form>
-                    <div className="btn-section">
-                      <a href="#" className="btn btn-outline-info" onClick={() => this.setState({ currentStep: currentStep - 1 })}>GO BACK</a>
-                      {/* <a href="#" className="btn btn-primary" onClick={() => this.step4To5()}>Continue</a> */}
-                      {(strategyID !== '+') ?
-                        <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleUpdate(e)}>Update Startegy</a> :
-                        <a href="#" className={disableDone ? "btn btn-primary disabled" : "btn btn-primary"} onClick={(e) => this.handleSubmit(e)}>Done!</a>
-                      }
-                    </div>
-                  </div>
-                </div>
               </div>
-            </div>
-
+            </Spin>
           </div>
-          </Spin>
-        </div>
-      </Spin>
+        </Spin>
       </div>
     );
   }

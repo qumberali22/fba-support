@@ -23,7 +23,7 @@ class ScanPDF417 extends React.Component {
     this.codeReader = new BrowserMultiFormatReader();
     this.getReadyToStream();
   }
-    
+
   getReadyToStream = () => {
     navigator.mediaDevices.getUserMedia({ video: true }).then(() => {
       this.codeReader.listVideoInputDevices()
@@ -41,9 +41,9 @@ class ScanPDF417 extends React.Component {
           console.error(err);
         });
     })
-    .catch((err) => {
-      console.error(err);
-    });
+      .catch((err) => {
+        console.error(err);
+      });
   }
   startStream = (selectedDeviceId) => {
     this.codeReader.reset();
@@ -93,7 +93,7 @@ class ScanPDF417 extends React.Component {
 
   compressionFileSuccess = (result) => {
     const img = document.createElement('img');
-    let reader = new FileReader();  
+    let reader = new FileReader();
     reader.onload = (e) => {
       img.src = e.target.result;
     }
@@ -155,7 +155,7 @@ class ScanPDF417 extends React.Component {
       success: this.compressionFileSuccess,
       error: this.fileCompressionFailure
     };
-    
+
     new Compressor(file.originFileObj, options);
   }
 
@@ -179,11 +179,11 @@ class ScanPDF417 extends React.Component {
               </span>
             }
           />
-          <Divider/>
-          <div style={{ height: "calc(100% - 120px)"}}>
+          <Divider />
+          <div style={{ height: "calc(100% - 120px)" }}>
             {
               isFileScanMode
-              ? (<div style={{ textAlign: 'center', height: '32px' }}>
+                ? (<div style={{ textAlign: 'center', height: '32px' }}>
                   <Upload
                     listType='picture'
                     className="upload-list-inline"
@@ -191,27 +191,28 @@ class ScanPDF417 extends React.Component {
                     onChange={this.handleFileChange}
                     beforeUpload={() => (false)}
                     showUploadList={false}
-                    >
+                  >
                     <Button block>
                       <Icon type="upload" /> Upload Image
                     </Button>
                   </Upload>
                 </div>)
-              : <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div>
-                  <video id='video' width="300" height="200" style={{ border: '1px solid gray' }}></video>
+                : <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div>
+                    <video id='video' width="300" height="200" style={{ border: '1px solid gray' }}></video>
+                  </div>
+                  <Card>
+                    <Select
+                      onChange={(val) => { this.startStream(val) }}
+                      getPopupContainer={trigger => trigger.parentNode}
+                      style={{ width: '170px' }}
+                      value={selectedDeviceId}
+                    >
+                      {this.state.cameraOptions}
+                    </Select>
+                    <b>{this.state.decodedData}</b>
+                  </Card>
                 </div>
-                <Card>
-                  <Select
-                    onChange={(val) => { this.startStream(val)} }
-                    style={{ width: '170px' }}
-                    value={selectedDeviceId}
-                  >
-                    {this.state.cameraOptions}
-                  </Select>
-                  <b>{this.state.decodedData}</b>
-                </Card>
-              </div>
             }
           </div>
         </Spin>

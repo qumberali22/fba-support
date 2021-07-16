@@ -72,6 +72,7 @@ class Grid extends React.Component {
         ...obj
       };
     });
+
     const { name: fileName } = fileList[0] || {};
     return (
       <div>
@@ -82,8 +83,8 @@ class Grid extends React.Component {
           destroyOnClose={true}
           maskClosable={false}
           closable={false}
-          okText='Yes'
-          cancelText='No'
+          okText='Continue'
+          cancelText='Go Back'
           onOk={this.uploadPoFileWithOnlyValidItems}
           onCancel={() => this.setState({ showModalForInvalidUploadedItems: false })}>
           <div>
@@ -321,7 +322,7 @@ class Grid extends React.Component {
     const invalidItem = {};
     let parsedValue = value;
 
-    if (actualKey === 'identityColumn') {
+    if (actualKey === 'identityColumn' || actualKey === 'vendorUpc') {
       value = trim(value);
       value = trim(value, '\\t');
       value = value.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
@@ -335,12 +336,17 @@ class Grid extends React.Component {
     else if (actualKey === 'identityColumn' && identityType === 'upc' && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
-      invalidItem.reason = 'UPC must always be a 12-digit bar code';
+      invalidItem.reason = 'The following UPC is not 12 digit format.';
     }
     else if (actualKey === 'upc' && value && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
-      invalidItem.reason = 'UPC must always be a 12-digit bar code';
+      invalidItem.reason = 'The following UPC is not 12 digit format.';
+    }
+    else if (actualKey === 'vendorUpc' && value && (!(/^[0-9]{1,12}$/.test(value)))) {
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = actualKey;
+      invalidItem.reason = 'The following Vendor UPC is not 12-digit format.';
     }
     else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof (value) === 'string') {
       parsedValue = value.replace(/[$]/g, "");
@@ -715,7 +721,7 @@ class Grid extends React.Component {
                 <h5>Identity Type <span style={{ color: 'red' }}>*</span></h5>
                 <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('identityType')(
-                    <Select placeholder='Select Identity type'>
+                    <Select placeholder='Select Identity type' getPopupContainer={trigger => trigger.parentNode}>
                       <Option value='asin' key='1'>ASIN</Option>
                       <Option value='upc' key='2'>UPC</Option>
                     </Select>
@@ -728,6 +734,7 @@ class Grid extends React.Component {
                 <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('identityColumn')(
                     <Select
+                      getPopupContainer={trigger => trigger.parentNode}
                       allowClear
                       showSearch
                       optionFilterProp='children'
@@ -743,6 +750,7 @@ class Grid extends React.Component {
                 <Form.Item style={{ width: '90%', marginBottom: '3px' }}>
                   {getFieldDecorator('vendorUpc')(
                     <Select
+                      getPopupContainer={trigger => trigger.parentNode}
                       allowClear
                       showSearch
                       optionFilterProp='children'
@@ -759,6 +767,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('sellerSku')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectSellerSku}>
@@ -774,6 +783,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('buyQuantity')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectBuyQuantity}>
@@ -789,6 +799,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('caseQuantity')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectCaseQuantity}>
@@ -804,6 +815,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('bundleQuantity')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectBundleQuantity}>
@@ -821,6 +833,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('unitCost')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectUnitCost}>
@@ -835,6 +848,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('shipFee')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectShipFee}>
@@ -854,6 +868,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('vendorId')(
                     <Select
                       loading={fetching}
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       placeholder='Select Vendors' >
@@ -869,6 +884,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('vendorSku')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectVendorSku}>
@@ -884,6 +900,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('productTitle')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectProductTitle}>
@@ -899,6 +916,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('minPrice')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectMinPrice}>
@@ -914,6 +932,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('maxPrice')(
                     <Select
                       allowClear
+                      getPopupContainer={trigger => trigger.parentNode}
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectMaxPrice}>

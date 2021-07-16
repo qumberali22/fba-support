@@ -212,8 +212,12 @@ const columnsForAggregateData = [
     dataIndex: 'inbound',
   },
   {
-    title: 'Sellable',
-    dataIndex: 'sellable',
+    title: 'FBA Sellable',
+    dataIndex: 'sellable_fba',
+  },
+  {
+    title: 'FBM Sellable',
+    dataIndex: 'sellable_fbm',
   }
 ];
 
@@ -335,7 +339,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
-    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity, total_sellable_revenue, total_inbound_revenue } = aggregateData;
+    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost_by_fba, total_sellable_cost_by_fbm, total_sellable_quantity_by_fba, total_sellable_quantity_by_fbm, total_inbound_revenue, total_sellable_revenue_by_fba, total_sellable_revenue_by_fbm } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -352,7 +356,8 @@ class Grid extends React.Component {
         day90: formatValue(sales_data && sales_data.last90daysales),
         day360: formatValue(sales_data && sales_data.last360daysales),
         inbound: formatValue(total_inbound_quantity && total_inbound_quantity),
-        sellable: formatValue(total_sellable_quantity && total_sellable_quantity)
+        sellable_fba: formatValue(total_sellable_quantity_by_fba && total_sellable_quantity_by_fba),
+        sellable_fbm: formatValue(total_sellable_quantity_by_fba && total_sellable_quantity_by_fbm)
       },
       {
         key: '2',
@@ -365,7 +370,8 @@ class Grid extends React.Component {
         day90: formatAmount(income_data && income_data.last90dayincome),
         day360: formatAmount(income_data && income_data.last360dayincome),
         inbound: formatAmount(total_inbound_revenue),
-        sellable: formatAmount(total_sellable_revenue)
+        sellable_fba: formatAmount(total_sellable_revenue_by_fba),
+        sellable_fbm: formatAmount(total_sellable_revenue_by_fbm),
       },
       {
         key: '3',
@@ -378,7 +384,8 @@ class Grid extends React.Component {
         day90: formatAmount(inventory_cost_data && inventory_cost_data.last90daycost),
         day360: formatAmount(inventory_cost_data && inventory_cost_data.last360daycost),
         inbound: formatAmount(total_inbound_cost),
-        sellable: formatAmount(total_sellable_cost)
+        sellable_fba: formatAmount(total_sellable_cost_by_fba),
+        sellable_fbm: formatAmount(total_sellable_cost_by_fbm),
       }
     ];
     let dataForPO = [];
@@ -473,7 +480,7 @@ class Grid extends React.Component {
         </div>
         <div style={{ marginBottom: '-20px' }} id='divForAggregateDataTable'>
           <Spin tip="Loading..." spinning={fetchingAggregateData}>
-            <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
+            <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset', marginRight: '8rem' }}>
               <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
             </div>
           </Spin>

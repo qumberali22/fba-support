@@ -152,6 +152,7 @@ class Grid extends React.Component {
         <Select
           key='1'
           loading={fetchingForVendors}
+          getPopupContainer={trigger => trigger.parentNode}
           allowClear
           showSearch
           optionFilterProp='children'
@@ -164,6 +165,7 @@ class Grid extends React.Component {
           key='2'
           showSearch
           allowClear
+          getPopupContainer={trigger => trigger.parentNode}
           optionFilterProp='children'
           style={{ width: '150px', marginRight: '5px' }}
           placeholder='Select PO Status'

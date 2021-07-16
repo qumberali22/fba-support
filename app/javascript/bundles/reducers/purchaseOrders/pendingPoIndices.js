@@ -83,7 +83,10 @@ const pendingPoIndices = (state = initialState, action) => {
     case 'GET_EXPORT_PENDING_PO_INDICES_REQUEST':
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
     case 'UPDATE_PENDING_PO_INDICES_REQUEST':
-    case 'GET_PENDING_PO_INDICES_REQUEST': {
+    case 'GET_PENDING_PO_INDICES_REQUEST':
+    case 'GET_PRE_SIGNED_URL_REQUEST':
+    case 'DOWNLOAD_INVOICE_REQUEST':
+    case 'DELETE_VENDOR_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -107,7 +110,15 @@ const pendingPoIndices = (state = initialState, action) => {
     case 'GET_GRAND_TOTAL_EXCEL_REQUEST_SUCCESS':
     case 'GET_GRAND_TOTAL_EXCEL_REQUEST_FAILED':
     case 'GET_EXPORT_PENDING_PO_INDICES_SUCCESS':
-    case 'UPDATE_PENDING_PO_INDICES_SUCCESS': {
+    case 'UPDATE_PENDING_PO_INDICES_SUCCESS':
+    case 'GET_PRE_SIGNED_URL_FAILED':
+    case 'UPLOAD_VENDOR_INVOICE_TO_S3_FAILED':
+    case 'SAVE_S3_LINK_IN_DATABASE_SUCCESS':
+    case 'SAVE_S3_LINK_IN_DATABASE_FAILED':
+    case 'DOWNLOAD_INVOICE_SUCCESS':
+    case 'DOWNLOAD_INVOICE_FAILED':
+    case 'DELETE_VENDOR_INVOICE_SUCCESS':
+    case 'DELETE_VENDOR_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false

@@ -29,6 +29,8 @@
 #  retailer_purchase_cost  :float(24)
 #  credit_card             :string(255)
 #  user_status             :string(255)
+#  sold_quantity_synced    :boolean          default(FALSE)
+#  done_synced_quantity    :integer          default(0)
 #
 # Indexes
 #

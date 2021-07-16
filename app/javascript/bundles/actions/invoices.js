@@ -16,7 +16,7 @@ const mapPayload = ({ shipment_invoice, shipment_invoice_items }) => {
   return payload;
 }
 
-export const getInvoice = () => (dispatch, getState) => {
+export const getInvoice = () => (dispatch, getState) => {
   const { invoiceId } = getState().invoices;
   dispatch({ type: 'GET_INVOICE_REQUEST' });
 
@@ -31,7 +31,18 @@ export const getInvoice = () => (dispatch, getState) => {
 
       if (!shipment_invoice.approval_date) {
         const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
-        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+        const { invoice } = payload || {};
+        let estimatedShipping = shipment_invoice_items.reduce((a, b) => (a + b.pack_quantity), 0)
+        if (invoice.shipping_handling_fee === 0) {
+          estimatedShipping = (estimatedShipping * 0.3);
+          estimatedShipping = round(estimatedShipping, 2).toFixed(2);
+          payload.invoice = {
+            ...payload.invoice,
+            shipping_handling_fee: parseFloat(estimatedShipping)
+          }
+        }
+
+        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload, });
       }
 
       notification.error({
@@ -93,24 +104,24 @@ export const updateCostIncludedOfInvoiceItem = ({ id, includeCost }) => (dispatc
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_SUCCESS', payload });
 }
 
-export const updateCharge = (charge) => (dispatch, getState) => {
+export const updateCharge = (charge) => (dispatch, getState) => {
   const payload = { charge };
-  return dispatch({ type: 'UPDATE_CHARGE', payload });
+  return dispatch({ type: 'UPDATE_CHARGE', payload });
 };
 
 export const addCharge = (charge) => (dispatch, getState) => {
   const payload = { charge };
-  return dispatch({ type: 'ADD_CHARGE', payload });
+  return dispatch({ type: 'ADD_CHARGE', payload });
 }
 
 export const removeCharge = (charge_type) => (dispatch, getState) => {
   const payload = { charge_type };
-  return dispatch({ type: 'REMOVE_CHARGE', payload });
+  return dispatch({ type: 'REMOVE_CHARGE', payload });
 }
 
 export const updateInvoice = () => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
-  
+
   const { invoiceId, invoice, chargeList, toUpdateInvoiceItemIdList } = getState().invoices;
   let { invoiceItems } = getState().invoices;
 
@@ -154,9 +165,9 @@ export const updateInvoice = () => (dispatch, getState) => {
   };
 
   return axios({
-    method: 'put',
-    url: `/api/v2/invoices/${invoiceId}`,
-    params: {
+    method: 'post',
+    url: `/api/v2/invoices/${invoiceId}/update_invoice`,
+    data: {
       shipment_invoice
     }
   }).then(({ data }) => {

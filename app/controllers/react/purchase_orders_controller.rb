@@ -23,4 +23,11 @@ class React::PurchaseOrdersController < ApplicationController
 
     def combined_orders
     end
+
+    def journal
+    end
+
+    def invoices
+    end
+
   end

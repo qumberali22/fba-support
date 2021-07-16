@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210305152923) do
+ActiveRecord::Schema.define(version: 20210714101856) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -157,6 +157,34 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.index ["pending_po_index_id"], name: "index_customer_invoices_on_pending_po_index_id", using: :btree
     t.index ["user_id"], name: "index_customer_invoices_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_customer_invoices_on_vendor_id", using: :btree
+  end
+
+  create_table "distro_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.datetime "action_time"
+    t.string   "action_type"
+    t.integer  "pending_po_index_id"
+    t.text     "credit",              limit: 65535
+    t.text     "charged_amount",      limit: 65535
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.string   "source"
+    t.text     "note",                limit: 65535
+    t.float    "charge_by_qb",        limit: 24
+    t.float    "credit_before",       limit: 24
+    t.text     "reason",              limit: 65535
+    t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
+  end
+
+  create_table "distro_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.datetime "action_time"
+    t.string   "action_type"
+    t.integer  "pending_po_index_id"
+    t.float    "credit",              limit: 24, default: 0.0
+    t.float    "credit_used",         limit: 24, default: 0.0
+    t.float    "amount",              limit: 24, default: 0.0
+    t.datetime "created_at",                                   null: false
+    t.datetime "updated_at",                                   null: false
+    t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
   end
 
   create_table "drop_ship_mappings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
@@ -862,6 +890,8 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.float    "credit_used",                limit: 24
     t.float    "charged_by_card",            limit: 24
     t.float    "warehouse_received_amount",  limit: 24
+    t.text     "invoice_urls",               limit: 65535
+    t.boolean  "received_after_approval",                  default: true
     t.string   "distro_qb_charge_id"
     t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
@@ -900,6 +930,7 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.integer  "reimbursed"
     t.float    "buy_box_price",                limit: 24
     t.float    "distro_cost",                  limit: 24
+    t.boolean  "po_for_distro",                            default: false
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
@@ -979,6 +1010,17 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.index ["skynet_status_id"], name: "index_pull_inventories_on_skynet_status_id", using: :btree
     t.index ["user_id"], name: "index_pull_inventories_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_pull_inventories_on_vendor_id", using: :btree
+  end
+
+  create_table "qb_accounts", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "name"
+    t.string   "customer_id"
+    t.string   "source_id"
+    t.string   "source_type"
+    t.integer  "user_id"
+    t.datetime "created_at",  null: false
+    t.datetime "updated_at",  null: false
+    t.index ["user_id"], name: "index_qb_accounts_on_user_id", using: :btree
   end
 
   create_table "qb_plans", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
@@ -1512,6 +1554,7 @@ ActiveRecord::Schema.define(version: 20210305152923) do
     t.datetime "trial_start_at"
     t.integer  "trial_subscription_id"
     t.text     "users_data",                       limit: 65535
+    t.boolean  "with_new_qb_account",                            default: false
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree

@@ -30,7 +30,9 @@ import {
   setFilter as setShipmentFilter
 } from '../../../actions/inboundFlow/shipment';
 
-import generateFnskuLabels from '../../../../utils/utils';
+import thirtyUpLabels from '../../../../utils/utils';
+import zebraLabels from '../../../../utils/zebraLabels';
+
 import { CONDITION_TYPE } from '../../../constants/products';
 import ReceiveModal from './ReceiveModal';
 import InternalStorageModal from './InternalStorageModal';
@@ -139,7 +141,7 @@ class Grid extends React.Component {
       const { vendoritem } = pending_po || {};
       const { seller_sku, vendortitle } = vendoritem || {};
       const { item_name } = seller_sku || {};
-      return item_name || value || vendortitle;
+      return (item_name || vendortitle || value || 'N/A');
     }
   }, {
     headerName: 'ASIN',
@@ -291,6 +293,7 @@ class Grid extends React.Component {
 
       let expiryDate;
       let qty = 1;
+      let isAdditional = true;
       return (
         <div>
           <Group compact>
@@ -352,16 +355,40 @@ class Grid extends React.Component {
                       marginTop: '-1px'
                     }}
                   />
-                  <Button
-                    type='primary'
-                    disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
-                    icon='download'
-                    style={{
-                      marginLeft: '8px',
-                      marginTop: '-1px'
-                    }}
-                    size="small" />
+                  <Popover
+                    placement="bottom"
+                    trigger="click"
+                    content={
+                      <Group>
+                        <Button
+                          style={{ marginRight: '0.2rem' }}
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, 'zebra', isAdditional)}
+                        >
+                          Zebra Labels
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, '30 Up Labels', isAdditional)}
+                        >
+                          30 Up labels
+                        </Button>
+                      </Group>
+                    }
+                  >
+                    <Button
+                      type='primary'
+                      disabled={!fnsku}
+                      icon='download'
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                      size="small" />
+
+                  </Popover>
                 </div>
               }>
               <Tooltip
@@ -406,6 +433,7 @@ class Grid extends React.Component {
 
       let expiryDate;
       let qty = 1;
+      let isAdditional = true;
       return (
         <div>
           <Group compact>
@@ -448,16 +476,40 @@ class Grid extends React.Component {
                       marginTop: '-1px'
                     }}
                   />
-                  <Button
-                    type='primary'
-                    disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
-                    icon='download'
-                    style={{
-                      marginLeft: '8px',
-                      marginTop: '-1px'
-                    }}
-                    size="small" />
+                  <Popover
+                    placement="bottom"
+                    trigger="click"
+                    content={
+                      <Group>
+                        <Button
+                          style={{ marginRight: '0.2rem' }}
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, 'zebra', isAdditional)}
+                        >
+                          Zebra Labels
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={() => this.handleGetSticker(id, qty, expiryDate, '30 Up Labels', isAdditional)}
+                        >
+                          30 Up labels
+                        </Button>
+                      </Group>
+                    }
+                  >
+                    <Button
+                      type='primary'
+                      disabled={!fnsku}
+                      icon='download'
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                      size="small" />
+
+                  </Popover>
                 </div>
               }>
               <Tooltip
@@ -564,14 +616,14 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  handleGetSticker = (id, stickerCount, expiryDate) => {
+  handleGetSticker = (id, stickerCount, expiryDate, labelType, isAdditional) => {
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
 
     const { vendoritem, bundle_quantity } = pending_po;
     const { seller_sku, title } = vendoritem || {};
-    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
+    const { fnsku, prepinstruction, user, item_name, item_condition } = seller_sku || {};
     const { full_name, company } = user || {};
     const { name: companyName } = company || {};
 
@@ -580,17 +632,31 @@ class Grid extends React.Component {
 
     if (!fnsku) return;
 
-    generateFnskuLabels({
-      fnsku: fnsku,
-      title: title,
-      condition: label,
-      expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
-      packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || 1) / bundle_quantity,
-      username: full_name,
-      companyName,
-      prepInstruction: prepinstruction
-    });
+    if (labelType?.includes('30 Up Labels')) {
+      thirtyUpLabels({
+        fnsku: fnsku,
+        title: (item_name || title),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: isAdditional ? stickerCount : (stickerCount || 1) / bundle_quantity,
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    } else {
+      zebraLabels({
+        fnsku: fnsku,
+        title: (item_name || title),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate.format('MM-DD-YYYY') : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: isAdditional ? stickerCount : (stickerCount || 1) / bundle_quantity,
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    }
   }
 
   defaultColDef = {
@@ -808,26 +874,9 @@ class Grid extends React.Component {
                 isAdmin
                 && (
                   <Select
-                    key='1'
-                    loading={fetchingCompanies}
-                    maxTagTextLength={10}
-                    showSearch
-                    loading={fetchingCompanies}
-                    allowClear
-                    optionFilterProp='children'
-                    style={{ width: '200px', marginRight: 5 }}
-                    placeholder='Search by Company'
-                    onChange={this.selectCompanyFilter}>
-                    {CompanyOptions}
-                  </Select>
-                )
-              }
-              {
-                isAdmin
-                && (
-                  <Select
                     key='2'
                     maxTagTextLength={10}
+                    getPopupContainer={trigger => trigger.parentNode}
                     showSearch
                     allowClear
                     optionFilterProp="label"
@@ -868,6 +917,25 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
+                  {
+                    isAdmin
+                    && (
+                      <Select
+                        key='1'
+                        loading={fetchingCompanies}
+                        getPopupContainer={trigger => trigger.parentNode}
+                        maxTagTextLength={10}
+                        showSearch
+                        loading={fetchingCompanies}
+                        allowClear
+                        optionFilterProp='children'
+                        style={{ width: '200px', marginRight: 5 }}
+                        placeholder='Search by Company'
+                        onChange={this.selectCompanyFilter}>
+                        {CompanyOptions}
+                      </Select>
+                    )
+                  }
                   <Input
                     suffix={
                       <Tooltip title="PO#/Order ID">
@@ -882,6 +950,7 @@ class Grid extends React.Component {
                     placeholder="PO#/Order ID"
                     style={{ width: '200px' }}
                   />
+
                 </div>
               </div>
             </div>

@@ -1,19 +1,31 @@
 <style>
-	#catalogJobsApp-parent-component{
-		height: 100%;
-	}
+    #catalogJobsApp-parent-component {
+        height: 100%;
+    }
 
-	#catalogJobsApp-parent-component #incomming-pos .ant-spin-nested-loading{
-		height : calc(100% - 23px);
-	}
+    #catalogJobsApp-parent-component #incomming-pos .ant-spin-nested-loading {
+        height: calc(100% - 23px);
+    }
 
-	#catalogJobsApp-parent-component .ant-spin-container{
-		height: 100%;
-	}
+    #catalogJobsApp-parent-component .ant-spin-container {
+        height: 100%;
+    }
 
-	.ant-page-header-heading-extra {
-		text-align: right;
-	}
+    #mainDivForAddToInternalStorageGrid-base #mainDivForAddToInternalStorageGrid .ant-spin-nested-loading {
+        height: 100%;
+    }
 
+    #mainDivForAddToInternalStorageGrid-base #mainDivForAddToInternalStorageGrid .ant-spin-container {
+        height: 100%;
+    }
+
+    #catalogJobsApp-parent-component #something .ant-tabs-content {
+        height: calc(100% - 44px);
+    }
+
+
+    .ant-page-header-heading-extra {
+        text-align: right;
+    }
 </style>
 <%= react_component("IncommingPOs", prerender: false, id: "catalogJobsApp-parent-component") %>

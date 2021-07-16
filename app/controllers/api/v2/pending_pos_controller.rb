@@ -30,8 +30,16 @@ class Api::V2::PendingPosController < ActionController::API
 
   def update
     pending_po = PendingPo.find(params[:id])
-    pending_po.update(pending_po_params)
-    render json: {success: true, pending_po: pending_po.as_json({ all_info: true })}
+    if pending_po.update(pending_po_params)
+      response = { success: true, pending_po: pending_po.as_json(all_info: true , methods: [:available_quantity]) }
+    else
+      if pending_po.errors.full_messages.join(",").include?("Vendorsku has already been taken")
+        response = { success: false, message: "This Vendor SKU is already assigned with the other Item under same PO. Please use different Vendor SKU." }
+      else
+        response = { success: false, message: ending_po.errors.full_messages.join(",") }
+      end
+    end
+    render json: response
   end
 
   def update_bundle_quantity
@@ -113,6 +121,32 @@ class Api::V2::PendingPosController < ActionController::API
     end
   end
 
+  def add_items_to_internal_storage
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+
+    location  = Location.find_by_id(params[:location_id])
+    pending_po.location_items.create(
+      location_id: location.id,
+      user_id: pending_po&.vendoritem&.vendor&.user&.id,
+      storeditem_id: pending_po&.vendoritem&.id,
+      warehouse_id: location.warehouse_id,
+      pending_po_id: pending_po.id,
+      item_status: "Excessive",
+      sellable_quantity: params[:sellable_quantity],
+      unsellable_quantity: params[:unsellable_quantity]
+    )
+    render json: {success: true, message: "Location Item Added Successfully!"}
+  end
+
+  def received_history
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+
+    location_items = pending_po.location_items
+    render json: {success: true, location_items: location_items}
+  end
+
   def receive
     box_qty = params[:box_qty].to_i
     case_qty = params[:case_qty].to_i
@@ -121,19 +155,19 @@ class Api::V2::PendingPosController < ActionController::API
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
     location = Location.find_by_id(params[:location_id])
-    if pending_po
+    if pending_po.try(:id).present?
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
-      ((render json: {status: false, msg: "Can't receive approved PO."}, status: 422);return) if pending_po.pending_po_index.invoice_approved_at.present?
 
       user = seller_sku.user
+      ((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)
       ((render json: {status: false, msg: "Can't receive for user with Basic plan."}, status: 422);return) if !(current_user.company.addresses.find_by(owner_address: true)) && ( (user.qb_subscription&.qb_plan&.name == "Basic") || (user.cancelled_qb_subscription&.qb_plan&.name == "Basic") )
-      # if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
-      #   UserMailer.notify_recieving_blocked(user).deliver_now
-      #   render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
-      #   return
-      # end
+      if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
+        UserMailer.notify_recieving_blocked(user).deliver_now
+        render json: {status: false, msg: "Receiving is Blocked for this PO because of declined payments for Shipment Invoices!"}, status: 404
+        return
+      end
       unless seller_sku.user.mws_key_valid
         render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
         return
@@ -153,6 +187,7 @@ class Api::V2::PendingPosController < ActionController::API
       work_order = nil
       po_name = pending_po.pending_po_index.po_code || pending_po.pending_po_index.po_name
       order_id = pending_po.pending_po_index.order_id
+      pending_po.pending_po_index.update(received_after_approval: true) if pending_po.pending_po_index.invoice_approved_at
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units
@@ -487,9 +522,9 @@ class Api::V2::PendingPosController < ActionController::API
                                        :status, :order_id, :invoice_number,
                                        :ship_fee, :quantity_on_invoice,
                                        :reimbursed, :distro_cost,
-                                       :credit_charge, :corrective_action,
+                                       :corrective_action,
                                        :vendor_credit, :amazon_credit, :notes,
-                                       :amazon_corrective_actions)
+                                       :amazon_corrective_actions, :vendorsku)
   end
 
 

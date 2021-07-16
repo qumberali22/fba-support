@@ -27,42 +27,48 @@
 #  sales_confirmation_sent_at :datetime
 #  invoice_approved_at        :datetime
 #  is_skip_surcharge          :boolean          default(FALSE)
-#  received_at                :datetime
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
 #  credit_used                :float(24)
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
+#  received_at                :datetime
+#  invoice_urls               :text(65535)
+#  received_after_approval    :boolean          default(TRUE)
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
+#  marked_as_hide             :boolean          default(FALSE)
+#  po_for_distro              :boolean          default(FALSE)
+#  expected_delivery_at       :datetime
+#  fulfilled_to_work_order    :boolean
+#  adjustment_amount          :float(24)
+#  adjustment_reason          :text(65535)
+#  adjustment_date            :datetime
+#  credit_charge              :float(24)        default(0.0)
+#  cpo_invoice_urls           :text(65535)
 #
 # Indexes
 #
-#  index_pending_po_indices_on_order_id         (order_id)
-#  index_pending_po_indices_on_tracking_number  (tracking_number)
-#  index_pending_po_indices_on_vendor_id        (vendor_id)
-#
-
-#  distro_qb_charge_id        :string(255)
-#
-# Indexes
-#
+#  index_pending_po_indices_on_deleted_at       (deleted_at)
 #  index_pending_po_indices_on_order_id         (order_id)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord
+  serialize :invoice_urls, Array
+  serialize :cpo_invoice_urls, Array
   acts_as_paranoid
+  validates_uniqueness_of :po_code, on: :create
 
-  validates_uniqueness_of :po_code
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
   has_many    :vendorasins, through: :pending_pos
   has_many    :inbound_shipments
   has_many    :customer_invoices, dependent: :delete_all
+  has_many :pending_po_index_arriveds
   after_create :set_po_index
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
@@ -72,19 +78,23 @@ class PendingPoIndex < ApplicationRecord
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
   has_one :order_invoice, foreign_key: "order_id", primary_key: "order_id"
+  has_many :distro_histories, dependent: :delete_all
 
   after_update :tracking_attached_notification, if: :tracking_number_changed?
   after_update :invoice_attached_notification, if: :invoice_file_changed?
   after_update :update_quantity_on_invoice, if: :invoice_approved_at_changed?
 
-  scope :incomplete, ->(address_ids) { where(company_address_id: address_ids).where.not(pending_status: "Completed") }
-  scope :by_keyword, ->(keyword) { joins(vendor: :user)
-                                    .where("lower(order_id) LIKE lower(:search)
+  scope :incomplete, ->(address_ids) { where(company_address_id: address_ids) }
+  scope :today, -> {where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")}
+  scope :by_keyword, ->(keyword) { left_outer_joins(:pending_pos)
+                                    .where("lower(pending_po_indices.order_id) LIKE lower(:search)
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
                                             OR lower(users.first_name) LIKE lower(:search)
-                                            OR lower(users.email) LIKE lower(:search)",
-                                            search: "%#{keyword}%")
+                                            OR lower(users.email) LIKE lower(:search)
+                                            OR lower(tracking_number) LIKE lower(:search)
+                                            OR pending_pos.invoice_number Like lower(:search)",
+                                            search: "%#{keyword}%").distinct
                                   }
 
   def tracking_attached_notification
@@ -113,50 +123,57 @@ class PendingPoIndex < ApplicationRecord
     self.save
   end
 
-  def as_json(opt = {})
-    super.except("created_at","updated_at").tap do |hash|
-      hash[:vendor] = vendor.as_json
-      hash[:company] = company_address.try(:addressable)
-      hash[:ship_from] = vendor_address
-      hash[:ship_to] = company_address
-      hash[:order_qty] = order_qty
-      hash[:order_e_cost] = order_e_cost
-      hash[:invoice_e_cost] = invoice_e_cost
-      hash[:confirmed_qty] = confirmed_qty
-      hash[:paid_qty] = paid_qty
-      hash[:confiremd_e_cost] = confiremd_e_cost
-      hash[:received_quantity] = received_quantity
-      hash[:total_shipped_pack] = total_shipped_pack
-      hash[:total_shipped_pack_to_amz] = total_shipped_pack_to_amz
-      hash[:total_shipped_pack_to_amz_in_units] = total_shipped_pack_to_amz_in_units
-      hash[:sku_count] = sku_count
-      hash[:missing_quantity] = missing_quantity
-      hash[:created_at] = created_at.strftime("%B %d, %Y")
-      hash[:inbound_shipments] = inbound_shipments
-      hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({all_info: true}) if opt[:include_pending_po]
-      hash[:warehouse] = warehouse
-      hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
-      hash[:invoice_numbers] = pending_pos.joins(vendoritem: :seller_sku).where.not(invoice_number: nil).pluck(:invoice_number).compact
-      hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
-      hash[:total_warehouse_received_quantity] = total_warehouse_received_quantity
-      hash[:total_warehouse_received_quantity_in_units] = total_warehouse_received_quantity_in_units
-      hash[:total_warehouse_pending_quantity] = total_warehouse_pending_quantity
-      hash[:total_warehouse_pending_quantity_in_units] = total_warehouse_pending_quantity_in_units
-      hash[:total_amz_received_quantity] = total_amz_received_quantity
-      hash[:total_amz_received_quantity_in_units] = total_amz_received_quantity_in_units
-      hash[:total_reimbursed] = total_reimbursed
-      hash[:total_on_invoice] = total_on_invoice
-      # hash[:pending_po] = pending_pos
-      # hash[:invoices] = invoices
+  def as_json(opt = {required_for_arrived: false })
+    super.tap do |hash|
+      unless opt[:required_for_arrived]
+        hash[:vendor] = vendor.as_json
+        hash[:company] = company_address.try(:addressable)
+        hash[:ship_from] = vendor_address
+        hash[:ship_to] = company_address
+        hash[:order_qty] = order_qty
+        hash[:order_e_cost] = order_e_cost
+        hash[:invoice_e_cost] = invoice_e_cost
+        hash[:confirmed_qty] = confirmed_qty
+        hash[:paid_qty] = paid_qty
+        hash[:confiremd_e_cost] = confiremd_e_cost
+        hash[:received_quantity] = received_quantity
+        hash[:total_shipped_pack] = total_shipped_pack
+        hash[:sku_count] = sku_count
+        hash[:missing_quantity] = missing_quantity
+        hash[:created_at] = created_at.strftime("%B %d, %Y")
+        hash[:inbound_shipments] = inbound_shipments
+        hash[:pending_pos] = pending_pos.joins(vendoritem: :seller_sku).as_json({ all_info: true }) if opt[:include_pending_po]
+        hash[:warehouse] = warehouse
+        hash[:ship_to_addresses] = current_ship_to_addresses(opt[:user])
+        hash[:invoice_numbers] = invoice_numbers
+        # hash[:pending_po] = pending_pos
+        # hash[:invoices] = invoices
+      end
     end
   end
 
-  def first_received_48_hours_ago?
+  def invoice_numbers
+    pending_pos.where.not(invoice_number: nil).map{|p| p.invoice_number}.join(", ")
+  end
+
+  def first_received_48_hours_ago
     OutboundShipment.where('po_name = ? AND created_at < ?', po_code || po_name, 2.days.ago).present?
   end
 
   def order_qty
     pending_pos.joins(vendoritem: :seller_sku).sum(:order_quantity)
+  end
+
+  def order_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:order_cost)
+  end
+
+  def invoice_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:invoice_cost)
+  end
+
+  def order_qty_in_bundle
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:order_quantity_in_bundle)
   end
 
   def order_e_cost
@@ -188,11 +205,27 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def total_shipped_pack_to_amz
-    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 
   def total_shipped_pack_to_amz_in_units
-    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity), 0) AS final_quantity").first.final_quantity
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity), 0) AS final_quantity").first.final_quantity
+  end
+
+  def total_shipped_to_amz_in_units
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ?', true).distinct.sum(&:shipped_to_amz_in_units)
+  end
+
+  def total_shipped_to_amz_in_bundles
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).where('outbound_shipments.by_new_flow = ?', true).distinct.sum(&:shipped_to_amz_in_bundles)
+  end
+
+  def total_shipped_to_amz_cost
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(outbound_shipments.in_shipment_quantity * outbound_shipments.ppo_bundle_quantity * pending_pos.cost), 0) AS final_quantity").first.final_quantity
+  end
+
+  def total_shipped_pack_to_amz_cost_in_units
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity * pending_pos.cost), 0) AS final_quantity").first.final_quantity
   end
 
   def total_warehouse_received_quantity
@@ -201,6 +234,10 @@ class PendingPoIndex < ApplicationRecord
 
   def total_warehouse_received_quantity_in_units
     pending_pos.joins(vendoritem: :seller_sku).sum(&:warehouse_received_quantity_in_units)
+  end
+
+  def warehouse_received_cost_in_units
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:warehouse_received_cost_in_units)
   end
 
   def total_warehouse_pending_quantity
@@ -219,12 +256,60 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.joins(vendoritem: :seller_sku).sum(&:amz_received_quantity_in_units)
   end
 
+  def amz_received_cost_in_units
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.amz_received_quantity_in_units * pending_po.cost}
+  end
+
+  def total_missing_inventory_from_amz
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing_inventory_from_amz)
+  end
+
+  def total_missing_inventory_from_amz_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing_inventory_from_amz_with_cost)
+  end
+
+  def total_missing_inventory_from_amz_sales_price
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:missing_inventory_from_amz_with_sales_price)
+  end
+
   def total_reimbursed
     pending_pos.joins(vendoritem: :seller_sku).sum(:reimbursed)
   end
 
   def total_on_invoice
     pending_pos.joins(vendoritem: :seller_sku).sum(:quantity_on_invoice)
+  end
+
+  def total_on_invoice_in_bundle
+    pending_pos.joins(vendoritem: :seller_sku).sum(&:quantity_on_invoice_in_bundle)
+  end
+
+  def shipment_ids
+    pending_pos.joins(:work_orders).distinct.map{|pending_po| pending_po.work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq}.flatten.join(", ")
+  end
+
+  def total_inventory_in_bundle
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.quantity_in_inventory }
+  end
+
+  def total_inventory_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.inventory_cost }
+  end
+
+  def total_inventory_with_sales_price
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.vendoritem.seller_sku.inventory_price }
+  end
+
+  def total_sold
+    pending_pos.joins(:work_orders).distinct.sum(&:total_sold_in_bundle)
+  end
+
+  def total_sold_cost
+    pending_pos.joins(:work_orders, vendoritem: :seller_sku).distinct.sum(&:total_sold_cost)
+  end
+
+  def total_sales_amount
+    pending_pos.joins(:work_orders, vendoritem: :seller_sku).distinct.sum(&:total_sales_amount)
   end
 
   def missing_quantity
@@ -309,4 +394,13 @@ class PendingPoIndex < ApplicationRecord
     , #{company_address.address_line_2}, #{company_address.state_or_province} #{company_address.zipcode}
     , #{company_address.country}"
   end
+
+  def checked_in_units
+    pending_pos.sum(:order_quantity)
+  end
+
+  def received_units
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.received_quantity > pending_po.order_quantity ? pending_po.order_quantity : pending_po.received_quantity }
+  end
+
 end

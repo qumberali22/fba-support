@@ -8,24 +8,48 @@ class Api::V2::DistroChargesController < ActionController::API
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     begin
-      add_customer(user, "distro") if user.distro_qb_customer_id.blank?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards/createFromToken")
-      result = send_request(url, 'post', {value: params[:token]}, {}, "distro")
-      user.update_columns(distro_default_qb_card_id: result[:result]["id"]) if result[:result].present? && result[:code] == 200
+      user.qb_accounts.find_or_create_by(name: 'distro')
+      add_customer(user, "distro") if user.distro&.customer_id.blank?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards/createFromToken")
+      result = send_request(url, 'post', {value: params[:token]}, {}, "distro", user)
+      user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
       render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
   end
 
+  def distro_history
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
+    distro_histories = map_filters(params[:filters_hash]).order("distro_histories.created_at")
+    total_records = distro_histories.count
+    distro_histories = distro_histories.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
+    render json: {success: true, payment_history: distro_histories, total_records: total_records}, status: 200
+  end
+
+  def map_filters(filters_hash)
+    distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user])
+    return distro_histories if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "user_id"
+        distro_histories = distro_histories.where(users: {id: filter[:value]})
+      when "po_code"
+        distro_histories = distro_histories.where("pending_po_indices.po_code = ? or pending_po_indices.po_name = ? ", filter[:value], filter[:value])
+      end
+    end
+    distro_histories
+  end
+
   def list_cards
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
-    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro_qb_customer_id.blank?
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro&.customer_id.blank?
     begin
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro_qb_customer_id}/cards")
-      cards = send_request(url, 'get', {}, {}, "distro")
-      render json: {success: true, message: "Cards fetched Successfully!", cards: cards}, status: 200
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards")
+      cards = send_request(url, 'get', {}, {}, "distro", user)
+      cards = (cards[:result].blank?) ? [] : cards[:result]
+      render json: {success: true, message: "Cards fetched Successfully!", cards: cards.to_a}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
@@ -33,14 +57,14 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def create_charge
     begin
-      unless @user.distro_qb_customer_id.present?
+      unless @user.distro&.customer_id.present?
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
-
+      credit_used = 0.0
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
-
+      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
       if credit > 0.0
         if credit >= amount
           @user.update_columns(credit_amount: (credit - amount))
@@ -51,9 +75,15 @@ class Api::V2::DistroChargesController < ActionController::API
           amount = amount - credit
           credit_used = credit
         end
+      else
+        @user.update(credit_amount: 0.0)
+        amount = amount + credit.abs
       end
+      distro_history.amount = params[:amount].to_f
+      distro_history.credit_used = credit_used
       if amount <= 0
-        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
+        distro_history.save
         ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
       end
 
@@ -65,15 +95,16 @@ class Api::V2::DistroChargesController < ActionController::API
           isEcommerce: "true"
         },
         description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
-        cardOnFile: @user.distro_default_qb_card_id
+        cardOnFile: @user.distro&.source_id
       }
 
       payloads[:cardOnFile] = params[:source] if params[:source].present?
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-      charge = send_request(url, 'post', payloads, {}, "distro")
+      charge = send_request(url, 'post', payloads, {}, "distro", @user)
 
       if charge[:result]["status"] == "CAPTURED"
-        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
+        distro_history.save
       end
 
       render json: {charge: charge[:result], pending_po_index: @pending_po_index.reload, order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code]
@@ -86,8 +117,32 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def mark_as_charged
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].blank?
-    @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
-    render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
+    ((render json: {success: false, message: 'User credit has been updated recently, please reload and try again!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
+
+    credit_used = 0.0
+    credit_before = @user.credit_amount.to_f
+    credit = @user.credit_amount.to_f
+    amount = params[:amount].to_f
+    if credit > 0.0
+      if credit >= amount
+        @user.credit_amount = (credit - amount)
+        credit_used = amount
+        amount = 0
+      else
+        @user.credit_amount = 0.0
+        amount = amount - credit
+        credit_used = credit
+      end
+    else
+      @user.credit_amount = 0.0
+      amount = amount + credit.abs
+    end
+    @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+    if @pending_po_index.save
+      @user.save
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
+    end
+    render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
 
   private

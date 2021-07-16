@@ -6,11 +6,19 @@ const initialState = {
   },
   total: 0,
   profitableProducts: [],
-  removeForReasons: []
+  removeForReasons: [],
+  search_term: ''
 };
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_FILTER': {
+      return {
+        ...state,
+        fetching: true,
+        ...action.payload
+      }
+    }
     case 'SUBMIT_WALMART_FILE_FOR_JSON_FAILED':
     case 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS':
     case 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST': {

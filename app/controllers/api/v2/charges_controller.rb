@@ -4,9 +4,10 @@ class Api::V2::ChargesController < ActionController::API
   impersonates :user
 
   def index
-    if current_user.qb_customer_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards")
-      result = send_request(url, 'get')
+    qb_creds, c_name = current_user.qb_credentials()
+    if qb_creds&.customer_id.present?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
+      result = send_request(url, 'get', {}, {}, c_name, current_user)
       render json: {cards: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
     else
       render json: {cards: [], success: true}, status: 422
@@ -15,33 +16,24 @@ class Api::V2::ChargesController < ActionController::API
 
   def by_user
     user = User.find_by(id: params[:id])
-    if user.qb_customer_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/cards")
-      cards = send_request(url, 'get')
+    qb_creds, c_name = user.qb_credentials()
+    if qb_creds&.customer_id.present?
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
+      cards = send_request(url, 'get', {}, {}, c_name, user)
       cards = (cards[:result].blank?) ? [] : cards[:result]
-      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.qb_customer_id}/bank-accounts")
-      banks = send_request(url, 'get')
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/bank-accounts")
+      banks = send_request(url, 'get', {}, {}, c_name, user)
       banks = (banks[:result].blank?) ? [] : banks[:result]
       # updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
       # user.update(coupon_code: updated_coupone)
       render json: {
         sources: [banks, cards].flatten,
-        default_card: user.default_qb_source_id,
+        default_card: qb_creds&.source_id,
         success: true
       }, status: 200
     else
       render json: {sources: [], success: false, message: "Please add payment details (card or bank)!"}, status: 422
     end
-  end
-
-  def create_customer
-    params = {
-      "DisplayName" => user.email
-    }
-    url = get_qb_online_url("/v3/company/4620816365158279130/customer?minorversion=55")
-    result = send_request(url, 'post', params)
-    user.update_columns(qb_customer_id: result[:result]["Customer"]["Id"]) if result[:result].present? && result[:code] == 200
-    render json: {customer: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
   def update_customer
@@ -61,46 +53,70 @@ class Api::V2::ChargesController < ActionController::API
 
   def add_card
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
-    add_customer(current_user) if current_user.qb_customer_id.blank?
-    ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if current_user.qb_customer_id.blank?
-    url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/createFromToken")
-    result = send_request(url, 'post', {value: params[:charge][:token]})
+    qb_creds, c_name = current_user.qb_credentials()
+    add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
+    qb_creds.reload
+    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
+    url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/createFromToken")
+    result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name, current_user)
     if result[:result].present? && result[:code] == 200
-      current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'card')
+      qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card')
       current_user.charge_subscription_if_declined()
+      replicate_card_on_other_accounts() if current_user.with_new_qb_account
     end
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+  end
+
+  def replicate_card_on_other_accounts
+    ["logistics"].each do |app_name|
+      qb_creds = current_user.qb_accounts.find_or_create_by(name: app_name)
+      add_customer(current_user, app_name) if qb_creds&.customer_id.blank?
+      qb_creds.reload
+      card = JSON.parse(Base64.decode64(params[:users_data]))
+      payloads = {
+        expMonth: card["b"],
+        number: card["a"],
+        expYear: card["c"],
+        cvc: card["d"]
+      }
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
+      result = send_request(url, 'post', payloads, {}, app_name, current_user)
+      qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
+    end
   end
 
   def add_bank
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
-    add_customer(current_user) if current_user.qb_customer_id.blank?
-    ((render json: {message: "Customer not created successfully!", success: true}, status: 422);return) if current_user.qb_customer_id.blank?
-    url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/createFromToken")
-    result = send_request(url, 'post', {value: params[:charge][:token]})
-    current_user.update_columns(default_qb_source_id: result[:result]["id"], default_qb_source_type: 'bank_account') if result[:result].present? && result[:code] == 200
+    qb_creds, c_name = current_user.qb_credentials()
+    add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
+    qb_creds.reload
+    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
+    url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/bank-accounts/createFromToken")
+    result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name, current_user)
+    qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'bank_account') if result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
   def delete_card
-    if current_user.qb_customer_id.present?
-      if params[:source_type] == "bank_account"
-        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/bank-accounts/#{params[:source_id]}")
-      else
-        url = get_qb_payments_url("/quickbooks/v4/customers/#{current_user.qb_customer_id}/cards/#{params[:source_id]}")
-      end
-      result = send_request(url, 'delete')
-      render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:source_id].blank?
+    qb_creds, c_name = current_user.qb_credentials()
+    ((render json: {message: "User does not exist on QuickBooks!", success: true}, status: 422);return) if qb_creds&.customer_id.blank?
+    if params[:source_type] == "bank_account"
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/bank-accounts/#{params[:source_id]}")
     else
-      render json: {error: 'User does not exist on QuickBooks!', success: false}, status: 422
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/#{params[:source_id]}")
     end
+    result = send_request(url, 'delete', {}, {}, c_name, current_user)
+    update_replicated_card_from_other_accounts(params[:source_id], "delete") if current_user.with_new_qb_account && result[:result].present? && result[:code] == 200
+    render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
   def create_charge
 
     user = User.find_by(id: params[:id])
+    qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
 
-    if user.qb_customer_id.blank?
+    if qb_creds&.customer_id.blank?
       UserMailer.send_invalid_card_notification(user).deliver_now
       render json: {success: false, message: 'User has not added the valid payment details!'}
       return
@@ -162,7 +178,7 @@ class Api::V2::ChargesController < ActionController::API
       UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
     end
     begin
-      if user.default_qb_source_type == "card"
+      if qb_creds&.source_type == "card"
         payloads = {
           amount: invoice_object.total,
           currency: "USD",
@@ -171,24 +187,31 @@ class Api::V2::ChargesController < ActionController::API
             isEcommerce: "true"
           },
           description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
-          cardOnFile: user.default_qb_source_id
+          cardOnFile: qb_creds&.source_id
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/charges")
-        charge = send_request(url, 'post', payloads)
-        invoice_object.set_charge(charge[:result]["id"]) if charge[:result]["status"] == "CAPTURED"
-        render json: {charge: charge[:result], success: charge[:code] == 200, message: charge[:message] + charge[:result]["status"]}, status: charge[:code]
+        charge = send_request(url, 'post', payloads, {}, c_name, user)
+        if charge[:result]["status"] == "CAPTURED"
+          invoice_object.set_charge(charge[:result]["id"])
+          message = charge[:message] + ", Status:  " + charge[:result]["status"]
+        else
+          message = "UnKnown Error!"
+          message = charge[:result]["errors"].map{|e| e["message"]}.join(", ") if charge[:result]["errors"].present?
+        end
+        charge[:code] = charge[:result]["status"] == "CAPTURED" ? 200 : 422
+        render json: {charge: charge[:result], success: charge[:code] == 200, message: message}, status: charge[:code]
         return
       else
         payloads = {
           description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
           paymentMode: "WEB",
           amount: invoice_object.total,
-          bankAccountOnFile: user.default_qb_source_id
+          bankAccountOnFile: qb_creds&.source_id
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
-        charge = send_request(url, 'post', payloads)
+        charge = send_request(url, 'post', payloads, {}, c_name, user)
         if (charge[:result]["status"] == "PENDING") && charge[:code] == 200
-          invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"], default_source_bank: user.default_qb_source_type == "bank_account", source_last_four: charge[:result]["number"]&.split("x").last)
+          invoice_object.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"], default_source_bank: qb_creds&.source_type == "bank_account", source_last_four: charge[:result]["number"]&.split("x").last)
           invoice_object.set_charge(charge[:result]["id"])
         end
         render json: {charge: charge[:result], success: charge[:code] == 200, message: charge[:message]}, status: charge[:code]
@@ -203,8 +226,10 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def update_default_card
-    ((render json: {success: false, message: 'Please add you Quickbook user details!'}, status: 422);return) if current_user.qb_customer_id.blank?
-    current_user.update_columns(default_qb_source_id: params[:source_id], default_qb_source_type: params[:source_type])
+    qb_creds, c_name = current_user.qb_credentials()
+    ((render json: {success: false, message: 'Please add your Quickbook user details!'}, status: 422);return) if qb_creds&.customer_id.blank?
+    qb_creds&.update_columns(source_id: params[:source_id], source_type: params[:source_type])
+    update_replicated_card_from_other_accounts(params[:source_id], "update") if current_user.with_new_qb_account
     render json: {success: true, message: "Updated Succesfully!"}, status: 200
   end
 
@@ -235,8 +260,9 @@ class Api::V2::ChargesController < ActionController::API
     plan = QbPlan.find_by_id(params[:plan_id])
     ((render json: {success: false, message: "Please choose valid payment plan!"}, status: 422);return) if plan.blank?
     subscription = current_user.qb_subscription
+    qb_creds, c_name = current_user.qb_credentials()
     ((render json: {success: false, message: "You are already on same plan!"}, status: 422);return) if subscription && (plan.id == subscription.qb_plan_id)
-    ((render json: {success: false, message: "Please add source!"}, status: 422);return) if current_user.qb_customer_id.blank? || current_user.default_qb_source_id.blank?
+    ((render json: {success: false, message: "Please add source!"}, status: 422);return) if qb_creds&.customer_id.blank? || qb_creds&.source_id.blank?
     if subscription
       if subscription.plan_upgraded(plan)
         credit = calculacte_bill(subscription)
@@ -307,4 +333,22 @@ class Api::V2::ChargesController < ActionController::API
     end
   end
 
+  def update_replicated_card_from_other_accounts(source_id, method)
+    last_four_digits =  source_id.to_s.last(4)
+    ["logistics"].each do |app_name|
+      qb_creds = current_user.qb_accounts.find_or_create_by(name: app_name)
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
+      cards = send_request(url, 'get', {}, {}, app_name, user)
+      cards = (cards[:result].blank?) ? [] : cards[:result]
+      cards.each do |card|
+        next unless card["id"].last(4) == last_four_digits
+        if method == "delete"
+          url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/#{card["id"]}")
+          send_request(url, 'delete', {}, {}, app_name, user)
+        else
+          qb_creds&.update(source_id: card["id"], source_type: 'card')
+        end
+      end
+    end
+  end
 end

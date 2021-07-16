@@ -5,6 +5,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { round, extend } from 'lodash';
 import moment from 'moment';
+import axios from 'axios';
 
 library.add(faEnvelope);
 const { confirm } = Modal;
@@ -18,12 +19,11 @@ const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoic
     po_name: poName,
     user
   } = drawerExtras;
-  const { full_name: userName } = user;
+  const { name: userName } = user;
   confirm({
     title: 'Are you sure you want to send email for this PO ?',
     content: <div>
       <p style={{ color: 'black', marginTop: '15px', marginBottom: 0 }}>PO#: <b>{poName || 'N/A'}</b></p>
-      <p style={{ color: 'black' }}>OrderID: <b>{orderId || 'N/A'}</b></p>
     </div>,
     okText: 'Yes',
     cancelText: 'No',
@@ -38,7 +38,7 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   const amount = Number(balanceDue);
   if (!isNaN(amount)) {
     setisAddNewCard(true);
-    getUserCards(userId);
+    getUserCards({ userId });
   } else {
     notification.warning({
       message: 'CHARGE INVOICE',
@@ -49,15 +49,83 @@ const handleCharge = (distroStripeId, pendingPoIndexId, setisAddNewCard, getUser
   }
 };
 
-const handleApproveInvoice = (props, pendingPoIndexId) => {
-  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, subGridApi, gridApi, mainGridNodeReference } = props;
-  approveInvoice(pendingPoIndexId).then(({ payload }) => {
+const getPreSignedUrl = (invoice_name, invoice_type) => {
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/presigned_url`,
+    params: {
+      file_name: invoice_name
+    }
+  })
+    .then(({ data }) => {
+      const { url } = data || {};
+      const urls = url.split('?');
+
+      if (!urls || !urls.length) {
+        throw new Error('Presigned URL not found');
+      }
+
+      return { presignedUrl: urls[0] };
+    })
+}
+
+const handleFileObjectToBuffer = (invoicePdf) => {
+  const lts = invoicePdf.split(',')[1];
+  const buffer = Buffer.from(lts, 'base64')
+  return buffer;
+}
+
+const uploadToS3 = ({ url, buffer, type, name }) => {
+  const { presignedUrl } = url || {};
+
+  return axios({
+    method: 'PUT',
+    url: presignedUrl,
+    data: buffer,
+    headers: {
+      'ContentEncoding': 'base64',
+      'Content-Type': type
+    },
+  })
+    .then(({ data }) => {
+      return true
+    })
+    .catch((error) => {
+      return false
+    });
+};
+
+const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer) => {
+  const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, saveApprovedInvoiceUrl, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
+
+  let name = `${userId}_${po_name}_1.pdf`;
+  let type = 'application/pdf';
+  let invoice_version = invoice_urls.length + 1;
+  const { warehouse_received_cost_in_units, balanceDue } = drawerExtras || {};
+
+  approveInvoice(pendingPoIndexId, balanceDue).then(({ payload }) => {
     const { poData, orderData } = payload;
     const { invoice_approved_at } = poData;
     const updatedDrawerExtras = {
       ...drawerExtras,
       invoice_approved_at
     };
+
+    Promise.all([
+      getPreSignedUrl(`${userId}_${po_name}_${invoice_version}.pdf`, 'application/pdf'),
+    ]).then(([url]) => {
+      const buffer = handleFileObjectToBuffer(invoicePdf);
+      uploadToS3({
+        url,
+        buffer,
+        type,
+        name
+      });
+      saveApprovedInvoiceUrl({ url, pendingPoIndexId, invoice_urls });
+    }).catch(error => {
+      console.log({ error })
+    })
+
     setDrawerExtras(updatedDrawerExtras);
 
     const updatedSubGridNodeReference = nodeReference;
@@ -77,8 +145,9 @@ const handleApproveInvoice = (props, pendingPoIndexId) => {
       rowNode: [updatedMainGridNodeReference],
       force: true
     });
+    closeDrawer()
   });
-};
+}
 
 const handleChargeForCredit = (props) => {
   const {
@@ -167,9 +236,11 @@ const InvoicePdfPreview = (props) => {
     skipCreditSubCharge,
     fetchingForUpdate,
     subGridApi,
-    nodeReference
+    nodeReference,
+    disabledApproveButton
   } = props;
   const {
+    po_name,
     balanceDue,
     charged: isInvoiceAlreadyCharged,
     user,
@@ -178,11 +249,27 @@ const InvoicePdfPreview = (props) => {
     is_credit_added: isCreditAdded,
     sales_confirmation_sent_at: salesConfirmationEmailSentAt,
     invoice_approved_at: invoiceApprovedAt,
-    is_skip_surcharge: isSkipSurcharged
+    is_skip_surcharge: isSkipSurcharged,
+    invoice_urls,
+    disableApprovedButton,
+    pending_pos
   } = drawerExtras || {};
+  let markInvoiceTitle;
+
   const { distro_stripe_id: distroStripeId, credit_amount: creditAmount, id: userId } = user || {};
   const [isAddNewCard, setisAddNewCard] = useState(false);
   const [isMarkAsChargedInvoiceModalOpen, setMarkAsChargedInvoiceModal] = useState(false);
+  if (isInvoiceAlreadyCharged) {
+    markInvoiceTitle = "Invoice is already charged"
+  }
+
+  const validProducts = pending_pos && pending_pos.filter((invoiceItem) => {
+    const { warehouse_received_quantity_in_units } = invoiceItem;
+    if (warehouse_received_quantity_in_units > 0) {
+      return invoiceItem;
+    }
+  });
+
   return (
     <div>
       <Drawer
@@ -257,15 +344,17 @@ const InvoicePdfPreview = (props) => {
                     {fetchingForCharging ? 'Charging' : (isInvoiceAlreadyCharged ? 'Already Charged' : 'Charge')}
                   </Button>
                 </Tooltip>
-                <Button
-                  disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
-                  type='primary'
-                  icon='check-circle'
-                  loading={fetchingForMarkingInvoice}
-                  onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)}
-                  style={{ marginLeft: 5 }}>
-                  {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
-                </Button>
+                <Tooltip title={markInvoiceTitle}>
+                  <Button
+                    disabled={fetchingForMarkingInvoice || fetchingForCharging || isInvoiceAlreadyCharged || fetchingForEmail || fetchingForUpdate}
+                    type='primary'
+                    icon='check-circle'
+                    loading={fetchingForMarkingInvoice}
+                    onClick={() => openMarkAsChargedInvoiceModal(setMarkAsChargedInvoiceModal)}
+                    style={{ marginLeft: 5 }}>
+                    {fetchingForMarkingInvoice ? 'Marking Invoice' : 'Mark invoice as charged'}
+                  </Button>
+                </Tooltip>
               </div> :
               ((pdfType === 'credit' && Number(balanceDue) > 0) ?
                 <Button
@@ -277,9 +366,12 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Button loading={fetchingForApprove} disabled={invoiceApprovedAt} onClick={() => handleApproveInvoice(props, pendingPoIndexId)} type='primary' icon='check-circle'>
-                  {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
-                </Button>)
+                <Tooltip title={((invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0) ? 'No Items To Approve against this PO' : ''}>
+                  <Button loading={fetchingForApprove} disabled={(invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
+                    {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
+                  </Button>
+                </Tooltip>
+              )
           }
         </div>
         <PaymentModal

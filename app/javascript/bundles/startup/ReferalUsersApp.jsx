@@ -13,6 +13,6 @@ const ReferalUsersApp = (props) => (
       </Switch>
     </BrowserRouter>
   </Provider>
-);
+)
 
 export default ReferalUsersApp;

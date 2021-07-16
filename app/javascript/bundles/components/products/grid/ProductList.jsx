@@ -70,19 +70,30 @@ class Grid extends React.Component {
 
   maxPriceSetter = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0 && params.newValue <= 9999) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, cost, min_price, pack_count } = data;
         updateProductInformation(id, { cost, min_price, max_price: params.newValue, pack_count });
         return true;
       } else {
-        notification['warning']({
-          message: 'Please enter a valid amount!',
-          duration: 3,
-          top: 65
-        });
-        return false;
+        if (params.newValue > 9999) {
+          notification['warning']({
+            message: 'Please enter an amount upto $9999!',
+            duration: 3,
+            top: 65
+          });
+
+          return false;
+        } else {
+
+          notification['warning']({
+            message: 'Please enter a valid amount!',
+            duration: 3,
+            top: 65
+          });
+          return false;
+        }
       }
     }
 
@@ -90,19 +101,29 @@ class Grid extends React.Component {
   }
   minPriceSetter = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0 && params.newValue <= 9999) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, cost, max_price, pack_count } = data;
         updateProductInformation(id, { cost, min_price: params.newValue, max_price, pack_count });
         return true;
       } else {
-        notification['warning']({
-          message: 'Please enter a valid amount!',
-          duration: 3,
-          top: 65
-        });
-        return false;
+        if (params.newValue > 9999) {
+          notification['warning']({
+            message: 'Please enter an amount upto $9999!',
+            duration: 3,
+            top: 65
+          });
+
+          return false;
+        } else {
+          notification['warning']({
+            message: 'Please enter a valid amount!',
+            duration: 3,
+            top: 65
+          });
+          return false;
+        }
       }
     }
 
@@ -1107,7 +1128,7 @@ class Grid extends React.Component {
           style={{ height: '95px', marginTop: '-15px' }}
           title={headerTitle}
           extra={
-            <div style={{ width: 'calc(100vw - 350px)'}}>
+            <div style={{ width: 'calc(100vw - 350px)' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                 <Checkbox
                   onClick={this.setFilterExpireInMonth}
@@ -1139,21 +1160,22 @@ class Grid extends React.Component {
                       Not Found
                     </div>
                   }>
-                    {vendorNamesList}
+                  {vendorNamesList}
                 </SuperSelect>
                 {
                   isAffiliateManager
                   && (
                     <Select
                       key='7'
+                      getPopupContainer={trigger => trigger.parentNode}
                       optionFilterProp='children'
                       optionFilterProp='children'
                       allowClear={true}
                       style={{ width: '150px', marginRight: 3 }}
                       placeholder='Profit Calculation'
                       onChange={this.selectSkipFromCalculation}>
-                        <Option key={'no'}>Included</Option>
-                        <Option key={'yes'}>Excluded</Option>
+                      <Option key={'no'}>Included</Option>
+                      <Option key={'yes'}>Excluded</Option>
                     </Select>
                   )
                 }

@@ -137,7 +137,7 @@ class SuperSelect extends PureComponent {
       this.prevTop = offsetTop;
       if (
         offsetTop >
-          this.scrollEle.scrollTop + DROPDOWN_HEIGHT - this.ITEM_HEIGHT + 10 &&
+        this.scrollEle.scrollTop + DROPDOWN_HEIGHT - this.ITEM_HEIGHT + 10 &&
         isDown
       ) {
         this.scrollEle.scrollTo(0, this.scrollTop + this.ITEM_HEIGHT);
@@ -326,10 +326,10 @@ class SuperSelect extends PureComponent {
         {..._props}
         id={this.id}
         onSearch={this.onSearch}
+        getPopupContainer={trigger => trigger.parentNode}
         onChange={this.onChange}
-        dropdownClassName={`${this.dropdownClassName} ${
-          dropdownClassName || ""
-        }`}
+        dropdownClassName={`${this.dropdownClassName} ${dropdownClassName || ""
+          }`}
         optionLabelProp={optionLabelProp}
         dropdownStyle={dropdownStyle}
         onDropdownVisibleChange={this.onDropdownVisibleChange}

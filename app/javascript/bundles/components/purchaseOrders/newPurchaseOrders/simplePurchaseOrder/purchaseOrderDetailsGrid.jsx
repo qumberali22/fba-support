@@ -363,11 +363,10 @@ class Grid extends React.Component {
       headerName: 'Name',
       field: 'vendortitle',
       width: 220,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRenderer: ({ value, data }) => {
+        const { seller_sku } = data || {};
+        const { item_name } = seller_sku || {};
+        return (value || item_name || 'N/A')
       }
     }, {
       headerName: 'SKU',
@@ -388,6 +387,14 @@ class Grid extends React.Component {
           return (
             <div>
               <Tag color='#23C220'>{value}</Tag>
+            </div>
+          );
+        } else if (value && value === "TO BE CREATED"){
+          return (
+            <div>
+              <Tooltip placement="leftBottom" title={value}>
+                <Tag color='#FFC300'>{value}</Tag>
+              </Tooltip>
             </div>
           );
         } else if (value && value !== 'OK') {
@@ -1216,6 +1223,7 @@ class Grid extends React.Component {
                         <h5>Vendor Ship From:</h5>
                         <Select
                           value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
+                          getPopupContainer={trigger => trigger.parentNode}
                           optionFilterProp='children'
                           showSearch
                           style={{ width: '80%' }}
@@ -1230,6 +1238,7 @@ class Grid extends React.Component {
                         {this.showButtonGroups()}
                         <Select
                           value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
+                          getPopupContainer={trigger => trigger.parentNode}
                           optionFilterProp='children'
                           showSearch
                           style={{ width: '80%' }}
@@ -1517,6 +1526,7 @@ class Grid extends React.Component {
               <Tooltip key='2' title="Reorder Suggestion Days:">
                 <Select
                   defaultValue={reOrderSuggestionDays}
+                  getPopupContainer={trigger => trigger.parentNode}
                   style={{
                     width: '105px'
                   }}

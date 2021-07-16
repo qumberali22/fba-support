@@ -4,7 +4,7 @@ class GlobalReadFbaRemovalWorker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform(user_id = nil)
-    users = User.where(mws_key_valid: true)
+    users = User.joins(:qb_subscriptions).where(mws_key_valid: true)
     users = users.where(:id => user_id) unless user_id.nil?
     users.each do |user|
       vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)

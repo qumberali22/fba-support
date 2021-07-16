@@ -16,17 +16,27 @@ export const submitWalkmartFile = ({ url }) => (dispatch) => {
     }
   })
     .then(({ data }) => {
-      dispatch({
-        type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
-        payload: { fetching: false }
-      });
+      const { success } = data || {};
+      if (success) {
+        dispatch({
+          type: 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS',
+          payload: { fetching: false }
+        });
 
-      notification.success({
-        message: 'SUBMIT WALMART FILE',
-        description: data.message,
-        top: 65
-      });
-      return { isSuccess: true };
+        notification.success({
+          message: 'SUBMIT WALMART FILE',
+          description: data.message,
+          top: 65
+        });
+        return { isSuccess: true };
+      } else {
+        notification.error({
+          message: 'SUBMIT WALMART FILE',
+          description: data.message || 'Submit Walmart File Failed',
+          top: 65
+        })
+        return { isSuccess: true }
+      }
     })
     .catch(({ response, message }) => {
       notification.error({
@@ -86,7 +96,7 @@ export const deleteItem = (listing_sku, userId, reason) => (dispatch) => {
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination } = getState().upload;
+  const { pagination, search_term } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
@@ -98,6 +108,7 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
+      search_term: search_term || ''
     }
   }).then(({ data }) => {
     if (data) {
@@ -154,4 +165,7 @@ export const getReasonSuggestions = () => (dispatch) => {
     })
     return dispatch({ type: 'GET_REMOVAL_SUGGESTIONS_FAILED' })
   })
+}
+export const keywordFilter = (value) => (dispatch) => {
+  dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
 }

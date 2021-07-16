@@ -74,13 +74,21 @@ class Api::V2::UsersController < ActionController::API
     render json: {success: true, users: users.as_json({for_drop_down: true})}
   end
 
+  def users_for_pending_po_indices
+    users = User.joins(vendors: :pending_po_indices).distinct
+    render json: {success: true, users: users.as_json({for_drop_down: true})}
+  end
+
   def referral_users
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     user_referrals = user.referrals
+    invitation_link = "#{ENV['WEBSITE_BASE_URL']}#{new_user_registration_path}?code=#{user.referral_code}"
+    returnable_referrals = user_referrals.page(params[:page] || 1).per(params[:per_page] || 10)
     render json: {
       success: true,
       total_records: user_referrals.count,
-      user_referrals: user_referrals.page(params[:page] || 1).per(params[:per_page] || 10)}
+      invitation_link: invitation_link,
+      user_referrals: returnable_referrals.as_json(set_stats: true) }
   end
 
   def add_credit
@@ -111,7 +119,7 @@ class Api::V2::UsersController < ActionController::API
   def quickbooks_auth
     oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
     result = oauth_client.token.get_bearer_token(params[:code])
-    Quickbook.create({access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    Quickbook.create({creds_for: 'dd_llc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
     render json: {success: true, message: "Authorised Successfully!"}, status: 200
   end
 
@@ -119,6 +127,20 @@ class Api::V2::UsersController < ActionController::API
     oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env)
     result = oauth_client.token.get_bearer_token(params[:code])
     Quickbook.create({creds_for: 'distro', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
+  def logistics_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['LOGISTICS_OAUTH_CLIENT_ID'], ENV['LOGISTICS_OAUTH_CLIENT_SECRET'], ENV['LOGISTICS_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'logistics', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  end
+
+  def ss_new_jersey_inc_quickbooks_auth
+    oauth_client = IntuitOAuth::Client.new(ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_ID'], ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_SECRET'], ENV['NEW_JERSEY_LLC_QUICKBOOK_REDIRECT_URI'], Rails.env)
+    result = oauth_client.token.get_bearer_token(params[:code])
+    Quickbook.create({creds_for: 'ss_new_jersey_inc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
     render json: {success: true, message: "Authorised Successfully!"}, status: 200
   end
 

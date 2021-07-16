@@ -35,6 +35,71 @@ const sideBar = {
   defaultToolPanel: false
 };
 
+let graphDataColumns = [
+  {
+    type: 'column',
+    name: 'Net Profit',
+    color: '#16AA3A',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Cost Price',
+    data: [],
+    color: '#1679C1',
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Promotions Amount',
+    color: '#FA870C',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Amazon Fees',
+    color: '#CF191A',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Taxes',
+    data: [],
+    color: '#D837FF',
+    stack: 'sale'
+  },
+  {
+    type: 'column',
+    name: 'Others',
+    data: [],
+    color: '#965B33',
+    stack: 'sale'
+  },
+  {
+    type: 'line',
+    name: 'Total Orders',
+    data: [],
+    color: '#E9AD02',
+    marker: {
+      lineWidth: 2,
+      lineColor: Highcharts.getOptions().colors[2],
+      fillColor: 'white'
+    },
+    yAxis: 1
+  },
+  {
+    type: 'line',
+    name: 'Units Sold',
+    data: [],
+    color: '#26292A',
+    marker: {
+      lineWidth: 2,
+      lineColor: Highcharts.getOptions().colors[2],
+      fillColor: 'white'
+    },
+    yAxis: 1
+  },
+]
+
 class Grid extends React.Component {
   componentDidMount() {
     const { groupPeriod } = this.state;
@@ -167,70 +232,7 @@ class Grid extends React.Component {
           text: 'Quantity'
         }
       }],
-      series: [
-        {
-          type: 'column',
-          name: 'Net Profit',
-          color: '#16AA3A',
-          data: [],
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Cost Price',
-          data: [],
-          color: '#1679C1',
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Promotions Amount',
-          color: '#FA870C',
-          data: [],
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Amazon Fees',
-          color: '#CF191A',
-          data: [],
-          stack: 'sale'
-        }, {
-          type: 'column',
-          name: 'Total Taxes',
-          data: [],
-          color: '#D837FF',
-          stack: 'sale'
-        },
-        {
-          type: 'column',
-          name: 'Others',
-          data: [],
-          color: '#965B33',
-          stack: 'sale'
-        },
-        {
-          type: 'line',
-          name: 'Total Orders',
-          data: [],
-          color: '#E9AD02',
-          marker: {
-            lineWidth: 2,
-            lineColor: Highcharts.getOptions().colors[2],
-            fillColor: 'white'
-          },
-          yAxis: 1
-        },
-        {
-          type: 'line',
-          name: 'Units Sold',
-          data: [],
-          color: '#26292A',
-          marker: {
-            lineWidth: 2,
-            lineColor: Highcharts.getOptions().colors[2],
-            fillColor: 'white'
-          },
-          yAxis: 1
-        },
-      ]
+      series: graphDataColumns
     },
     selectedPeriod: 'monthly',
     quarterValue: 'q1',
@@ -554,6 +556,12 @@ class Grid extends React.Component {
           ]
         }
       });
+    } else {
+      this.setState({
+        chartOptions: {
+          series: graphDataColumns
+        }
+      });
     }
   }
 
@@ -817,7 +825,7 @@ class Grid extends React.Component {
             //   {vendorNamesList && vendorNamesList}
             // </Select>,
             <Tooltip key="filterSalesBy" title='Filter Sales By:'>
-              <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
+              <Select getPopupContainer={trigger => trigger.parentNode} key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
                 <Option key='8' value="daily">Daily</Option>
                 <Option key='9' value="weekly">Weekly</Option>
                 <Option key='10' value="monthly">Monthly</Option>
@@ -839,7 +847,7 @@ class Grid extends React.Component {
             />,
             (selectedPeriod === 'quarterly') && (
               <div style={{ float: 'right' }} key='16'>
-                <Select style={{ width: 65, marginRight: 10 }} defaultValue={quarterValue} onChange={(quarterValue) => this.setQuarter(quarterValue)}>
+                <Select getPopupContainer={trigger => trigger.parentNode} style={{ width: 65, marginRight: 10 }} defaultValue={quarterValue} onChange={(quarterValue) => this.setQuarter(quarterValue)}>
                   <Option key='17' value="q1">Q1</Option>
                   <Option key='18' value="q2">Q2</Option>
                   <Option key='19' value="q3">Q3</Option>
@@ -880,7 +888,7 @@ class Grid extends React.Component {
               </div>
             ),
             <Tooltip key="groupGraph" title='Group Graph By::'>
-              <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
+              <Select getPopupContainer={trigger => trigger.parentNode} key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
                 <Option key='3' value='day'>Daily</Option>
                 <Option key='4' value='week'>Weekly</Option>
                 <Option key='5' value='month'>Monthly</Option>

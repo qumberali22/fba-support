@@ -86,6 +86,7 @@ class CreatePlan extends Component {
           })(
             <Select
               showSearch
+              getPopupContainer={trigger => trigger.parentNode}
               allowClear
               placeholder='Select carrier'>
               {carrierOptions}
@@ -108,6 +109,7 @@ class CreatePlan extends Component {
             <Select
               showSearch
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder='Select carrier'>
               {carrierOptions}
             </Select>
@@ -226,39 +228,39 @@ class CreatePlan extends Component {
     const shippingMethod = getFieldValue('shippingMethod');
     const deliveredByAmazon = getFieldValue('isDeliveredByAmazon');
 
-    const { data } = selectedNode  || {};
+    const { data } = selectedNode || {};
     const { quantity_available_for_shipment } = data || {};
 
     return (
       <Fragment>
         <Form {...formItemLayout}>
-        <Form.Item label="Shipment Type" {...formItemConfig}>
-          {getFieldDecorator('isSingle')(
-            <Switch
-              onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, maxPlanQty: quantity_available_for_shipment })}
-              defaultChecked={isSingleShipment}
-              checkedChildren="Create Single"
-              unCheckedChildren="Create Multiple"
-              style={{ width: '120px' }}
-            />
-          )}
-        </Form.Item>
-        <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
-          {getFieldDecorator('looseQty',
-            {
-              rules: [
-                { required: true, message: 'Enter No. of Bundles' }
-              ],
-              initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
-            })(
-              <InputNumber
-                min={1}
-                disabled={isSingleShipment}
-                max={quantity_available_for_shipment}
-                style={{ minWidth: '200px' }}
-                placeholder='Enter Quantity'
+          <Form.Item label="Shipment Type" {...formItemConfig}>
+            {getFieldDecorator('isSingle')(
+              <Switch
+                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, maxPlanQty: quantity_available_for_shipment })}
+                defaultChecked={isSingleShipment}
+                checkedChildren="Create Single"
+                unCheckedChildren="Create Multiple"
+                style={{ width: '120px' }}
               />
             )}
+          </Form.Item>
+          <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
+            {getFieldDecorator('looseQty',
+              {
+                rules: [
+                  { required: true, message: 'Enter No. of Bundles' }
+                ],
+                initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+              })(
+                <InputNumber
+                  min={1}
+                  disabled={isSingleShipment}
+                  max={quantity_available_for_shipment}
+                  style={{ minWidth: '200px' }}
+                  placeholder='Enter Quantity'
+                />
+              )}
           </Form.Item>
           <Divider />
           <div style={{ textAlign: 'center', fontSize: 'large' }}>
@@ -278,6 +280,7 @@ class CreatePlan extends Component {
                 <Select
                   showSearch
                   allowClear
+                  getPopupContainer={trigger => trigger.parentNode}
                   style={{ minWidth: '200px', width: '100%' }}
                   placeholder='Select shipping method'>
                   <Option key="SP">SP</Option>
@@ -296,15 +299,15 @@ class CreatePlan extends Component {
           </Form.Item>
           {
             (!deliveredByAmazon)
-              && this.deliveredByMyOwnLTLFormItems(getFieldDecorator)
+            && this.deliveredByMyOwnLTLFormItems(getFieldDecorator)
           }
           {
             (deliveredByAmazon && shippingMethod === 'SP')
-              && this.deliveredByAmazonSPFormItems(getFieldDecorator)
+            && this.deliveredByAmazonSPFormItems(getFieldDecorator)
           }
           {
             (deliveredByAmazon && shippingMethod === 'LTL')
-              && this.deliveredByAmazonLTLFormItems(getFieldDecorator)
+            && this.deliveredByAmazonLTLFormItems(getFieldDecorator)
           }
         </Form>
       </Fragment>

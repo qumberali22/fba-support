@@ -63,6 +63,7 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
@@ -75,8 +76,14 @@
 #  users_data                       :text(65535)
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  with_new_qb_account              :boolean          default(FALSE)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
+#  profit_percentage                :integer          default(30)
+#  informed_marketplace_id          :string(255)
+#  informed_api_key_flag            :boolean          default(FALSE)
+#  walmart_key_valid                :boolean          default(FALSE)
+#  auto_ordering_auth_token         :string(255)
 #
 # Indexes
 #
@@ -84,26 +91,6 @@
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_referral_id           (referral_id)
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#  index_users_on_role_id               (role_id)
-#
-
-#  walmart_consumer_key             :string(255)
-#  walmart_secret_key               :string(255)
-#  qb_customer_id                   :string(255)
-#  default_qb_source_id             :string(255)
-#  distro_qb_customer_id            :string(255)
-#  distro_default_qb_card_id        :string(255)
-#  default_qb_source_type           :string(255)
-#  trial_start_at                   :datetime
-#  trial_subscription_id            :integer
-#  users_data                       :text(65535)
-#
-# Indexes
-#
-#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
-#  index_users_on_company_id            (company_id)
-#  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_role_id               (role_id)
 #
@@ -163,6 +150,7 @@ class User < ApplicationRecord
   has_many  :report_logs
   has_many  :drop_ship_mappings
   has_one   :po_stat
+  has_many :pending_po_index_arriveds
   validates :first_name, presence: true, length: { maximum: 100 }
   validates :last_name, presence: true, length: { maximum: 100 }
   validates :email, presence: true, uniqueness: true
@@ -177,6 +165,7 @@ class User < ApplicationRecord
 
   has_many :file_uploads
   has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
+  has_many :qb_accounts
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
   scope :active_users, -> {where(active: true)}
@@ -190,6 +179,33 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
   before_update :manage_mws_credentials
+  before_update :manage_walmart_credentials
+  before_update :manage_walmart_informed_service
+
+
+  def qb_credentials
+    if with_new_qb_account
+      [qb_accounts.find_or_create_by(name: 'ss_new_jersey_inc'), "ss_new_jersey_inc"]
+    else
+      [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
+    end
+  end
+
+  def distro
+    qb_accounts.find_by(name: "distro")
+  end
+
+  def logistics
+    qb_accounts.find_by(name: "logistics")
+  end
+
+  def dd_llc
+    qb_accounts.find_by(name: "dd_llc")
+  end
+
+  def ss_new_jersey_inc
+    qb_accounts.find_by(name: "ss_new_jersey_inc")
+  end
 
   def qb_subscription
     qb_subscriptions.find_by_status("active")
@@ -336,11 +352,12 @@ class User < ApplicationRecord
     end
   end
 
-  def as_json(options={for_drop_down: false})
+  def as_json(options={for_drop_down: false, set_stats: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
+      hash[:qb_accounts] = qb_accounts
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -350,6 +367,12 @@ class User < ApplicationRecord
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
       end
+      if options[:set_stats]
+        hash[:qb_plan] = qb_subscription&.qb_plan
+        hash[:total_units] = shipment_invoices.map(&:total_units).sum
+        hash[:total_dollars] =  qb_subscription&.qb_plan&.amount.to_f * 0.20 + shipment_invoices.map(&:total_units).sum * 0.01
+      end
+
       if options[:affiliates].present?
         user_affiliates = affiliates.load
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
@@ -630,7 +653,7 @@ class User < ApplicationRecord
   end
 
   def declined_invoices_present?
-    shipment_invoices.declined.present?
+    shipment_invoices.approved_and_declined.present?
   end
 
   def is_affiliate?
@@ -738,6 +761,53 @@ class User < ApplicationRecord
     end
   end
 
+  def manage_walmart_credentials
+    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+      if check_walmart_credentials?
+        return true
+      else
+        update_columns(walmart_consumer_key: nil, walmart_secret_key: nil)
+      end
+    else
+      return true
+    end
+  end
+
+  def check_walmart_credentials?
+    payload = {
+      account_title: account_title_for_lister,
+      walmart_public_key: walmart_consumer_key,
+      walmart_secret_key: walmart_secret_key,
+      user_id: id,
+      email: email
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/validate_credentials", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    puts response.parsed_response
+    if response.parsed_response["success"]
+      return true
+    else
+      errors.add(:base, response.parsed_response["message"])
+      return false
+    end
+  end
+
+  def manage_walmart_informed_service
+    if informed_marketplace_id_changed? || informed_api_key_flag_changed?
+      payload = {
+        user_id: id,
+        informed_marketplace_id: informed_marketplace_id,
+        enabled: informed_api_key_flag
+      }
+      response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/informed/update_informed_api", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      if response.parsed_response["success"]
+        return true
+      else
+        update_columns(informed_marketplace_id: nil, informed_api_key_flag: false)
+        throw :abort
+      end
+    end
+  end
+
   def work_orders_recieved_between(start_date, end_date)
     work_orders.where(created_at: (start_date.beginning_of_day)..(end_date.end_of_day))
   end
@@ -801,7 +871,7 @@ class User < ApplicationRecord
   end
 
   def walmart_credentials_present?
-    walmart_consumer_key and walmart_secret_key
+    walmart_consumer_key.present? and walmart_secret_key.present?
   end
 
   def charge_subscription_if_declined

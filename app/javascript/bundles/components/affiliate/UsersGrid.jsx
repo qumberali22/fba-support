@@ -1,34 +1,37 @@
-import React from 'react';
-import { round } from 'lodash';
-import moment from 'moment';
-import { Spin, List, Badge, DatePicker, Modal, Card, Statistic, Drawer, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
-import { AgGridReact } from 'ag-grid-react';
-import Highcharts from 'highcharts/highstock'
-import HighchartsReact from 'highcharts-react-official'
-
+import React from "react";
+import { round } from "lodash";
+import moment from "moment";
+import { Spin, List, Badge, DatePicker, Modal, Card, Statistic, Drawer, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from "antd";
+import { AgGridReact } from "ag-grid-react";
+import Highcharts from "highcharts/highstock";
+import HighchartsReact from "highcharts-react-official";
+import { isEmpty } from "lodash";
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
+  toolPanels: [
+    {
+      id: "columns",
+      labelDefault: "Columns",
+      labelKey: "columns",
+      iconKey: "columns",
+      toolPanel: "agColumnsToolPanel",
+      toolPanelParams: {
+        suppressPivots: true,
+        suppressPivotMode: true,
+        suppressValues: true,
+      },
+    },
+    {
+      id: "filters",
+      labelDefault: "Filters",
+      labelKey: "filters",
+      iconKey: "filter",
+      toolPanel: "agFiltersToolPanel",
+    },
+  ],
+  defaultToolPanel: false,
 };
 
 let nodeToBeUpdated;
@@ -50,167 +53,223 @@ class Grid extends React.Component {
   }
 
   state = {
-    affiliateEmail: '',
-    affiliateFirstName: '',
-    affiliateLastName: '',
-    affiliateText: 'Show Affiliates',
+    affiliateEmail: "",
+    affiliateFirstName: "",
+    affiliateLastName: "",
+    affiliateText: "Show Affiliates",
     collapsed: false,
     isModalForAffiliatesOpen: false,
-    selectedUserIdList: []
+    selectedUserIdList: [],
   };
 
-  onCollapse = collapsed => {
+  onCollapse = (collapsed) => {
     this.setState({ collapsed });
   };
 
   goToCalculationManager = (affiliate_manager_id, userId) => {
     window.open(`/react/profit_calculation_manager/dashboard?affiliate_id=${affiliate_manager_id}&user_id=${userId}`);
-  }
+  };
 
   formatAmount = (amount) => {
-    let value = 'N/A';
+    let value = "N/A";
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
     }
     return value;
-  }
+  };
 
   formatPercent = (amount) => {
-    let value = 'N/A';
+    let value = "N/A";
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `${value}%`;
     }
     return value;
-  }
+  };
 
   downloadCSVFile = (userId) => {
     const { getAffiliateCSVFile } = this.props;
     getAffiliateCSVFile(userId);
-  }
+  };
+  profitPercentage = (params) => {
+    let isValueChanged = false;
+    const { percentageChange } = this.props;
+    const { data } = params;
+    const { id } = data;
+    if (params.newValue != params.oldValue) {
+      if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
+        const quantity = Number(params.newValue);
+        if (quantity > 0 && quantity < 100) {
+          data.profit_percentage = quantity;
+          isValueChanged = true;
+          percentageChange(id, quantity);
+          return isValueChanged;
+        } else {
+          notification.error({
+            message: "INVALID VALUE",
+            top: 65,
+          });
+          isValueChanged = false;
+          return isValueChanged;
+        }
+      }
+    }
 
+    return isValueChanged;
+  };
   columnDefinitions = [
     {
-      headerName: 'Email',
-      field: 'email',
+      headerName: "Email",
+      field: "email",
       width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Name',
-      field: 'full_name',
+        return "N/A";
+      },
+    },
+    {
+      headerName: "Name",
+      field: "full_name",
       width: 150,
       cellRenderer: ({ value }) => {
         if (value.trim()) {
           return value;
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Status',
-      field: 'active',
+        return "N/A";
+      },
+    },
+    {
+      headerName: "Status",
+      field: "active",
       width: 90,
       cellRenderer: ({ value }) => {
         if (value) {
-          return 'Active';
+          return "Active";
         }
-        return 'Inactive';
-      }
-    }, {
-      headerName: 'FBA Active Inventory',
-      field: 'active_inventory',
-      width: 150
-    }, {
-      headerName: 'Total Cost Of Inventory',
-      field: 'total_cost_of_inventory',
+        return "Inactive";
+      },
+    },
+
+    {
+      headerName: "FBA Active Inventory",
+      field: "active_inventory",
+      width: 150,
+    },
+    {
+      headerName: "Total Cost Of Inventory",
+      field: "total_cost_of_inventory",
       width: 160,
       cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
-    }, {
-      headerName: 'POs',
-      field: 'total_pos',
-      width: 70
-    }, {
-      headerName: 'Total PO units',
-      field: 'total_po_units',
-      width: 120
-    }, {
-      headerName: 'Total Received units',
-      field: 'total_recieved_units',
-      width: 140
-    }, {
-      headerName: 'Total Sales Amount',
-      field: 'total_sales',
+        return "$" + round(value, 2).toFixed(2);
+      },
+    },
+    {
+      headerName: "POs",
+      field: "total_pos",
+      width: 70,
+    },
+    {
+      headerName: "Total PO units",
+      field: "total_po_units",
+      width: 120,
+    },
+    {
+      headerName: "Total Received units",
+      field: "total_recieved_units",
+      width: 140,
+    },
+    {
+      headerName: "Total Sales Amount",
+      field: "total_sales",
       width: 150,
       cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
-    }, {
-      headerName: 'Prep Fee',
-      field: 'prep_fee',
+        return "$" + round(value, 2).toFixed(2);
+      },
+    },
+    {
+      headerName: "Prep Fee",
+      field: "prep_fee",
       width: 150,
       cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
-    // }, {
-    //   headerName: 'Prep Fee [Beta]',
-    //   field: 'beta_prep_fee',
-    //   width: 180,
-    //   cellRenderer: ({ value }) => {
-    //     return '$' + round(value, 2).toFixed(2);
-    //   }
-    }, {
-      headerName: 'Total Profit Amount',
-      field: 'sale_price_profit',
+        return "$" + round(value, 2).toFixed(2);
+      },
+      // }, {
+      //   headerName: 'Prep Fee [Beta]',
+      //   field: 'beta_prep_fee',
+      //   width: 180,
+      //   cellRenderer: ({ value }) => {
+      //     return '$' + round(value, 2).toFixed(2);
+      //   }
+    },
+    {
+      headerName: "Total Profit Amount",
+      field: "sale_price_profit",
       width: 150,
       cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
-    // }, {
-    //   headerName: 'Total Profit Amount [Beta]',
-    //   field: 'beta_sale_price_profit',
-    //   width: 180,
-    //   cellRenderer: ({ value }) => {
-    //     return '$' + round(value, 2).toFixed(2);
-    //   }
-    }, {
-      headerName: 'Profit for Skipped SKUs',
-      field: 'profit_without_missing_cost',
+        return "$" + round(value, 2).toFixed(2);
+      },
+      // }, {
+      //   headerName: 'Total Profit Amount [Beta]',
+      //   field: 'beta_sale_price_profit',
+      //   width: 180,
+      //   cellRenderer: ({ value }) => {
+      //     return '$' + round(value, 2).toFixed(2);
+      //   }
+    },
+    {
+      headerName: "Profit for Skipped SKUs",
+      field: "profit_without_missing_cost",
       width: 200,
       cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
-    }, {
-      headerName: 'Sign Up At',
-      field: 'created_at',
+        return "$" + round(value, 2).toFixed(2);
+      },
+    },
+    {
+      headerName: "Sign Up At",
+      field: "created_at",
       width: 180,
       cellRenderer: ({ value }) => {
         if (value) {
-          return moment(value).format('YYYY-MM-DD hh:mm:ss');
+          return moment(value).format("YYYY-MM-DD hh:mm:ss");
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Last Login At',
-      field: 'last_sign_in_at',
+        return "N/A";
+      },
+    },
+    {
+      headerName: "Last Login At",
+      field: "last_sign_in_at",
       width: 200,
       cellRenderer: ({ value }) => {
         if (value) {
-          return moment(value).format('YYYY-MM-DD hh:mm:ss');
+          return moment(value).format("YYYY-MM-DD hh:mm:ss");
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Actions',
+        return "N/A";
+      },
+    },
+    {
+      headerName: "Profit Percentage",
+      field: "profit_percentage",
+      width: 140,
+      editable: true,
+      pinned: 'right',
+      valueSetter: this.profitPercentage,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+          </div>
+        );
+      },
+    },
+    {
+      headerName: "Actions",
       width: 120,
       sortable: false,
-      pinned: 'right',
+      pinned: "right",
       cellRendererFramework: (params) => {
         const { data } = params;
         const { affiliate_manager_id, id } = data;
@@ -219,26 +278,24 @@ class Grid extends React.Component {
           <div>
             <Tooltip title="Impersonate">
               <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
-                <Button
-                  style={{width:40, marginRight:5}}
-                  size='small'>
-                  <Icon type='user' />
+                <Button style={{ width: 40, marginRight: 5 }} size="small">
+                  <Icon type="user" />
                 </Button>
               </a>
             </Tooltip>
-            <Tooltip title='Go to Profit Calculation Manager'>
+            <Tooltip title="Go to Profit Calculation Manager">
               <Button
-                style={{width:40, marginRight:5}}
-                size='small'
+                style={{ width: 40, marginRight: 5 }}
+                size="small"
                 onClick={() => this.goToCalculationManager(affiliate_manager_id, id)}
-                >
+              >
                 <Icon type="arrow-right" />
               </Button>
             </Tooltip>
           </div>
         );
-      }
-    }
+      },
+    },
   ];
 
   onPageSizeChange = (current, pageSize) => {
@@ -247,13 +304,13 @@ class Grid extends React.Component {
     setPageNumber(1);
     setPageSize(pageSize);
     getUsers();
-  }
+  };
 
   onPageChange = (pageNumber) => {
     const { getUsers, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getUsers();
-  }
+  };
 
   onSortChange = (params) => {
     const { setSortOptions, getUsers } = this.props;
@@ -261,30 +318,30 @@ class Grid extends React.Component {
     let sortOptions = {};
     if (sort.length > 0) {
       sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
+        sortOptions[colId] = sort;
       });
     }
 
     setSortOptions(sortOptions);
     getUsers();
-  }
+  };
 
   refreshGrid = () => {
     const { getUsers } = this.props;
     getUsers();
-  }
+  };
 
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    sortable: false
-  }
+    sortable: false,
+  };
 
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-  }
+  };
 
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, getUsers, setPageNumber } = this.props;
@@ -302,47 +359,47 @@ class Grid extends React.Component {
     getAffiliateGraphData(affiliate_manager_id).then(() => {
       const { affiliate } = this.props;
       const { sales_data } = affiliate;
-      
-      const {profit_data, sales_amount_data, units_sold_data} = sales_data;
+
+      const { profit_data, sales_amount_data, units_sold_data } = sales_data;
 
       this.setState({
         chartOptions: {
           title: "Affiliate Graph",
           tooltip: {
             shared: true,
-            split:false,
+            split: false,
             valueDecimals: 2,
             useHTML: true,
             formatter: function () {
               const formats = {
-                hour: '%A, %b %e, %H:%M',
-                day: '%A, %b %e, %Y',
-                week: 'Week from %A, %b %e, %Y',
-                month: '%B %Y',
-                year: '%Y'
+                hour: "%A, %b %e, %H:%M",
+                day: "%A, %b %e, %Y",
+                week: "Week from %A, %b %e, %Y",
+                month: "%B %Y",
+                year: "%Y",
               };
 
-              let formatedString = '';
+              let formatedString = "";
               $.each(this.points, (index, point) => {
                 const seriesName = point.series.name;
                 const seriesType = point.series.type;
                 const value = point.y;
-                if (seriesType === 'line') {
+                if (seriesType === "line") {
                   formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
                 } else {
                   formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
                 }
               });
 
-              const unit = $('input[name=frequency]:checked').val();
+              const unit = $("input[name=frequency]:checked").val();
               const dateString = `<br/> <hr/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
               return `${formatedString}  ${dateString}`;
             },
-            borderColor: 'black',
+            borderColor: "black",
             borderRadius: 10,
             borderWidth: 3,
-            crosshairs: [true]
+            crosshairs: [true],
           },
           xAxis: {
             type: "datetime",
@@ -355,33 +412,36 @@ class Grid extends React.Component {
               },
             },
           },
-          yAxis: [{
-            className: 'highcharts-color-0',
-            title: {
-              text: 'Amount($)'
+          yAxis: [
+            {
+              className: "highcharts-color-0",
+              title: {
+                text: "Amount($)",
+              },
+              opposite: false,
             },
-            opposite: false
-          }, {
-            className: 'highcharts-color-1',
-            opposite: true,
-            title: {
-              text: 'Quantity'
-            }
-          }],
+            {
+              className: "highcharts-color-1",
+              opposite: true,
+              title: {
+                text: "Quantity",
+              },
+            },
+          ],
           series: [
             {
               data: profit_data,
               type: "column",
               stack: "sale",
               name: "Total Profit",
-              color: "#1679C1"
+              color: "#1679C1",
             },
             {
               data: sales_amount_data,
               type: "column",
               stack: "sale",
               name: "Total Sales",
-              color: "#CF191A"
+              color: "#CF191A",
             },
             {
               data: units_sold_data,
@@ -389,14 +449,13 @@ class Grid extends React.Component {
               stack: "sale",
               name: "Units Sold",
               color: "#1679C1",
-              yAxis: 1
+              yAxis: 1,
             },
           ],
         },
       });
     });
-
-  }
+  };
 
   showAffiliateManagerDropdown = () => {
     const { currentUser, affiliate } = this.props;
@@ -406,7 +465,7 @@ class Grid extends React.Component {
     affiliate_managers = affiliate_managers || [];
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
-      name = ((name === '' || name === ' ') ? null : name);
+      name = name === "" || name === " " ? null : name;
 
       let label = email;
       if (name) label = `${name}${email}`;
@@ -421,24 +480,25 @@ class Grid extends React.Component {
 
     if (isOwner) {
       return (
-        <Tooltip key="1" title='Select Affiliate Manager:'>
+        <Tooltip key="1" title="Select Affiliate Manager:">
           <Select
-            key='affiliate_manager'
+            key="affiliate_manager"
             showSearch
             optionFilterProp="label"
-            style={{ width: '200px', marginRight: 10 }}
-            placeholder='Select Affiliate Manager'
+            style={{ width: "200px", marginRight: 10 }}
+            placeholder="Select Affiliate Manager"
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}
-            >
-              {managerOptions}
+            getPopupContainer={trigger => trigger.parentNode}
+          >
+            {managerOptions}
           </Select>
         </Tooltip>
       );
     }
 
     return null;
-  }
+  };
   handleDateChange = (date, dateString) => {
     const { setUserDateRangeFilter, getUsers, setPageNumber } = this.props;
 
@@ -446,21 +506,33 @@ class Grid extends React.Component {
 
     setUserDateRangeFilter(startDate, endDate);
     setPageNumber(1);
-    getUsers(); 
+    getUsers();
   };
 
   render() {
     const { affiliate, currentUser } = this.props;
     const { chartOptions } = this.state;
-    const { users, pagination, total_records, fetching, userGridDateRange, fetchingForGraphData, affiliateStatsObj } = affiliate;
-    const {  total_count, active_count, inactive_count, avg_units_sold, avg_profit } = affiliateStatsObj
+    const { users, pagination, total_records, fetching, userGridDateRange, fetchingForGraphData, affiliateStatsObj } =
+      affiliate;
+    const { total_count, active_count, inactive_count, avg_units_sold, avg_profit } = affiliateStatsObj;
     const { startDate, endDate } = userGridDateRange;
-    const data = [{key:"Active Users:", value:active_count, color:"blue"}, {key:"InActive Users:", value:inactive_count, color:"grey"}, {key:"Total Users:", value:total_count, color:"red"}, {key:"Average Units Sold Per Active User:", value:avg_units_sold, color:"green"}, {key:"Average Profit Per Active User:", value:avg_profit, color:"pink"}];
+    const data = [
+      { key: "Active Users:", value: active_count, color: "blue" },
+      { key: "InActive Users:", value: inactive_count, color: "grey" },
+      { key: "Total Users:", value: total_count, color: "red" },
+      {
+        key: "Average Units Sold Per Active User:",
+        value: avg_units_sold,
+        color: "green",
+      },
+      {
+        key: "Average Profit Per Active User:",
+        value: avg_profit,
+        color: "pink",
+      },
+    ];
     return (
-      <div
-        id="mainDivForAffiliate"
-        style={{ height: "100%", marginLeft: "-20px", marginRight: "-20px" }}
-      >
+      <div id="mainDivForAffiliate" style={{ height: "100%", marginLeft: "-20px", marginRight: "-20px" }}>
         <PageHeader
           style={{ height: "54px" }}
           title="Affiliate / Users"
@@ -469,31 +541,28 @@ class Grid extends React.Component {
         <div style={{ height: "calc(100% - 54px)" }}>
           <Row style={{ height: "35%", borderTop: "2px solid" }}>
             <Spin tip="Loading..." spinning={fetchingForGraphData}>
-            <Col span={7} style={{height:'100%'}}>
+              <Col span={7} style={{ height: "100%" }}>
                 <List
-                  size='small'
+                  size="small"
                   bordered
-                  style={{height:'100%', overflowY: 'auto'}}
+                  style={{ height: "100%", overflowY: "auto" }}
                   dataSource={data}
-                  renderItem={item =>
+                  renderItem={(item) => (
                     <List.Item>
-                      <List.Item.Meta
-                        title={item.key}
-                      />
-                      <div style={{textAlign:'right'}}><b>{item.value}</b></div>
+                      <List.Item.Meta title={item.key} />
+                      <div style={{ textAlign: "right" }}>
+                        <b>{item.value}</b>
+                      </div>
                     </List.Item>
-                }
+                  )}
                 />
               </Col>
               <Col id="containerForGraph" span={17} style={{ height: "100%" }}>
-                <HighchartsReact
-                  highcharts={Highcharts}
-                  options={chartOptions}
-                />
+                <HighchartsReact highcharts={Highcharts} options={chartOptions} />
               </Col>
             </Spin>
           </Row>
-          <Row id='rowDivForUserGrid' style={{ height: "65%", borderTop: "2px solid" }}>
+          <Row id="rowDivForUserGrid" style={{ height: "65%", borderTop: "2px solid" }}>
             <PageHeader
               style={{ height: "54px" }}
               title=""
@@ -514,14 +583,11 @@ class Grid extends React.Component {
                     allowClear={false}
                     onChange={this.handleDateChange}
                   />
-                </Tooltip>
+                </Tooltip>,
               ]}
             />
             <Spin tip="Loading..." spinning={fetching}>
-              <div
-                className="ag-theme-balham"
-                style={{ height: "calc(100%)", padding: "10px" }}
-              >
+              <div className="ag-theme-balham" style={{ height: "calc(100%)", padding: "10px" }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -546,38 +612,29 @@ class Grid extends React.Component {
                 />
               </div>
             </Spin>
-          <div
-            style={{ marginTop: "5px", height: "20px" }}
-          >
-            <Row gutter={24}>
-              <Col span={22}>
-                <Pagination
-                  style={{ float: "right" }}
-                  current={pagination.pageNumber}
-                  defaultPageSize={pagination.pageSize}
-                  pageSizeOptions={["25", "50", "100"]}
-                  showSizeChanger
-                  onShowSizeChange={this.onPageSizeChange}
-                  showQuickJumper
-                  total={total_records}
-                  onChange={this.onPageChange}
-                  showTotal={(total, range) =>
-                    `${range[0]}-${range[1]} of ${total} items`
-                  }
-                />
-              </Col>
-              <Col span={1}>
-                <div>
-                  <Button
-                    onClick={this.refreshGrid}
-                    key="2"
-                    type="primary"
-                    icon="reload"
-                  ></Button>
-                </div>
-              </Col>
-            </Row>
-          </div>
+            <div style={{ marginTop: "5px", height: "20px" }}>
+              <Row gutter={24}>
+                <Col span={22}>
+                  <Pagination
+                    style={{ float: "right" }}
+                    current={pagination.pageNumber}
+                    defaultPageSize={pagination.pageSize}
+                    pageSizeOptions={["25", "50", "100"]}
+                    showSizeChanger
+                    onShowSizeChange={this.onPageSizeChange}
+                    showQuickJumper
+                    total={total_records}
+                    onChange={this.onPageChange}
+                    showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                  />
+                </Col>
+                <Col span={1}>
+                  <div>
+                    <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                  </div>
+                </Col>
+              </Row>
+            </div>
           </Row>
         </div>
       </div>

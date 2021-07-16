@@ -2,7 +2,7 @@ require 'intuit-oauth'
 require 'rest-client'
 
 module ChargesHelper
-  def send_request(url, request_type, params={}, headers={}, creds_for="default")
+  def send_request(url, request_type, params={}, headers={}, creds_for, user)
   result = {}
     begin
       headers = {
@@ -25,6 +25,7 @@ module ChargesHelper
       error_response = result["errors"] || result["Fault"]["Error"]
       error_response = error_response.present? ? error_response[0]["message"] || error_response[0]["Message"] : ""
       message = ex.message + " " + error_response.to_s
+      message = "User: #{user&.email.to_s}" + message + "\n" + creds_for + "\n" + url
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
       {result: result, message: message, code: 422}
@@ -36,7 +37,11 @@ module ChargesHelper
     if (creds.expires_at < DateTime.now)
       if creds_for == "distro"
         oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env )
-      else
+      elsif creds_for == "logistics"
+        oauth_client = IntuitOAuth::Client.new(ENV['LOGISTICS_OAUTH_CLIENT_ID'], ENV['LOGISTICS_OAUTH_CLIENT_SECRET'], ENV['LOGISTICS_QUICKBOOK_REDIRECT_URI'], Rails.env )
+      elsif creds_for == "ss_new_jersey_inc"
+        oauth_client = IntuitOAuth::Client.new(ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_ID'], ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_SECRET'], ENV['NEW_JERSEY_LLC_QUICKBOOK_REDIRECT_URI'], Rails.env )
+      elsif creds_for == "dd_llc"
         oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env )
       end
       result = oauth_client.token.refresh_tokens(creds.refresh_token)
@@ -53,15 +58,15 @@ module ChargesHelper
     (Rails.env.development? || Rails.env.staging?) ? "https://sandbox.api.intuit.com" + api_url : "https://api.intuit.com" + api_url
   end
 
-  def add_customer(user, creds_for="default")
+  def add_customer(user, creds_for)
     company_id = quickbooks_creds(creds_for).realm_id
     begin
       params = {
         "DisplayName" => user.email
       }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
-      customer = send_request(url, 'post', params, {}, creds_for)
-      (creds_for == "distro") ? user.update_columns(distro_qb_customer_id: customer[:result]["Customer"]["Id"]) : user.update_columns(qb_customer_id: customer[:result]["Customer"]["Id"])
+      customer = send_request(url, 'post', params, {}, creds_for, user)
+      current_user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]["Customer"]["Id"])
     rescue Exception => ex
       puts ex.message
     end

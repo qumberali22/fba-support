@@ -78,6 +78,7 @@ class Api::V2::PosController < ActionController::API
       po.feed_id = nil
       po.save
     end
+    SyncPoInformationInVendor.new.perform(vendor_id)
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}
   end
 

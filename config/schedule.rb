@@ -38,6 +38,18 @@ when 'production'
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '1:00 pm' do
+    runner "SyncPoInformationInVendor.new.perform()", environment: :production
+  end
+
+  every 1.day, at: '4:00 am' do
+    runner "SyncWorkOrderSoldQuantity.new.perform()", environment: :production
+  end
+
+  # every 1.day, at: '1:00 pm' do
+  #   rake "work_order_mail_to_warehouse", :environment => :production
+  # end
+
   # every '30 */4 * * *' do
   #   runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   # end
@@ -58,13 +70,17 @@ when 'production'
     runner "PullInboundShipmentWorker.perform_async()", :environment => :production
   end
 
-  every 2.hour do
-    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
-  end
+  # every 2.hour do
+  #   runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
+  # end
 
   every 1.day, at: '10:00 am' do
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
+
+  # every 1.day, at: '11:00 pm' do
+  #   rake "location_items_information_in_warehouse:daily", :environment => :production
+  # end
 
   # every 1.day, at: '12:00 am' do
   #   rake "remove:old_logs", :environment => :production
@@ -74,8 +90,12 @@ when 'production'
     runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production
   end
 
+  every 1.hour do
+    runner "SyncInventoryHistoriesForAllUsers.new.perform", environment: :production
+  end
+
   every "5 */1 * * *" do
-    runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
+    runner "GenerateFinancialDataWorker.new.process()", :environment => :production
   end
 
   every 1.day, at: '01:15 am' do

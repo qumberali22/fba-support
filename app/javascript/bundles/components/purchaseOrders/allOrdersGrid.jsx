@@ -65,54 +65,54 @@ class allOrdersGrid extends React.Component {
 
   pendingPosUpdate = (params) => {
     const { updatePendingPos, updateOrderId, getPendingPos } = this.props;
-    let { newValue, oldValue , colDef, node } = params;
+    let { newValue, oldValue, colDef, node } = params;
     let { field } = colDef;
     const { id, pending_po_index } = params.data;
-    if(newValue == 'N/A'){
-      newValue= '';
+    if (newValue == 'N/A') {
+      newValue = '';
     }
     const pending_pos_index = {
     }
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
     if (newValue || newValue == '') {
-      if(field == "status"){
+      if (field == "status") {
         newValue = newValue;
         oldValue = oldValue;
-          params.data[field]= newValue;
-          isValueChanged = true;
-          updatePendingPos({
-            id,
-            updateObj: pending_pos_index
-          }).then((payloads)=>{
-            if (payloads) {
-              const { payload } = payloads;
-              node.data = payload.pending_po;
-              this.gridApi.redrawRows({
-                rowNodes: [node]
-              });
-            }
-          });
-      } else if (field == "pending_po_index.order_id" ) {
+        params.data[field] = newValue;
+        isValueChanged = true;
+        updatePendingPos({
+          id,
+          updateObj: pending_pos_index
+        }).then((payloads) => {
+          if (payloads) {
+            const { payload } = payloads;
+            node.data = payload.pending_po;
+            this.gridApi.redrawRows({
+              rowNodes: [node]
+            });
+          }
+        });
+      } else if (field == "pending_po_index.order_id") {
         newValue = newValue;
         oldValue = oldValue;
-          isValueChanged = true;
-          updateOrderId(pending_po_index.id, newValue).then(()=> {
-            getPendingPos();
-          }).catch(() => {
-            getPendingPos();
-          });
-      } else{
-        if(field == "cost"){
+        isValueChanged = true;
+        updateOrderId(pending_po_index.id, newValue).then(() => {
+          getPendingPos();
+        }).catch(() => {
+          getPendingPos();
+        });
+      } else {
+        if (field == "cost") {
           newValue = parseFloat(newValue, 10);
           oldValue = parseFloat(oldValue, 10);
           if (newValue > 0 && newValue !== oldValue) {
-            params.data[field]= newValue;
+            params.data[field] = newValue;
             isValueChanged = true;
             updatePendingPos({
               id,
               updateObj: pending_pos_index
-            }).then((payloads)=>{
+            }).then((payloads) => {
               if (payloads) {
                 const { payload } = payloads;
                 node.data = payload.pending_po;
@@ -129,16 +129,16 @@ class allOrdersGrid extends React.Component {
             });
           }
         }
-        else{
+        else {
           newValue = parseInt(newValue, 10);
           oldValue = parseInt(oldValue, 10);
           if (newValue >= 0 && newValue !== oldValue) {
-            params.data[field]= newValue;
+            params.data[field] = newValue;
             isValueChanged = true;
             updatePendingPos({
               id,
               updateObj: pending_pos_index
-            }).then((payloads)=>{
+            }).then((payloads) => {
               if (payloads) {
                 const { payload } = payloads;
                 node.data = payload.pending_po;
@@ -151,7 +151,7 @@ class allOrdersGrid extends React.Component {
         }
 
       }
-      
+
     }
 
     return isValueChanged;
@@ -202,12 +202,12 @@ class allOrdersGrid extends React.Component {
       field: 'sku',
       width: 120,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value || value >= 0) {
           return value;
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'ASIN',
       field: 'asin',
       width: 120,
@@ -217,16 +217,11 @@ class allOrdersGrid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Vendor SKU',
       field: 'vendor_sku',
       width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Status',
       field: 'status',
@@ -245,7 +240,7 @@ class allOrdersGrid extends React.Component {
       cellEditor: 'agSelectCellEditor',
       cellEditorParams: {
         values: ['N/A', 'Backorder', 'Mismatch', 'Confirmed', 'Discontinued', 'Cancelled', 'Completed'],
-       },
+      },
       cellRendererFramework: (params) => {
         const { value } = params;
         if (value) {
@@ -256,16 +251,16 @@ class allOrdersGrid extends React.Component {
                   value === "Completed"
                     ? "#23C220"
                     : value === "Backorder"
-                    ? "#EA9604"
-                    : value === "Discontinued"
-                    ? "#3033F7"
-                    : value === "Cancelled"
-                    ? "#E53838"
-                    : value === "Confirmed"
-                    ? "#9A34EA"
-                    : value === "Mismatch"
-                    ? "#EF62DE"
-                    : "#40A2FF"
+                      ? "#EA9604"
+                      : value === "Discontinued"
+                        ? "#3033F7"
+                        : value === "Cancelled"
+                          ? "#E53838"
+                          : value === "Confirmed"
+                            ? "#9A34EA"
+                            : value === "Mismatch"
+                              ? "#EF62DE"
+                              : "#40A2FF"
                 }
               >
                 {value}
@@ -324,7 +319,7 @@ class allOrdersGrid extends React.Component {
           sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -336,7 +331,7 @@ class allOrdersGrid extends React.Component {
           sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -346,18 +341,18 @@ class allOrdersGrid extends React.Component {
           field: 'shipped_to_amz',
           width: 100,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
           }
-        },{
+        }, {
           headerName: 'Paid',
           field: 'paid_qty',
           sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -406,15 +401,15 @@ class allOrdersGrid extends React.Component {
           sortable: true,
           width: 100,
           editable: true,
-          comparator: function (number1, number2) { 
+          comparator: function (number1, number2) {
             if (number1 === null && number2 === null) {
-                return 0;
+              return 0;
             }
             if (number1 === null) {
               return -1;
             }
             if (number2 === null) {
-                return 1;
+              return 1;
             }
             return number1 - number2;
           },
@@ -437,15 +432,15 @@ class allOrdersGrid extends React.Component {
           field: 'order_cost',
           sortable: true,
           width: 100,
-          comparator: function (number1, number2) { 
+          comparator: function (number1, number2) {
             if (number1 === null && number2 === null) {
-                return 0;
+              return 0;
             }
             if (number1 === null) {
               return -1;
             }
             if (number2 === null) {
-                return 1;
+              return 1;
             }
             return number1 - number2;
           },
@@ -458,15 +453,15 @@ class allOrdersGrid extends React.Component {
           field: 'confirmed_cost',
           sortable: true,
           width: 100,
-          comparator: function (number1, number2) { 
+          comparator: function (number1, number2) {
             if (number1 === null && number2 === null) {
-                return 0;
+              return 0;
             }
             if (number1 === null) {
               return -1;
             }
             if (number2 === null) {
-                return 1;
+              return 1;
             }
             return number1 - number2;
           },
@@ -508,7 +503,7 @@ class allOrdersGrid extends React.Component {
           field: 'lebeling_fee',
           width: 90,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -519,7 +514,7 @@ class allOrdersGrid extends React.Component {
           field: 'bubble_fee',
           width: 90,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -531,7 +526,7 @@ class allOrdersGrid extends React.Component {
           field: 'polybag_fee',
           width: 90,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -542,7 +537,7 @@ class allOrdersGrid extends React.Component {
           field: 'bundle_fee',
           width: 90,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -553,7 +548,7 @@ class allOrdersGrid extends React.Component {
           field: 'box_fee',
           width: 90,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
+            if (value || value >= 0) {
               return value;
             }
             return 'N/A';
@@ -570,7 +565,7 @@ class allOrdersGrid extends React.Component {
       sortable: true,
       width: 100,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value || value >= 0) {
           return value;
         }
         return 'N/A';
@@ -587,18 +582,18 @@ class allOrdersGrid extends React.Component {
       }) => {
         const showDeleteButton = () => {
           const { charged } = pending_po_index;
-          if(received_quantity > 0 || charged){
+          if (received_quantity > 0 || charged) {
             const message = charged ? 'it is charged' : 'some quantity has already been recieved';
             return (
-              <Tooltip title = {`You cannot delete as ${ message }`}>
-              <Button style={{ width: 35, marginRight: 5 }} size="small" disabled>
-                <Icon type="delete" />
-              </Button>
-            </Tooltip>
+              <Tooltip title={`You cannot delete as ${message}`}>
+                <Button style={{ width: 35, marginRight: 5 }} size="small" disabled>
+                  <Icon type="delete" />
+                </Button>
+              </Tooltip>
             );
           }
           else {
-            return(
+            return (
               <Popconfirm
                 placement="left"
                 title="Do you want to delete this pending po?"
@@ -621,7 +616,7 @@ class allOrdersGrid extends React.Component {
           </div>
         );
       }
-     
+
     }
   ];
 
@@ -641,7 +636,7 @@ class allOrdersGrid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getPendingPos,setPageNumber } = this.props;
+    const { getPendingPos, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getPendingPos();
   }
@@ -696,7 +691,7 @@ class allOrdersGrid extends React.Component {
   selectVendorFilter = (vendorId) => {
     const { setVendorNameFilter, setPageNumber, getPendingPos } = this.props;
     const { vendors } = this.props;
-    if(vendorId){
+    if (vendorId) {
       this.setState({ selectedVendor: vendorId });
       setVendorNameFilter(Number(vendorId));
       setPageNumber(1);
@@ -759,23 +754,23 @@ class allOrdersGrid extends React.Component {
     });
     if (vendors && vendors.length) {
       let filteredVendors = vendors;
-      if(userId){
+      if (userId) {
         filteredVendors = vendors.filter(({ user_id }) => user_id == userId);
       }
-      vendorNamesList = filteredVendors.map(({id, name}) => {
+      vendorNamesList = filteredVendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
     }
-    
+
     let usersList = [];
     if (users && users.length) {
-      usersList = users.map(({id, full_name}) => {
+      usersList = users.map(({ id, full_name }) => {
         let user_name;
-        if (full_name && full_name !== " "){
+        if (full_name && full_name !== " ") {
           let user_name;
           user_name = full_name.trim();
           return <Option key={id} value={id} label={user_name}> <div>{user_name}</div> </Option>
-        } 
+        }
       });
     }
 
@@ -791,6 +786,7 @@ class allOrdersGrid extends React.Component {
             <Select
               key="1"
               showSearch
+              getPopupContainer={trigger => trigger.parentNode}
               allowClear
               optionFilterProp="children"
               style={{ width: "150px", marginRight: 5 }}
@@ -802,9 +798,10 @@ class allOrdersGrid extends React.Component {
             <Select
               key="2"
               allowClear
+              getPopupContainer={trigger => trigger.parentNode}
               showSearch
               loading={fetchingVendor}
-              value={ selectedVendor || undefined }
+              value={selectedVendor || undefined}
               optionFilterProp="children"
               style={{ width: "200px", marginRight: 5 }}
               placeholder="Search by Vendors"
@@ -817,6 +814,7 @@ class allOrdersGrid extends React.Component {
               <Select
                 key="3"
                 allowClear
+                getPopupContainer={trigger => trigger.parentNode}
                 showSearch
                 loading={fetchingUser}
                 optionFilterProp="label"

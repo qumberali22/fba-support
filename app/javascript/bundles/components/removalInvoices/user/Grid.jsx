@@ -35,7 +35,14 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUserRemovalInvoices } = this.props;
+    const { getUserRemovalInvoices, setKeywordFilter } = this.props;
+
+    const query = new URLSearchParams(this.props.location.search);
+    if (query) {
+      const keyword = query.get('name');
+      if (keyword) setKeywordFilter(keyword);
+    }
+
     getUserRemovalInvoices();
   }
 
