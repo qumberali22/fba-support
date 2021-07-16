@@ -606,15 +606,15 @@ class PendingPo < ApplicationRecord
   end
 
   def total_prep_fee_for_recon
-    work_orders.by_new_flow.sum(&:in_shipment_quantity) * prep_fee.to_f
+    work_orders.by_new_flow.sum(&:sold_quantity) * prep_fee.to_f
   end
 
   def total_amazon_fee_for_recon
-    work_orders.by_new_flow.sum(&:in_shipment_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
   end
 
   def total_shipping_fee_for_recon
-    work_orders.by_new_flow.sum(&:in_shipment_quantity) * 0.3
+    work_orders.by_new_flow.sum(&:sold_quantity) * 0.3
   end
 
 end
