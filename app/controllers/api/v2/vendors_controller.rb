@@ -92,11 +92,11 @@ class Api::V2::VendorsController < ActionController::API
   def checking_po_code
     vendor = Vendor.find(params[:id])
     ((render json: {success: false, message: "Vendor does not exist!"}, status: 404);return) unless vendor
-    pending_po_index = PendingPoIndex.find_by(po_code: params[:po_code])
+    pending_po_index = PendingPoIndex.find_by_po_code(params[:po_code]) || PendingPoIndex.find_by_po_name(params[:po_code])
     ((render json: {success: true, tag: "New PO"}, status: 200);return) unless pending_po_index
 
     if pending_po_index && pending_po_index.vendor.id != vendor.id
-      ((render json: {success: false, tag: "Existing PO:", message: "This PO # belongs to different vendor"}, status: 422);return)
+      ((render json: {success: false, tag: "Existing PO:", message: "This PO # belongs to different vendor, you can only add to existing pending PO of same vendor"}, status: 422);return)
     else
       ((render json: {success: true, tag: "Existing PO"}, status: 200);return)
     end
