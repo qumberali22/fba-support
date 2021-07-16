@@ -803,7 +803,7 @@ export const validatePoCode = (vendor_id, po_code) => (dispatch) => {
       dispatch({ type: 'VALIDATE_PO_CODE_SUCCESS' });
       return { tag, message, success }
     } else {
-      dispatch({ type: 'VALIDATE_PO_CODE_SUCCESS' });
+      dispatch({ type: 'VALIDATE_PO_CODE_FAILED' });
       return { tag, message, success }
     }
   }).catch((error) => {
