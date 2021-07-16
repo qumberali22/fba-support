@@ -471,6 +471,11 @@ class UploadForm extends React.Component {
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
           <Input
+            suffix={
+              <Tooltip title="Sku/Source Identifier/Destination Identifier">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
             placeholder="Search Keyword"
             style={{ width: '20rem', marginRight: 20 }}
             onChange={(e) => {
