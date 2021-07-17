@@ -139,6 +139,8 @@ class Grid extends React.Component {
   }
 
   state = {
+
+    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Gross Profit', 'Net Profit'] },
     chartOptions: {
       title: {
         text: 'Sales chart'
@@ -706,84 +708,160 @@ class Grid extends React.Component {
   }
 
   createSalesListFromData = (aggregate_data) => {
-    const salesList = [];
+
+    let salesList = [
+      {
+        name: 'Units Sold',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Sale',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Cost Price',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Amazon',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Promotions',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Others',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Gross Profit',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
+        name: 'Net Profit',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+    ];
+
     Object.entries(aggregate_data).forEach(([key, value]) => {
-      if (key === 'total_orders') {
-        salesList.push({ key: 'Orders', value, color: '#E9AD02' });
-      } else if (key === 'total_units_sold') {
-        salesList.push({ key: 'Units Sold', value, color: '#27292A' });
-      } else if (key === 'total_units_sold_fulfilled_by_amazon') {
-        salesList.push({ key: 'Units Sold by FBA', value, color: '#27292A' });
-      } else if (key === 'total_units_sold_fulfilled_by_merchant') {
-        salesList.push({ key: 'Units Sold by FBM', value, color: '#27292A' });
-      } else if (key === 'total_sale_amount') {
-        const sales = this.formatAmount(value);
-        salesList.push({ key: 'Sale', value: sales, color: '#DEDEDE' });
-      } else if (key === 'total_sale_amount_fulfilled_by_amazon') {
-        const sales = this.formatAmount(value);
-        salesList.push({ key: 'Sale by FBA', value: sales, color: '#DEDEDE' });
-      } else if (key === 'total_sale_amount_fulfilled_by_merchant') {
-        const sales = this.formatAmount(value);
-        salesList.push({ key: 'Sale by FBM', value: sales, color: '#DEDEDE' });
-      } else if (key === 'total_sale_cost_price') {
-        const costPrice = this.formatAmount(value);
-        salesList.push({ key: 'Cost Price', value: costPrice, color: '#1679C1' });
-      } else if (key === 'total_sale_cost_price_fulfilled_by_amazon') {
-        const costPrice = this.formatAmount(value);
-        salesList.push({ key: 'Cost Price by FBA', value: costPrice, color: '#1679C1' });
-      } else if (key === 'total_sale_cost_price_fulfilled_by_merchant') {
-        const costPrice = this.formatAmount(value);
-        salesList.push({ key: 'Cost Price by FBM', value: costPrice, color: '#1679C1' });
-      } else if (key === 'total_amazon_fee') {
-        const amazonFees = this.formatAmount(value);
-        salesList.push({ key: 'Amazon Fees', value: amazonFees, color: '#CF191A' });
-      } else if (key === 'total_amazon_fee_fulfilled_by_amazon') {
-        const amazonFees = this.formatAmount(value);
-        salesList.push({ key: 'Amazon Fees by FBA', value: amazonFees, color: '#CF191A' });
-      } else if (key === 'total_amazon_fee_fulfilled_by_merchant') {
-        const amazonFees = this.formatAmount(value);
-        salesList.push({ key: 'Amazon Fees by FBM', value: amazonFees, color: '#CF191A' });
-      } else if (key === 'total_taxes') {
-        const taxes = this.formatAmount(value);
-        salesList.push({ key: 'Taxes', value: taxes, color: '#D837FF' });
-      } else if (key === 'total_promotions') {
-        const promotions = this.formatAmount(value);
-        salesList.push({ key: 'Promotions', value: promotions, color: 'orange' });
-      } else if (key === 'total_promotions_fulfilled_by_amazon') {
-        const promotions = this.formatAmount(value);
-        salesList.push({ key: 'Promotions by FBA', value: promotions, color: 'orange' });
-      } else if (key === 'total_promotions_fulfilled_by_merchant') {
-        const promotions = this.formatAmount(value);
-        salesList.push({ key: 'Promotions by FBM', value: promotions, color: 'orange' });
-      } else if (key === 'total_other_finances') {
-        const finances = this.formatAmount(value);
-        salesList.push({ key: 'Others', value: finances, color: '#965B33' });
-      } else if (key === 'total_other_finances_fulfilled_by_amazon') {
-        const finances = this.formatAmount(value);
-        salesList.push({ key: 'Others by FBA', value: finances, color: '#965B33' });
-      } else if (key === 'total_other_finances_fulfilled_by_merchant') {
-        const finances = this.formatAmount(value);
-        salesList.push({ key: 'Others by FBM', value: finances, color: '#965B33' });
-      } else if (key === 'total_gross_profit') {
-        const grossProfit = this.formatAmount(value);
-        salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
-      } else if (key === 'total_gross_profit_fulfilled_by_amazon') {
-        const grossProfit = this.formatAmount(value);
-        salesList.push({ key: 'Gross Profit by FBA', value: grossProfit, color: '#DEDEDE' });
-      } else if (key === 'total_gross_profit_fulfilled_by_merchant') {
-        const grossProfit = this.formatAmount(value);
-        salesList.push({ key: 'Gross Profit by FBM', value: grossProfit, color: '#DEDEDE' });
-      } else if (key === 'total_net_profit') {
-        const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
-      } else if (key === 'total_net_profit_fulfilled_by_amazon') {
-        const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit by FBA', value: netProfit, color: '#16AA3A' });
-      } else if (key === 'total_net_profit_fulfilled_by_merchant') {
-        const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit by FBM', value: netProfit, color: '#16AA3A' });
+
+      switch (key) {
+        case 'total_amazon_fee':
+        case 'total_amazon_fee_fulfilled_by_amazon':
+        case 'total_amazon_fee_fulfilled_by_merchant': {
+          let something = salesList[3];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_gross_profit':
+        case 'total_gross_profit_fulfilled_by_amazon':
+        case 'total_gross_profit_fulfilled_by_merchant': {
+          let something = salesList[6];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_net_profit':
+        case 'total_net_profit_fulfilled_by_amazon':
+        case 'total_net_profit_fulfilled_by_merchant': {
+          let something = salesList[7];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_other_finances':
+        case 'total_other_finances_fulfilled_by_amazon':
+        case 'total_other_finances_fulfilled_by_merchant': {
+          let something = salesList[5];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_promotions':
+        case 'total_promotions_fulfilled_by_amazon':
+        case 'total_promotions_fulfilled_by_merchant': {
+          let something = salesList[4];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_sale_amount':
+        case 'total_sale_amount_fulfilled_by_amazon':
+        case 'total_sale_amount_fulfilled_by_merchant': {
+          let something = salesList[1];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_sale_cost_price':
+        case 'total_sale_cost_price_fulfilled_by_amazon':
+        case 'total_sale_cost_price_fulfilled_by_merchant': {
+          let something = salesList[2];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+        }
+        case 'total_units_sold':
+        case 'total_units_sold_fulfilled_by_amazon':
+        case 'total_units_sold_fulfilled_by_merchant': {
+          let something = salesList[0];
+          if (key.includes('fulfilled_by_amazon')) {
+            something.by_fba = value
+          } else if (key.includes('fulfilled_by_merchant')) {
+            something.by_fbm = value
+          } else {
+            something.total = value
+          }
+        }
       }
-    });
+    })
+
     return salesList
   }
 
@@ -851,8 +929,28 @@ class Grid extends React.Component {
       });
   }
 
+  tableColumns = [
+    {
+      dataIndex: 'Headers',
+      title: 'Sales'
+    },
+    {
+      title: 'FBA',
+      dataIndex: 'fba'
+    },
+    {
+      title: 'FBM',
+      dataIndex: 'fbm'
+    },
+    {
+      title: 'Total',
+      dataIndex: 'total'
+    }
+  ]
+
   render() {
     const { fetchingForGrid, fetchingForGraphData, aggregate_data, vendors, products, pagination, total_records } = this.props;
+
     let salesList = [];
     let vendorNamesList = [];
     if (aggregate_data && (!isEmpty(aggregate_data))) {
@@ -862,7 +960,35 @@ class Grid extends React.Component {
       vendorNamesList = vendors.map(({ id, name }) => {
         return <Option key={id}>{name}</Option>;
       });
-    }
+    };
+
+    let columns = [];
+    columns.push({
+      title: "",
+      dataIndex: "name",
+      key: "name",
+      width: "10rem"
+    });
+
+    this.state.task.options.forEach((option, i) => {
+      columns.push({
+        title: option,
+        key: option,
+        width: '9rem',
+        render: (row, record, index) => {
+          if (option == 'FBA') {
+            return (
+              record?.by_fba
+            );
+          } else if (option == 'FBM') {
+            return record?.by_fbm
+          } else {
+            return record?.total
+          }
+        }
+      });
+    });
+
     const { chartOptions, groupPeriod, dailyValue, weeklyValue, selectedPeriod, defaultValueForMonth, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
     return (
       <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -964,24 +1090,18 @@ class Grid extends React.Component {
         <div style={{ height: 'calc(100% - 54px)' }}>
           <Row style={{ height: '50%', borderTop: '2px solid' }}>
             <Spin tip='Loading...' spinning={fetchingForGraphData}>
-              <Col span={6} style={{ height: '100%' }}>
-                <List
-                  size='small'
+              <Col span={8} style={{ height: '100%' }}>
+                <Table
+                  columns={columns}
+                  dataSource={salesList.length > 0 ? salesList : this.state.task.options}
+                  size="small"
                   bordered
-                  style={{ height: '100%', overflowY: 'auto' }}
-                  dataSource={salesList}
-                  renderItem={item =>
-                    <List.Item>
-                      <Badge color={item.color} />
-                      <List.Item.Meta
-                        title={item.key}
-                      />
-                      <div><b>{item.value}</b></div>
-                    </List.Item>
-                  }
+                  pagination={false}
+                  style={{ overflowY: 'auto', height: '100%' }}
                 />
+
               </Col>
-              <Col id='containerForGraph' span={18} style={{ height: '100%' }}>
+              <Col id='containerForGraph' span={16} style={{ height: '100%' }}>
                 <HighchartsReact
                   highcharts={Highcharts}
                   options={chartOptions}
