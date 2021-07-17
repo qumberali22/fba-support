@@ -670,6 +670,13 @@ Rails.application.routes.draw do
           put :dimensions
         end
       end
+      resources :s_boxes, only: [:index, :show, :create] do
+        collection do
+        end
+        member do
+          post :add_items_into_box
+        end
+      end
 
     end
     namespace :v3 do

@@ -32,6 +32,8 @@ class InboundShipmentItem < ApplicationRecord
   belongs_to  :pending_po
   has_many :shipment_invoice_items
   has_many :outbound_shipments
+  has_many :box_items
+  has_many :s_boxes, through: :box_items
 
   def prep_fee_summary
     prep_fee_summary = ""

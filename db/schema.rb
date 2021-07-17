@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210503055259) do
+ActiveRecord::Schema.define(version: 20210628122459) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -76,6 +76,17 @@ ActiveRecord::Schema.define(version: 20210503055259) do
     t.datetime "created_at",               null: false
     t.datetime "updated_at",               null: false
     t.index ["vendorasin_id"], name: "index_asin_with_costs_on_vendorasin_id", using: :btree
+  end
+
+  create_table "box_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.integer  "s_box_id"
+    t.integer  "inbound_shipment_item_id"
+    t.integer  "quantity"
+    t.integer  "inbound_shipment_id"
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
+    t.index ["inbound_shipment_item_id"], name: "index_box_items_on_inbound_shipment_item_id", using: :btree
+    t.index ["s_box_id"], name: "index_box_items_on_s_box_id", using: :btree
   end
 
   create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -1121,6 +1132,11 @@ ActiveRecord::Schema.define(version: 20210503055259) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.index ["fba_removal_shipment_id"], name: "index_rs_images_on_fba_removal_shipment_id", using: :btree
+  end
+
+  create_table "s_boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "seller_skus", id: :bigint, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

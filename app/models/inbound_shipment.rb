@@ -67,6 +67,8 @@ class InboundShipment < ApplicationRecord
   has_one   :ship_cus_invoice
   has_one   :shipment_invoice
   has_many  :shipment_locations
+  has_many :box_items
+  has_many :s_boxes, through: :box_items
   accepts_nested_attributes_for :ship_cus_invoice
   belongs_to :generated_by, class_name: 'User'
 
