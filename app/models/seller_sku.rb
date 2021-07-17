@@ -155,6 +155,14 @@ class SellerSku < ApplicationRecord
     ShipmentInvoiceItem.joins(:shipment_invoice,:inbound_shipment_item).where("shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND inbound_shipment_items.seller_sku = ?", sku).update_all(quantity_in_case: bundle_quantity)
   end
 
+  def vendor_upcs
+    vendoritems.where.not(vendoritems: { upc: [nil, ""] }).pluck(:upc).uniq.join(", ")
+  end
+
+  def vendor_skus
+    vendoritems.where.not(vendoritems: { vendorsku: [nil, ""] }).pluck(:vendorsku).uniq.join(", ")
+  end
+
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
   # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 
