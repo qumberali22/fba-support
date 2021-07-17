@@ -131,21 +131,11 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: 'Status Message',
       field: 'aoStatus',
-      width: 150,
+      width: 400,
       cellRendererFramework: (params) => {
         const { aoStatus } = params.data;
         return (
           <span>{ORDER_ITEM_STATES_MESSAGES[aoStatus]}</span>
-        )
-      }
-    }, {
-      headerName: 'AO Status',
-      field: 'aoStatus',
-      width: 150,
-      cellRendererFramework: (params) => {
-        const { aoStatus } = params.data;
-        return (
-          <span>{Object.keys(ORDER_ITEM_STATES).find(k=>ORDER_ITEM_STATES[k]===aoStatus)}</span>
         )
       }
     }, {
@@ -213,6 +203,74 @@ class OrdersGrid extends React.Component {
           cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
         }
       ]
+    },
+    {
+      headerName: 'Amazon Order',
+      children: [
+        {
+          headerName: 'Shipping Cost',
+          width: 120,
+          cellRendererFramework: (params) => {
+            const data = params.data;
+            const shippingCost = round(data.supplierOrder?.shippingCost, 2)
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {(this.state.activeTab === "Processed") ?
+                  `$${shippingCost}`
+                  : 
+                  "NA"
+              }
+            </div>
+            )
+          }
+        }, {
+          headerName: 'Total Amazon Cost',
+          width: 120,
+          cellRendererFramework: (params) => {
+            const data = params.data;
+            const amazonOrderTotal = round(data.supplierOrder?.cost *
+              data.supplierOrder?.quantity +
+              data.supplierOrder?.tax +
+              data.supplierOrder?.shippingCost +
+              data.supplierOrder?.promotions
+              , 2)
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {(this.state.activeTab === "Processed") ?
+                  `$${amazonOrderTotal}`
+                  : 
+                  "NA"
+              }
+            </div>
+            )
+          }
+        },
+      ]
+    },
+    {
+      headerName: 'Profit',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
+        const walmartOrderTotal = round(data.price * data.quantity + data.tax + data.shipping, 2);
+        const amazonOrderTotal = round(data.supplierOrder?.cost *
+          data.supplierOrder?.quantity +
+          data.supplierOrder?.tax +
+          data.supplierOrder?.shippingCost +
+          data.supplierOrder?.promotions
+          , 2)
+          const profit = amazonOrderTotal - walmartOrderTotal;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {(this.state.activeTab === "Processed") ?
+              `$${profit}`
+              : 
+              "NA"
+          }
+        </div>
+        )
+      }
     }, {
       headerName: 'Actions',
       width: 130,
