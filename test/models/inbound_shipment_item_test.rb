@@ -18,6 +18,7 @@
 #  synced_status                      :boolean          default(FALSE)
 #  done_synced_quantity               :integer          default(0)
 #  sold_quantity_added_to_work_orders :integer
+#  quantity_in_box                    :integer          default(0)
 #
 # Indexes
 #

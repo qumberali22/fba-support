@@ -1,6 +1,7 @@
 class Api::V2::SBoxesController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
+  before_action :set_box, only: [:show, :add_items_into_box]
 
   def index
     per_page   = params[:per_page] || 10
@@ -15,12 +16,12 @@ class Api::V2::SBoxesController < ActionController::API
   end
 
   def add_items_into_box
+    @box.sync_item_quantity(params[:box_items])
+    render json: {box: @box}, status: 200
   end
 
   def show
-    box = SBox.find_by_id(params[:id])
-    ((render json: {success: false, message: 'Invalid Box Id!'}, status: 422);return) unless box
-    render json: {box: box}, status: 200
+    render json: {box: @box}, status: 200
   end
 
   def map_filters(filters_hash)
@@ -33,6 +34,11 @@ class Api::V2::SBoxesController < ActionController::API
       end
     end
     boxes
+  end
+
+  def set_box
+    @box = SBox.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Invalid Box Id!'}, status: 422);return) unless @box
   end
 
   def s_box_params

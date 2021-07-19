@@ -11,6 +11,11 @@
 #  amount              :float(24)        default(0.0)
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  source              :string(255)
+#  note                :text(65535)
+#  charge_by_qb        :float(24)
+#  credit_before       :float(24)
+#  reason              :text(65535)
 #
 # Indexes
 #

@@ -82,6 +82,8 @@
 #  profit_percentage                :integer          default(30)
 #  informed_marketplace_id          :string(255)
 #  informed_api_key_flag            :boolean          default(FALSE)
+#  walmart_key_valid                :boolean          default(FALSE)
+#  auto_ordering_auth_token         :string(255)
 #
 # Indexes
 #
