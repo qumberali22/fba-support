@@ -93,6 +93,16 @@ class Grid extends React.Component {
       filter: false
     },
     {
+      headerName: "Phone NO.",
+      field: "phone",
+      width: 150,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+        return (value || 'N/A');
+      },
+    },
+    {
       headerName: "Email",
       field: "email",
       width: 150,
