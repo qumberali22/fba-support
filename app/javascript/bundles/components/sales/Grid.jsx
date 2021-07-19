@@ -1103,7 +1103,7 @@ class Grid extends React.Component {
                   pagination={false}
                   style={{ overflowY: 'auto', height: '100%' }}
                 />
-
+                
               </Col>
               <Col id='containerForGraph' span={16} style={{ height: '100%' }}>
                 <HighchartsReact
@@ -1113,6 +1113,9 @@ class Grid extends React.Component {
                 />
               </Col>
             </Spin>
+          </Row>
+          <Row style={{ margin: "20px 10px"}}>
+            <b>Missing Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{aggregate_data?.missing_cost_skus}</a>
           </Row>
           <Row style={{ height: '50%' }}>
             <Spin tip='Loading...' spinning={fetchingForGrid}>

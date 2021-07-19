@@ -64,6 +64,10 @@ class Grid extends React.Component {
         getProducts(allInventory ? 'Affiliates' : null);
       });
     });
+    var url = new URL(window.location.href);
+    if(url.searchParams.get("missing-cost") == "active") {
+      this.toggleMissingCost(true);
+    }
   }
   isVendorAvailable = false;
   unshiftedItem = {};
@@ -807,7 +811,8 @@ class Grid extends React.Component {
     missingCostText: 'Missing Cost',
     allInventory: false,
     selectedNode: {},
-    isProductDetailModalOpen: false
+    isProductDetailModalOpen: false,
+    missingCostFilter: false,
   }
 
   handleOpenProductDetailModal = ({ node }) => {
@@ -1027,12 +1032,12 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     if (missingCost) {
-      this.setState({ missingCostText: 'All' });
+      this.setState({ missingCostText: 'All', missingCostFilter: true });
       setMissingCostFilter(true);
       setPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
     } else {
-      this.setState({ missingCostText: 'Missing Cost' });
+      this.setState({ missingCostText: 'Missing Cost', missingCostFilter: false });
       setMissingCostFilter(false);
       setPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
@@ -1097,7 +1102,7 @@ class Grid extends React.Component {
   render() {
     const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText } = this.state;
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText, missingCostFilter } = this.state;
     let vendorNamesList = [];
 
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -1139,6 +1144,7 @@ class Grid extends React.Component {
                   unCheckedChildren='Missing Cost'
                   checkedChildren='All'
                   key='missingCost'
+                  checked={missingCostFilter}
                   style={{ marginRight: 5, width: '120px' }}
                   onChange={this.toggleMissingCost}
                 />
