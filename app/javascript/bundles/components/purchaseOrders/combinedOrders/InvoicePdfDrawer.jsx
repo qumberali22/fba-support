@@ -104,7 +104,7 @@ const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_
   const { warehouse_received_cost_in_units, balanceDue } = drawerExtras || {};
 
   approveInvoice(pendingPoIndexId, balanceDue).then(({ payload }) => {
-    const { poData, orderData } = payload;
+    const { poData, orderData } = payload || {};
     const { invoice_approved_at } = poData;
     const updatedDrawerExtras = {
       ...drawerExtras,
