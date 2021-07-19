@@ -285,11 +285,7 @@ class Grid extends React.Component {
       width: 130,
       sortable: false,
       cellRenderer: ({ value }) => {
-        if (value === "AMAZON_NA") {
-          return "FBA"
-        } else {
-          return "FBM"
-        }
+        value === "AMAZON_NA" ? "FBA" : "FBM";
       }
     }, {
       headerName: 'Quantity',
@@ -774,6 +770,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_gross_profit':
         case 'total_gross_profit_fulfilled_by_amazon':
@@ -786,6 +783,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_net_profit':
         case 'total_net_profit_fulfilled_by_amazon':
@@ -798,6 +796,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_other_finances':
         case 'total_other_finances_fulfilled_by_amazon':
@@ -810,6 +809,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_promotions':
         case 'total_promotions_fulfilled_by_amazon':
@@ -822,6 +822,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_sale_amount':
         case 'total_sale_amount_fulfilled_by_amazon':
@@ -834,6 +835,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_sale_cost_price':
         case 'total_sale_cost_price_fulfilled_by_amazon':
@@ -846,6 +848,7 @@ class Grid extends React.Component {
           } else {
             something.total = this.formatAmount(value)
           }
+          break;
         }
         case 'total_units_sold':
         case 'total_units_sold_fulfilled_by_amazon':
@@ -858,6 +861,7 @@ class Grid extends React.Component {
           } else {
             something.total = value
           }
+          break;
         }
       }
     })
