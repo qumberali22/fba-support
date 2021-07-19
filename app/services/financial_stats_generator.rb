@@ -222,7 +222,7 @@ class FinancialStatsGenerator < ApplicationService
     total_pack_cost = 0
     if seller_sku.fulfillment_channel != "AMAZON_NA"
       retailer_purchase_cost = MwsOrderItem.joins(:mws_order).where(sku: seller_sku.sku).where(mws_orders: {amazon_order_id: amazon_order_id, user_id: @user.id})&.last&.retailer_purchase_cost
-      cost = retailer_purchase_cost.nil? seller_sku.cost : retailer_purchase_cost
+      cost = retailer_purchase_cost.nil? ? seller_sku.cost : retailer_purchase_cost
       total_pack_cost = (seller_sku.pack_count * cost.to_f) * principal_quantity_sum
     else
       total_pack_cost = (seller_sku.pack_cost * principal_quantity_sum)
