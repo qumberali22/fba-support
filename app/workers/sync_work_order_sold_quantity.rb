@@ -10,7 +10,7 @@ class SyncWorkOrderSoldQuantity
       next if work_orders.blank?
 
       first_received_date = work_orders.first.created_at
-      mws_order_items = sku.mws_order_items.joins(:mws_order).where(sold_quantity_synced: false).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).where(mws_orders: { order_status: "Shipped" })
+      mws_order_items = sku.mws_order_items.joins(:mws_order).where(sold_quantity_synced: false).where(FiltersService.purchase_date_query_string(first_received_date, Time.now)).where(mws_orders: { sales_channel: "Amazon.com"}, item_status: "Shipped")
       next if mws_order_items.sum(&:quantity).zero?
 
       work_orders_by_inbound_shipment_item = work_orders.group_by(&:inbound_shipment_item_id)
