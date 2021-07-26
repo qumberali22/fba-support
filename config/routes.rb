@@ -670,7 +670,7 @@ Rails.application.routes.draw do
           put :dimensions
         end
       end
-      resources :s_boxes, only: [:index, :show, :create] do
+      resources :s_boxes, only: [:index, :show, :create, :destroy] do
         collection do
         end
         member do

@@ -14,7 +14,8 @@ class SBox < ApplicationRecord
 
   def sync_item_quantity(items)
     items.each do |item|
-      box_item = box_items.where(inbound_shipment_item_id: item[:inbound_shipment_item_id], inbound_shipment_id: item[:inbound_shipment_id]).first_or_create
+      box_item = box_items.where(inbound_shipment_item_id: item[:inbound_shipment_item_id]).first_or_create
+      box_item.inbound_shipment_id = item[:inbound_shipment_id]
       box_item.quantity = box_item.quantity.to_i + item[:quantity]
       if box_item.save
         shipment_item = box_item.inbound_shipment_item
@@ -22,6 +23,19 @@ class SBox < ApplicationRecord
         shipment_item.save
       end
     end
+  end
+
+  def sync_back_item_quantity
+    box_items.each do |item|
+      remove_item(item)
+      item.destroy
+    end
+  end
+
+  def remove_item(item)
+    shipment_item = item.inbound_shipment_item
+    shipment_item.quantity_in_box -= item.quantity
+    shipment_item.save
   end
 
   def as_json(options={})
