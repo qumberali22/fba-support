@@ -1,14 +1,14 @@
 class Api::V2::SBoxesController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
-  before_action :set_box, only: [:show, :add_items_into_box]
+  before_action :set_box, only: [:show, :add_items_into_box, :destroy]
 
   def index
     per_page   = params[:per_page] || 10
     page_no   = params[:page_no] || 1
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     boxes = map_filters(params[:filters_hash])
-    render json: {box: boxes.page(page_no.to_i).per(per_page.to_i)}, status: 200
+    render json: {box: boxes.page(page_no.to_i).per(per_page.to_i), total_boxes: boxes.count}, status: 200
   end
 
   def create
@@ -17,6 +17,18 @@ class Api::V2::SBoxesController < ActionController::API
 
   def add_items_into_box
     @box.sync_item_quantity(params[:box_items])
+    render json: {box: @box}, status: 200
+  end
+
+  def destroy
+    if params[:box_item_id].present?
+      s_item = BoxItem.find_by_id(params[:box_item_id])
+      @box.remove_item(s_item)
+      s_item.destroy
+    else
+      @box.sync_back_item_quantity()
+      @box.destroy
+    end
     render json: {box: @box}, status: 200
   end
 
