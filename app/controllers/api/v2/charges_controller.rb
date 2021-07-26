@@ -195,7 +195,7 @@ class Api::V2::ChargesController < ActionController::API
           invoice_object.set_charge(charge[:result]["id"])
           message = charge[:message] + ", Status:  " + charge[:result]["status"]
         else
-          message = "UnKnown Error!"
+          message = "Payment Declined!, Charge Status: #{charge[:result]['status']}"
           message = charge[:result]["errors"].map{|e| e["message"]}.join(", ") if charge[:result]["errors"].present?
         end
         charge[:code] = charge[:result]["status"] == "CAPTURED" ? 200 : 422
