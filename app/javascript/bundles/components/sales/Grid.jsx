@@ -285,7 +285,7 @@ class Grid extends React.Component {
       width: 130,
       sortable: false,
       cellRenderer: ({ value }) => {
-        value === "AMAZON_NA" ? "FBA" : "FBM";
+        return (value === "AMAZON_NA" ? "FBA" : "FBM");
       }
     }, {
       headerName: 'Quantity',
@@ -1103,7 +1103,7 @@ class Grid extends React.Component {
                   pagination={false}
                   style={{ overflowY: 'auto', height: '100%' }}
                 />
-                
+
               </Col>
               <Col id='containerForGraph' span={16} style={{ height: '100%' }}>
                 <HighchartsReact
