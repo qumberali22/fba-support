@@ -1,20 +1,57 @@
 import React, { Component } from 'react'
 import { Modal, Spin, Drawer, Button, Icon, Tooltip, Layout, Menu, Dropdown } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { isEmpty } from 'lodash';
+import ItemsInBox from './ItemsInBox';
 
-// const ButtonGroup = Button.Group;
 const { Sider } = Layout;
 
 export default class AddToShipmentModal extends Component {
 
 
   state = {
-    // boxes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    boxes: [1, 2, 3, 4, 5,]
+    boxesMenu: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 },],
+    selectedBox: 1,
+    remainingQuantityToBeBoxed: 0,
+    box_items: []
+  }
+
+  setValue = (params) => {
+    let isValueChanged = false;
+    const { box_items } = this.state;
+    let localBoxItems = box_items;
+    const { data } = params || {}
+    const { quantity_shipped, quantity_in_box, id } = data || {}
+
+    if (params.newValue != quantity_shipped - quantity_in_box) {
+      if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
+        const quantity = Number(params.newValue);
+        const itemToUpdate = box_items ? box_items.findIndex((item) => item.inbound_shipment_item_id == id) : null;
+        if (itemToUpdate >= 0) {
+          localBoxItems[itemToUpdate].quantity = quantity;
+          this.setState({ remainingQuantityToBeBoxed: quantity, box_items: localBoxItems })
+          return true
+        } else {
+          this.setState({ remainingQuantityToBeBoxed: quantity })
+          return true;
+        }
+      }
+    }
+
+    return isValueChanged;
   }
 
 
   columnDefinitions = [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      sortable: false,
+    },
     {
       headerName: 'Seller SKU',
       field: 'seller_sku',
@@ -46,7 +83,28 @@ export default class AddToShipmentModal extends Component {
       field: 'expired_date',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
-    }
+    },
+    {
+      headerName: 'Boxed Items',
+      field: 'quantity_in_box',
+      cellRenderer: ({ value }) => (value || value == 0) ? value : 'N/A'
+    },
+    {
+      headerName: 'Remaining to be Boxed',
+      // field: '',
+      editable: true,
+      width: 175,
+      cellRendererFramework: ({ value, data }) => {
+        const { quantity_in_box, quantity_shipped } = data || {};
+        return (
+          <div>
+            {this.state.remainingQuantityToBeBoxed ? this.state.remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box}
+            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+          </div>
+        )
+      },
+      valueSetter: this.setValue,
+    },
   ];
 
   handleRemoveItem = ({ id }) => {
@@ -65,6 +123,7 @@ export default class AddToShipmentModal extends Component {
     this.columnApi = params.columnApi;
   }
 
+
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
@@ -75,19 +134,42 @@ export default class AddToShipmentModal extends Component {
     console.log({ item, key, keyPath, selectedKeys })
   }
 
+  handleRowSelected = () => {
+    const rows = this.gridApi.getSelectedRows();
+    const { remainingQuantityToBeBoxed } = this.state;
+
+    let box_items = rows.map((row) => {
+      const { id, inbound_shipment_id } = row || {};
+      return {
+        inbound_shipment_item_id: id,
+        inbound_shipment_id,
+        quantity: remainingQuantityToBeBoxed
+      }
+    });
+    this.setState({ box_items })
+  }
+
+  addItemsToBox = (box_id) => {
+
+    const { addItemToBox } = this.props
+    const { box_items } = this.state
+    if (box_items && box_items.length > 0) {
+      addItemToBox(box_items, box_id);
+    }
+  }
+
   render() {
     const { isShipmentItemModalOpen, onClose, shipmentItems, } = this.props;
     const { fetching, inboundShipmentItems } = shipmentItems || {};
-    const { boxes } = this.state || {};
-
+    const { boxes } = this.props || {};
 
     let boxMenu = (
-      <Menu>
+      <Menu >
         {
           boxes?.map((boxContent, index) => {
             return (
-              <Menu.Item key={index}>
-                BOX {boxContent}
+              <Menu.Item key={index} onClick={() => this.addItemsToBox(boxContent?.id)}>
+                BOX {boxContent?.id}
               </Menu.Item>
             )
           })
@@ -104,7 +186,10 @@ export default class AddToShipmentModal extends Component {
         closable={false}
         destroyOnClose={true}
         title='Shipment Items'
-        onClose={onClose}
+        onClose={() => {
+          this.setState({ remainingQuantityToBeBoxed: 0 })
+          return onClose();
+        }}
         style={{
           marginTop: '45px',
         }}
@@ -115,6 +200,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               type="primary"
               size="default"
+
             >
               Add To Box
               <Icon type="down" />
@@ -136,80 +222,20 @@ export default class AddToShipmentModal extends Component {
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}
+                suppressRowDeselection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
+                rowMultiSelectWithClick={true}
                 defaultColDef={this.defaultColDef}
+                onRowSelected={this.handleRowSelected}
               />
             </div>
           </Spin>
         </div>
-
-
-        <div style={{ marginTop: '1rem' }}>
-          <div
-            style={{ display: 'flex', justifyContent: 'flex-end' }}
-          >
-            <Button
-              size="small"
-              type="primary"
-              style={{ marginRight: '0.5rem' }}
-            >
-              <Icon type="plus" style={{ paddingLeft: '0.2rem' }} />
-              New Box
-            </Button>
-            <Tooltip title="Delete Selected Box">
-              <Button
-                icon="delete"
-                type="danger"
-                size="small"
-              />
-            </Tooltip>
-          </div>
-          <div style={{ display: 'flex', marginTop: '1rem', }}>
-            <div>
-              <Sider>
-                <Menu
-                  mode="inline"
-                  defaultSelectedKeys={`${boxes[0]}`}
-                  onSelect={this.itemChangeHandler}
-                  style={{ overflow: 'scroll', height: 'calc(100vh - 57vh)' }}
-                >
-                  {
-                    boxes.map((boxContent, index) => {
-                      return (
-                        <Menu.Item key={boxContent}>
-                          BOX {boxContent}
-                        </Menu.Item>
-                      )
-                    })
-                  }
-                </Menu>
-              </Sider>
-            </div>
-            <div style={{ marginLeft: '0.4rem' }}>
-              <Spin tip='Loading...' spinning={fetching}>
-                <div className='ag-theme-balham' style={{ height: 'calc(100vh - 59vh)', width: 'calc(77vw - 210px)' }}>
-                  <AgGridReact
-                    reactNext={true}
-                    onGridReady={this.gridReady}
-                    rowSelection='multiple'
-                    deltaRowDataMode={false}
-                    animateRows={true}
-                    columnDefs={this.columnDefinitions}
-                    rowData={inboundShipmentItems}
-                    rowHeight={30}
-                    getRowNodeId={({ id }) => id}
-                    pagination={false}
-                    suppressRowClickSelection={true}
-                    suppressPaginationPanel={true}
-                    suppressScrollOnNewData={true}
-                    defaultColDef={this.defaultColDef}
-                  />
-                </div>
-              </Spin>
-            </div>
-          </div>
-        </div>
+        <ItemsInBox
+          {...this.state}
+          {...this.props}
+        />
       </Drawer>
     );
   }

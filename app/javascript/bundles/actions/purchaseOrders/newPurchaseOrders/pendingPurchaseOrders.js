@@ -626,3 +626,91 @@ export const setPendingPoName = (value, id) => (dispatch) => {
     return dispatch({ type: 'UPDATE_PO_NAME_FAILED', payload: { success: false } })
   })
 }
+
+
+export const getAllBoxes = () => (dispatch, getState) => {
+
+  const { boxNumber, boxSize } = getState().pendingPurchaseOrders.boxesPagination;
+
+  dispatch({ type: 'ALL_BOXES_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/s_boxes',
+    params: {
+      page_num: boxNumber || 1,
+      per_page: boxSize || 10,
+      filters_hash: {
+        filters: []
+      }
+    }
+  }).then(({ data }) => {
+    const { box } = data || {};
+    dispatch({ type: 'ALL_BOXES_SUCCESS', payload: { boxes: box } })
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET BOXES',
+      description: message || error.message || 'Failed To Get Boxes',
+      top: 65
+    });
+    return dispatch({ type: 'ALL_BOXES_FAILED', })
+  })
+}
+
+
+export const createNewBox = () => (dispatch) => {
+
+  dispatch({ type: 'ADD_NEW_BUTTON_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/s_boxes'
+  }).then(({ data }) => {
+    const { box, message } = data || {}
+    if (box) {
+      return dispatch({ type: 'ADD_NEW_BUTTON_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'ADD NEW BOX',
+        description: message || 'Failed To Add a new Box',
+        top: 65
+      })
+      return dispatch({ type: 'ADD_NEW_BUTTON_FAILED' })
+    }
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'ADD NEW BOX',
+      description: message || error.message || 'Failed To Add a new Box',
+      top: 65
+    });
+    return dispatch({ type: 'ALL_BOXES_FAILED' })
+  })
+}
+
+export const addItemToBox = (box_items, box_id) => (dispatch) => {
+
+  console.log('these are the box items in the acions: ', { box_items, box_id })
+
+  // dispatch({ type: 'ADD_ITEM_TO_BOX_REQUEST' });
+
+  // return axios({
+  //   method: 'POST',
+  //   url: `/api/v2/s_boxes/${box_id}/add_items_into_box`,
+  //   data: {
+  //     box_items
+  //   }
+  // }).then(({ data }) => {
+  //   console.log('this is the data: ', { data })
+  // }).catch((error) => {
+  //   console.log('this is the error: ', { error })
+  // })
+}

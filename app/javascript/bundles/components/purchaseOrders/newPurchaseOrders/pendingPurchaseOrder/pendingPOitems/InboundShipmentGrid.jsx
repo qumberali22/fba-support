@@ -40,6 +40,18 @@ export default class InboundShipmentGrid extends Component {
           : <div>N/A</div>
     },
     {
+      headerName: 'Boxes Count',
+      field: '',
+      width: 160,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Quantity Remaining To Be Boxed',
+      field: '',
+      width: 230,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Actions',
       pinned: 'right',
       width: 100,
@@ -73,10 +85,11 @@ export default class InboundShipmentGrid extends Component {
   ];
 
   handleShowShipmentItems = ({ data }) => {
-    const { getShipmentItems } = this.props;
+    const { getShipmentItems, getAllBoxes } = this.props;
     const { id } = data || {};
 
     getShipmentItems({ id });
+    getAllBoxes();
 
     this.setState({
       isShipmentItemModalOpen: true,
@@ -115,26 +128,28 @@ export default class InboundShipmentGrid extends Component {
             />
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={inbound_shipments}
-              rowHeight={30}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              defaultColDef={this.defaultColDef}
-            />
-          </div>
-        </Spin>
+        <div style={{ height: '100%' }}>
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={this.columnDefinitions}
+                rowData={inbound_shipments}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                defaultColDef={this.defaultColDef}
+              />
+            </div>
+          </Spin>
+        </div>
 
         <ShipmentItemsModal
           {...this.props}
