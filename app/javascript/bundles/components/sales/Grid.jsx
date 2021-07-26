@@ -1117,7 +1117,7 @@ class Grid extends React.Component {
           <Row style={{ margin: "20px 10px"}}>
             <b>Missing Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{aggregate_data?.missing_cost_skus}</a>
           </Row>
-          <Row style={{ height: '50%' }}>
+          <Row style={{ height: '40%' }}>
             <Spin tip='Loading...' spinning={fetchingForGrid}>
               <Col style={{ height: '100%' }} span={24}>
                 <div className='ag-theme-balham' style={{ height: 'calc(100% - 20px)' }}>
