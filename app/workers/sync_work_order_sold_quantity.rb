@@ -30,10 +30,10 @@ class SyncWorkOrderSoldQuantity
             if quantity_in_mws_order_item <= remaining_received_quantity
               required_received_quantity += quantity_in_mws_order_item
               remaining_received_quantity -= quantity_in_mws_order_item
-              mws_order_item.update(sold_quantity_synced: true, done_synced_quantity: mws_order_item.done_synced_quantity + required_received_quantity)
+              mws_order_item.update(sold_quantity_synced: true, done_synced_quantity: mws_order_item.done_synced_quantity + quantity_in_mws_order_item)
             else
               required_received_quantity += remaining_received_quantity
-              mws_order_item.update(done_synced_quantity: mws_order_item.done_synced_quantity + required_received_quantity)
+              mws_order_item.update(done_synced_quantity: mws_order_item.done_synced_quantity + remaining_received_quantity)
               remaining_received_quantity = 0
             end
           end
