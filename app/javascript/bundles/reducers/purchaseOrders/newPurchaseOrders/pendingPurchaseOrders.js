@@ -36,17 +36,41 @@ const initialState = {
   },
   editCaseQty: {
     fetching: false
+  },
+  boxes: [],
+  fetchingForBoxes: false,
+  boxesPagination: {
+    boxNumber: 1,
+    boxSize: 10,
   }
 };
 
 const pendingPurchaseOrders = (state = initialState, action) => {
   switch (action.type) {
     case 'SET_FILTERS_PENDING_PURCHASE_ORDERS':
-    case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS': {
+    case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS':
+    case 'ALL_BOXES_SUCCESS':
+    case 'ALL_BOXES_FAILED': {
       return {
         ...state,
         ...action.payload
       };
+    }
+
+    case 'ADD_NEW_BUTTON_REQUEST': {
+      return {
+        ...state,
+        fetchingForBoxes: true
+      }
+    }
+    case 'ADD_NEW_BUTTON_SUCCESS':
+    case 'ADD_NEW_BUTTON_FAILED':
+    case 'ADD_NEW_BUTTON_SUCCESS':
+    case 'ADD_NEW_BUTTON_FAILED': {
+      return {
+        ...state,
+        fetchingForBoxes: false
+      }
     }
     case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
