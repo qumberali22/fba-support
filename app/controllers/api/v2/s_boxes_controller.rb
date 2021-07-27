@@ -48,6 +48,30 @@ class Api::V2::SBoxesController < ActionController::API
     boxes
   end
 
+  def update_box_item_quantity
+    box_item = BoxItem.find_by_id(params[:box_item_id])
+    inbound_shipment_item = box_item.inbound_shipment_item
+    ((render json: {success: false, message: 'Invalid Box Item Id!'}, status: 422);return) unless box_item
+    ((render json: {success: false, message: "Can't set quantity more than shipment quantity!"}, status: 422);return) if params[:quantity].to_i > inbound_shipment_item.quantity_shipped
+    if (params[:quantity].to_i > box_item.quantity)
+      quantity = params[:quantity].to_i - box_item.quantity
+      box_item.quantity += quantity
+      box_item.save
+      inbound_shipment_item.quantity_in_box += quantity
+      inbound_shipment_item.save
+      render json: {box_item: box_item}, status: 200
+    elsif (params[:quantity].to_i < box_item.quantity)
+      quantity = box_item.quantity - params[:quantity].to_i
+      box_item.quantity -= quantity
+      box_item.save
+      inbound_shipment_item.quantity_in_box -= quantity
+      inbound_shipment_item.save
+      render json: {box_item: box_item}, status: 200
+    else
+      render json: {box_item: box_item}, status: 200
+    end
+  end
+
   def set_box
     @box = SBox.find_by_id(params[:id])
     ((render json: {success: false, message: 'Invalid Box Id!'}, status: 422);return) unless @box
