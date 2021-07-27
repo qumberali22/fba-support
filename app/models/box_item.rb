@@ -21,4 +21,8 @@ class BoxItem < ApplicationRecord
   belongs_to :s_box
   belongs_to :inbound_shipment
 
+  def calculate_remaining_quantity
+    inbound_shipment_item.quantity_shipped - inbound_shipment_item.quantity_in_box
+  end
+
 end

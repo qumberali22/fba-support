@@ -127,7 +127,9 @@ class InboundShipment < ApplicationRecord
         disabled_for_user: disabled_for?(option[:current_user]),
         created_on_fba: created_on_fba,
         total_weight: total_weight,
-        missing_weight_count: missing_weight_count
+        missing_weight_count: missing_weight_count,
+        box_count: s_boxes.count,
+        remaining_qunatity_to_be_boxed: box_items.sum(&:calculate_remaining_quantity)
       }
   end
 
