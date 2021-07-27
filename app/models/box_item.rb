@@ -21,6 +21,16 @@ class BoxItem < ApplicationRecord
   belongs_to :s_box
   belongs_to :inbound_shipment
 
+  def as_json(options={})
+    super.except("created_at", "updated_at").tap do |hash|
+      user = inbound_shipment.user
+      seller_sku = user.seller_skus.find_by_sku(inbound_shipment_item.seller_sku)
+      hash[:sku] = seller_sku&.sku
+      hash[:fnsku] = seller_sku&.fnsku
+      hash[:asin] = seller_sku&.vendorasin&.asin
+    end
+  end
+
   def calculate_remaining_quantity
     inbound_shipment_item.quantity_shipped - inbound_shipment_item.quantity_in_box
   end
