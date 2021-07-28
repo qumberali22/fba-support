@@ -237,9 +237,6 @@ class JournalGrid extends Component {
             return colDef
           }
         })
-        .filter(({ headerName }) => {
-          return headerName && headerName !== 'Action'
-        });
 
       exportAsXlsx({
         gridData: payment_history,
