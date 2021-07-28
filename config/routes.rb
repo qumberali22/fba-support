@@ -582,6 +582,9 @@ Rails.application.routes.draw do
         end
       end
       resources :vendors do
+        member do
+          get :checking_po_code
+        end
         collection do
           get :vendor_categories
         end

@@ -180,21 +180,22 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     vendor = Vendor.find_by(id: params[:vendor_id])
     po_code = params[:po_code] || vendor.file_as_po_name
-    pending_po_index = vendor.pending_po_indices.create
+    pending_po_index = vendor.pending_po_indices.find_by_po_code(params[:po_code]) || vendor.pending_po_indices.find_by_po_name(params[:po_code])
+    pending_po_index = vendor.pending_po_indices.create(po_code: params[:po_code]) if pending_po_index.nil?
     pending_po_index.generate_customer_code(po_code)
     if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], invoice_number: params[:invoice_number])
       pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
       po_items.each do |po_item|
         hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
-        pending_po_index.pending_pos
-          .create([{vendoritem_id: po_item.vendoritem_id,
-            order_quantity: po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
-            cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
-            location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
-            case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
-            fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
-            commissiionfee: po_item.vendoritem.vendorasin.commissiionfee , storage_fee: po_item.vendoritem.current_storage_fee
-          }])
+        pending_po = pending_po_index.pending_pos.find_or_create_by(vendoritem_id: po_item.vendoritem_id)
+        pending_po.update(
+          order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
+          cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
+          location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
+          case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
+          fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
+          commissiionfee: po_item.vendoritem.vendorasin.commissiionfee , storage_fee: po_item.vendoritem.current_storage_fee
+        )
         po_item.destroy
       end
       if vendor.file_as_po_name.present? && vendor.file_as_po_name == params[:po_code]
