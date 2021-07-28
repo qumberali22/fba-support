@@ -932,7 +932,7 @@ class Grid extends React.Component {
               </Col>
             </Spin>
           </Row>
-          <Row style={{ height: '50%' }}>
+          <Row style={{ height: '40%' }}>
             <Spin tip='Loading...' spinning={fetchingForGrid}>
               <Col style={{ height: '100%' }} span={24}>
                 <div className='ag-theme-balham' style={{ height: 'calc(100% - 20px)' }}>
