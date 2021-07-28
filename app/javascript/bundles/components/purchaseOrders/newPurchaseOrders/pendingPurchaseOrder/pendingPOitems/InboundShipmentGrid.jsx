@@ -7,7 +7,8 @@ const { Group } = Input;
 
 export default class InboundShipmentGrid extends Component {
   state = {
-    isShipmentItemModalOpen: false
+    isShipmentItemModalOpen: false,
+    shipmentItemId: ''
   }
 
   columnDefinitions = [
@@ -41,13 +42,13 @@ export default class InboundShipmentGrid extends Component {
     },
     {
       headerName: 'Boxes Count',
-      field: '',
+      field: 'box_count',
       width: 160,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Quantity Remaining To Be Boxed',
-      field: '',
+      field: 'remaining_qunatity_to_be_boxed',
       width: 230,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
@@ -85,11 +86,19 @@ export default class InboundShipmentGrid extends Component {
   ];
 
   handleShowShipmentItems = ({ data }) => {
-    const { getShipmentItems, getAllBoxes } = this.props;
+    const { getShipmentItems, getAllBoxes, getBoxById, setBoxId } = this.props;
     const { id } = data || {};
 
+    this.setState({ shipmentItemId: id });
     getShipmentItems({ id });
-    getAllBoxes();
+    getAllBoxes().then((res) => {
+      const { payload } = res || {};
+      const { boxes } = payload || {};
+      if (boxes.length > 0) {
+        setBoxId(boxes[0].id)
+        getBoxById();
+      }
+    })
 
     this.setState({
       isShipmentItemModalOpen: true,
@@ -154,7 +163,7 @@ export default class InboundShipmentGrid extends Component {
         <ShipmentItemsModal
           {...this.props}
           {...this.state}
-          onClose={() => this.setState({ isShipmentItemModalOpen: false })}
+          onClose={() => this.setState({ isShipmentItemModalOpen: false, shipmentItemId: '' })}
         />
       </div>
     );

@@ -646,7 +646,7 @@ export const getAllBoxes = () => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     const { box } = data || {};
-    dispatch({ type: 'ALL_BOXES_SUCCESS', payload: { boxes: box } })
+    return dispatch({ type: 'ALL_BOXES_SUCCESS', payload: { boxes: box } })
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -658,6 +658,41 @@ export const getAllBoxes = () => (dispatch, getState) => {
       top: 65
     });
     return dispatch({ type: 'ALL_BOXES_FAILED', })
+  })
+}
+
+export const getBoxById = (box_id) => (dispatch, getState) => {
+  const { defaultSelectedBox } = getState().pendingPurchaseOrders;
+  let boxId = box_id ? box_id : defaultSelectedBox
+  dispatch({ type: 'GET_BOX_ITEMS_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/s_boxes/${boxId}`
+  }).then(({ data }) => {
+    const { box, message } = data || {};
+    if (box) {
+      const { id, box_items } = box;
+      return dispatch({ type: 'GET_BOX_ITEMS_SUCCESS', payload: { current_box_id: id, current_box_data: box_items } })
+    } else {
+      notification.error({
+        message: 'BOX ITEMS',
+        description: message || 'No Box Found',
+        top: 65
+      });
+      return dispatch({ type: 'GET_BOX_ITEMS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'BOX ITEMS',
+      description: message || error.message || 'No Box Found',
+      top: 65
+    });
+    return dispatch({ type: 'GET_BOX_ITEMS_FAILED' });
   })
 }
 
@@ -698,19 +733,89 @@ export const createNewBox = () => (dispatch) => {
 
 export const addItemToBox = (box_items, box_id) => (dispatch) => {
 
-  console.log('these are the box items in the acions: ', { box_items, box_id })
+  dispatch({ type: 'ADD_ITEM_TO_BOX_REQUEST' });
 
-  // dispatch({ type: 'ADD_ITEM_TO_BOX_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/s_boxes/${box_id}/add_items_into_box`,
+    data: {
+      box_items
+    }
+  }).then(({ data }) => {
+    console.log('this is the data: ', { data })
+  }).catch((error) => {
+    console.log('this is the error: ', { error })
+  })
+}
 
-  // return axios({
-  //   method: 'POST',
-  //   url: `/api/v2/s_boxes/${box_id}/add_items_into_box`,
-  //   data: {
-  //     box_items
-  //   }
-  // }).then(({ data }) => {
-  //   console.log('this is the data: ', { data })
-  // }).catch((error) => {
-  //   console.log('this is the error: ', { error })
-  // })
+export const deleteBoxContent = (box_id, box_item_id) => (dispatch) => {
+
+  dispatch({ type: 'DELETE_BOX_REQUEST' })
+
+  return axios({
+    method: 'DELETE',
+    url: `/api/v2/s_boxes/${box_id}`,
+    params: {
+      box_item_id: box_item_id ? box_item_id : null
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'DELETE_BOX_SUCCESS' })
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'DELETE BOX',
+      description: message || error.message || 'Failed To Delete the Box',
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_BOX_FAILED' })
+  })
+}
+
+export const updateQuantity = (box_item_id, quantity) => (dispatch) => {
+
+  dispatch({ type: 'UPDATE_QUANTITY_REQUEST' })
+
+
+  return axios({
+    method: 'PUT',
+    url: '/api/v2/s_boxes/update_box_item_quantity',
+    params: {
+      box_item_id,
+      quantity
+    }
+  }).then(({ data }) => {
+    const { box_item, message } = data || {};
+    if (box_item) {
+      dispatch({ type: 'UPDATE_QUANTITY_SUCCESS' })
+      return { updated: true }
+    } else {
+      notification.error({
+        message: 'DELETE BOX',
+        description: message || 'Failed To Update the Shipment Quantity',
+        top: 65
+      });
+      return { updated: false }
+    }
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'DELETE BOX',
+      description: message || error.message || 'Failed To Update the Shipment Quantity',
+      top: 65
+    });
+    dispatch({ type: 'UPDATE_QUANTITY_FALSE' })
+    return { updated: false }
+  })
+}
+
+
+export const setBoxId = (box_id) => (dispatch) => {
+  dispatch({ type: 'SET_CURRENT_BOX_ID', payload: { box_id } })
 }
