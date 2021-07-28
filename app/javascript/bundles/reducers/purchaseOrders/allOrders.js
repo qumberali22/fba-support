@@ -63,6 +63,7 @@ const allOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingVendor: false,
+        fetching: false
       };
     }
     case 'GET_VENDORS_FOR_PENDING_POS_SUCCESS': {
