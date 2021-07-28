@@ -617,11 +617,11 @@ class Grid extends React.Component {
       pinned: "right",
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { received_quantity, id } = data;
+        const { id, warehouse_received_quantity_in_units } = data;
         return (
-        <Tooltip title={received_quantity > 0 ? "You cannot remove as some quantity is already received." : "delete"}>
+        <Tooltip title={warehouse_received_quantity_in_units > 0 ? "You cannot remove as some quantity is already received." : "delete"}>
           <Button
-            disabled = { received_quantity > 0 ? true : false}
+            disabled = { warehouse_received_quantity_in_units > 0 ? true : false}
             onClick = {() => this.handleDeletePo(id)}
             style={{ width: 35, marginRight: "5px" }}
             size="small"
