@@ -368,11 +368,10 @@ const InvoicePdfPreview = (props) => {
                 </Button> :
                 pdfType === 'simple' &&
                 <Tooltip title={((invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0) ? 'No Items To Approve against this PO' : ''}>
-                  <Button loading={fetchingForApprove} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
+                  <Button loading={fetchingForApprove} disabled={(invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
                     {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
                   </Button>
                 </Tooltip>
-                // disabled={(invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0}
               )
           }
         </div>
