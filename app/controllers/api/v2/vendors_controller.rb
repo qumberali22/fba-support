@@ -16,7 +16,7 @@ class Api::V2::VendorsController < ActionController::API
     render json: {
       success: true,
       vendors: @vendors.page(params[:page]).per(params[:per]).as_json(
-        methods: [:addresses]
+        methods: %i[addresses total_pending_po_indices]
       ),
       total_records: @vendors.count,
       categories: @categories
@@ -110,6 +110,7 @@ class Api::V2::VendorsController < ActionController::API
       :name,
       :account_number,
       :contact,
+      :account_status,
       :title,
       :phone,
       :email,
@@ -150,6 +151,7 @@ class Api::V2::VendorsController < ActionController::API
     format_filters
     filters.each do |filter|
       @vendors = @vendors.where("lower(name) LIKE :search_term", search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+      @vendors = @vendors.where(account_status: filter[:value]) if (filter[:field] == "account_status" and filter[:value].present?)
     end
   end
 

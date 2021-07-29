@@ -438,7 +438,7 @@ export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
     if (vendorId) {
       filters.push({
         field: 'vendor_id',
-        operator: 'in',
+        operator: '=',
         value: vendorId
       });
     }
