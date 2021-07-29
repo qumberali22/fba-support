@@ -50,15 +50,6 @@ class JournalGrid extends Component {
     return value;
   }
 
-  // formatDesfault0Amount = (amount) => {
-  //   let value = '0';
-  //   if (amount || amount === 0) {
-  //     value = round(amount, 2).toFixed(2);
-  //     value = `$${value}`;
-  //   }
-  //   return value;
-  // }
-
   setCreditAdjustment = () => {
     this.setState({ isModalOpen: true, })
   }
@@ -90,26 +81,20 @@ class JournalGrid extends Component {
       }
     },
     {
-      headerName: 'Invoice Amount',
-      field: 'charge_by_qb',
-      width: 135,
-      cellRenderer: ({ value, data }) => {
-        const { action_type } = data || {};
-        if (action_type == "charge") {
-          return this.formatAmount(value)
-        } else {
-          return ''
-        }
-      }
-    },
-    {
       headerName: 'Payment',
       children: [
         {
           headerName: 'Credit Before',
           field: 'credit_before',
           width: 143,
-          cellRenderer: ({ value }) => value ? value : this.formatAmount(value, true)
+          cellRenderer: ({ value, data }) => {
+            const { action_time } = data || {}
+            if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+              return value ? value : this.formatAmount(value, true)
+            } else {
+              return '';
+            }
+          }
         },
         {
           headerName: 'Action',
@@ -127,24 +112,45 @@ class JournalGrid extends Component {
           }
         },
         {
-          headerName: 'By QB',
+          headerName: 'Charged',
           children: [
             {
               headerName: 'Amount',
               field: 'charge_by_qb',
               width: 120,
-              cellRenderer: ({ value }) => this.formatAmount(value)
+              cellRenderer: ({ value, data }) => {
+                const { action_time } = data || {};
+                if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+                  return this.formatAmount(value)
+                } else {
+                  return ''
+                }
+              }
             }, {
               headerName: 'Source',
               field: 'source',
               width: 120,
-              cellRenderer: ({ value }) => value ? value : ''
+              cellRenderer: ({ value, data }) => {
+                const { action_time } = data || {}
+                if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+                  return value ? value : ''
+                } else {
+                  return ''
+                }
+              }
             },
             {
               headerName: 'Notes',
               field: 'note',
               width: 120,
-              cellRenderer: ({ value }) => value ? value : ''
+              cellRenderer: ({ value, data }) => {
+                const { action_time } = data || {};
+                if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+                  return value ? value : '';
+                } else {
+                  return '';
+                }
+              }
             }
           ]
         },
@@ -152,13 +158,27 @@ class JournalGrid extends Component {
           headerName: 'Credit Changed',
           field: 'credit_used',
           width: 143,
-          cellRenderer: ({ value }) => value ? value : this.formatAmount(value, true)
+          cellRenderer: ({ value, data }) => {
+            const { action_time } = data || {};
+            if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+              return value ? value : this.formatAmount(value, true)
+            } else {
+              return ''
+            }
+          }
         },
         {
           headerName: 'Credit After',
           field: 'credit',
           width: 113,
-          cellRenderer: ({ value }) => value ? value : this.formatAmount(value, true)
+          cellRenderer: ({ value, data }) => {
+            const { action_time } = data || {};
+            if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+              return value ? value : this.formatAmount(value, true);
+            } else {
+              return ''
+            }
+          }
         }
       ]
     },
