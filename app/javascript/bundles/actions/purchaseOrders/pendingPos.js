@@ -21,10 +21,13 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_DETAILS_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     if (axios.isCancel(error)) return;
     notification.error({
       message: 'ERROR',
-      description: "We are unable to find this Purchase Order",
+      description: message || error.message,
       top: 65
     });
 
@@ -101,10 +104,13 @@ export const getTotalQuantities = (ids, poId) => (dispatch) => {
     const { stats } = data;
     return dispatch({ type: 'GET_TOTAL_QUANTITIES_SUCCESS', payload: { stats } });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     if (axios.isCancel(error)) return;
     notification.error({
       message: 'ERROR',
-      description: "We are unable to find this Purchase Order",
+      description: message || error.message,
       top: 65
     });
     return dispatch({ type: 'GET_TOTAL_QUANTITIES_FAILED' });
