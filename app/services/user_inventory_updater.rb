@@ -96,7 +96,7 @@ class UserInventoryUpdater < ApplicationService
     leatest_inventory_history_of_skus_not_in_report = user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).map {|seller_sku| seller_sku.inventory_histories.last}
     columns_for_inventory_histories_records = [:id, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity]
     inventory_histories_records = []
-    leatest_inventory_history_of_skus_not_in_report.each do |inventory_history|
+    leatest_inventory_history_of_skus_not_in_report.reject(&:blank?).each do |inventory_history|
       inventory_histories_records << {id: inventory_history.id,
         fulfillable_quantity: 0,
         unsellable_quantity: 0,
