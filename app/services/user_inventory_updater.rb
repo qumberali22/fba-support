@@ -55,7 +55,7 @@ class UserInventoryUpdater < ApplicationService
 
   def update_seller_skus(report)
     inventory_histories = []
-    columns_for_inventory_histories = [:price, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
+    columns_for_inventory_histories = [:id, :price, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
     seller_skus = []
     columns_for_seller_skus = [:id, :unsellable_quantity, :final_fullfillable_quantity, :reserved_quantity, :inbound_quantity]
     seller_skus_ids_in_report = []
@@ -63,8 +63,15 @@ class UserInventoryUpdater < ApplicationService
       seller_sku = user.seller_skus.find_by(sku: line['sku'])
       next if seller_sku.nil?
 
+      if seller_sku.inventory_histories&.last&.created_at&.to_date == Date.current
+        inventory_history =  seller_sku.inventory_histories&.last
+      else
+        inventory_history = seller_sku.inventory_histories.create
+      end
+
       seller_skus_ids_in_report << seller_sku.id
-      inventory_histories << {price: line['your-price'],
+      inventory_histories << {id: inventory_history.id,
+                              price: line['your-price'],
                               fulfillable_quantity: line['afn-fulfillable-quantity'],
                               unsellable_quantity: line['afn-unsellable-quantity'],
                               reserved_quantity: line['afn-reserved-quantity'],
@@ -84,32 +91,39 @@ class UserInventoryUpdater < ApplicationService
                     }
     end
 
-    inventory_histories.each_slice(400) do |inventory_history_batch|
-      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch)
-    end
-
     seller_skus.each_slice(400) do |sku_batch|
       SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity, :final_fullfillable_quantity, :reserved_quantity, :inbound_quantity])
     end
 
-    user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).update_all(unsellable_quantity: 0, unsellable_quantity:0, reserved_quantity: 0, inbound_quantity: 0)
-    leatest_inventory_history_of_skus_not_in_report = user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).map {|seller_sku| seller_sku.inventory_histories.last}
-    columns_for_inventory_histories_records = [:id, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity]
-    inventory_histories_records = []
-    leatest_inventory_history_of_skus_not_in_report.reject(&:blank?).each do |inventory_history|
-      inventory_histories_records << {id: inventory_history.id,
+    skus_not_in_report = user.seller_skus.valid.where.not(id: seller_skus_ids_in_report)
+    skus_not_in_report.update_all(unsellable_quantity: 0, unsellable_quantity:0, reserved_quantity: 0, inbound_quantity: 0)
+
+    skus_not_in_report.each do |seller_sku|
+      sku_inventory_histories = seller_sku.inventory_histories
+      next if seller_sku.inventory_histories.blank?
+
+      if sku_inventory_histories&.last&.created_at&.to_date == Date.current
+        inventory_history =  sku_inventory_histories&.last
+      else
+        inventory_history = seller_sku.inventory_histories.create
+      end
+
+      inventory_histories << {id: inventory_history.id,
+        price: 0,
         fulfillable_quantity: 0,
         unsellable_quantity: 0,
         reserved_quantity: 0,
         total_quantity: 0,
+        per_unit_volume: 0,
         inbound_working_quantity: 0,
         inbound_shipped_quantity: 0,
-        inbound_receiving_quantity: 0
+        inbound_receiving_quantity: 0,
+        seller_sku_id: inventory_history&.seller_sku&.id
       }
     end
 
-    inventory_histories_records.each_slice(400) do |inventory_histories_record_batch|
-      InventoryHistory.import(columns_for_inventory_histories_records, inventory_histories_record_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
+    inventory_histories.each_slice(400) do |inventory_history_batch|
+      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
     end
   end
 
