@@ -54,9 +54,9 @@ when 'production'
   #   runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   # end
 
-  every 4.hours do
-    rake "re_order:build_inventory", :environment => :production
-  end
+  # every 4.hours do
+  #   rake "re_order:build_inventory", :environment => :production
+  # end
 
   every 4.hours do
     runner "UpdateMissingAsinWorker.perform_async()", :environment => :production
