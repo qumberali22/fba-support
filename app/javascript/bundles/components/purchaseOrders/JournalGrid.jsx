@@ -90,7 +90,8 @@ class JournalGrid extends Component {
           cellRenderer: ({ value, data }) => {
             const { action_time } = data || {}
             if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
-              return value ? value : this.formatAmount(value, true)
+              console.log('this is the value: ', value)
+              return value ? `$${value}` : this.formatAmount(value, true)
             } else {
               return '';
             }
@@ -99,11 +100,11 @@ class JournalGrid extends Component {
         {
           headerName: 'Action',
           field: 'action_type',
-          width: 160,
+          width: 180,
           cellRenderer: ({ value, data }) => {
-            const { amount } = data || {}
+            const { amount, reason } = data || {}
             if (value && value.includes('manual')) {
-              return `Manual Adjustment: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
+              return `Manual Adjustment: ${amount ? amount : ''}` + `${amount ? '$' : ''} - ${reason ? reason : ''}`
             } else if (value && value.includes('charge')) {
               return `Sales Confirmation: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
             } else {
@@ -112,7 +113,7 @@ class JournalGrid extends Component {
           }
         },
         {
-          headerName: 'Charged',
+          headerName: 'Charge',
           children: [
             {
               headerName: 'Amount',
@@ -161,7 +162,7 @@ class JournalGrid extends Component {
           cellRenderer: ({ value, data }) => {
             const { action_time } = data || {};
             if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
-              return value ? value : this.formatAmount(value, true)
+              return value ? `$${value}` : this.formatAmount(value, true)
             } else {
               return ''
             }
@@ -174,7 +175,7 @@ class JournalGrid extends Component {
           cellRenderer: ({ value, data }) => {
             const { action_time } = data || {};
             if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
-              return value ? value : this.formatAmount(value, true);
+              return value ? `$${value}` : this.formatAmount(value, true);
             } else {
               return ''
             }
