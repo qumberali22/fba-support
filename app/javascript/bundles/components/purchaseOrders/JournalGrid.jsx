@@ -104,7 +104,7 @@ class JournalGrid extends Component {
           cellRenderer: ({ value, data }) => {
             const { amount, reason } = data || {}
             if (value && value.includes('manual')) {
-              return `Manual Adjustment: ${amount ? amount : ''}` + `${amount ? '$' : ''} - ${reason ? reason : ''}`
+              return `Manual Adjustment: ${amount ? amount : ''}` + `${amount ? '$' : ''} ${reason ? ` - ${reason}` : ''}`
             } else if (value && value.includes('charge')) {
               return `Sales Confirmation: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
             } else {
