@@ -39,7 +39,7 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
     if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET PENDING PO INDICES',
-      description: error.message || message || 'Po Code Not Found',
+      description:  message || error.message || 'Po Code Not Found',
       top: 65
     });
 
