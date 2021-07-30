@@ -3,9 +3,6 @@
 class UserInventoryUpdater < ApplicationService
   attr_accessor :user, :client
 
-  MWS_DEVELOPER_ID     = ENV['AWS_ACCESS_KEY_ID']
-  MWS_DEVELOPER_SECRET = ENV['AWS_SECRET_ACCESS_KEY']
-
   INVENTORY_HISTORY_STATS_SQL = <<-SQL.squish
     COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 1.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_1_day,
     COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 7.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_7_days,
@@ -31,11 +28,12 @@ class UserInventoryUpdater < ApplicationService
   def create_client
     return if user.nil?
 
-    MWS.reports(marketplace: user.mws_market_place_id,
-                merchant_id: user.seller_id.to_s.upcase,
-                aws_access_key_id: MWS_DEVELOPER_ID,
-                auth_token: user.mws_access_token,
-                aws_secret_access_key: MWS_DEVELOPER_SECRET)
+    MWS.reports(
+      marketplace: user.mws_market_place_id,
+      merchant_id: user.seller_id.to_s.upcase,
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: user.mws_access_token,
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'] )
   end
 
   def update_inventory
@@ -59,6 +57,7 @@ class UserInventoryUpdater < ApplicationService
     seller_skus = []
     columns_for_seller_skus = [:id, :unsellable_quantity, :final_fullfillable_quantity, :reserved_quantity, :inbound_quantity]
     seller_skus_ids_in_report = []
+
     report.each do |line|
       seller_sku = user.seller_skus.find_by(sku: line['sku'])
       next if seller_sku.nil?
@@ -70,25 +69,25 @@ class UserInventoryUpdater < ApplicationService
       end
 
       seller_skus_ids_in_report << seller_sku.id
-      inventory_histories << {id: inventory_history.id,
-                              price: line['your-price'],
-                              fulfillable_quantity: line['afn-fulfillable-quantity'],
-                              unsellable_quantity: line['afn-unsellable-quantity'],
-                              reserved_quantity: line['afn-reserved-quantity'],
-                              total_quantity: line['afn-total-quantity'],
-                              per_unit_volume: line['per-unit-volume'],
-                              inbound_working_quantity: line['afn-inbound-working-quantity'],
-                              inbound_shipped_quantity: line['afn-inbound-shipped-quantity'],
-                              inbound_receiving_quantity: line['afn-inbound-receiving-quantity'],
-                              seller_sku_id: seller_sku.id
-                            }
+      inventory_histories << {
+        id: inventory_history.id,
+        price: line['your-price'],
+        fulfillable_quantity: line['afn-fulfillable-quantity'],
+        unsellable_quantity: line['afn-unsellable-quantity'],
+        reserved_quantity: line['afn-reserved-quantity'],
+        total_quantity: line['afn-total-quantity'],
+        per_unit_volume: line['per-unit-volume'],
+        inbound_working_quantity: line['afn-inbound-working-quantity'],
+        inbound_shipped_quantity: line['afn-inbound-shipped-quantity'],
+        inbound_receiving_quantity: line['afn-inbound-receiving-quantity'],
+        seller_sku_id: seller_sku.id }
 
-      seller_skus << {id: seller_sku.id,
-                        final_fullfillable_quantity: line['afn-fulfillable-quantity'],
-                        unsellable_quantity: line['afn-unsellable-quantity'],
-                        reserved_quantity: line['afn-reserved-quantity'],
-                        inbound_quantity: line["afn-inbound-working-quantity"].to_i + line["afn-inbound-shipped-quantity"].to_i + line["afn-inbound-receiving-quantity"].to_i
-                    }
+      seller_skus << {
+        id: seller_sku.id,
+        final_fullfillable_quantity: line['afn-fulfillable-quantity'],
+        unsellable_quantity: line['afn-unsellable-quantity'],
+        reserved_quantity: line['afn-reserved-quantity'],
+        inbound_quantity: line["afn-inbound-working-quantity"].to_i + line["afn-inbound-shipped-quantity"].to_i + line["afn-inbound-receiving-quantity"].to_i }
     end
 
     seller_skus.each_slice(400) do |sku_batch|
@@ -108,7 +107,8 @@ class UserInventoryUpdater < ApplicationService
         inventory_history = seller_sku.inventory_histories.create
       end
 
-      inventory_histories << {id: inventory_history.id,
+      inventory_histories << {
+        id: inventory_history.id,
         price: 0,
         fulfillable_quantity: 0,
         unsellable_quantity: 0,
@@ -118,13 +118,11 @@ class UserInventoryUpdater < ApplicationService
         inbound_working_quantity: 0,
         inbound_shipped_quantity: 0,
         inbound_receiving_quantity: 0,
-        seller_sku_id: seller_sku&.id
-      }
+        seller_sku_id: seller_sku&.id }
     end
 
     inventory_histories.each_slice(400) do |inventory_history_batch|
       InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
     end
   end
-
 end
