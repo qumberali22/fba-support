@@ -61,6 +61,15 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'CLEAR_CURRENT_DATA': {
+      return {
+        ...state,
+        boxGridData: {
+          ...state.boxGridData.current_box_id,
+          current_box_data: []
+        }
+      }
+    }
     case 'SET_CURRENT_BOX_ID': {
       return {
         ...state,

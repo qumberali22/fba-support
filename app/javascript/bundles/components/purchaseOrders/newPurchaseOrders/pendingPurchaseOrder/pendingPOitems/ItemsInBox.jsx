@@ -108,9 +108,15 @@ class ItemsInBox extends Component {
   ]
 
   newBoxButtonHandler = () => {
-    const { createNewBox, getAllBoxes } = this.props;
+    const { createNewBox, getAllBoxes, setBoxId } = this.props;
     createNewBox().then(() => {
-      getAllBoxes();
+      getAllBoxes().then((res) => {
+        const { payload } = res || {}
+        const { boxes } = payload || {}
+        if (payload) {
+          setBoxId(boxes[0]?.id)
+        }
+      })
     })
   }
 
@@ -134,7 +140,7 @@ class ItemsInBox extends Component {
   }
 
   deleteHandler = (id, item_id) => {
-    const { deleteBoxContent, getAllBoxes, getBoxById, setBoxId, shipmentItemId, getShipmentItems } = this.props;
+    const { deleteBoxContent, getAllBoxes, getBoxById, setBoxId, shipmentItemId, getShipmentItems, clearData } = this.props;
 
     deleteBoxContent(id, item_id ? item_id : null).then(() => {
       getShipmentItems({ id: shipmentItemId });
@@ -144,6 +150,8 @@ class ItemsInBox extends Component {
         if (boxes.length > 0) {
           setBoxId(boxes[0].id);
           getBoxById();
+        } else {
+          clearData()
         }
       })
     })
@@ -172,8 +180,8 @@ class ItemsInBox extends Component {
           </div>
           <div style={{ display: 'flex', marginTop: '1rem', }}>
             <div>
-              <div style={{ background: '#18394B' }}>
-                <h3 style={{ color: '#ABC2CF', textAlign: 'center' }}>Boxes</h3>
+              <div >
+                <h4 style={{ fontWeight: 'bold' }}>Boxes</h4>
               </div>
               <Sider>
                 {boxes.length > 0 &&
@@ -211,6 +219,7 @@ class ItemsInBox extends Component {
                 }
               </Sider>
             </div>
+
             <div style={{ marginLeft: '0.4rem' }}>
               <Spin tip='Loading...' spinning={fetchingForBoxData}>
                 <div className='ag-theme-balham' style={{ height: 'calc(100vh - 59vh)', width: 'calc(77vw - 210px)' }}>
@@ -235,7 +244,7 @@ class ItemsInBox extends Component {
             </div>
           </div>
         </Spin>
-      </div>
+      </div >
 
     )
   }

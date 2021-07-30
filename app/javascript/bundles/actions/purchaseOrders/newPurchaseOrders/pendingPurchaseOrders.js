@@ -707,7 +707,7 @@ export const createNewBox = () => (dispatch) => {
   }).then(({ data }) => {
     const { box, message } = data || {}
     if (box) {
-      return dispatch({ type: 'ADD_NEW_BUTTON_SUCCESS' })
+      return dispatch({ type: 'ADD_NEW_BUTTON_SUCCESS', })
     } else {
       notification.error({
         message: 'ADD NEW BOX',
@@ -813,6 +813,11 @@ export const updateQuantity = (box_item_id, quantity) => (dispatch) => {
     dispatch({ type: 'UPDATE_QUANTITY_FALSE' })
     return { updated: false }
   })
+}
+
+
+export const clearData = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_CURRENT_DATA' })
 }
 
 
