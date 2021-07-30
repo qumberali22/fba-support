@@ -61,6 +61,12 @@ const pendingPos = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'GET_TOTAL_QUANTITIES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
     default:
       return state;
   }

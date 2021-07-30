@@ -253,7 +253,7 @@ class Grid extends React.Component {
       headerName: '@3PL',
       children: [{
         headerName: 'Recieved',
-        field: 'warehouse_received_quantity_in_units',
+        field: 'received_quantity',
         width: 100,
         filter: false,
         cellStyle: (params) => {
@@ -617,7 +617,7 @@ class Grid extends React.Component {
       pinned: "right",
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { received_quantity, id } = data;
+        const { id, received_quantity } = data;
         return (
         <Tooltip title={received_quantity > 0 ? "You cannot remove as some quantity is already received." : "delete"}>
           <Button

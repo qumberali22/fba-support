@@ -24,7 +24,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     ppo_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
+    ((render json: {success: false, message: "We are unable to find this Purchase Order."}, status: 422);return) unless ppo_index
     ppos = ppo_index.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendorasin]).where(query)
     total_records = ppos.count
     ppos = ppos.page(params[:page_num] || 1).per(params[:per_page] || 10)
@@ -209,7 +209,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def stats
     ppo_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppo_index
+    ((render json: {success: false, message: "We are unable to find this Purchase Order."}, status: 404);return) unless ppo_index
     pending_pos_ids = params[:pending_pos_ids].present? ? params[:pending_pos_ids] : ppo_index.pending_pos.joins(vendoritem: :seller_sku).pluck(:id)
     stats = PendingPo.stats(pending_pos_ids)
     render json: {stats: stats}
