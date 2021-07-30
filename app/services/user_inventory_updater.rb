@@ -100,7 +100,7 @@ class UserInventoryUpdater < ApplicationService
 
     skus_not_in_report.each do |seller_sku|
       sku_inventory_histories = seller_sku.inventory_histories
-      next if seller_sku.inventory_histories.blank?
+      next if sku_inventory_histories.blank?
 
       if sku_inventory_histories&.last&.created_at&.to_date == Date.current
         inventory_history =  sku_inventory_histories&.last
@@ -118,7 +118,7 @@ class UserInventoryUpdater < ApplicationService
         inbound_working_quantity: 0,
         inbound_shipped_quantity: 0,
         inbound_receiving_quantity: 0,
-        seller_sku_id: inventory_history&.seller_sku&.id
+        seller_sku_id: seller_sku&.id
       }
     end
 
