@@ -28,6 +28,8 @@ class BoxItem < ApplicationRecord
       hash[:sku] = seller_sku&.sku
       hash[:fnsku] = seller_sku&.fnsku
       hash[:asin] = seller_sku&.vendorasin&.asin
+      hash[:quantity_in_box] = inbound_shipment_item&.quantity_in_box
+      hash[:quantity_in_box] = inbound_shipment_item&.quantity_shipped
     end
   end
 

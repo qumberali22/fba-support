@@ -5,9 +5,7 @@ import { isEmpty } from 'lodash';
 import ItemsInBox from './ItemsInBox';
 
 const { Sider } = Layout;
-
 export default class AddToShipmentModal extends Component {
-
 
   state = {
     boxesMenu: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 },],
@@ -37,10 +35,8 @@ export default class AddToShipmentModal extends Component {
         }
       }
     }
-
     return isValueChanged;
   }
-
 
   columnDefinitions = [
     {
@@ -85,7 +81,7 @@ export default class AddToShipmentModal extends Component {
       cellRenderer: ({ value }) => value || 'N/A'
     },
     {
-      headerName: 'Boxed Items',
+      headerName: 'Boxed Quantity',
       field: 'quantity_in_box',
       cellRenderer: ({ value }) => (value || value == 0) ? value : 'N/A'
     },
@@ -108,11 +104,11 @@ export default class AddToShipmentModal extends Component {
   ];
 
   handleRemoveItem = ({ id }) => {
-    const { removeItemFromShiment, getShipmentItems, getStagingInventory, selectedShipmentId } = this.props;
+    const { removeItemFromShiment, getShipmentItems, getStagingInventory, shipmentItemId } = this.props;
 
     removeItemFromShiment({ id })
       .then(() => {
-        getShipmentItems({ id: selectedShipmentId })
+        getShipmentItems({ id: shipmentItemId })
         getStagingInventory();
       });
   }
@@ -123,15 +119,10 @@ export default class AddToShipmentModal extends Component {
     this.columnApi = params.columnApi;
   }
 
-
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
     sortable: false
-  }
-
-  itemChangeHandler = ({ item, key, keyPath, selectedKeys }) => {
-    console.log({ item, key, keyPath, selectedKeys })
   }
 
   handleRowSelected = () => {
@@ -151,10 +142,16 @@ export default class AddToShipmentModal extends Component {
 
   addItemsToBox = (box_id) => {
 
-    const { addItemToBox } = this.props
+    const { addItemToBox, getBoxById, setBoxId, shipmentItemId, getShipmentItems } = this.props
     const { box_items } = this.state
     if (box_items && box_items.length > 0) {
-      addItemToBox(box_items, box_id);
+      addItemToBox(box_items, box_id).then(() => {
+        setBoxId(box_id);
+        getBoxById().then(() => {
+          getShipmentItems({ id: shipmentItemId });
+          this.setState({ remainingQuantityToBeBoxed: 0 })
+        })
+      })
     }
   }
 

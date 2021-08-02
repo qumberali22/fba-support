@@ -1,58 +1,130 @@
 import React, { Component } from 'react';
-import { Button, Icon, Tooltip, Layout, Menu, Spin } from 'antd';
-import { AgGridReact } from 'ag-grid-react'
+import { Button, Icon, Tooltip, Layout, Menu, Spin, Input, notification } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { isEmpty } from 'lodash'
 
 const { Sider } = Layout
+
+const { Group } = Input
 
 class ItemsInBox extends Component {
 
   state = {
-    selectedBox: 1
+    selectedBox: null
+  }
+
+  componentDidUpdate(prevProps) {
+    const { defaultSelectedBox, boxes } = this.props;
+    if (boxes[0] !== prevProps.boxes[0]) {
+      this.setState({ selectedBox: boxes[0]?.id })
+    }
+  }
+
+  setBoxedQuantity = (params) => {
+    const { updateQuantity, shipmentItems, getShipmentItems } = this.props;
+    const { inboundShipmentItems } = shipmentItems || {}
+    const { data, node } = params || {};
+    let isValueChanged = false;
+    const { id } = data || {}
+
+    if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
+      const quantity = Number(params.newValue);
+      let matchedItem = inboundShipmentItems.filter((item) => item.id == data.inbound_shipment_item_id)
+      if (((matchedItem[0]?.quantity - matchedItem[0]?.quantity_in_box) - quantity) > 0) {
+        updateQuantity(id, quantity).then(({ updated }) => {
+          if (updated) {
+            getShipmentItems({ id: matchedItem[0]?.inbound_shipment_id })
+          }
+        })
+        data.quantity = quantity;
+        return true;
+      } else {
+        notification.error({
+          message: 'DELETE BOX',
+          description: "Can't set quantity more than shipment quantity!",
+          top: 65
+        });
+      }
+    }
+    return isValueChanged;
   }
 
   columnDefinitions = [
     {
       headerName: 'Seller Sku',
-      field: '',
+      field: 'sku',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'FNSKU',
-      field: '',
+      field: 'fnsku',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'ASIN',
-      field: '',
+      field: 'asin',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Bundle Shipped',
-      field: '',
+      headerName: 'Quantity',
+      field: 'quantity',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      editable: true,
+      cellRendererFramework: ({ value }) => {
+        // value ? value : 'N/A'
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+          </div>
+        )
+      },
+      valueSetter: this.setBoxedQuantity
     },
     {
-      headerName: 'Date Expiry',
-      field: '',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },
+      headerName: 'Actions',
+      width: 100,
+      pinned: 'right',
+      cellRendererFramework: ({ data, node }) => {
+        const { s_box_id, id } = data || {}
+
+        return (
+          <Group compact>
+            <Tooltip title="Remove the Bundle">
+              <Button
+                size="small"
+                icon="delete"
+                type="danger"
+                onClick={() => this.deleteHandler(s_box_id, id)}
+              />
+            </Tooltip>
+          </Group>
+        )
+      }
+    }
   ]
 
   newBoxButtonHandler = () => {
-    const { createNewBox, getAllBoxes } = this.props;
+    const { createNewBox, getAllBoxes, setBoxId } = this.props;
     createNewBox().then(() => {
-      getAllBoxes();
+      getAllBoxes().then((res) => {
+        const { payload } = res || {}
+        const { boxes } = payload || {}
+        if (payload) {
+          setBoxId(boxes[0]?.id)
+        }
+      })
     })
   }
 
-
   itemChangeHandler = ({ item, key, keyPath, selectedKeys }) => {
-    console.log({ item, key, keyPath, selectedKeys })
+    this.setState({ selectedBox: key })
+    const { setBoxId, getBoxById } = this.props;
+    setBoxId(key);
+    getBoxById();
   }
 
   onGridReady = (params) => {
@@ -67,17 +139,32 @@ class ItemsInBox extends Component {
     sortable: false
   }
 
-  deleteHandler = (id) => {
-    console.log('this is the id of the box: ', id)
+  deleteHandler = (id, item_id) => {
+    const { deleteBoxContent, getAllBoxes, getBoxById, setBoxId, shipmentItemId, getShipmentItems, clearData } = this.props;
+
+    deleteBoxContent(id, item_id ? item_id : null).then(() => {
+      getShipmentItems({ id: shipmentItemId });
+      getAllBoxes().then((res) => {
+        const { payload } = res || {};
+        const { boxes } = payload || {};
+        if (boxes.length > 0) {
+          setBoxId(boxes[0].id);
+          getBoxById();
+        } else {
+          clearData()
+        }
+      })
+    })
   }
 
   render() {
+    const { boxes, fetching, fetchingForBoxes, fetchingForBoxData, boxGridData, defaultSelectedBox } = this.props || {};
+    const { current_box_data } = boxGridData || {};
 
-
-    const { boxes, fetching, fetchingForBoxes } = this.props || {};
     return (
       <div style={{ marginTop: '1rem' }}>
         <Spin tip="Loading" spinning={fetchingForBoxes}>
+
           <div
             style={{ display: 'flex', justifyContent: 'flex-end' }}
           >
@@ -90,76 +177,74 @@ class ItemsInBox extends Component {
               <Icon type="plus" style={{ paddingLeft: '0.2rem' }} />
               New Box
             </Button>
-            {/* <Tooltip title="Delete Selected Box">
-              <Button
-                icon="delete"
-                type="danger"
-                size="small"
-              />
-            </Tooltip> */}
           </div>
           <div style={{ display: 'flex', marginTop: '1rem', }}>
             <div>
+              <div >
+                <h4 style={{ fontWeight: 'bold' }}>Boxes</h4>
+              </div>
               <Sider>
-                <Menu
-                  mode="inline"
-                  defaultSelectedKeys={`${this.state.selectedBox}`}
-                  onSelect={this.itemChangeHandler}
-                  style={{ overflow: 'scroll', height: 'calc(100vh - 57vh)' }}
-                >
-                  {
+                {boxes.length > 0 &&
+                  <Menu
+                    mode="inline"
+                    selectedKeys={`${defaultSelectedBox}`}
+                    onSelect={this.itemChangeHandler}
+                    style={{ overflow: 'scroll', height: 'calc(100vh - 57vh)' }}
+                  >
+                    {
 
-                    boxes.map((boxContent, index) => {
-                      return (
-                        <Menu.Item key={boxContent?.id}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            BOX {boxContent?.id}
-                            <Tooltip title="Delete Selected Box" >
-                              <Button
-                                type="danger"
-                                size="small"
-                                style={{ marginTop: '0.5rem' }}
-                                onClick={() => this.deleteHandler(boxContent.id)}
-                              >
-                                <Icon type="delete" style={{ margin: '0' }} />
-                              </Button>
-                            </Tooltip>
-                          </div>
-
-                        </Menu.Item>
-                      )
-                    })
-                  }
-                </Menu>
+                      boxes.map((boxContent, index) => {
+                        return (
+                          <Menu.Item key={boxContent?.id}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ fontWeight: 'bold' }}>
+                                BOX {boxContent?.id}
+                              </span>
+                              <Tooltip title="Delete Selected Box" >
+                                <Button
+                                  type="danger"
+                                  size="small"
+                                  style={{ marginTop: '0.5rem' }}
+                                  onClick={() => this.deleteHandler(boxContent.id)}
+                                >
+                                  <Icon type="delete" style={{ margin: '0' }} />
+                                </Button>
+                              </Tooltip>
+                            </div>
+                          </Menu.Item>
+                        )
+                      })
+                    }
+                  </Menu>
+                }
               </Sider>
             </div>
+
             <div style={{ marginLeft: '0.4rem' }}>
-              {/* <Spin tip='Loading...' spinning={fetching}> */}
-              <div className='ag-theme-balham' style={{ height: 'calc(100vh - 59vh)', width: 'calc(77vw - 210px)' }}>
-                <AgGridReact
-                  reactNext={true}
-                  onGridReady={this.onGridReady}
-                  rowSelection='multiple'
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={this.columnDefinitions}
-                  // columnDefs={[]}
-                  // rowData={inboundShipmentItems}
-                  rowData={[]}
-                  rowHeight={30}
-                  getRowNodeId={({ id }) => id}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  defaultColDef={this.defaultColDef}
-                />
-              </div>
-              {/* </Spin> */}
+              <Spin tip='Loading...' spinning={fetchingForBoxData}>
+                <div className='ag-theme-balham' style={{ height: 'calc(100vh - 59vh)', width: 'calc(77vw - 210px)' }}>
+                  <AgGridReact
+                    reactNext={true}
+                    onGridReady={this.onGridReady}
+                    rowSelection='multiple'
+                    deltaRowDataMode={false}
+                    animateRows={true}
+                    columnDefs={this.columnDefinitions}
+                    rowData={current_box_data}
+                    rowHeight={30}
+                    getRowNodeId={({ id }) => id}
+                    pagination={false}
+                    suppressRowClickSelection={true}
+                    suppressPaginationPanel={true}
+                    suppressScrollOnNewData={true}
+                    defaultColDef={this.defaultColDef}
+                  />
+                </div>
+              </Spin>
             </div>
           </div>
         </Spin>
-      </div>
+      </div >
 
     )
   }
