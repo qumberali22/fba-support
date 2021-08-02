@@ -155,18 +155,43 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const getShipplan = ({
   id,
-  qty
-}) => (dispatch) => {
+  qty,
+  labelType,
+  numberOfBoxes
+}) => (dispatch, getState) => {
+
+  const { switchValue, labelling_type } = getState().pendingPurchaseOrders.pendingPoItemsHash;
+
+  let data = {}
+
+  if (switchValue) {
+    data['are_cases_required'] = true;
+    data['label_type'] = labelType
+    data['quantity'] = numberOfBoxes
+  } else {
+    data['quantity'] = qty
+    data['are_cases_required'] = false;
+  }
+
+
+  console.log({
+    id,
+    qty,
+    bundlesInABox,
+    labelType,
+    numberOfBoxes,
+    data
+  })
+
   dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'POST',
     url: `/api/v2/pending_pos/${id}/create_ship_plan`,
-    data: {
-      quantity: qty
-    }
+    data
   })
     .then(({ data }) => {
+      console.log('this is the data: ', data)
       const { pending_po } = data || {};
       const { inbound_shipplan_items } = pending_po || {};
 
@@ -823,4 +848,22 @@ export const clearData = () => (dispatch) => {
 
 export const setBoxId = (box_id) => (dispatch) => {
   dispatch({ type: 'SET_CURRENT_BOX_ID', payload: { box_id } })
+}
+
+
+
+
+
+
+
+
+
+
+
+export const setSwitchValue = (switchValue) => (dispatch) => {
+  dispatch({ type: 'SET_SWITCH_VALUE', payload: { switchValue } })
+}
+
+export const setLableType = (label_type) => (dispatch) => {
+  dispatch({ type: 'SET_LABEL_TYPE', payload: { labelling_type: label_type ? label_type : '' } })
 }

@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input, Switch, Select } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,6 +13,7 @@ import RecipientFormModal from './RecipientFormModal';
 import { wholeNumber } from '../../../../../../../utils/regex';
 
 const { Group } = Input;
+const { Option } = Select
 library.add(faExclamationTriangle);
 
 export default class AddToShipmentModal extends Component {
@@ -21,7 +22,8 @@ export default class AddToShipmentModal extends Component {
     selectedNode: {},
     isModalOpenAddToShipment: false,
     addingMultipleItemsIntoShipment: false,
-    isRecipientModalOpen: false
+    isRecipientModalOpen: false,
+    labelTypeOptions: ['Own', 'Amazon', 'Mix']
   }
 
   columnDefinitions = [
@@ -130,10 +132,10 @@ export default class AddToShipmentModal extends Component {
 
         return inbound_shipment_items && inbound_shipment_items.length
           ? <Popover
-              placement='left'
-              content={<ShipmentContent {...data} />}>
-              {inbound_shipment_items.length} <Icon type='bars'/>
-            </Popover>
+            placement='left'
+            content={<ShipmentContent {...data} />}>
+            {inbound_shipment_items.length} <Icon type='bars' />
+          </Popover>
           : <div>N/A</div>;
       }
     }, {
@@ -468,20 +470,25 @@ export default class AddToShipmentModal extends Component {
     }
 
     return (
-    <Tag
-      key='1'
-      style={{ marginRight: '0px' }}>
-      <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
-        Labels Status:
+      <Tag
+        key='1'
+        style={{ marginRight: '0px' }}>
+        <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+          Labels Status:
         <b>{labelsStatus || 'N/A'}</b>
-      </div>
-    </Tag>);
+        </div>
+      </Tag>);
   }
 
   render() {
-    const { poItems, getLabelStatus } = this.props;
+    const { labelTypeOptions } = this.state;
+    const { poItems, getLabelStatus, setSwitchValue, setLableType } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
+
+    // const options = labelTypeOptions.map((type, index) => {
+    //   return (<Option key={index} value={type} label={type}>{type}</Option>)
+    // })
 
     return (
       <div style={{ height: '100%' }}>
@@ -489,6 +496,23 @@ export default class AddToShipmentModal extends Component {
           title="Pending PO Items"
           subTitle={po_code || po_name}
           extra={[
+            // <Select
+            //   getPopupContainer={trigger => trigger.parentNode}
+            //   style={{ width: '18rem', marginRight: '0.2rem' }}
+            //   placeholder="Labeling Type"
+            //   optionFilterProp="label"
+            //   allowClear
+            //   showSearch
+            //   onChange={(value) => setLableType(value)}
+            // >
+            //   {options}
+            // </Select>,
+            <Switch
+              checkedChildren='Case Packed'
+              unCheckedChildren='Loose Packed'
+              onChange={(checked, event) => setSwitchValue(checked)}
+              style={{ marginRight: '0.2rem' }}
+            />,
             this.showLabelStatus(),
             <Button
               key="2"

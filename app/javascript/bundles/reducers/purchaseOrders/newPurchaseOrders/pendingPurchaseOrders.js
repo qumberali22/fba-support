@@ -48,11 +48,42 @@ const initialState = {
     current_box_id: '',
     current_box_data: []
   },
-  defaultSelectedBox: 0
+  defaultSelectedBox: 0,
+  pendingPoItemsHash: {
+    switchValue: false,
+    labelling_type: ''
+  }
 };
 
 const pendingPurchaseOrders = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'SET_SWITCH_VALUE':
+    case 'SET_LABEL_TYPE': {
+      return {
+        ...state,
+        pendingPoItemsHash: {
+          ...state.pendingPoItemsHash,
+          ...action.payload
+        }
+      }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     case 'SET_FILTERS_PENDING_PURCHASE_ORDERS':
     case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS':
     case 'ALL_BOXES_FAILED': {

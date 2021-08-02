@@ -43,7 +43,8 @@ export default class CreateNewShipmentModal extends Component {
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { looseQty, isSingle, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax } = values;
+
+        const { looseQty, isSingle, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax, bundlesInABox, labelType, numberOfBoxes } = values;
         let qty = isSingle ? 1 : looseQty;
 
         const transportContent = {
@@ -58,7 +59,7 @@ export default class CreateNewShipmentModal extends Component {
 
         this.setState({ transportContent });
 
-        getShipplan({ id, qty }).then(({ shipplan }) => {
+        getShipplan({ id, qty, labelType, numberOfBoxes }).then(({ shipplan }) => {
           if (!shipplan) return;
           this.setState({ current: CREATE_SHIPMENT });
         });
@@ -81,11 +82,11 @@ export default class CreateNewShipmentModal extends Component {
       poId: id,
       transportContent
     })
-     .then(({ pendingPo }) => {
-       if (!pendingPo) return;
-       this.setState({ current: UPDATE_QUANTITY });
-       getPoIndex({ poIndexId })
-     });
+      .then(({ pendingPo }) => {
+        if (!pendingPo) return;
+        this.setState({ current: UPDATE_QUANTITY });
+        getPoIndex({ poIndexId })
+      });
   }
 
   handleNext = (e) => {
