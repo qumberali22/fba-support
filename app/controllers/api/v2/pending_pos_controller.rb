@@ -318,15 +318,16 @@ class Api::V2::PendingPosController < ActionController::API
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
+      quantity_in_case: 1
     }
-    inbound_shipment_plan_request_item[:quantity_in_case] = 1
+    inbound_shipment_plan_request_item[:quantity_in_case] = pending_po.case_quantity if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
 
     opts = {
       ship_to_country_code: "US",
-      label_prep_preference: "SELLER_LABEL"
+      label_prep_preference: params[:label_type] ? params[:label_type] : "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id.to_s.upcase,
