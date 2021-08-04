@@ -48,6 +48,7 @@
 #  adjustment_date            :datetime
 #  credit_charge              :float(24)        default(0.0)
 #  cpo_invoice_urls           :text(65535)
+#  case_packed                :boolean
 #
 # Indexes
 #
