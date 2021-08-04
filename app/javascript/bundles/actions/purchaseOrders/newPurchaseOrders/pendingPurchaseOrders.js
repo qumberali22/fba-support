@@ -382,7 +382,7 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
     });
 };
 
-export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
+export const sendLabels = ({ poIndexId, to, cc, switchValue }) => (dispatch) => {
   dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -390,7 +390,8 @@ export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`,
     data: {
       to_emails: [to],
-      cc_emails: cc
+      cc_emails: cc,
+      are_cases_required: switchValue
     }
   })
     .then(() => {

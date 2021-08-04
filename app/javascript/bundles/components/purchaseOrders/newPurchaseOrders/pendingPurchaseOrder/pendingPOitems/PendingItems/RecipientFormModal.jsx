@@ -29,14 +29,16 @@ const RecipientForm = ({
   isRecipientModalOpen,
   onClose,
   sendLabels,
-  poItems
+  poItems,
+  pendingPoItemsHash
 }) => {
   const { getFieldDecorator } = form;
   const { fetchingLabels, pendingPoIndex } = poItems || {};
+  const { switchValue } = pendingPoItemsHash || {};
 
-  let [tags, setTags]                     = useState([]);
-  const [inputVisible, setInputVisible]   = useState(false);
-  const [inputValue, setInputValue]       = useState('');
+  let [tags, setTags] = useState([]);
+  const [inputVisible, setInputVisible] = useState(false);
+  const [inputValue, setInputValue] = useState('');
 
   const handleClose = (removedTag) => {
     setTags(tags.filter(tag => tag !== removedTag));
@@ -47,7 +49,7 @@ const RecipientForm = ({
     setTimeout(() => saveInputRef.focus());
   }
 
-  const handleInputChange = ({ target: { value }}) => {
+  const handleInputChange = ({ target: { value } }) => {
     setInputValue(value);
   }
 
@@ -75,7 +77,8 @@ const RecipientForm = ({
         sendLabels({
           poIndexId,
           to,
-          cc: tags
+          cc: tags,
+          switchValue
         })
           .then(({ sentLabels }) => {
             if (!sentLabels) return;

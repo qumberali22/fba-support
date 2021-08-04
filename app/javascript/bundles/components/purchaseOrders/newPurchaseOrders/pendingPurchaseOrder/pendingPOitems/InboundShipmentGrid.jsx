@@ -65,8 +65,7 @@ export default class InboundShipmentGrid extends Component {
       pinned: 'right',
       width: 130,
       cellRendererFramework: ({ data }) => {
-        const { remaining_qunatity_to_be_boxed, feed_status, are_cases_required } = data || {};
-        console.log({ are_cases_required });
+        const { remaining_qunatity_to_be_boxed, feed_status } = data || {};
         return (
           <div>
             <Group compact>

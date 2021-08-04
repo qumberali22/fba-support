@@ -198,7 +198,7 @@ class ItemsInBox extends Component {
                           <Menu.Item key={boxContent?.id}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                               <span style={{ fontWeight: 'bold' }}>
-                                BOX {boxContent?.id}
+                                BOX {index + 1}
                               </span>
                               <Tooltip title="Delete Selected Box" >
                                 <Button
