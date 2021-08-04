@@ -676,6 +676,7 @@ Rails.application.routes.draw do
         end
         member do
           post :add_items_into_box
+          post :submit_feed
         end
       end
 
