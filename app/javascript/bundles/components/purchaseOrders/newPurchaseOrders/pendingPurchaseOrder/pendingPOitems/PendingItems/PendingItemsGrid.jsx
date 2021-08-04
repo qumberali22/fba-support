@@ -157,6 +157,7 @@ export default class AddToShipmentModal extends Component {
         headerName: 'Case',
         width: 100,
         field: 'case_quantity',
+        // hide: true,
         pinned: 'right',
         editable: true,
         cellStyle: ({ value }) => {
@@ -275,8 +276,8 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
-        const { id, quantity_available_for_shipment, inbound_shipment_items } = data || {};
-        const { deleteGatedPo, getPoIndex, poItems } = this.props;
+        const { id, quantity_available_for_shipment, inbound_shipment_items, case_quantity } = data || {};
+        const { deleteGatedPo, getPoIndex, poItems, } = this.props;
         const { pendingPoIndex } = poItems || {};
         const { id: poIndexId } = pendingPoIndex || {};
 
@@ -337,6 +338,17 @@ export default class AddToShipmentModal extends Component {
       }
     }
   ];
+
+  switchColumnDefinitionsHandler = (checked) => {
+    const { setSwitchValue } = this.props || {};
+    setSwitchValue(checked)
+
+    if (!checked) {
+      this.columnApi.setColumnVisible('case_quantity', false)
+    } else {
+      this.columnApi.setColumnVisible('case_quantity', true)
+    }
+  }
 
   handleCloseCreateShipmentModal = () => {
     this.setState({ isCreateShipmentModalOpen: false });
@@ -486,6 +498,7 @@ export default class AddToShipmentModal extends Component {
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
 
+
     // const options = labelTypeOptions.map((type, index) => {
     //   return (<Option key={index} value={type} label={type}>{type}</Option>)
     // })
@@ -510,7 +523,8 @@ export default class AddToShipmentModal extends Component {
             <Switch
               checkedChildren='Case Packed'
               unCheckedChildren='Loose Packed'
-              onChange={(checked, event) => setSwitchValue(checked)}
+              // onChange={(checked, event) => setSwitchValue(checked)}
+              onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
               style={{ marginRight: '0.2rem' }}
             />,
             this.showLabelStatus(),

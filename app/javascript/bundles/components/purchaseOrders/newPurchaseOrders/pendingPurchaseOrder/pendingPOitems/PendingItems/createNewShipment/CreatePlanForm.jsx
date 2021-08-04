@@ -34,7 +34,7 @@ class CreatePlan extends Component {
   state = {
     isSingleShipment: true,
     isModalForCompanyAddressVisible: false,
-    labelTypeOptions: ['SELLER_LABEL', 'AMAZON_LABEL_ONLY', 'AMAZON_LABEL_PREFERRED']
+    labelTypeOptions: ['SELLER LABEL', 'AMAZON LABEL ONLY', 'AMAZON LABEL PREFERRED']
   }
 
   handleOnChange = ({ isSingleShipment, maxPlanQty }) => {
@@ -233,6 +233,7 @@ class CreatePlan extends Component {
     const { quantity_available_for_shipment, bundle_quantity } = data || {};
 
     const options = labelTypeOptions.map((type, index) => {
+      console.log({ type })
       return (<Option key={index} value={type} label={type}>{type}</Option>)
     })
 

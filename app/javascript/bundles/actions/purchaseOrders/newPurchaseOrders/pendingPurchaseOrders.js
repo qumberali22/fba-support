@@ -157,31 +157,31 @@ export const getShipplan = ({
   id,
   qty,
   labelType,
-  numberOfBoxes
+  numberOfBoxes,
+  bundlesInABox
 }) => (dispatch, getState) => {
 
-  const { switchValue, labelling_type } = getState().pendingPurchaseOrders.pendingPoItemsHash;
+  const { switchValue, } = getState().pendingPurchaseOrders.pendingPoItemsHash;
 
   let data = {}
 
   if (switchValue) {
     data['are_cases_required'] = true;
     data['label_type'] = labelType
-    data['quantity'] = numberOfBoxes
+    data['quantity'] = (numberOfBoxes * bundlesInABox)
   } else {
     data['quantity'] = qty
     data['are_cases_required'] = false;
   }
 
 
-  console.log({
-    id,
-    qty,
-    bundlesInABox,
-    labelType,
-    numberOfBoxes,
-    data
-  })
+  // console.log({
+  //   id,
+  //   qty,
+  //   labelType,
+  //   numberOfBoxes,
+  //   data
+  // })
 
   dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
@@ -191,7 +191,7 @@ export const getShipplan = ({
     data
   })
     .then(({ data }) => {
-      console.log('this is the data: ', data)
+      console.log('this is the data: ', data);
       const { pending_po } = data || {};
       const { inbound_shipplan_items } = pending_po || {};
 
@@ -203,6 +203,7 @@ export const getShipplan = ({
       return { shipplan: inbound_shipplan_items };
     })
     .catch((error) => {
+      console.log('this is the error: ', error)
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};
@@ -865,5 +866,7 @@ export const setSwitchValue = (switchValue) => (dispatch) => {
 }
 
 export const setLableType = (label_type) => (dispatch) => {
-  dispatch({ type: 'SET_LABEL_TYPE', payload: { labelling_type: label_type ? label_type : '' } })
+  let replacedLabelType = label_type.replace(/\s/g, "_")
+  console.log({ replacedLabelType })
+  dispatch({ type: 'SET_LABEL_TYPE', payload: { labelling_type: label_type ? replacedLabelType : '' } })
 }

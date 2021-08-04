@@ -59,7 +59,7 @@ export default class CreateNewShipmentModal extends Component {
 
         this.setState({ transportContent });
 
-        getShipplan({ id, qty, labelType, numberOfBoxes }).then(({ shipplan }) => {
+        getShipplan({ id, qty, labelType, numberOfBoxes, bundlesInABox }).then(({ shipplan }) => {
           if (!shipplan) return;
           this.setState({ current: CREATE_SHIPMENT });
         });

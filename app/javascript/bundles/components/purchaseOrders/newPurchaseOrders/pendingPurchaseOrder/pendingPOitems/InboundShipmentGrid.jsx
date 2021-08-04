@@ -8,7 +8,9 @@ const { Group } = Input;
 export default class InboundShipmentGrid extends Component {
   state = {
     isShipmentItemModalOpen: false,
-    shipmentItemId: ''
+    menuSwitchValue: false,
+    shipmentItemId: '',
+    switchToggled: false
   }
 
   columnDefinitions = [
@@ -85,7 +87,16 @@ export default class InboundShipmentGrid extends Component {
     }
   ];
 
+  // disableBu
+
   handleShowShipmentItems = ({ data }) => {
+    const { pendingPoItemsHash } = this.props;
+    console.log('handleShowShipmentItems', pendingPoItemsHash);
+
+    if (pendingPoItemsHash?.switchValue) {
+      return;
+    }
+
     const { getShipmentItems, getAllBoxes, getBoxById, setBoxId } = this.props;
     const { id } = data || {};
 
@@ -144,7 +155,7 @@ export default class InboundShipmentGrid extends Component {
                 reactNext={true}
                 onGridReady={this.gridReady}
                 rowSelection='multiple'
-                deltaRowDataMode={false}
+                deltaRowDataMode={true}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
                 rowData={inbound_shipments}
