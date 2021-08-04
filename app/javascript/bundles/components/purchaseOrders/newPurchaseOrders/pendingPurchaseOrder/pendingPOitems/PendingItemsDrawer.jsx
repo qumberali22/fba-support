@@ -30,13 +30,11 @@ export default (props) => {
         <PendingItemsGrid
           {...props}
           ref={(ref) => refPendingItemsGrid = ref}
-        // onRef={ref => (this.pendingItemsGrid = ref)}
         />
       </div>
       <div style={{ height: '30%' }}>
         <InboundShipmentGrid
           {...props}
-        // onRef={ref => (this.inboundShipmentGrid = ref)}
         />
       </div>
     </div>

@@ -23,7 +23,8 @@ export default class AddToShipmentModal extends Component {
     isModalOpenAddToShipment: false,
     addingMultipleItemsIntoShipment: false,
     isRecipientModalOpen: false,
-    labelTypeOptions: ['Own', 'Amazon', 'Mix']
+    labelTypeOptions: ['Own', 'Amazon', 'Mix'],
+    disableAddAllRemainingItemsButton: false
   }
 
   columnDefinitions = [
@@ -157,7 +158,6 @@ export default class AddToShipmentModal extends Component {
         headerName: 'Case',
         width: 100,
         field: 'case_quantity',
-        // hide: true,
         pinned: 'right',
         editable: true,
         cellStyle: ({ value }) => {
@@ -171,6 +171,11 @@ export default class AddToShipmentModal extends Component {
         },
         cellRendererFramework: ({ data }) => {
           const { case_quantity, isCaseQtyUpdating } = data || {};
+          if (!case_quantity || case_quantity == 0) {
+            this.setState({ disableAddAllRemainingItemsButton: true })
+          } else {
+            this.setState({ disableAddAllRemainingItemsButton: false })
+          }
           const qty = case_quantity || null;
           return (
             <div>
@@ -320,7 +325,7 @@ export default class AddToShipmentModal extends Component {
             <Group compact>
               <Tooltip title='Create Shipment'>
                 <Button
-                  disabled={!quantity_available_for_shipment}
+                  disabled={!quantity_available_for_shipment || (!case_quantity || case_quantity <= 1)}
                   icon='car'
                   onClick={() => this.setState({
                     isModalOpenAddToShipment: true,
@@ -493,15 +498,9 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { labelTypeOptions } = this.state;
-    const { poItems, getLabelStatus, setSwitchValue, setLableType } = this.props;
+    const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
-
-
-    // const options = labelTypeOptions.map((type, index) => {
-    //   return (<Option key={index} value={type} label={type}>{type}</Option>)
-    // })
 
     return (
       <div style={{ height: '100%' }}>
@@ -547,7 +546,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={!inbound_shipments || !inbound_shipments.length}
+              disabled={!inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>

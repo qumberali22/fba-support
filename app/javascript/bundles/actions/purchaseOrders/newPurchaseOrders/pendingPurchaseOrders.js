@@ -174,15 +174,6 @@ export const getShipplan = ({
     data['are_cases_required'] = false;
   }
 
-
-  // console.log({
-  //   id,
-  //   qty,
-  //   labelType,
-  //   numberOfBoxes,
-  //   data
-  // })
-
   dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -191,7 +182,6 @@ export const getShipplan = ({
     data
   })
     .then(({ data }) => {
-      console.log('this is the data: ', data);
       const { pending_po } = data || {};
       const { inbound_shipplan_items } = pending_po || {};
 
@@ -203,7 +193,6 @@ export const getShipplan = ({
       return { shipplan: inbound_shipplan_items };
     })
     .catch((error) => {
-      console.log('this is the error: ', error)
       const { response } = error || {};
       const { data } = response || {};
       const { message } = data || {};
@@ -654,7 +643,7 @@ export const setPendingPoName = (value, id) => (dispatch) => {
 }
 
 
-export const getAllBoxes = () => (dispatch, getState) => {
+export const getAllBoxes = (inbound_shipment_id) => (dispatch, getState) => {
 
   const { boxNumber, boxSize } = getState().pendingPurchaseOrders.boxesPagination;
 
@@ -666,6 +655,7 @@ export const getAllBoxes = () => (dispatch, getState) => {
     params: {
       page_num: boxNumber || 1,
       per_page: boxSize || 10,
+      inbound_shipment_id: inbound_shipment_id ? inbound_shipment_id : null,
       filters_hash: {
         filters: []
       }
@@ -723,13 +713,18 @@ export const getBoxById = (box_id) => (dispatch, getState) => {
 }
 
 
-export const createNewBox = () => (dispatch) => {
+export const createNewBox = (inbound_shipment_id) => (dispatch) => {
 
   dispatch({ type: 'ADD_NEW_BUTTON_REQUEST' })
 
   return axios({
     method: 'POST',
-    url: '/api/v2/s_boxes'
+    url: '/api/v2/s_boxes',
+    data: {
+      s_box: {
+        inbound_shipment_id: inbound_shipment_id ? inbound_shipment_id : null
+      }
+    }
   }).then(({ data }) => {
     const { box, message } = data || {}
     if (box) {
@@ -867,6 +862,5 @@ export const setSwitchValue = (switchValue) => (dispatch) => {
 
 export const setLableType = (label_type) => (dispatch) => {
   let replacedLabelType = label_type.replace(/\s/g, "_")
-  console.log({ replacedLabelType })
   dispatch({ type: 'SET_LABEL_TYPE', payload: { labelling_type: label_type ? replacedLabelType : '' } })
 }

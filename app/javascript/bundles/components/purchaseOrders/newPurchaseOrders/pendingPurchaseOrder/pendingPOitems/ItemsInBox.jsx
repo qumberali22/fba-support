@@ -108,9 +108,9 @@ class ItemsInBox extends Component {
   ]
 
   newBoxButtonHandler = () => {
-    const { createNewBox, getAllBoxes, setBoxId } = this.props;
-    createNewBox().then(() => {
-      getAllBoxes().then((res) => {
+    const { createNewBox, getAllBoxes, setBoxId, shipmentItemId } = this.props;
+    createNewBox(shipmentItemId).then(() => {
+      getAllBoxes(shipmentItemId).then((res) => {
         const { payload } = res || {}
         const { boxes } = payload || {}
         if (payload) {
@@ -144,7 +144,7 @@ class ItemsInBox extends Component {
 
     deleteBoxContent(id, item_id ? item_id : null).then(() => {
       getShipmentItems({ id: shipmentItemId });
-      getAllBoxes().then((res) => {
+      getAllBoxes(shipmentItemId).then((res) => {
         const { payload } = res || {};
         const { boxes } = payload || {};
         if (boxes.length > 0) {

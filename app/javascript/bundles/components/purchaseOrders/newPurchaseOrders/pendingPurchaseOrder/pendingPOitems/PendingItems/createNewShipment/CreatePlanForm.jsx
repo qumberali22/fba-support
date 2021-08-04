@@ -233,11 +233,8 @@ class CreatePlan extends Component {
     const { quantity_available_for_shipment, bundle_quantity } = data || {};
 
     const options = labelTypeOptions.map((type, index) => {
-      console.log({ type })
       return (<Option key={index} value={type} label={type}>{type}</Option>)
     })
-
-    console.log({ pendingPoItemsHash, poItems, selectedNode: selectedNode.data });
 
     return (
       <Fragment>

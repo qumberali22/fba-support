@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input } from 'antd';
+import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import ShipmentItemsModal from './ShipmentItemsModal';
@@ -10,7 +10,7 @@ export default class InboundShipmentGrid extends Component {
     isShipmentItemModalOpen: false,
     menuSwitchValue: false,
     shipmentItemId: '',
-    switchToggled: false
+    switchToggled: false,
   }
 
   columnDefinitions = [
@@ -46,22 +46,38 @@ export default class InboundShipmentGrid extends Component {
       headerName: 'Boxes Count',
       field: 'box_count',
       width: 160,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => value ? value : '0'
     },
     {
       headerName: 'Quantity Remaining To Be Boxed',
       field: 'remaining_qunatity_to_be_boxed',
       width: 230,
+      cellRenderer: ({ value }) => value ? value : '0'
+    },
+    {
+      headerName: 'Box Content Status',
+      field: 'feed_status',
+      width: 180,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 100,
+      width: 130,
       cellRendererFramework: ({ data }) => {
+        const { remaining_qunatity_to_be_boxed, feed_status, are_cases_required } = data || {};
+        console.log({ are_cases_required });
         return (
           <div>
             <Group compact>
+              <Tooltip title="Submit Box Content">
+                <Button
+                  icon='check-square'
+                  disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status == 'In Progress' || feed_status == 'Submitted')}
+                  size='small'
+                  onClick={() => console.log('Submit Box Content Button is Clicked')}
+                />
+              </Tooltip>
               <Tooltip title='View Shipment Items'>
                 <Button
                   icon='bars'
@@ -87,13 +103,15 @@ export default class InboundShipmentGrid extends Component {
     }
   ];
 
-  // disableBu
-
   handleShowShipmentItems = ({ data }) => {
     const { pendingPoItemsHash } = this.props;
-    console.log('handleShowShipmentItems', pendingPoItemsHash);
 
     if (pendingPoItemsHash?.switchValue) {
+      notification.error({
+        message: 'ERROR',
+        description: 'Cannot Open Shipment Items as Case Packed is Selected!',
+        top: 65
+      })
       return;
     }
 
@@ -102,7 +120,7 @@ export default class InboundShipmentGrid extends Component {
 
     this.setState({ shipmentItemId: id });
     getShipmentItems({ id });
-    getAllBoxes().then((res) => {
+    getAllBoxes(id).then((res) => {
       const { payload } = res || {};
       const { boxes } = payload || {};
       if (boxes.length > 0) {
