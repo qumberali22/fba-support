@@ -33,7 +33,8 @@ const amazonDeliveryCarrier = [
 class CreatePlan extends Component {
   state = {
     isSingleShipment: true,
-    isModalForCompanyAddressVisible: false
+    isModalForCompanyAddressVisible: false,
+    labelTypeOptions: ['SELLER LABEL', 'AMAZON LABEL ONLY', 'AMAZON LABEL PREFERRED']
   }
 
   handleOnChange = ({ isSingleShipment, maxPlanQty }) => {
@@ -222,14 +223,18 @@ class CreatePlan extends Component {
   }
 
   render() {
-    const { form, selectedNode } = this.props;
-    const { isSingleShipment } = this.state;
+    const { form, selectedNode, pendingPoItemsHash, poItems, setLableType } = this.props;
+    const { isSingleShipment, labelTypeOptions } = this.state;
     const { getFieldDecorator, getFieldValue } = form;
     const shippingMethod = getFieldValue('shippingMethod');
     const deliveredByAmazon = getFieldValue('isDeliveredByAmazon');
 
     const { data } = selectedNode || {};
-    const { quantity_available_for_shipment } = data || {};
+    const { quantity_available_for_shipment, bundle_quantity } = data || {};
+
+    const options = labelTypeOptions.map((type, index) => {
+      return (<Option key={index} value={type} label={type}>{type}</Option>)
+    })
 
     return (
       <Fragment>
@@ -245,23 +250,92 @@ class CreatePlan extends Component {
               />
             )}
           </Form.Item>
-          <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
-            {getFieldDecorator('looseQty',
-              {
-                rules: [
-                  { required: true, message: 'Enter No. of Bundles' }
-                ],
-                initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
-              })(
-                <InputNumber
-                  min={1}
-                  disabled={isSingleShipment}
-                  max={quantity_available_for_shipment}
-                  style={{ minWidth: '200px' }}
-                  placeholder='Enter Quantity'
-                />
-              )}
-          </Form.Item>
+          {
+            pendingPoItemsHash?.switchValue ?
+              <div >
+                <Form.Item label="No. of Boxes" {...formItemConfig}>
+                  {getFieldDecorator('numberOfBoxes',
+                    {
+                      rules: [
+                        { required: true, message: 'Enter No. of Boxes' }
+                      ],
+                      initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+                    })(
+                      <InputNumber
+                        min={1}
+                        disabled={isSingleShipment}
+                        max={quantity_available_for_shipment}
+                        style={{ minWidth: '200px' }}
+                        placeholder='Enter Quantity'
+                      />
+                    )}
+                </Form.Item>
+                <Form.Item label="Bundles in a Box" {...formItemConfig}>
+                  {getFieldDecorator('bundlesInABox',
+                    {
+                      rules: [
+                        { required: true, message: 'Enter Bundles in a Box' }
+                      ],
+                      initialValue: isSingleShipment ? 1 : bundle_quantity
+                    })(
+                      <InputNumber
+                        min={1}
+                        disabled={isSingleShipment}
+                        max={bundle_quantity}
+                        style={{ minWidth: '200px' }}
+                        placeholder='Enter Quantity'
+                      />
+                    )}
+                </Form.Item>
+                <Form.Item label="Label Type" {...formItemConfig}>
+                  {getFieldDecorator('labelType',
+                    {
+                      rules: [
+                        { required: true, message: 'Select Label Types' }
+                      ],
+                      // initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+                    })(
+                      <Select
+                        getPopupContainer={trigger => trigger.parentNode}
+                        style={{ width: '20rem', marginRight: '0.2rem' }}
+                        placeholder="Labeling Type"
+                        optionFilterProp="label"
+                        allowClear
+                        showSearch
+                        onChange={(value) => setLableType(value)}
+                      >
+                        {options}
+                      </Select>
+                      // <InputNumber
+                      //   min={1}
+                      //   disabled={isSingleShipment}
+                      //   max={quantity_available_for_shipment}
+                      //   style={{ minWidth: '200px' }}
+                      //   placeholder='Enter Quantity'
+                      // />
+                    )}
+                </Form.Item>
+              </div>
+              :
+              <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
+                {getFieldDecorator('looseQty',
+                  {
+                    rules: [
+                      { required: true, message: 'Enter No. of Bundles' }
+                    ],
+                    initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+                  })(
+                    <InputNumber
+                      min={1}
+                      disabled={isSingleShipment}
+                      max={quantity_available_for_shipment}
+                      style={{ minWidth: '200px' }}
+                      placeholder='Enter Quantity'
+                    />
+                  )}
+              </Form.Item>
+          }
+
           <Divider />
           <div style={{ textAlign: 'center', fontSize: 'large' }}>
             <Text

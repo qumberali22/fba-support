@@ -12,7 +12,7 @@ class Api::V2::SBoxesController < ActionController::API
   end
 
   def create
-    render json: {box: SBox.create()}, status: 200
+    render json: {box: SBox.create(s_box_params())}, status: 200
   end
 
   def add_items_into_box

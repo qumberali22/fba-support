@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input, Switch, Select } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,6 +13,7 @@ import RecipientFormModal from './RecipientFormModal';
 import { wholeNumber } from '../../../../../../../utils/regex';
 
 const { Group } = Input;
+const { Option } = Select
 library.add(faExclamationTriangle);
 
 export default class AddToShipmentModal extends Component {
@@ -21,7 +22,9 @@ export default class AddToShipmentModal extends Component {
     selectedNode: {},
     isModalOpenAddToShipment: false,
     addingMultipleItemsIntoShipment: false,
-    isRecipientModalOpen: false
+    isRecipientModalOpen: false,
+    labelTypeOptions: ['Own', 'Amazon', 'Mix'],
+    disableAddAllRemainingItemsButton: false
   }
 
   columnDefinitions = [
@@ -130,10 +133,10 @@ export default class AddToShipmentModal extends Component {
 
         return inbound_shipment_items && inbound_shipment_items.length
           ? <Popover
-              placement='left'
-              content={<ShipmentContent {...data} />}>
-              {inbound_shipment_items.length} <Icon type='bars'/>
-            </Popover>
+            placement='left'
+            content={<ShipmentContent {...data} />}>
+            {inbound_shipment_items.length} <Icon type='bars' />
+          </Popover>
           : <div>N/A</div>;
       }
     }, {
@@ -168,6 +171,11 @@ export default class AddToShipmentModal extends Component {
         },
         cellRendererFramework: ({ data }) => {
           const { case_quantity, isCaseQtyUpdating } = data || {};
+          if (!case_quantity || case_quantity == 0) {
+            this.setState({ disableAddAllRemainingItemsButton: true })
+          } else {
+            this.setState({ disableAddAllRemainingItemsButton: false })
+          }
           const qty = case_quantity || null;
           return (
             <div>
@@ -273,8 +281,8 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
-        const { id, quantity_available_for_shipment, inbound_shipment_items } = data || {};
-        const { deleteGatedPo, getPoIndex, poItems } = this.props;
+        const { id, quantity_available_for_shipment, inbound_shipment_items, case_quantity } = data || {};
+        const { deleteGatedPo, getPoIndex, poItems, } = this.props;
         const { pendingPoIndex } = poItems || {};
         const { id: poIndexId } = pendingPoIndex || {};
 
@@ -317,7 +325,7 @@ export default class AddToShipmentModal extends Component {
             <Group compact>
               <Tooltip title='Create Shipment'>
                 <Button
-                  disabled={!quantity_available_for_shipment}
+                  disabled={!quantity_available_for_shipment || (!case_quantity || case_quantity <= 1)}
                   icon='car'
                   onClick={() => this.setState({
                     isModalOpenAddToShipment: true,
@@ -335,6 +343,17 @@ export default class AddToShipmentModal extends Component {
       }
     }
   ];
+
+  switchColumnDefinitionsHandler = (checked) => {
+    const { setSwitchValue } = this.props || {};
+    setSwitchValue(checked)
+
+    if (!checked) {
+      this.columnApi.setColumnVisible('case_quantity', false)
+    } else {
+      this.columnApi.setColumnVisible('case_quantity', true)
+    }
+  }
 
   handleCloseCreateShipmentModal = () => {
     this.setState({ isCreateShipmentModalOpen: false });
@@ -468,14 +487,14 @@ export default class AddToShipmentModal extends Component {
     }
 
     return (
-    <Tag
-      key='1'
-      style={{ marginRight: '0px' }}>
-      <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
-        Labels Status:
+      <Tag
+        key='1'
+        style={{ marginRight: '0px' }}>
+        <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+          Labels Status:
         <b>{labelsStatus || 'N/A'}</b>
-      </div>
-    </Tag>);
+        </div>
+      </Tag>);
   }
 
   render() {
@@ -489,6 +508,24 @@ export default class AddToShipmentModal extends Component {
           title="Pending PO Items"
           subTitle={po_code || po_name}
           extra={[
+            // <Select
+            //   getPopupContainer={trigger => trigger.parentNode}
+            //   style={{ width: '18rem', marginRight: '0.2rem' }}
+            //   placeholder="Labeling Type"
+            //   optionFilterProp="label"
+            //   allowClear
+            //   showSearch
+            //   onChange={(value) => setLableType(value)}
+            // >
+            //   {options}
+            // </Select>,
+            <Switch
+              checkedChildren='Case Packed'
+              unCheckedChildren='Loose Packed'
+              // onChange={(checked, event) => setSwitchValue(checked)}
+              onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
+              style={{ marginRight: '0.2rem' }}
+            />,
             this.showLabelStatus(),
             <Button
               key="2"
@@ -509,7 +546,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={!inbound_shipments || !inbound_shipments.length}
+              disabled={!inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>

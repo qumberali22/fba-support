@@ -131,7 +131,9 @@ class InboundShipment < ApplicationRecord
         total_weight: total_weight,
         missing_weight_count: missing_weight_count,
         box_count: s_boxes.count,
-        remaining_qunatity_to_be_boxed: box_items.sum(&:calculate_remaining_quantity)
+        remaining_qunatity_to_be_boxed: box_items.sum(&:calculate_remaining_quantity),
+        feed_status: feed_status,
+        feed_message: feed_message
       }
   end
 
