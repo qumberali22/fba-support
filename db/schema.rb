@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210719070042) do
+ActiveRecord::Schema.define(version: 20210803111007) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -485,6 +485,8 @@ ActiveRecord::Schema.define(version: 20210719070042) do
     t.integer  "sid_label_count",                                                          default: 0
     t.integer  "pending_po_index_id"
     t.boolean  "delete_plan_by_ss",                                                        default: false
+    t.text     "feed_message",                      limit: 65535
+    t.string   "feed_status"
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -1138,6 +1140,7 @@ ActiveRecord::Schema.define(version: 20210719070042) do
   create_table "s_boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer  "inbound_shipment_id"
   end
 
   create_table "seller_skus", id: :bigint, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

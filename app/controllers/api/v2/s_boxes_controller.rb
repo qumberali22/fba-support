@@ -36,13 +36,20 @@ class Api::V2::SBoxesController < ActionController::API
     render json: {box: @box}, status: 200
   end
 
+  def submit_feed
+    shipment = InboundShipment.find_by_id(params[:inbound_shipment_id])
+    ((render json: {success: false, message: 'Invalid Shipment Id!'}, status: 422);return) unless shipment
+    CartonContentsFeedWorker.perform_async(shipment, param[:are_cases_required] ? true : false)
+    render json: {success: true, message: "Feed added successfully!"}, status: status
+  end
+
   def map_filters(filters_hash)
-    boxes = SBox.all
+    boxes = params[:inbound_shipment_id].present? ? SBox.where(inbound_shipment_id: params[:inbound_shipment_id]) : SBox.all
     return boxes if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
       case filter[:field]
       when "shipment_id"
-        boxes = SBox.joins(box_items: :inbound_shipment).where('shipment_id = ?', "%#{filter[:value]}%")
+        boxes = SBox.joins(:inbound_shipment).where('shipment_id = ?', "%#{filter[:value]}%")
       end
     end
     boxes
@@ -79,15 +86,7 @@ class Api::V2::SBoxesController < ActionController::API
 
   def s_box_params
     params[:s_box] = JSON.parse(params[:s_box]) rescue params[:s_box]
-    params.require(:s_box).permit(
-      box_items: [
-        :id,
-        :inbound_shipment_item_id,
-        :quantity,
-        :inbound_shipment_id,
-        :_destroy
-      ]
-    )
+    params.require(:s_box).permit(:inbound_shipment_id)
   end
 
 end

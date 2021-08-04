@@ -41,6 +41,8 @@
 #  generated_by_id                   :integer
 #  shipped_at                        :datetime
 #  delete_plan_by_ss                 :boolean          default(FALSE)
+#  feed_message                      :text(65535)
+#  feed_status                       :string(255)
 #
 # Indexes
 #
@@ -68,7 +70,7 @@ class InboundShipment < ApplicationRecord
   has_one   :shipment_invoice
   has_many  :shipment_locations
   has_many :box_items
-  has_many :s_boxes, through: :box_items
+  has_many :s_boxes
   accepts_nested_attributes_for :ship_cus_invoice
   belongs_to :generated_by, class_name: 'User'
 

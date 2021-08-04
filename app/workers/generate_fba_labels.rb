@@ -7,7 +7,8 @@ class GenerateFbaLabels
 
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
-  def perform(pending_poi_id, po_folder_path, user_id, to_emails, cc_emails)
+  def perform(pending_poi_id, po_folder_path, user_id, to_emails, cc_emails, are_cases_required)
+    @loos_pack = are_cases_required == "true" ? true else false
     pending_poi = PendingPoIndex.find(pending_poi_id)
     po_name = pending_poi.po_code || pending_poi.po_name
     begin
@@ -108,11 +109,15 @@ class GenerateFbaLabels
     return if transport_content.nil?
 
     total_box_count = 0
-    shipment.inbound_shipment_items.each do |inbound_shipment_item|
-      pending_po = inbound_shipment_item.pending_po
-      in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
-      box_count = (inbound_shipment_item.quantity_shipped/in_a_box).to_i
-      total_box_count += box_count
+    if @loos_pack
+      total_box_count = shipment.s_boxes
+    else
+      shipment.inbound_shipment_items.each do |inbound_shipment_item|
+        pending_po = inbound_shipment_item.pending_po
+        in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
+        box_count = (inbound_shipment_item.quantity_shipped/in_a_box).to_i
+        total_box_count += box_count
+      end
     end
     transport_content.update(box_count: total_box_count)
     transport_content.reload

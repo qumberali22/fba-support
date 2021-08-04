@@ -2,13 +2,15 @@
 #
 # Table name: s_boxes
 #
-#  id         :integer          not null, primary key
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
+#  id                  :integer          not null, primary key
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  inbound_shipment_id :integer
 #
 
 class SBox < ApplicationRecord
   has_many :box_items
+  belongs_to :inbound_shipment
   has_many :inbound_shipment_items, through: :box_items
 
 
