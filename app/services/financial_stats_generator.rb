@@ -129,7 +129,7 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = financials_with_sku_stats.sum(&:total_income_sum) - financials_with_sku_stats.sum(&:total_fee_sum).abs
     total_net_profit = (total_net_profit - financials_with_sku_stats.sum(&:total_sale_cost_price)).round(2)
     sale_price_profit = total_net_profit - prep_fee
-    margin = sale_price_profit / financials_with_sku_stats.sum(&:total_income_sum) * 100
+    margin = sale_price_profit / financials_with_sku_stats.sum(&:total_income_sum) * 100  rescue 0.0
     combine_data = {}
     total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus.fulfilled_by_merchant.map(&:sku))
 

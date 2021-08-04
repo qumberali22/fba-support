@@ -42,7 +42,6 @@ class Api::V2::ReportsController < ApplicationController
         end_date: end_date
       },
       data: {
-        aggregate_data: FinancialStatsGenerator.call(user: current_user, start_date: start_date, end_date: end_date, for_invoices: true, for_report: false),
         graph_data: graph_data,
         skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
       }
