@@ -15,7 +15,230 @@ const initialState = {
   aggregate_data: {},
   graph_data: {}
 };
+const calculateGraphData = ( data ) => {
+  let graph_total_amazon_fee = [];
+  let total_amazon_fee = 0;
+  let total_amazon_fee_fulfilled_by_merchant = 0;
+  let total_amazon_fee_fulfilled_by_amazon = 0;
 
+  let graph_total_orders = [];
+
+  let total_sale_amount = 0;
+  let total_sale_amount_fulfilled_by_amazon = 0;
+  let total_sale_amount_fulfilled_by_merchant = 0;
+
+  let grap_total_sale_cost_price = [];
+  let total_sale_cost_price = 0;
+  let total_sale_cost_price_fulfilled_by_amazon = 0;
+  let total_sale_cost_price_fulfilled_by_merchant = 0;
+
+  let graph_total_taxes = data?.total_taxes;
+
+  let graph_total_promotions = [];
+  let total_promotions = 0;
+  let total_promotions_fulfilled_by_amazon = 0;
+  let total_promotions_fulfilled_by_merchant = 0;
+
+  let graph_total_other_finances = [];
+  let total_other_finances = 0;
+  let total_other_finances_fulfilled_by_amazon = 0;
+  let total_other_finances_fulfilled_by_merchant = 0;
+
+  let total_gross_profit = 0;
+  let total_gross_profit_fulfilled_by_amazon = 0;
+  let total_gross_profit_fulfilled_by_merchant = 0;
+
+  let graph_total_net_profit = [];
+  let total_net_profit = 0;
+  let total_net_profit_fulfilled_by_amazon = 0;
+  let total_net_profit_fulfilled_by_merchant = 0;
+
+  let graph_total_units_sold_by_fba = [];
+  let total_units_sold_by_fba = 0;
+  let total_units_sold_fulfilled_by_amazon = 0;
+  let total_units_sold_fulfilled_by_merchant = 0;
+  if (data) {
+    Object.entries(data).forEach(([key, value]) => {
+      switch (key) {
+          case 'total_amazon_fee_by_fbm':
+          case 'total_amazon_fee_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (graph_total_amazon_fee[i]) {
+                graph_total_amazon_fee[i] = [value[i][0], parseFloat(graph_total_amazon_fee[i][1]) + parseFloat(value[i][1])]
+              } else {
+                graph_total_amazon_fee.push([value[i][0], parseFloat(value[i][1])])
+              }
+              if (key === 'total_amazon_fee_by_fbm') {
+                total_amazon_fee_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_amazon_fee_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_amazon_fee += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_orders_by_fbm':
+          case 'total_orders_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (graph_total_orders[i]) {
+                graph_total_orders[i] = [value[i][0], parseFloat(graph_total_orders[i][1]) + parseFloat(value[i][1])]
+              } else {
+                graph_total_orders.push([value[i][0], parseFloat(value[i][1])])
+              }
+            }
+            break
+          }
+          case 'total_sale_amount_by_fbm':
+          case 'total_sale_amount_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (key === 'total_sale_amount_by_fbm') {
+                total_sale_amount_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_sale_amount_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_sale_amount += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_sale_cost_price_by_fbm':
+          case 'total_sale_cost_price_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (grap_total_sale_cost_price[i]) {
+                grap_total_sale_cost_price[i] = [value[i][0], parseFloat(grap_total_sale_cost_price[i][1]) + parseFloat(value[i][1])]
+              } else {
+                grap_total_sale_cost_price.push([value[i][0], parseFloat(value[i][1])])
+              }
+              if (key === 'total_sale_cost_price_by_fbm') {
+                total_sale_cost_price_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_sale_cost_price_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_sale_cost_price += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_promotions_by_fbm':
+          case 'total_promotions_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (graph_total_promotions[i]) {
+                graph_total_promotions[i] = [value[i][0], parseFloat(graph_total_promotions[i][1]) + parseFloat(value[i][1])]
+              } else {
+                graph_total_promotions.push([value[i][0], parseFloat(value[i][1])])
+              }
+              if (key === 'total_promotions_by_fbm') {
+                total_promotions_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_promotions_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_promotions += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_other_finances_by_fbm':
+          case 'total_other_finances_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (graph_total_other_finances[i]) {
+                graph_total_other_finances[i] = [value[i][0], parseFloat(graph_total_other_finances[i][1]) + parseFloat(value[i][1])]
+              } else {
+                graph_total_other_finances.push([value[i][0], parseFloat(value[i][1])])
+              }
+              if (key === 'total_other_finances_by_fbm') {
+                total_other_finances_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_other_finances_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_other_finances += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_gross_profit_by_fbm':
+          case 'total_gross_profit_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (key === 'total_gross_profit_by_fbm') {
+                total_gross_profit_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_gross_profit_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_gross_profit += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_net_profit_by_fbm':
+          case 'total_net_profit_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (graph_total_net_profit[i]) {
+                graph_total_net_profit[i] = [value[i][0], parseFloat(graph_total_net_profit[i][1]) + parseFloat(value[i][1])]
+              } else {
+                graph_total_net_profit.push([value[i][0], parseFloat(value[i][1])])
+              }
+              if (key === 'total_net_profit_by_fbm') {
+                total_net_profit_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_net_profit_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_net_profit += parseFloat(value[i]);
+            }
+            break
+          }
+          case 'total_units_sold_by_fbm':
+          case 'total_units_sold_by_fba': {
+            for (var i = 0; i < value.length; i++) {
+              if (graph_total_units_sold_by_fba[i]) {
+                graph_total_units_sold_by_fba[i] = [value[i][0], parseFloat(graph_total_units_sold_by_fba[i][1]) + parseFloat(value[i][1])]
+              } else {
+                graph_total_units_sold_by_fba.push([value[i][0], parseFloat(value[i][1])])
+              }
+              if (key === 'total_units_sold_by_fbm') {
+                total_units_sold_fulfilled_by_merchant += parseFloat(value[i]);
+              } else {
+                total_units_sold_fulfilled_by_amazon += parseFloat(value[i]);
+              }
+              total_units_sold_by_fba += parseFloat(value[i]);
+            }
+            break
+          }
+        }
+        
+      })
+    }
+  const graph_data = {
+    total_amazon_fee: graph_total_amazon_fee,
+    total_orders: graph_total_orders,
+    total_sale_cost_price: grap_total_sale_cost_price,
+    total_taxes: graph_total_taxes,
+    total_promotions: graph_total_promotions,
+    total_other_finances: graph_total_other_finances,
+    total_net_profit: graph_total_net_profit,
+    total_units_sold_by_fba: graph_total_units_sold_by_fba
+  }
+  const aggregate_data = {
+    total_amazon_fee,
+    total_amazon_fee_fulfilled_by_merchant,
+    total_amazon_fee_fulfilled_by_amazon,
+    total_sale_amount,
+    total_sale_amount_fulfilled_by_amazon,
+    total_sale_amount_fulfilled_by_merchant,
+    total_sale_cost_price,
+    total_sale_cost_price_fulfilled_by_amazon,
+    total_sale_cost_price_fulfilled_by_merchant,
+    total_promotions,
+    total_promotions_fulfilled_by_amazon,
+    total_promotions_fulfilled_by_merchant,
+    total_other_finances,
+    total_other_finances_fulfilled_by_amazon,
+    total_other_finances_fulfilled_by_merchant,
+    total_gross_profit,
+    total_gross_profit_fulfilled_by_amazon,
+    total_gross_profit_fulfilled_by_merchant,
+    total_net_profit,
+    total_net_profit_fulfilled_by_amazon,
+    total_net_profit_fulfilled_by_merchant,
+    total_units_sold_by_fba,
+    total_units_sold_fulfilled_by_amazon,
+    total_units_sold_fulfilled_by_merchant,
+  }
+  return { graph_data, aggregate_data }
+}
 const sales = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_VENDOR_NAMES_REQUEST_FOR_SALES': {
@@ -42,13 +265,12 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_GRAPH_DATA_SUCCESS': {
       const { data } = action.payload
-      const { graph_data, aggregate_data } = data;
-      
+      const { graph_data } = data;
+      const parsedData = calculateGraphData(graph_data);
       return {
         ...state,
         fetchingForGraphData: false,
-        graph_data,
-        aggregate_data
+        ...parsedData
       };
     }
     case 'GET_GRAPH_DATA_FAILED': {
