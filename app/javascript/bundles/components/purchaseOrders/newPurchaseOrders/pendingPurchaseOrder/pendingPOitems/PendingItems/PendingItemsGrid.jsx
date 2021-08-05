@@ -159,6 +159,7 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'case_quantity',
         pinned: 'right',
+        hide: true,
         editable: true,
         cellStyle: ({ value }) => {
           const qty = value || null;
@@ -282,7 +283,7 @@ export default class AddToShipmentModal extends Component {
       cellRendererFramework: ({ node }) => {
         const { data } = node;
         const { id, quantity_available_for_shipment, inbound_shipment_items, case_quantity } = data || {};
-        const { deleteGatedPo, getPoIndex, poItems, } = this.props;
+        const { deleteGatedPo, getPoIndex, poItems } = this.props;
         const { pendingPoIndex } = poItems || {};
         const { id: poIndexId } = pendingPoIndex || {};
 
@@ -325,13 +326,9 @@ export default class AddToShipmentModal extends Component {
             <Group compact>
               <Tooltip title='Create Shipment'>
                 <Button
-                  disabled={!quantity_available_for_shipment || (!case_quantity || case_quantity <= 1)}
+                  disabled={!quantity_available_for_shipment}
                   icon='car'
-                  onClick={() => this.setState({
-                    isModalOpenAddToShipment: true,
-                    selectedNode: node,
-                    addingMultipleItemsIntoShipment: false
-                  })}
+                  onClick={() => this.openShipmentModal(node, case_quantity)}
                   style={{ width: 35 }}
                   size='small'>
                 </Button>
@@ -344,17 +341,36 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
+  openShipmentModal = (node, case_quantity) => {
+    const { pendingPoItemsHash } = this.props;
+    if (pendingPoItemsHash?.switchValue && (!case_quantity || case_quantity <= 1)) {
+      notification.error({
+        message: 'ERROR',
+        description: 'Cannot Create Shipment as the case Quantity is 0',
+        top: 65
+      });
+      return
+    }
+
+    this.setState({
+      isModalOpenAddToShipment: true,
+      selectedNode: node,
+      addingMultipleItemsIntoShipment: false
+    })
+
+  }
+
   switchColumnDefinitionsHandler = (checked) => {
     const { setSwitchValue, poItems } = this.props || {};
     const { pendingPoIndex } = poItems || {}
     const { id } = pendingPoIndex || {};
-    setSwitchValue(checked, id)
-
     if (!checked) {
       this.columnApi.setColumnVisible('case_quantity', false)
     } else {
       this.columnApi.setColumnVisible('case_quantity', true)
     }
+    setSwitchValue(checked, id)
+
   }
 
   handleCloseCreateShipmentModal = () => {
@@ -526,7 +542,6 @@ export default class AddToShipmentModal extends Component {
               <Switch
                 checkedChildren='Case Packed'
                 unCheckedChildren='Loose Packed'
-                // defaultChecked={case_packed}
                 checked={case_packed}
                 disabled={case_packed !== null && inbound_shipments?.length > 0}
                 onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
