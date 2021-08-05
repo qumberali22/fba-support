@@ -477,7 +477,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    shipped_to_amz_in_units.to_i * cost
   end
 
   def amz_received_quantity
@@ -513,7 +513,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
+    amz_received_quantity_in_units.to_i * cost
   end
 
   def self.stats(ids)
