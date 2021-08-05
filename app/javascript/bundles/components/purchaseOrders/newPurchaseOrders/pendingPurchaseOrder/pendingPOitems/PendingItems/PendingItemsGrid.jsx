@@ -345,8 +345,10 @@ export default class AddToShipmentModal extends Component {
   ];
 
   switchColumnDefinitionsHandler = (checked) => {
-    const { setSwitchValue } = this.props || {};
-    setSwitchValue(checked)
+    const { setSwitchValue, poItems } = this.props || {};
+    const { pendingPoIndex } = poItems || {}
+    const { id } = pendingPoIndex || {};
+    setSwitchValue(checked, id)
 
     if (!checked) {
       this.columnApi.setColumnVisible('case_quantity', false)
@@ -500,7 +502,7 @@ export default class AddToShipmentModal extends Component {
   render() {
     const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
-    const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
+    const { inbound_shipments, id, po_code, po_name, case_packed } = pendingPoIndex || {};
 
     return (
       <div style={{ height: '100%' }}>
@@ -522,7 +524,8 @@ export default class AddToShipmentModal extends Component {
             <Switch
               checkedChildren='Case Packed'
               unCheckedChildren='Loose Packed'
-              // onChange={(checked, event) => setSwitchValue(checked)}
+              checked={case_packed}
+              disabled={case_packed !== null && inbound_shipments?.length > 0}
               onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
               style={{ marginRight: '0.2rem' }}
             />,

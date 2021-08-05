@@ -72,18 +72,6 @@ const pendingPurchaseOrders = (state = initialState, action) => {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
     case 'SET_FILTERS_PENDING_PURCHASE_ORDERS':
     case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS':
     case 'ALL_BOXES_FAILED': {
@@ -234,7 +222,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       }
     }
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
-    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'SUBMIT_BOX_CONTENT_REQUEST': {
       return {
         ...state,
         poItems: {
@@ -246,7 +235,9 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'SUBMIT_BOX_CONTENT_SUCCESS':
+    case 'SUBMIT_BOX_CONTENT_FAILED': {
       return {
         ...state,
         poItems: {
