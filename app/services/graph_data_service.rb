@@ -102,7 +102,7 @@ class GraphDataService
       total_sale_cost_price_by_fbm: [],
       total_sale_cost_price_by_fba: [],
       total_amazon_fee_by_fbm: [],
-      total_amazon_fee_by_fbm: [],
+      total_amazon_fee_by_fba: [],
       total_taxes: [],
       total_promotions_by_fbm: [],
       total_promotions_by_fba: [],
@@ -136,6 +136,7 @@ class GraphDataService
     data_hash[:total_sale_cost_price_by_fbm]         << [date, total_sale_cost_price_by_fbm]
     data_hash[:total_sale_cost_price_by_fba]         << [date, total_sale_cost_price_by_fba]
     data_hash[:total_amazon_fee_by_fbm]              << [date, total_amazon_fee_by_fbm]
+    data_hash[:total_amazon_fee_by_fba]              << [date, total_amazon_fee_by_fba]
     data_hash[:total_taxes]                          << [date, total_taxes]
     data_hash[:total_promotions_by_fbm]              << [date, total_promotions_by_fbm]
     data_hash[:total_promotions_by_fba]              << [date, total_promotions_by_fba]
