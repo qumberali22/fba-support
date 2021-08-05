@@ -238,13 +238,19 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'SUBMIT_BOX_CONTENT_SUCCESS':
     case 'SUBMIT_BOX_CONTENT_FAILED': {
+      const { pendingPoIndex } = action.payload || {}
       return {
         ...state,
         poItems: {
           ...state.poItems,
           fetching: false,
           ...action.payload
+        },
+        pendingPoItemsHash: {
+          ...state.pendingPoItemsHash,
+          switchValue: pendingPoIndex?.case_packed
         }
+
       }
     }
     case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {

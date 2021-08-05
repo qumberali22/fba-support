@@ -521,14 +521,26 @@ export default class AddToShipmentModal extends Component {
             // >
             //   {options}
             // </Select>,
-            <Switch
-              checkedChildren='Case Packed'
-              unCheckedChildren='Loose Packed'
-              checked={case_packed}
-              disabled={case_packed !== null && inbound_shipments?.length > 0}
-              onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
-              style={{ marginRight: '0.2rem' }}
-            />,
+
+            case_packed == true || case_packed == false ?
+              <Switch
+                checkedChildren='Case Packed'
+                unCheckedChildren='Loose Packed'
+                // defaultChecked={case_packed}
+                checked={case_packed}
+                disabled={case_packed !== null && inbound_shipments?.length > 0}
+                onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
+                style={{ marginRight: '0.2rem' }}
+              />
+              :
+              <Switch
+                checkedChildren='Case Packed'
+                unCheckedChildren='Loose Packed'
+                defaultChecked={case_packed}
+                disabled={case_packed !== null && inbound_shipments?.length > 0}
+                onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
+                style={{ marginRight: '0.2rem' }}
+              />,
             this.showLabelStatus(),
             <Button
               key="2"
