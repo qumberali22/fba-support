@@ -8,7 +8,7 @@ class GenerateFbaLabels
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform(pending_poi_id, po_folder_path, user_id, to_emails, cc_emails, are_cases_required)
-    @loos_pack = are_cases_required == "true" ? true else false
+    @loos_pack = are_cases_required == "true" ? true : false
     pending_poi = PendingPoIndex.find(pending_poi_id)
     po_name = pending_poi.po_code || pending_poi.po_name
     begin
