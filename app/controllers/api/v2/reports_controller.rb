@@ -84,6 +84,7 @@ class Api::V2::ReportsController < ApplicationController
                                               .with_stock.select(INVENTORY_HISTORY_STATS_SQL).to_a
     render json: {
       products: @inventories.as_json(start_date: start_date, end_date: end_date,
+                                     not_required_for_sales_report: true,
                                      financials_events_stats: financials_events_stats,
                                      inventory_history_stats: inventory_history_stats),
       total_records: inventories_count
