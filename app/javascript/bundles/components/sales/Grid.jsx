@@ -364,6 +364,12 @@ class Grid extends React.Component {
       sortable: false,
       cellRenderer: (params) => this.formatPercent(params.value)
     }, {
+      headerName: 'Profit($)',
+      field: 'total_profit',
+      width: 120,
+      sortable: false,
+      cellRenderer: (params) => this.formatAmount(params.value)
+    }, {
       headerName: 'ROI',
       width: 120,
       field: 'return_on_investment',
