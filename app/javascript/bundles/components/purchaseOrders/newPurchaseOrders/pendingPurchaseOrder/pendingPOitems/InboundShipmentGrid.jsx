@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input, notification } from 'antd';
+import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input, notification, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import ShipmentItemsModal from './ShipmentItemsModal';
@@ -84,14 +84,21 @@ export default class InboundShipmentGrid extends Component {
         return (
           <div>
             <Group compact>
-              <Tooltip title="Submit Box Content">
-                <Button
-                  icon='check-square'
-                  disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status !== 'ERROR')}
-                  size='small'
-                  onClick={() => this.submitBoxContentHandler(id, pendingPoIndex?.case_packed, pendingPoIndex?.id)}
-                />
-              </Tooltip>
+              <Popconfirm
+                placement="left"
+                title="Are you sure you want to submit the box content ?"
+                onConfirm={() => this.submitBoxContentHandler(id, pendingPoIndex?.case_packed, pendingPoIndex?.id)}
+                okText='Yes'
+                cancelText="No"
+              >
+                <Tooltip title="Submit Box Content">
+                  <Button
+                    icon='check-square'
+                    disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status !== 'ERROR')}
+                    size='small'
+                  />
+                </Tooltip>
+              </Popconfirm>
               <Tooltip title='View Shipment Items'>
                 <Button
                   icon='bars'
