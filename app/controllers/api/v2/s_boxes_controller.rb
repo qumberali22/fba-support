@@ -39,7 +39,7 @@ class Api::V2::SBoxesController < ActionController::API
   def submit_feed
     shipment = InboundShipment.find_by_id(params[:inbound_shipment_id])
     ((render json: {success: false, message: 'Invalid Shipment Id!'}, status: 422);return) unless shipment
-    CartonContentsFeedWorker.perform_async(shipment, param[:are_cases_required] ? true : false)
+    CartonContentFeedWorker.new.perform(shipment, params[:are_cases_required] ? true : false)
     render json: {success: true, message: "Feed added successfully!"}, status: status
   end
 

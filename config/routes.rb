@@ -673,10 +673,10 @@ Rails.application.routes.draw do
       resources :s_boxes, only: [:index, :show, :create, :destroy] do
         collection do
           put  :update_box_item_quantity
+          post :submit_feed
         end
         member do
           post :add_items_into_box
-          post :submit_feed
         end
       end
 
