@@ -178,7 +178,7 @@ class User < ApplicationRecord
 
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
-  before_update :manage_mws_credentials
+  before_update :manage_mws_credentials, if: [:seller_id_changed?, :mws_access_token_changed?]
   before_update :manage_walmart_credentials
   before_update :manage_walmart_informed_service
 
