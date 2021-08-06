@@ -541,8 +541,18 @@ class Grid extends React.Component {
         rowNodes: [node],
         force: true
       });
-
-      if (!pendingPos || !pendingPos.length) return;
+      console.log({ pendingPos })
+      if (!pendingPos) {
+        if (!pendingPos.length) {
+          notification.error({
+            message: 'ERROR',
+            description: 'No Pending Po Found',
+            top: 65
+          })
+          return
+        }
+        return
+      };
       window.open(`/react/po/list/${id}`, "_blank")
     });
   }
