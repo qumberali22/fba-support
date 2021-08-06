@@ -1121,7 +1121,7 @@ class Grid extends React.Component {
             </Spin>
           </Row>
           <Row style={{ margin: "20px 10px"}}>
-            <b>Missing Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
+            <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
           </Row>
           <Row style={{ height: '40%' }}>
             <Spin tip='Loading...' spinning={fetchingForGrid}>
