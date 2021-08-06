@@ -43,7 +43,7 @@ class Api::V2::ReportsController < ApplicationController
       },
       data: {
         graph_data: graph_data,
-        skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
+        skus_without_cost: current_user.seller_skus.valid.where(cost: [0.0, nil]).count
       }
     }
   rescue => e

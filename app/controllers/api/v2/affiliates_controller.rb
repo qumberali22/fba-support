@@ -24,7 +24,7 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def list_all_users
-    @users = User.all
+    @users = User.joins(:company)
     filter_records
     sort_records
 
