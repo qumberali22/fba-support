@@ -541,7 +541,6 @@ class Grid extends React.Component {
         rowNodes: [node],
         force: true
       });
-      console.log({ pendingPos })
       if (!pendingPos) {
         if (!pendingPos.length) {
           notification.error({

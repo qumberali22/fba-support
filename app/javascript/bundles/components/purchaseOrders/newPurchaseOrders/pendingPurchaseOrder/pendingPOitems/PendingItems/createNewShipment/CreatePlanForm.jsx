@@ -293,7 +293,6 @@ class CreatePlan extends Component {
                       rules: [
                         { required: true, message: 'Select Label Types' }
                       ],
-                      // initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
                     })(
                       <Select
                         getPopupContainer={trigger => trigger.parentNode}
@@ -306,13 +305,6 @@ class CreatePlan extends Component {
                       >
                         {options}
                       </Select>
-                      // <InputNumber
-                      //   min={1}
-                      //   disabled={isSingleShipment}
-                      //   max={quantity_available_for_shipment}
-                      //   style={{ minWidth: '200px' }}
-                      //   placeholder='Enter Quantity'
-                      // />
                     )}
                 </Form.Item>
               </div>
@@ -323,8 +315,7 @@ class CreatePlan extends Component {
                     rules: [
                       { required: true, message: 'Enter No. of Bundles' }
                     ],
-                    // initialValue: isSingleShipment ? 1 : case_quantity / bundle_quantity
-                    initialValue: Math.ceil(case_quantity / bundle_quantity)
+                    initialValue: isSingleShipment ? 1 : case_quantity / bundle_quantity
                   })(
                     <InputNumber
                       min={1}

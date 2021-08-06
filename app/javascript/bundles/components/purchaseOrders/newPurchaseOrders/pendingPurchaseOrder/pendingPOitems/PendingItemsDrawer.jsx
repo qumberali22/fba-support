@@ -8,7 +8,7 @@ let refPendingItemsGrid;
 
 export default (props) => {
 
-
+  let disableAddRemainingItemsButton = false;
   const { isPendingItemsDrawerOpen, onClose } = props;
   const [casePacked, setCasePacked] = useState(true)
 
@@ -16,9 +16,15 @@ export default (props) => {
     const query = window.location.pathname.split("/");
 
     const { getPoIndex, getLabelStatus } = props;
-    getPoIndex({ poIndexId: query[query.length - 1] }).then(({ pendingPoIndex }) => {
-      const { case_packed } = pendingPoIndex || {}
-      case_packed == true || case_packed == false ? setCasePacked(case_packed) : setCasePacked(true)
+    getPoIndex({ poIndexId: query[query.length - 1] }).then(({ pendingPoIndex, pendingPos }) => {
+      if (pendingPos) {
+        if (pendingPoIndex?.case_packed) {
+          disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1));
+          if (disableAddRemainingItemsButton.length > 0) {
+            setCasePacked(true)
+          }
+        }
+      }
     })
     getLabelStatus({ poIndexId: query[query.length - 1] });
   }, [])
@@ -32,7 +38,7 @@ export default (props) => {
       }}>
       <div style={{ height: '70%' }}>
         <PendingItemsGrid
-          case_packed={casePacked}
+          case_pack={casePacked}
           {...props}
           ref={(ref) => refPendingItemsGrid = ref}
         />

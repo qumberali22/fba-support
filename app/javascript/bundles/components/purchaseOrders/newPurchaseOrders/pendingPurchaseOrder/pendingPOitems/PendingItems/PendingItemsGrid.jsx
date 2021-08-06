@@ -16,7 +16,7 @@ const { Group } = Input;
 const { Option } = Select
 library.add(faExclamationTriangle);
 
-let showCaseQuantity
+let disableAddRemainingItemsButton = false;
 
 export default class AddToShipmentModal extends Component {
   state = {
@@ -27,6 +27,7 @@ export default class AddToShipmentModal extends Component {
     addingMultipleItemsIntoShipment: false,
     isRecipientModalOpen: false,
     labelTypeOptions: ['Own', 'Amazon', 'Mix'],
+    // disableAddAllRemainingItemsButton: this.props.case_pack
     disableAddAllRemainingItemsButton: false
   }
 
@@ -184,13 +185,12 @@ export default class AddToShipmentModal extends Component {
           }
         },
         cellRendererFramework: ({ data }) => {
-          const { } = this.props || {};
           const { case_quantity, isCaseQtyUpdating } = data || {};
-          if (!case_quantity || case_quantity == 0) {
-            this.setState({ disableAddAllRemainingItemsButton: true })
-          } else {
-            this.setState({ disableAddAllRemainingItemsButton: false })
-          }
+          // if (!case_quantity || case_quantity == 0) {
+          //   this.setState({ disableAddAllRemainingItemsButton: true })
+          // } else {
+          //   this.setState({ disableAddAllRemainingItemsButton: false })
+          // }
           const qty = case_quantity || null;
           return (
             <div>
@@ -205,7 +205,6 @@ export default class AddToShipmentModal extends Component {
             </div>
           );
         },
-        // hide: localStorage.getItem('case_packed') == true ? true : false
       }, {
         headerName: 'Bundle',
         field: 'bundle_quantity',
@@ -377,14 +376,21 @@ export default class AddToShipmentModal extends Component {
 
   switchColumnDefinitionsHandler = (checked) => {
     const { setSwitchValue, poItems } = this.props || {};
-    const { pendingPoIndex } = poItems || {}
+    const { pendingPoIndex, pendingPos } = poItems || {}
     const { id } = pendingPoIndex || {};
-    setSwitchValue(checked, id);
     if (!checked) {
+      this.setState({
+        disableAddAllRemainingItemsButton: false
+      })
       this.columnApi.setColumnVisible('case_quantity', false);
     } else {
-      this.columnApi.setColumnVisible('case_quantity', true)
+      let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+      if (disableAddRemainingItemsButton.length > 0) {
+        this.setState({ disableAddAllRemainingItemsButton: true })
+      }
+      this.columnApi.setColumnVisible('case_quantity', true);
     }
+    setSwitchValue(checked, id);
   }
 
   handleCloseCreateShipmentModal = () => {
@@ -534,12 +540,6 @@ export default class AddToShipmentModal extends Component {
     const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name, case_packed } = pendingPoIndex || {};
-    let disableAddRemainingItemsButton = false;
-    pendingPos?.forEach((ele) => {
-      if (!ele.case_quantity || ele.case_quantity <= 1) {
-        disableAddRemainingItemsButton = true
-      }
-    })
 
     return (
       <div style={{ height: '100%' }}>
@@ -597,7 +597,8 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={!inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton || disableAddRemainingItemsButton}
+              disabled={case_packed || !inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
+              // disabled={case_packed || this.state.disableAddAllRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>
