@@ -959,7 +959,7 @@ class Grid extends React.Component {
   ]
 
   render() {
-    const { fetchingForGrid, fetchingForGraphData, aggregate_data, vendors, products, pagination, total_records } = this.props;
+    const { fetchingForGrid, fetchingForGraphData, aggregate_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
 
     let salesList = [];
     let vendorNamesList = [];
@@ -1119,6 +1119,9 @@ class Grid extends React.Component {
                 />
               </Col>
             </Spin>
+          </Row>
+          <Row style={{ margin: "20px 10px"}}>
+            <b>Missing Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
           </Row>
           <Row style={{ height: '40%' }}>
             <Spin tip='Loading...' spinning={fetchingForGrid}>

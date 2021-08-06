@@ -13,7 +13,8 @@ const initialState = {
     pageSize: 25
   },
   aggregate_data: {},
-  graph_data: {}
+  graph_data: {},
+  skus_without_cost: 0
 };
 const calculateGraphData = ( data ) => {
   let graph_total_amazon_fee = [];
@@ -265,11 +266,12 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_GRAPH_DATA_SUCCESS': {
       const { data } = action.payload
-      const { graph_data } = data;
+      const { graph_data, skus_without_cost } = data;
       const parsedData = calculateGraphData(graph_data);
       return {
         ...state,
         fetchingForGraphData: false,
+        skus_without_cost,
         ...parsedData
       };
     }
