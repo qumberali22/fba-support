@@ -166,7 +166,7 @@ export default class AddToShipmentModal extends Component {
           boxes?.map((boxContent, index) => {
             return (
               <Menu.Item key={index} onClick={() => this.addItemsToBox(boxContent?.id)}>
-                BOX {boxContent?.id}
+                BOX {index}
               </Menu.Item>
             )
           })

@@ -534,6 +534,12 @@ export default class AddToShipmentModal extends Component {
     const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name, case_packed } = pendingPoIndex || {};
+    let disableAddRemainingItemsButton = false;
+    pendingPos?.forEach((ele) => {
+      if (!ele.case_quantity || ele.case_quantity <= 1) {
+        disableAddRemainingItemsButton = true
+      }
+    })
 
     return (
       <div style={{ height: '100%' }}>
@@ -591,7 +597,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={!inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
+              disabled={!inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton || disableAddRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>
