@@ -30,7 +30,6 @@
 #  charged_amount             :float(24)
 #  credit_issued              :float(24)
 #  credit_issued_at           :datetime
-#  received_at                :datetime
 #  credit_used                :float(24)
 #  charged_by_card            :float(24)
 #  warehouse_received_amount  :float(24)
@@ -40,8 +39,6 @@
 #  distro_qb_charge_id        :string(255)
 #  invoice_number             :string(255)
 #  deleted_at                 :datetime
-#  invoice_urls               :text(65535)
-#  received_after_approval    :boolean          default(TRUE)
 #  marked_as_hide             :boolean          default(FALSE)
 #  po_for_distro              :boolean          default(FALSE)
 #  expected_delivery_at       :datetime
@@ -89,7 +86,7 @@ class PendingPoIndex < ApplicationRecord
 
   scope :incomplete, ->(address_ids) { where(company_address_id: address_ids) }
   scope :today, -> {where("DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') >= '#{Date.today.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(received_at, '%Y-%m-%d %H:%i:%S') <= '#{Date.today.strftime("%Y-%m-%d")} 23:59:59'")}
-  scope :by_keyword, ->(keyword) { joins(:pending_pos, vendor: :user)
+  scope :by_keyword, ->(keyword) { left_outer_joins(:pending_pos)
                                     .where("lower(pending_po_indices.order_id) LIKE lower(:search)
                                             OR lower(po_code) LIKE lower(:search)
                                             OR lower(po_name) LIKE lower(:search)
@@ -212,7 +209,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def total_shipped_pack_to_amz_in_units
-    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped * outbound_shipments.ppo_bundle_quantity), 0) AS final_quantity").first.final_quantity
+    pending_pos.joins(vendoritem: :seller_sku, work_orders: {inbound_shipment_item: :inbound_shipment}).distinct.where('outbound_shipments.by_new_flow = ? AND inbound_shipments.shipment_status IN (?)', true, InboundShipment::FINAL_SHIPMENT_STATUS).sum(&:shipped_to_amz_in_units)
   end
 
   def total_shipped_to_amz_in_units
@@ -357,11 +354,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def generate_customer_code(ppoi_code = nil)
-    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
-    random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
-
     self.customer_code = generate_po_code
-    self.po_code = ppoi_code || random_str
   end
 
   def generate_po_code

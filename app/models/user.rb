@@ -79,8 +79,6 @@
 #  with_new_qb_account              :boolean          default(FALSE)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
-#  auto_ordering_auth_token         :string(255)
-#  allow_editing_of_costs           :boolean          default(TRUE)
 #  profit_percentage                :integer          default(30)
 #  informed_marketplace_id          :string(255)
 #  informed_api_key_flag            :boolean          default(FALSE)

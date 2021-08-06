@@ -33,10 +33,13 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
       user_id: selectedUserIdFilter
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_INDICES_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET PENDING PO INDICES',
-      description: error.message,
+      description:  message || error.message || 'Po Code Not Found',
       top: 65
     });
 
@@ -435,7 +438,7 @@ export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
     if (vendorId) {
       filters.push({
         field: 'vendor_id',
-        operator: 'in',
+        operator: '=',
         value: vendorId
       });
     }

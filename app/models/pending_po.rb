@@ -79,7 +79,7 @@ class PendingPo < ApplicationRecord
   has_one :staging_inventory, as: :stageable
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
-  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}
+  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}, allow_blank: true
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
@@ -477,7 +477,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    shipped_to_amz_in_units.to_i * cost
   end
 
   def amz_received_quantity
@@ -513,7 +513,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
+    amz_received_quantity_in_units.to_i * cost
   end
 
   def self.stats(ids)
@@ -606,15 +606,15 @@ class PendingPo < ApplicationRecord
   end
 
   def total_prep_fee_for_recon
-    work_orders.by_new_flow.sum(&:in_shipment_quantity) * prep_fee.to_f
+    work_orders.by_new_flow.sum(&:sold_quantity) * prep_fee.to_f
   end
 
   def total_amazon_fee_for_recon
-    work_orders.by_new_flow.sum(&:in_shipment_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
   end
 
   def total_shipping_fee_for_recon
-    work_orders.by_new_flow.sum(&:in_shipment_quantity) * 0.3
+    work_orders.by_new_flow.sum(&:sold_quantity) * 0.3
   end
 
 end
