@@ -145,7 +145,7 @@ class GraphDataService
     data_hash[:total_gross_profit_by_fbm]            << [date, total_gross_profit_by_fbm.round(2)]
     data_hash[:total_gross_profit_by_fba]            << [date, total_gross_profit_by_fba.round(2)]
     data_hash[:total_net_profit_by_fbm]              << [date, total_net_profit_by_fbm.round(2)]
-    data_hash[:total_net_profit_by_fbm]              << [date, total_net_profit_by_fbm.round(2)]
+    data_hash[:total_net_profit_by_fba]              << [date, total_net_profit_by_fba.round(2)]
     data_hash[:total_units_sold_by_fbm]              << [date, total_units_sold_by_fbm]
     data_hash[:total_units_sold_by_fba]              << [date, total_units_sold_by_fba]
   end
