@@ -56,18 +56,21 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
+    const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
-
     fetchVendorNames(null, true).then(() => {
       getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
-        getProducts(allInventory ? 'Affiliates' : null);
+        var url = new URL(window.location.href);
+        if(url.searchParams.get("missing-cost") == "active") {
+          this.setState({ missingCostText: 'All', missingCostFilter: true });
+          setMissingCostFilter(true);
+          setPageNumber(1);
+          getProducts(allInventory ? 'Affiliates' : null);
+        } else {
+          getProducts(allInventory ? 'Affiliates' : null);
+        }
       });
     });
-    var url = new URL(window.location.href);
-    if(url.searchParams.get("missing-cost") == "active") {
-      this.toggleMissingCost(true);
-    }
   }
   isVendorAvailable = false;
   unshiftedItem = {};
