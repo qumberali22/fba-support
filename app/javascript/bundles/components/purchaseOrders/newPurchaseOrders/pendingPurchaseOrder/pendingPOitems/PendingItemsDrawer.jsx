@@ -10,12 +10,16 @@ export default (props) => {
 
 
   const { isPendingItemsDrawerOpen, onClose } = props;
+  const [casePacked, setCasePacked] = useState(true)
 
   useEffect(() => {
     const query = window.location.pathname.split("/");
 
     const { getPoIndex, getLabelStatus } = props;
-    getPoIndex({ poIndexId: query[query.length - 1] })
+    getPoIndex({ poIndexId: query[query.length - 1] }).then(({ pendingPoIndex }) => {
+      const { case_packed } = pendingPoIndex || {}
+      case_packed == true || case_packed == false ? setCasePacked(case_packed) : setCasePacked(true)
+    })
     getLabelStatus({ poIndexId: query[query.length - 1] });
   }, [])
 
@@ -28,6 +32,7 @@ export default (props) => {
       }}>
       <div style={{ height: '70%' }}>
         <PendingItemsGrid
+          case_packed={casePacked}
           {...props}
           ref={(ref) => refPendingItemsGrid = ref}
         />

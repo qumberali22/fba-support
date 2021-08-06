@@ -862,9 +862,23 @@ export const setSwitchValue = (switchValue, pendingPoIndexId) => (dispatch) => {
       }
     }
   }).then(({ data }) => {
-    console.log('this is the data: ', data);
+    const { success, pending_po_index } = data || {}
+    if (success) {
+      return dispatch({ type: 'SET_SWITCH_VALUE_SUCCESS', payload: { pending_po_index } })
+    } else {
+      return dispatch({ type: 'SET_SWITCH_VALUE_FAILED' });
+    }
   }).catch((error) => {
-    console.log('this is the error: ', { error })
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE SWITCH',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+    return dispatch({ type: 'SET_SWITCH_VALUE_FAILED' })
   })
 }
 

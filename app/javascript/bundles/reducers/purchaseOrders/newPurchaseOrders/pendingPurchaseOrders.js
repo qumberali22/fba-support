@@ -69,7 +69,16 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       }
     }
 
-
+    // case 'SET_SWITCH_VALUE_SUCCESS':
+    // case 'SET_SWITCH_VALUE_FAILED': {
+    //   return {
+    //     ...state,
+    //     poItems: {
+    //       ...state.poItems,
+    //       pendingPoIndex: action.payload?.pending_po_index
+    //     }
+    //   }
+    // }
 
 
     case 'SET_FILTERS_PENDING_PURCHASE_ORDERS':

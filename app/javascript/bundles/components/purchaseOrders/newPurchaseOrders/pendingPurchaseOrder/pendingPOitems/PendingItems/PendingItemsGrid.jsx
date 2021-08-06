@@ -16,8 +16,11 @@ const { Group } = Input;
 const { Option } = Select
 library.add(faExclamationTriangle);
 
+let showCaseQuantity
+
 export default class AddToShipmentModal extends Component {
   state = {
+    showCaseQuantity: true,
     isCreateShipmentModalOpen: false,
     selectedNode: {},
     isModalOpenAddToShipment: false,
@@ -25,6 +28,17 @@ export default class AddToShipmentModal extends Component {
     isRecipientModalOpen: false,
     labelTypeOptions: ['Own', 'Amazon', 'Mix'],
     disableAddAllRemainingItemsButton: false
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.poItems?.pendingPoIndex?.case_packed !== this.props.poItems?.pendingPoIndex?.case_packed) {
+      const { poItems } = this.props;
+      if (poItems?.pendingPoIndex?.case_packed) {
+        this.columnApi?.setColumnVisible('case_quantity', true);
+      } else {
+        this.columnApi?.setColumnVisible('case_quantity', false);
+      }
+    }
   }
 
   columnDefinitions = [
@@ -159,7 +173,6 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'case_quantity',
         pinned: 'right',
-        hide: true,
         editable: true,
         cellStyle: ({ value }) => {
           const qty = value || null;
@@ -171,6 +184,7 @@ export default class AddToShipmentModal extends Component {
           }
         },
         cellRendererFramework: ({ data }) => {
+          const { } = this.props || {};
           const { case_quantity, isCaseQtyUpdating } = data || {};
           if (!case_quantity || case_quantity == 0) {
             this.setState({ disableAddAllRemainingItemsButton: true })
@@ -190,7 +204,8 @@ export default class AddToShipmentModal extends Component {
                 )}
             </div>
           );
-        }
+        },
+        // hide: localStorage.getItem('case_packed') == true ? true : false
       }, {
         headerName: 'Bundle',
         field: 'bundle_quantity',
@@ -364,13 +379,12 @@ export default class AddToShipmentModal extends Component {
     const { setSwitchValue, poItems } = this.props || {};
     const { pendingPoIndex } = poItems || {}
     const { id } = pendingPoIndex || {};
+    setSwitchValue(checked, id);
     if (!checked) {
-      this.columnApi.setColumnVisible('case_quantity', false)
+      this.columnApi.setColumnVisible('case_quantity', false);
     } else {
       this.columnApi.setColumnVisible('case_quantity', true)
     }
-    setSwitchValue(checked, id)
-
   }
 
   handleCloseCreateShipmentModal = () => {
@@ -395,6 +409,7 @@ export default class AddToShipmentModal extends Component {
   gridReady = (params) => {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
 
     this.columnApi.setColumnVisible('error', false);
   }
@@ -538,7 +553,7 @@ export default class AddToShipmentModal extends Component {
             //   {options}
             // </Select>,
 
-            case_packed == true || case_packed == false ?
+            (case_packed == true || case_packed == false) && inbound_shipments?.length > 0 ?
               <Switch
                 checkedChildren='Case Packed'
                 unCheckedChildren='Loose Packed'

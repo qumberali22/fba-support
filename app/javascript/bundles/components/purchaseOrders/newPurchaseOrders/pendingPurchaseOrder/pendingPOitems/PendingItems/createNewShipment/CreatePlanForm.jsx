@@ -275,7 +275,8 @@ class CreatePlan extends Component {
                       rules: [
                         { required: true, message: 'Enter Bundles in a Box' }
                       ],
-                      initialValue: isSingleShipment ? 1 : case_quantity / bundle_quantity
+                      // initialValue: isSingleShipment ? 1 : case_quantity / bundle_quantity
+                      initialValue: case_quantity / bundle_quantity
                     })(
                       <InputNumber
                         min={1}
@@ -322,12 +323,13 @@ class CreatePlan extends Component {
                     rules: [
                       { required: true, message: 'Enter No. of Bundles' }
                     ],
-                    initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+                    // initialValue: isSingleShipment ? 1 : case_quantity / bundle_quantity
+                    initialValue: case_quantity / bundle_quantity
                   })(
                     <InputNumber
                       min={1}
                       disabled={isSingleShipment}
-                      max={quantity_available_for_shipment}
+                      max={case_quantity / bundle_quantity}
                       style={{ minWidth: '200px' }}
                       placeholder='Enter Quantity'
                     />
