@@ -12,7 +12,6 @@ const formItemLayout = {
   colon: false,
   hideRequiredMark: true
 };
-
 const formItemConfig = {
   style: { marginBottom: "0px" }
 };
@@ -230,7 +229,7 @@ class CreatePlan extends Component {
     const deliveredByAmazon = getFieldValue('isDeliveredByAmazon');
 
     const { data } = selectedNode || {};
-    const { quantity_available_for_shipment, bundle_quantity } = data || {};
+    const { quantity_available_for_shipment, bundle_quantity, case_quantity, order_quantity } = data || {};
 
     const options = labelTypeOptions.map((type, index) => {
       return (<Option key={index} value={type} label={type}>{type}</Option>)
@@ -259,7 +258,7 @@ class CreatePlan extends Component {
                       rules: [
                         { required: true, message: 'Enter No. of Boxes' }
                       ],
-                      initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+                      initialValue: isSingleShipment ? 1 : order_quantity / case_quantity
                     })(
                       <InputNumber
                         min={1}
@@ -276,12 +275,12 @@ class CreatePlan extends Component {
                       rules: [
                         { required: true, message: 'Enter Bundles in a Box' }
                       ],
-                      initialValue: isSingleShipment ? 1 : bundle_quantity
+                      initialValue: isSingleShipment ? 1 : case_quantity / bundle_quantity
                     })(
                       <InputNumber
                         min={1}
                         disabled={isSingleShipment}
-                        max={bundle_quantity}
+                        max={case_quantity / bundle_quantity}
                         style={{ minWidth: '200px' }}
                         placeholder='Enter Quantity'
                       />
