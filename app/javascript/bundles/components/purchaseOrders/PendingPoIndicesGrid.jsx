@@ -361,7 +361,6 @@ class Grid extends React.Component {
     }
   }
   statusHandle = (id, value) => {
-    console.log('this is the value: ', { id, value });
     const { updatePendingPoIndices } = this.props;
     if (value) {
       updatePendingPoIndices({ id, updateObj: { pending_status: value } }).then(({ payload }) => {
