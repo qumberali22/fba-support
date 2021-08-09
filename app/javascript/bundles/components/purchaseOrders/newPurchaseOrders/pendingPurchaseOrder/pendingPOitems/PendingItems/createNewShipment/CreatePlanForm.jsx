@@ -308,23 +308,46 @@ class CreatePlan extends Component {
                 </Form.Item>
               </div>
               :
-              <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
-                {getFieldDecorator('looseQty',
-                  {
-                    rules: [
-                      { required: true, message: 'Enter No. of Bundles' }
-                    ],
-                    initialValue: isSingleShipment ? 1 : bundle_quantity
-                  })(
-                    <InputNumber
-                      min={1}
-                      disabled={isSingleShipment}
-                      max={bundle_quantity}
-                      style={{ minWidth: '200px' }}
-                      placeholder='Enter Quantity'
-                    />
-                  )}
-              </Form.Item>
+              <div>
+                <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
+                  {getFieldDecorator('looseQty',
+                    {
+                      rules: [
+                        { required: true, message: 'Enter No. of Bundles' }
+                      ],
+                      initialValue: isSingleShipment ? 1 : quantity_available_for_shipment
+                    })(
+                      <InputNumber
+                        min={1}
+                        disabled={isSingleShipment}
+                        max={quantity_available_for_shipment}
+                        style={{ minWidth: '200px' }}
+                        placeholder='Enter Quantity'
+                      />
+                    )}
+                </Form.Item>
+                <Form.Item label="Label Type" {...formItemConfig}>
+                  {getFieldDecorator('labelType',
+                    {
+                      rules: [
+                        { required: true, message: 'Select Label Types' }
+                      ],
+                    })(
+                      <Select
+                        getPopupContainer={trigger => trigger.parentNode}
+                        style={{ width: '20rem', marginRight: '0.2rem' }}
+                        placeholder="Labeling Type"
+                        optionFilterProp="label"
+                        allowClear
+                        showSearch
+                        onChange={(value) => setLableType(value)}
+                      >
+                        {options}
+                      </Select>
+                    )}
+                </Form.Item>
+
+              </div>
           }
 
           <Divider />

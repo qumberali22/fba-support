@@ -28,7 +28,8 @@ export default class AddToShipmentModal extends Component {
     isRecipientModalOpen: false,
     labelTypeOptions: ['Own', 'Amazon', 'Mix'],
     // disableAddAllRemainingItemsButton: this.props.case_pack
-    disableAddAllRemainingItemsButton: false
+    disableAddAllRemainingItemsButton: false,
+    case_pack: false
   }
 
   componentDidUpdate(prevProps) {
@@ -36,8 +37,10 @@ export default class AddToShipmentModal extends Component {
       const { poItems } = this.props;
       if (poItems?.pendingPoIndex?.case_packed) {
         this.columnApi?.setColumnVisible('case_quantity', true);
+        this.setState({ case_pack: true })
       } else {
         this.columnApi?.setColumnVisible('case_quantity', false);
+        this.setState({ case_pack: false })
       }
     }
   }
@@ -186,11 +189,6 @@ export default class AddToShipmentModal extends Component {
         },
         cellRendererFramework: ({ data }) => {
           const { case_quantity, isCaseQtyUpdating } = data || {};
-          // if (!case_quantity || case_quantity == 0) {
-          //   this.setState({ disableAddAllRemainingItemsButton: true })
-          // } else {
-          //   this.setState({ disableAddAllRemainingItemsButton: false })
-          // }
           const qty = case_quantity || null;
           return (
             <div>
@@ -383,11 +381,13 @@ export default class AddToShipmentModal extends Component {
         disableAddAllRemainingItemsButton: false
       })
       this.columnApi.setColumnVisible('case_quantity', false);
+      this.setState({ case_pack: false })
     } else {
       let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
       if (disableAddRemainingItemsButton.length > 0) {
         this.setState({ disableAddAllRemainingItemsButton: true })
       }
+      this.setState({ case_pack: true })
       this.columnApi.setColumnVisible('case_quantity', true);
     }
     setSwitchValue(checked, id);
@@ -547,36 +547,14 @@ export default class AddToShipmentModal extends Component {
           title="Pending PO Items"
           subTitle={po_code || po_name}
           extra={[
-            // <Select
-            //   getPopupContainer={trigger => trigger.parentNode}
-            //   style={{ width: '18rem', marginRight: '0.2rem' }}
-            //   placeholder="Labeling Type"
-            //   optionFilterProp="label"
-            //   allowClear
-            //   showSearch
-            //   onChange={(value) => setLableType(value)}
-            // >
-            //   {options}
-            // </Select>,
-
-            (case_packed == true || case_packed == false) && inbound_shipments?.length > 0 ?
-              <Switch
-                checkedChildren='Case Packed'
-                unCheckedChildren='Loose Packed'
-                checked={case_packed}
-                disabled={case_packed !== null && inbound_shipments?.length > 0}
-                onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
-                style={{ marginRight: '0.2rem' }}
-              />
-              :
-              <Switch
-                checkedChildren='Case Packed'
-                unCheckedChildren='Loose Packed'
-                defaultChecked={case_packed}
-                disabled={case_packed !== null && inbound_shipments?.length > 0}
-                onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
-                style={{ marginRight: '0.2rem' }}
-              />,
+            <Switch
+              checkedChildren='Case Packed'
+              unCheckedChildren='Loose Packed'
+              checked={this.state.case_pack}
+              disabled={case_packed !== null && inbound_shipments?.length > 0}
+              onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
+              style={{ marginRight: '0.2rem' }}
+            />,
             this.showLabelStatus(),
             <Button
               key="2"

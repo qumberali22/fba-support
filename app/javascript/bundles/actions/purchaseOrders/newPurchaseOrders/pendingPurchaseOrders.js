@@ -161,16 +161,18 @@ export const getShipplan = ({
   bundlesInABox
 }) => (dispatch, getState) => {
 
+  const finalized_label_type = labelType.replace(/\s+/g, "_")
+
   const { switchValue, } = getState().pendingPurchaseOrders.pendingPoItemsHash;
 
   let data = {}
 
   if (switchValue) {
-    const finalized_label_type = labelType.replace(/\s+/g, "_")
     data['are_cases_required'] = true;
     data['label_type'] = finalized_label_type
     data['quantity'] = (numberOfBoxes * bundlesInABox)
   } else {
+    data['label_type'] = finalized_label_type
     data['quantity'] = qty
     data['are_cases_required'] = false;
   }
