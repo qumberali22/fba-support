@@ -22,7 +22,14 @@ export default class AddToShipmentModal extends Component {
     const { quantity_shipped, quantity_in_box, id } = data || {}
 
     if (params.newValue != quantity_shipped - quantity_in_box && params.newValue <= quantity_shipped - quantity_in_box) {
-      if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
+      if (params.newValue < 0) {
+        notification.error({
+          message: 'ERROR',
+          description: 'Enter a Valid Boxed Quantity',
+          top: 65
+        });
+        return isValueChanged
+      } else if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
         const quantity = Number(params.newValue);
         const itemToUpdate = box_items ? box_items.findIndex((item) => item.inbound_shipment_item_id == id) : null;
         if (itemToUpdate >= 0) {
