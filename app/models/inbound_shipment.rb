@@ -140,7 +140,7 @@ class InboundShipment < ApplicationRecord
   def calculate_boxes
     total_boxes = 0
     inbound_shipment_items.each do |item|
-      total_boxes += item.quantity_shipped/quantity_in_case
+      total_boxes += item.quantity_shipped/item.quantity_in_case
     end
     total_boxes
   end
