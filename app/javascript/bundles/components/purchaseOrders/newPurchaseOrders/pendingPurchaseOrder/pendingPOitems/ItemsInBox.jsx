@@ -74,10 +74,9 @@ class ItemsInBox extends Component {
       width: 120,
       editable: true,
       cellRendererFramework: ({ value }) => {
-        // value ? value : 'N/A'
         return (
           <div>
-            {value ? value : 'N/A'}
+            {value || value == 0 ? value : 'N/A'}
             <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
           </div>
         )

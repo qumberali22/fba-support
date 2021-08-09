@@ -166,8 +166,9 @@ export const getShipplan = ({
   let data = {}
 
   if (switchValue) {
+    const finalized_label_type = labelType.replace(/\s+/g, "_")
     data['are_cases_required'] = true;
-    data['label_type'] = labelType
+    data['label_type'] = finalized_label_type
     data['quantity'] = (numberOfBoxes * bundlesInABox)
   } else {
     data['quantity'] = qty
@@ -849,19 +850,78 @@ export const setBoxId = (box_id) => (dispatch) => {
 
 
 
+export const setSwitchValue = (switchValue, pendingPoIndexId) => (dispatch) => {
+  dispatch({ type: 'SET_SWITCH_VALUE', payload: { switchValue } });
 
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}`,
+    params: {
+      pending_po_index: {
+        case_packed: switchValue
+      }
+    }
+  }).then(({ data }) => {
+    const { success, pending_po_index } = data || {}
+    if (success) {
+      return dispatch({ type: 'SET_SWITCH_VALUE_SUCCESS', payload: { pending_po_index } })
+    } else {
+      return dispatch({ type: 'SET_SWITCH_VALUE_FAILED' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
 
-
-
-
-
-
-
-export const setSwitchValue = (switchValue) => (dispatch) => {
-  dispatch({ type: 'SET_SWITCH_VALUE', payload: { switchValue } })
+    notification.error({
+      message: 'UPDATE SWITCH',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+    return dispatch({ type: 'SET_SWITCH_VALUE_FAILED' })
+  })
 }
 
 export const setLableType = (label_type) => (dispatch) => {
   let replacedLabelType = label_type.replace(/\s/g, "_")
   dispatch({ type: 'SET_LABEL_TYPE', payload: { labelling_type: label_type ? replacedLabelType : '' } })
+}
+
+export const submitBoxContent = (inbound_shipment_id, are_cases_required) => (dispatch) => {
+
+  dispatch({ type: 'SUBMIT_BOX_CONTENT_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/s_boxes/submit_feed',
+    data: {
+      inbound_shipment_id,
+      are_cases_required
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'SUBMIT_BOX_CONTENT_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'SUBMIT BOX CONTENT',
+        description: message || 'Failed to Submit',
+        top: 65
+      })
+      return dispatch({ type: 'SUBMIT_BOX_CONTENT_FAILED' })
+    }
+  }).catch(() => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'SUBMIT BOX CONTENT',
+      description: message || error.message || 'Failed To Submit',
+      top: 65
+    });
+    return dispatch({ type: 'SUBMIT_BOX_CONTENT_FAILED' })
+
+  })
 }

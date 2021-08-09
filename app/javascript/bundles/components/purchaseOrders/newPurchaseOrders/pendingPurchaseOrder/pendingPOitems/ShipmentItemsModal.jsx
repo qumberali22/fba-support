@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, Spin, Drawer, Button, Icon, Tooltip, Layout, Menu, Dropdown } from 'antd';
+import { Modal, Spin, Drawer, Button, Icon, Tooltip, Layout, Menu, Dropdown, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { isEmpty } from 'lodash';
 import ItemsInBox from './ItemsInBox';
@@ -21,7 +21,7 @@ export default class AddToShipmentModal extends Component {
     const { data } = params || {}
     const { quantity_shipped, quantity_in_box, id } = data || {}
 
-    if (params.newValue != quantity_shipped - quantity_in_box) {
+    if (params.newValue != quantity_shipped - quantity_in_box && params.newValue <= quantity_shipped - quantity_in_box) {
       if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
         const quantity = Number(params.newValue);
         const itemToUpdate = box_items ? box_items.findIndex((item) => item.inbound_shipment_item_id == id) : null;
@@ -34,8 +34,14 @@ export default class AddToShipmentModal extends Component {
           return true;
         }
       }
+    } else {
+      notification.error({
+        message: 'ERROR',
+        description: 'Entered Quantity cannot be exceed by bundle Shipped',
+        top: 65
+      })
+      return isValueChanged;
     }
-    return isValueChanged;
   }
 
   columnDefinitions = [
@@ -166,7 +172,7 @@ export default class AddToShipmentModal extends Component {
           boxes?.map((boxContent, index) => {
             return (
               <Menu.Item key={index} onClick={() => this.addItemsToBox(boxContent?.id)}>
-                BOX {boxContent?.id}
+                BOX {index + 1}
               </Menu.Item>
             )
           })

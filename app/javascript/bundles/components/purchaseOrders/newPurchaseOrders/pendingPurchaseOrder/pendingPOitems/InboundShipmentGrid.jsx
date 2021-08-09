@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input, notification } from 'antd';
+import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input, notification, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import ShipmentItemsModal from './ShipmentItemsModal';
@@ -55,28 +55,50 @@ export default class InboundShipmentGrid extends Component {
       cellRenderer: ({ value }) => value ? value : '0'
     },
     {
-      headerName: 'Box Content Status',
+      headerName: 'Feed Status',
       field: 'feed_status',
       width: 180,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Error',
+      width: 230,
+      field: 'feed_message',
+      cellRenderer: ({ value, data }) => {
+        const { feed_status } = data || {};
+        if (feed_status == 'ERROR') {
+          return value
+        } else {
+          return ''
+        }
+      }
     },
     {
       headerName: 'Actions',
       pinned: 'right',
       width: 130,
       cellRendererFramework: ({ data }) => {
-        const { remaining_qunatity_to_be_boxed, feed_status } = data || {};
+        const { remaining_qunatity_to_be_boxed, feed_status, id } = data || {};
+        const { poItems } = this.props || {};
+        const { pendingPoIndex } = poItems || {}
         return (
           <div>
             <Group compact>
-              <Tooltip title="Submit Box Content">
-                <Button
-                  icon='check-square'
-                  disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status == 'In Progress' || feed_status == 'Submitted')}
-                  size='small'
-                  onClick={() => console.log('Submit Box Content Button is Clicked')}
-                />
-              </Tooltip>
+              <Popconfirm
+                placement="left"
+                title="Are you sure you want to submit the box content ?"
+                onConfirm={() => this.submitBoxContentHandler(id, pendingPoIndex?.case_packed, pendingPoIndex?.id)}
+                okText='Yes'
+                cancelText="No"
+              >
+                <Tooltip title="Submit Box Content">
+                  <Button
+                    icon='check-square'
+                    disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status !== 'ERROR')}
+                    size='small'
+                  />
+                </Tooltip>
+              </Popconfirm>
               <Tooltip title='View Shipment Items'>
                 <Button
                   icon='bars'
@@ -101,6 +123,13 @@ export default class InboundShipmentGrid extends Component {
       }
     }
   ];
+
+  submitBoxContentHandler = (inbound_shipment_item_id, case_packed, pendingPoIndexId) => {
+    const { submitBoxContent, getPoIndex } = this.props;
+    submitBoxContent(inbound_shipment_item_id, case_packed).then(() => {
+      getPoIndex({ poIndexId: pendingPoIndexId })
+    })
+  }
 
   handleShowShipmentItems = ({ data }) => {
     const { pendingPoItemsHash } = this.props;
