@@ -73,7 +73,7 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   belongs_to :warehouse
-  enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
+  enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed", "Cancelled", "All"]
   before_save :verify_addresses
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader

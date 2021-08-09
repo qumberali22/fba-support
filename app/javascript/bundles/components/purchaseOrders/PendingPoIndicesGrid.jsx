@@ -363,7 +363,7 @@ class Grid extends React.Component {
   statusHandle = (id, value) => {
     const { updatePendingPoIndices } = this.props;
     if (value) {
-      updatePendingPoIndices({ id, updateObj: { value } }).then(({ payload }) => {
+      updatePendingPoIndices({ id, updateObj: { pending_status: value } }).then(({ payload }) => {
         if (payload) {
           notification.success({
             message: 'Status',
@@ -497,9 +497,9 @@ class Grid extends React.Component {
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
 
-        const { value, data } = params;
+        const { value, data, node } = params;
         const { id } = data;
-        let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed'];
+        let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed', 'Cancelled'];
         return (
           <Select
             backgroundColor="none"
