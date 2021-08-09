@@ -2,9 +2,9 @@ class CartonContentFeedWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  def perform(inbound_shipment, case_pack)
+  def perform(shipment, case_pack)
     begin
-      user = inbound_shipment.user
+      user = shipment.user
       client = MWS.feeds(marketplace: user.mws_market_place_id,
         merchant_id: user.seller_id.to_s.upcase,
         aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -21,12 +21,12 @@ class CartonContentFeedWorker
         <Message>
           <MessageID>1</MessageID>
           <CartonContentsRequest>
-            <ShipmentId>'"#{inbound_shipment.shipment_id}"'</ShipmentId>'
+            <ShipmentId>'"#{shipment.shipment_id}"'</ShipmentId>'
       if case_pack
-        total_boxes = inbound_shipment.inbound_shipment_items.map { |item| (item.quantity_shipped/(item.quantity_in_case > 0 ? item.quantity_in_case : 1)).to_i }.sum
+        total_boxes = shipment.inbound_shipment_items.map { |item| (item.quantity_shipped/(item.quantity_in_case > 0 ? item.quantity_in_case : 1)).to_i }.sum
         feed += '
             <NumCartons>'"#{total_boxes}"'</NumCartons>'
-        inbound_shipment.inbound_shipment_items.each do |inbound_shipment_item|
+        shipment.inbound_shipment_items.each do |inbound_shipment_item|
           box_count = (inbound_shipment_item.quantity_shipped/(inbound_shipment_item.quantity_in_case > 0 ? inbound_shipment_item.quantity_in_case : 1)).to_i
           (1..box_count).each do |box_number|
             feed += '
@@ -44,8 +44,8 @@ class CartonContentFeedWorker
         end
       else
         feed += '
-            <NumCartons>'"#{inbound_shipment.s_boxes.count}"'</NumCartons>'
-        inbound_shipment.s_boxes.each do |box|
+            <NumCartons>'"#{shipment.s_boxes.count}"'</NumCartons>'
+        shipment.s_boxes.each do |box|
           feed += '
             <Carton>
               <CartonId>'"#{box.id}"'</CartonId>'
@@ -65,19 +65,21 @@ class CartonContentFeedWorker
           </CartonContentsRequest>
         </Message>
       </AmazonEnvelope>'
+      response = updateshipment(shipment)
+      (shipment.update(feed_status: "ERROR", feed_message: response[:message]);return) unless response[:success]
       submit_result = client.submit_feed(feed, '_POST_FBA_INBOUND_CARTON_CONTENTS_').parse
       feed_submission_id = submit_result["FeedSubmissionInfo"]["FeedSubmissionId"]
       puts feed_submission_id
-      inbound_shipment.update(feed_status: "SUBMITTED", feed_message: "Feed added successfully.")
-      result = get_feed_submission_result(client, inbound_shipment, feed_submission_id)
+      shipment.update(feed_status: "SUBMITTED", feed_message: "Feed added successfully.")
+      result = get_feed_submission_result(client, shipment, feed_submission_id)
     rescue Peddler::Errors::AccessDenied => error
-      inbound_shipment.update(feed_status: "ERROR", feed_message: "Access to Feeds.SubmitFeed is denied.")
+      shipment.update(feed_status: "ERROR", feed_message: "Access to Feeds.SubmitFeed is denied.")
     rescue Exception => error
-      inbound_shipment.update(feed_status: "ERROR", feed_message: error.to_s)
+      shipment.update(feed_status: "ERROR", feed_message: error.to_s)
     end
   end
 
-  def get_feed_submission_result(client, inbound_shipment, feed_submission_id)
+  def get_feed_submission_result(client, shipment, feed_submission_id)
     retries = 10
     tried = 0
     loop do
@@ -92,9 +94,9 @@ class CartonContentFeedWorker
               error_message += error_object["ResultDescription"] + "\n"
             end
             parsed_result["ProcessingReport"]["ProcessingSummary"]
-            inbound_shipment.update(feed_status: "ERROR", feed_message: error_message)
+            shipment.update(feed_status: "ERROR", feed_message: error_message)
           else
-            inbound_shipment.update(feed_status: "COMPLETED", feed_message: "Submitted Successfully!")
+            shipment.update(feed_status: "COMPLETED", feed_message: "Submitted Successfully!")
           end
           break
         end
@@ -105,8 +107,50 @@ class CartonContentFeedWorker
           sleep(tried * 30)
           retry
         end
-        inbound_shipment.update(feed_status: "ERROR", feed_message: error.message)
+        shipment.update(feed_status: "ERROR", feed_message: error.message)
       end
     end
+  end
+
+  def updateshipment(shipment)
+    adderss = {
+      name: shipment.name,
+      address_line1: shipment.address_line1,
+      address_line2: shipment.address_line2,
+      city: shipment.city,
+      state_or_province_code: shipment.state_or_province_code,
+      postal_code: shipment.postal_code,
+      country_code: shipment.country_code
+    }
+    inbound_shipment_header = {
+      shipment_name: shipment.shipment_name,
+      ship_from_address: adderss,
+      destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
+      label_prep_preference: "SELLER_LABEL",
+      are_cases_required: shipment.are_cases_required,
+      shipment_status: "WORKING",
+      intended_box_contents_source: "FEED",
+    }
+
+    user = shipment.user
+
+    client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
+      merchant_id: user.seller_id.to_s.upcase,
+      aws_access_key_id: $mws_developer_id,
+      auth_token: user.mws_access_token,
+      aws_secret_access_key: $mws_developer_secret)
+    begin
+      if Rails.env.production?
+        result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, []).parse
+        puts "updateshipment_result #{result}"
+      end
+    rescue Exception => error
+      puts "updateshipment_error #{error.message}"
+      puts inbound_shipment_items
+      error_message = error.message
+      error_message = "This ITEM cannot be shipped to this location. Please create a NEW shipment" if error_message.include?("NOT_ELIGIBLE_FC_FOR_ITEM")
+      return {success: false, message: error_message}
+    end
+    return {success: true, message: "Shipment Status Updated Successfully!"}
   end
 end

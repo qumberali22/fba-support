@@ -96,7 +96,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     @pending_po_index.update(labels_status: "In Progress")
     po_folder_path = Rails.root.join('public', 'pdfs', po_name)
     FileUtils.mkdir_p(po_folder_path)
-    GenerateFbaLabels.perform_async(@pending_po_index.id, po_folder_path, user.id, params[:to_emails], params[:cc_emails], params[:are_cases_required])
+    GenerateFbaLabels.perform_async(@pending_po_index.id, po_folder_path, user.id, params[:to_emails], params[:cc_emails])
   end
 
   def update
