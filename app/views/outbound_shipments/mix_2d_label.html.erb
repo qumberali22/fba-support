@@ -6,7 +6,8 @@
         <strong style="font-size: 20px;">Box Contents</strong>
       </div>
       <div class="fnsku">
-        <strong>Units: <%= local_assigns[:total_units] %></strong>
+        <% units = box.box_items.map { |item| item.inbound_shipment_item.quantity_shipped }.sum %>
+        <strong>Units: <%= units %></strong>
       </div>
       <div class="fnsku">
         <strong><%= user.full_name %></strong>
