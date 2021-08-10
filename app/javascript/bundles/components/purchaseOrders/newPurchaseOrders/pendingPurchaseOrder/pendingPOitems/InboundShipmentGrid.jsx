@@ -10,7 +10,7 @@ export default class InboundShipmentGrid extends Component {
     isShipmentItemModalOpen: false,
     menuSwitchValue: false,
     shipmentItemId: '',
-    switchToggled: false,
+    case_pack: false
   }
 
   columnDefinitions = [
@@ -90,12 +90,12 @@ export default class InboundShipmentGrid extends Component {
                 onConfirm={() => this.submitBoxContentHandler(id, pendingPoIndex?.case_packed, pendingPoIndex?.id)}
                 okText='Yes'
                 cancelText="No"
-                disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status !== 'ERROR')}
+                disabled={remaining_qunatity_to_be_boxed !== 0 || (feed_status !== 'ERROR')}
               >
                 <Tooltip title="Submit Box Content">
                   <Button
                     icon='check-square'
-                    disabled={remaining_qunatity_to_be_boxed == 0 || (feed_status !== 'ERROR')}
+                    disabled={remaining_qunatity_to_be_boxed !== 0 || (feed_status && feed_status !== 'ERROR')}
                     size='small'
                   />
                 </Tooltip>
