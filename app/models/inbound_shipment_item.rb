@@ -221,6 +221,10 @@ class InboundShipmentItem < ApplicationRecord
     end
   end
 
+  def calculate_remaining_quantity
+    quantity_shipped - quantity_in_box
+  end
+
   private
 
   def number_to_currency(str)
