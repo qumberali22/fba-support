@@ -22,7 +22,7 @@ export default class AddToShipmentModal extends Component {
     const { quantity_shipped, quantity_in_box, id } = data || {}
 
     if (params.newValue != quantity_shipped - quantity_in_box && params.newValue <= quantity_shipped - quantity_in_box) {
-      if (params.newValue < 0) {
+      if (params.newValue <= 0) {
         notification.error({
           message: 'ERROR',
           description: 'Enter a Valid Boxed Quantity',
@@ -141,17 +141,34 @@ export default class AddToShipmentModal extends Component {
   handleRowSelected = () => {
     const rows = this.gridApi.getSelectedRows();
 
-    const { remainingQuantityToBeBoxed } = this.state;
+    let deselectedRow = rows.find(row => row.quantity_in_box - row.quantity_shipped == 0)
 
-    let box_items = rows.map((row) => {
-      const { id, inbound_shipment_id, quantity_shipped, quantity_in_box } = row || {};
-      return {
-        inbound_shipment_item_id: id,
-        inbound_shipment_id,
-        quantity: remainingQuantityToBeBoxed ? remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box
-      }
-    });
-    this.setState({ box_items })
+    if (deselectedRow) {
+      const node = this.gridApi.getRowNode(deselectedRow?.id);
+      node.setSelected(false);
+      return;
+    }
+
+    let filteredRow = rows.filter((row) => row.quantity_in_box - row.quantity_shipped !== 0);
+    const { remainingQuantityToBeBoxed } = this.state;
+    if (filteredRow.length > 0) {
+      let box_items = filteredRow.map((row) => {
+        const { id, inbound_shipment_id, quantity_shipped, quantity_in_box } = row || {};
+        return {
+          inbound_shipment_item_id: id,
+          inbound_shipment_id,
+          quantity: remainingQuantityToBeBoxed ? remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box
+        }
+      });
+      this.setState({ box_items })
+    } else {
+      notification.error({
+        message: 'ERROR',
+        description: 'Please Select the Valid Shipment Items',
+        top: 65
+      })
+    }
+
   }
 
   addItemsToBox = (box_id) => {

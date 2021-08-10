@@ -30,7 +30,7 @@ class ItemsInBox extends Component {
     if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
       const quantity = Number(params.newValue);
       let matchedItem = inboundShipmentItems.filter((item) => item.id == data.inbound_shipment_item_id)
-      if (((matchedItem[0]?.quantity - matchedItem[0]?.quantity_in_box) - quantity) > 0) {
+      if (((matchedItem[0]?.quantity - matchedItem[0]?.quantity_in_box) - quantity) > 0 || quantity < matchedItem[0]?.quantity_in_box) {
         updateQuantity(id, quantity).then(({ updated }) => {
           if (updated) {
             getShipmentItems({ id: matchedItem[0]?.inbound_shipment_id })
@@ -38,7 +38,8 @@ class ItemsInBox extends Component {
         })
         data.quantity = quantity;
         return true;
-      } else {
+      }
+      else {
         notification.error({
           message: 'DELETE BOX',
           description: "Can't set quantity more than shipment quantity!",
@@ -147,7 +148,7 @@ class ItemsInBox extends Component {
         const { payload } = res || {};
         const { boxes } = payload || {};
         if (boxes.length > 0) {
-          setBoxId(boxes[0].id);
+          setBoxId(id);
           getBoxById();
         } else {
           clearData()
