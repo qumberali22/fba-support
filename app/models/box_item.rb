@@ -32,9 +32,4 @@ class BoxItem < ApplicationRecord
       hash[:quantity_in_box] = inbound_shipment_item&.quantity_shipped
     end
   end
-
-  def calculate_remaining_quantity
-    inbound_shipment_item.quantity_shipped - inbound_shipment_item.quantity_in_box
-  end
-
 end
