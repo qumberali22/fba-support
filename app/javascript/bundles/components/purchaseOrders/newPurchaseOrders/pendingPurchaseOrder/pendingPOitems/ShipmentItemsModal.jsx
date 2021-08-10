@@ -21,7 +21,7 @@ export default class AddToShipmentModal extends Component {
     const { data } = params || {}
     const { quantity_shipped, quantity_in_box, id } = data || {}
 
-    if (params.newValue != quantity_shipped - quantity_in_box && params.newValue <= quantity_shipped - quantity_in_box) {
+    if (params.newValue !== quantity_shipped - quantity_in_box && params.newValue <= quantity_shipped - quantity_in_box) {
       if (params.newValue <= 0) {
         notification.error({
           message: 'ERROR',
