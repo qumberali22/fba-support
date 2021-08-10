@@ -16,8 +16,6 @@ const { Group } = Input;
 const { Option } = Select
 library.add(faExclamationTriangle);
 
-let disableAddRemainingItemsButton = false;
-
 export default class AddToShipmentModal extends Component {
   state = {
     showCaseQuantity: true,
@@ -540,7 +538,10 @@ export default class AddToShipmentModal extends Component {
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name, case_packed } = pendingPoIndex || {};
     let emptyCasedItems = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
-
+    let totalRemaining = 0;
+    pendingPos?.forEach(({ quantity_available_for_shipment }) => {
+      totalRemaining = totalRemaining + quantity_available_for_shipment
+    });
 
     return (
       <div style={{ height: '100%' }}>
@@ -576,7 +577,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={(case_packed && emptyCasedItems.length > 0) || !inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
+              disabled={(case_packed && emptyCasedItems.length > 0) || !(totalRemaining > 0) || !inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>
