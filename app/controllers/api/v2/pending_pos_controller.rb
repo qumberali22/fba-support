@@ -272,7 +272,9 @@ class Api::V2::PendingPosController < ActionController::API
 
   def create_ship_plan
     pending_po = PendingPo.find_by(id: params[:id])
+    ((render json: {status: false, message: 'Pending Po is not valid.'}, status: 404);return) if pending_po.nil?
     ((render json: {status: false, message: 'Missing Parameters!'}, status: 422 );return) if params[:quantity].nil?
+    ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) unless params[:are_cases_required] == true || params[:are_cases_required] == false
     ((render json: {success: false, message: "No more quantity available for shipment!"}, status: 422);return) if pending_po.quantity_available_for_shipment <= 0
     qty = params[:quantity].to_i
     pending_po_index = pending_po.pending_po_index
@@ -314,13 +316,13 @@ class Api::V2::PendingPosController < ActionController::API
       }
       prep_details << prep_detail
     end
+    case_qty = params[:are_cases_required] ? pending_po.case_quantity : 1
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
-      quantity_in_case: 1
+      quantity_in_case: case_qty
     }
-    inbound_shipment_plan_request_item[:quantity_in_case] = pending_po.case_quantity if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
@@ -406,7 +408,7 @@ class Api::V2::PendingPosController < ActionController::API
           fnsku = item["member"]["FulfillmentNetworkSKU"]
           seller_sku = item["member"]["SellerSKU"]
           quantity = item["member"]["Quantity"].to_i
-          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity, pending_po_id: pending_po.id}
+          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity, case_qty: case_qty, pending_po_id: pending_po.id}
           plan_item = InboundShipplanItem.create(inbound_shipplan_item)
           unless sku.nil?
             sku.fnsku = fnsku

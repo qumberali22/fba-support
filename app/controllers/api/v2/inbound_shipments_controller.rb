@@ -901,7 +901,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       if by_ppo
         prepinstruction = item.pending_po.vendoritem.seller_sku.prepinstruction
         seller_sku = item.pending_po.vendoritem.sellersku
-        case_qty = 1
+        case_qty = item.case_qty
       else
         prepinstruction = item.outbound_shipment.vendoritem.seller_sku.prepinstruction
         seller_sku = item.outbound_shipment.vendoritem.sellersku

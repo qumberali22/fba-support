@@ -130,11 +130,15 @@ class InboundShipment < ApplicationRecord
         created_on_fba: created_on_fba,
         total_weight: total_weight,
         missing_weight_count: missing_weight_count,
-        box_count: pending_po_index&.case_packed ? calculate_boxes() : s_boxes.count,
-        remaining_qunatity_to_be_boxed: inbound_shipment_items.sum(&:calculate_remaining_quantity),
+        box_count: total_boxes_for_bulk_shipment(),
+        remaining_qunatity_to_be_boxed: pending_po_index&.case_packed ? 0 : inbound_shipment_items.sum(&:calculate_remaining_quantity),
         feed_status: feed_status,
         feed_message: feed_message
       }
+  end
+
+  def total_boxes_for_bulk_shipment
+    pending_po_index&.case_packed ? calculate_boxes() : s_boxes.count
   end
 
   def calculate_boxes
