@@ -14,22 +14,13 @@ class GraphDataService
 
   def self.generate(financials, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
     data_hash = create_data_hash
+    combined_hash = create_aggregated_hash
     return if financials.count.zero?
 
     financials_with_skus = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation)
     financials_with_sku_stats = financials_with_skus.group(:seller_sku_id).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
 
-    aggregated_data_hash = {
-      total_sale_costs: 0,
-      total_orders: 0,
-      total_sales: 0,
-      total_amazon_fees: 0,
-      total_promotions: 0,
-      total_other_finances: 0,
-      total_net_profit: 0,
-      total_gross_profit: 0,
-      total_units_sold: 0
-      }
+
 
     total_orders = 0
     (start_date..end_date).each do |date|
@@ -80,34 +71,16 @@ class GraphDataService
         add_data_attributes!(
           data_hash,
           date: date.strftime('%Q').to_i,
-          total_orders_by_fbm: total_orders_by_fbm,
-          total_orders_by_fba: total_orders_by_fba,
-
-          total_sale_amount_by_fbm: total_sale_amount_by_fbm,
-          total_sale_amount_by_fba: total_sale_amount_by_fba,
-
-          total_sale_cost_price_by_fbm: total_sale_cost_price_by_fbm,
-          total_sale_cost_price_by_fba: total_sale_cost_price_by_fba,
-
-          total_amazon_fee_by_fbm: total_amazon_fee_by_fbm.abs,
-          total_amazon_fee_by_fba: total_amazon_fee_by_fba.abs,
-
+          total_orders: total_orders_by_fbm + total_orders_by_fba,
+          total_sale_amount_by_fbm: total_sale_amount_by_fbm + total_sale_amount_by_fba,
+          total_sale_cost_price: total_sale_cost_price_by_fbm + total_sale_cost_price_by_fba,
+          total_amazon_fee: total_amazon_fee_by_fbm.abs + total_amazon_fee_by_fba.abs,
           total_taxes: financial_with_sku_stats.sum(&:total_taxes_sum).abs,
-
-          total_promotions_by_fbm: total_promotions_by_fbm.abs,
-          total_promotions_by_fba: total_promotions_by_fba.abs,
-
-          total_other_finances_by_fbm: total_other_finances_by_fbm.abs,
-          total_other_finances_by_fba: total_other_finances_by_fba.abs,
-
-          total_gross_profit_by_fbm: total_gross_profit_by_fbm,
-          total_gross_profit_by_fba: total_gross_profit_by_fba,
-
-          total_net_profit_by_fbm: total_net_profit_by_fbm,
-          total_net_profit_by_fba: total_net_profit_by_fba,
-
-          total_units_sold_by_fbm: total_units_sold_by_fbm,
-          total_units_sold_by_fba: total_units_sold_by_fba)
+          total_promotions: total_promotions_by_fbm.abs + total_promotions_by_fba.abs,
+          total_other_finances: total_other_finances_by_fbm.abs + total_other_finances_by_fba.abs,
+          total_gross_profit: total_gross_profit_by_fbm + total_gross_profit_by_fba,
+          total_net_profit: total_net_profit_by_fbm + total_net_profit_by_fba,
+          total_units_sold: total_units_sold_by_fbm + total_units_sold_by_fba)
       else
         add_data_attributes!(data_hash, date: date.strftime('%Q').to_i)
       end
@@ -143,59 +116,52 @@ class GraphDataService
 
   def self.create_data_hash
     {
-      total_orders_by_fbm:[],
-      total_orders_by_fba:[],
-      total_sale_amount_by_fbm: [],
-      total_sale_amount_by_fba: [],
-      total_sale_cost_price_by_fbm: [],
-      total_sale_cost_price_by_fba: [],
-      total_amazon_fee_by_fbm: [],
-      total_amazon_fee_by_fba: [],
+      total_orders:[],
+      total_sale_amount: [],
+      total_sale_cost_price: [],
+      total_amazon_fee: [],
       total_taxes: [],
-      total_promotions_by_fbm: [],
-      total_promotions_by_fba: [],
-      total_other_finances_by_fbm: [],
-      total_other_finances_by_fba: [],
-      total_gross_profit_by_fbm: [],
-      total_gross_profit_by_fba: [],
-      total_net_profit_by_fbm: [],
-      total_net_profit_by_fba: [],
-      total_units_sold_by_fbm: [],
-      total_units_sold_by_fba: []
+      total_promotions: [],
+      total_other_finances: [],
+      total_gross_profit: [],
+      total_net_profit: [],
+      total_units_sold: []
+    }
+  end
+
+  def self.create_aggregated_hash
+    {
+      total_sale_costs: 0,
+      total_orders: 0,
+      total_sales: 0,
+      total_amazon_fees: 0,
+      total_promotions: 0,
+      total_other_finances: 0,
+      total_net_profit: 0,
+      total_gross_profit: 0,
+      total_units_sold: 0
     }
   end
 
   def self.add_data_attributes!(data_hash,
                                 date:,
-                                total_orders_by_fbm: 0, total_orders_by_fba: 0,
-                                total_sale_amount_by_fbm: 0.0, total_sale_amount_by_fba: 0.0,
-                                total_sale_cost_price_by_fbm: 0.0, total_sale_cost_price_by_fba: 0.0,
-                                total_amazon_fee_by_fbm: 0.0, total_amazon_fee_by_fba: 0.0,
+                                total_orders: 0,
+                                total_sale_amount: 0.0,
+                                total_sale_cost_price: 0.0,
+                                total_amazon_fee: 0.0, total_amazon_fee: 0.0,
                                 total_taxes: 0.0,
-                                total_promotions_by_fbm: 0.0, total_promotions_by_fba: 0.0,
-                                total_other_finances_by_fbm: 0.0, total_other_finances_by_fba: 0.0,
-                                total_gross_profit_by_fbm: 0.0, total_gross_profit_by_fba: 0.0,
-                                total_net_profit_by_fbm: 0.0, total_net_profit_by_fba: 0.0,
-                                total_units_sold_by_fbm: 0.0, total_units_sold_by_fba: 0.0)
-    data_hash[:total_orders_by_fbm]                  << [date, total_orders_by_fbm]
-    data_hash[:total_orders_by_fba]                  << [date, total_orders_by_fba]
-    data_hash[:total_sale_amount_by_fbm]             << [date, total_sale_amount_by_fbm]
-    data_hash[:total_sale_amount_by_fba]             << [date, total_sale_amount_by_fba]
-    data_hash[:total_sale_cost_price_by_fbm]         << [date, total_sale_cost_price_by_fbm]
-    data_hash[:total_sale_cost_price_by_fba]         << [date, total_sale_cost_price_by_fba]
-    data_hash[:total_amazon_fee_by_fbm]              << [date, total_amazon_fee_by_fbm]
-    data_hash[:total_amazon_fee_by_fba]              << [date, total_amazon_fee_by_fba]
-    data_hash[:total_taxes]                          << [date, total_taxes]
-    data_hash[:total_promotions_by_fbm]              << [date, total_promotions_by_fbm]
-    data_hash[:total_promotions_by_fba]              << [date, total_promotions_by_fba]
-    data_hash[:total_other_finances_by_fbm]          << [date, total_other_finances_by_fbm]
-    data_hash[:total_other_finances_by_fba]          << [date, total_other_finances_by_fba]
-    data_hash[:total_gross_profit_by_fbm]            << [date, total_gross_profit_by_fbm.round(2)]
-    data_hash[:total_gross_profit_by_fba]            << [date, total_gross_profit_by_fba.round(2)]
-    data_hash[:total_net_profit_by_fbm]              << [date, total_net_profit_by_fbm.round(2)]
-    data_hash[:total_net_profit_by_fba]              << [date, total_net_profit_by_fba.round(2)]
-    data_hash[:total_units_sold_by_fbm]              << [date, total_units_sold_by_fbm]
-    data_hash[:total_units_sold_by_fba]              << [date, total_units_sold_by_fba]
+                                total_promotions: 0.0,
+                                total_other_finances: 0.0, total_gross_profit: 0.0, total_net_profit: 0.0, total_units_sold: 0.0)
+    data_hash[:total_orders]                  << [date, total_orders]
+    data_hash[:total_sale_amount]             << [date, total_sale_amount]
+    data_hash[:total_sale_cost_price]         << [date, total_sale_cost_price]
+    data_hash[:total_amazon_fee]              << [date, total_amazon_fee]
+    data_hash[:total_taxes]                   << [date, total_taxes]
+    data_hash[:total_promotions]              << [date, total_promotions]
+    data_hash[:total_other_finances]          << [date, total_other_finances]
+    data_hash[:total_gross_profit]            << [date, total_gross_profit.round(2)]
+    data_hash[:total_net_profit]              << [date, total_net_profit.round(2)]
+    data_hash[:total_units_sold]              << [date, total_units_sold]
   end
 
   private_class_method :create_data_hash, :add_data_attributes!
