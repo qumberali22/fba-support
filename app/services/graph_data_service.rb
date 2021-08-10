@@ -148,7 +148,7 @@ class GraphDataService
                                 total_orders: 0,
                                 total_sale_amount: 0.0,
                                 total_sale_cost_price: 0.0,
-                                total_amazon_fee: 0.0, total_amazon_fee: 0.0,
+                                total_amazon_fee: 0.0,
                                 total_taxes: 0.0,
                                 total_promotions: 0.0,
                                 total_other_finances: 0.0, total_gross_profit: 0.0, total_net_profit: 0.0, total_units_sold: 0.0)
