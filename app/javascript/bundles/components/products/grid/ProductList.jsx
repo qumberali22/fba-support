@@ -874,15 +874,17 @@ class Grid extends React.Component {
     const { setSortOptions, getProducts } = this.props;
     const { allInventory } = this.state;
     const sort = params.api.getSortModel();
-    let sortOptions = {};
-    if (sort.length > 0) {
-      sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
-      });
+    if(sort[0]) {
+      let sortOptions = {};
+      if (sort.length > 0) {
+        sort.forEach(({ colId, sort }) => {
+          sortOptions[colId] = sort
+        });
+      }
+  
+      setSortOptions(sortOptions);
+      getProducts(allInventory ? 'Affiliates' : null);
     }
-
-    setSortOptions(sortOptions);
-    getProducts(allInventory ? 'Affiliates' : null);
   }
 
   saveReorderQuantity = (value) => {
@@ -921,7 +923,7 @@ class Grid extends React.Component {
   }
 
   defaultColDef = {
-    singleClickEdit: true,
+  singleClickEdit: true,
     resizable: true,
     sortable: true
   }
@@ -933,7 +935,7 @@ class Grid extends React.Component {
 
     const daysOfSaleFilter = this.gridApi.getFilterInstance('days_of_sale');
     daysOfSaleFilter.setModel(30);
-    this.gridApi.filterManager.onFilterChanged();
+    // this.gridApi.filterManager.onFilterChanged();
 
     this.completeColumnsList = this.columnApi.getColumnState();
     this.renderGridForInventory();
