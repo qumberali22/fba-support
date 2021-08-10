@@ -19,6 +19,19 @@ class GraphDataService
     financials_with_skus = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation)
     financials_with_sku_stats = financials_with_skus.group(:seller_sku_id).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
 
+    aggregated_data_hash = {
+      total_sale_costs: 0,
+      total_orders: 0,
+      total_sales: 0,
+      total_amazon_fees: 0,
+      total_promotions: 0,
+      total_other_finances: 0,
+      total_net_profit: 0,
+      total_gross_profit: 0,
+      total_units_sold: 0
+      }
+
+    total_orders = 0
     (start_date..end_date).each do |date|
 
       financial_with_sku_stats = financials_with_sku_stats.select { |stats| stats.purchase_date.to_date == date }
@@ -30,41 +43,76 @@ class GraphDataService
 
         total_sale_cost_price_fulfilled_by_merchant = financial_with_sku_stats_by_fbm.sum(&:total_sale_cost_price)
         total_sale_cost_price_fulfilled_by_amazon = financial_with_sku_stats_by_fba.sum(&:total_sale_cost_price)
+        aggregated_data_hash[:total_sale_costs] += total_sale_cost_price_fulfilled_by_amazon + total_sale_cost_price_fulfilled_by_merchant
 
-        total_sale_cost_price = total_sale_cost_price_fulfilled_by_amazon + total_sale_cost_price_fulfilled_by_merchant
+        total_orders_by_fbm = financial_with_sku_stats_by_fbm.sum(&:total_orders_count)
+        total_orders_by_fba = financial_with_sku_stats_by_fba.sum(&:total_orders_count)
+        aggregated_data_hash[:total_orders] += total_orders_by_fbm + total_orders_by_fba
 
-        total_net_profit_by_fbm = (financial_with_sku_stats_by_fbm.sum(&:total_income_sum) - financial_with_sku_stats_by_fbm.sum(&:total_fee_sum).abs - total_sale_cost_price_fulfilled_by_merchant)
-        total_net_profit_by_fba = (financial_with_sku_stats_by_fba.sum(&:total_income_sum) - financial_with_sku_stats_by_fba.sum(&:total_fee_sum).abs - total_sale_cost_price_fulfilled_by_amazon)
-        total_gross_profit_by_fbm = (financial_with_sku_stats_by_fbm.sum(&:total_income_sum) - total_sale_cost_price_fulfilled_by_merchant)
-        total_gross_profit_by_fba = (financial_with_sku_stats_by_fba.sum(&:total_income_sum) - total_sale_cost_price_fulfilled_by_amazon)
+        total_sale_amount_by_fbm = financial_with_sku_stats_by_fbm.sum(&:total_income_sum)
+        total_sale_amount_by_fba = financial_with_sku_stats_by_fba.sum(&:total_income_sum)
+        aggregated_data_hash[:total_sales] += total_sale_amount_by_fbm + total_sale_amount_by_fba
+
+        total_amazon_fee_by_fbm = financial_with_sku_stats_by_fbm.sum(&:total_amazon_fee_sum)
+        total_amazon_fee_by_fba =  financial_with_sku_stats_by_fba.sum(&:total_amazon_fee_sum)
+        aggregated_data_hash[:total_amazon_fees] += total_amazon_fee_by_fbm + total_amazon_fee_by_fba
+
+        total_promotions_by_fbm =  financial_with_sku_stats_by_fbm.sum(&:total_promotions_sum)
+        total_promotions_by_fba =  financial_with_sku_stats_by_fba.sum(&:total_promotions_sum)
+        aggregated_data_hash[:total_promotions] += total_promotions_by_fbm + total_promotions_by_fba
+
+        total_other_finances_by_fbm = financial_with_sku_stats_by_fbm.sum(&:total_other_finances_sum)
+        total_other_finances_by_fba = financial_with_sku_stats_by_fba.sum(&:total_other_finances_sum)
+        aggregated_data_hash[:total_other_finances] += total_other_finances_by_fbm + total_other_finances_by_fba
+
+        total_net_profit_by_fbm = (total_sale_amount_by_fbm - financial_with_sku_stats_by_fbm.sum(&:total_fee_sum).abs - total_sale_cost_price_fulfilled_by_merchant)
+        total_net_profit_by_fba = (total_sale_amount_by_fba - financial_with_sku_stats_by_fba.sum(&:total_fee_sum).abs - total_sale_cost_price_fulfilled_by_amazon)
+        aggregated_data_hash[:total_net_profit] += total_net_profit_by_fbm + total_net_profit_by_fba
+
+        total_gross_profit_by_fbm = (total_sale_amount_by_fbm - total_sale_cost_price_fulfilled_by_merchant)
+        total_gross_profit_by_fba = (total_sale_amount_by_fba - total_sale_cost_price_fulfilled_by_amazon)
+        aggregated_data_hash[:total_gross_profit] +=  total_gross_profit_by_fbm + total_gross_profit_by_fba
+
+        total_units_sold_by_fbm = financial_with_sku_stats_by_fbm.sum(&:total_quantity_sum)
+        total_units_sold_by_fba = financial_with_sku_stats_by_fba.sum(&:total_quantity_sum)
+        aggregated_data_hash[:total_units_sold] += total_units_sold_by_fbm + total_units_sold_by_fba
 
         add_data_attributes!(
           data_hash,
           date: date.strftime('%Q').to_i,
-          total_orders_by_fbm: financial_with_sku_stats_by_fbm.sum(&:total_orders_count),
-          total_orders_by_fba: financial_with_sku_stats_by_fba.sum(&:total_orders_count),
-          total_sale_amount_by_fbm: financial_with_sku_stats_by_fbm.sum(&:total_income_sum),
-          total_sale_amount_by_fba: financial_with_sku_stats_by_fba.sum(&:total_income_sum),
+          total_orders_by_fbm: total_orders_by_fbm,
+          total_orders_by_fba: total_orders_by_fba,
+
+          total_sale_amount_by_fbm: total_sale_amount_by_fbm,
+          total_sale_amount_by_fba: total_sale_amount_by_fba,
+
           total_sale_cost_price_by_fbm: total_sale_cost_price_fulfilled_by_merchant,
           total_sale_cost_price_by_fba: total_sale_cost_price_fulfilled_by_amazon,
-          total_amazon_fee_by_fbm: financial_with_sku_stats_by_fbm.sum(&:total_amazon_fee_sum),
-          total_amazon_fee_by_fba: financial_with_sku_stats_by_fba.sum(&:total_amazon_fee_sum),
+
+          total_amazon_fee_by_fbm: total_amazon_fee_by_fbm,
+          total_amazon_fee_by_fba: total_net_profit_by_fbm,
+
           total_taxes: financial_with_sku_stats.sum(&:total_taxes_sum),
-          total_promotions_by_fbm: financial_with_sku_stats_by_fbm.sum(&:total_promotions_sum),
-          total_promotions_by_fba: financial_with_sku_stats_by_fba.sum(&:total_promotions_sum),
-          total_other_finances_by_fbm: financial_with_sku_stats_by_fbm.sum(&:total_other_finances_sum),
-          total_other_finances_by_fba: financial_with_sku_stats_by_fba.sum(&:total_other_finances_sum),
+
+          total_promotions_by_fbm: total_promotions_by_fbm,
+          total_promotions_by_fba: total_promotions_by_fba,
+
+          total_other_finances_by_fbm: total_other_finances_by_fbm,
+          total_other_finances_by_fba: total_other_finances_by_fba,
+
           total_gross_profit_by_fbm: total_gross_profit_by_fbm,
           total_gross_profit_by_fba: total_gross_profit_by_fba,
+
           total_net_profit_by_fbm: total_net_profit_by_fbm,
           total_net_profit_by_fba: total_net_profit_by_fba,
-          total_units_sold_by_fbm: financial_with_sku_stats_by_fbm.sum(&:total_quantity_sum),
-          total_units_sold_by_fba: financial_with_sku_stats_by_fba.sum(&:total_quantity_sum))
+
+          total_units_sold_by_fbm: total_units_sold_by_fbm,
+          total_units_sold_by_fba: total_units_sold_by_fba)
       else
         add_data_attributes!(data_hash, date: date.strftime('%Q').to_i)
       end
     end
-    data_hash
+    data_hash, aggregated_data_hash
   end
 
   def self.calculate_product_cost_for_merchant(skus, start_date, end_date, skip_from_calculation = false)
