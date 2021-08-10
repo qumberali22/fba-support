@@ -27,7 +27,6 @@ export default class AddToShipmentModal extends Component {
     addingMultipleItemsIntoShipment: false,
     isRecipientModalOpen: false,
     labelTypeOptions: ['Own', 'Amazon', 'Mix'],
-    // disableAddAllRemainingItemsButton: this.props.case_pack
     disableAddAllRemainingItemsButton: false,
     case_pack: false
   }
@@ -540,6 +539,8 @@ export default class AddToShipmentModal extends Component {
     const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
     const { inbound_shipments, id, po_code, po_name, case_packed } = pendingPoIndex || {};
+    let emptyCasedItems = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+
 
     return (
       <div style={{ height: '100%' }}>
@@ -575,8 +576,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={case_packed || !inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
-              // disabled={case_packed || this.state.disableAddAllRemainingItemsButton}
+              disabled={(case_packed && emptyCasedItems.length > 0) || !inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>

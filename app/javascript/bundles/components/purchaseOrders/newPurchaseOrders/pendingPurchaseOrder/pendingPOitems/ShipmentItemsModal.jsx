@@ -140,14 +140,15 @@ export default class AddToShipmentModal extends Component {
 
   handleRowSelected = () => {
     const rows = this.gridApi.getSelectedRows();
+
     const { remainingQuantityToBeBoxed } = this.state;
 
     let box_items = rows.map((row) => {
-      const { id, inbound_shipment_id } = row || {};
+      const { id, inbound_shipment_id, quantity_shipped, quantity_in_box } = row || {};
       return {
         inbound_shipment_item_id: id,
         inbound_shipment_id,
-        quantity: remainingQuantityToBeBoxed
+        quantity: remainingQuantityToBeBoxed ? remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box
       }
     });
     this.setState({ box_items })
