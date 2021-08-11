@@ -36,22 +36,32 @@ class CreatePlan extends Component {
     labelTypeOptions: ['SELLER LABEL', 'AMAZON LABEL ONLY', 'AMAZON LABEL PREFERRED']
   }
 
-  handleOnChange = ({ isSingleShipment, maxPlanQty }) => {
-    const { form } = this.props;
+  handleOnChange = ({ isSingleShipment, boxQty, looseQty }) => {
+    const { form, pendingPoItemsHash } = this.props;
     const { setFields } = form;
 
-    const qty = isSingleShipment ? 1 : maxPlanQty;
-    setFields({ looseQty: { value: qty } });
+    if (pendingPoItemsHash?.switchValue) {
+      const qty = isSingleShipment ? 1 : boxQty;
+      setFields({
+        numberOfBoxes: { value: qty }
+      });
+    } else {
+      const qty = isSingleShipment ? 1 : looseQty;
+      setFields({
+        looseQty: { value: qty }
+      });
+    }
 
     this.setState({ isSingleShipment });
   }
 
-  completeFormItems = (getFieldDecorator, boxQty, caseQty) => {
+  completeFormItems = (getFieldDecorator, boxQty, caseQty, options) => {
     const { isSingleShipment } = this.state;
+    const { setLableType } = this.props;
     return (
       <React.Fragment>
         <Form.Item label="Number of Box" {...formItemConfig}>
-          {getFieldDecorator('boxQty',
+          {getFieldDecorator('numberOfBoxes',
             {
               rules: [
                 { required: true, message: 'Enter Box Quantity' }
@@ -69,6 +79,72 @@ class CreatePlan extends Component {
         </Form.Item>
         <Form.Item label="Bundles in a Box" {...formItemConfig}>
           <Text>{caseQty}</Text>
+        </Form.Item>
+        <Form.Item label="Label Type" {...formItemConfig}>
+          {getFieldDecorator('labelType',
+            {
+              rules: [
+                { required: true, message: 'Select Label Types' }
+              ],
+            })(
+              <Select
+                getPopupContainer={trigger => trigger.parentNode}
+                style={{ width: '20rem', marginRight: '0.2rem' }}
+                placeholder="Labeling Type"
+                optionFilterProp="label"
+                allowClear
+                showSearch
+                onChange={(value) => setLableType(value)}
+              >
+                {options}
+              </Select>
+            )}
+        </Form.Item>
+      </React.Fragment>
+    )
+  }
+
+  looseFormItems = (getFieldDecorator, receivedQty, options) => {
+    const { isSingleShipment } = this.state;
+    const { setLableType } = this.props;
+    return (
+      <React.Fragment>
+        <Form.Item label="Enter No. Of Bundles" {...formItemConfig}>
+          {getFieldDecorator('looseQty',
+            {
+              rules: [
+                { required: true, message: 'Enter No. of Bundles' }
+              ],
+              initialValue: isSingleShipment ? 1 : receivedQty
+            })(
+              <InputNumber
+                min={1}
+                disabled={isSingleShipment}
+                max={receivedQty}
+                style={{ minWidth: '200px' }}
+                placeholder='Enter Quantity'
+              />
+            )}
+        </Form.Item>
+        <Form.Item label="Label Type" {...formItemConfig}>
+        {getFieldDecorator('labelType',
+          {
+            rules: [
+              { required: true, message: 'Select Label Types' }
+            ],
+          })(
+            <Select
+              getPopupContainer={trigger => trigger.parentNode}
+              style={{ width: '20rem', marginRight: '0.2rem' }}
+              placeholder="Labeling Type"
+              optionFilterProp="label"
+              allowClear
+              showSearch
+              onChange={(value) => setLableType(value)}
+            >
+              {options}
+            </Select>
+          )}
         </Form.Item>
       </React.Fragment>
     )
@@ -235,13 +311,20 @@ class CreatePlan extends Component {
       return (<Option key={index} value={type} label={type}>{type}</Option>)
     })
 
+    const caseQty = case_quantity / bundle_quantity;
+    const boxQty = order_quantity / case_quantity;
+
     return (
       <Fragment>
         <Form {...formItemLayout}>
           <Form.Item label="Shipment Type" {...formItemConfig}>
             {getFieldDecorator('isSingle')(
               <Switch
-                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, maxPlanQty: quantity_available_for_shipment })}
+                onChange={(isSingleShipment) => this.handleOnChange({
+                  isSingleShipment,
+                  boxQty,
+                  looseQty: quantity_available_for_shipment
+                })}
                 defaultChecked={isSingleShipment}
                 checkedChildren="Create Single"
                 unCheckedChildren="Create Multiple"
@@ -249,7 +332,14 @@ class CreatePlan extends Component {
               />
             )}
           </Form.Item>
+
           {
+            pendingPoItemsHash?.switchValue
+              ? this.completeFormItems(getFieldDecorator, boxQty, caseQty, options)
+              : this.looseFormItems(getFieldDecorator, quantity_available_for_shipment, options)
+          }
+
+          {/* {
             pendingPoItemsHash?.switchValue ?
               <div >
                 <Form.Item label="No. of Boxes" {...formItemConfig}>
@@ -348,7 +438,7 @@ class CreatePlan extends Component {
                 </Form.Item>
 
               </div>
-          }
+          } */}
 
           <Divider />
           <div style={{ textAlign: 'center', fontSize: 'large' }}>

@@ -316,7 +316,7 @@ class Api::V2::PendingPosController < ActionController::API
       }
       prep_details << prep_detail
     end
-    case_qty = params[:are_cases_required] ? pending_po.case_quantity : 1
+    case_qty = params[:are_cases_required] ? pending_po.case_quantity/pending_po.bundle_quantity : 1
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
       quantity: qty,

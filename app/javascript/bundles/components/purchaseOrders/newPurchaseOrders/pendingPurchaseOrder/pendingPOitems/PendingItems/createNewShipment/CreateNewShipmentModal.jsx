@@ -34,18 +34,23 @@ export default class CreateNewShipmentModal extends Component {
   };
 
   submitCreatePlan = () => {
-    const { getShipplan, selectedNode } = this.props;
+    const { getShipplan, pendingPoItemsHash, selectedNode } = this.props;
     const { CREATE_SHIPMENT } = stepTypes;
 
     const { data } = selectedNode;
-    const { id } = data || {};
+    const { id, bundle_quantity, case_quantity } = data || {};
     const { validateFieldsAndScroll } = this.currentForm;
+
+    const caseQty = Math.ceil(case_quantity / bundle_quantity);
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
+        const { looseQty, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax, bundlesInABox, labelType, numberOfBoxes } = values;
 
-        const { looseQty, isSingle, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax, bundlesInABox, labelType, numberOfBoxes } = values;
-        let qty = isSingle ? 1 : looseQty;
+        let qty = looseQty;
+        if (pendingPoItemsHash?.switchValue) {
+          qty = numberOfBoxes * caseQty
+        }
 
         const transportContent = {
           delivery_by_amazon: isDeliveredByAmazon,
@@ -59,7 +64,7 @@ export default class CreateNewShipmentModal extends Component {
 
         this.setState({ transportContent });
 
-        getShipplan({ id, qty, labelType, numberOfBoxes, bundlesInABox }).then(({ shipplan }) => {
+        getShipplan({ id, qty, labelType }).then(({ shipplan }) => {
           if (!shipplan) return;
           this.setState({ current: CREATE_SHIPMENT });
         });

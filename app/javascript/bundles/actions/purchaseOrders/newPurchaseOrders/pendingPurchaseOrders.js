@@ -156,9 +156,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 export const getShipplan = ({
   id,
   qty,
-  labelType,
-  numberOfBoxes,
-  bundlesInABox
+  labelType
 }) => (dispatch, getState) => {
 
   const finalized_label_type = labelType.replace(/\s+/g, "_")
@@ -166,14 +164,11 @@ export const getShipplan = ({
   const { switchValue, } = getState().pendingPurchaseOrders.pendingPoItemsHash;
 
   let data = {}
-
+  data['label_type'] = finalized_label_type
+  data['quantity'] = qty;
   if (switchValue) {
     data['are_cases_required'] = true;
-    data['label_type'] = finalized_label_type
-    data['quantity'] = (numberOfBoxes * bundlesInABox)
   } else {
-    data['label_type'] = finalized_label_type
-    data['quantity'] = qty
     data['are_cases_required'] = false;
   }
 
