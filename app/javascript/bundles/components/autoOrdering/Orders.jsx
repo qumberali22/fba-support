@@ -253,14 +253,14 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const walmartOrderTotal = round(data.price * data.quantity + data.tax + data.shipping, 2);
-        const amazonOrderTotal = round(data.supplierOrder?.cost *
+        const walmartOrderTotal = data.price * data.quantity + data.tax + data.shipping;
+        const amazonOrderTotal = data.supplierOrder?.cost *
           data.supplierOrder?.quantity +
           data.supplierOrder?.tax +
           data.supplierOrder?.shippingCost +
           data.supplierOrder?.promotions
-          , 2)
-          const profit = amazonOrderTotal - walmartOrderTotal;
+          
+          const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
           {(this.state.activeTab === "Processed") ?
@@ -618,29 +618,23 @@ class OrdersGrid extends React.Component {
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Supplier OrderId</h3>
-                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.amazonOrderId}</p>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.amazonOrderId || "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Qty</h3>
-                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.quantity}</p>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.quantity || "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Cost</h3>
-                    <p className="info-item-sub-heading" >${activeOrder.supplierOrder?.cost}</p>
+                    <p className="info-item-sub-heading" >${round(activeOrder.supplierOrder?.cost, 2) || "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Total</h3>
-                    <p className="info-item-sub-heading" >${ round(activeOrder.supplierOrder?.cost *
-                    activeOrder.supplierOrder?.quantity +
-                    activeOrder.supplierOrder?.tax +
-                    activeOrder.supplierOrder?.shippingCost +
-                    activeOrder.supplierOrder?.promotions
-                    , 2)
-                    }</p>
+                    <p className="info-item-sub-heading" >${round(activeOrder.supplierOrder?.orderTotal, 2) || "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Order Date</h3>
-                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder?.orderDate).toDateString()}</p>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder?.orderDate).toDateString() || "-"}</p>
                   </div>
                 </div>
               </div>
