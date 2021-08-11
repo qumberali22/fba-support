@@ -1225,15 +1225,6 @@ class Grid extends React.Component {
                   >
                     Recon. Excel
                   </Button>
-                  <Button
-                    disabled={!selectedRows || !selectedRows.length}
-                    key="grand-export-recon-data"
-                    icon="file-excel"
-                    type="primary"
-                    onClick={this.handleGrandTotalExportAsXslx}
-                  >
-                    Grand Total Report
-                  </Button>
                 </div>
               </div>
             ]}

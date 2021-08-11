@@ -9,7 +9,7 @@ export const getUsers = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates',
+    url: '/api/v2/affiliates/list_all_users',
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),

@@ -12,8 +12,9 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  aggregate_data: {},
-  graph_data: {}
+  combined_data: {},
+  graph_data: {},
+  skus_without_cost: 0
 };
 
 const sales = (state = initialState, action) => {
@@ -42,13 +43,10 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_GRAPH_DATA_SUCCESS': {
       const { data } = action.payload
-      const { graph_data, aggregate_data } = data;
-      
       return {
         ...state,
-        fetchingForGraphData: false,
-        graph_data,
-        aggregate_data
+        ...data,
+        fetchingForGraphData: false
       };
     }
     case 'GET_GRAPH_DATA_FAILED': {
