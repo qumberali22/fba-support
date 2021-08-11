@@ -29,6 +29,7 @@ class InboundShipplanItem < ApplicationRecord
       plan_id: inbound_shipplan.id,
       plan_shipment_id: inbound_shipplan.shipplan_id,
       ship_qty: ship_qty,
+      case_qty: case_qty,
       destination_fulfillment_center_id: inbound_shipplan.destination_fulfillment_center_id
     }
     end
