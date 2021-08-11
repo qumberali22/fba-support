@@ -709,7 +709,7 @@ class Grid extends React.Component {
     }
   }
 
-  createSalesListFromData = (aggregate_data) => {
+  createSalesListFromData = (combined_data) => {
 
     let salesList = [
       {
@@ -762,16 +762,16 @@ class Grid extends React.Component {
       },
     ];
 
-    Object.entries(aggregate_data).forEach(([key, value]) => {
+    Object.entries(combined_data).forEach(([key, value]) => {
 
       switch (key) {
-        case 'total_amazon_fee':
-        case 'total_amazon_fee_fulfilled_by_amazon':
-        case 'total_amazon_fee_fulfilled_by_merchant': {
+        case 'total_amazon_fees':
+        case 'total_amazon_fees_by_fba':
+        case 'total_amazon_fees_by_fbm': {
           let something = salesList[3];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
@@ -779,12 +779,12 @@ class Grid extends React.Component {
           break;
         }
         case 'total_gross_profit':
-        case 'total_gross_profit_fulfilled_by_amazon':
-        case 'total_gross_profit_fulfilled_by_merchant': {
+        case 'total_gross_profit_by_fba':
+        case 'total_gross_profit_by_fbm': {
           let something = salesList[6];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
@@ -792,12 +792,12 @@ class Grid extends React.Component {
           break;
         }
         case 'total_net_profit':
-        case 'total_net_profit_fulfilled_by_amazon':
-        case 'total_net_profit_fulfilled_by_merchant': {
+        case 'total_net_profit_by_fba':
+        case 'total_net_profit_by_fbm': {
           let something = salesList[7];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
@@ -805,12 +805,12 @@ class Grid extends React.Component {
           break;
         }
         case 'total_other_finances':
-        case 'total_other_finances_fulfilled_by_amazon':
-        case 'total_other_finances_fulfilled_by_merchant': {
+        case 'total_other_finances_by_fba':
+        case 'total_other_finances_by_fbm': {
           let something = salesList[5];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
@@ -818,38 +818,38 @@ class Grid extends React.Component {
           break;
         }
         case 'total_promotions':
-        case 'total_promotions_fulfilled_by_amazon':
-        case 'total_promotions_fulfilled_by_merchant': {
+        case 'total_promotions_by_fba':
+        case 'total_promotions_by_fbm': {
           let something = salesList[4];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
           }
           break;
         }
-        case 'total_sale_amount':
-        case 'total_sale_amount_fulfilled_by_amazon':
-        case 'total_sale_amount_fulfilled_by_merchant': {
+        case 'total_sales':
+        case 'total_sales_by_fba':
+        case 'total_sales_by_fbm': {
           let something = salesList[1];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
           }
           break;
         }
-        case 'total_sale_cost_price':
-        case 'total_sale_cost_price_fulfilled_by_amazon':
-        case 'total_sale_cost_price_fulfilled_by_merchant': {
+        case 'total_sale_costs':
+        case 'total_sale_costs_by_fba':
+        case 'total_sale_costs_by_fbm': {
           let something = salesList[2];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
@@ -857,12 +857,12 @@ class Grid extends React.Component {
           break;
         }
         case 'total_units_sold':
-        case 'total_units_sold_fulfilled_by_amazon':
-        case 'total_units_sold_fulfilled_by_merchant': {
+        case 'total_units_sold_by_fba':
+        case 'total_units_sold_by_fbm': {
           let something = salesList[0];
-          if (key.includes('fulfilled_by_amazon')) {
+          if (key.includes('fba')) {
             something.by_fba = value
-          } else if (key.includes('fulfilled_by_merchant')) {
+          } else if (key.includes('fbm')) {
             something.by_fbm = value
           } else {
             something.total = value
@@ -959,12 +959,12 @@ class Grid extends React.Component {
   ]
 
   render() {
-    const { fetchingForGrid, fetchingForGraphData, aggregate_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
+    const { fetchingForGrid, fetchingForGraphData, combined_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
 
     let salesList = [];
     let vendorNamesList = [];
-    if (aggregate_data && (!isEmpty(aggregate_data))) {
-      salesList = this.createSalesListFromData(aggregate_data);
+    if (combined_data && (!isEmpty(combined_data))) {
+      salesList = this.createSalesListFromData(combined_data);
     }
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({ id, name }) => {
