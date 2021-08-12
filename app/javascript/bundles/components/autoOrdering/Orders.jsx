@@ -590,7 +590,7 @@ class OrdersGrid extends React.Component {
                   </div>
                   <div>
                     <h3 className="info-item-heading">Order Date</h3>
-                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.orderDate).toDateString()}</p>
+                    <p className="info-item-sub-heading" >{new Date(activeOrder.order?.orderDate).toDateString() || ""}</p>
                   </div>
                   <div>
                     <h3 className="info-item-heading">Expected Ship Date</h3>
@@ -626,15 +626,15 @@ class OrdersGrid extends React.Component {
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Cost</h3>
-                    <p className="info-item-sub-heading" >${round(activeOrder.supplierOrder?.cost, 2) || "-"}</p>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.cost ? `$${round(activeOrder.supplierOrder?.cost, 2)}` : "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Total</h3>
-                    <p className="info-item-sub-heading" >${round(activeOrder.supplierOrder?.orderTotal, 2) || "-"}</p>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.orderTotal ? `$${round(activeOrder.supplierOrder?.orderTotal, 2)}` : "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Order Date</h3>
-                    <p className="info-item-sub-heading" >{new Date(activeOrder.supplierOrder?.orderDate).toDateString() || "-"}</p>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.orderDate? new Date(activeOrder.supplierOrder?.orderDate).toDateString() : "-"}</p>
                   </div>
                 </div>
               </div>
