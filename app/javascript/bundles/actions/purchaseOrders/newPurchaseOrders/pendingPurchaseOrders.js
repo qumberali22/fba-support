@@ -493,6 +493,7 @@ export const deleteGatedPo = ({ poId }) => (dispatch) => {
 export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
   dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
+
   return axios({
     method: 'PUT',
     url: `/api/v2/inbound_shipments/update_shipment_item_by_ppo`,
@@ -920,5 +921,12 @@ export const submitBoxContent = (inbound_shipment_id, are_cases_required) => (di
     });
     return dispatch({ type: 'SUBMIT_BOX_CONTENT_FAILED' })
 
+  })
+}
+
+export const updateNumberOfBoxes = (noOfBoxes) => (dispatch) => {
+  dispatch({
+    type: 'UPDATE_NO_OF_BOXES',
+    payload: { noOfBoxes }
   })
 }

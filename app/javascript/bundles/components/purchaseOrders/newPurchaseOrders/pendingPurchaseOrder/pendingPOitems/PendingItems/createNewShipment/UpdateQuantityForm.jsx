@@ -5,6 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 let ordered;
 let inShipped;
 let working;
+let totalMax = 0;
 class UpdateQuantity extends Component {
   state = {
     qtyToBeUpdated: 1
@@ -42,7 +43,7 @@ class UpdateQuantity extends Component {
             size='small'
             defaultValue={quantity_shipped}
             ref={(ref) => refvalue = ref}
-            onPressEnter={({ target: { value }}) => this.handleUpdateQty({
+            onPressEnter={({ target: { value } }) => this.handleUpdateQty({
               value,
               shipmentId: id,
               max
@@ -70,13 +71,69 @@ class UpdateQuantity extends Component {
           />
         );
       }
+    },
+    {
+      colId: 'noOfBoxes',
+      headerName: 'No. of Boxes',
+      width: 180,
+      field: 'quantity_shipped',
+      cellRendererFramework: ({ value, data }) => {
+        const { id, quantity_in_case } = data || {};
+
+        const workingQty = ordered - inShipped;
+        const max = workingQty + (value / quantity_in_case);
+        let refvalue = null;
+
+        return (
+          <Input
+            size='small'
+            defaultValue={Math.ceil(value / quantity_in_case)}
+            ref={(ref) => refvalue = ref}
+            onPressEnter={({ target: { value } }) => this.handleUpdateQty({
+              value: value,
+              shipmentId: id,
+              max
+            })}
+
+            style={{
+              width: '116px',
+              marginLeft: '-10px',
+              marginTop: '1px'
+            }}
+            suffix={
+              <Tooltip title='Update Quantity'>
+                <Button
+                  type='primary'
+                  style={{ marginRight: '-11px' }}
+                  size='small'
+                  icon='edit'
+                  onClick={() => this.handleUpdateQty({
+                    value: refvalue.state.value,
+                    shipmentId: id,
+                    max
+                  })}
+                />
+              </Tooltip>
+            }
+          />
+        );
+      }
+    },
+    {
+      colId: 'bundlesInaBox',
+      headerName: 'Bundles In Box',
+      width: 230,
+      cellRenderer: ({ data }) => {
+        const { quantity_in_case } = data || {};
+        return quantity_in_case ? quantity_in_case : 0
+      }
     }
   ];
 
   handleUpdateQty = ({ value, shipmentId, max }) => {
     const { updateShipmentQty, createBulkShipment, poItems, getPoIndex } = this.props;
     const { pendingPo } = createBulkShipment || {};
-    const { id } =  pendingPo || {};
+    const { id } = pendingPo || {};
 
     const { pendingPoIndex } = poItems || {}
     const { id: poIndexId } = pendingPoIndex || {};
@@ -106,8 +163,18 @@ class UpdateQuantity extends Component {
   }
 
   gridReady = (params) => {
+    const { pendingPoItemsHash } = this.props
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    [
+      { id: 'noOfBoxes', value: pendingPoItemsHash?.switchValue },
+      { id: 'bundlesInaBox', value: pendingPoItemsHash?.switchValue },
+      { id: 'loose_qty', value: !pendingPoItemsHash?.switchValue }
+    ].forEach(({ id, value }) => {
+      this.columnApi.setColumnVisible(id, value)
+
+    })
   }
 
   defaultColDef = {
@@ -118,26 +185,28 @@ class UpdateQuantity extends Component {
 
 
   render() {
-    const { createBulkShipment } = this.props;
-    const { pendingPo, fetching} = createBulkShipment || {};
-    const { inbound_shipment_items, quantity_available_for_shipment, in_shipment_quantity, bundle_quantity, order_quantity } = pendingPo || {};
-    
+    const { createBulkShipment, case_pack } = this.props;
+    const { pendingPo, fetching } = createBulkShipment || {};
+    const { inbound_shipment_items, quantity_available_for_shipment, in_shipment_quantity, bundle_quantity, order_quantity, case_quantity } = pendingPo || {};
 
-    ordered = order_quantity / bundle_quantity;
-    inShipped = in_shipment_quantity;
-    working = quantity_available_for_shipment;
+    ordered = case_pack ? (order_quantity / case_quantity) : order_quantity / bundle_quantity;
+    inShipped = case_pack ? (in_shipment_quantity / (case_quantity / bundle_quantity)) : in_shipment_quantity;
+    working = case_pack ? ((order_quantity / case_quantity) - (in_shipment_quantity / (case_quantity / bundle_quantity))) : quantity_available_for_shipment;
 
     const descriptionItems = [
       { title: 'Total Purchase', value: ordered },
       { title: 'Total In Shipment', value: inShipped },
       { title: 'Total Working', value: working }
     ]
-      .map(({ title, value }, key) => <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>);
+      .map(({ title, value }, key) => {
+        if (case_pack) title += " Box";
+        return <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>
+      });
     return (
       <Fragment>
         <Descriptions>{descriptionItems}</Descriptions>
         <Spin spinning={fetching} tip="Loading...">
-          <div className='ag-theme-balham' style={{ height: 'calc(100vh - 356px)'}}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100vh - 356px)' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}

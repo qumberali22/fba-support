@@ -27,10 +27,19 @@ class ItemsInBox extends Component {
     let isValueChanged = false;
     const { id } = data || {}
 
+    if (params.newValue <= 0) {
+      notification.error({
+        message: 'UPDATE QUANTITY',
+        description: 'Cannot update invalid quantity ',
+        top: 65
+      })
+      return isValueChanged;
+    }
     if (params.newValue && !isNaN(params.newValue) && !isEmpty(params.newValue) && !(params.newValue.trim() === "")) {
       const quantity = Number(params.newValue);
       let matchedItem = inboundShipmentItems.filter((item) => item.id == data.inbound_shipment_item_id)
-      if (((matchedItem[0]?.quantity - matchedItem[0]?.quantity_in_box) - quantity) > 0 || quantity < matchedItem[0]?.quantity_in_box) {
+
+      if (quantity <= params.oldValue + (matchedItem[0]?.quantity_shipped - matchedItem[0]?.quantity_in_box)) {
         updateQuantity(id, quantity).then(({ updated }) => {
           if (updated) {
             getShipmentItems({ id: matchedItem[0]?.inbound_shipment_id })
@@ -148,7 +157,9 @@ class ItemsInBox extends Component {
         const { payload } = res || {};
         const { boxes } = payload || {};
         if (boxes.length > 0) {
-          setBoxId(id);
+          console.log({ boxes })
+
+          setBoxId(boxes[0]?.id);
           getBoxById();
         } else {
           clearData()

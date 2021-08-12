@@ -171,7 +171,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def item_sku
-    inbound_shipment.user.seller_skus.find_by(sku: seller_sku)
+    inbound_shipment&.user&.seller_skus&.find_by(sku: seller_sku)
   end
 
   def sync_internal_storage_quantity

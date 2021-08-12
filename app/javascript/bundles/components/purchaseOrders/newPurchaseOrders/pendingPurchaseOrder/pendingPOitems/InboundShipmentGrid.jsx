@@ -177,6 +177,13 @@ export default class InboundShipmentGrid extends Component {
     sortable: false
   }
 
+  closeShipmentItemModal = () => {
+    const query = window.location.pathname.split("/");
+    const { getPoIndex } = this.props
+    this.setState({ isShipmentItemModalOpen: false, shipmentItemId: '' })
+    getPoIndex({ poIndexId: query[query.length - 1] })
+  }
+
   render() {
     const { poItems, getPoIndex } = this.props;
     const { pendingPoIndex, fetching } = poItems || {};
@@ -202,7 +209,7 @@ export default class InboundShipmentGrid extends Component {
                 reactNext={true}
                 onGridReady={this.gridReady}
                 rowSelection='multiple'
-                deltaRowDataMode={true}
+                deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
                 rowData={inbound_shipments}
@@ -221,7 +228,7 @@ export default class InboundShipmentGrid extends Component {
         <ShipmentItemsModal
           {...this.props}
           {...this.state}
-          onClose={() => this.setState({ isShipmentItemModalOpen: false, shipmentItemId: '' })}
+          onClose={() => this.closeShipmentItemModal()}
         />
       </div>
     );

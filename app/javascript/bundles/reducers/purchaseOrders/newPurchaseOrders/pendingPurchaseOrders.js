@@ -51,7 +51,8 @@ const initialState = {
   defaultSelectedBox: 0,
   pendingPoItemsHash: {
     switchValue: false,
-    labelling_type: ''
+    labelling_type: '',
+    noOfBoxes: 1
   }
 };
 
@@ -60,6 +61,16 @@ const pendingPurchaseOrders = (state = initialState, action) => {
 
     case 'SET_SWITCH_VALUE':
     case 'SET_LABEL_TYPE': {
+      return {
+        ...state,
+        pendingPoItemsHash: {
+          ...state.pendingPoItemsHash,
+          ...action.payload
+        }
+      }
+    }
+
+    case 'UPDATE_NO_OF_BOXES': {
       return {
         ...state,
         pendingPoItemsHash: {
