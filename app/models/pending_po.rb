@@ -21,6 +21,7 @@
 #  warehouse_invoiced_unit_cost :decimal(11, 2)   default(0.0)
 #  status_date                  :datetime
 #  status                       :integer          default("")
+#  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
 #  bundle_quantity              :integer
 #  case_quantity                :integer
@@ -30,7 +31,7 @@
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
-#  reimbursed                   :integer
+#  reimbursed                   :float(24)
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
 #  corrective_action            :text(65535)
@@ -51,6 +52,7 @@
 #  index_pending_pos_on_deleted_at           (deleted_at)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_invoice_number       (invoice_number)
+#  index_pending_pos_on_location_item_id     (location_item_id)
 #  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
@@ -77,7 +79,7 @@ class PendingPo < ApplicationRecord
   has_one :staging_inventory, as: :stageable
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
-  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}
+  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}, allow_blank: true
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
@@ -470,8 +472,12 @@ class PendingPo < ApplicationRecord
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
+  def shipped_to_amz_in_bundles
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(&:in_shipment_quantity)
+  end
+
   def shipped_to_amz_cost_in_units
-    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    shipped_to_amz_in_units.to_i * cost
   end
 
   def amz_received_quantity
@@ -480,6 +486,18 @@ class PendingPo < ApplicationRecord
 
   def amz_received_quantity_in_units
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
+  end
+
+  def missing_inventory_from_amz
+    amz_received_quantity - vendoritem&.seller_sku&.quantity_in_inventory.to_i - total_sold_in_bundle.to_i
+  end
+
+  def missing_inventory_from_amz_with_cost
+    missing_inventory_from_amz * bundle_cost
+  end
+
+  def missing_inventory_from_amz_with_sales_price
+    missing_inventory_from_amz * vendoritem&.seller_sku&.price
   end
 
   def total_sold_in_bundle
@@ -495,7 +513,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
+    amz_received_quantity_in_units.to_i * cost
   end
 
   def self.stats(ids)
@@ -558,18 +576,45 @@ class PendingPo < ApplicationRecord
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
-      "Amazon Credit" => reimbursed,
+      "Amazon Credit" => reimbursed.to_f,
       "order total" => order_cost,
       "invoice total" => quantity_on_invoice.to_f * cost,
       "received total" => warehouse_received_quantity_in_units * cost,
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
+      "prep fee" => total_prep_fee_for_recon,
+      "shipping fee" => total_shipping_fee_for_recon,
+      "amazon fee" => total_amazon_fee_for_recon,
       "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => vendoritem.seller_sku.inventory_cost,
-      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price,
+      "missing inventroy from amazon" => missing_inventory_from_amz,
+      "missing inventroy from amazon with cost" => missing_inventory_from_amz_with_cost,
+      "missing inventroy from amazon with sales price" => missing_inventory_from_amz_with_sales_price
     }
   end
 
+  def invoice_numbers_data
+    {
+      "invoice #" => invoice_number,
+      "total_order_quantity" => order_quantity,
+      "total_order_quantity_cost" => order_quantity * cost,
+      "total_quantity_received_in_warehouse" => warehouse_received_quantity_in_units,
+      "total_quantity_received_in_warehouse_cost" => warehouse_received_quantity_in_units * cost
+    }
+  end
+
+  def total_prep_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * prep_fee.to_f
+  end
+
+  def total_amazon_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+  end
+
+  def total_shipping_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * 0.3
+  end
 
 end

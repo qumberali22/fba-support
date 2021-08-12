@@ -19,6 +19,28 @@ class Api::V2::DistroChargesController < ActionController::API
     end
   end
 
+  def distro_history
+    params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
+    distro_histories = map_filters(params[:filters_hash]).order("distro_histories.created_at")
+    total_records = distro_histories.count
+    distro_histories = distro_histories.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
+    render json: {success: true, payment_history: distro_histories, total_records: total_records}, status: 200
+  end
+
+  def map_filters(filters_hash)
+    distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user])
+    return distro_histories if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "user_id"
+        distro_histories = distro_histories.where(users: {id: filter[:value]})
+      when "po_code"
+        distro_histories = distro_histories.where("pending_po_indices.po_code = ? or pending_po_indices.po_name = ? ", filter[:value], filter[:value])
+      end
+    end
+    distro_histories
+  end
+
   def list_cards
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
@@ -39,7 +61,7 @@ class Api::V2::DistroChargesController < ActionController::API
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
-
+      credit_used = 0.0
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
       distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
@@ -57,10 +79,10 @@ class Api::V2::DistroChargesController < ActionController::API
         @user.update(credit_amount: 0.0)
         amount = amount + credit.abs
       end
-      distro_history.amount = amount
+      distro_history.amount = params[:amount].to_f
       distro_history.credit_used = credit_used
       if amount <= 0
-        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
         ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
       end
@@ -81,7 +103,7 @@ class Api::V2::DistroChargesController < ActionController::API
       charge = send_request(url, 'post', payloads, {}, "distro", @user)
 
       if charge[:result]["status"] == "CAPTURED"
-        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
       end
 
@@ -95,9 +117,32 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def mark_as_charged
     ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:amount].blank?
-    @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f)
-    @pending_po_index.distro_histories.create(action_time: DateTime.now, credit: @pending_po_index.vendor.user.credit_amount, action_type: "charge", amount: params[:amount].to_f)
-    render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200
+    ((render json: {success: false, message: 'User credit has been updated recently, please reload and try again!'}, status: 422);return) unless @user.credit_amount.to_f == params[:credit].to_f
+
+    credit_used = 0.0
+    credit_before = @user.credit_amount.to_f
+    credit = @user.credit_amount.to_f
+    amount = params[:amount].to_f
+    if credit > 0.0
+      if credit >= amount
+        @user.credit_amount = (credit - amount)
+        credit_used = amount
+        amount = 0
+      else
+        @user.credit_amount = 0.0
+        amount = amount - credit
+        credit_used = credit
+      end
+    else
+      @user.credit_amount = 0.0
+      amount = amount + credit.abs
+    end
+    @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
+    if @pending_po_index.save
+      @user.save
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
+    end
+    render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
 
   private

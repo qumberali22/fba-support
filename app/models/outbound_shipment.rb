@@ -318,7 +318,7 @@ class OutboundShipment < ApplicationRecord
     work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
     if on_create_box_status == "Complete" && loose_box && (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
       per_uniq_cost = cost/(box_qty * case_qty)
-      work_orders.last.update(loose_box: false, box_qty: original_work_order.box_qty, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order.box_qty * original_work_order.case_qty)))
+      work_orders.last.update(loose_box: false, box_qty: original_work_order&.box_qty.to_i, case_qty: original_work_order&.case_qty, cost: (per_uniq_cost * (original_work_order&.box_qty.to_i * original_work_order&.case_qty)))
     end
   end
 
@@ -499,19 +499,25 @@ class OutboundShipment < ApplicationRecord
       "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
       "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
       "Vendor Credit" => workable.vendor_credit,
-      "Amazon Credit" => workable.reimbursed,
+      "Amazon Credit" => workable.reimbursed.to_f,
       "order total" => workable.order_cost,
       "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
       "received total" => received_quantity_in_units * workable.cost,
       "shipped total" => shipped_to_amazon_in_units * workable.cost,
       "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
       "Storage total" => workable.quantity_in_storage * workable.cost,
+      "prep fee" => workable&.total_prep_fee_for_recon,
+      "shipping fee" => workable&.total_shipping_fee_for_recon,
+      "amazon fee" => workable&.total_amazon_fee_for_recon,
       "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => workable.vendoritem.seller_sku.inventory_cost,
       "total inventory with sales_price" => workable.vendoritem.seller_sku.inventory_price,
       "total sold in bundle" => sold_quantity,
       "total sold cost" => sold_quantity * ppo_bundle_quantity.to_i * workable&.cost.to_f,
-      "total sales amount" => sold_quantity * ppo_bundle_quantity * workable&.vendoritem&.seller_sku&.price.to_f
+      "total sales amount" => sold_quantity * workable&.vendoritem&.seller_sku&.price.to_f,
+      "missing inventroy from amazon" => workable&.missing_inventory_from_amz,
+      "missing inventroy from amazon with cost" => workable&.missing_inventory_from_amz_with_cost,
+      "missing inventroy from amazon with sales price" => workable&.missing_inventory_from_amz_with_sales_price
     }
   end
 

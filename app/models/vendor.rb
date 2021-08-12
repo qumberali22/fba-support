@@ -2,41 +2,50 @@
 #
 # Table name: vendors
 #
-#  id                 :integer          not null, primary key
-#  name               :string(255)
-#  addressline1       :string(255)
-#  addressline2       :string(255)
-#  city               :string(255)
-#  zipcode            :string(255)
-#  state              :string(255)
-#  account_number     :string(255)
-#  contact            :string(255)
-#  title              :string(255)
-#  phone              :string(255)
-#  email              :string(255)
-#  website            :string(255)
-#  dropship           :boolean
-#  crossdock          :boolean
-#  login              :string(255)
-#  password           :string(255)
-#  ref_name           :string(255)
-#  ref_title          :string(255)
-#  ref_phone          :string(255)
-#  ref_email          :string(255)
-#  ref_fax            :string(255)
-#  ship_fba           :string(255)
-#  ship_ltl           :string(255)
-#  sticker_unit       :string(255)
-#  ship_tier          :string(255)
-#  tier_price         :string(255)
-#  cc_tran            :string(255)
-#  leadtime           :integer          default(14)
-#  user_id            :integer
-#  vendor_category_id :integer
-#  inactive           :boolean          default(FALSE)
-#  supplier_prefix    :string(255)      default("")
-#  po_refresh_at      :datetime
-#  file_as_po_name    :string(255)
+#  id                        :integer          not null, primary key
+#  name                      :string(255)
+#  addressline1              :string(255)
+#  addressline2              :string(255)
+#  city                      :string(255)
+#  zipcode                   :string(255)
+#  state                     :string(255)
+#  account_number            :string(255)
+#  contact                   :string(255)
+#  title                     :string(255)
+#  phone                     :string(255)
+#  email                     :string(255)
+#  website                   :string(255)
+#  dropship                  :boolean
+#  crossdock                 :boolean
+#  login                     :string(255)
+#  password                  :string(255)
+#  ref_name                  :string(255)
+#  ref_title                 :string(255)
+#  ref_phone                 :string(255)
+#  ref_email                 :string(255)
+#  ref_fax                   :string(255)
+#  ship_fba                  :string(255)
+#  ship_ltl                  :string(255)
+#  sticker_unit              :string(255)
+#  ship_tier                 :string(255)
+#  tier_price                :string(255)
+#  cc_tran                   :string(255)
+#  leadtime                  :integer          default(14)
+#  user_id                   :integer
+#  vendor_category_id        :integer
+#  inactive                  :boolean          default(FALSE)
+#  supplier_prefix           :string(255)      default("")
+#  po_refresh_at             :datetime
+#  file_as_po_name           :string(255)
+#  po_order_skus_info        :integer
+#  auto_po_order_skus_info   :integer
+#  po_order_qty_info         :integer
+#  auto_po_order_qty_info    :integer
+#  po_order_costs_info       :float(24)
+#  auto_po_order_costs_info  :float(24)
+#  po_order_profit_info      :float(24)
+#  auto_po_order_profit_info :float(24)
+#  account_status            :string(255)
 #
 # Indexes
 #
@@ -113,6 +122,10 @@ class Vendor < ApplicationRecord
         hash[:warehouse_vendor] = warehouse_vendor
       end
     end
+  end
+
+  def total_pending_po_indices
+    pending_po_indices.count
   end
 
   def po_code_by_vendor

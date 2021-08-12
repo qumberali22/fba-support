@@ -63,6 +63,7 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
@@ -75,15 +76,14 @@
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
 #  users_data                       :text(65535)
+#  with_new_qb_account              :boolean          default(FALSE)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
-#  with_new_qb_account              :boolean          default(FALSE)
-#  walmart_key_valid                :boolean          default(FALSE)
-#  auto_ordering_auth_token         :string(255)
-#  allow_editing_of_costs           :boolean          default(TRUE)
 #  profit_percentage                :integer          default(30)
 #  informed_marketplace_id          :string(255)
 #  informed_api_key_flag            :boolean          default(FALSE)
+#  walmart_key_valid                :boolean          default(FALSE)
+#  auto_ordering_auth_token         :string(255)
 #
 # Indexes
 #
@@ -178,8 +178,10 @@ class User < ApplicationRecord
 
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
-  before_update :manage_mws_credentials
+  
   before_update :update_auto_ordering_auth_token
+  before_update :manage_mws_credentials, if: [:seller_id_changed?, :mws_access_token_changed?]
+  before_update :manage_walmart_credentials
   before_update :manage_walmart_informed_service
 
 
@@ -779,6 +781,36 @@ class User < ApplicationRecord
     end
   end
   
+  def manage_walmart_credentials
+    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+      if check_walmart_credentials?
+        return true
+      else
+        update_columns(walmart_consumer_key: nil, walmart_secret_key: nil)
+      end
+    else
+      return true
+    end
+  end
+
+  def check_walmart_credentials?
+    payload = {
+      account_title: account_title_for_lister,
+      walmart_public_key: walmart_consumer_key,
+      walmart_secret_key: walmart_secret_key,
+      user_id: id,
+      email: email
+    }
+    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/validate_credentials", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+    puts response.parsed_response
+    if response.parsed_response["success"]
+      return true
+    else
+      errors.add(:base, response.parsed_response["message"])
+      return false
+    end
+  end
+
   def manage_walmart_informed_service
     if informed_marketplace_id_changed? || informed_api_key_flag_changed?
       payload = {

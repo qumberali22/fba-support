@@ -63,6 +63,7 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
+#  allow_editing_of_costs           :boolean          default(TRUE)
 #  lms_student_id                   :integer
 #  is_walmart_plus_account          :boolean          default(FALSE)
 #  qb_customer_id                   :string(255)
@@ -75,13 +76,14 @@
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
 #  users_data                       :text(65535)
+#  with_new_qb_account              :boolean          default(FALSE)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
-#  with_new_qb_account              :boolean          default(FALSE)
+#  profit_percentage                :integer          default(30)
+#  informed_marketplace_id          :string(255)
+#  informed_api_key_flag            :boolean          default(FALSE)
 #  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
-#  allow_editing_of_costs           :boolean          default(TRUE)
-#  profit_percentage                :integer          default(30)
 #
 # Indexes
 #

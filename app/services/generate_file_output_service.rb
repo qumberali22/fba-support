@@ -210,14 +210,14 @@ class GenerateFileOutputService
           "Total Recieved Units": pending_po_index.total_warehouse_received_quantity_in_units,
           "Total Recieved Bundle": pending_po_index.total_warehouse_received_quantity,
           "Total Recieved Amount": pending_po_index.warehouse_received_cost_in_units,
-          "Total Shipped Units": pending_po_index.total_shipped_pack_to_amz_in_units,
-          "Total Shipped Bundle": pending_po_index.total_shipped_pack_to_amz,
-          "Shipped Total": pending_po_index.total_shipped_pack_to_amz_cost_in_units,
+          "Total Shipped Units": pending_po_index.total_shipped_to_amz_in_units,
+          "Total Shipped Bundle": pending_po_index.total_shipped_to_amz_in_bundles,
+          "Shipped Total": pending_po_index.total_shipped_to_amz_cost,
           "Total RECEIVED Units @ AMAZON": pending_po_index.total_amz_received_quantity_in_units,
           "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
           "Amazon Total": pending_po_index.amz_received_cost_in_units,
           "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
-          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_i },
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_f },
           "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit }
         }.values), types: [nil, :string]
       end
@@ -230,7 +230,10 @@ class GenerateFileOutputService
                  "Total Recieved Bundle", "Total Recieved Amount", "Total Shipped Units", "Total Shipped Bundle",
                  "Shipped Total", "Total RECEIVED Units @ AMAZON", "Total RECEIVED Bundles @ AMAZON", "Amazon Total",
                  "SHIPMENTS", "Amazon Credit", "Vendor Credit", "Total Inventory in Bundle", "Total Inventory Cost",
-                 "Total Inventory with Sales Price", "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount"]
+                 "Total Inventory with Sales Price", "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount",
+                 "Missing Inventroy From Amazon", "Missing Inventroy From Amazon with cost",
+                 "Missing Inventroy From Amazon with sales price", "Amazon Fee",
+                 "Shipping Fee", "Prep Fee"]
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
       header_row.cells.each_with_index do |header_cell, header_cell_index|
@@ -259,22 +262,27 @@ class GenerateFileOutputService
           "Total Recieved Units": pending_po_index.total_warehouse_received_quantity_in_units,
           "Total Recieved Bundle": pending_po_index.total_warehouse_received_quantity,
           "Total Recieved Amount": pending_po_index.warehouse_received_cost_in_units,
-          "Total Shipped Units": pending_po_index.total_shipped_pack_to_amz_in_units,
-          "Total Shipped Bundle": pending_po_index.total_shipped_pack_to_amz,
-          "Shipped Total": pending_po_index.total_shipped_pack_to_amz_cost_in_units,
+          "Total Shipped Units": pending_po_index.total_shipped_to_amz_in_units,
+          "Total Shipped Bundle": pending_po_index.total_shipped_to_amz_in_bundles,
+          "Shipped Total": pending_po_index.total_shipped_to_amz_cost,
           "Total RECEIVED Units @ AMAZON": pending_po_index.total_amz_received_quantity_in_units,
           "Total RECEIVED Bundles @ AMAZON": pending_po_index.total_amz_received_quantity,
           "Amazon Total": pending_po_index.amz_received_cost_in_units,
           "SHIPMENTS": pending_po_index.shipment_ids.presence || "N/A",
-          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_i },
+          "Amazon Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.reimbursed.to_f },
           "Vendor Credit": pending_po_index.pending_pos.sum{ |pending_po| pending_po.vendor_credit },
           "Total Inventory in Bundle": pending_po_index.total_inventory_in_bundle,
-          "Total Inventory Cost": pending_po_index.total_inventory_cost,
-          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price,
-
+          "Total Inventory Cost": pending_po_index.total_inventory_cost.round(2),
+          "Total Inventory with Sales Price": pending_po_index.total_inventory_with_sales_price.round(2),
           "Total Sold in Bundles": pending_po_index.total_sold,
-          "Total Sold Cost": pending_po_index.total_sold_cost,
-          "Total Sales Amount": pending_po_index.total_sales_amount
+          "Total Sold Cost": pending_po_index.total_sold_cost.round(2),
+          "Total Sales Amount": pending_po_index.total_sales_amount.round(2),
+          "Missing Inventroy From Amazon": pending_po_index.total_missing_inventory_from_amz,
+          "Missing Inventroy From Amazon with cost": pending_po_index.total_missing_inventory_from_amz_cost.round(2),
+          "Missing Inventroy From Amazon with sales price": pending_po_index.total_missing_inventory_from_amz_sales_price.round(2),
+          "Amazon Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_amazon_fee_for_recon }.round(2),
+          "Shipping Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_shipping_fee_for_recon }.round(2),
+          "Prep Fee": pending_po_index.pending_pos.sum{ |pending_po| pending_po.total_prep_fee_for_recon }.round(2),
         }.values), types: [nil, :string]
       end
     end
@@ -374,7 +382,7 @@ class GenerateFileOutputService
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => (sub_item.first["CREDIT CHARGE"] if group_index == 0),
+        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],
@@ -426,7 +434,10 @@ class GenerateFileOutputService
       work_book.styles.fonts.first.name = 'Calibri'
       headers = PendingPo::HEADERS_FOR_RECON + ["Total Inventory in Bundle",
         "Total Inventory Cost", "Total Inventory with Sales Price",
-        "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount"]
+        "Total Sold in Bundles", "Total Sold Cost", "Total Sales Amount",
+        "Missing Inventroy From Amazon", "Missing Inventroy From Amazon with cost",
+        "Missing Inventroy From Amazon with sales price", "Amazon Fee",
+        "Shipping Fee", "Prep Fee"]
 
       header_row = sheet.add_row headers, height: 50, b: true, sz: 10, a: true
 
@@ -447,7 +458,7 @@ class GenerateFileOutputService
         row = sheet.add_row ({
         "SKU Status" => sub_item.first["SKU Status"],
         "INVOICE NUMBER" => sub_item.first["INVOICE NUMBER"],
-        "CREDIT CHARGE" => (sub_item.first["CREDIT CHARGE"] if group_index == 0),
+        "CREDIT CHARGE" => sub_item.first["CREDIT CHARGE"],
         "Date" => sub_item.first["Date"],
         "PO#" => sub_item.first["PO#"],
         "Vendor" => sub_item.first["Vendor"],
@@ -495,8 +506,14 @@ class GenerateFileOutputService
         "Total Inventory Cost" => sub_item.sum{|item| item["total inventory cost"]},
         "Total Inventory with Sales Price" => sub_item.sum{|item| item["total inventory with sales_price"]},
         "Total Sold in Bundles" => sub_item.sum{|item| item["total sold in bundle"]},
-        "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]},
-        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]}
+        "Total Sold Cost" => sub_item.sum{|item| item["total sold cost"]}.round(2),
+        "Total Sales Amount" => sub_item.sum{|item| item["total sales amount"]}.round(2),
+        "Missing Inventroy From Amazon": sub_item.first["missing inventroy from amazon"],
+        "Missing Inventroy From Amazon with cost": sub_item.first["missing inventroy from amazon with cost"].round(2),
+        "Missing Inventroy From Amazon with sales price": sub_item.first["missing inventroy from amazon with sales price"].round(2),
+        "Amazon Fee" => sub_item.first["amazon fee"].round(2),
+        "Shipping Fee" => sub_item.first["shipping fee"].round(2),
+        "Prep Fee" => sub_item.first["prep fee"].round(2)
       }.values), types: [nil, :string]
       end
     end
@@ -542,6 +559,7 @@ class GenerateFileOutputService
 
   def self.parse_po_information_ppoi_base(final_data)
     final_data.each do |data_set|
+      data_set.delete("id")
       ppoi = PendingPoIndex.find_by_id(data_set["pending_po_index_id"])
       ppoi_detail_data(ppoi, data_set)
     end
@@ -551,28 +569,30 @@ class GenerateFileOutputService
   def self.ppoi_detail_data(ppoi, data_set)
     pos = ppoi.pending_pos.includes(:pending_po_index, vendoritem: [vendor: :user]).includes(work_orders: [inbound_shipment_item: [shipment_invoice_items: :shipment_invoice]])
     detail_data(pos, data_set)
-    data_set["pending_po_index_id"] = ppoi&.id
-    data_set["fulfilled_to_work_order"] = ppoi&.fulfilled_to_work_order
-    data_set["charged"] = ppoi&.charged
-    data_set["charged_amount"] = ppoi&.charged_amount
-    data_set["charged_by_card"] = ppoi&.charged_by_card
-    data_set["credit_used"] = ppoi&.credit_used
-    data_set["credit_issued"] = ppoi&.credit_issued
-    data_set["warehouse_received_amount"] = ppoi&.warehouse_received_amount
-    data_set["pending_status"] = ppoi&.pending_status
-    data_set["charged_at"] = ppoi&.charged_at
-    data_set["sales_confirmation_sent_at"] = ppoi&.sales_confirmation_sent_at
-    data_set["invoice_approved_at"] = ppoi&.invoice_approved_at
-    data_set["invoice_urls"] = ppoi&.invoice_urls
+    data_set["pending_po_index_id"] = ppoi.id
+    data_set["fulfilled_to_work_order"] = ppoi.fulfilled_to_work_order
+    data_set["charged"] = ppoi.charged
+    data_set["charged_amount"] = ppoi.charged_amount
+    data_set["charged_by_card"] = ppoi.charged_by_card
+    data_set["credit_used"] = ppoi.credit_used
+    data_set["credit_issued"] = ppoi.credit_issued
+    data_set["warehouse_received_amount"] = ppoi.warehouse_received_amount
+    data_set["pending_status"] = ppoi.pending_status
+    data_set["charged_at"] = ppoi.charged_at
+    data_set["sales_confirmation_sent_at"] = ppoi.sales_confirmation_sent_at
+    data_set["invoice_approved_at"] = ppoi.invoice_approved_at
+    data_set["invoice_urls"] = ppoi.invoice_urls
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
-    data_set["is_credit_added"] = ppoi&.is_credit_added
-    data_set["is_skip_surcharge"] = ppoi&.is_skip_surcharge
-    data_set["ship_to"] = ppoi&.company_address
-    data_set["ship_to_addresses"] = ppoi&.current_ship_to_addresses(ppoi.vendor.user)
-    data_set["vendor"] = ppoi&.vendor
-    data_set["user"] = ppoi&.vendor&.user
-    data_set["pending_pos"] = ppoi&.pending_pos.as_json({ all_info: true})
+    data_set["is_credit_added"] = ppoi.is_credit_added
+    data_set["is_skip_surcharge"] = ppoi.is_skip_surcharge
+    company_address = ppoi.company_address
+    data_set["ship_to"] = {id: company_address&.id, title: company_address&.title}
+    vendor = ppoi.vendor
+    user = vendor.user
+    data_set["ship_to_addresses"] = ppoi.current_ship_to_addresses(user).map { |address| {id: address["id"], title: address["title"]} }
+    data_set["vendor"] = {id: vendor.id, name: vendor.name}
+    data_set["user"] = {id: user.id, name: user.full_name, company: user.company&.name, credit_amount: user.credit_amount, distro_stripe_id: user.distro_stripe_id }
     data_set
   end
 

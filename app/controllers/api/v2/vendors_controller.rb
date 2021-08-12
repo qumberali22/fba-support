@@ -16,7 +16,7 @@ class Api::V2::VendorsController < ActionController::API
     render json: {
       success: true,
       vendors: @vendors.page(params[:page]).per(params[:per]).as_json(
-        methods: [:addresses]
+        methods: %i[addresses total_pending_po_indices]
       ),
       total_records: @vendors.count,
       categories: @categories
@@ -89,6 +89,19 @@ class Api::V2::VendorsController < ActionController::API
     }
   end
 
+  def checking_po_code
+    vendor = Vendor.find(params[:id])
+    ((render json: {success: false, message: "Vendor does not exist!"}, status: 404);return) unless vendor
+    pending_po_index = PendingPoIndex.find_by_po_code(params[:po_code]) || PendingPoIndex.find_by_po_name(params[:po_code])
+    ((render json: {success: true, tag: "New PO"}, status: 200);return) unless pending_po_index
+
+    if pending_po_index && pending_po_index.vendor.id != vendor.id
+      ((render json: {success: false, tag: "Existing PO:", message: "This PO # belongs to different vendor, you can only add to existing pending PO of same vendor"}, status: 422);return)
+    else
+      ((render json: {success: true, tag: "Existing PO"}, status: 200);return)
+    end
+  end
+
   private
 
   def vendor_params
@@ -97,6 +110,7 @@ class Api::V2::VendorsController < ActionController::API
       :name,
       :account_number,
       :contact,
+      :account_status,
       :title,
       :phone,
       :email,
@@ -137,6 +151,7 @@ class Api::V2::VendorsController < ActionController::API
     format_filters
     filters.each do |filter|
       @vendors = @vendors.where("lower(name) LIKE :search_term", search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+      @vendors = @vendors.where(account_status: filter[:value]) if (filter[:field] == "account_status" and filter[:value].present?)
     end
   end
 

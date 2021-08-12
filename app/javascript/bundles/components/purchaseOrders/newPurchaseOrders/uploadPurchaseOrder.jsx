@@ -72,6 +72,7 @@ class Grid extends React.Component {
         ...obj
       };
     });
+
     const { name: fileName } = fileList[0] || {};
     return (
       <div>
@@ -82,8 +83,8 @@ class Grid extends React.Component {
           destroyOnClose={true}
           maskClosable={false}
           closable={false}
-          okText='Yes'
-          cancelText='No'
+          okText='Continue'
+          cancelText='Go Back'
           onOk={this.uploadPoFileWithOnlyValidItems}
           onCancel={() => this.setState({ showModalForInvalidUploadedItems: false })}>
           <div>
@@ -321,7 +322,7 @@ class Grid extends React.Component {
     const invalidItem = {};
     let parsedValue = value;
 
-    if (actualKey === 'identityColumn') {
+    if (actualKey === 'identityColumn' || actualKey === 'vendorUpc') {
       value = trim(value);
       value = trim(value, '\\t');
       value = value.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
@@ -335,12 +336,17 @@ class Grid extends React.Component {
     else if (actualKey === 'identityColumn' && identityType === 'upc' && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
-      invalidItem.reason = 'UPC must always be a 12-digit bar code';
+      invalidItem.reason = 'The following UPC is not 12 digit format.';
     }
     else if (actualKey === 'upc' && value && (!(/^[0-9]{12}$/.test(value)))) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
-      invalidItem.reason = 'UPC must always be a 12-digit bar code';
+      invalidItem.reason = 'The following UPC is not 12 digit format.';
+    }
+    else if (actualKey === 'vendorUpc' && value && (!(/^[0-9]{1,12}$/.test(value)))) {
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = actualKey;
+      invalidItem.reason = 'The following Vendor UPC is not 12-digit format.';
     }
     else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof (value) === 'string') {
       parsedValue = value.replace(/[$]/g, "");
