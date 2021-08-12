@@ -199,7 +199,11 @@ class ProfitableMatchesGrid extends Component {
           return <div>
             <Tag color="#52c41a">Approved</Tag>
           </div>
-        } else {
+        } else if (status == "APPROVED BY SYSTEM") {
+          return <div>
+            <Tag color="#52c41a">APPROVED BY SYSTEM</Tag>
+          </div>
+        }else {
           return <div>
             <Tag color="#FF4848">Disapproved</Tag>
           </div>
