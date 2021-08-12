@@ -157,7 +157,9 @@ class ItemsInBox extends Component {
         const { payload } = res || {};
         const { boxes } = payload || {};
         if (boxes.length > 0) {
-          setBoxId(id);
+          console.log({ boxes })
+
+          setBoxId(boxes[0]?.id);
           getBoxById();
         } else {
           clearData()
