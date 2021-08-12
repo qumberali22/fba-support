@@ -126,10 +126,11 @@ class FinancialStatsGenerator < ApplicationService
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     sale_price_profit = total_net_profit - prep_fee
-    margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100
+    margin = sale_price_profit / financials_with_sku_stats&.total_income_sum.to_f * 100 rescue 0.0
     combine_data = {}
 
     combine_data.merge!({
+      total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
@@ -137,13 +138,17 @@ class FinancialStatsGenerator < ApplicationService
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       prep_fee: prep_fee,
       beta_prep_fee: beta_prep_fee,
+      total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
+      total_net_profit: total_net_profit,
+      sale_price_profit: sale_price_profit,
+      missing_cost_skus: missing_cost_skus.count,
+      margin: margin.nan? ? 0 : margin
     })
 
     if @for_report
       total_sale_cost_price_fulfilled_by_merchant, total_sale_cost_price_refund_by_merchant = calculate_product_cost_for_merchant(financials_with_skus_fulfilled_by_merchant.map(&:sku))
       charges = calculate_extra_charges
       combine_data.merge!({
-        total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
         total_units_sold_fulfilled_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_quantity_sum.to_i,
         total_units_sold_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_quantity_sum.to_i,
         total_units_refund_by_merchant: financials_with_sku_stats_fulfilled_by_merchant&.total_refund_units_sum.to_i,
@@ -171,13 +176,7 @@ class FinancialStatsGenerator < ApplicationService
         total_other_finances_fulfilled_by_amazon: financials_with_sku_stats_fulfilled_by_amazon&.total_other_finances_sum.to_f + financials_with_sku_stats_fulfilled_by_amazon&.total_refund_other_finances_sum.to_f,
 
         extra_charges_by_merchant: charges[:extra_charges_by_merchant],
-        extra_charges_by_amazon: charges[:extra_charges_by_amazon],
-
-        total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-        total_net_profit: total_net_profit,
-        sale_price_profit: sale_price_profit,
-        missing_cost_skus: missing_cost_skus.count,
-        margin: margin.nan? ? 0 : margin
+        extra_charges_by_amazon: charges[:extra_charges_by_amazon]
       })
     end
     combine_data

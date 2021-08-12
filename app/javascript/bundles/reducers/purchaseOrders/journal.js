@@ -8,8 +8,11 @@ const initialState = {
   },
   total: 0,
   user_id: null,
+  message: "",
+  payment_history: [],
+  fetchingPaymentHistory: false,
+  addingManualAdjustment: false
 }
-
 
 const journal = (state = initialState, action) => {
   switch (action.type) {
@@ -18,6 +21,20 @@ const journal = (state = initialState, action) => {
       return {
         ...state,
         fetchJournals: true
+      }
+    }
+    case 'GET_PYAMENT_HISTORY_REQUEST': {
+      return {
+        ...state,
+        fetchingPaymentHistory: true
+      }
+    }
+    case 'GET_PYAMENT_HISTORY_SUCCESS':
+    case 'GET_PYAMENT_HISTORY_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetchingPaymentHistory: false
       }
     }
     case 'SET_FILTERS_FOR_JOURNALS_PAGE':
@@ -44,6 +61,20 @@ const journal = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      }
+    }
+    case 'AMOUNT_ADJUSTMENT_REQUEST': {
+      return {
+        ...state,
+        addingManualAdjustment: true
+      }
+    }
+    case 'AMOUNT_ADJUSTMENT_REQUEST_SUCCESS':
+    case 'AMOUNT_ADJUSTMENT_REQUEST_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        addingManualAdjustment: false
       }
     }
     default: {

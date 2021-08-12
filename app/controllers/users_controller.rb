@@ -159,11 +159,11 @@ class UsersController < ApplicationController
     page = params[:page]
     if page.nil? && page != 'profile'
       params.require(:user).permit(:email, :role_id, :walmart_consumer_key,
-                                   :walmart_secret_key)
+                                   :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag)
     else
       params.require(:user).permit(:email, :seller_id, :mws_access_token,
                                    :first_name, :last_name,
-                                   :walmart_consumer_key, :walmart_secret_key)
+                                   :walmart_consumer_key, :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag)
     end
 
   end
@@ -174,7 +174,11 @@ class UsersController < ApplicationController
 
   def set_flash_for_user(data_updated)
     if params[:user][:walmart_consumer_key] || params[:user][:walmart_secret_key]
-      flash[:notice] = "Walmart Credentials Update Successful."
+      if @user.walmart_consumer_key.nil? || @user.walmart_secret_key.nil?
+        flash[:error] = @user.errors.full_messages.join(", ")
+      else
+        flash[:notice] = "Walmart Credentials Update Successful."
+      end
     else
       mws_token_updated = @user.mws_token_updated
       @user.reload

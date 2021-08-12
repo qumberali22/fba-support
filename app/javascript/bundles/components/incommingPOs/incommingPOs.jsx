@@ -1,41 +1,46 @@
 import React, { Component } from 'react';
 import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 import AddToInternalStorageGrid from './addToInternalStorage';
+import ArrivalModal from './ArrivalModal';
+import SuperSelect from '../customComponents/SuperSelect';
 import moment from 'moment';
 
 const { Option } = Select;
 const { confirm } = Modal;
 const { Group } = Input;
+library.add(faWarehouse);
 
 
 class IncommingPosComponent extends Component {
 
-  componentDidMount() {
-    const { getAddresses, getReceivingStats } = this.props;
-    getAddresses();
-    getReceivingStats();
-  }
-
   state = {
+    modalData: {},
     addToWorkModalOpen: false,
     addToInternalStorageGridData: [],
-    locationsForSecondGrid: []
+    locationsForSecondGrid: [],
+    openArrivalModal: false,
+    pending_po_index_id: ''
   }
 
-  markAsReceiveHandler = (poId, po_code) => {
+  markAsReceiveHandler = (poId, po_code, data) => {
+    const { vendor, tracking_number } = data || {};
+    const { user } = vendor || {};
+    const { id, email, full_name } = user || {};
     const { addPOSIndecies, getAddresses } = this.props;
-    confirm({
-      okText: 'Yes',
-      cancelText: 'Cancel',
-      title: `Are yo sure you want to mark PO (${po_code}) as received ?`,
-      onOk() {
-        addPOSIndecies(poId);
-        getAddresses();
-      },
-      onCancel() {
-      }
-    });
+    const modalData = {
+      user_name: full_name,
+      user_email: email,
+      user_id: id,
+      tracking_number: tracking_number || '',
+      pending_po_index_id: poId
+    }
+    this.setState({ modalData })
+
+    this.setState({ openArrivalModal: true })
   }
   columnDefinitions = [
     {
@@ -50,6 +55,11 @@ class IncommingPosComponent extends Component {
         const { po_code, po_name } = data;
         return (po_code || po_name || 'N/A');
       }
+    },
+    {
+      headerName: 'Invoice #',
+      field: 'invoice_numbers',
+      cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
       headerName: 'Vendor',
@@ -117,7 +127,7 @@ class IncommingPosComponent extends Component {
         return (
           <Group>
             {received_at ?
-              <Tooltip title="Already marked as Received">
+              <Tooltip title="Already marked as Arrived In">
                 <Button
                   disabled
                   style={{ width: 40, marginRight: 5 }}
@@ -127,11 +137,11 @@ class IncommingPosComponent extends Component {
                 </Button>
               </Tooltip>
               :
-              <Tooltip title="Mark As Receive">
+              <Tooltip title="Mark As Arrived In">
                 <Button
                   style={{ width: 40, marginRight: 5 }}
                   size="small"
-                  onClick={() => this.markAsReceiveHandler(id, value)}
+                  onClick={() => this.markAsReceiveHandler(id, value, data)}
                 >
                   <Icon type="check" />
                 </Button>
@@ -177,6 +187,7 @@ class IncommingPosComponent extends Component {
     const { getLocations, getPendingPoIndexes } = this.props
     const { pending_pos, vendor, id } = data || {};
     const { user } = vendor || {};
+    this.setState({ pending_po_index_id: id })
     getPendingPoIndexes(id)
     getLocations(user.id).then((res) => {
       const { payload } = res || {};
@@ -245,45 +256,53 @@ class IncommingPosComponent extends Component {
     resetPersistedState();
   }
 
+
+  selectUserHandler = (userId) => {
+    const { setFilter, getAddresses } = this.props;
+    setFilter('user_id', userId);
+    getAddresses();
+  }
+
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total, fetchingStats, stats } = this.props;
-    const { checked_in_pos, checked_in_today, checked_in_units, received_today } = stats || {};
+    const { addresses, pending_po_indices, pagination, fetching, total, allusers } = this.props;
+    const { openArrivalModal, modalData } = this.state || {};
+
+
+    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
+
+
+
     return (
       <div id='incomming-pos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div style={{ margin: '1rem 0', padding: '0 0.2rem' }}>
-          <Spin spinning={fetchingStats} tip="Loading ....." size="small">
-            <Row gutter={12}>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic title="Units Checked In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic title="PO Checked In (Not Received)" value={checked_in_pos ? checked_in_pos : 0} />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic title="Daily Received" value={received_today ? received_today : 0} />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic title="Daily Checked In Units" value={checked_in_today ? checked_in_today : 0} />
-                </Card>
-              </Col>
-            </Row>
-          </Spin>
-        </div>
         <PageHeader
-          style={{ height: '90px' }}
+          style={{ height: '54px' }}
           title="Incomming POS"
           extra={
             [
+              <Tooltip title="Add to Arrival" >
+                <Button
+                  type="primary"
+                  onClick={() => this.setState({ openArrivalModal: true })}
+                  style={{ marginRight: 5 }}
+                >
+                  <FontAwesomeIcon
+                    icon='warehouse'
+                  />
+                </Button>
+              </Tooltip>,
               <Select
                 key='1'
-                style={{ width: '95%', marginRight: 5 }}
+                style={{ width: '18rem', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
@@ -297,28 +316,35 @@ class IncommingPosComponent extends Component {
                   })
                 }
               </Select>,
-              <div style={{ marginTop: '5px' }}>
-                <div style={{ float: 'right' }}>
-                  <Input
-                    suffix={
-                      <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
-                        <Icon type="question-circle" />
-                      </Tooltip>
-                    }
-                    key='2'
-                    placeholder="Search"
-                    style={{ width: '95%', marginRight: 5 }}
-                    onChange={(e) => {
-                      e.persist();
-                      this.setKeywordFilter(e);
-                    }}
-                  />
-                </div>
-              </div>
+              <Select
+                key="3"
+                style={{ width: 180, marginRight: 5 }}
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder="Search By Users"
+                onChange={this.selectUserHandler}
+              >
+                {usersList}
+              </Select>,
+              <Input
+                suffix={
+                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo/InvoiceNo">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+                key='2'
+                placeholder="Search"
+                style={{ width: '20rem', marginRight: 5 }}
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+              />
             ]
           }
         />
-        <div style={{ height: 'calc(100% - 90px - 102px)' }}>
+        <div style={{ height: 'calc((100% - 54px) - 32px)', padding: '0 2rem' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
@@ -367,8 +393,14 @@ class IncommingPosComponent extends Component {
         <AddToInternalStorageGrid
           {...this.state}
           {...this.props}
-          // closeAddToInternalStorageDrawer={() => this.setState({ addToWorkModalOpen: false })}
+          pending_po_index_id={this.state.pending_po_index_id}
           closeAddToInternalStorageDrawer={this.closeInternalStorageDrawer}
+        />
+        <ArrivalModal
+          visible={openArrivalModal}
+          close={() => this.setState({ openArrivalModal: false, modalData: {} })}
+          modalData={modalData}
+          {...this.props}
         />
       </div >
     )

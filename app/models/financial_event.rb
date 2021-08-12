@@ -25,12 +25,16 @@
 #  index_financial_events_on_transaction_type  (transaction_type)
 #  index_financial_events_on_user_id           (user_id)
 #  unique_record                               (amazon_order_id,amount_type,posted_date,seller_sku_id,transaction_type,user_id) UNIQUE
+#  user_financial_event                        (user_id,posted_date,amazon_order_id,seller_sku_id,amount_type,transaction_type) UNIQUE
 #
 
 class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
   belongs_to :user
   #default_scope { where.not(transaction_type: 'RefundEventList') }
+  default_scope {where.not(amount_type: "FailedDisbursement")}
+
+  validates :user_id, uniqueness: {scope: [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type]}
 
   scope :principal, ->             { where(amount_type:  "Principal").without_refunds }
   scope :comission, ->             { where(amount_type:  "Commission").without_refunds }

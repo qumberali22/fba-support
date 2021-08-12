@@ -5,11 +5,20 @@ const initialState = {
     per_page: 25
   },
   total: 0,
-  profitableProducts: []
+  profitableProducts: [],
+  removeForReasons: [],
+  search_term: ''
 };
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_FILTER': {
+      return {
+        ...state,
+        fetching: true,
+        ...action.payload
+      }
+    }
     case 'SUBMIT_WALMART_FILE_FOR_JSON_FAILED':
     case 'SUBMIT_WALMART_FILE_FOR_JSON_SUCCESS':
     case 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST': {
@@ -19,7 +28,8 @@ const reducer = (state = initialState, action) => {
       }
     }
     case 'GET_LIST_MATCHES_REQUEST':
-    case 'DELETE_ITEM_REQUEST': {
+    case 'DELETE_ITEM_REQUEST':
+    case 'GET_REMOVAL_SUGGESTIONS_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -35,10 +45,13 @@ const reducer = (state = initialState, action) => {
     }
     case 'GET_LIST_MATCHES_FAILED':
     case 'DELETE_ITEM_SUCCESS':
-    case 'DELETE_ITEM_FAILED': {
+    case 'DELETE_ITEM_FAILED':
+    case 'GET_REMOVAL_SUGGESTIONS_FAILED':
+    case 'GET_REMOVAL_SUGGESTIONS_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        fetching: false,
+        ...action.payload
       }
     }
     case 'SET_PAGE_NUMBER': {

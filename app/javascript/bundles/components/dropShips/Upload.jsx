@@ -292,6 +292,7 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
+                      getPopupContainer={trigger => trigger.parentNode}
                       onChange={(columnName) => this.selectIdentifier(columnName, 'amazon_identifier')}
                     >
                       {columnOptions}
@@ -315,6 +316,7 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
+                      getPopupContainer={trigger => trigger.parentNode}
                       onChange={(columnName) => this.selectIdentifier(columnName, 'site_name')}>
                       {columnOptionsForWebsites}
                     </Select>
@@ -337,6 +339,7 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
+                      getPopupContainer={trigger => trigger.parentNode}
                       onChange={(columnName) => this.selectIdentifier(columnName, 'site_identifier')}>
                       {columnOptions}
                     </Select>
@@ -359,6 +362,7 @@ class UploadForm extends React.Component {
                       allowClear
                       showSearch
                       optionFilterProp='children'
+                      getPopupContainer={trigger => trigger.parentNode}
                       onChange={(columnName) => this.selectIdentifier(columnName, 'bundle_quantity')}>
                       {columnOptions}
                     </Select>

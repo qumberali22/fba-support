@@ -13,8 +13,10 @@ import {
   Button,
   Drawer,
   Icon,
-  Modal
+  Modal,
+  Select
 } from "antd";
+const { Option } = Select;
 
 const { confirm } = Modal;
 
@@ -93,8 +95,38 @@ class Grid extends React.Component {
       filter: false
     },
     {
+      headerName: "Phone NO.",
+      field: "phone",
+      width: 150,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+        return (value || 'N/A');
+      },
+    },
+    {
       headerName: "Email",
       field: "email",
+      width: 150,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+        return (value || 'N/A');
+      },
+    },
+    {
+      headerName: "Total POs",
+      field: "total_pending_po_indices",
+      width: 150,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+        return (value || 'N/A');
+      },
+    },
+    {
+      headerName: "Account status",
+      field: "account_status",
       width: 150,
       filter: false,
       cellRenderer: (params) => {
@@ -164,7 +196,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { id } = params.data;
-  
+
         return (
           <div>
             <Tooltip title='Edit Vendor'>
@@ -229,13 +261,17 @@ class Grid extends React.Component {
 
   onKeywordFilterChange = _.debounce(function (event) {
     const {
-      setKeywordFilter,
+      addToFilters,
       setPageNumber,
       getVendors
     } = this.props;
     const keyword = event.target.value;
-
-    setKeywordFilter(keyword);
+    const filter = {
+      field: 'keyword',
+      operator: 'contains',
+      value: keyword
+    }
+    addToFilters(filter);
     setPageNumber(1);
     getVendors();
   }, 500);
@@ -332,12 +368,26 @@ class Grid extends React.Component {
           <UpdateVendor
             selectedVendor={vendorObj}
             clearLocalState={this.clearLocalState}
-            {...this.props} 
+            {...this.props}
           />
       </Drawer>
     )
   } 
-
+  onStatusChange = value => {
+    const {
+      setPageNumber,
+      addToFilters,
+      getVendors
+    } = this.props;
+    const filter = {
+      field: 'account_status',
+      operator: 'equals',
+      value: value
+    }
+    addToFilters(filter);
+    setPageNumber(1);
+    getVendors();
+  };
   render() {
     const { vendors, fetching, pagination, total } = this.props;
     return (
@@ -346,6 +396,18 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title="Vendors"
           extra={[
+            <Select
+                key='account_status'
+                style={{ width: '200px', marginRight: 10 }}
+                onChange={(key) => this.onStatusChange(key)}
+                allowClear
+                placeholder='Select account status'>
+                <Option key="Lead Prospect" value="Lead Prospect">Lead Prospect</Option>
+                <Option key="Application sent" value="Application sent">Application sent</Option>
+                <Option key="Account open" value="Account open">Account open</Option>
+                <Option key="Account Closed" value="Account Closed">Account Closed</Option>
+                <Option key="Account inactive" value="Account inactive">Account inactive</Option>
+            </Select>,
             <Input
               key="1"
               onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}

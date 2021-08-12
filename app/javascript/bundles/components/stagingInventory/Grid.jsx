@@ -10,13 +10,15 @@ import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilte
 import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
+import newLabelVersion from '../../actions/utils/mix2DLablePdf';
+import oldLabelVersion from '../../actions/utils/mix2DLablePdfForTesting';
 import UploadPictureDrawer from './UploadPictureDrawer';
 import GatedActions from './GatedActions';
 import DefaultActions from './DefaultActions';
 import AddToStorageModal from './AddToStorageModal';
 import { CONDITION_TYPE } from '../../constants/products';
-import generateFnskuLabels from '../../../utils/utils';
+import thirtyUpLabels from '../../../utils/utils';
+import zebraLabels from '../../../utils/zebraLabels';
 import { exportAsXlsx } from '../../actions/utils/export';
 
 const { Option } = Select;
@@ -127,8 +129,10 @@ class Grid extends React.Component {
           field: 'workable.pending_po_index.po_code',
           width: 120,
           cellRenderer: ({ value, data }) => {
-            const { po_name } = data || {}
-            return (value || po_name || data.workable.pending_po_index && data.workable.pending_po_index.po_name || 'N/A');
+            const { po_name, workable } = data || {}
+            const { pending_po_index } = workable || {};
+            const { po_name: p_po_name } = pending_po_index || {};
+            return (value || po_name || p_po_name || 'N/A');
           }
         }, {
           headerName: 'Title',
@@ -216,7 +220,7 @@ class Grid extends React.Component {
             const { workable_type, workable } = data;
             if (workable_type === 'LocationItem') {
               const { location } = workable || {};
-              return location.row;
+              return (location && location.row) || 'N/A';
             }
 
             return (value || 'N/A');
@@ -230,7 +234,7 @@ class Grid extends React.Component {
             const { workable_type, workable } = data;
             if (workable_type === 'LocationItem') {
               const { location } = workable || {};
-              return location.pallet;
+              return location?.pallet;
             }
 
             return (value || 'N/A');
@@ -429,12 +433,13 @@ class Grid extends React.Component {
           received_quantity,
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
-        const { fnsku, item_name, sku_status, stranded } = seller_sku || {};
+        const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
         const hasDetails = work_order_detail != null;
         const { name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
+
 
         let location = ''
         if (locations && locations.length) {
@@ -448,7 +453,7 @@ class Grid extends React.Component {
           });
         }
 
-        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment } = this.props;
+        const { GetFBALabel, getStagingInventory, setSelectedValuesForAddToShipment, GetFBALabelForApi } = this.props;
 
         if (stranded || sku_status != 'OK') {
           let disable = false;
@@ -470,10 +475,10 @@ class Grid extends React.Component {
               }}
               onClickModal={() => this.modalHandler({ node })}
               allowDisable={disable}
-              onClickDownload={() => {
+              onClickDownload={(labelType) => {
                 let qty;
                 loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
-                return this.handleGetSticker(id, qty, expired_date);
+                return this.handleGetSticker(id, qty, expired_date, labelType);
               }}
             />
           );
@@ -487,62 +492,16 @@ class Grid extends React.Component {
         return (
           <DefaultActions
             data={data}
-            onClickGet2D={({ userBoxQty, printLocation }) => {
-              this.handleBoxCententLabel({
-                shipmentId,
-                fnsku,
-                numberOfBox: userBoxQty,
-                qtyInBox: case_qty,
-                userName,
-                id,
-                shipmentName: shipment_name,
-                title: name || item_name || vendortitle,
-                locations: location,
-                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation,
-                exp
-              });
-
-              GetFBALabel({
-                stageId: id,
-                noOfLabels: userBoxQty
-              }).then(({ isDownloaded }) => {
-                if (!isDownloaded) return;
-                getStagingInventory();
-              });
-            }}
-            onClickGetAll2D={({ printLocation }) => {
-              this.handleBoxCententLabel({
-                shipmentId,
-                fnsku,
-                numberOfBox: box_qty,
-                qtyInBox: case_qty,
-                userName,
-                id,
-                shipmentName: shipment_name,
-                title: name || item_name || vendortitle,
-                locations: location,
-                dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-                printLocation,
-                exp
-              });
-
-              GetFBALabel({
-                stageId: id,
-                noOfLabels: null
-              }).then(({ isDownloaded }) => {
-                if (!isDownloaded) return;
-                getStagingInventory();
-              });
-            }}
+            onClickGet2D={({ userBoxQty, printLocation }) => this.get2DLabel({ work_order: data, printLocation, getStagings: true, userBoxQty })}
+            onClickGetAll2D={({ printLocation }) => this.get2DLabel({ work_order: data, printLocation, getStagings: true })}
             onClickCasePackShipment={() => this.handleModalOpen({ id, hasDetails })}
             onClickLoosePackShipment={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
-            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, data })}
+            onClickMix2DLabel={() => this.handleMix2DLabel({ shipmentId, selectedshipment: data })}
             onClickDelete={() => this.handleDeleteWorkOrder({ id })}
-            onClickDownload={() => {
+            onClickDownload={(labelType) => {
               let qty;
               loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
-              return this.handleGetSticker(id, qty, expired_date);
+              return this.handleGetSticker(id, qty, expired_date, labelType);
             }
             }
           />
@@ -605,7 +564,114 @@ class Grid extends React.Component {
     }
   ];
 
-  handleGetSticker = (id, stickerCount, expiryDate) => {
+
+  get2DLabel = ({ work_order, userBoxQty, printLocation, getStagings }) => {
+
+    const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
+
+    if (work_order) {
+      const {
+        id,
+        vendoritem,
+        box_qty,
+        case_qty,
+        work_order_detail,
+        inbound_shipment_item,
+        images,
+        isCheckSKULoading,
+        expired_date,
+        location_item,
+        workable,
+        workable_type,
+        loose_box,
+        received_quantity,
+      } = work_order || {};
+
+
+
+      const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
+      const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+      const hasDetails = work_order_detail != null;
+      const { name } = vendorasin || {};
+
+      const { inbound_shipment } = inbound_shipment_item || {};
+      const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
+
+      const { current_user } = this.props;
+      const { email } = current_user || {};
+
+      let exp = null;
+      if (expired_date) {
+        exp = moment(expired_date, 'YYYY-MM-DD').format('YYMMDD');
+      }
+
+      let location = ''
+      if (locations && locations.length) {
+        let firstTwoLocation = locations
+        if (locations.length > 2) {
+          firstTwoLocation = firstTwoLocation.slice(0, 2);
+        }
+        firstTwoLocation.forEach(({ location_number }, index) => {
+          location += location_number;
+          if (index !== firstTwoLocation.length - 1) location += ', ';
+        });
+      }
+
+      const pdfDoc = this.handleBoxCententLabel({
+        shipmentId,
+        fnsku,
+        numberOfBox: userBoxQty || box_qty,
+        qtyInBox: case_qty,
+        userName,
+        id,
+        shipmentName: shipment_name,
+        title: name || item_name || vendortitle,
+        locations: location,
+        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+        printLocation: true,
+        exp,
+      });
+
+      GetFBALabelForApi({
+        stageId: id,
+        noOfLabels: null,
+        pdfDoc,
+        shipmentId
+      }).then((res) => {
+        const { isDownloaded, error } = res || {};
+        const { response } = error || {};
+        const { data } = response || {}
+        if (!isDownloaded) {
+          let qtyInBox = case_qty;
+          const items = [
+            { fnsku, qty: qtyInBox, exp }
+          ];
+
+          oldLabelVersion({
+            shipmentId,
+            items,
+            userName,
+            numberOfBox: userBoxQty || box_qty,
+            shipmentName: shipment_name,
+            title: name || item_name || vendortitle,
+            is2D: true,
+            locations: location,
+            dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+            printLocation,
+          });
+          return
+        };
+        if (getStagings) {
+          getStagingInventory();
+        }
+      })
+    }
+
+
+  }
+
+  handleGetSticker = (id, stickerCount, expiryDate, labelType) => {
+
     const { workOrders } = this.props;
     const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
     if (!workOrder) return;
@@ -621,17 +687,31 @@ class Grid extends React.Component {
 
     if (!fnsku) return;
 
-    generateFnskuLabels({
-      fnsku: fnsku,
-      title: (item_name || vendortitle),
-      condition: label,
-      expiryDate: expiryDate ? expiryDate : 'N/A',
-      packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || 1) / bundle_quantity,
-      username: full_name,
-      companyName,
-      prepInstruction: prepinstruction
-    });
+    if (labelType?.includes('30 Up Labels')) {
+      thirtyUpLabels({
+        fnsku: fnsku,
+        title: (item_name || vendortitle),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: (stickerCount || 1),
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    } else {
+      zebraLabels({
+        fnsku: fnsku,
+        title: (item_name || vendortitle),
+        condition: label,
+        expiryDate: expiryDate ? expiryDate : 'N/A',
+        packageQuantity: bundle_quantity,
+        numberOfLabels: (stickerCount || 1),
+        username: full_name,
+        companyName,
+        prepInstruction: prepinstruction
+      });
+    }
   }
 
 
@@ -667,13 +747,13 @@ class Grid extends React.Component {
       });
   }
 
-  handleMix2DLabel = ({ shipmentId, data }) => {
+  handleMix2DLabel = ({ shipmentId, selectedshipment }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
 
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
-    setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
+    setSelectedValuesForAddToShipment({ selectedWorkOrder: selectedshipment });
   }
 
   handleBoxCententLabel = ({
@@ -687,13 +767,14 @@ class Grid extends React.Component {
     locations,
     dateCreated,
     printLocation,
-    exp
+    exp,
   }) => {
+
     const items = [
       { fnsku, qty: qtyInBox, exp }
     ];
 
-    mix2DLabel({
+    const pdfDoc = newLabelVersion({
       shipmentId,
       items,
       userName,
@@ -705,6 +786,8 @@ class Grid extends React.Component {
       dateCreated,
       printLocation,
     });
+
+    return pdfDoc
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
@@ -961,9 +1044,9 @@ class Grid extends React.Component {
           width: 130,
           cellRenderer: ({ value, data }) => {
             const { vendoritem } = data || {};
-            const { seller_sku, vendortitle, vendorasin } = vendoritem || {};
-            const { brand } = vendorasin || {}
-            return seller_sku.item_name || vendortitle || brand.name || 'N/A'
+            const { vendortitle, vendorasin } = vendoritem || {};
+            const { name } = vendorasin || {};
+            return (value || vendortitle || name || 'N/A');
           }
         },
         {
@@ -1067,6 +1150,7 @@ class Grid extends React.Component {
           <Select
             key='1'
             allowClear
+            getPopupContainer={trigger => trigger.parentNode}
             placeholder="Gated/Pending"
             onChange={this.handleGatedPendingFilter}
             style={{
@@ -1085,6 +1169,7 @@ class Grid extends React.Component {
           <Select
             key='2'
             allowClear
+            getPopupContainer={trigger => trigger.parentNode}
             placeholder="Select Box Type"
             onChange={this.setLooseBoxFilter}
             style={{
@@ -1103,6 +1188,7 @@ class Grid extends React.Component {
           <Select
             key='3'
             allowClear
+            getPopupContainer={trigger => trigger.parentNode}
             style={{ width: '200px', marginLeft: '5px', marginTop: '5px' }}
             placeholder='Select stageable type'
             onChange={this.selectStageableType}>
@@ -1121,6 +1207,7 @@ class Grid extends React.Component {
         content: (
           <Select
             value={value}
+            getPopupContainer={trigger => trigger.parentNode}
             loading={fetchingUsers}
             key='4'
             optionFilterProp='label'
@@ -1281,6 +1368,7 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
+          get2dModal={(work_order) => this.get2DLabel({ work_order, printLocation: true })}
         />
         <AddToNewShipmentDrawer
           {...this.state}

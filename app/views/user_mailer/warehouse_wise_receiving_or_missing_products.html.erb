@@ -1,6 +1,6 @@
 <p>Hey <strong><%= @user.full_name %></strong>,</p>
 
-<p>Your products have started to be received in our warehouse!  We received the following this morning:</p>
+<p>We just received the following for you today ....</p>
 <div style="margin-left: 50px; margin-left: 25px">
   <table style="border-collapse: collapse; border-spacing: 0;" border="1">
     <tbody>
@@ -23,6 +23,7 @@
     </tbody>
   </table>
 </div>
+
 <% if @missing_products.count > 0 %>
   <h3>Missing:</h3>
   <div style="margin-left: 50px; margin-left: 25px">
@@ -47,6 +48,8 @@
       </tbody>
     </table>
   </div>
+<% else %>
+  <p>Received is full! Nothing was missing from the PO. CONGRATS</p>
 <% end %>
 
 <p>Regards</p>

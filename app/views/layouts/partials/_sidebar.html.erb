@@ -127,6 +127,11 @@
                         <%= link_to 'Reconciliation', react_purchase_orders_po_invoices_path %>
                     </li>
                     <% end %>
+                    <% if current_user.global_workable? %>
+                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('invoices') %>">
+                        <%= link_to 'Invoices', react_purchase_orders_invoices_path %>
+                    </li>
+                    <% end %>
                 </ul>
             </li>
 
@@ -210,9 +215,9 @@
                     <li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
                         <%= link_to 'Start', react_inbound_flow_index_path %>
                     </li>
-                    <li class="<%= 'active' if controller?('belt_removal') && action?('scan') %>">
+                    <!-- <li class="<%= 'active' if controller?('belt_removal') && action?('scan') %>">
                         <%= link_to 'Scan 2D/Mix 2D', react_belt_removal_scan_path %>
-                    </li>
+                    </li> -->
                     <% if !(current_user.warehouse_worker?) %>
                     <li class="<%= 'active' if controller?('treact_ransport_plans') && action?('index') %>">
                         <%= link_to 'All Shipments', react_transport_plans_path %>
@@ -220,7 +225,7 @@
                     <% end %>
                     <% if !(current_user.warehouse_worker?) %>
                     <li class="<%= 'active' if controller?('incomming_pos') && action?('index') %>">
-                        <%= link_to 'Receiving', react_incomming_pos_path %>
+                        <%= link_to 'Arrivals', react_incomming_pos_path %>
                     </li>
                     <% end %>
 
@@ -238,6 +243,9 @@
                     </li>
                     <li class="<%= 'active' if controller?('lister') && action?('profitable_matches') %>">
                         <%= link_to 'Profitable Matches', react_lister_profitable_matches_path %>
+                    </li>
+                    <li class="<%= 'active' if controller?('lister') && action?('restricted_brands') %>">
+                        <%= link_to 'Restricted Brands', react_lister_restricted_brands_path %>
                     </li>
                 </ul>
             </li>

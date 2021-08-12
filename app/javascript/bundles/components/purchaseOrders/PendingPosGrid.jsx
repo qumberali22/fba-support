@@ -2,13 +2,14 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Tag, Switch, Descriptions, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Tag, Switch, Descriptions, Popconfirm, Modal, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
 import { exportAsXlsx } from '../../actions/utils/export';
 import { DECIMAL, wholeNumber } from '../../../utils/regex';
 import { formatDefaultCurrency } from '../../../utils/format';
+const { confirm } = Modal;
 
 const { Option } = Select;
 
@@ -104,11 +105,12 @@ class Grid extends React.Component {
       headerName: 'Name',
       field: 'vendortitle',
       width: 300,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRenderer: ({ data }) => {
+        const { vendoritem } = data || {};
+        const { seller_sku, vendortitle, vendorasin } = vendoritem || {};
+        const { name } = vendorasin || {};
+        const { item_name } = seller_sku || {};
+        return (item_name || vendortitle || name || 'N/A')
       }
     }, {
       headerName: 'SKU',
@@ -233,7 +235,16 @@ class Grid extends React.Component {
           );
         },
         valueSetter: ({ oldValue, newValue, data }) => {
-          if (oldValue == newValue || !wholeNumber.test(newValue)) return false;
+          if (newValue.length > 8) {
+            notification.error({
+              message: 'Value is Too Long',
+              top: 65
+            })
+            return false
+          }
+          if (oldValue == newValue || !wholeNumber.test(newValue)) {
+            return false
+          };
           data.quantity_on_invoice = newValue;
           return true;
         }
@@ -242,7 +253,7 @@ class Grid extends React.Component {
       headerName: '@3PL',
       children: [{
         headerName: 'Recieved',
-        field: 'warehouse_received_quantity_in_units',
+        field: 'received_quantity',
         width: 100,
         filter: false,
         cellStyle: (params) => {
@@ -546,24 +557,6 @@ class Grid extends React.Component {
       )
     },
     {
-      headerName: 'Credit Charge',
-      field: 'credit_charge',
-      width: 150,
-      editable: true,
-      exportRenderer: ({ value }) => value || 0,
-      valueSetter: ({ oldValue, newValue, data }) => {
-        if (oldValue == newValue || !DECIMAL.test(newValue)) return false;
-        data.credit_charge = newValue;
-        return true;
-      },
-      cellRendererFramework: ({ value }) => (
-        <div>
-          {formatDefaultCurrency({ value })}
-          <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-        </div>
-      )
-    },
-    {
       headerName: 'Notes',
       field: 'notes',
       width: 120,
@@ -616,9 +609,47 @@ class Grid extends React.Component {
           <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
         </div>
       )
-    }
+    },
+    {
+      headerName: "Actions",
+      width: 100,
+      sortable: false,
+      pinned: "right",
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { id, received_quantity } = data;
+        return (
+        <Tooltip title={received_quantity > 0 ? "You cannot remove as some quantity is already received." : "delete"}>
+          <Button
+            disabled = { received_quantity > 0 ? true : false}
+            onClick = {() => this.handleDeletePo(id)}
+            style={{ width: 35, marginRight: "5px" }}
+            size="small"
+          >
+            <Icon type="delete" />
+          </Button>
+        </Tooltip>
+        )
+      }
+    },
   ];
-
+  handleDeletePo = (poId) => {
+    const { deletePendingPO, getPendingPoDetails, getTotalQuantities, match } = this.props;
+    const { params } = match || {};
+    const { id } = params || {};
+    confirm({
+      okText: 'Delete',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to remove this Pending Po?',
+      onOk() {
+        deletePendingPO(poId).then(() => {
+          getPendingPoDetails(id)
+            .then(() => getTotalQuantities([], id));
+        });
+      },
+      onCancel() {},
+    });
+  }
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getPendingPoDetails } = this.props;
     const { pending_PoIndex } = this.props;

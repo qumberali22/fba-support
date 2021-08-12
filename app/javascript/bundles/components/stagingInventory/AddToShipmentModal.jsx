@@ -54,13 +54,13 @@ export default class AddToShipmentModal extends Component {
         if (!locations || !locations.length) {
           return 'N/A';
         }
-  
+
         let location = ''
         locations.forEach(({ location_number }, index) => {
           location += location_number;
           if (index !== locations.length - 1) location += ', ';
         });
-  
+
         return location
       }
     }, {
@@ -69,6 +69,7 @@ export default class AddToShipmentModal extends Component {
       width: 90,
       cellRendererFramework: ({ data }) => {
         const { id, are_cases_required, disabled_for_user } = data || {};
+        const { selectedWorkOrder } = this.props;
 
         let tooltipText = 'Add To Shipment';
         if (disabled_for_user) {
@@ -82,7 +83,7 @@ export default class AddToShipmentModal extends Component {
             <Tooltip title={tooltipText}>
               <Button
                 disabled={disabled_for_user || are_cases_required}
-                onClick={() => this.handleAddToExistingShipment({ id })}
+                onClick={() => this.handleAddToExistingShipment({ id, data, selectedWorkOrder })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='car' />
@@ -94,25 +95,31 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
-  handleAddToExistingShipment = ({ id }) => {
+  handleAddToExistingShipment = ({ id, data, selectedWorkOrder }) => {
+    const { loose_box } = selectedWorkOrder || {};
+    const { get2dModal } = this.props
     selectedId = id;
-    const { addToExistingShipment, selectedWorkOrder } = this.props;
+    const { addToExistingShipment, } = this.props;
     const { id: workOrderId } = selectedWorkOrder || {};
 
     addToExistingShipment({
       stageId: workOrderId,
       shipmentId: id
-    });
+    }).then(({ work_order }) => {
+      if (!loose_box) {
+        get2dModal(work_order)
+      }
+    })
   }
 
   handleAddToNewShipment = () => {
-    const { handleAddToNewShipmentModelOpen, closeAddToShipmentModal} = this.props;
+    const { handleAddToNewShipmentModelOpen, closeAddToShipmentModal } = this.props;
 
     closeAddToShipmentModal();
     handleAddToNewShipmentModelOpen();
   }
 
-  setKeywordFilter = _.debounce(function ({ target: { value }}) {
+  setKeywordFilter = _.debounce(function ({ target: { value } }) {
     const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrder } = this.props;
     const { id } = selectedWorkOrder || {};
 
@@ -175,7 +182,7 @@ export default class AddToShipmentModal extends Component {
                 cancelText='No'
                 onConfirm={this.handleAddToNewShipment}>
                 <Button
-                  onClick={() => 
+                  onClick={() =>
                     shipments && shipments.length
                       ? null
                       : this.handleAddToNewShipment()}

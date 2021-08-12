@@ -31,7 +31,8 @@ class ReceiveModal extends Component {
     noOfStecker: 1,
     packcount: '',
     expiryDate: '',
-    isLocationPanelOpen: false
+    isLocationPanelOpen: false,
+    labelType: 'Zebra Labels'
   }
   componentDidMount() {
     const { handleChildInstance } = this.props;
@@ -41,15 +42,15 @@ class ReceiveModal extends Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived, isReceivedForShipment, newWorkOrder, setUpdatePackcount } = nextProps;
     const { clearNewReceived, getSticker, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, form, setCasePackFilter } = this.props;
-    const { noOfStecker, isLooseQty, expiryDate } = this.state;
+    const { noOfStecker, isLooseQty, expiryDate, labelType } = this.state;
 
     if (newReceived) {
       const { pending_po: pendingPo, } = newReceived;
       const { id } = pendingPo || {};
 
-      getSticker(id, noOfStecker, expiryDate);
+      getSticker(id, noOfStecker, expiryDate, labelType);
       clearNewReceived();
-      
+
       if (!isReceivedForShipment) {
         return this.handleClose();
       }
@@ -85,7 +86,7 @@ class ReceiveModal extends Component {
     form.validateFields();
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { boxQty, boxInQty, expiry, looseQty, location } = values;
+        const { boxQty, boxInQty, expiry, looseQty, location, labelType } = values;
 
         submitReceiving({
           boxQty,
@@ -102,7 +103,7 @@ class ReceiveModal extends Component {
 
             const { pending_po } = newReceived || {};
             if (!pending_po || !newWorkOrder) return;
-        
+
             const { vendoritem, bundle_quantity } = pending_po;
             const { seller_sku, title } = vendoritem || {};
             const { fnsku, user, sku_status } = seller_sku || {};
@@ -127,7 +128,7 @@ class ReceiveModal extends Component {
           });
 
         const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
-        this.setState({ noOfStecker, expiryDate: expiry });
+        this.setState({ noOfStecker, expiryDate: expiry, labelType });
       }
     });
   }
@@ -229,7 +230,7 @@ class ReceiveModal extends Component {
           rules: [
             { required: true, message: 'Enter loose quantitiy' },
             { validator: this.validatePositiveQty },
-            { validator: (rule, value, callback) =>  this.validateDivisible(rule, value, callback, packcount) }
+            { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packcount) }
           ]
         })
           (
@@ -252,6 +253,7 @@ class ReceiveModal extends Component {
             <Select
               style={{ width: '100%' }}
               disabled={true}
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder="Select the type of Shipment">
               <Option value='1'>Case Pack</Option>
               <Option value='0'>Loose Pack</Option>
@@ -272,6 +274,7 @@ class ReceiveModal extends Component {
           (
             <Select
               style={{ width: "calc(100% - 33px)" }}
+              getPopupContainer={trigger => trigger.parentNode}
               placeholder="Select Location">
               {locationOptions}
             </Select>
@@ -295,6 +298,7 @@ class ReceiveModal extends Component {
     const { isLooseQty } = this.state;
 
     const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
+    const labelTypes = ['Zebra Labels', '30 Up Labels'].map((type, index) => <Option key={index} value={type}>{type}</Option>)
     return (
       <Form
         {...formItemLayout}
@@ -318,6 +322,24 @@ class ReceiveModal extends Component {
         </Form.Item>
         {!isLooseQty && this.shipmentTypeFormItem(getFieldDecorator)}
         {sku_status != 'OK' && this.locationFormItem(getFieldDecorator, locationOptions)}
+        <Form.Item label="Label Type" {...formItemStyle}>
+          {
+            getFieldDecorator('labelType', {
+              rules: [
+                { required: true, message: 'Please Select Label Type' },
+              ],
+              initialValue: `${this.state.labelType}`
+            })(
+              <Select
+                style={{ width: "calc(100% - 33px)" }}
+                getPopupContainer={trigger => trigger.parentNode}
+                placeholder="Select Location"
+              >
+                {labelTypes}
+              </Select>
+            )
+          }
+        </Form.Item>
       </Form>
     );
   }
@@ -396,16 +418,16 @@ class ReceiveModal extends Component {
 
   render() {
     const { isLocationPanelOpen } = this.state
-    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props; 
+    const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props;
 
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
-    const { pending_po }                                            = selectedReceiving || {};
-    const { id, vendoritem, bundle_quantity = 1 }                   = pending_po || {};
-    const { vendorasin, asin, seller_sku }                          = vendoritem || {};
-    const { small_image, name  }                                    = vendorasin || {};
-    const imgURL                                                    = small_image || '/assets/no-image.png';
-    const { item_name, prepinstruction, user, sku_status }          = seller_sku || {};
-    const { full_name }                                             = user || {};
+    const { pending_po } = selectedReceiving || {};
+    const { id, vendoritem, bundle_quantity = 1 } = pending_po || {};
+    const { vendorasin, asin, seller_sku } = vendoritem || {};
+    const { small_image, name } = vendorasin || {};
+    const imgURL = small_image || '/assets/no-image.png';
+    const { item_name, prepinstruction, user, sku_status } = seller_sku || {};
+    const { full_name } = user || {};
 
     const { fetching } = updatePackcount || {};
     (this.packcountBox && !fetching) && (this.packcountBox.state.value = bundle_quantity);
@@ -457,12 +479,12 @@ class ReceiveModal extends Component {
               margin: '24px',
               fontSize: 'unset'
             }}>
-              <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
-              <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
-              {sku_status != 'OK' && <p style={{ width: '306px' }}>Gated: {sku_status}</p>}
+            <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
+            <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
+            {sku_status != 'OK' && <p style={{ width: '306px' }}>Gated: {sku_status}</p>}
           </div>
         </div>
-        <Divider/>
+        <Divider />
         {this.receiveForm({ packcount: bundle_quantity, sku_status })}
         {isLocationPanelOpen
           && (

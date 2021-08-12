@@ -131,7 +131,7 @@ class ReferalUsersGrid extends Component {
             <CopyToClipboard
               text={invitation_link}
               onCopy={() => {
-                alert('Referal Code Copied');
+                alert('Referral Code Copied');
                 return this.setState({ copied: true, showReferalCodeModal: false })
               }}
             >

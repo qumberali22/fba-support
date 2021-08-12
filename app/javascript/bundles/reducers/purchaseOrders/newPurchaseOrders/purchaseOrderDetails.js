@@ -263,6 +263,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
         po_name: file_as_po_name
       };
     }
+    case 'UPDATE_PO_NAME': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
     case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {
       return {
         ...state,

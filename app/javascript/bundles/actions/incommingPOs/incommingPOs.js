@@ -24,8 +24,63 @@ export const getAddresses = () => (dispatch, getState) => {
       description: error.message,
       top: 65,
     });
+    return dispatch({ type: 'FETCHING_INCOMING_POS_FAILED' })
   });
 };
+
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_pos/users',
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_USERS_SUCCESS', payload: data })
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS FOR INCOMMING POS',
+      description: error.message || 'Failed to get Users',
+      top: 65
+    });
+    return dispatch({ type: 'GET_USERS_FAILED' });
+  })
+}
+
+export const getArrivedData = () => (dispatch, getState) => {
+  const { filters, pagination } = getState().incommingPOs;
+  const { page, perPage } = pagination || {};
+  dispatch({ type: 'GET_ARRIVED_DATA_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_index_arriveds',
+    params: {
+      page: (page || 1),
+      per_page: (perPage || 10),
+      filters_hash: {
+        filters: (filters || []),
+      },
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_ARRIVED_DATA_SUCCESS', payload: data })
+    } else {
+      notification.error({
+        message: "GET ARRIVED DATA",
+        description: message || 'Failed to Fetch Arrived Data',
+        top: 65,
+      })
+      return dispatch({ type: 'GET_ARRIVED_DATA_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: "GET ARRIVED DATA",
+      description: error.message || 'Failed to Fetch Arrived Data ',
+      top: 65,
+    });
+    return dispatch({ type: 'GET_ARRIVED_DATA_FAILED' })
+  })
+}
 
 export const hideRowPermanently = ({ pending_po_indices_id }) => (dispatch) => {
   dispatch({ type: 'HIDE_INCOMMING_PO_REQUEST' });
@@ -136,12 +191,14 @@ export const setFilter = (field, keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTER' })
 }
 
-export const addPOSIndecies = (poId) => (dispatch) => {
-  axios({
-    method: "PATCH",
-    url: "/api/v2/pending_po_indices/received",
-    params: {
-      pending_po_indices_ids: JSON.stringify([poId]),
+export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => {
+  return axios({
+    method: "post",
+    url: "/api/v2/pending_po_indices/marked_as_arrived",
+    data: {
+      pending_po_index_id: poId,
+      user_id: user_id || null,
+      tracking_number: tracking_number
     },
   }).then(({ data }) => {
     const { message } = data;
@@ -150,14 +207,14 @@ export const addPOSIndecies = (poId) => (dispatch) => {
       description: message,
       top: 65,
     });
-    dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
+    return dispatch({ type: "MARKED_AS_RECEIVED_SUCCEED" });
   }).catch((error) => {
     notification.error({
       message: "PATCH REQUEST",
       description: error.message,
       top: 65,
     });
-    dispatch({ type: "MARKED_AS_RECEIVED_FAILED" });
+    return dispatch({ type: "MARKED_AS_RECEIVED_FAILED" });
   });
 };
 
@@ -201,14 +258,16 @@ export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
     });
 };
 
-export const getPendingPoIndexes = (id) => (dispatch) => {
+export const getPendingPoIndexes = (id, pending_po_id = null) => (dispatch) => {
   dispatch({ type: 'GET_PENDING_POS_ID_REQUEST' })
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${id}/pending_pos`
+    url: `/api/v2/pending_po_indices/${id}/pending_pos`,
+    params: {
+      pending_po_id
+    }
   }).then(({ data }) => {
-    const { pending_po_index, status, message } = data || {};
-    const { pending_pos } = pending_po_index.length > 0 ? pending_po_index[0] : {};
+    const { pending_po_index, status, message, pending_pos } = data || {};
     if (status) {
 
       const objectsArr = pending_pos && pending_pos.map(({ vendoritem_id }, index) => {
@@ -220,7 +279,11 @@ export const getPendingPoIndexes = (id) => (dispatch) => {
           warehouse_id: '',
           storeditem_id: vendoritem_id
         }
-      })
+      });
+      if (pending_po_id !== null) {
+        return dispatch({ type: 'UPDATE_SINGLE_PO', payload: { pending_pos } });
+
+      }
 
       return dispatch({ type: 'GET_PENDING_POS_ID_SUCCESS', payload: { pending_pos, objectsArr } });
     } else {
@@ -263,7 +326,7 @@ export const saveQuantities = (value, quantityType, vendoritemId) => (dispatch, 
 
 }
 
-export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
+export const savePendingPos = (id, location_id, sellable_quantity, unsellable_quantity) => (dispatch, getState) => {
   const { objectsArr } = getState().incommingPOs;
   let pending_pos_to_go = [];
   objectsArr.forEach((item) => {
@@ -276,21 +339,22 @@ export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
   dispatch({ type: 'PENDING_POS_SAVED_REQUEST' });
   return axios({
     method: 'POST',
-    url: `/api/v2/pending_po_indices/${rowId}/add_items_to_internal_storage`,
+    url: `/api/v2/pending_pos/${id}/add_items_to_internal_storage`,
     data: {
-      user_id,
-      location_items: pending_pos_to_go
+      location_id,
+      sellable_quantity,
+      unsellable_quantity
     }
   }).then(({ data }) => {
-    const { status, message } = data || {};
-    if (status === 200) {
+    const { status, success, message } = data || {};
+    if (success) {
       notification.success({
         message: 'SAVE PENDING POS',
         description: message || 'Pending Pos Saved',
         top: 65
       });
       dispatch({ type: 'PENDING_POS_SAVED_SUCCESS' })
-      return { status }
+      return { success }
     } else {
       notification.error({
         message: 'SAVE PENDING POS',
@@ -298,7 +362,7 @@ export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
         top: 65
       });
       dispatch({ type: 'PENDING_POS_SAVED_FAILED' });
-      return { status }
+      return { success }
     }
   }).catch((error) => {
     notification.error({
@@ -307,10 +371,230 @@ export const savePendingPos = (user_id, rowId) => (dispatch, getState) => {
       top: 65,
     });
     dispatch({ type: 'PENDING_POS_SAVED_FAILED' });
-    return { status: 404 }
+    return { success: false }
   })
 }
 
 export const resetPersistedState = () => (dispatch) => {
   dispatch({ type: 'RESET_PERSISTED_STATE' })
+}
+
+export const updateTrackingNumber = (pending_po_index_arriveds_id, tracking_number) => (dispatch) => {
+  dispatch({ type: 'UPDATE_TRACKING_NUMBER_REQUEST' });
+
+  return axios({
+    method: 'PATCH',
+    url: `/api/v2/pending_po_index_arriveds/${pending_po_index_arriveds_id}`,
+    params: {
+      tracking_number
+    }
+  }).then(({ data }) => {
+    const { message, success } = data || {};
+    if (success) {
+      return dispatch({ type: 'UPDATE_TRACKING_NUMBER_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'TRACKING NUMBER',
+        description: message || 'Failed to Update',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_TRACKING_NUMBER_FAILED' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'TRACKING NUMBER',
+      description: error.message || 'Failed to Update',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_TRACKING_NUMBER_FAILED' })
+  })
+}
+
+export const editHistoryGridColumns = (id, quantity, quantityType) => (dispatch) => {
+  let params = {
+    location_item: {}
+  };
+
+  if (quantityType == 'sellable_quantity') {
+    params.location_item['sellable_quantity'] = quantity
+  } else if (quantityType == 'unsellable_quantity') {
+    params.location_item['unsellable_quantity'] = quantity;
+  } else {
+    params.location_item['location_id'] = quantity;
+  }
+
+  dispatch({ type: 'UPDATE_LOCATION_ITEM_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/location_items/${id}`,
+    params
+  }).then(({ data }) => {
+    const { message, success } = data || {}
+    if (success) {
+      notification.success({
+        message: 'LOCATION ITEM HISTORY',
+        description: message || 'Updated Successfully',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATE_LOCATION_ITEM_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'LOCATION ITEM HISTORY',
+        description: message || 'Failed to update',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'LOCATION ITEM HISTORY',
+      description: message || 'Failed to update',
+      top: 65
+    })
+    return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
+  })
+}
+
+export const deleteLocationItems = (id) => (dispatch) => {
+  dispatch({ type: 'DELETE_LOCATION_ITEM_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/location_items/${id}`
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'DELETE LOCATION ITEM',
+        description: message || 'Delete Successfully',
+        top: 65
+      });
+      return dispatch({ type: 'DELETE_LOCATION_ITEM_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'DELETE LOCATION ITEM',
+        description: message || 'Failed to Delete Location Item',
+        top: 65
+      })
+      return dispatch({ type: 'DELETE_LOCATION_ITEM_FAILED' })
+    }
+
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'DELETE LOCATION ITEM',
+      description: message || error.message || 'Failed to Delete Location Item',
+      top: 65
+    })
+    return dispatch({ type: 'DELETE_LOCATION_ITEM_FAILED' })
+  })
+}
+
+
+
+export const getSavedHistory = (id) => (dispatch, getState) => {
+
+  dispatch({ type: 'GET_SAVED_HISTORIES_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_pos/${id}/received_history`,
+  }).then(({ data }) => {
+    const { location_items, success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_SAVED_HISTORIES_SUCCESS', payload: { location_items } });
+    } else {
+      notification.error({
+        message: 'GET HISTORY',
+        description: message || 'Getting Histories Failed',
+        top: 65
+      });
+      return dispatch({ type: 'GET_SAVED_HISTORIES_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'GET HISTORY',
+      description: message || error.message || 'Getting Histories Failed',
+      top: 65
+    })
+    return dispatch({ type: 'GET_SAVED_HISTORIES_FAILED' })
+  })
+}
+
+export const getAllUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_ALL_USERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/receiving_users'
+  }).then(({ data }) => {
+    const { success, users, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_ALL_USERS_SUCCESS', payload: { allusers: users } });
+    } else {
+      notification.error({
+        message: 'GET ALL USERS',
+        description: message || 'Failed',
+        top: 65
+      })
+      return dispatch({ type: 'GET_ALL_USERS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'GET ALL USERS',
+      description: message || error.message || 'Failed',
+      top: 65
+    })
+    return dispatch({ type: 'GET_ALL_USERS_FAILED' })
+
+  })
+}
+
+
+export const getUnitsRecord = () => (dispatch) => {
+  dispatch({ type: 'GET_UNITS_RECORD_REQUEST' })
+
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/units_arrived_in_not_recieved_info',
+  }).then(({ data }) => {
+
+    const { records, success, total_records, message } = data || {};
+    if (success) {
+      dispatch({ type: 'GET_UNITS_RECORD_SUCCESS', payload: { units_record: records, total_units_records: total_records } });
+      return { records_fetched: true }
+    } else {
+      notification.error({
+        message: 'UNITS RECORDS',
+        description: message || 'Failed to Get Records',
+        top: 65
+      });
+      return dispatch({ type: 'GET_UNITS_RECORD_FAILED' })
+    }
+
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'UNITS RECORDS',
+      description: message || error.message || 'Failed to Get Records',
+      top: 65
+    })
+    return dispatch({ type: 'GET_UNITS_RECORD_FAILED' })
+  })
 }

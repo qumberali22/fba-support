@@ -56,12 +56,19 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
+    const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
-
     fetchVendorNames(null, true).then(() => {
       getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
-        getProducts(allInventory ? 'Affiliates' : null);
+        var url = new URL(window.location.href);
+        if(url.searchParams.get("missing-cost") == "active") {
+          this.setState({ missingCostText: 'All', missingCostFilter: true });
+          setMissingCostFilter(true);
+          setPageNumber(1);
+          getProducts(allInventory ? 'Affiliates' : null);
+        } else {
+          getProducts(allInventory ? 'Affiliates' : null);
+        }
       });
     });
   }
@@ -70,19 +77,30 @@ class Grid extends React.Component {
 
   maxPriceSetter = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0 && params.newValue <= 9999) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, cost, min_price, pack_count } = data;
         updateProductInformation(id, { cost, min_price, max_price: params.newValue, pack_count });
         return true;
       } else {
-        notification['warning']({
-          message: 'Please enter a valid amount!',
-          duration: 3,
-          top: 65
-        });
-        return false;
+        if (params.newValue > 9999) {
+          notification['warning']({
+            message: 'Please enter an amount upto $9999!',
+            duration: 3,
+            top: 65
+          });
+
+          return false;
+        } else {
+
+          notification['warning']({
+            message: 'Please enter a valid amount!',
+            duration: 3,
+            top: 65
+          });
+          return false;
+        }
       }
     }
 
@@ -90,19 +108,29 @@ class Grid extends React.Component {
   }
   minPriceSetter = (params) => {
     if (params.newValue !== params.oldValue) {
-      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0 && params.newValue <= 9999) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, cost, max_price, pack_count } = data;
         updateProductInformation(id, { cost, min_price: params.newValue, max_price, pack_count });
         return true;
       } else {
-        notification['warning']({
-          message: 'Please enter a valid amount!',
-          duration: 3,
-          top: 65
-        });
-        return false;
+        if (params.newValue > 9999) {
+          notification['warning']({
+            message: 'Please enter an amount upto $9999!',
+            duration: 3,
+            top: 65
+          });
+
+          return false;
+        } else {
+          notification['warning']({
+            message: 'Please enter a valid amount!',
+            duration: 3,
+            top: 65
+          });
+          return false;
+        }
       }
     }
 
@@ -207,6 +235,16 @@ class Grid extends React.Component {
     }, {
       headerName: 'Seller SKU',
       field: 'sku',
+      width: 135,
+      filter: false
+    }, {
+      headerName: 'Vendor SKU',
+      field: 'vendor_skus',
+      width: 135,
+      filter: false
+    }, {
+      headerName: 'Vendor UPC',
+      field: 'vendor_upcs',
       width: 135,
       filter: false
     }, {
@@ -786,7 +824,8 @@ class Grid extends React.Component {
     missingCostText: 'Missing Cost',
     allInventory: false,
     selectedNode: {},
-    isProductDetailModalOpen: false
+    isProductDetailModalOpen: false,
+    missingCostFilter: false,
   }
 
   handleOpenProductDetailModal = ({ node }) => {
@@ -835,15 +874,17 @@ class Grid extends React.Component {
     const { setSortOptions, getProducts } = this.props;
     const { allInventory } = this.state;
     const sort = params.api.getSortModel();
-    let sortOptions = {};
-    if (sort.length > 0) {
-      sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
-      });
+    if(sort[0]) {
+      let sortOptions = {};
+      if (sort.length > 0) {
+        sort.forEach(({ colId, sort }) => {
+          sortOptions[colId] = sort
+        });
+      }
+  
+      setSortOptions(sortOptions);
+      getProducts(allInventory ? 'Affiliates' : null);
     }
-
-    setSortOptions(sortOptions);
-    getProducts(allInventory ? 'Affiliates' : null);
   }
 
   saveReorderQuantity = (value) => {
@@ -882,7 +923,7 @@ class Grid extends React.Component {
   }
 
   defaultColDef = {
-    singleClickEdit: true,
+  singleClickEdit: true,
     resizable: true,
     sortable: true
   }
@@ -894,7 +935,7 @@ class Grid extends React.Component {
 
     const daysOfSaleFilter = this.gridApi.getFilterInstance('days_of_sale');
     daysOfSaleFilter.setModel(30);
-    this.gridApi.filterManager.onFilterChanged();
+    // this.gridApi.filterManager.onFilterChanged();
 
     this.completeColumnsList = this.columnApi.getColumnState();
     this.renderGridForInventory();
@@ -948,7 +989,7 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     setStrandedFilter(false);
-    const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory) || columns.colId === 'actions' || columns.colId === 'quanity_to_be_expired_in_month')
+    const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'vendor_upcs' || columns.colId === 'vendor_skus' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory) || columns.colId === 'actions' || columns.colId === 'quanity_to_be_expired_in_month')
     this.columnApi.setColumnState(columnsListForInventory);
   }
 
@@ -1006,12 +1047,12 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     if (missingCost) {
-      this.setState({ missingCostText: 'All' });
+      this.setState({ missingCostText: 'All', missingCostFilter: true });
       setMissingCostFilter(true);
       setPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
     } else {
-      this.setState({ missingCostText: 'Missing Cost' });
+      this.setState({ missingCostText: 'Missing Cost', missingCostFilter: false });
       setMissingCostFilter(false);
       setPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
@@ -1076,7 +1117,7 @@ class Grid extends React.Component {
   render() {
     const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText } = this.state;
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText, missingCostFilter } = this.state;
     let vendorNamesList = [];
 
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -1107,7 +1148,7 @@ class Grid extends React.Component {
           style={{ height: '95px', marginTop: '-15px' }}
           title={headerTitle}
           extra={
-            <div style={{ width: 'calc(100vw - 350px)'}}>
+            <div style={{ width: 'calc(100vw - 350px)' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                 <Checkbox
                   onClick={this.setFilterExpireInMonth}
@@ -1118,6 +1159,7 @@ class Grid extends React.Component {
                   unCheckedChildren='Missing Cost'
                   checkedChildren='All'
                   key='missingCost'
+                  checked={missingCostFilter}
                   style={{ marginRight: 5, width: '120px' }}
                   onChange={this.toggleMissingCost}
                 />
@@ -1139,21 +1181,22 @@ class Grid extends React.Component {
                       Not Found
                     </div>
                   }>
-                    {vendorNamesList}
+                  {vendorNamesList}
                 </SuperSelect>
                 {
                   isAffiliateManager
                   && (
                     <Select
                       key='7'
+                      getPopupContainer={trigger => trigger.parentNode}
                       optionFilterProp='children'
                       optionFilterProp='children'
                       allowClear={true}
                       style={{ width: '150px', marginRight: 3 }}
                       placeholder='Profit Calculation'
                       onChange={this.selectSkipFromCalculation}>
-                        <Option key={'no'}>Included</Option>
-                        <Option key={'yes'}>Excluded</Option>
+                      <Option key={'no'}>Included</Option>
+                      <Option key={'yes'}>Excluded</Option>
                     </Select>
                   )
                 }

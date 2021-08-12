@@ -38,6 +38,7 @@
 #  order_id                 :string(255)
 #  removed_quantity         :integer          default(0)
 #  location_item_id         :integer
+#  sold_quantity            :integer          default(0)
 #
 # Indexes
 #
@@ -79,6 +80,8 @@ class OutboundShipment < ApplicationRecord
 
     scope :by_new_flow, ->{ where(by_new_flow: true)}
     scope :by_old_flow, ->{ where(by_new_flow: false)}
+
+    scope :today, -> {where("created_at >= ? AND created_at <= ?", Date.current.beginning_of_day, Date.current.end_of_day)}
 
     def shipplan_creatable
       if stage_status == "SHIPMENT"
@@ -315,7 +318,7 @@ class OutboundShipment < ApplicationRecord
     work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
     if on_create_box_status == "Complete" && loose_box && (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
       per_uniq_cost = cost/(box_qty * case_qty)
-      work_orders.last.update(loose_box: false, box_qty: original_work_order.box_qty, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order.box_qty * original_work_order.case_qty)))
+      work_orders.last.update(loose_box: false, box_qty: original_work_order&.box_qty.to_i, case_qty: original_work_order&.case_qty, cost: (per_uniq_cost * (original_work_order&.box_qty.to_i * original_work_order&.case_qty)))
     end
   end
 
@@ -467,21 +470,25 @@ class OutboundShipment < ApplicationRecord
     pending_po_index = workable.pending_po_index
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
-      "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable.credit_charge,
+      "INVOICE NUMBER" => (workable.invoice_number || "N/A").to_s, "CREDIT CHARGE" => workable&.pending_po_index.credit_charge,
       "Date" => workable.created_at, "PO#" => workable.pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name, "Item ID" => workable.id,
       "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
       "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
       "Unit Price" => workable.cost, "Bundle" => workable.bundle_quantity,
       "Total order QTY" => workable.order_quantity,
+      "Total order QTY in Bundles" => workable.order_quantity_in_bundle,
       "Total On Invoice QTY" => workable.quantity_on_invoice,
-      "Total Units Received To Warehouse" => received_quantity_in_units.to_f,
-      "Vendor Missing Units" => workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f,
+      "Total On Invoice QTY in Bundles" => workable.quantity_on_invoice_in_bundle,
+      "Total Units Received To Warehouse" => received_quantity_in_units.to_i,
+      "Total Received Bundles To Warehouse" => received_quantity.to_i,
+      "Vendor Missing Units" => workable.quantity_on_invoice.to_i - received_quantity_in_units.to_i,
       "Vendor Missing Total Price" => (workable.quantity_on_invoice.to_f - received_quantity_in_units.to_f) * workable.cost,
       "Corrective action" => workable.corrective_action,
       "Total Units shipped to amazon" => shipped_to_amazon_in_units,
       "Bundles shipped to Amazon" => in_shipment_quantity_for_recon,
       "Warehouse Missing Units" => received_quantity_in_units - shipped_to_amazon_in_units,
+      "Warehouse Missing Bundle" => received_quantity.to_i - in_shipment_quantity,
       "Warehouse Mising Total Price" => (received_quantity_in_units - shipped_to_amazon_in_units) * workable.cost,
       "FBA SHIPMENT #" => inbound_shipment_item&.inbound_shipment&.shipment_id,
       "Total Units Received to Amazon" => amazon_recieved_in_units_for_recon,
@@ -492,12 +499,25 @@ class OutboundShipment < ApplicationRecord
       "Shipment Status " => inbound_shipment_item&.inbound_shipment&.shipment_status,
       "NOTES" => workable.notes, "Storage Units" => workable.quantity_in_storage,
       "Vendor Credit" => workable.vendor_credit,
-      "Amazon Credit" => workable.amazon_credit,
+      "Amazon Credit" => workable.reimbursed.to_f,
+      "order total" => workable.order_cost,
       "invoice total" => workable.quantity_on_invoice.to_f * workable.cost,
       "received total" => received_quantity_in_units * workable.cost,
       "shipped total" => shipped_to_amazon_in_units * workable.cost,
       "amazon total" => amazon_recieved_in_units_for_recon * workable.cost,
       "Storage total" => workable.quantity_in_storage * workable.cost,
+      "prep fee" => workable&.total_prep_fee_for_recon,
+      "shipping fee" => workable&.total_shipping_fee_for_recon,
+      "amazon fee" => workable&.total_amazon_fee_for_recon,
+      "total inventory in bundle" => workable.vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => workable.vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => workable.vendoritem.seller_sku.inventory_price,
+      "total sold in bundle" => sold_quantity,
+      "total sold cost" => sold_quantity * ppo_bundle_quantity.to_i * workable&.cost.to_f,
+      "total sales amount" => sold_quantity * workable&.vendoritem&.seller_sku&.price.to_f,
+      "missing inventroy from amazon" => workable&.missing_inventory_from_amz,
+      "missing inventroy from amazon with cost" => workable&.missing_inventory_from_amz_with_cost,
+      "missing inventroy from amazon with sales price" => workable&.missing_inventory_from_amz_with_sales_price
     }
   end
 

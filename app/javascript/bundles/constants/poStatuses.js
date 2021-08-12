@@ -5,7 +5,8 @@ const pendingPoStatus = [
   { key: 3, value: 'PAYMENT' },
   { key: 4, value: 'INBOUND' },
   { key: 5, value: 'INVOICE' },
-  { key: 7, value: 'COMPLETED' }
+  { key: 7, value: 'COMPLETED' },
+  { key: 8, value: 'CANCELLED' },
 ];
 
 export default pendingPoStatus;

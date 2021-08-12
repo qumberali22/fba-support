@@ -105,10 +105,10 @@ class Grid extends React.Component {
       checkboxSelection: true,
       headerCheckboxSelection: true,
       sortable: false,
-      cellRenderer: ({data, node}) => {
+      cellRenderer: ({ data, node }) => {
         const { selectedItems } = this.props;
-        const { item } = selectedItems.find(({item}) => item.id === data.id) || {};
-        if (item && item.id){
+        const { item } = selectedItems.find(({ item }) => item.id === data.id) || {};
+        if (item && item.id) {
           node.setSelected(true, false, true);
         }
       }
@@ -131,7 +131,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'ASIN',
       field: 'asin',
       width: 130,
@@ -141,7 +141,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'FNSKU',
       field: 'fnsku',
       width: 130,
@@ -151,50 +151,50 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Status',
       field: 'status',
       width: 100,
-      cellRendererFramework: ({ value }) => value ? <Tag color={value === 'Inactive' ? 'red' : 'blue' }>{value}</Tag> : 'N/A'
-    },{
+      cellRendererFramework: ({ value }) => value ? <Tag color={value === 'Inactive' ? 'red' : 'blue'}>{value}</Tag> : 'N/A'
+    }, {
       headerName: 'Price',
       field: 'price',
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'Cost',
       field: 'cost',
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
       headerName: 'Units In Stock',
       field: 'fulfillable_quantity',
       width: 150,
       cellRenderer: ({ value }) => value
-    },{
+    }, {
       headerName: 'Units Sold',
       field: 'sold_units',
       width: 120,
       cellRenderer: ({ value }) => value
-    },{
+    }, {
       headerName: 'Units Inbound',
       field: 'inbound_quantity',
       width: 150,
       cellRenderer: ({ value }) => value
-    },{
+    }, {
       headerName: 'Included in Profit Calculation',
       field: 'skip_from_calculation',
       width: 210,
       cellRendererFramework: ({ value }) => {
-        if (value === false){
+        if (value === false) {
           return <Tag color='blue'>YES</Tag>
         } else if (value === true) {
           return <Tag color='red'>NO</Tag>
-        } else if (!value){
+        } else if (!value) {
           return 'N/A';
         }
       }
-    },{
+    }, {
       headerName: 'Created At',
       field: 'created_at',
       width: 170,
@@ -216,7 +216,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getSkus,setPageNumber, selectedUser } = this.props;
+    const { getSkus, setPageNumber, selectedUser } = this.props;
     setPageNumber(pageNumber);
     getSkus(selectedUser);
   }
@@ -305,6 +305,7 @@ class Grid extends React.Component {
         <Tooltip key="3" title='Select Affiliate Manager:'>
           <Select
             loading={fetchingUsers}
+            getPopupContainer={trigger => trigger.parentNode}
             key='affiliate_manager'
             showSearch
             optionFilterProp="label"
@@ -312,8 +313,8 @@ class Grid extends React.Component {
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}
-            >
-              {managerOptions}
+          >
+            {managerOptions}
           </Select>
         </Tooltip>
       );
@@ -330,7 +331,7 @@ class Grid extends React.Component {
     const { setSelectedUser, getSkus, setPageNumber } = this.props;
     setSelectedUser(value);
     setPageNumber(1);
-    if (value){
+    if (value) {
       getSkus(value);
     } else {
       notification.warning({
@@ -347,7 +348,7 @@ class Grid extends React.Component {
       let { selectedItems } = this.props;
       selectedItems = selectedItems.filter(item => item.pageNo !== this.props.pagination.pageNumber);
 
-      const selectedItemsThisPage = this.gridApi.getSelectedNodes().map(({data}) => {
+      const selectedItemsThisPage = this.gridApi.getSelectedNodes().map(({ data }) => {
         return {
           pageNo: this.props.pagination.pageNumber,
           item: {
@@ -374,9 +375,9 @@ class Grid extends React.Component {
 
   handleCheck = (isSkip) => {
     const { selectedItems, skipItemsFromCalculation, selectedUser, getSkus, clearSelectedItems } = this.props;
-    const itemsList = selectedItems.map(({item}) => item);
-    const itemIds = itemsList.map(({id}) => id);
-    if (itemIds && itemIds.length){
+    const itemsList = selectedItems.map(({ item }) => item);
+    const itemIds = itemsList.map(({ id }) => id);
+    if (itemIds && itemIds.length) {
       skipItemsFromCalculation(itemIds, isSkip, selectedUser).then(() => {
         getSkus(selectedUser).then(() => {
           this.gridApi.deselectAll();
@@ -394,11 +395,11 @@ class Grid extends React.Component {
   confirmSkipFromCalculation = (isSkip) => {
     const handleCheckMethod = this.handleCheck;
     confirm({
-      title: `Do you want to ${isSkip === true ? 'exclude' : 'inlcude' } the selected items ${isSkip === true ? 'from' : 'for' } profit calculation?`,
+      title: `Do you want to ${isSkip === true ? 'exclude' : 'inlcude'} the selected items ${isSkip === true ? 'from' : 'for'} profit calculation?`,
       onOk() {
         handleCheckMethod(isSkip);
       },
-      onCancel() {},
+      onCancel() { },
       okText: 'YES',
       cancelText: 'NO'
     });
@@ -414,7 +415,7 @@ class Grid extends React.Component {
   }, 500);
 
   render() {
-    const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems }  = this.props;;
+    const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems } = this.props;;
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
 
@@ -433,12 +434,13 @@ class Grid extends React.Component {
           title='Dashboard'
           extra={[
             <Button key={1} icon='check-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(false)} type='primary'>Include for Profit Calculation</Button>,
-            <Button key={2} icon='close-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(true)} type='primary' style={{marginRight: 5}}>Exclude from Profit Calculation</Button>,
+            <Button key={2} icon='close-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(true)} type='primary' style={{ marginRight: 5 }}>Exclude from Profit Calculation</Button>,
             this.showAffiliateManagerDropdown(),
             <Tooltip key={4} title='Select User:'>
               <Select
                 showSearch
                 optionFilterProp="label"
+                getPopupContainer={trigger => trigger.parentNode}
                 loading={fetchingUsers}
                 placeholder="Select a User"
                 style={{ width: '200px', marginRight: 5 }}
@@ -449,7 +451,7 @@ class Grid extends React.Component {
                 {userOptions}
               </Select>
             </Tooltip>,
-            <Input key={5} style={{width: '223px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by Title, Asin, Sku, Fnsku'/>
+            <Input key={5} style={{ width: '223px' }} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by Title, Asin, Sku, Fnsku' />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

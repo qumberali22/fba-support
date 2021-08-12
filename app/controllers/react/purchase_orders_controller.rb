@@ -26,4 +26,8 @@ class React::PurchaseOrdersController < ApplicationController
 
     def journal
     end
+
+    def invoices
+    end
+
   end

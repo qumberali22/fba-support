@@ -125,7 +125,9 @@ const InternalStorageModal = ({
                   },
                   style: { width: "100%" }
                 }}
-                {...userProps}>
+                {...userProps}
+                getPopupContainer={trigger => trigger.parentNode}
+              >
                 {usersList}
               </Select>
             )}
@@ -148,7 +150,9 @@ const InternalStorageModal = ({
                       optionFilterProp: "children",
                       placeholder: 'Select vendor'
                     }}
-                    {...vendorProps}>
+                    {...vendorProps}
+                    getPopupContainer={trigger => trigger.parentNode}
+                  >
                     {vendorList}
                   </Select>
                 )}
@@ -173,7 +177,9 @@ const InternalStorageModal = ({
                     placeholder: "Select location",
                     style: { width: "calc(100% - 33px)" }
                   }}
-                  {...locationProps}>
+                  {...locationProps}
+                  getPopupContainer={trigger => trigger.parentNode}
+                >
                   {locationOptions}
                 </Select>
               )}
@@ -226,7 +232,7 @@ const InternalStorageModal = ({
                     }}
                     value='Unsellable: '
                   />
-                  {getFieldDecorator('unsellable',{
+                  {getFieldDecorator('unsellable', {
                     initialValue: unsellable
                   })(
                     <InputNumber

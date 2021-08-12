@@ -108,9 +108,9 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Total Cost',
-      field: 'ship_cost',
-      width: 100,
+      headerName: 'Total Invoice Cost',
+      field: 'total',
+      width: 130,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }

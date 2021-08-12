@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tooltip, Button, Input, Icon, Popconfirm } from 'antd';
+import { Tooltip, Button, Input, Icon, Popconfirm, Popover } from 'antd';
 
 const { Group } = Input;
 
@@ -49,17 +49,40 @@ export default ({
           onClick={onClickModal}
         />
       </Tooltip>
-      <Tooltip
-        title="Print Additional Units"
+      <Popover
+        placement="bottomLeft"
+        trigger="click"
+        content={
+          <Group>
+            <Button
+              style={{ marginRight: '0.2rem' }}
+              size="small"
+              type="primary"
+              onClick={() => onClickDownload('zebra')}
+            >
+              Zebra Labels
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => onClickDownload('30 Up Labels')}
+            >
+              30 Up labels
+            </Button>
+          </Group>
+        }
       >
-        <Button
-          style={{ width: 35 }}
-          size="small"
-          onClick={onClickDownload}
+        <Tooltip
+          title="Print Additional Units"
         >
-          <Icon type="barcode" />
-        </Button>
-      </Tooltip>
+          <Button
+            style={{ width: 35 }}
+            size="small"
+          >
+            <Icon type="barcode" />
+          </Button>
+        </Tooltip>
+      </Popover>
       <Popconfirm
         placement="left"
         disabled={!shipmentId}

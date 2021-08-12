@@ -5,7 +5,8 @@ import { connect } from 'react-redux';
 import { debounce } from 'lodash';
 import moment from 'moment';
 
-import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
+import newLabelVersion from '../../../actions/utils/mix2DLablePdf';
+import oldLabelVersion from '../../../actions/utils/mix2DLablePdfForTesting';
 import * as actions from '../../../actions/inboundFlow/shipment';
 import { setSelectedValuesForAddToShipment } from '../../../actions/stagingInventory';
 
@@ -150,7 +151,7 @@ class Mix2DLabelModal extends Component {
   }
 
   handleGetMix2D = () => {
-    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel } = this.props;
+    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel, current_user, GetMix2DLabelFromAmazon } = this.props;
     const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
@@ -170,10 +171,10 @@ class Mix2DLabelModal extends Component {
         expired_date
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
+        const { user } = seller_sku || {};
         const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id, shipment_name, locations, created_at } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
-
         shipmentId = shipment_id;
         userName = full_name;
         inboundShipmentId = inbound_shipment_id;
@@ -213,20 +214,37 @@ class Mix2DLabelModal extends Component {
         });
       }
 
-      Promise.all([
-        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
-        GetFBALabel({ inboundShipmentId }),
-        updateQtyMix2D({
-          boxCount: numberOfBox,
-          shipmentId,
-          workOrders: boxesToBeUpdated
+      const pdfDoc = newLabelVersion({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation });
+      if (pdfDoc) {
+        GetMix2DLabelFromAmazon({ inboundShipmentId, pdfDoc }).then((res) => {
+          const { isDownloaded } = res || {};
+          if (isDownloaded) {
+            updateQtyMix2D({
+              boxCount: numberOfBox,
+              shipmentId,
+              workOrders: boxesToBeUpdated
+            }).then(() => {
+              getLooseItemsByShipment({ shipmentId });
+              this.state = initialState;
+              this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+            })
+          } else {
+            Promise.all([
+              new Promise((resolve) => resolve(oldLabelVersion({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
+              updateQtyMix2D({
+                boxCount: numberOfBox,
+                shipmentId,
+                workOrders: boxesToBeUpdated
+              })
+            ])
+              .then(() => {
+                getLooseItemsByShipment({ shipmentId });
+                this.state = initialState;
+                this.setState({ selectedRows: [], boxesToBeUpdated: [] });
+              });
+          }
         })
-      ])
-        .then(() => {
-          getLooseItemsByShipment({ shipmentId });
-          this.state = initialState;
-          this.setState({ selectedRows: [], boxesToBeUpdated: [] });
-        });
+      }
     }
   }
 
@@ -285,12 +303,12 @@ class Mix2DLabelModal extends Component {
             extra={[
               <Checkbox
                 checked={printLocation}
-                onChange={({ target: { checked }}) => this.setState({ printLocation: checked })}
+                onChange={({ target: { checked } }) => this.setState({ printLocation: checked })}
                 key='1'>
                 Print Location on Label
               </Checkbox>,
               <Input
-                key='2'x
+                key='2' x
                 onChange={(e) => {
                   e.persist();
                   this.setKeywordFilter(e)

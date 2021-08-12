@@ -25,13 +25,21 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.where(query).order(order_string)
     total_records = pending_pos.count
 
-    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true, pending_po_index_required: true })}
+    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
   end
 
   def update
     pending_po = PendingPo.find(params[:id])
-    pending_po.update(pending_po_params)
-    render json: {success: true, pending_po: pending_po.as_json({ all_info: true })}
+    if pending_po.update(pending_po_params)
+      response = { success: true, pending_po: pending_po.as_json(all_info: true , methods: [:available_quantity]) }
+    else
+      if pending_po.errors.full_messages.join(",").include?("Vendorsku has already been taken")
+        response = { success: false, message: "This Vendor SKU is already assigned with the other Item under same PO. Please use different Vendor SKU." }
+      else
+        response = { success: false, message: ending_po.errors.full_messages.join(",") }
+      end
+    end
+    render json: response
   end
 
   def update_bundle_quantity
@@ -113,6 +121,32 @@ class Api::V2::PendingPosController < ActionController::API
     end
   end
 
+  def add_items_to_internal_storage
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+
+    location  = Location.find_by_id(params[:location_id])
+    pending_po.location_items.create(
+      location_id: location.id,
+      user_id: pending_po&.vendoritem&.vendor&.user&.id,
+      storeditem_id: pending_po&.vendoritem&.id,
+      warehouse_id: location.warehouse_id,
+      pending_po_id: pending_po.id,
+      item_status: "Excessive",
+      sellable_quantity: params[:sellable_quantity],
+      unsellable_quantity: params[:unsellable_quantity]
+    )
+    render json: {success: true, message: "Location Item Added Successfully!"}
+  end
+
+  def received_history
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+
+    location_items = pending_po.location_items
+    render json: {success: true, location_items: location_items}
+  end
+
   def receive
     box_qty = params[:box_qty].to_i
     case_qty = params[:case_qty].to_i
@@ -121,7 +155,7 @@ class Api::V2::PendingPosController < ActionController::API
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
     location = Location.find_by_id(params[:location_id])
-    if pending_po
+    if pending_po.try(:id).present?
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       ((render json: {status: false, msg: 'SellerSku is not created yet.'}, status: 422);return) if seller_sku.nil?
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
@@ -488,9 +522,9 @@ class Api::V2::PendingPosController < ActionController::API
                                        :status, :order_id, :invoice_number,
                                        :ship_fee, :quantity_on_invoice,
                                        :reimbursed, :distro_cost,
-                                       :credit_charge, :corrective_action,
+                                       :corrective_action,
                                        :vendor_credit, :amazon_credit, :notes,
-                                       :amazon_corrective_actions)
+                                       :amazon_corrective_actions, :vendorsku)
   end
 
 

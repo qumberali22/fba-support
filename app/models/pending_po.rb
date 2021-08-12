@@ -31,16 +31,20 @@
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
-#  reimbursed                   :integer
+#  reimbursed                   :float(24)
 #  buy_box_price                :float(24)
 #  distro_cost                  :float(24)
-#  credit_charge                :float(24)        default(0.0)
 #  corrective_action            :text(65535)
 #  vendor_credit                :float(24)        default(0.0)
 #  amazon_credit                :float(24)        default(0.0)
 #  notes                        :text(65535)
 #  amazon_corrective_actions    :text(65535)
 #  deleted_at                   :datetime
+#  fbafee                       :float(24)
+#  prep_fee                     :float(24)
+#  commissiionfee               :float(24)
+#  storage_fee                  :float(24)
+#  vendorsku                    :string(255)
 #
 # Indexes
 #
@@ -61,7 +65,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   has_one     :vendorasin, through: :vendoritem
   belongs_to  :customer_invoice
-  belongs_to  :location_item, optional: true
+  has_many    :location_items
   has_many    :inbound_shipment_items, dependent: :destroy
   has_many    :inbound_shipplan_items, dependent: :destroy
 
@@ -75,23 +79,25 @@ class PendingPo < ApplicationRecord
   has_one :staging_inventory, as: :stageable
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
+  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}, allow_blank: true
+
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
                        "PO#", "Vendor", "Item ID", "Item name", "Seller SKU",
                        "ASIN", "VendorSKU", "Unit Price", "Bundle",
-                       "Total order QTY", "Total On Invoice QTY",
-                       "Total Units Received To Warehouse",
-                       "Vendor Missing Units", "Vendor Missing Total Price",
+                       "Total order QTY", "Total PO Bundle", "Total On Invoice QTY",
+                       "Total Invoice Bundle", "Total Units Received To Warehouse", "Total Recieved Bundle",
+                       "Vendor Missing Units", "Total Vendor Missing Bundle", "Vendor Missing Total Price",
                        "Corrective Action ",
                        "Total Units shipped to amazon",
-                       "Bundles shipped to Amazon", "Warehouse Missing Units",
+                       "Bundles shipped to Amazon", "Warehouse Missing Units", "Warehouse Missing Bundle",
                        "Warehouse Mising Total Price", "FBA SHIPMENT #",
                        "Total Units Received to Amazon",
                        "Bundles Received to Amazon", "Missing at Amazon Bundles",
                        "Missing at Amazon Units",
                        "Amazon Total Price", "Corective action",
                        "Shipment Status ", "NOTES", "Storage Units", "Vendor Credit",
-                       "Amazon Credit", "invoice total", "received total",
+                       "Amazon Credit", "order total","invoice total", "received total",
                        "shipped total", "amazon total", "Storage total"]
   # belongs_to  :seller_sku
   # Item.where('game_name LIKE :search OR genre LIKE :search OR console LIKE :search', search: "%#{search}%")
@@ -140,9 +146,17 @@ class PendingPo < ApplicationRecord
     quantity_on_invoice.to_i * cost
   end
 
+  def order_quantity_in_bundle
+    (order_quantity.to_i / bundle_quantity.to_i).to_i
+  end
+
+  def quantity_on_invoice_in_bundle
+    (quantity_on_invoice.to_i / bundle_quantity.to_i).to_i
+  end
+
   def shipped_packs
     return 0 if vendoritem.blank?
-    (received_quantity / ( bundle_quantity || vendoritem.packcount)).to_i
+    (received_quantity / bundle_quantity).to_i
   end
 
   def confirmed_cost
@@ -150,7 +164,7 @@ class PendingPo < ApplicationRecord
   end
 
   def confiremd_pack_qty
-    (confirmed_qty / ( bundle_quantity || vendoritem.packcount)).to_i
+    (confirmed_qty / bundle_quantity).to_i
   end
 
   def received_cost
@@ -162,7 +176,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_available_for_shipment
-    (order_quantity / ( bundle_quantity || vendoritem.packcount)).to_i - in_shipment_quantity
+    (order_quantity / bundle_quantity).to_i - in_shipment_quantity
   end
 
   def fee_per_label(box_label)
@@ -213,16 +227,15 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={all_info: false, available_quantity_required: false, pending_po_index_required: false})
+  def as_json(options={all_info: false, pending_po_index__not_required: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
-      hash["pending_po_index"] = pending_po_index if options[:pending_po_index_required]
       hash["remained"] = remained
       hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index unless [:all_info]
+      hash["pending_po_index"] = pending_po_index unless options[:pending_po_index__not_required]
       hash["inbound_shipment_items"] = inbound_shipment_items.as_json
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
@@ -280,14 +293,23 @@ class PendingPo < ApplicationRecord
       hash["amz_received_quantity_in_units"] = amz_received_quantity_in_units
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
-      hash["available_quantity"] = available_quantity if options[:available_quantity_required]
     end
   end
 
+  def quantity_present_in_location_items
+    location_items.sum(&:sellable_quantity)
+  end
+
+  def remaining_qunatity
+    order_quantity - location_items.sum(&:sellable_quantity)
+  end
+
   def available_quantity
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendoritem.vendorsku}).where("sellable_quantity > ?", 0)
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0)
     return 0 if location_items.blank?
+
+    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+
     sellable_quantity = 0
     location_items.each do |location_item|
       quantity = location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % bundle_quantity)
@@ -298,24 +320,28 @@ class PendingPo < ApplicationRecord
     sellable_quantity > order_quantity ? order_quantity : sellable_quantity
   end
 
+  def vendorsku
+    super.presence || vendoritem&.vendorsku
+  end
+
   def profit
-    return (buy_box_price.to_f - cost.to_f * vendoritem.packcount.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - ship_fee.to_f - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
   end
 
   def margin
     if vendoritem.vendorasin.nil? || buy_box_price.nil? || cost.nil? || vendoritem.vendorasin.fbafee.nil?
       return 0
     else
-      return (profit / cost / [vendoritem.packcount.to_i, 1].max * 100).to_f.round(2)
+      return (profit / cost / [bundle_quantity.to_i, 1].max * 100).to_f.round(2)
     end
   end
 
   def bundle_profit
-    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
   end
 
   def ship_fee_bundle_cost
-    ship_fee * [bundle_quantity.to_i, 1].max
+    ship_fee.to_f * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_margin
@@ -446,8 +472,12 @@ class PendingPo < ApplicationRecord
     work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum("in_shipment_quantity * ppo_bundle_quantity")
   end
 
+  def shipped_to_amz_in_bundles
+    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(&:in_shipment_quantity)
+  end
+
   def shipped_to_amz_cost_in_units
-    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    shipped_to_amz_in_units.to_i * cost
   end
 
   def amz_received_quantity
@@ -458,8 +488,32 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
+  def missing_inventory_from_amz
+    amz_received_quantity - vendoritem&.seller_sku&.quantity_in_inventory.to_i - total_sold_in_bundle.to_i
+  end
+
+  def missing_inventory_from_amz_with_cost
+    missing_inventory_from_amz * bundle_cost
+  end
+
+  def missing_inventory_from_amz_with_sales_price
+    missing_inventory_from_amz * vendoritem&.seller_sku&.price
+  end
+
+  def total_sold_in_bundle
+    work_orders.by_new_flow.sum(&:sold_quantity)
+  end
+
+  def total_sold_cost
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * work_order.ppo_bundle_quantity * cost}
+  end
+
+  def total_sales_amount
+    work_orders.by_new_flow.sum{|work_order| work_order.sold_quantity * vendoritem.seller_sku.price}
+  end
+
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
+    amz_received_quantity_in_units.to_i * cost
   end
 
   def self.stats(ids)
@@ -487,7 +541,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_in_storage
-    location_item&.total_quantity.to_i
+    location_items.sum(&:total_quantity)
   end
 
   def export_for_xlsx
@@ -495,14 +549,16 @@ class PendingPo < ApplicationRecord
 
     {
       "SKU Status" => vendoritem.seller_sku.sku_status,
-      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => credit_charge,
+      "INVOICE NUMBER" => (invoice_number || "N/A").to_s, "CREDIT CHARGE" => pending_po_index&.credit_charge,
       "Date" => created_at, "PO#" => pending_po_index.po_code,
       "Vendor" => vendoritem.vendor.name, "Item ID" => id,
       "Item name" => vendoritem.title, "Seller SKU" => vendoritem.seller_sku.sku,
       "ASIN" => vendoritem.vendorasin.asin, "VendorSKU" => vendoritem.vendorsku,
       "Unit Price" => cost, "Bundle" => bundle_quantity,
       "Total order QTY" => order_quantity,
+      "Total order QTY in Bundles" => order_quantity_in_bundle,
       "Total On Invoice QTY" => quantity_on_invoice,
+      "Total On Invoice QTY in Bundles" => quantity_on_invoice_in_bundle,
       "Total Units Received To Warehouse" => warehouse_received_quantity_in_units,
       "Vendor Missing Units" => quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f,
       "Vendor Missing Total Price" => (quantity_on_invoice.to_f - warehouse_received_quantity_in_units.to_f) * cost,
@@ -520,14 +576,45 @@ class PendingPo < ApplicationRecord
       "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
-      "Amazon Credit" => amazon_credit,
+      "Amazon Credit" => reimbursed.to_f,
+      "order total" => order_cost,
       "invoice total" => quantity_on_invoice.to_f * cost,
       "received total" => warehouse_received_quantity_in_units * cost,
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
+      "prep fee" => total_prep_fee_for_recon,
+      "shipping fee" => total_shipping_fee_for_recon,
+      "amazon fee" => total_amazon_fee_for_recon,
+      "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
+      "total inventory cost" => vendoritem.seller_sku.inventory_cost,
+      "total inventory with sales_price" => vendoritem.seller_sku.inventory_price,
+      "missing inventroy from amazon" => missing_inventory_from_amz,
+      "missing inventroy from amazon with cost" => missing_inventory_from_amz_with_cost,
+      "missing inventroy from amazon with sales price" => missing_inventory_from_amz_with_sales_price
     }
   end
 
+  def invoice_numbers_data
+    {
+      "invoice #" => invoice_number,
+      "total_order_quantity" => order_quantity,
+      "total_order_quantity_cost" => order_quantity * cost,
+      "total_quantity_received_in_warehouse" => warehouse_received_quantity_in_units,
+      "total_quantity_received_in_warehouse_cost" => warehouse_received_quantity_in_units * cost
+    }
+  end
+
+  def total_prep_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * prep_fee.to_f
+  end
+
+  def total_amazon_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+  end
+
+  def total_shipping_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * 0.3
+  end
 
 end

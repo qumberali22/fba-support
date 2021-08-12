@@ -34,7 +34,7 @@ class Api::V2::ReportsController < ApplicationController
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
     financial_data = current_user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
 
-    graph_data = GraphDataService.generate(financial_data, start_date, end_date)
+    graph_data, combined_data = GraphDataService.generate(financial_data, start_date, end_date)
     render json: {
       status: 200,
       range: {
@@ -42,9 +42,9 @@ class Api::V2::ReportsController < ApplicationController
         end_date: end_date
       },
       data: {
-        aggregate_data: FinancialStatsGenerator.call(user: current_user, start_date: start_date, end_date: end_date, for_invoices: true),
         graph_data: graph_data,
-        skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
+        combined_data: combined_data,
+        skus_without_cost: current_user.seller_skus.valid.where(cost: [0.0, nil]).count
       }
     }
   rescue => e
@@ -85,6 +85,7 @@ class Api::V2::ReportsController < ApplicationController
                                               .with_stock.select(INVENTORY_HISTORY_STATS_SQL).to_a
     render json: {
       products: @inventories.as_json(start_date: start_date, end_date: end_date,
+                                     not_required_for_sales_report: true,
                                      financials_events_stats: financials_events_stats,
                                      inventory_history_stats: inventory_history_stats),
       total_records: inventories_count
