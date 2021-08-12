@@ -7450,21 +7450,28 @@ p {
 
 .blue-back-color {
 @extend .blue-back;
-height: 67vh;
+height: 65vh;
   @media only screen and (max-width: 1366px){
     &.layout-responsive{
-      height:70vh
+      height:80vh
 }
 }
 @media(max-width:768px){
   &.layout-responsive{
-    height:80vh
+    height:90vh
 }
 }
 @media(max-width:575px){
   &.layout-responsive{
-    height:75vh
+    height:88vh
 }
+
+}
+@media(max-width:475px){
+  &.layout-responsive{
+    height:78vh
+}
+
 }
 .threepl-video{
   height: 321px;
@@ -7499,10 +7506,10 @@ height: 67vh;
     box-sizing: border-box;
   }
 .custom-container{
-  height: calc(100% + 50px);
+  height: calc(100% + 0px);
 
   .business-amazon{
-    padding-top:130px;
+    padding-top:80px;
     .header-button{
       display: flex;
       justify-content: space-between;
@@ -8343,7 +8350,7 @@ footer .question span a:hover {
     height: 560px;
   }
   .blue-back .custom-container {
-    height: calc(100% - 20px);
+    height: calc(100% - 0px);
   }
 
   .esential-tools .esential-amazon {
@@ -8713,9 +8720,13 @@ footer .question span a:hover {
 .threepl-sections{
   .section-outer{
     display:flex;
- justify-content: center;
+    justify-content: center;
+    flex-direction: row;
     align-items: center;
     flex-wrap:wrap;
+    @media(max-width:1226px){
+        flex-direction: column;
+    }
     @media(max-width:1226px){
     &.col-rev{
       flex-direction: column-reverse;
@@ -8823,6 +8834,8 @@ footer .question span a:hover {
     display:flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
+    grid-gap: 20px;
   }
 }
 .pro-sold-section .amazon-section .kick-amazon {
