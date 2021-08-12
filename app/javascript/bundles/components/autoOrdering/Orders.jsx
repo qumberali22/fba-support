@@ -228,12 +228,7 @@ class OrdersGrid extends React.Component {
           width: 120,
           cellRendererFramework: (params) => {
             const data = params.data;
-            const amazonOrderTotal = round(data.supplierOrder?.cost *
-              data.supplierOrder?.quantity +
-              data.supplierOrder?.tax +
-              data.supplierOrder?.shippingCost +
-              data.supplierOrder?.promotions
-              , 2)
+            const amazonOrderTotal = round(data.supplierOrder?.orderTotal, 2)
             return (
             <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
               {(this.state.activeTab === "Processed") ?
@@ -254,13 +249,8 @@ class OrdersGrid extends React.Component {
       cellRendererFramework: (params) => {
         const data = params.data;
         const walmartOrderTotal = data.price * data.quantity + data.tax + data.shipping;
-        const amazonOrderTotal = data.supplierOrder?.cost *
-          data.supplierOrder?.quantity +
-          data.supplierOrder?.tax +
-          data.supplierOrder?.shippingCost +
-          data.supplierOrder?.promotions
-          
-          const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
+        const amazonOrderTotal = data.supplierOrder?.orderTotal;
+        const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
           {(this.state.activeTab === "Processed") ?
