@@ -90,7 +90,7 @@ export default class InboundShipmentGrid extends Component {
                 onConfirm={() => this.submitBoxContentHandler(id, pendingPoIndex?.case_packed, pendingPoIndex?.id)}
                 okText='Yes'
                 cancelText="No"
-                disabled={remaining_qunatity_to_be_boxed !== 0 || (feed_status && feed_status !== 'ERROR')}
+                disabled={remaining_qunatity_to_be_boxed !== 0 || (feed_status || feed_status !== 'ERROR')}
               >
                 <Tooltip title="Submit Box Content">
                   <Button
@@ -177,6 +177,13 @@ export default class InboundShipmentGrid extends Component {
     sortable: false
   }
 
+  closeShipmentItemModal = () => {
+    const query = window.location.pathname.split("/");
+    const { getPoIndex } = this.props
+    this.setState({ isShipmentItemModalOpen: false, shipmentItemId: '' })
+    getPoIndex({ poIndexId: query[query.length - 1] })
+  }
+
   render() {
     const { poItems, getPoIndex } = this.props;
     const { pendingPoIndex, fetching } = poItems || {};
@@ -202,7 +209,7 @@ export default class InboundShipmentGrid extends Component {
                 reactNext={true}
                 onGridReady={this.gridReady}
                 rowSelection='multiple'
-                deltaRowDataMode={true}
+                deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
                 rowData={inbound_shipments}
@@ -221,7 +228,7 @@ export default class InboundShipmentGrid extends Component {
         <ShipmentItemsModal
           {...this.props}
           {...this.state}
-          onClose={() => this.setState({ isShipmentItemModalOpen: false, shipmentItemId: '' })}
+          onClose={() => this.closeShipmentItemModal()}
         />
       </div>
     );

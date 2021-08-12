@@ -34,7 +34,7 @@ export default class CreateNewShipmentModal extends Component {
   };
 
   submitCreatePlan = () => {
-    const { getShipplan, pendingPoItemsHash, selectedNode } = this.props;
+    const { getShipplan, pendingPoItemsHash, selectedNode, updateNumberOfBoxes } = this.props;
     const { CREATE_SHIPMENT } = stepTypes;
 
     const { data } = selectedNode;
@@ -46,6 +46,8 @@ export default class CreateNewShipmentModal extends Component {
     validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { looseQty, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax, bundlesInABox, labelType, numberOfBoxes } = values;
+
+        updateNumberOfBoxes(numberOfBoxes);
 
         let qty = looseQty;
         if (pendingPoItemsHash?.switchValue) {

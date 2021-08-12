@@ -100,7 +100,6 @@ export default class AddToShipmentModal extends Component {
     },
     {
       headerName: 'Remaining to be Boxed',
-      // field: '',
       editable: true,
       width: 175,
       cellRendererFramework: ({ value, data }) => {

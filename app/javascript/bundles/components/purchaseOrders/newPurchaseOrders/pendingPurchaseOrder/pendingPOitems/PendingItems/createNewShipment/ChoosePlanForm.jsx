@@ -16,18 +16,69 @@ const columns = [
       }
     }
   },
+  // {
+  //   title: 'No. Of Bundle(s)',
+  //   dataIndex: 'ship_qty',
+  // }
+];
+
+const looseBoxCol = [
   {
     title: 'No. Of Bundle(s)',
     dataIndex: 'ship_qty',
   }
-];
+]
 
-const ChoosePlanForm = ({ createBulkShipment }) => {
+const completeBoxCols = () => {
+  return ([
+    {
+      title: 'Number of Box',
+      dataIndex: 'ship_qty',
+      render: (text, record) => {
+        const { case_qty } = record || {};
+        return {
+          children: text / case_qty,
+          props: {}
+        }
+      }
+    },
+    {
+      title: 'Bundle(s) in a Box',
+      dataIndex: 'case_qty',
+      render: (text) => {
+        return {
+          children: text,
+          props: {}
+        }
+      }
+    }
+  ])
+};
+
+
+
+const ChoosePlanForm = (props) => {
+  const { createBulkShipment, pendingPoItemsHash } = props;
   const { shipplan = [] } = createBulkShipment || {};
+
+  let computedCols = [];
+
+  if (pendingPoItemsHash?.switchValue) {
+    computedCols = [
+      ...columns,
+      ...completeBoxCols(),
+    ]
+  } else {
+    computedCols = [
+      ...columns,
+      ...looseBoxCol
+    ]
+  }
 
   return (
     <Table
-      columns={columns}
+      // columns={columns}
+      columns={computedCols}
       dataSource={shipplan}
       rowKey='id'
       size='small'

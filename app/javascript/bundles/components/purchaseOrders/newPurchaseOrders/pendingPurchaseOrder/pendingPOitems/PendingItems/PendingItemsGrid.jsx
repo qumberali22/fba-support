@@ -26,7 +26,11 @@ export default class AddToShipmentModal extends Component {
     isRecipientModalOpen: false,
     labelTypeOptions: ['Own', 'Amazon', 'Mix'],
     disableAddAllRemainingItemsButton: false,
-    case_pack: false
+    case_pack: false,
+    hiddenColumns: [
+      { id: 'noOfBoxes', value: this.props?.poItems?.pendingPoIndex?.case_packed },
+      { id: 'inABox', value: this.props?.poItems?.pendingPoIndex?.case_packed },
+    ]
   }
 
   componentDidUpdate(prevProps) {
@@ -34,9 +38,15 @@ export default class AddToShipmentModal extends Component {
       const { poItems } = this.props;
       if (poItems?.pendingPoIndex?.case_packed) {
         this.columnApi?.setColumnVisible('case_quantity', true);
+        this.state.hiddenColumns.forEach(({ id, value }) => {
+          this.columnApi.setColumnVisible(id, true)
+        })
         this.setState({ case_pack: true })
       } else {
         this.columnApi?.setColumnVisible('case_quantity', false);
+        this.state.hiddenColumns.forEach(({ id, value }) => {
+          this.columnApi.setColumnVisible(id, false)
+        })
         this.setState({ case_pack: false })
       }
     }
@@ -226,6 +236,7 @@ export default class AddToShipmentModal extends Component {
           }
         },
         {
+          colId: 'noOfBoxes',
           headerName: 'No. of Boxes',
           width: 130,
           sortable: true,
@@ -240,6 +251,7 @@ export default class AddToShipmentModal extends Component {
           }
         },
         {
+          colId: 'inABox',
           headerName: 'In a Box',
           width: 100,
           sortable: true,
@@ -378,6 +390,9 @@ export default class AddToShipmentModal extends Component {
         disableAddAllRemainingItemsButton: false
       })
       this.columnApi.setColumnVisible('case_quantity', false);
+      this.state.hiddenColumns.forEach(({ id, value }) => {
+        this.columnApi.setColumnVisible(id, false)
+      })
       this.setState({ case_pack: false })
     } else {
       let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
@@ -386,13 +401,16 @@ export default class AddToShipmentModal extends Component {
       }
       this.setState({ case_pack: true })
       this.columnApi.setColumnVisible('case_quantity', true);
+      this.state.hiddenColumns.forEach(({ id, value }) => {
+        this.columnApi.setColumnVisible(id, true)
+      })
     }
     setSwitchValue(checked, id);
   }
 
-  handleCloseCreateShipmentModal = () => {
-    this.setState({ isCreateShipmentModalOpen: false });
-  }
+  // handleCloseCreateShipmentModal = () => {
+  //   this.setState({ isCreateShipmentModalOpen: false });
+  // }
 
   handleOpenCreateShipmentModal = () => {
     this.setState({
@@ -410,9 +428,14 @@ export default class AddToShipmentModal extends Component {
   }
 
   gridReady = (params) => {
+    const { poItems } = this.props || {};
+    const { pendingPoIndex } = poItems;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
 
+    this.state.hiddenColumns.forEach(({ id, value }) => {
+      this.columnApi.setColumnVisible(id, value)
+    })
 
     this.columnApi.setColumnVisible('error', false);
   }
