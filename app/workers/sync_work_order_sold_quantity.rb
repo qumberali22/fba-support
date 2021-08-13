@@ -14,7 +14,8 @@ class SyncWorkOrderSoldQuantity
       first_received_date = work_orders.first.created_at
       work_orders = work_orders.where(inbound_shipment_items: {synced_status: false})
 
-      financial_events = sku.financial_events.where(transaction_type: "ShipmentEventList").principal.where(is_quantity_synced: false).where(FiltersService.purchase_date_query_string_for_events(first_received_date, Time.now))
+      refunded_order_ids = sku.financial_events.where(transaction_type: "RefundEventList", amount_type: "Principal").pluck(:amazon_order_id).uniq
+      financial_events = sku.financial_events.where(transaction_type: "ShipmentEventList").principal.where.not(amazon_order_id: refunded_order_ids).where(is_quantity_synced: false).where(FiltersService.purchase_date_query_string_for_events(first_received_date, Time.now))
       next if financial_events.sum(&:quantity).zero?
 
       work_orders_by_inbound_shipment_item = work_orders.group_by(&:inbound_shipment_item_id)
