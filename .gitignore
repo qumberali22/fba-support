@@ -57,3 +57,7 @@ yarn-debug.log*
 
 public/*.pdf
 /public/repricers_csvs
+
+#
+latest.sql
+yarn.lock

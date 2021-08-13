@@ -73,9 +73,9 @@
 #  default_qb_source_type           :string(255)
 #  trial_start_at                   :datetime
 #  trial_subscription_id            :integer
-#  users_data                       :text(65535)
 #  walmart_consumer_key             :string(255)
 #  walmart_secret_key               :string(255)
+#  users_data                       :text(65535)
 #  with_new_qb_account              :boolean          default(FALSE)
 #  referral_code                    :string(255)
 #  referral_id                      :integer
@@ -178,6 +178,8 @@ class User < ApplicationRecord
 
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
+  
+  before_update :update_auto_ordering_auth_token
   before_update :manage_mws_credentials, if: [:seller_id_changed?, :mws_access_token_changed?]
   before_update :manage_walmart_credentials
   before_update :manage_walmart_informed_service
@@ -761,6 +763,24 @@ class User < ApplicationRecord
     end
   end
 
+  def update_auto_ordering_auth_token
+    if auto_ordering_auth_token.blank? && walmart_consumer_key.present? && walmart_secret_key.present?
+      payload = {
+        email: email,
+        consumerKey: walmart_consumer_key,
+        secretKey: walmart_secret_key
+      }
+      response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      if response.parsed_response["success"]
+        update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
+        return true
+      else
+        errors.add(:base, response.parsed_response["message"])
+        return false
+      end
+    end
+  end
+  
   def manage_walmart_credentials
     if walmart_consumer_key_changed? || walmart_secret_key_changed?
       if check_walmart_credentials?
@@ -828,6 +848,10 @@ class User < ApplicationRecord
 
   def is_not_special_user?
     email != "test@sales.support.com"
+  end
+
+  def walmart_credentials_present?
+    !(walmart_consumer_key.blank? && walmart_secret_key.blank?)
   end
 
   def update_crendetial_over_repricer

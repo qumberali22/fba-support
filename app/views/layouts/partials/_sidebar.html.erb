@@ -297,6 +297,13 @@
                 <% end %>
             </li>
 
+            <li class="<%= 'active' if controller?('react/auto_ordering') %>">
+                <%= link_to react_auto_ordering_path do  %>
+                    <em class="fa fa-universal-access"></em>
+                    <span>Auto Ordering</span>
+                <% end %>
+            </li>
+
             <li class="<%= 'active' if controller?('companies') || controller?('registrations') %>">
                 <a href="#setting" title="Setting" data-toggle="collapse">
                     <em class="fa fa-cog"></em>
