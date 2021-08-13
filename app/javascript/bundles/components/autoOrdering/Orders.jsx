@@ -269,7 +269,7 @@ class OrdersGrid extends React.Component {
         const data = params.data;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {(this.state.activeTab === "Processed" || this.state.activeTab === "Issue")  &&
+          {this.state.activeTab === "Issue"  &&
             <Tooltip title='Mark Fulfilled By VA'>
                 <Button
                     style={{ width:35, marginRight: '15px' }}
