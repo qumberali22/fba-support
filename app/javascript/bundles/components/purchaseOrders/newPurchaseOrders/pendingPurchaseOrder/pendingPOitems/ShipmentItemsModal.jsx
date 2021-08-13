@@ -186,7 +186,7 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { isShipmentItemModalOpen, onClose, shipmentItems, } = this.props;
+    const { isShipmentItemModalOpen, onClose, shipmentItems, clearBoxData } = this.props;
     const { fetching, inboundShipmentItems } = shipmentItems || {};
     const { boxes } = this.props || {};
 
@@ -214,7 +214,8 @@ export default class AddToShipmentModal extends Component {
         destroyOnClose={true}
         title='Shipment Items'
         onClose={() => {
-          this.setState({ remainingQuantityToBeBoxed: 0 })
+          this.setState({ remainingQuantityToBeBoxed: 0 });
+          clearBoxData();
           return onClose();
         }}
         style={{
