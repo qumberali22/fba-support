@@ -2,6 +2,8 @@ import React, { Component, Fragment } from 'react'
 import { Input, notification, Spin, Descriptions, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
+import { wholeNumber } from '../../../../../../../../utils/regex'
+
 let ordered;
 let inShipped;
 let working;
@@ -92,6 +94,7 @@ class UpdateQuantity extends Component {
             onPressEnter={({ target: { value } }) => this.handleUpdateQty({
               value: value,
               shipmentId: id,
+              quantity_in_case,
               max
             })}
 
@@ -110,6 +113,7 @@ class UpdateQuantity extends Component {
                   onClick={() => this.handleUpdateQty({
                     value: refvalue.state.value,
                     shipmentId: id,
+                    quantity_in_case,
                     max
                   })}
                 />
@@ -130,15 +134,15 @@ class UpdateQuantity extends Component {
     }
   ];
 
-  handleUpdateQty = ({ value, shipmentId, max }) => {
-    const { updateShipmentQty, createBulkShipment, poItems, getPoIndex } = this.props;
+  handleUpdateQty = ({ value, shipmentId, max, quantity_in_case }) => {
+    const { updateShipmentQty, createBulkShipment, poItems, getPoIndex, case_pack } = this.props;
     const { pendingPo } = createBulkShipment || {};
     const { id } = pendingPo || {};
 
     const { pendingPoIndex } = poItems || {}
     const { id: poIndexId } = pendingPoIndex || {};
 
-    const isValid = value && !isNaN(value);
+    const isValid = value && !isNaN(value) && wholeNumber.test(value);
 
     if (!isValid) {
       return notification.error({
@@ -150,12 +154,17 @@ class UpdateQuantity extends Component {
 
     let qty = parseInt(value);
 
+
     if (qty > max) {
       return notification.error({
         message: 'UPDATE SHIPMENT QUANTITY',
         description: `Quantity must be less then or equal to ${max}`,
         top: 65
       });
+    }
+
+    if (case_pack) {
+      qty = qty * quantity_in_case;
     }
 
     updateShipmentQty({ poId: id, shipmentId, qty })

@@ -184,7 +184,18 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'case_quantity',
         pinned: 'right',
-        editable: true,
+        editable: (params) => {
+          const { data } = params
+          if (data?.pending_po_index?.inbound_shipments.length > 0) {
+            notification.error({
+              message: 'ERROR',
+              description: 'Cannot Update Case Quantity shipments has been created',
+              top: 65
+            })
+            return false
+          }
+          return true
+        },
         cellStyle: ({ value }) => {
           const qty = value || null;
           if (qty < 2) {
@@ -471,12 +482,29 @@ export default class AddToShipmentModal extends Component {
 
   handleOnCellValueChanged = ({ colDef, oldValue, newValue, node }) => {
     const { updateCaseQty } = this.props;
-    if (oldValue == newValue) return;
+    if (oldValue == newValue) {
+      notification.warning({
+        message: 'WARNING',
+        description: 'Same Value Re-Entered',
+        top: 65
+      });
+      return
+    };
     const { field } = colDef;
     const { data } = node;
     const { id, bundle_quantity, order_quantity } = data || {};
 
     if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
+      Number(newValue) <= 0 ? notification.error({
+        message: 'ERROR',
+        description: 'Case Quantity Must be greater than 0',
+        top: 65
+      }) :
+        notification.error({
+          message: 'ERROR',
+          description: 'Case Quantity Must be in Whole Number',
+          top: 65
+        })
       node.data[field] = oldValue;
       return this.gridApi.redrawRows({ rowNodes: [node] });
     }
