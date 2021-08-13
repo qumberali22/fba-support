@@ -12,7 +12,7 @@
 
 ActiveRecord::Schema.define(version: 20210712091408) do
 
-  create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
     t.integer  "addressable_id"
     t.string   "title"
@@ -36,49 +36,20 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["zipcode"], name: "index_addresses_on_zipcode", using: :btree
   end
 
-  create_table "affiliate_daily_performances", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "affiliate_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "user_id"
-    t.date     "performance_date"
-    t.integer  "units_sold",                   default: 0
-    t.float    "sale_amount",       limit: 24, default: 0.0
-    t.float    "sale_cost_price",   limit: 24, default: 0.0
-    t.float    "sale_price_profit", limit: 24, default: 0.0
-    t.float    "margin",            limit: 24, default: 0.0
-    t.float    "sellable_cost",     limit: 24, default: 0.0
-    t.float    "inbound_cost",      limit: 24, default: 0.0
-    t.float    "avg_30_days",       limit: 24, default: 0.0
-    t.float    "sell_through_rate", limit: 24, default: 0.0
-    t.integer  "missing_cost_skus",            default: 0
-    t.integer  "stranded_skus",                default: 0
-    t.datetime "created_at",                                 null: false
-    t.datetime "updated_at",                                 null: false
-    t.index ["user_id"], name: "index_affiliate_daily_performances_on_user_id", using: :btree
-  end
-
-  create_table "affiliate_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
-    t.integer  "user_id"
-    t.float    "sales",                                 limit: 24
-    t.float    "profit_with_cost",                      limit: 24
-    t.float    "profit_without_cost",                   limit: 24
-    t.float    "cost",                                  limit: 24
-    t.float    "tirty_percent_profit_with_cost",        limit: 24
+    t.float    "sales",                          limit: 24
+    t.float    "profit_with_cost",               limit: 24
+    t.float    "profit_without_cost",            limit: 24
+    t.float    "cost",                           limit: 24
+    t.float    "tirty_percent_profit_with_cost", limit: 24
     t.string   "month"
     t.string   "year"
-    t.datetime "created_at",                                       null: false
-    t.datetime "updated_at",                                       null: false
+    t.datetime "created_at",                                null: false
+    t.datetime "updated_at",                                null: false
     t.string   "pdf_url"
     t.string   "csv_url"
     t.string   "name"
-    t.float    "sales_by_fbm",                          limit: 24
-    t.float    "sales_by_fba",                          limit: 24
-    t.float    "cost_by_fbm",                           limit: 24
-    t.float    "cost_by_fba",                           limit: 24
-    t.float    "profit_with_cost_by_fbm",               limit: 24
-    t.float    "profit_with_cost_by_fba",               limit: 24
-    t.float    "tirty_percent_profit_with_cost_by_fbm", limit: 24
-    t.float    "tirty_percent_profit_with_cost_by_fma", limit: 24
-    t.float    "refund_sales",                          limit: 24
-    t.float    "refund_cost",                           limit: 24
     t.index ["user_id"], name: "index_affiliate_invoices_on_user_id", using: :btree
   end
 
@@ -100,7 +71,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
 
   create_table "asin_with_costs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "order_id"
-    t.bigint   "vendorasin_id"
+    t.integer  "vendorasin_id"
     t.float    "cost",          limit: 24
     t.datetime "created_at",               null: false
     t.datetime "updated_at",               null: false
@@ -119,7 +90,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "updated_at",                      null: false
   end
 
-  create_table "brands", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "brands", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string "name"
     t.index ["name"], name: "index_brands_on_name", unique: true, using: :btree
   end
@@ -217,22 +188,23 @@ ActiveRecord::Schema.define(version: 20210712091408) do
 
   create_table "drop_ship_mappings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "site_name"
-    t.text     "site_identifier",      limit: 65535
+    t.string   "site_identifier"
     t.string   "amazon_identifier"
     t.datetime "last_updated_at"
-    t.float    "old_price",            limit: 24
+    t.float    "old_price",         limit: 24
     t.integer  "old_quantity"
-    t.float    "current_price",        limit: 24
+    t.float    "current_price",     limit: 24
     t.integer  "current_quantity"
     t.integer  "user_id"
-    t.datetime "created_at",                         null: false
-    t.datetime "updated_at",                         null: false
+    t.datetime "created_at",                   null: false
+    t.datetime "updated_at",                   null: false
     t.datetime "website_fetched_at"
     t.datetime "updated_on_amazon_at"
     t.string   "process_status"
     t.text     "error_message",        limit: 65535
     t.integer  "bundle_quantity"
-    t.index ["user_id", "site_name", "site_identifier", "amazon_identifier"], name: "user_drop_ship_map", unique: true, length: { site_identifier: 200 }, using: :btree
+    t.boolean  "is_walmart_plus_account",               default: false
+    t.index ["user_id", "site_name", "site_identifier", "amazon_identifier"], name: "user_drop_ship_map", unique: true, using: :btree
     t.index ["user_id"], name: "index_drop_ship_mappings_on_user_id", using: :btree
   end
 
@@ -241,7 +213,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "id_value",         limit: 20
     t.string   "title"
     t.string   "description"
-    t.bigint   "vendorasin_id"
+    t.integer  "vendorasin_id"
     t.string   "status",           limit: 20, default: "processing"
     t.datetime "created_at",                                         null: false
     t.datetime "updated_at",                                         null: false
@@ -321,18 +293,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
   end
 
-  create_table "feeds", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
-    t.string   "name",                                 null: false
-    t.string   "amazon_id",     default: "",           null: false
-    t.string   "mail_to",       default: "",           null: false
-    t.string   "status",        default: "processing"
-    t.datetime "created_at",                           null: false
-    t.datetime "updated_at",                           null: false
-    t.integer  "vendor_id"
-    t.string   "error_message", default: ""
-    t.index ["vendor_id"], name: "index_feeds_on_vendor_id", using: :btree
-  end
-
   create_table "file_upload_entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "file_upload_id"
     t.integer  "entry_id"
@@ -373,7 +333,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.float    "inbound_fee",                      limit: 24
     t.boolean  "real_prep_fee",                               default: false
     t.datetime "prep_details_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
-    t.string   "ecs_task_id"
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -392,7 +351,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "updated_at",                                      null: false
     t.string   "reconcile_status",            default: "pending"
     t.integer  "user_id"
-    t.index ["amazon_order_id", "amount_type", "posted_date", "seller_sku_id", "transaction_type", "user_id"], name: "unique_record", unique: true, using: :btree
     t.index ["amazon_order_id"], name: "index_financial_events_on_amazon_order_id", using: :btree
     t.index ["amount_type"], name: "index_financial_events_on_amount_type", using: :btree
     t.index ["posted_date"], name: "index_financial_events_on_posted_date", using: :btree
@@ -422,6 +380,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.bigint   "seller_sku_id"
     t.integer  "total_quantity"
     t.integer  "refund_units"
+    t.float    "refund_cost",                 limit: 24
     t.float    "refund_sale",                 limit: 24
     t.float    "refund_total_amazon_fee",     limit: 24
     t.integer  "refund_total_orders"
@@ -453,7 +412,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
   end
 
-  create_table "images", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "images", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "name"
     t.text     "url",                  limit: 65535
     t.integer  "outbound_shipment_id"
@@ -517,11 +476,8 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.text     "tranport_content_tmp",              limit: 65535
     t.integer  "sid_label_count",                                                          default: 0
     t.integer  "pending_po_index_id"
-    t.integer  "generated_by_id"
-    t.datetime "shipped_at"
     t.boolean  "delete_plan_by_ss",                                                        default: false
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
-    t.index ["shipped_at"], name: "index_inbound_shipments_on_shipped_at", using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
 
@@ -583,7 +539,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
   end
 
-  create_table "inventory_supply_lists", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "inventory_supply_lists", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "condition"
     t.integer  "total_supply_quantity"
     t.string   "earliest_availability_timepoint_type"
@@ -610,7 +566,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
 
-  create_table "invoice_references", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "invoice_references", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "invoiceable_id"
     t.string   "invoiceable_type"
     t.float    "amount_due",       limit: 24, default: 0.0
@@ -626,6 +582,18 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["invoiceable_id"], name: "index_invoice_references_on_invoiceable_id", using: :btree
     t.index ["invoiceable_type"], name: "index_invoice_references_on_invoiceable_type", using: :btree
     t.index ["user_id"], name: "index_invoice_references_on_user_id", using: :btree
+  end
+
+  create_table "invoiceables", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "invoice_id"
+    t.integer  "invoice_type"
+    t.float    "amount_due",   limit: 24
+    t.float    "amount_paid",  limit: 24
+    t.float    "tax",          limit: 24
+    t.float    "invoice_name", limit: 24
+    t.datetime "paid_at"
+    t.datetime "created_at",              null: false
+    t.datetime "updated_at",              null: false
   end
 
   create_table "invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -645,20 +613,20 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_invoices_on_user_id", using: :btree
   end
 
-  create_table "location_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "location_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "user_id"
     t.integer  "location_id"
     t.datetime "start_time"
     t.datetime "end_time"
-    t.datetime "created_at",   null: false
-    t.datetime "updated_at",   null: false
+    t.datetime "created_at",  null: false
+    t.datetime "updated_at",  null: false
     t.integer  "warehouse_id"
     t.index ["location_id"], name: "index_location_histories_on_location_id", using: :btree
     t.index ["user_id"], name: "index_location_histories_on_user_id", using: :btree
     t.index ["warehouse_id"], name: "index_location_histories_on_warehouse_id", using: :btree
   end
 
-  create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "user_id"
     t.integer  "location_id"
     t.integer  "storeditem_id"
@@ -680,7 +648,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
   end
 
-  create_table "location_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "location_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "user_id"
     t.integer  "location_id"
     t.string   "asin"
@@ -693,7 +661,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_location_logs_on_user_id", using: :btree
   end
 
-  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
@@ -728,9 +696,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "updated_at",                                                     null: false
     t.integer  "mws_order_id"
     t.bigint   "seller_sku_id"
-    t.float    "retailer_purchase_cost",  limit: 24
-    t.string   "credit_card"
-    t.string   "user_status"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
     t.index ["seller_sku_id", "mws_order_id"], name: "index_mws_order_items_on_seller_sku_id_and_mws_order_id", unique: true, using: :btree
@@ -757,7 +722,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "updated_at",                              null: false
     t.integer  "user_id"
     t.string   "reconcile_status",    default: "pending"
-    t.datetime "shipped_date"
     t.index ["user_id", "amazon_order_id"], name: "index_mws_orders_on_user_id_and_amazon_order_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_mws_orders_on_user_id", using: :btree
   end
@@ -771,20 +735,19 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "report_processing_status"
     t.string   "report_read_status"
     t.integer  "attempt"
-    t.datetime "created_at",                               null: false
-    t.datetime "updated_at",                               null: false
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
     t.integer  "user_id"
     t.integer  "user_market_place_id"
-    t.boolean  "done_no_data",             default: false
     t.index ["user_id"], name: "index_mws_report_requests_on_user_id", using: :btree
     t.index ["user_market_place_id"], name: "index_mws_report_requests_on_user_market_place_id", using: :btree
   end
 
   create_table "order_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "order_id"
-    t.text     "file_url",               limit: 65535
-    t.datetime "created_at",                           null: false
-    t.datetime "updated_at",                           null: false
+    t.text     "file_url",   limit: 65535
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
     t.float    "vendor_invoiced_amount", limit: 24
   end
 
@@ -800,7 +763,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["pending_po_id"], name: "index_out_stages_on_pending_po_id", using: :btree
   end
 
-  create_table "outbound_shipmemt_packages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "outbound_shipmemt_packages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "outbound_shipment_id"
     t.integer  "package_id"
     t.datetime "created_at",           null: false
@@ -809,7 +772,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["package_id"], name: "index_outbound_shipmemt_packages_on_package_id", using: :btree
   end
 
-  create_table "outbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "outbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "outbound_shipment_id"
     t.integer  "inbound_shipment_item_id"
     t.integer  "in_shipment_quantity"
@@ -899,9 +862,9 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.integer  "po_index"
     t.string   "po_name"
     t.integer  "vendor_id"
-    t.datetime "created_at",                                               null: false
-    t.datetime "updated_at",                                               null: false
-    t.integer  "pending_status",                           default: 0
+    t.datetime "created_at",                                         null: false
+    t.datetime "updated_at",                                         null: false
+    t.integer  "pending_status",                     default: 0
     t.integer  "company_address_id"
     t.integer  "vendor_address_id"
     t.string   "tracking_number"
@@ -910,8 +873,8 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "po_code"
     t.string   "labels_status"
     t.integer  "warehouse_id"
-    t.text     "labels_error_message",       limit: 65535
-    t.boolean  "for_bulk_shipment",                        default: false
+    t.text     "labels_error_message", limit: 65535
+    t.boolean  "for_bulk_shipment",                  default: false
     t.string   "order_id"
     t.boolean  "charged"
     t.datetime "charged_at"
@@ -923,16 +886,12 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.float    "charged_amount",             limit: 24
     t.float    "credit_issued",              limit: 24
     t.datetime "credit_issued_at"
-    t.datetime "received_at"
     t.float    "credit_used",                limit: 24
     t.float    "charged_by_card",            limit: 24
     t.float    "warehouse_received_amount",  limit: 24
     t.text     "invoice_urls",               limit: 65535
     t.boolean  "received_after_approval",                  default: true
     t.string   "distro_qb_charge_id"
-    t.string   "invoice_number"
-    t.datetime "deleted_at"
-    t.index ["deleted_at"], name: "index_pending_po_indices_on_deleted_at", using: :btree
     t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
@@ -940,66 +899,43 @@ ActiveRecord::Schema.define(version: 20210712091408) do
 
   create_table "pending_pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "order_quantity"
-    t.integer  "received_quantity",                                                    default: 0
+    t.integer  "received_quantity",                                                 default: 0
     t.integer  "pending_po_index_id"
     t.integer  "vendoritem_id"
-    t.datetime "created_at",                                                                           null: false
-    t.datetime "updated_at",                                                                           null: false
-    t.decimal  "cost",                                       precision: 64, scale: 12, default: "0.0"
-    t.integer  "damaged_qty",                                                          default: 0
-    t.integer  "mispick_qty",                                                          default: 0
+    t.datetime "created_at",                                                                        null: false
+    t.datetime "updated_at",                                                                        null: false
+    t.decimal  "cost",                                    precision: 64, scale: 12, default: "0.0"
+    t.integer  "damaged_qty",                                                       default: 0
+    t.integer  "mispick_qty",                                                       default: 0
     t.integer  "customer_invoice_id"
-    t.integer  "confirmed_qty",                                                        default: 0
-    t.integer  "paid_qty",                                                             default: 0
+    t.integer  "confirmed_qty",                                                     default: 0
+    t.integer  "paid_qty",                                                          default: 0
     t.integer  "invoice_id"
-    t.decimal  "warehouse_paid",                             precision: 11, scale: 2,  default: "0.0"
-    t.integer  "warehouse_invoiced_qty",                                               default: 0
-    t.decimal  "warehouse_invoiced_unit_cost",               precision: 11, scale: 2,  default: "0.0"
+    t.decimal  "warehouse_paid",                          precision: 11, scale: 2,  default: "0.0"
+    t.integer  "warehouse_invoiced_qty",                                            default: 0
+    t.decimal  "warehouse_invoiced_unit_cost",            precision: 11, scale: 2,  default: "0.0"
     t.datetime "status_date"
-    t.integer  "status",                                                               default: 0
+    t.integer  "status",                                                            default: 0
     t.integer  "location_item_id"
-    t.boolean  "hold_for_pictures",                                                    default: false
+    t.boolean  "hold_for_pictures",                                                 default: false
     t.integer  "bundle_quantity"
     t.integer  "case_quantity"
     t.string   "order_id"
-    t.integer  "in_shipment_quantity",                                                 default: 0
+    t.integer  "in_shipment_quantity",                                              default: 0
     t.string   "invoice_number"
-    t.float    "ship_fee",                     limit: 24,                              default: 0.0
-    t.boolean  "completed",                                                            default: false
+    t.float    "ship_fee",                     limit: 24,                           default: 0.0
+    t.boolean  "completed",                                                         default: false
     t.integer  "quantity_on_invoice"
     t.integer  "reimbursed"
     t.float    "buy_box_price",                limit: 24
     t.float    "distro_cost",                  limit: 24
     t.boolean  "po_for_distro",                            default: false
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
-    t.index ["deleted_at"], name: "index_pending_pos_on_deleted_at", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
-    t.index ["invoice_number"], name: "index_pending_pos_on_invoice_number", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
     t.index ["order_id"], name: "index_pending_pos_on_order_id", using: :btree
     t.index ["pending_po_index_id"], name: "index_pending_pos_on_pending_po_index_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pending_pos_on_vendoritem_id", using: :btree
-  end
-
-  create_table "po_stats", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
-    t.integer  "order_quantity"
-    t.float    "order_cost",                  limit: 24
-    t.integer  "quantity_on_invoice"
-    t.float    "cost_on_invoice",             limit: 24
-    t.integer  "warehouse_received_quantity"
-    t.float    "warehouse_received_cost",     limit: 24
-    t.integer  "shipped_to_amz_quantity"
-    t.integer  "amz_received_quantity"
-    t.float    "amz_received_cost",           limit: 24
-    t.integer  "reimbursed_quantity"
-    t.float    "reimbursed_cost",             limit: 24
-    t.integer  "user_id"
-    t.datetime "created_at",                             null: false
-    t.datetime "updated_at",                             null: false
-    t.float    "shipped_to_amz_cost",         limit: 24
-    t.integer  "warehouse_pending_quantity"
-    t.float    "warehouse_pending_cost",      limit: 24
-    t.index ["user_id"], name: "index_po_stats_on_user_id", using: :btree
   end
 
   create_table "po_statuses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -1020,8 +956,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.boolean  "automatic_generated",            default: false
     t.float    "ship_fee",            limit: 24, default: 0.0
     t.float    "list_price",          limit: 24
-    t.integer  "feed_id"
-    t.index ["feed_id"], name: "index_pos_on_feed_id", using: :btree
     t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
@@ -1088,7 +1022,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_qb_accounts_on_user_id", using: :btree
   end
 
-  create_table "qb_plans", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "qb_plans", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "name"
     t.float    "amount",     limit: 24
     t.integer  "interval"
@@ -1096,7 +1030,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "updated_at",            null: false
   end
 
-  create_table "qb_subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "qb_subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.integer  "qb_plan_id"
     t.datetime "last_charged_at"
     t.integer  "user_id"
@@ -1111,14 +1045,14 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_qb_subscriptions_on_user_id", using: :btree
   end
 
-  create_table "quickbooks", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "quickbooks", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.text     "access_token",               limit: 65535
     t.datetime "expires_at"
     t.text     "refresh_token",              limit: 65535
     t.datetime "x_refresh_token_expires_at"
     t.bigint   "realm_id"
-    t.datetime "created_at",                                                   null: false
-    t.datetime "updated_at",                                                   null: false
+    t.datetime "created_at",                               null: false
+    t.datetime "updated_at",                               null: false
     t.string   "creds_for",                                default: "default"
   end
 
@@ -1127,7 +1061,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
   end
 
-  create_table "removal_box_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "removal_box_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "tracking_number"
     t.integer  "no_of_items"
     t.integer  "units"
@@ -1139,7 +1073,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["removal_invoice_id"], name: "index_removal_box_invoices_on_removal_invoice_id", using: :btree
   end
 
-  create_table "removal_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "removal_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "name"
     t.integer  "user_id"
     t.string   "status"
@@ -1221,7 +1155,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.date     "instock_date"
     t.date     "outstock_date"
     t.integer  "days_instock"
-    t.bigint   "vendorasin_id"
+    t.integer  "vendorasin_id"
     t.integer  "user_id"
     t.datetime "created_at",                                                                                      null: false
     t.datetime "updated_at",                                                                                      null: false
@@ -1237,6 +1171,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.boolean  "is_invalid",                                                                      default: false, null: false
     t.integer  "bagger_number",                                                                   default: 0
     t.string   "sku_status",                                                                      default: ""
+    t.float    "sales_velocity",                           limit: 24
     t.float    "expected_fullfillment_fee",                limit: 24,                             default: 0.0
     t.float    "expected_order_handling_fee",              limit: 24,                             default: 0.0
     t.float    "expected_pick_pack_fee",                   limit: 24,                             default: 0.0
@@ -1286,9 +1221,8 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.integer  "pack_count",                                                                      default: 1
     t.boolean  "skip_from_calculation",                                                           default: false
     t.boolean  "stranded",                                                                        default: false
-    t.float    "ship_fee",                                 limit: 24,                             default: 0.0
     t.integer  "quanity_to_be_expired_in_month"
-    t.string   "stranded_reason"
+    t.float    "ship_fee",                                 limit: 24,                             default: 0.0
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -1356,13 +1290,10 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "source_last_four"
     t.float    "chargeable_total",      limit: 24
     t.boolean  "declined",                         default: false
-    t.boolean  "archived",                         default: false
-    t.date     "bol_date"
-    t.string   "notes"
     t.string   "qb_charge_id"
   end
 
-  create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "name"
     t.integer  "location_number"
     t.integer  "inbound_shipment_id"
@@ -1410,7 +1341,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
   end
 
-  create_table "staging_inventories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "staging_inventories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.bigint   "stageable_id"
     t.string   "stageable_type"
     t.integer  "quantity",       default: 0
@@ -1421,7 +1352,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["vendoritem_id"], name: "index_staging_inventories_on_vendoritem_id", using: :btree
   end
 
-  create_table "storage_invoice_line_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "storage_invoice_line_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "location_id"
     t.integer  "storage_invoice_id"
     t.string   "month"
@@ -1433,7 +1364,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["storage_invoice_id"], name: "index_storage_invoice_line_items_on_storage_invoice_id", using: :btree
   end
 
-  create_table "storage_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "storage_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "name"
     t.integer  "user_id"
     t.string   "status"
@@ -1455,7 +1386,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["warehouse_id"], name: "index_storage_invoices_on_warehouse_id", using: :btree
   end
 
-  create_table "subscription_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "subscription_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "invoice_name"
     t.string   "description"
     t.string   "stripe_id"
@@ -1483,7 +1414,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["subscriptionid"], name: "index_subscriptions_on_subscriptionid", unique: true, using: :btree
   end
 
-  create_table "supply_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "supply_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "asin"
     t.string   "latest_available_to_pick_timepoint_type"
     t.datetime "latest_available_to_pick_date_time"
@@ -1533,7 +1464,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.integer  "pallete_count",                     default: 0
     t.datetime "void_deadline"
     t.float    "shipping_fee",           limit: 24
-    t.string   "amazon_reference_id"
   end
 
   create_table "user_market_places", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -1554,19 +1484,19 @@ ActiveRecord::Schema.define(version: 20210712091408) do
   end
 
   create_table "users", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "email",                                          default: "",              null: false
-    t.string   "encrypted_password",                             default: "",              null: false
+    t.string   "email",                                       default: "",              null: false
+    t.string   "encrypted_password",                          default: "",              null: false
     t.string   "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
-    t.integer  "sign_in_count",                                  default: 0,               null: false
+    t.integer  "sign_in_count",                               default: 0,               null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"
     t.string   "current_sign_in_ip"
     t.string   "last_sign_in_ip"
-    t.datetime "created_at",                                                               null: false
-    t.datetime "updated_at",                                                               null: false
-    t.boolean  "active",                                         default: true
+    t.datetime "created_at",                                                            null: false
+    t.datetime "updated_at",                                                            null: false
+    t.boolean  "active",                                      default: true
     t.integer  "role_id"
     t.integer  "company_id"
     t.string   "subscription_id"
@@ -1577,11 +1507,11 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "aws_api_key"
     t.string   "aws_api_secret_key"
     t.string   "aws_associate_tag"
-    t.boolean  "mws_key_valid",                                  default: false
-    t.string   "mws_market_place_id",                            default: "ATVPDKIKX0DER"
-    t.string   "first_name",                                     default: "",              null: false
-    t.string   "last_name",                                      default: "",              null: false
-    t.string   "sku_prefix",                                     default: "",              null: false
+    t.boolean  "mws_key_valid",                               default: false
+    t.string   "mws_market_place_id",                         default: "ATVPDKIKX0DER"
+    t.string   "first_name",                                  default: "",              null: false
+    t.string   "last_name",                                   default: "",              null: false
+    t.string   "sku_prefix",                                  default: "",              null: false
     t.string   "warehouse_name"
     t.string   "warehouse_address_line1"
     t.string   "warehouse_address_line2"
@@ -1589,33 +1519,32 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "warehouse_state_or_province_code"
     t.string   "warehouse_postal_code"
     t.string   "warehouse_country_code"
-    t.string   "skynet_key",                                     default: ""
-    t.boolean  "skynet_api_enabled",                             default: false
+    t.string   "skynet_key",                                  default: ""
+    t.boolean  "skynet_api_enabled",                          default: false
     t.string   "skynet_api_user_id"
-    t.boolean  "financial_data_access",                          default: true
-    t.boolean  "competitive_pricing_access",                     default: true
-    t.boolean  "matching_product_access",                        default: true
-    t.boolean  "lowest_offer_listing_access",                    default: true
-    t.float    "warehouse_charges",                limit: 24,    default: 2.0
-    t.float    "sold_as_set_charges",              limit: 24,    default: 0.18
-    t.float    "mix_2d_labels_charges",            limit: 24,    default: 0.22
-    t.float    "pallete_charges",                  limit: 24,    default: 15.0
-    t.float    "pallete_label_charges",            limit: 24,    default: 0.18
+    t.boolean  "financial_data_access",                       default: true
+    t.boolean  "competitive_pricing_access",                  default: true
+    t.boolean  "matching_product_access",                     default: true
+    t.boolean  "lowest_offer_listing_access",                 default: true
+    t.float    "warehouse_charges",                limit: 24, default: 2.0
+    t.float    "sold_as_set_charges",              limit: 24, default: 0.18
+    t.float    "mix_2d_labels_charges",            limit: 24, default: 0.22
+    t.float    "pallete_charges",                  limit: 24, default: 15.0
+    t.float    "pallete_label_charges",            limit: 24, default: 0.18
     t.string   "stripe_id"
     t.string   "repricing_file_path"
     t.integer  "affiliate_manager_id"
-    t.boolean  "is_affiliate_manager",                           default: false
+    t.boolean  "is_affiliate_manager",                        default: false
     t.string   "stripe_subscription_id"
-    t.boolean  "valid_subscription",                             default: true
-    t.string   "bqool_file_path"
+    t.boolean  "valid_subscription",                          default: true
     t.string   "coupon_code"
+    t.string   "bqool_file_path"
     t.integer  "warehouse_manager_id"
     t.integer  "warehouse_id"
-    t.float    "additional_cost",                  limit: 24,    default: 0.0
+    t.float    "additional_cost",                  limit: 24, default: 0.0
+    t.boolean  "allow_editing_of_costs",                      default: true
     t.string   "distro_stripe_id"
-    t.float    "credit_amount",                    limit: 24
-    t.integer  "lms_student_id"
-    t.boolean  "is_walmart_plus_account",                        default: false
+    t.float    "credit_amount",           limit: 24
     t.string   "qb_customer_id"
     t.string   "default_qb_source_id"
     t.string   "distro_qb_customer_id"
@@ -1623,17 +1552,11 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "default_qb_source_type"
     t.datetime "trial_start_at"
     t.integer  "trial_subscription_id"
-    t.string   "walmart_consumer_key"
-    t.string   "walmart_secret_key"
     t.text     "users_data",                       limit: 65535
-    t.string   "referral_code"
-    t.integer  "referral_id"
     t.boolean  "with_new_qb_account",                            default: false
-    t.string   "auto_ordering_auth_token"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
-    t.index ["referral_id"], name: "index_users_on_referral_id", using: :btree
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, using: :btree
     t.index ["role_id"], name: "index_users_on_role_id", using: :btree
   end
@@ -1643,7 +1566,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["name"], name: "index_vendor_categories_on_name", unique: true, using: :btree
   end
 
-  create_table "vendorasins", id: :bigint, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "vendorasins", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "asin"
     t.integer  "brand_id"
     t.text     "name",                     limit: 16777215
@@ -1732,7 +1655,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
   create_table "vendoritems", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.decimal  "cost",                              precision: 64, scale: 2, default: "0.0", null: false
     t.text     "vendortitle",      limit: 16777215
-    t.bigint   "vendorasin_id"
+    t.integer  "vendorasin_id"
     t.integer  "vendor_id"
     t.string   "asin",             limit: 11
     t.string   "upc",              limit: 20
@@ -1751,7 +1674,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.float    "inbound_fee",      limit: 24
     t.float    "catalog_cost",     limit: 24,                                default: 0.0
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
-    t.index ["case_quantity"], name: "index_vendoritems_on_case_quantity", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
     t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
@@ -1760,39 +1682,38 @@ ActiveRecord::Schema.define(version: 20210712091408) do
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "name"
-    t.string   "addressline1"
-    t.string   "addressline2"
-    t.string   "city"
-    t.string   "zipcode"
-    t.string   "state"
-    t.string   "account_number"
-    t.string   "contact"
-    t.string   "title"
-    t.string   "phone"
-    t.string   "email"
-    t.string   "website"
-    t.boolean  "dropship"
-    t.boolean  "crossdock"
-    t.string   "login"
-    t.string   "password"
-    t.string   "ref_name"
-    t.string   "ref_title"
-    t.string   "ref_phone"
-    t.string   "ref_email"
-    t.string   "ref_fax"
-    t.string   "ship_fba"
-    t.string   "ship_ltl"
-    t.string   "sticker_unit"
-    t.string   "ship_tier"
-    t.string   "tier_price"
-    t.string   "cc_tran"
-    t.integer  "leadtime",           default: 14
-    t.integer  "user_id"
-    t.integer  "vendor_category_id"
-    t.boolean  "inactive",           default: false
-    t.string   "supplier_prefix",    default: ""
-    t.datetime "po_refresh_at"
+    t.string  "name"
+    t.string  "addressline1"
+    t.string  "addressline2"
+    t.string  "city"
+    t.string  "zipcode"
+    t.string  "state"
+    t.string  "account_number"
+    t.string  "contact"
+    t.string  "title"
+    t.string  "phone"
+    t.string  "email"
+    t.string  "website"
+    t.boolean "dropship"
+    t.boolean "crossdock"
+    t.string  "login"
+    t.string  "password"
+    t.string  "ref_name"
+    t.string  "ref_title"
+    t.string  "ref_phone"
+    t.string  "ref_email"
+    t.string  "ref_fax"
+    t.string  "ship_fba"
+    t.string  "ship_ltl"
+    t.string  "sticker_unit"
+    t.string  "ship_tier"
+    t.string  "tier_price"
+    t.string  "cc_tran"
+    t.integer "leadtime",           default: 14
+    t.integer "user_id"
+    t.integer "vendor_category_id"
+    t.boolean "inactive",           default: false
+    t.string  "supplier_prefix",    default: ""
     t.string   "file_as_po_name"
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
@@ -1822,7 +1743,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.index ["user_id"], name: "index_warehouse_vendors_on_user_id", using: :btree
   end
 
-  create_table "warehouses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "warehouses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "address_line_1"
     t.string   "address_line_2"
     t.string   "city"
@@ -1836,7 +1757,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.string   "country"
   end
 
-  create_table "work_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "work_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "received_quantity",       default: 0
     t.integer  "in_shipment_quantity",    default: 0
     t.datetime "created_at",                          null: false
@@ -1844,7 +1765,6 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.integer  "original_work_order_ref"
   end
 
-  add_foreign_key "affiliate_daily_performances", "users"
   add_foreign_key "affiliate_invoices", "users"
   add_foreign_key "location_logs", "locations"
   add_foreign_key "location_logs", "users"
