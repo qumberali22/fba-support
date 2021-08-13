@@ -186,7 +186,8 @@ export default class AddToShipmentModal extends Component {
         pinned: 'right',
         editable: (params) => {
           const { data } = params
-          if (data?.pending_po_index?.inbound_shipments.length > 0) {
+          const { inbound_shipment_items } = data || {};
+          if (inbound_shipment_items.length > 0) {
             notification.error({
               message: 'ERROR',
               description: 'Cannot Update Case Quantity shipments has been created',
@@ -483,11 +484,7 @@ export default class AddToShipmentModal extends Component {
   handleOnCellValueChanged = ({ colDef, oldValue, newValue, node }) => {
     const { updateCaseQty } = this.props;
     if (oldValue == newValue) {
-      notification.warning({
-        message: 'WARNING',
-        description: 'Same Value Re-Entered',
-        top: 65
-      });
+
       return
     };
     const { field } = colDef;
