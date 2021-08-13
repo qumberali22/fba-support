@@ -127,24 +127,24 @@ class CreatePlan extends Component {
             )}
         </Form.Item>
         <Form.Item label="Label Type" {...formItemConfig}>
-        {getFieldDecorator('labelType',
-          {
-            rules: [
-              { required: true, message: 'Select Label Types' }
-            ],
-          })(
-            <Select
-              getPopupContainer={trigger => trigger.parentNode}
-              style={{ width: '20rem', marginRight: '0.2rem' }}
-              placeholder="Labeling Type"
-              optionFilterProp="label"
-              allowClear
-              showSearch
-              onChange={(value) => setLableType(value)}
-            >
-              {options}
-            </Select>
-          )}
+          {getFieldDecorator('labelType',
+            {
+              rules: [
+                { required: true, message: 'Select Label Types' }
+              ],
+            })(
+              <Select
+                getPopupContainer={trigger => trigger.parentNode}
+                style={{ width: '20rem', marginRight: '0.2rem' }}
+                placeholder="Labeling Type"
+                optionFilterProp="label"
+                allowClear
+                showSearch
+                onChange={(value) => setLableType(value)}
+              >
+                {options}
+              </Select>
+            )}
         </Form.Item>
       </React.Fragment>
     )

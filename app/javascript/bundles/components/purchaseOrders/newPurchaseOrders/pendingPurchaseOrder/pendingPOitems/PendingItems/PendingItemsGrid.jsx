@@ -34,7 +34,7 @@ export default class AddToShipmentModal extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.poItems?.pendingPoIndex?.case_packed !== this.props.poItems?.pendingPoIndex?.case_packed) {
+    if (prevProps?.poItems?.pendingPoIndex?.case_packed !== this.props.poItems?.pendingPoIndex?.case_packed) {
       const { poItems } = this.props;
       if (poItems?.pendingPoIndex?.case_packed) {
         this.columnApi?.setColumnVisible('case_quantity', true);
@@ -375,7 +375,8 @@ export default class AddToShipmentModal extends Component {
   ];
 
   openShipmentModal = (node, case_quantity) => {
-    const { pendingPoItemsHash } = this.props;
+    const { pendingPoItemsHash, setSwitchValue, poItems } = this.props;
+    const { pendingPoIndex } = poItems || {};
     if (pendingPoItemsHash?.switchValue && (!case_quantity || case_quantity <= 1)) {
       notification.error({
         message: 'ERROR',
@@ -384,6 +385,8 @@ export default class AddToShipmentModal extends Component {
       });
       return
     }
+
+    setSwitchValue(this.state.case_pack, pendingPoIndex?.id);
 
     this.setState({
       isModalOpenAddToShipment: true,
