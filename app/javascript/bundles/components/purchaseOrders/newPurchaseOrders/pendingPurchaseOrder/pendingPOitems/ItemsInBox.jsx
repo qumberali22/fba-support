@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { Button, Icon, Tooltip, Layout, Menu, Spin, Input, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { isEmpty } from 'lodash'
+import { isEmpty } from 'lodash';
+import { wholeNumber } from '../../../../../../utils/regex'
 
 const { Sider } = Layout
 
@@ -26,6 +27,15 @@ class ItemsInBox extends Component {
     const { data, node } = params || {};
     let isValueChanged = false;
     const { id } = data || {}
+
+    if (!wholeNumber.test(params.newValue)) {
+      notification.error({
+        message: 'ERROR',
+        description: 'Please add a valid quantity',
+        top: 65
+      })
+      return isValueChanged
+    }
 
     if (params.newValue <= 0) {
       notification.error({

@@ -533,6 +533,12 @@ export default class AddToShipmentModal extends Component {
         if (!isUpdated) {
           node.data[field] = oldValue;
         }
+
+        let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+        if (disableAddRemainingItemsButton.length > 0) {
+          this.setState({ disableAddAllRemainingItemsButton: true })
+        }
+
         node.data.isCaseQtyUpdating = false;
         this.gridApi.redrawRows({
           rowNodes: [node]
