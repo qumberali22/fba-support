@@ -570,7 +570,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       if result[:status]
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
         inbound_shipment_item.quantity_shipped += new_qty
-        inbound_shipment_item.quantity_in_case = pending_po.case_quantity
+        inbound_shipment_item.quantity_in_case = pending_po.case_quantity || 1
         inbound_shipment_item.pending_po_id = pending_po.id
         inbound_shipment_item.save
 
@@ -700,7 +700,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  item[:seller_sku]).first_or_create
       inbound_shipment_item.quantity_shipped = item[:quantity_shipped]
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
-      inbound_shipment_item.quantity_in_case = pending_po[:case_quantity]
+      inbound_shipment_item.quantity_in_case = pending_po[:case_quantity] || 1
       inbound_shipment_item.save
 
       ppo = PendingPo.find(pending_po[:pending_po_id])
