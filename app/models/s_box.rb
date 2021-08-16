@@ -18,10 +18,10 @@ class SBox < ApplicationRecord
     items.each do |item|
       box_item = box_items.where(inbound_shipment_item_id: item[:inbound_shipment_item_id]).first_or_create
       box_item.inbound_shipment_id = item[:inbound_shipment_id]
-      box_item.quantity = box_item.quantity.to_i + item[:quantity]
+      box_item.quantity = box_item.quantity.to_i + item[:quantity].to_i
       if box_item.save
         shipment_item = box_item.inbound_shipment_item
-        shipment_item.quantity_in_box += item[:quantity]
+        shipment_item.quantity_in_box += item[:quantity].to_i
         shipment_item.save
       end
     end
