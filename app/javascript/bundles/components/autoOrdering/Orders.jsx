@@ -188,19 +188,19 @@ class OrdersGrid extends React.Component {
           headerName: 'Purchase',
           field: 'order.orderDate',
           width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
         },
         {
           headerName: 'Estimated Delivery',
           field: 'order.estimatedDeliveryDate',
           width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
         },
         {
           headerName: 'Expected Ship',
           field: 'order.estimatedShipDate',
           width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
         }
       ]
     },
