@@ -54,9 +54,9 @@ when 'production'
   #   runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   # end
 
-  every 4.hours do
-    rake "re_order:build_inventory", :environment => :production
-  end
+  # every 4.hours do
+  #   rake "re_order:build_inventory", :environment => :production
+  # end
 
   every 4.hours do
     runner "UpdateMissingAsinWorker.perform_async()", :environment => :production
@@ -70,9 +70,9 @@ when 'production'
     runner "PullInboundShipmentWorker.perform_async()", :environment => :production
   end
 
-  every 2.hour do
-    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
-  end
+  # every 2.hour do
+  #   runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
+  # end
 
   every 1.day, at: '10:00 am' do
     runner "InventoryHealthWorker.perform_async()", :environment => :production
@@ -88,6 +88,10 @@ when 'production'
 
   every 30.minutes do
     runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production
+  end
+
+  every 1.hour do
+    runner "SyncInventoryHistoriesForAllUsers.new.perform", environment: :production
   end
 
   every "5 */1 * * *" do

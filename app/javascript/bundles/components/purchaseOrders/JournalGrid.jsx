@@ -6,7 +6,6 @@ import { exportAsXlsx } from '../../actions/utils/export';
 import moment from 'moment';
 
 const { Option } = Select;
-const { Group } = Input;
 
 const formItemLayout = {
   labelCol: {
@@ -22,7 +21,8 @@ class JournalGrid extends Component {
 
   state = {
     isModalOpen: false,
-    selectedPendingId: ""
+    selectedPendingId: "",
+    selectedUserId: ''
   }
 
   componentDidMount() {
@@ -38,105 +38,157 @@ class JournalGrid extends Component {
     this.columnApi = params.columnApi;
   }
 
-  formatAmount = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
+
+  formatAmount = (amount, default0 = false) => {
+    let value = '';
+    if (default0) {
+      return '0';
+    } else if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
     }
     return value;
   }
 
-
-  setCreditAdjustment = (id) => {
-    this.setState({ isModalOpen: true, selectedPendingId: id })
-
+  setCreditAdjustment = () => {
+    this.setState({ isModalOpen: true, })
   }
 
   columnDefs = [
     {
-      headerName: 'Client',
-      field: 'username',
-      width: 150,
-      cellRendererFramework: ({ value }) => {
-        if (value) {
-          return <div>{value}</div>
-        }
-        return <div>N/A</div>
-      }
+      headerName: 'Date',
+      field: 'action_time',
+      width: 120,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
       headerName: 'PO #',
-      field: 'po_code',
-      width: 150,
+      field: 'po_name',
+      width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Total Charged',
-      field: 'charged_amount',
-      width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      headerName: 'PO Amount',
+      field: 'amount',
+      width: 120,
+      cellRenderer: ({ value, data }) => {
+        const { action_type } = data || {};
+        if (action_type == "charge") {
+          return this.formatAmount(value)
+        } else {
+          return ''
+        }
+      }
     },
     {
-      headerName: 'Invoice Amount',
-      field: 'warehouse_received_cost_in_units',
-      width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Credit',
-      field: 'credit',
-      width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Manual Adjustment',
+      headerName: 'Payment',
       children: [
         {
-          headerName: 'Date',
-          field: 'adjustment_date',
-          width: 170,
-          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+          headerName: 'Credit Before',
+          field: 'credit_before',
+          width: 143,
+          cellRenderer: ({ value, data }) => {
+            const { action_time } = data || {}
+            if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+              console.log('this is the value: ', value)
+              return value ? `$${value}` : this.formatAmount(value, true)
+            } else {
+              return '';
+            }
+          }
         },
         {
-          headerName: 'Amount',
-          field: 'adjustment_amount',
-          width: 130,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          headerName: 'Action',
+          field: 'action_type',
+          width: 180,
+          cellRenderer: ({ value, data }) => {
+            const { amount, reason } = data || {}
+            if (value && value.includes('manual')) {
+              return `Manual Adjustment: ${amount ? amount : ''}` + `${amount ? '$' : ''} ${reason ? ` - ${reason}` : ''}`
+            } else if (value && value.includes('charge')) {
+              return `Sales Confirmation: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
+            } else {
+              return `Received: ${amount ? amount : ''}` + `${amount ? '$' : ''}`
+            }
+          }
         },
         {
-          headerName: 'Reason',
-          field: 'adjustment_reason',
-          width: 160,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          headerName: 'Charge',
+          children: [
+            {
+              headerName: 'Amount',
+              field: 'charge_by_qb',
+              width: 120,
+              cellRenderer: ({ value, data }) => {
+                const { action_time } = data || {};
+                if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+                  return this.formatAmount(value)
+                } else {
+                  return ''
+                }
+              }
+            }, {
+              headerName: 'Source',
+              field: 'source',
+              width: 120,
+              cellRenderer: ({ value, data }) => {
+                const { action_time } = data || {}
+                if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+                  return value ? value : ''
+                } else {
+                  return ''
+                }
+              }
+            },
+            {
+              headerName: 'Notes',
+              field: 'note',
+              width: 120,
+              cellRenderer: ({ value, data }) => {
+                const { action_time } = data || {};
+                if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+                  return value ? value : '';
+                } else {
+                  return '';
+                }
+              }
+            }
+          ]
         },
+        {
+          headerName: 'Credit Changed',
+          field: 'credit_used',
+          width: 143,
+          cellRenderer: ({ value, data }) => {
+            const { action_time } = data || {};
+            if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+              return value ? `$${value}` : this.formatAmount(value, true)
+            } else {
+              return ''
+            }
+          }
+        },
+        {
+          headerName: 'Credit After',
+          field: 'credit',
+          width: 113,
+          cellRenderer: ({ value, data }) => {
+            const { action_time } = data || {};
+            if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
+              return value ? `$${value}` : this.formatAmount(value, true);
+            } else {
+              return ''
+            }
+          }
+        }
       ]
     },
-    {
-      headerName: 'Actions',
-      pinned: 'right',
-      width: 90,
-      cellRendererFramework: ({ data }) => {
-        const { id, adjustment_date } = data || {};
-        return (
-          <Group style={{ textAlign: 'center' }}>
-            <Tooltip title="Add Manual Adjustment">
-              <Button
-                size="small"
-                icon="dollar"
-                disabled={adjustment_date === null ? false : true}
-                onClick={() => this.setCreditAdjustment(id)}
-              />
-            </Tooltip>
-          </Group>
-        )
-      }
-    }
   ]
 
+
   onKeywordFilterChange = _.debounce(({ target: { value } }) => {
-    const { searchByKeyword, getJournals, setPage } = this.props;
-    searchByKeyword(value);
+    const { applyFilter, getJournals, setPage } = this.props;
+    applyFilter(value, 'po_code');
     setPage(1);
     getJournals();
 
@@ -147,8 +199,8 @@ class JournalGrid extends Component {
   }
 
   selectUserFilter = (params) => {
-    const { setUserIdFilter, getJournals, setPage } = this.props
-    setUserIdFilter(params);
+    const { getJournals, setPage, applyFilter } = this.props
+    applyFilter(params, 'user_id');
     getJournals();
     setPage(1);
   }
@@ -169,14 +221,15 @@ class JournalGrid extends Component {
     setPage(pageNumber);
     getJournals()
   }
+
   amountAdjustment = (id) => {
     const { amountAdjustment, form, getJournals } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (err) {
         return
       }
-      const { creditAdjusted, reasonForAdjustment } = values;
-      amountAdjustment(id, creditAdjusted, reasonForAdjustment).then(() => {
+      const { creditAdjusted, reasonForAdjustment, poCode } = values;
+      amountAdjustment(creditAdjusted, reasonForAdjustment, poCode).then(() => {
         this.setState({ isModalOpen: false })
         getJournals();
       })
@@ -188,17 +241,26 @@ class JournalGrid extends Component {
     const { getJournals } = this.props;
 
     getJournals(true).then(({ payload }) => {
-      const { pending_po_indices } = payload || {};
+      const { payment_history } = payload || {};
 
-      if (!pending_po_indices || !pending_po_indices.length) return;
+      if (!payment_history || !payment_history.length) return;
 
       const columns = this.columnApi
         .getAllDisplayedColumns()
-        .map(({ colDef }) => colDef)
-        .filter(({ headerName }) => headerName && headerName !== 'Actions');
+        .map(({ colDef }) => {
+          if (colDef?.headerName === 'Amount' || colDef?.headerName === 'Notes' || colDef?.headerName === 'Source') {
+            const newColDef = {
+              ...colDef,
+            }
+            newColDef.headerName = 'QB ' + colDef.headerName
+            return newColDef
+          } else {
+            return colDef
+          }
+        })
 
       exportAsXlsx({
-        gridData: pending_po_indices,
+        gridData: payment_history,
         columns,
         sheetName: 'Distro_Journal',
         fileName: `Distro_Journal_${Date.now()}`,
@@ -213,8 +275,9 @@ class JournalGrid extends Component {
     }
     callback()
   }
+
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users, form } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment } = this.props || {};
     const { getFieldDecorator } = form;
     const { isModalOpen, selectedPendingId } = this.state;
 
@@ -224,6 +287,9 @@ class JournalGrid extends Component {
           style={{ height: '54px' }}
           title="Journals"
           extra={[
+            <Button type="primary" onClick={this.setCreditAdjustment} style={{ marginRight: '5px' }}>
+              Add Manual Adjustment
+            </Button>,
             <Select
               key='1'
               maxTagTextLength={10}
@@ -231,7 +297,7 @@ class JournalGrid extends Component {
               getPopupContainer={trigger => trigger.parentNode}
               allowClear
               optionFilterProp='label'
-              style={{ width: '200px', marginRight: 10 }}
+              style={{ width: '200px', marginRight: '5px' }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}
             >
@@ -284,7 +350,8 @@ class JournalGrid extends Component {
                   animateRows={true}
                   defaultColDef={this.defaultColDef}
                   columnDefs={this.columnDefs}
-                  rowData={pending_po_indices || []}
+                  // rowData={pending_po_indices || []}
+                  rowData={payment_history || []}
                   rowHeight={30}
                   enableCellTextSelection={true}
                   getRowNodeId={({ po_code }) => po_code}
@@ -323,6 +390,9 @@ class JournalGrid extends Component {
           visible={isModalOpen}
           closable={true}
           destroyOnClose={true}
+          okButtonProps={{
+            loading: addingManualAdjustment
+          }}
           onCancel={() => this.setState({ isModalOpen: false, selectedPendingId: "" })}
           onOk={() => this.amountAdjustment(selectedPendingId)}
         >
@@ -332,7 +402,19 @@ class JournalGrid extends Component {
               layout="vertical"
               colon="false"
             >
-              <Form.Item>
+              <Form.Item style={{ marginBottom: '1.5rem' }}>
+                {getFieldDecorator('poCode', {
+                  rules: [
+                    { required: true, message: 'Please Enter a PO #' }
+                  ]
+                })(
+                  <Input addonBefore="Po #" />
+                )
+                }
+              </Form.Item>
+              <Form.Item
+                style={{ marginBottom: '1.5rem' }}
+              >
                 {getFieldDecorator('creditAdjusted', {
                   rules: [
                     { required: true, message: "Please Enter valid amount" },
@@ -359,11 +441,8 @@ class JournalGrid extends Component {
                 )
                 }
               </Form.Item>
-
             </Form>
-
           </div>
-
         </Modal>
       </div>
     )

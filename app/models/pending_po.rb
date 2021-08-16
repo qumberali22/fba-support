@@ -79,7 +79,7 @@ class PendingPo < ApplicationRecord
   has_one :staging_inventory, as: :stageable
   has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
-  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}
+  validates :vendorsku, uniqueness: {scope: [:pending_po_index_id]}, allow_blank: true
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   HEADERS_FOR_RECON = ["SKU Status", "INVOICE NUMBER", "CREDIT CHARGE", "Date",
@@ -477,7 +477,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz_cost_in_units
-    work_orders_with_shipments.where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum{ |wo| wo.in_shipment_quantity * wo.ppo_bundle_quantity * wo.workable.cost}
+    shipped_to_amz_in_units.to_i * cost
   end
 
   def amz_received_quantity
@@ -513,7 +513,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_cost_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum{|wo| wo.ppo_bundle_quantity * wo.workable.cost * wo.inbound_shipment_item.quantity_received.to_i}
+    amz_received_quantity_in_units.to_i * cost
   end
 
   def self.stats(ids)
@@ -583,9 +583,9 @@ class PendingPo < ApplicationRecord
       "shipped total" => shipped_to_amz_in_units * cost,
       "amazon total" => amz_received_quantity_in_units * cost,
       "Storage total" => quantity_in_storage * cost,
-      "prep fee" => prep_fee,
-      "shipping fee" => ship_fee,
-      "amazon fee" => fbafee.to_f + storage_fee.to_f + commissiionfee.to_f,
+      "prep fee" => total_prep_fee_for_recon,
+      "shipping fee" => total_shipping_fee_for_recon,
+      "amazon fee" => total_amazon_fee_for_recon,
       "total inventory in bundle" => vendoritem.seller_sku.quantity_in_inventory,
       "total inventory cost" => vendoritem.seller_sku.inventory_cost,
       "total inventory with sales_price" => vendoritem.seller_sku.inventory_price,
@@ -595,5 +595,26 @@ class PendingPo < ApplicationRecord
     }
   end
 
+  def invoice_numbers_data
+    {
+      "invoice #" => invoice_number,
+      "total_order_quantity" => order_quantity,
+      "total_order_quantity_cost" => order_quantity * cost,
+      "total_quantity_received_in_warehouse" => warehouse_received_quantity_in_units,
+      "total_quantity_received_in_warehouse_cost" => warehouse_received_quantity_in_units * cost
+    }
+  end
+
+  def total_prep_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * prep_fee.to_f
+  end
+
+  def total_amazon_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+  end
+
+  def total_shipping_fee_for_recon
+    work_orders.by_new_flow.sum(&:sold_quantity) * 0.3
+  end
 
 end

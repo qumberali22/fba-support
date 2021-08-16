@@ -115,28 +115,21 @@ export const updateVendor = (vendorId, updateObj) => (dispatch) => {
   });
 }
 
-export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+export const addToFilters = ({field, operator, value}) => (dispatch, getState) => {
   const { filters } = getState().vendors;
-
-  const filterIndex = findIndex(filters, { field: 'keyword' });
+  const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
-    if (keyword) {
-      filters.push({
-        field: 'keyword',
-        operator: 'contains',
-        value: keyword
-      });
+    if (field) {
+      filters.push({ field, operator, value });
     }
+  } else if (field) {
+    filters[filterIndex].value = value;
   } else {
-    if (keyword) {
-      filters[filterIndex].value = keyword;
-    } else {
-      filters.splice(filterIndex, 1);
-    }
+    filters.splice(filterIndex, 1);
   }
-
-  dispatch({ type: 'SET_FILTERS_VENDORS', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_VENDORS', payload: { filters } })
 }
+
 
 export const createVendor = (createObj) => (dispatch) => {
   dispatch({ type: 'CREATE_VENDOR_REQUEST' });

@@ -1,0 +1,15 @@
+class React::AutoOrderingController < ApplicationController
+  before_action :authenticate_user!
+  before_action :check_walmart_credentials
+
+  def index
+  end
+
+  def check_walmart_credentials
+    if !(current_user.walmart_credentials_present?)
+      redirect_to profile_path(anchor: 'edit-walmart-credentials'), flash: {
+        alert: "Please provide Walmart credentials to view this page!"
+      }
+    end
+  end
+end

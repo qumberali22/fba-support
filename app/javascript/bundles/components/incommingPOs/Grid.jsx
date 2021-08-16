@@ -1,8 +1,9 @@
 import React, { Component, Fragment } from 'react';
-import { Tabs, Spin, Row, Col, Card, Statistic } from 'antd';
+import { Tabs, Spin, Row, Col, Card, Statistic, Modal, Badge, Icon, Tooltip } from 'antd';
 import IncommingGrid from './incommingPOs';
 import ArrivalGrid from './Arrivals';
 import { camelCase } from 'lodash';
+import UnitsModal from './unitsModal';
 
 const { TabPane } = Tabs;
 
@@ -10,23 +11,45 @@ const { TabPane } = Tabs;
 
 class Grid extends Component {
 
+  state = {
+    openUnitsModal: false
+  }
+
   componentDidMount() {
-    const { getAddresses, getReceivingStats, getUsers } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getAllUsers, } = this.props;
     getAddresses();
     getReceivingStats();
-    getUsers();
+    getAllUsers();
   }
 
   tabChangeHandler = (key) => {
-    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers, setPageNumber, setPageSize } = this.props;
     if (key == 1) {
+      setPageNumber(1);
+      setPageSize(25)
       getAddresses();
-      getUsers();
+      getAllUsers();
       getReceivingStats();
     } else {
+      setPageNumber(1);
+      setPageSize(25);
       getArrivedData();
       getAllUsers();
     }
+  }
+
+  showUnitsRecords = () => {
+    const { getUnitsRecord } = this.props;
+    getUnitsRecord().then((response) => {
+      const { records_fetched } = response || {};
+      if (records_fetched) {
+        this.setState({ openUnitsModal: true })
+      }
+    })
+  }
+
+  closeUnitsModal = () => {
+    this.setState({ openUnitsModal: false });
   }
 
   render() {
@@ -41,8 +64,13 @@ class Grid extends Component {
           <Spin spinning={fetchingStats} tip="Loading ....." size="small">
             <Row gutter={12}>
               <Col span={6}>
-                <Card size="small">
-                  <Statistic title="Units Arrived In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
+                <Card size="small" >
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Statistic title="Units Arrived In (Not Received)" value={checked_in_units ? checked_in_units : 0} />
+                    <Tooltip title="View Record">
+                      <Icon type="info-circle" style={{ color: '#f5222d' }} onClick={() => this.showUnitsRecords()} />
+                    </Tooltip>
+                  </div>
                 </Card>
               </Col>
               <Col span={6}>
@@ -81,7 +109,17 @@ class Grid extends Component {
             </TabPane>
           </Tabs>
         </div>
-      </Fragment>
+        <UnitsModal
+          {...this.state}
+          {...this.props}
+          closeUnitsModal={this.closeUnitsModal}
+        />
+        {/* <Modal
+          visible
+        >
+
+        </Modal> */}
+      </Fragment >
     )
   }
 }

@@ -57,6 +57,11 @@ class IncommingPosComponent extends Component {
       }
     },
     {
+      headerName: 'Invoice #',
+      field: 'invoice_numbers',
+      cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
       headerName: 'Vendor',
       field: 'vendor.name',
       width: 150,
@@ -295,15 +300,12 @@ class IncommingPosComponent extends Component {
                   />
                 </Button>
               </Tooltip>,
-
               <Select
                 key='1'
                 style={{ width: '18rem', marginRight: 5 }}
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
-                getPopupContainer={trigger => trigger.parentNode}
                 allowClear
-                getPopupContainer={trigger => trigger.parentNode}
               >
                 {
                   addresses.map((item) => {
@@ -316,7 +318,7 @@ class IncommingPosComponent extends Component {
               </Select>,
               <Select
                 key="3"
-                style={{ width: '18rem', marginRight: 5 }}
+                style={{ width: 180, marginRight: 5 }}
                 allowClear
                 showSearch
                 optionFilterProp="label"
@@ -325,10 +327,9 @@ class IncommingPosComponent extends Component {
               >
                 {usersList}
               </Select>,
-
               <Input
                 suffix={
-                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo">
+                  <Tooltip title="OrderId/PoNumber/CustomerName/CustomerEmail/TrackingNo/InvoiceNo">
                     <Icon type="question-circle" />
                   </Tooltip>
                 }

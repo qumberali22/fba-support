@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { findIndex } from 'lodash';
-import { message, notification } from 'antd';
+import { notification } from 'antd';
 
 export const getJournals = (without_pagination = false) => (dispatch, getState) => {
   const { pagination, user_id, filters } = getState().journal;
@@ -8,11 +8,10 @@ export const getJournals = (without_pagination = false) => (dispatch, getState) 
   dispatch({ type: 'FETCH_JOURNAL_REQUEST' });
   return axios({
     method: 'GET',
-    url: '/api/v2/pending_po_indices/pos',
+    url: '/api/v2/distro_charges/distro_history',
     params: {
       page_num: page_num || 1,
       per_page: per_page || 25,
-      user_id: user_id || null,
       without_pagination,
       filters_hash: {
         filters: (filters || [])
@@ -52,14 +51,15 @@ export const getUserList = () => (dispatch, getState) => {
       return dispatch({ type: 'FETCH_USERS_LIST_FAILED' })
     })
 }
-export const amountAdjustment = (id, adjustment_amount, adjustment_reason) => (dispatch) => {
+export const amountAdjustment = (adjustment_amount, adjustment_reason, po_code) => (dispatch) => {
   dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST' });
   return axios({
     method: 'patch',
-    url: `/api/v2/pending_po_indices/${id}/amount_adjsutment`,
+    url: `/api/v2/pending_po_indices/amount_adjsutment`,
     params: {
       adjustment_amount,
-      adjustment_reason
+      adjustment_reason,
+      po_code
     }
   })
     .then(({ data }) => {
@@ -76,9 +76,13 @@ export const amountAdjustment = (id, adjustment_amount, adjustment_reason) => (d
         return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
     }).catch((error) => {
 
+      const { response } = error;
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'AMOUNT ADJUSTMENT',
-        description: error.message || 'Adjustment Failed',
+        description: message || error.message || 'Adjustment Failed',
         top: 65
       });
       return dispatch({ type: 'AMOUNT_ADJUSTMENT_REQUEST_FAILED' });
@@ -97,13 +101,14 @@ export const setUserIdFilter = (user_id) => (dispatch) => {
 }
 
 
-export const searchByKeyword = (keyword) => (dispatch, getState) => {
+export const applyFilter = (keyword, field) => (dispatch, getState) => {
   const { filters } = getState().combinedOrders;
-  const filterIndex = findIndex(filters, { field: 'keyword' });
+  const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
-        field: 'keyword',
+        field,
+        operator: '=',
         value: keyword
       });
     }
@@ -113,4 +118,38 @@ export const searchByKeyword = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_FOR_JOURNALS_PAGE', payload: { filters } });
+}
+
+export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) => {
+  dispatch({ type: 'GET_PYAMENT_HISTORY_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`,
+    params: {
+      user_id: user_id ? user_id : null
+    }
+  }).then(({ data }) => {
+    const { success, payment_history } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_PYAMENT_HISTORY_SUCCESS', payload: { journal_payment_history: payment_history } })
+    } else {
+      notification.error({
+        message: 'PAYMENT HISTORY',
+        description: mesage || 'Failed to get',
+        top: 65
+      });
+      return dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'PAYMENT HISTORY',
+      description: mesage || error.message || 'Failed to get',
+      top: 65
+    });
+    dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
+  })
 }

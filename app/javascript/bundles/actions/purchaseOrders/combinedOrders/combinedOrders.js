@@ -479,7 +479,10 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
 
 export const markInvoiceAsCharged = ({
   amount,
-  pendingPoIndexId
+  pendingPoIndexId,
+  credit,
+  source,
+  note
 }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_INVOICE_CHARGED_REQUEST' });
   return axios({
@@ -490,7 +493,10 @@ export const markInvoiceAsCharged = ({
     },
     data: {
       amount,
-      pending_po_index_id: pendingPoIndexId
+      pending_po_index_id: pendingPoIndexId,
+      credit,
+      source,
+      note
     }
   }).then(({ data }) => {
     const {
@@ -1049,13 +1055,16 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
   })
 }
 
-export const getPaymentHistoryDetails = (pending_po_index_id) => (dispatch) => {
+export const getPaymentHistoryPoVise = (pending_po_index_id, selectPoUserId) => (dispatch) => {
 
   dispatch({ type: 'GET_PAYMENT_HISTORY_REQUEST' });
 
   return axios({
     method: 'get',
-    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`
+    url: `/api/v2/pending_po_indices/${pending_po_index_id}/payment_history`,
+    params: {
+      user_id: selectPoUserId ? selectPoUserId : null
+    }
   }).then(({ data }) => {
     const { payment_history, success, message } = data || {}
     if (success) {
@@ -1119,4 +1128,39 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
       })
       return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
     })
+}
+
+export const getRemainingReApprovedInvoices = () => (dispatch) => {
+
+  dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/purchase_orders/re_approve_invoices_count',
+  }).then(({ data }) => {
+    const { re_approved_invoice_count, success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_SUCCCESS', payload: { re_approved_invoice_count } })
+    } else {
+      notification.error({
+        message: 'Re-Approved Invoices Count',
+        description: message || 'Failed to get',
+        top: 65
+      })
+      dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_FAILED' })
+
+    }
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Re-Approved Invoices Count',
+      description: message || error.message || 'Failed to get',
+      top: 65
+    });
+
+    dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_FAILED' });
+  })
 }

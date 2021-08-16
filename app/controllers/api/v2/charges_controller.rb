@@ -195,7 +195,7 @@ class Api::V2::ChargesController < ActionController::API
           invoice_object.set_charge(charge[:result]["id"])
           message = charge[:message] + ", Status:  " + charge[:result]["status"]
         else
-          message = "UnKnown Error!"
+          message = "Payment Declined!, Charge Status: #{charge[:result]['status']}"
           message = charge[:result]["errors"].map{|e| e["message"]}.join(", ") if charge[:result]["errors"].present?
         end
         charge[:code] = charge[:result]["status"] == "CAPTURED" ? 200 : 422
@@ -338,13 +338,13 @@ class Api::V2::ChargesController < ActionController::API
     ["logistics"].each do |app_name|
       qb_creds = current_user.qb_accounts.find_or_create_by(name: app_name)
       url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
-      cards = send_request(url, 'get', {}, {}, app_name, user)
+      cards = send_request(url, 'get', {}, {}, app_name, current_user)
       cards = (cards[:result].blank?) ? [] : cards[:result]
       cards.each do |card|
         next unless card["id"].last(4) == last_four_digits
         if method == "delete"
           url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/#{card["id"]}")
-          send_request(url, 'delete', {}, {}, app_name, user)
+          send_request(url, 'delete', {}, {}, app_name, current_user)
         else
           qb_creds&.update(source_id: card["id"], source_type: 'card')
         end

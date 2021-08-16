@@ -178,6 +178,10 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.text     "charged_amount",      limit: 65535
     t.datetime "created_at",                        null: false
     t.datetime "updated_at",                        null: false
+    t.string   "source"
+    t.text     "note",                limit: 65535
+    t.float    "charge_by_qb",        limit: 24
+    t.float    "credit_before",       limit: 24
     t.index ["pending_po_index_id"], name: "index_distro_histories_on_pending_po_index_id", using: :btree
   end
 

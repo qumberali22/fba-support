@@ -12,6 +12,7 @@ import Journal from '../containers/purchaseOrders/JournalContainer';
 import PendingItemsContainer from '../containers/purchaseOrders/PendingItemsContainer';
 
 import PoInvoicesContainer from '../containers/PoInvoicesContainer';
+import PurchaseInvoicesContainer from '../containers/PurchasingInvoicesContainer';
 import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
@@ -34,6 +35,7 @@ const PurchaseOrdersApp = (props) => (
         <ContainerRoute exact path="/react/bulk_shipment/:id" component={PurchaseOrderDetailsContainer} />
         <ContainerRoute exact path="/react/combined-orders" component={combinedOrdersContainer} />
         <ContainerRoute exact path="/react/purchase_orders/po_invoices" component={PoInvoicesContainer} />
+        <ContainerRoute exact path="/react/purchase_orders/invoices" component={PurchaseInvoicesContainer} />
         <ContainerRoute exact path="/react/journal" component={Journal} />
         <ContainerRoute exact path="/react/po/list/:id" component={PendingItemsContainer} />
       </Switch>

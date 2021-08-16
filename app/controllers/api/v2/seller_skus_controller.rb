@@ -54,7 +54,7 @@ class Api::V2::SellerSkusController < ApplicationController
     return if filters.count <= 0
 
     format_filters
-
+    @days_of_sale = 30
     filters.each do |filter|
       @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
@@ -235,7 +235,7 @@ class Api::V2::SellerSkusController < ApplicationController
 
     render json: {
                  total: total_records,
-                 items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids}),
+                 items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids, methods: [:vendor_upcs, :vendor_skus]}),
                  last_sync_at: user.last_report_ran_at
     }
   end

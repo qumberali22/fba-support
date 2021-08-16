@@ -5,6 +5,13 @@ Rails.application.routes.draw do
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :file_uploads
+
+  resource :threepl , controller: :threepl do
+    member do
+      post :visitor
+    end
+  end
+
   resources :warehouse_vendors do
     collection do
       post  :load_warehouse_vendor
@@ -338,6 +345,7 @@ Rails.application.routes.draw do
           get :list_cards
           post :create_charge
           post :mark_as_charged
+          get :distro_history
         end
       end
       resources :companies do
@@ -422,6 +430,7 @@ Rails.application.routes.draw do
           get :affiliate_managers
           get :all_users_of_affiliate
           patch :update_profit_percentage
+          get :list_all_users
         end
         member do
           get :by_user
@@ -446,12 +455,16 @@ Rails.application.routes.draw do
           get :users
           get :po_data_stats
           get :receiving_users
+          get :units_arrived_in_not_recieved_info
+          get :invoice_numbers
+          patch :amount_adjsutment
         end
         member do
           post :send_email
           post :generate_labels_for_shipments
           get :check_labels_status
           post :upload_invoice_file
+          delete :remove_cpo_invoice
           get :get_ppoi
           get :stats
           delete :remove_ppoi_from_order_id
@@ -461,7 +474,6 @@ Rails.application.routes.draw do
           patch :mark_as_hide
           get :pending_pos
           post :expected_delivery_at
-          patch :amount_adjsutment
         end
       end
 
@@ -578,6 +590,9 @@ Rails.application.routes.draw do
         end
       end
       resources :vendors do
+        member do
+          get :checking_po_code
+        end
         collection do
           get :vendor_categories
         end
@@ -595,6 +610,7 @@ Rails.application.routes.draw do
           put :attach_pos_with_order_id
           get :cost_by_order_id
           get :detail_by_vendorasin_of_order_id
+          get :re_approve_invoices_count
         end
         member do
           post :add_items_to_work_order
@@ -861,6 +877,7 @@ Rails.application.routes.draw do
   get '/react/combined-orders' => 'react/purchase_orders#combined_orders'
   get '/react/purchase_orders/po_invoices' => 'react/purchase_orders#po_invoices'
   get '/react/journal' => 'react/purchase_orders#journal'
+  get '/react/purchase_orders/invoices' => 'react/purchase_orders#invoices'
 
   get '/react/reprice/strategy/:id' => 'react/reprice#repricing_add_strategy'
   get '/react/reprice/dashboard' => 'react/reprice#repricing_dashboard'
@@ -873,7 +890,9 @@ Rails.application.routes.draw do
   get '/react/lister/upload' => 'react/lister#index'
   get '/react/lister/inventory' => 'react/lister#inventory'
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
+  get '/react/auto_ordering' => 'react/auto_ordering#index'
 
+  get '/react/lister/restricted_brands' => 'react/lister#restricted_brands'
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'

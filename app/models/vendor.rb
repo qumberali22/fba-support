@@ -45,6 +45,7 @@
 #  auto_po_order_costs_info  :float(24)
 #  po_order_profit_info      :float(24)
 #  auto_po_order_profit_info :float(24)
+#  account_status            :string(255)
 #
 # Indexes
 #
@@ -121,6 +122,10 @@ class Vendor < ApplicationRecord
         hash[:warehouse_vendor] = warehouse_vendor
       end
     end
+  end
+
+  def total_pending_po_indices
+    pending_po_indices.count
   end
 
   def po_code_by_vendor
