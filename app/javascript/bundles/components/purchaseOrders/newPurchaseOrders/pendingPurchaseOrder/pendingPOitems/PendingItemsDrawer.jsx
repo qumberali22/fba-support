@@ -16,7 +16,16 @@ export default (props) => {
     const query = window.location.pathname.split("/");
 
     const { getPoIndex, getLabelStatus } = props;
-    getPoIndex({ poIndexId: query[query.length - 1] })
+    getPoIndex({ poIndexId: query[query.length - 1] }).then(({ pendingPoIndex, pendingPos }) => {
+      if (pendingPos) {
+        if (pendingPoIndex?.case_packed) {
+          disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1));
+          if (disableAddRemainingItemsButton.length > 0) {
+            setCasePacked(true)
+          }
+        }
+      }
+    })
     getLabelStatus({ poIndexId: query[query.length - 1] });
   }, [])
 
