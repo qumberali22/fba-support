@@ -16,10 +16,6 @@ const columns = [
       }
     }
   },
-  // {
-  //   title: 'No. Of Bundle(s)',
-  //   dataIndex: 'ship_qty',
-  // }
 ];
 
 const looseBoxCol = [
@@ -77,7 +73,6 @@ const ChoosePlanForm = (props) => {
 
   return (
     <Table
-      // columns={columns}
       columns={computedCols}
       dataSource={shipplan}
       rowKey='id'
