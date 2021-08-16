@@ -10,10 +10,7 @@ export default class AddToShipmentModal extends Component {
   state = {
     boxesMenu: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 },],
     selectedBox: 1,
-    // remainingQuantityToBeBoxed: 0,
-    // remainingQuantityToBeBoxed: 0,
     remainingQuantityToBeBoxed: [],
-
     box_items: [],
     disableAddToBox: false
   }
@@ -39,11 +36,9 @@ export default class AddToShipmentModal extends Component {
         const itemToUpdate = box_items ? box_items.findIndex((item) => item.inbound_shipment_item_id == id) : null;
         if (itemToUpdate >= 0) {
           localBoxItems[itemToUpdate].quantity = quantity;
-          // this.setState({ remainingQuantityToBeBoxed: quantity, box_items: localBoxItems })
           this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: quantity }], box_items: localBoxItems })
           return true
         } else {
-          // this.setState({ remainingQuantityToBeBoxed: quantity })
           this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: quantity }] })
           return true;
         }
@@ -114,7 +109,6 @@ export default class AddToShipmentModal extends Component {
         const fieldValue = this.state.remainingQuantityToBeBoxed.filter((e) => e.id == id)
         return (
           <div>
-            {/* {this.state.remainingQuantityToBeBoxed.length > 0 ? this.state.remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box} */}
             {fieldValue.length > 0 ? fieldValue[0].value : quantity_shipped - quantity_in_box}
             <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
           </div>
@@ -167,7 +161,6 @@ export default class AddToShipmentModal extends Component {
         return {
           inbound_shipment_item_id: id,
           inbound_shipment_id,
-          // quantity: remainingQuantityToBeBoxed ? remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box
           quantity: constValue.length > 0 ? constValue[0].value : quantity_shipped - quantity_in_box
         }
       });

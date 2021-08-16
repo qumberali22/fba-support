@@ -485,7 +485,7 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleOnCellValueChanged = ({ colDef, oldValue, newValue, node }) => {
-    const { updateCaseQty } = this.props;
+    const { updateCaseQty, poItems } = this.props;
     if (oldValue == newValue) {
 
       return
@@ -534,7 +534,7 @@ export default class AddToShipmentModal extends Component {
           node.data[field] = oldValue;
         }
 
-        let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+        let disableAddRemainingItemsButton = poItems?.pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
         if (disableAddRemainingItemsButton.length > 0) {
           this.setState({ disableAddAllRemainingItemsButton: true })
         }
