@@ -80,6 +80,17 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       }
     }
 
+
+    case 'CLEAR_BOX_DATA': {
+      return {
+        ...state,
+        boxGridData: {
+          ...state.boxGridData,
+          current_box_data: []
+        }
+      }
+    }
+
     // case 'SET_SWITCH_VALUE_SUCCESS':
     // case 'SET_SWITCH_VALUE_FAILED': {
     //   return {

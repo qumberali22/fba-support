@@ -930,3 +930,9 @@ export const updateNumberOfBoxes = (noOfBoxes) => (dispatch) => {
     payload: { noOfBoxes }
   })
 }
+
+export const clearBoxData = () => (dispatch) => {
+  dispatch({
+    type: 'CLEAR_BOX_DATA'
+  })
+}

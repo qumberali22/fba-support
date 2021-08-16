@@ -34,7 +34,7 @@ export default class AddToShipmentModal extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.poItems?.pendingPoIndex?.case_packed !== this.props.poItems?.pendingPoIndex?.case_packed) {
+    if (prevProps?.poItems?.pendingPoIndex?.case_packed !== this.props.poItems?.pendingPoIndex?.case_packed) {
       const { poItems } = this.props;
       if (poItems?.pendingPoIndex?.case_packed) {
         this.columnApi?.setColumnVisible('case_quantity', true);
@@ -184,7 +184,19 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'case_quantity',
         pinned: 'right',
-        editable: true,
+        editable: (params) => {
+          const { data } = params
+          const { inbound_shipment_items } = data || {};
+          if (inbound_shipment_items.length > 0) {
+            notification.error({
+              message: 'ERROR',
+              description: 'Cannot Update Case Quantity shipments has been created',
+              top: 65
+            })
+            return false
+          }
+          return true
+        },
         cellStyle: ({ value }) => {
           const qty = value || null;
           if (qty < 2) {
@@ -363,7 +375,8 @@ export default class AddToShipmentModal extends Component {
   ];
 
   openShipmentModal = (node, case_quantity) => {
-    const { pendingPoItemsHash } = this.props;
+    const { pendingPoItemsHash, setSwitchValue, poItems } = this.props;
+    const { pendingPoIndex } = poItems || {};
     if (pendingPoItemsHash?.switchValue && (!case_quantity || case_quantity <= 1)) {
       notification.error({
         message: 'ERROR',
@@ -372,6 +385,8 @@ export default class AddToShipmentModal extends Component {
       });
       return
     }
+
+    setSwitchValue(this.state.case_pack, pendingPoIndex?.id);
 
     this.setState({
       isModalOpenAddToShipment: true,
@@ -471,12 +486,25 @@ export default class AddToShipmentModal extends Component {
 
   handleOnCellValueChanged = ({ colDef, oldValue, newValue, node }) => {
     const { updateCaseQty } = this.props;
-    if (oldValue == newValue) return;
+    if (oldValue == newValue) {
+
+      return
+    };
     const { field } = colDef;
     const { data } = node;
     const { id, bundle_quantity, order_quantity } = data || {};
 
     if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
+      Number(newValue) <= 0 ? notification.error({
+        message: 'ERROR',
+        description: 'Case Quantity Must be greater than 0',
+        top: 65
+      }) :
+        notification.error({
+          message: 'ERROR',
+          description: 'Case Quantity Must be in Whole Number',
+          top: 65
+        })
       node.data[field] = oldValue;
       return this.gridApi.redrawRows({ rowNodes: [node] });
     }
@@ -505,6 +533,12 @@ export default class AddToShipmentModal extends Component {
         if (!isUpdated) {
           node.data[field] = oldValue;
         }
+
+        let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+        if (disableAddRemainingItemsButton.length > 0) {
+          this.setState({ disableAddAllRemainingItemsButton: true })
+        }
+
         node.data.isCaseQtyUpdating = false;
         this.gridApi.redrawRows({
           rowNodes: [node]

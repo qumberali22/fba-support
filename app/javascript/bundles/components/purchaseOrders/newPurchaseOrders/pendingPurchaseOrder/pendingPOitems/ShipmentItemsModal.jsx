@@ -10,12 +10,17 @@ export default class AddToShipmentModal extends Component {
   state = {
     boxesMenu: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 },],
     selectedBox: 1,
-    remainingQuantityToBeBoxed: 0,
-    box_items: []
+    // remainingQuantityToBeBoxed: 0,
+    // remainingQuantityToBeBoxed: 0,
+    remainingQuantityToBeBoxed: [],
+
+    box_items: [],
+    disableAddToBox: false
   }
 
   setValue = (params) => {
     let isValueChanged = false;
+
     const { box_items } = this.state;
     let localBoxItems = box_items;
     const { data } = params || {}
@@ -34,10 +39,12 @@ export default class AddToShipmentModal extends Component {
         const itemToUpdate = box_items ? box_items.findIndex((item) => item.inbound_shipment_item_id == id) : null;
         if (itemToUpdate >= 0) {
           localBoxItems[itemToUpdate].quantity = quantity;
-          this.setState({ remainingQuantityToBeBoxed: quantity, box_items: localBoxItems })
+          // this.setState({ remainingQuantityToBeBoxed: quantity, box_items: localBoxItems })
+          this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: params.newValue }], box_items: localBoxItems })
           return true
         } else {
-          this.setState({ remainingQuantityToBeBoxed: quantity })
+          // this.setState({ remainingQuantityToBeBoxed: quantity })
+          this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: params.newValue }] })
           return true;
         }
       }
@@ -103,10 +110,12 @@ export default class AddToShipmentModal extends Component {
       editable: true,
       width: 175,
       cellRendererFramework: ({ value, data }) => {
-        const { quantity_in_box, quantity_shipped } = data || {};
+        const { quantity_in_box, quantity_shipped, id } = data || {};
+        const fieldValue = this.state.remainingQuantityToBeBoxed.filter((e) => e.id == id)
         return (
           <div>
-            {this.state.remainingQuantityToBeBoxed ? this.state.remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box}
+            {/* {this.state.remainingQuantityToBeBoxed.length > 0 ? this.state.remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box} */}
+            {fieldValue.length > 0 ? fieldValue[0].value : quantity_shipped - quantity_in_box}
             <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
           </div>
         )
@@ -151,14 +160,18 @@ export default class AddToShipmentModal extends Component {
     let filteredRow = rows.filter((row) => row.quantity_in_box - row.quantity_shipped !== 0);
     const { remainingQuantityToBeBoxed } = this.state;
     if (filteredRow.length > 0) {
+
       let box_items = filteredRow.map((row) => {
         const { id, inbound_shipment_id, quantity_shipped, quantity_in_box } = row || {};
+        const constValue = this.state.remainingQuantityToBeBoxed?.filter((e) => e.id === id)
         return {
           inbound_shipment_item_id: id,
           inbound_shipment_id,
-          quantity: remainingQuantityToBeBoxed ? remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box
+          // quantity: remainingQuantityToBeBoxed ? remainingQuantityToBeBoxed : quantity_shipped - quantity_in_box
+          quantity: constValue.length > 0 ? constValue[0].value : quantity_shipped - quantity_in_box
         }
       });
+
       this.setState({ box_items })
     } else {
       notification.error({
@@ -175,18 +188,25 @@ export default class AddToShipmentModal extends Component {
     const { addItemToBox, getBoxById, setBoxId, shipmentItemId, getShipmentItems } = this.props
     const { box_items } = this.state
     if (box_items && box_items.length > 0) {
+      this.setState({ disableAddToBox: true })
       addItemToBox(box_items, box_id).then(() => {
         setBoxId(box_id);
         getBoxById().then(() => {
+          this.setState({ remainingQuantityToBeBoxed: [], disableAddToBox: false, box_items: [] })
           getShipmentItems({ id: shipmentItemId });
-          this.setState({ remainingQuantityToBeBoxed: 0 })
         })
+      })
+    } else {
+      notification.error({
+        message: 'ERROR',
+        description: 'No Box Item Selected',
+        top: 65
       })
     }
   }
 
   render() {
-    const { isShipmentItemModalOpen, onClose, shipmentItems, } = this.props;
+    const { isShipmentItemModalOpen, onClose, shipmentItems, clearBoxData } = this.props;
     const { fetching, inboundShipmentItems } = shipmentItems || {};
     const { boxes } = this.props || {};
 
@@ -195,7 +215,7 @@ export default class AddToShipmentModal extends Component {
         {
           boxes?.map((boxContent, index) => {
             return (
-              <Menu.Item key={index} onClick={() => this.addItemsToBox(boxContent?.id)}>
+              <Menu.Item key={index} onClick={() => this.addItemsToBox(boxContent?.id)} >
                 BOX {index + 1}
               </Menu.Item>
             )
@@ -214,7 +234,8 @@ export default class AddToShipmentModal extends Component {
         destroyOnClose={true}
         title='Shipment Items'
         onClose={() => {
-          this.setState({ remainingQuantityToBeBoxed: 0 })
+          this.setState({ remainingQuantityToBeBoxed: [] });
+          clearBoxData();
           return onClose();
         }}
         style={{
@@ -223,11 +244,10 @@ export default class AddToShipmentModal extends Component {
 
       >
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-2rem' }}>
-          <Dropdown trigger={['click']} overlay={boxMenu}>
+          <Dropdown trigger={['click']} overlay={boxMenu} disabled={this.state.disableAddToBox}>
             <Button
               type="primary"
               size="default"
-
             >
               Add To Box
               <Icon type="down" />
