@@ -40,11 +40,11 @@ export default class AddToShipmentModal extends Component {
         if (itemToUpdate >= 0) {
           localBoxItems[itemToUpdate].quantity = quantity;
           // this.setState({ remainingQuantityToBeBoxed: quantity, box_items: localBoxItems })
-          this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: params.newValue }], box_items: localBoxItems })
+          this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: quantity }], box_items: localBoxItems })
           return true
         } else {
           // this.setState({ remainingQuantityToBeBoxed: quantity })
-          this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: params.newValue }] })
+          this.setState({ remainingQuantityToBeBoxed: [...this.state.remainingQuantityToBeBoxed, { id, value: quantity }] })
           return true;
         }
       }
