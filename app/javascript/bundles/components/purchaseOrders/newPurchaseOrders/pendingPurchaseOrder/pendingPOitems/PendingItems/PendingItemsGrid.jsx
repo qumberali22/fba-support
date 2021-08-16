@@ -423,10 +423,6 @@ export default class AddToShipmentModal extends Component {
     setSwitchValue(checked, id);
   }
 
-  // handleCloseCreateShipmentModal = () => {
-  //   this.setState({ isCreateShipmentModalOpen: false });
-  // }
-
   handleOpenCreateShipmentModal = () => {
     this.setState({
       isCreateShipmentModalOpen: true,

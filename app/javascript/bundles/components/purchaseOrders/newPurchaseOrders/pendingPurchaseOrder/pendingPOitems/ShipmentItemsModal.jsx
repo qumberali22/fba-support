@@ -8,7 +8,6 @@ const { Sider } = Layout;
 export default class AddToShipmentModal extends Component {
 
   state = {
-    boxesMenu: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 },],
     selectedBox: 1,
     remainingQuantityToBeBoxed: [],
     box_items: [],
