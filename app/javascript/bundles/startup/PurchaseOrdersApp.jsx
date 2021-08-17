@@ -9,6 +9,7 @@ import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseO
 import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
 import combinedOrdersContainer from '../containers/purchaseOrders/combinedOrders/combinedOrdersContainer';
 import Journal from '../containers/purchaseOrders/JournalContainer';
+import PendingItemsContainer from '../containers/purchaseOrders/PendingItemsContainer';
 
 import PoInvoicesContainer from '../containers/PoInvoicesContainer';
 import PurchaseInvoicesContainer from '../containers/PurchasingInvoicesContainer';
@@ -36,6 +37,7 @@ const PurchaseOrdersApp = (props) => (
         <ContainerRoute exact path="/react/purchase_orders/po_invoices" component={PoInvoicesContainer} />
         <ContainerRoute exact path="/react/purchase_orders/invoices" component={PurchaseInvoicesContainer} />
         <ContainerRoute exact path="/react/journal" component={Journal} />
+        <ContainerRoute exact path="/react/po/list/:id" component={PendingItemsContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

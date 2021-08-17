@@ -34,17 +34,25 @@ export default class CreateNewShipmentModal extends Component {
   };
 
   submitCreatePlan = () => {
-    const { getShipplan, selectedNode } = this.props;
+    const { getShipplan, pendingPoItemsHash, selectedNode, updateNumberOfBoxes } = this.props;
     const { CREATE_SHIPMENT } = stepTypes;
 
     const { data } = selectedNode;
-    const { id } = data || {};
+    const { id, bundle_quantity, case_quantity } = data || {};
     const { validateFieldsAndScroll } = this.currentForm;
+
+    const caseQty = Math.ceil(case_quantity / bundle_quantity);
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { looseQty, isSingle, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax } = values;
-        let qty = isSingle ? 1 : looseQty;
+        const { looseQty, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax, bundlesInABox, labelType, numberOfBoxes } = values;
+
+        updateNumberOfBoxes(numberOfBoxes);
+
+        let qty = looseQty;
+        if (pendingPoItemsHash?.switchValue) {
+          qty = numberOfBoxes * caseQty
+        }
 
         const transportContent = {
           delivery_by_amazon: isDeliveredByAmazon,
@@ -58,7 +66,7 @@ export default class CreateNewShipmentModal extends Component {
 
         this.setState({ transportContent });
 
-        getShipplan({ id, qty }).then(({ shipplan }) => {
+        getShipplan({ id, qty, labelType }).then(({ shipplan }) => {
           if (!shipplan) return;
           this.setState({ current: CREATE_SHIPMENT });
         });
@@ -81,11 +89,11 @@ export default class CreateNewShipmentModal extends Component {
       poId: id,
       transportContent
     })
-     .then(({ pendingPo }) => {
-       if (!pendingPo) return;
-       this.setState({ current: UPDATE_QUANTITY });
-       getPoIndex({ poIndexId })
-     });
+      .then(({ pendingPo }) => {
+        if (!pendingPo) return;
+        this.setState({ current: UPDATE_QUANTITY });
+        getPoIndex({ poIndexId })
+      });
   }
 
   handleNext = (e) => {

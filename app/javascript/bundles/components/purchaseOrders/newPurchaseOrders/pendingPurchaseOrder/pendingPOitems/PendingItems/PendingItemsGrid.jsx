@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input, Switch, Select } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,15 +13,43 @@ import RecipientFormModal from './RecipientFormModal';
 import { wholeNumber } from '../../../../../../../utils/regex';
 
 const { Group } = Input;
+const { Option } = Select
 library.add(faExclamationTriangle);
 
 export default class AddToShipmentModal extends Component {
   state = {
+    showCaseQuantity: true,
     isCreateShipmentModalOpen: false,
     selectedNode: {},
     isModalOpenAddToShipment: false,
     addingMultipleItemsIntoShipment: false,
-    isRecipientModalOpen: false
+    isRecipientModalOpen: false,
+    labelTypeOptions: ['Own', 'Amazon', 'Mix'],
+    disableAddAllRemainingItemsButton: false,
+    case_pack: false,
+    hiddenColumns: [
+      { id: 'noOfBoxes', value: this.props?.poItems?.pendingPoIndex?.case_packed },
+      { id: 'inABox', value: this.props?.poItems?.pendingPoIndex?.case_packed },
+    ]
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps?.poItems?.pendingPoIndex?.case_packed !== this.props.poItems?.pendingPoIndex?.case_packed) {
+      const { poItems } = this.props;
+      if (poItems?.pendingPoIndex?.case_packed) {
+        this.columnApi?.setColumnVisible('case_quantity', true);
+        this.state.hiddenColumns.forEach(({ id, value }) => {
+          this.columnApi.setColumnVisible(id, true)
+        })
+        this.setState({ case_pack: true })
+      } else {
+        this.columnApi?.setColumnVisible('case_quantity', false);
+        this.state.hiddenColumns.forEach(({ id, value }) => {
+          this.columnApi.setColumnVisible(id, false)
+        })
+        this.setState({ case_pack: false })
+      }
+    }
   }
 
   columnDefinitions = [
@@ -130,10 +158,10 @@ export default class AddToShipmentModal extends Component {
 
         return inbound_shipment_items && inbound_shipment_items.length
           ? <Popover
-              placement='left'
-              content={<ShipmentContent {...data} />}>
-              {inbound_shipment_items.length} <Icon type='bars'/>
-            </Popover>
+            placement='left'
+            content={<ShipmentContent {...data} />}>
+            {inbound_shipment_items.length} <Icon type='bars' />
+          </Popover>
           : <div>N/A</div>;
       }
     }, {
@@ -156,7 +184,19 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'case_quantity',
         pinned: 'right',
-        editable: true,
+        editable: (params) => {
+          const { data } = params
+          const { inbound_shipment_items } = data || {};
+          if (inbound_shipment_items.length > 0) {
+            notification.error({
+              message: 'ERROR',
+              description: 'Cannot Update Case Quantity shipments has been created',
+              top: 65
+            })
+            return false
+          }
+          return true
+        },
         cellStyle: ({ value }) => {
           const qty = value || null;
           if (qty < 2) {
@@ -181,7 +221,7 @@ export default class AddToShipmentModal extends Component {
                 )}
             </div>
           );
-        }
+        },
       }, {
         headerName: 'Bundle',
         field: 'bundle_quantity',
@@ -208,6 +248,7 @@ export default class AddToShipmentModal extends Component {
           }
         },
         {
+          colId: 'noOfBoxes',
           headerName: 'No. of Boxes',
           width: 130,
           sortable: true,
@@ -222,6 +263,7 @@ export default class AddToShipmentModal extends Component {
           }
         },
         {
+          colId: 'inABox',
           headerName: 'In a Box',
           width: 100,
           sortable: true,
@@ -273,7 +315,7 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
-        const { id, quantity_available_for_shipment, inbound_shipment_items } = data || {};
+        const { id, quantity_available_for_shipment, inbound_shipment_items, case_quantity } = data || {};
         const { deleteGatedPo, getPoIndex, poItems } = this.props;
         const { pendingPoIndex } = poItems || {};
         const { id: poIndexId } = pendingPoIndex || {};
@@ -319,11 +361,7 @@ export default class AddToShipmentModal extends Component {
                 <Button
                   disabled={!quantity_available_for_shipment}
                   icon='car'
-                  onClick={() => this.setState({
-                    isModalOpenAddToShipment: true,
-                    selectedNode: node,
-                    addingMultipleItemsIntoShipment: false
-                  })}
+                  onClick={() => this.openShipmentModal(node, case_quantity)}
                   style={{ width: 35 }}
                   size='small'>
                 </Button>
@@ -336,8 +374,53 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
-  handleCloseCreateShipmentModal = () => {
-    this.setState({ isCreateShipmentModalOpen: false });
+  openShipmentModal = (node, case_quantity) => {
+    const { pendingPoItemsHash, setSwitchValue, poItems } = this.props;
+    const { pendingPoIndex } = poItems || {};
+    if (pendingPoItemsHash?.switchValue && (!case_quantity || case_quantity <= 1)) {
+      notification.error({
+        message: 'ERROR',
+        description: 'Cannot Create Shipment as the case Quantity is 0',
+        top: 65
+      });
+      return
+    }
+
+    setSwitchValue(this.state.case_pack, pendingPoIndex?.id);
+
+    this.setState({
+      isModalOpenAddToShipment: true,
+      selectedNode: node,
+      addingMultipleItemsIntoShipment: false
+    })
+
+  }
+
+  switchColumnDefinitionsHandler = (checked) => {
+    const { setSwitchValue, poItems } = this.props || {};
+    const { pendingPoIndex, pendingPos } = poItems || {}
+    const { id } = pendingPoIndex || {};
+    if (!checked) {
+      this.setState({
+        disableAddAllRemainingItemsButton: false
+      })
+      this.columnApi.setColumnVisible('case_quantity', false);
+      this.state.hiddenColumns.forEach(({ id, value }) => {
+        this.columnApi.setColumnVisible(id, false)
+      })
+      this.setState({ case_pack: false })
+    } else {
+      let disableAddRemainingItemsButton = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+      if (disableAddRemainingItemsButton.length > 0) {
+        this.setState({ disableAddAllRemainingItemsButton: true })
+      }
+      this.setState({ case_pack: true })
+      this.columnApi.setColumnVisible('case_quantity', true);
+      this.state.hiddenColumns.forEach(({ id, value }) => {
+        this.columnApi.setColumnVisible(id, true)
+      })
+    }
+    setSwitchValue(checked, id);
   }
 
   handleOpenCreateShipmentModal = () => {
@@ -356,8 +439,14 @@ export default class AddToShipmentModal extends Component {
   }
 
   gridReady = (params) => {
+    const { poItems } = this.props || {};
+    const { pendingPoIndex } = poItems;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    this.state.hiddenColumns.forEach(({ id, value }) => {
+      this.columnApi.setColumnVisible(id, value)
+    })
 
     this.columnApi.setColumnVisible('error', false);
   }
@@ -392,18 +481,31 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleOnCellValueChanged = ({ colDef, oldValue, newValue, node }) => {
-    const { updateCaseQty } = this.props;
-    if (oldValue == newValue) return;
+    const { updateCaseQty, poItems } = this.props;
+    if (oldValue == newValue) {
+
+      return
+    };
     const { field } = colDef;
     const { data } = node;
     const { id, bundle_quantity, order_quantity } = data || {};
 
     if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
+      Number(newValue) <= 0 ? notification.error({
+        message: 'ERROR',
+        description: 'Case Quantity Must be greater than 0',
+        top: 65
+      }) :
+        notification.error({
+          message: 'ERROR',
+          description: 'Case Quantity Must be in Whole Number',
+          top: 65
+        })
       node.data[field] = oldValue;
       return this.gridApi.redrawRows({ rowNodes: [node] });
     }
 
-    if ((Number(newValue) % bundle_quantity) > 0 || order_quantity % Number(newValue)) {
+    if ((Number(newValue) % bundle_quantity) > 0 || (order_quantity % Number(newValue)) > 0) {
 
       notification.error({
         message: 'UPDATE CASE QUANTITY',
@@ -427,6 +529,12 @@ export default class AddToShipmentModal extends Component {
         if (!isUpdated) {
           node.data[field] = oldValue;
         }
+
+        let disableAddRemainingItemsButton = poItems?.pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+        if (disableAddRemainingItemsButton.length > 0) {
+          this.setState({ disableAddAllRemainingItemsButton: true })
+        }
+
         node.data.isCaseQtyUpdating = false;
         this.gridApi.redrawRows({
           rowNodes: [node]
@@ -468,20 +576,25 @@ export default class AddToShipmentModal extends Component {
     }
 
     return (
-    <Tag
-      key='1'
-      style={{ marginRight: '0px' }}>
-      <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
-        Labels Status:
+      <Tag
+        key='1'
+        style={{ marginRight: '0px' }}>
+        <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+          Labels Status:
         <b>{labelsStatus || 'N/A'}</b>
-      </div>
-    </Tag>);
+        </div>
+      </Tag>);
   }
 
   render() {
     const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus } = poItems || {};
-    const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
+    const { inbound_shipments, id, po_code, po_name, case_packed } = pendingPoIndex || {};
+    let emptyCasedItems = pendingPos?.filter(ele => (!ele.case_quantity || ele.case_quantity <= 1))
+    let totalRemaining = 0;
+    pendingPos?.forEach(({ quantity_available_for_shipment }) => {
+      totalRemaining = totalRemaining + quantity_available_for_shipment
+    });
 
     return (
       <div style={{ height: '100%' }}>
@@ -489,6 +602,14 @@ export default class AddToShipmentModal extends Component {
           title="Pending PO Items"
           subTitle={po_code || po_name}
           extra={[
+            <Switch
+              checkedChildren='Case Packed'
+              unCheckedChildren='Loose Packed'
+              checked={this.state.case_pack}
+              disabled={case_packed !== null && inbound_shipments?.length > 0}
+              onChange={(checked, event) => this.switchColumnDefinitionsHandler(checked)}
+              style={{ marginRight: '0.2rem' }}
+            />,
             this.showLabelStatus(),
             <Button
               key="2"
@@ -509,7 +630,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="4"
               size='small'
-              disabled={!inbound_shipments || !inbound_shipments.length}
+              disabled={(case_packed && emptyCasedItems.length > 0) || !(totalRemaining > 0) || !inbound_shipments || !inbound_shipments.length || this.state.disableAddAllRemainingItemsButton}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>

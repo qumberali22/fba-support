@@ -41,6 +41,8 @@
 #  generated_by_id                   :integer
 #  shipped_at                        :datetime
 #  delete_plan_by_ss                 :boolean          default(FALSE)
+#  feed_message                      :text(65535)
+#  feed_status                       :string(255)
 #
 # Indexes
 #

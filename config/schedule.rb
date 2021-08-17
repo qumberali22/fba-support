@@ -46,9 +46,9 @@ when 'production'
     runner "SyncPoInformationInVendor.new.perform()", environment: :production
   end
 
-  every 1.day, at: '4:00 am' do
-    runner "SyncWorkOrderSoldQuantity.new.perform()", environment: :production
-  end
+  # every 1.day, at: '4:00 am' do
+  #   runner "SyncWorkOrderSoldQuantity.new.perform()", environment: :production
+  # end
 
   # every 1.day, at: '1:00 pm' do
   #   rake "work_order_mail_to_warehouse", :environment => :production

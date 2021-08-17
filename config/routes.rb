@@ -686,6 +686,15 @@ Rails.application.routes.draw do
           put :dimensions
         end
       end
+      resources :s_boxes, only: [:index, :show, :create, :destroy] do
+        collection do
+          put  :update_box_item_quantity
+          post :submit_feed
+        end
+        member do
+          post :add_items_into_box
+        end
+      end
 
     end
     namespace :v3 do
@@ -860,6 +869,8 @@ Rails.application.routes.draw do
   get '/react/all_orders' => 'react/all_orders#index'
   get '/react/users' => 'react/users#index'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
+  get '/react/po/list/:id' => 'react/purchase_orders#new_purchase_order'
+
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
   get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'

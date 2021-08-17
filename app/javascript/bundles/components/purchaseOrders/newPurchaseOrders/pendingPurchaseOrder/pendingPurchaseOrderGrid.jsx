@@ -6,7 +6,6 @@ import { AgGridReact } from 'ag-grid-react';
 import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip, Modal } from 'antd';
 import pendingPoStatus from '../../../../constants/poStatuses';
 import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
-import PendingItemsDrawer from './pendingPOitems/PendingItemsDrawer';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -496,7 +495,8 @@ class Grid extends React.Component {
       cellRendererFramework: (params) => {
         const { node } = params;
         const { data } = node;
-        const { isGettingPendingPo } = data;
+        const { isGettingPendingPo, id } = data;
+
         return (
           <div style={{ textAlign: 'center' }}>
             <Group compact>
@@ -527,6 +527,7 @@ class Grid extends React.Component {
     const { id } = data;
     const { getPoIndex, getLabelStatus } = this.props;
 
+
     node.data.isGettingPendingPo = true;
     this.gridApi.refreshCells({
       rowNodes: [node],
@@ -540,11 +541,18 @@ class Grid extends React.Component {
         rowNodes: [node],
         force: true
       });
-
-      if (!pendingPos || !pendingPos.length) return;
-
-      this.setState({ isPendingItemsDrawerOpen: true });
-      getLabelStatus({ poIndexId: id });
+      if (!pendingPos) {
+        if (!pendingPos.length) {
+          notification.error({
+            message: 'ERROR',
+            description: 'No Pending Po Found',
+            top: 65
+          })
+          return
+        }
+        return
+      };
+      window.open(`/react/po/list/${id}`, "_blank")
     });
   }
 
@@ -620,11 +628,6 @@ class Grid extends React.Component {
         <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
           {this.renderGridContentForPendingPO()}
         </div>
-        <PendingItemsDrawer
-          {...this.props}
-          {...this.state}
-          onClose={this.handleClosePOItemsDrawer}
-        />
       </div>
     );
   }

@@ -115,11 +115,11 @@ export default class AddToShipmentModal extends Component {
           <div>
             <span>Shipment Items</span>
             <span style={{
-                fontSize: '13px',
-                color: 'gray',
-                marginLeft: '7px',
-                fontWeight: 'normal'
-              }}>
+              fontSize: '13px',
+              color: 'gray',
+              marginLeft: '7px',
+              fontWeight: 'normal'
+            }}>
               <Icon type='user' /> {full_name}
             </span>
           </div>
@@ -129,6 +129,7 @@ export default class AddToShipmentModal extends Component {
         style={{
           marginTop: '55px',
         }}
+        destroyOnClose={true}
       >
         <div>
           <Spin tip='Loading...' spinning={fetching}>
