@@ -92,8 +92,26 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
-
-
+    case 'FETCHING_TRACKING_INFO_REQUEST': {
+      return {
+        ...state,
+        trackingInfoData: null,
+        fetching: true
+      }
+    }
+    case 'FETCHING_TRACKING_INFO_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'FETCHING_TRACKING_INFO_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
     case 'ADD_TO_FILTERS': {
       return {
         ...state,
