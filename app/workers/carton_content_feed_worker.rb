@@ -146,7 +146,6 @@ class CartonContentFeedWorker
       end
     rescue Exception => error
       puts "updateshipment_error #{error.message}"
-      puts inbound_shipment_items
       error_message = error.message
       error_message = "This ITEM cannot be shipped to this location. Please create a NEW shipment" if error_message.include?("NOT_ELIGIBLE_FC_FOR_ITEM")
       return {success: false, message: error_message}
