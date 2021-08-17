@@ -127,6 +127,11 @@
                         <%= link_to 'Reconciliation', react_purchase_orders_po_invoices_path %>
                     </li>
                     <% end %>
+                    <% if current_user.global_workable? %>
+                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('invoices') %>">
+                        <%= link_to 'Invoices', react_purchase_orders_invoices_path %>
+                    </li>
+                    <% end %>
                 </ul>
             </li>
 
@@ -239,6 +244,9 @@
                     <li class="<%= 'active' if controller?('lister') && action?('profitable_matches') %>">
                         <%= link_to 'Profitable Matches', react_lister_profitable_matches_path %>
                     </li>
+                    <li class="<%= 'active' if controller?('lister') && action?('restricted_brands') %>">
+                        <%= link_to 'Restricted Brands', react_lister_restricted_brands_path %>
+                    </li>
                 </ul>
             </li>
 
@@ -286,6 +294,13 @@
                 <%= link_to react_drop_ships_upload_path do  %>
                 <em class="fa fa-tags"></em>
                 <span>DropShip</span>
+                <% end %>
+            </li>
+
+            <li class="<%= 'active' if controller?('react/auto_ordering') %>">
+                <%= link_to react_auto_ordering_path do  %>
+                    <em class="fa fa-universal-access"></em>
+                    <span>Auto Ordering</span>
                 <% end %>
             </li>
 

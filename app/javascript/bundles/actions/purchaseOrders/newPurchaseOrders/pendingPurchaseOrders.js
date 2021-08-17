@@ -69,7 +69,7 @@ export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
     if (vendorId) {
       filters.push({
         field: 'vendor_id',
-        operator: 'in',
+        operator: '=',
         value: vendorId
       });
     }
@@ -642,7 +642,6 @@ export const setPendingPoName = (value, id) => (dispatch) => {
   })
 }
 
-
 export const getAllBoxes = (inbound_shipment_id) => (dispatch, getState) => {
 
   const { boxNumber, boxSize } = getState().pendingPurchaseOrders.boxesPagination;
@@ -711,7 +710,6 @@ export const getBoxById = (box_id) => (dispatch, getState) => {
     return dispatch({ type: 'GET_BOX_ITEMS_FAILED' });
   })
 }
-
 
 export const createNewBox = (inbound_shipment_id) => (dispatch) => {
 
@@ -836,17 +834,13 @@ export const updateQuantity = (box_item_id, quantity) => (dispatch) => {
   })
 }
 
-
 export const clearData = () => (dispatch) => {
   dispatch({ type: 'CLEAR_CURRENT_DATA' })
 }
 
-
 export const setBoxId = (box_id) => (dispatch) => {
   dispatch({ type: 'SET_CURRENT_BOX_ID', payload: { box_id } })
 }
-
-
 
 export const setSwitchValue = (switchValue, pendingPoIndexId) => (dispatch) => {
   dispatch({ type: 'SET_SWITCH_VALUE', payload: { switchValue } });

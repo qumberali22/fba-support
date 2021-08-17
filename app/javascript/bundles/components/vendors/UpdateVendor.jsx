@@ -373,8 +373,13 @@ class UpdateVendorForm extends React.Component {
                             </Col>
                             <Col span={8}>
                                 <Form.Item label="Phone #: ">
-                                    {getFieldDecorator('phone')(
-                                        <Input placeholder="Please enter Phone #" />
+                                    {getFieldDecorator('phone', {
+                                        rules: [{
+                                            type: 'number',
+                                            message: 'Invalid Phone Number!',
+                                        }]
+                                    })(
+                                        <InputNumber style={{ width: '100%' }} placeholder="Please enter Phone #" />
                                     )}
                                 </Form.Item>
                             </Col>
@@ -387,6 +392,23 @@ class UpdateVendorForm extends React.Component {
                                         }]
                                     })(
                                         <Input placeholder="Please enter email" />
+                                    )}
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="Account Status: ">
+                                    {getFieldDecorator('account_status', { initialValue: "Lead Prospect" })(
+                                        <Select
+                                            key='account_status'
+                                            getPopupContainer={trigger => trigger.parentNode}
+                                            style={{ width: '200px', marginRight: 10 }}
+                                            placeholder='Select account status'>
+                                            <Option key="Lead Prospect" value="Lead Prospect">Lead Prospect</Option>
+                                            <Option key="Application sent" value="Application sent">Application sent</Option>
+                                            <Option key="Account open" value="Account open">Account open</Option>
+                                            <Option key="Account Closed" value="Account Closed">Account Closed</Option>
+                                            <Option key="Account inactive" value="Account inactive">Account inactive</Option>
+                                        </Select>
                                     )}
                                 </Form.Item>
                             </Col>
@@ -461,11 +483,18 @@ class UpdateVendorForm extends React.Component {
                             </Col>
                             <Col span={8}>
                                 <Form.Item label="Phone: ">
-                                    {getFieldDecorator('ref_phone')(
-                                        <Input placeholder="Please enter Reference Phone" />
+                                    {getFieldDecorator('ref_phone', {
+                                        rules: [{
+                                            type: 'number',
+                                            message: 'Invalid Phone Number!',
+                                        }]
+                                    })(
+                                        <InputNumber style={{ width: '100%' }} placeholder="Please enter Reference Phone" />
                                     )}
                                 </Form.Item>
                             </Col>
+                        </Row>
+                        <Row gutter={16}>
                             <Col span={8}>
                                 <Form.Item label="Email: ">
                                     {getFieldDecorator('ref_email', {

@@ -31,7 +31,8 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  token: ''
+  token: '',
+  re_approved_invoice_count: 0
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -259,6 +260,12 @@ const combinedOrders = (state = initialState, action) => {
         total_records
       };
     }
+    case 'GET_REAPPROVED_INVOICES_COUNT_SUCCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
     case 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE': {
       return {
         ...state,
@@ -380,7 +387,8 @@ const combinedOrders = (state = initialState, action) => {
     case 'UPDATE_VENDOR_SKU_REQUEST': {
       return {
         ...state,
-        fetchingPendingPosDrawerData: true
+        fetchingPendingPosDrawerData: true,
+        fetching: true
       }
     }
     case 'GET_PENDING_POS_SUCCESS':
@@ -390,6 +398,7 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingPendingPosDrawerData: false,
+        fetching: false,
         ...action.payload
       }
     }

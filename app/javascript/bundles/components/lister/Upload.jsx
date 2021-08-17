@@ -5,6 +5,7 @@ import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, 
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
+import RemoveItemModal from './RemoveItemModal';
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -20,6 +21,9 @@ class UploadForm extends React.Component {
     fileData: [],
     columnOptions: [],
     source_type: ['Walmart', 'Amazon'],
+    openRemoveModal: false,
+    selectedListingSku: '',
+    selectedUserId: ''
   }
   componentDidMount() {
     const { getDataForGrid, currentUser } = this.props || {};
@@ -200,11 +204,16 @@ class UploadForm extends React.Component {
   }
 
   removeItem = (listing_sku, userId) => {
-    const { deleteItem, getDataForGrid, currentUser } = this.props || {}
-    const { id } = currentUser;
-    deleteItem(listing_sku, userId).then(() => {
-      getDataForGrid(id)
+    const { getReasonSuggestions } = this.props || {}
+    getReasonSuggestions().then((res) => {
+      const { payload } = res || {};
+      if (payload) {
+        this.setState({ openRemoveModal: true, selectedListingSku: listing_sku, selectedUserId: userId });
+      }
     })
+  }
+  closeModal = () => {
+    this.setState({ openRemoveModal: false })
   }
 
   columnDefinitions = [
@@ -269,6 +278,18 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
+      headerName: 'Reason',
+      field: 'retire_reason',
+      width: 140,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Brand',
+      field: 'brand',
+      width: 140,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Actions',
       width: 100,
       sortable: false,
@@ -277,11 +298,11 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku, listing_status } = data || {};
+        const { listing_sku, listing_status, is_match_valid } = data || {};
         return (
           <Group>
             {
-              listing_status === 'pending' ? null :
+              (listing_status === 'SUCCESS' && is_match_valid == true) ?
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"
@@ -289,7 +310,7 @@ class UploadForm extends React.Component {
                   >
                     <Icon type='delete' />
                   </Button>
-                </Tooltip>
+                </Tooltip> : null
             }
           </Group>
         )
@@ -456,6 +477,11 @@ class UploadForm extends React.Component {
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
           <Input
+            suffix={
+              <Tooltip title="Sku/Source Identifier/Destination Identifier">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
             placeholder="Search Keyword"
             style={{ width: '20rem', marginRight: 20 }}
             onChange={(e) => {
@@ -509,6 +535,11 @@ class UploadForm extends React.Component {
             </Row>
           </div>
         </div>
+        <RemoveItemModal
+          {...this.props}
+          {...this.state}
+          onClose={this.closeModal}
+        />
       </div>
     );
   }

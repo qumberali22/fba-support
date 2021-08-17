@@ -228,11 +228,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def update_shipment_item
     ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:shipment_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
 
-    shipment_item = InboundShipmentItem.find(params[:shipment_item_id])
+    shipment_item = InboundShipmentItem.find_by(id: params[:shipment_item_id])
+    ((render json: {success: false, message: 'Shipment Item Does not Exsit!'}, status: 422); return) if shipment_item.blank?
     ((render json: {success: false, message: 'Quantity must be greater than the previous quantity!'}, status: 422); return) if (shipment_item.quantity_shipped > params[:quantity].to_i)
 
     shipment = shipment_item.inbound_shipment
-    work_order = OutboundShipment.find(params[:stage_id])
+    work_order = OutboundShipment.find_by(id: params[:stage_id])
+    ((render json: {success: false, message: 'Work Order Does not Exsit!'}, status: 422); return) if work_order.blank?
     sku = work_order.vendoritem.seller_sku.sku
     quantity = params[:quantity].to_i
 
@@ -346,10 +348,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
         zip_file = File.open("Output.zip", "wb") do |f|
           f.write(decoded_string)
         end
-
+        Dir.mkdir("public/#{current_user.id}") unless File.exists?("public/#{current_user.id}")
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
-            File.open('public/mix_box_labels.pdf', 'wb') do |f|
+            File.open("public/#{current_user.id}/mix_box_labels.pdf", 'wb') do |f|
               f << file.get_input_stream.read
             end
             send_file(
@@ -386,23 +388,24 @@ class Api::V2::InboundShipmentsController < ActionController::API
         zip_file = File.open("Output.zip", "wb") do |f|
           f.write(decoded_string)
         end
-        Dir.mkdir("public/mix_2d_labels") unless File.exists?("public/mix_2d_labels")
+        Dir.mkdir("public/#{current_user.id}") unless File.exists?("public/#{current_user.id}")
+        Dir.mkdir("public/#{current_user.id}/mix_2d_labels") unless File.exists?("public/#{current_user.id}/mix_2d_labels")
         base64_file = params[:file].tempfile.open.read
-        mix_2d_label = Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}.pdf")
-        File.open(Rails.root.join('public', 'mix_2d_labels', "#{shipment.shipment_id}.pdf"), 'wb') do |file|
+        mix_2d_label = Rails.root.join('public', current_user.id.to_s, 'mix_2d_labels', "#{shipment.shipment_id}.pdf")
+        File.open(Rails.root.join('public', current_user.id.to_s, 'mix_2d_labels', "#{shipment.shipment_id}.pdf"), 'wb') do |file|
           file.write(base64_file)
         end
 
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
-            File.open('public/mix_box_labels.pdf', 'wb') do |f|
+            File.open("public/#{current_user.id}/mix_box_labels.pdf", 'wb') do |f|
               f << file.get_input_stream.read
             end
             shipment_labels = generate_pdf(start_and_end_indexes)
-            resize_pdf("public/mix_shipment_labels.pdf")
-            combined_labels = merge_content("public/mix_shipment_labels.pdf", mix_2d_label)
+            resize_pdf("public/#{current_user.id}/mix_shipment_labels.pdf")
+            combined_labels = merge_content("public/#{current_user.id}/mix_shipment_labels.pdf", mix_2d_label)
 
-            system("hexapdf batch 'optimize --force --object-streams delete {} {}' public/mix_shipment_labels.pdf")
+            system("hexapdf batch 'optimize --force --object-streams delete {} {}' public/#{current_user.id}/mix_shipment_labels.pdf")
             s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb'), acl: 'public-read'})
             render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
           end
@@ -432,13 +435,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
       page << product_label
       pdf << page
     end
-    pdf.save "public/mix_shipment_labels.pdf"
-    final_pdf = CombinePDF.load('public/mix_shipment_labels.pdf')
+    pdf.save "public/#{current_user.id}/mix_shipment_labels.pdf"
+    final_pdf = CombinePDF.load("public/#{current_user.id}/mix_shipment_labels.pdf")
     final_pdf.pages.each do |page|
       page.resize([0,0,288,432], false)
     end
-    final_pdf.save("public/mix_shipment_labels.pdf")
-    "public/mix_shipment_labels.pdf"
+    final_pdf.save("public/#{current_user.id}/mix_shipment_labels.pdf")
+    "public/#{current_user.id}/mix_shipment_labels.pdf"
   end
 
   def locations
@@ -1043,11 +1046,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def generate_pdf(indexs)
-    pages = CombinePDF.load('public/mix_box_labels.pdf').pages
+    pages = CombinePDF.load("public/#{current_user.id}/mix_box_labels.pdf").pages
     pdf = CombinePDF.new
     pdf << pages.last
-    pdf.save("public/mix_shipment_labels.pdf")
-    'public/mix_shipment_labels.pdf'
+    pdf.save("public/#{current_user.id}/mix_shipment_labels.pdf")
+  "public/#{current_user.id}/mix_shipment_labels.pdf"
   end
 
 
