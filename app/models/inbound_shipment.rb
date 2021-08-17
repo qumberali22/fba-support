@@ -41,6 +41,8 @@
 #  generated_by_id                   :integer
 #  shipped_at                        :datetime
 #  delete_plan_by_ss                 :boolean          default(FALSE)
+#  feed_message                      :text(65535)
+#  feed_status                       :string(255)
 #
 # Indexes
 #
@@ -67,6 +69,8 @@ class InboundShipment < ApplicationRecord
   has_one   :ship_cus_invoice
   has_one   :shipment_invoice
   has_many  :shipment_locations
+  has_many :box_items
+  has_many :s_boxes
   accepts_nested_attributes_for :ship_cus_invoice
   belongs_to :generated_by, class_name: 'User'
 
@@ -125,8 +129,24 @@ class InboundShipment < ApplicationRecord
         disabled_for_user: disabled_for?(option[:current_user]),
         created_on_fba: created_on_fba,
         total_weight: total_weight,
-        missing_weight_count: missing_weight_count
+        missing_weight_count: missing_weight_count,
+        box_count: total_boxes_for_bulk_shipment(),
+        remaining_qunatity_to_be_boxed: pending_po_index&.case_packed ? 0 : inbound_shipment_items.sum(&:calculate_remaining_quantity),
+        feed_status: feed_status,
+        feed_message: feed_message
       }
+  end
+
+  def total_boxes_for_bulk_shipment
+    pending_po_index&.case_packed ? calculate_boxes() : s_boxes.count
+  end
+
+  def calculate_boxes
+    total_boxes = 0
+    inbound_shipment_items.each do |item|
+      total_boxes += item.quantity_shipped/(item.quantity_in_case > 0 ? item.quantity_in_case : 1)
+    end
+    total_boxes
   end
 
   def total_weight

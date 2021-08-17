@@ -272,6 +272,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def create_ship_plan
     pending_po = PendingPo.find_by(id: params[:id])
+    ((render json: {status: false, message: 'Pending Po is not valid.'}, status: 404);return) if pending_po.nil?
     ((render json: {status: false, message: 'Missing Parameters!'}, status: 422 );return) if params[:quantity].nil?
     ((render json: {success: false, message: "No more quantity available for shipment!"}, status: 422);return) if pending_po.quantity_available_for_shipment <= 0
     qty = params[:quantity].to_i
@@ -296,6 +297,7 @@ class Api::V2::PendingPosController < ActionController::API
     # ((render json: {status: false, message: "Can't create plan because Sku status is not ok, and it is#{sku.sku_status}!"}, status: 422);return) unless sku.sku_status == "OK"
 
     user = sku.user
+    puts user.id, 'User'
     ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
 
     update_prepinstructions(sku.id) if sku.needed_refresh_prep
@@ -313,19 +315,20 @@ class Api::V2::PendingPosController < ActionController::API
       }
       prep_details << prep_detail
     end
+    case_qty = params[:are_cases_required] ? pending_po.case_quantity/pending_po.bundle_quantity : 1
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
+      quantity_in_case: case_qty
     }
-    inbound_shipment_plan_request_item[:quantity_in_case] = 1
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
 
     opts = {
       ship_to_country_code: "US",
-      label_prep_preference: "SELLER_LABEL"
+      label_prep_preference: params[:label_type] ? params[:label_type] : "SELLER_LABEL"
     }
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id.to_s.upcase,
@@ -388,7 +391,7 @@ class Api::V2::PendingPosController < ActionController::API
           state_or_province_code: warehouse_address[:state_or_province_code],
           address_line1: warehouse_address[:address_line1],
           address_line2: warehouse_address[:address_line2],
-          are_cases_required: false,
+          are_cases_required: params[:are_cases_required],
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
           ship_to_postal_code: ship_address["PostalCode"],
@@ -404,7 +407,7 @@ class Api::V2::PendingPosController < ActionController::API
           fnsku = item["member"]["FulfillmentNetworkSKU"]
           seller_sku = item["member"]["SellerSKU"]
           quantity = item["member"]["Quantity"].to_i
-          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity, pending_po_id: pending_po.id}
+          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity, case_qty: case_qty, pending_po_id: pending_po.id}
           plan_item = InboundShipplanItem.create(inbound_shipplan_item)
           unless sku.nil?
             sku.fnsku = fnsku

@@ -3,6 +3,7 @@ const initialState = {
   fetching: false,
   purchaseOrders: [],
   fetchingForVendors: false,
+  fetchingForBoxData: false,
   total_records: 0,
   vendors: [],
   filters: [],
@@ -36,17 +37,107 @@ const initialState = {
   },
   editCaseQty: {
     fetching: false
+  },
+  boxes: [],
+  fetchingForBoxes: false,
+  boxesPagination: {
+    boxNumber: 1,
+    boxSize: 10,
+  },
+  boxGridData: {
+    current_box_id: '',
+    current_box_data: []
+  },
+  defaultSelectedBox: 0,
+  pendingPoItemsHash: {
+    switchValue: false,
+    labelling_type: '',
+    noOfBoxes: 1
   }
 };
 
 const pendingPurchaseOrders = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'SET_SWITCH_VALUE':
+    case 'SET_LABEL_TYPE': {
+      return {
+        ...state,
+        pendingPoItemsHash: {
+          ...state.pendingPoItemsHash,
+          ...action.payload
+        }
+      }
+    }
+
+    case 'UPDATE_NO_OF_BOXES': {
+      return {
+        ...state,
+        pendingPoItemsHash: {
+          ...state.pendingPoItemsHash,
+          ...action.payload
+        }
+      }
+    }
+
+    case 'CLEAR_BOX_DATA': {
+      return {
+        ...state,
+        boxGridData: {
+          ...state.boxGridData,
+          current_box_data: []
+        }
+      }
+    }
+
     case 'SET_FILTERS_PENDING_PURCHASE_ORDERS':
-    case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS': {
+    case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS':
+    case 'ALL_BOXES_FAILED': {
       return {
         ...state,
         ...action.payload
       };
+    }
+    case 'CLEAR_CURRENT_DATA': {
+      return {
+        ...state,
+        boxGridData: {
+          ...state.boxGridData.current_box_id,
+          current_box_data: []
+        }
+      }
+    }
+    case 'SET_CURRENT_BOX_ID': {
+      return {
+        ...state,
+        defaultSelectedBox: action.payload.box_id
+      }
+    }
+
+    case 'ALL_BOXES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+      }
+    }
+
+    case 'ADD_NEW_BUTTON_REQUEST':
+    case 'DELETE_BOX_REQUEST': {
+      return {
+        ...state,
+        fetchingForBoxes: true
+      }
+    }
+    case 'ADD_NEW_BUTTON_SUCCESS':
+    case 'ADD_NEW_BUTTON_FAILED':
+    case 'ADD_NEW_BUTTON_SUCCESS':
+    case 'ADD_NEW_BUTTON_FAILED':
+    case 'DELETE_BOX_SUCCESS':
+    case 'DELETE_BOX_FAILED': {
+      return {
+        ...state,
+        fetchingForBoxes: false
+      }
     }
     case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
@@ -149,7 +240,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       }
     }
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
-    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'SUBMIT_BOX_CONTENT_REQUEST': {
       return {
         ...state,
         poItems: {
@@ -161,14 +253,22 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'SUBMIT_BOX_CONTENT_SUCCESS':
+    case 'SUBMIT_BOX_CONTENT_FAILED': {
+      const { pendingPoIndex } = action.payload || {}
       return {
         ...state,
         poItems: {
           ...state.poItems,
           fetching: false,
           ...action.payload
+        },
+        pendingPoItemsHash: {
+          ...state.pendingPoItemsHash,
+          switchValue: pendingPoIndex?.case_packed
         }
+
       }
     }
     case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
@@ -263,6 +363,45 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         fetching: false
       }
     }
+
+    case 'GET_BOX_ITEMS_REQUEST': {
+      return {
+        ...state,
+        fetchingForBoxData: true
+      }
+    }
+
+    case 'GET_BOX_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForBoxData: false,
+        boxGridData: {
+          ...action.payload
+        }
+      }
+    }
+    case 'GET_BOX_ITEMS_FAILED': {
+      return {
+        ...state,
+        fetchingForBoxData: false
+      }
+    }
+
+    case 'UPDATE_QUANTITY_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fetchingForBoxData: true
+      }
+    }
+    case 'UPDATE_QUANTITY_SUCCESS':
+    case 'UPDATE_QUANTITY_FAILED': {
+      return {
+        ...state,
+        fetchingForBoxData: false
+      }
+    }
+
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:
       return state;

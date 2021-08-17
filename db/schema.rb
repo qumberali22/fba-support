@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20210712091408) do
+ActiveRecord::Schema.define(version: 20210804140519) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -76,6 +76,17 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "created_at",               null: false
     t.datetime "updated_at",               null: false
     t.index ["vendorasin_id"], name: "index_asin_with_costs_on_vendorasin_id", using: :btree
+  end
+
+  create_table "box_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.integer  "s_box_id"
+    t.integer  "inbound_shipment_item_id"
+    t.integer  "quantity"
+    t.integer  "inbound_shipment_id"
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
+    t.index ["inbound_shipment_item_id"], name: "index_box_items_on_inbound_shipment_item_id", using: :btree
+    t.index ["s_box_id"], name: "index_box_items_on_s_box_id", using: :btree
   end
 
   create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -434,6 +445,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.boolean  "include_cost",         default: true
     t.integer  "pack_count",           default: 0
     t.integer  "outbound_shipment_id"
+    t.integer  "quantity_in_box",                    default: 0
     t.index ["inbound_shipment_id"], name: "index_inbound_shipment_items_on_inbound_shipment_id", using: :btree
     t.index ["outbound_shipment_id"], name: "index_inbound_shipment_items_on_outbound_shipment_id", using: :btree
     t.index ["pending_po_id"], name: "index_inbound_shipment_items_on_pending_po_id", using: :btree
@@ -477,6 +489,8 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.integer  "sid_label_count",                                                          default: 0
     t.integer  "pending_po_index_id"
     t.boolean  "delete_plan_by_ss",                                                        default: false
+    t.text     "feed_message",                      limit: 65535
+    t.string   "feed_status"
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -892,6 +906,7 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.text     "invoice_urls",               limit: 65535
     t.boolean  "received_after_approval",                  default: true
     t.string   "distro_qb_charge_id"
+    t.boolean  "case_packed"
     t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
@@ -1125,6 +1140,12 @@ ActiveRecord::Schema.define(version: 20210712091408) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.index ["fba_removal_shipment_id"], name: "index_rs_images_on_fba_removal_shipment_id", using: :btree
+  end
+
+  create_table "s_boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer  "inbound_shipment_id"
   end
 
   create_table "seller_skus", id: :bigint, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

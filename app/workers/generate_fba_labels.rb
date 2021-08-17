@@ -9,14 +9,19 @@ class GenerateFbaLabels
 
   def perform(pending_poi_id, po_folder_path, user_id, to_emails, cc_emails)
     pending_poi = PendingPoIndex.find(pending_poi_id)
+    @loos_pack = pending_poi.case_packed || false
     po_name = pending_poi.po_code || pending_poi.po_name
     begin
       user = User.find(user_id)
       pending_poi.inbound_shipments.each do |inbound_shipment|
-        inbound_shipment.inbound_shipment_items.each do |inbound_shipment_item|
-          fnsku = inbound_shipment_item.pending_po.vendoritem&.seller_sku&.fnsku
-          next if (fnsku.blank?) || (inbound_shipment_item.pending_po.case_quantity.to_i <= 1)
-          product_2d_label(inbound_shipment_item, po_folder_path, fnsku, user)
+        if @loos_pack
+          product_mix_2d_label(inbound_shipment, po_folder_path, user)
+        else
+          inbound_shipment.inbound_shipment_items.each do |inbound_shipment_item|
+            fnsku = inbound_shipment_item.pending_po.vendoritem&.seller_sku&.fnsku
+            next if (fnsku.blank?) || (inbound_shipment_item.pending_po.case_quantity.to_i <= 1)
+            product_2d_label(inbound_shipment_item, po_folder_path, fnsku, user)
+          end
         end
       end
       errors = []
@@ -47,6 +52,24 @@ class GenerateFbaLabels
     rescue => e
       pending_poi.update(labels_status: "Error", labels_error_message: pending_poi.labels_error_message.to_s + " \n" + e.message[0..240] + " \n")
     end
+  end
+
+  def product_mix_2d_label(inbound_shipment, po_folder_path, user)
+    pdf = WickedPdf.new.pdf_from_string(
+      ActionController::Base.new.render_to_string(:template => 'outbound_shipments/mix_2d_label.html.erb', :layout => 'layouts/pdf_email.html.erb', locals: {boxes: inbound_shipment.s_boxes, shipment_id: inbound_shipment.shipment_id, shipment_name: inbound_shipment.shipment_name, total_units: 1}),
+      :page_height => 60,
+      :page_width => 60,
+      :margin => {
+        top: 1,
+          bottom:0,
+          left:0,
+          right:0
+        },
+    )
+
+    dir = Rails.root.join(po_folder_path, "mix_2d_labels")
+    FileUtils.mkdir_p(dir)
+    File.open("#{dir}/#{inbound_shipment.shipment_id}_mix_2d_labels.pdf", 'wb') {|f| f.write pdf }
   end
 
   def product_2d_label(inbound_shipment_item, po_folder_path, fnsku, user)
@@ -108,11 +131,15 @@ class GenerateFbaLabels
     return if transport_content.nil?
 
     total_box_count = 0
-    shipment.inbound_shipment_items.each do |inbound_shipment_item|
-      pending_po = inbound_shipment_item.pending_po
-      in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
-      box_count = (inbound_shipment_item.quantity_shipped/in_a_box).to_i
-      total_box_count += box_count
+    if @loos_pack
+      total_box_count = shipment.s_boxes
+    else
+      shipment.inbound_shipment_items.each do |inbound_shipment_item|
+        pending_po = inbound_shipment_item.pending_po
+        in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
+        box_count = (inbound_shipment_item.quantity_shipped/in_a_box).to_i
+        total_box_count += box_count
+      end
     end
     transport_content.update(box_count: total_box_count)
     transport_content.reload

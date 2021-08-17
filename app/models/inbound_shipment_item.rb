@@ -18,6 +18,7 @@
 #  synced_status                      :boolean          default(FALSE)
 #  done_synced_quantity               :integer          default(0)
 #  sold_quantity_added_to_work_orders :integer
+#  quantity_in_box                    :integer          default(0)
 #
 # Indexes
 #
@@ -32,6 +33,8 @@ class InboundShipmentItem < ApplicationRecord
   belongs_to  :pending_po
   has_many :shipment_invoice_items
   has_many :outbound_shipments
+  has_many :box_items
+  has_many :s_boxes, through: :box_items
 
   def prep_fee_summary
     prep_fee_summary = ""
@@ -168,7 +171,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def item_sku
-    inbound_shipment.user.seller_skus.find_by(sku: seller_sku)
+    inbound_shipment&.user&.seller_skus&.find_by(sku: seller_sku)
   end
 
   def sync_internal_storage_quantity
@@ -216,6 +219,10 @@ class InboundShipmentItem < ApplicationRecord
       sku = SellerSku.find_by(user_id: inbound_shipment.user_id, sku: seller_sku)
       sku&.vendorasin&.asin
     end
+  end
+
+  def calculate_remaining_quantity
+    quantity_shipped - quantity_in_box
   end
 
   private

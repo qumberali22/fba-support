@@ -155,16 +155,29 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const getShipplan = ({
   id,
-  qty
-}) => (dispatch) => {
+  qty,
+  labelType
+}) => (dispatch, getState) => {
+
+  const finalized_label_type = labelType.replace(/\s+/g, "_")
+
+  const { switchValue, } = getState().pendingPurchaseOrders.pendingPoItemsHash;
+
+  let data = {}
+  data['label_type'] = finalized_label_type
+  data['quantity'] = qty;
+  if (switchValue) {
+    data['are_cases_required'] = true;
+  } else {
+    data['are_cases_required'] = false;
+  }
+
   dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'POST',
     url: `/api/v2/pending_pos/${id}/create_ship_plan`,
-    data: {
-      quantity: qty
-    }
+    data
   })
     .then(({ data }) => {
       const { pending_po } = data || {};
@@ -367,7 +380,7 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
     });
 };
 
-export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
+export const sendLabels = ({ poIndexId, to, cc, switchValue }) => (dispatch) => {
   dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -375,7 +388,8 @@ export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`,
     data: {
       to_emails: [to],
-      cc_emails: cc
+      cc_emails: cc,
+      are_cases_required: switchValue
     }
   })
     .then(() => {
@@ -478,6 +492,7 @@ export const deleteGatedPo = ({ poId }) => (dispatch) => {
 
 export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
   dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
 
   return axios({
     method: 'PUT',
@@ -624,5 +639,294 @@ export const setPendingPoName = (value, id) => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'UPDATE_PO_NAME_FAILED', payload: { success: false } })
+  })
+}
+
+export const getAllBoxes = (inbound_shipment_id) => (dispatch, getState) => {
+
+  const { boxNumber, boxSize } = getState().pendingPurchaseOrders.boxesPagination;
+
+  dispatch({ type: 'ALL_BOXES_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/s_boxes',
+    params: {
+      page_num: boxNumber || 1,
+      per_page: boxSize || 10,
+      inbound_shipment_id: inbound_shipment_id ? inbound_shipment_id : null,
+      filters_hash: {
+        filters: []
+      }
+    }
+  }).then(({ data }) => {
+    const { box } = data || {};
+    return dispatch({ type: 'ALL_BOXES_SUCCESS', payload: { boxes: box } })
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET BOXES',
+      description: message || error.message || 'Failed To Get Boxes',
+      top: 65
+    });
+    return dispatch({ type: 'ALL_BOXES_FAILED', })
+  })
+}
+
+export const getBoxById = (box_id) => (dispatch, getState) => {
+  const { defaultSelectedBox } = getState().pendingPurchaseOrders;
+  let boxId = box_id ? box_id : defaultSelectedBox
+  dispatch({ type: 'GET_BOX_ITEMS_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/s_boxes/${boxId}`
+  }).then(({ data }) => {
+    const { box, message } = data || {};
+    if (box) {
+      const { id, box_items } = box;
+      return dispatch({ type: 'GET_BOX_ITEMS_SUCCESS', payload: { current_box_id: id, current_box_data: box_items } })
+    } else {
+      notification.error({
+        message: 'BOX ITEMS',
+        description: message || 'No Box Found',
+        top: 65
+      });
+      return dispatch({ type: 'GET_BOX_ITEMS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'BOX ITEMS',
+      description: message || error.message || 'No Box Found',
+      top: 65
+    });
+    return dispatch({ type: 'GET_BOX_ITEMS_FAILED' });
+  })
+}
+
+export const createNewBox = (inbound_shipment_id) => (dispatch) => {
+
+  dispatch({ type: 'ADD_NEW_BUTTON_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/s_boxes',
+    data: {
+      s_box: {
+        inbound_shipment_id: inbound_shipment_id ? inbound_shipment_id : null
+      }
+    }
+  }).then(({ data }) => {
+    const { box, message } = data || {}
+    if (box) {
+      return dispatch({ type: 'ADD_NEW_BUTTON_SUCCESS', })
+    } else {
+      notification.error({
+        message: 'ADD NEW BOX',
+        description: message || 'Failed To Add a new Box',
+        top: 65
+      })
+      return dispatch({ type: 'ADD_NEW_BUTTON_FAILED' })
+    }
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'ADD NEW BOX',
+      description: message || error.message || 'Failed To Add a new Box',
+      top: 65
+    });
+    return dispatch({ type: 'ALL_BOXES_FAILED' })
+  })
+}
+
+export const addItemToBox = (box_items, box_id) => (dispatch) => {
+
+  dispatch({ type: 'ADD_ITEM_TO_BOX_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/s_boxes/${box_id}/add_items_into_box`,
+    data: {
+      box_items
+    }
+  }).then(({ data }) => {
+    console.log('this is the data: ', { data })
+  }).catch((error) => {
+    console.log('this is the error: ', { error })
+  })
+}
+
+export const deleteBoxContent = (box_id, box_item_id) => (dispatch) => {
+
+  dispatch({ type: 'DELETE_BOX_REQUEST' })
+
+  return axios({
+    method: 'DELETE',
+    url: `/api/v2/s_boxes/${box_id}`,
+    params: {
+      box_item_id: box_item_id ? box_item_id : null
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'DELETE_BOX_SUCCESS' })
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'DELETE BOX',
+      description: message || error.message || 'Failed To Delete the Box',
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_BOX_FAILED' })
+  })
+}
+
+export const updateQuantity = (box_item_id, quantity) => (dispatch) => {
+
+  dispatch({ type: 'UPDATE_QUANTITY_REQUEST' })
+
+
+  return axios({
+    method: 'PUT',
+    url: '/api/v2/s_boxes/update_box_item_quantity',
+    params: {
+      box_item_id,
+      quantity
+    }
+  }).then(({ data }) => {
+    const { box_item, message } = data || {};
+    if (box_item) {
+      dispatch({ type: 'UPDATE_QUANTITY_SUCCESS' })
+      return { updated: true }
+    } else {
+      notification.error({
+        message: 'DELETE BOX',
+        description: message || 'Failed To Update the Shipment Quantity',
+        top: 65
+      });
+      return { updated: false }
+    }
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'DELETE BOX',
+      description: message || error.message || 'Failed To Update the Shipment Quantity',
+      top: 65
+    });
+    dispatch({ type: 'UPDATE_QUANTITY_FALSE' })
+    return { updated: false }
+  })
+}
+
+export const clearData = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_CURRENT_DATA' })
+}
+
+export const setBoxId = (box_id) => (dispatch) => {
+  dispatch({ type: 'SET_CURRENT_BOX_ID', payload: { box_id } })
+}
+
+export const setSwitchValue = (switchValue, pendingPoIndexId) => (dispatch) => {
+  dispatch({ type: 'SET_SWITCH_VALUE', payload: { switchValue } });
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}`,
+    params: {
+      pending_po_index: {
+        case_packed: switchValue
+      }
+    }
+  }).then(({ data }) => {
+    const { success, pending_po_index } = data || {}
+    if (success) {
+      return dispatch({ type: 'SET_SWITCH_VALUE_SUCCESS', payload: { pending_po_index } })
+    } else {
+      return dispatch({ type: 'SET_SWITCH_VALUE_FAILED' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE SWITCH',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+    return dispatch({ type: 'SET_SWITCH_VALUE_FAILED' })
+  })
+}
+
+export const setLableType = (label_type) => (dispatch) => {
+  let replacedLabelType = label_type.replace(/\s/g, "_")
+  dispatch({ type: 'SET_LABEL_TYPE', payload: { labelling_type: label_type ? replacedLabelType : '' } })
+}
+
+export const submitBoxContent = (inbound_shipment_id, are_cases_required) => (dispatch) => {
+
+  dispatch({ type: 'SUBMIT_BOX_CONTENT_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/s_boxes/submit_feed',
+    data: {
+      inbound_shipment_id,
+      are_cases_required
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      return dispatch({ type: 'SUBMIT_BOX_CONTENT_SUCCESS' })
+    } else {
+      notification.error({
+        message: 'SUBMIT BOX CONTENT',
+        description: message || 'Failed to Submit',
+        top: 65
+      })
+      return dispatch({ type: 'SUBMIT_BOX_CONTENT_FAILED' })
+    }
+  }).catch(() => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'SUBMIT BOX CONTENT',
+      description: message || error.message || 'Failed To Submit',
+      top: 65
+    });
+    return dispatch({ type: 'SUBMIT_BOX_CONTENT_FAILED' })
+
+  })
+}
+
+export const updateNumberOfBoxes = (noOfBoxes) => (dispatch) => {
+  dispatch({
+    type: 'UPDATE_NO_OF_BOXES',
+    payload: { noOfBoxes }
+  })
+}
+
+export const clearBoxData = () => (dispatch) => {
+  dispatch({
+    type: 'CLEAR_BOX_DATA'
   })
 }

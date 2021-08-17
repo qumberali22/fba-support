@@ -98,7 +98,7 @@ class UpdateQuantity extends Component {
             size='small'
             defaultValue={quantity_shipped}
             ref={(ref) => refvalue = ref}
-            onPressEnter={({ target: { value }}) => this.handleUpdateQty({
+            onPressEnter={({ target: { value } }) => this.handleUpdateQty({
               value,
               stageId: id,
               shipmentId,
@@ -183,13 +183,13 @@ class UpdateQuantity extends Component {
 
 
   render() {
-    const { createNewShipment, isCasePack } = this.props;
+    const { createNewShipment, isCasePack, pendingPoItemsHash } = this.props;
     const { workOrders = [], updatingQty } = createNewShipment || {};
 
     const { work_order } = workOrders[0] || {};
     const { work_order_detail, case_qty } = work_order || {};
     const { total_received_quantity, total_in_shipment_quantity } = work_order_detail || {};
-    
+
     const caseQty = isCasePack ? case_qty : 1;
     const received = total_received_quantity / caseQty;
     const inShipped = total_in_shipment_quantity / caseQty;
@@ -208,7 +208,7 @@ class UpdateQuantity extends Component {
       <Fragment>
         <Descriptions>{descriptionItems}</Descriptions>
         <Spin spinning={updatingQty} tip="Loading...">
-          <div className='ag-theme-balham' style={{ height: 'calc(100vh - 356px)'}}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100vh - 356px)' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}

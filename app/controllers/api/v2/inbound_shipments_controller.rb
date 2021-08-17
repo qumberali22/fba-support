@@ -573,6 +573,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       if result[:status]
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
         inbound_shipment_item.quantity_shipped += new_qty
+        inbound_shipment_item.quantity_in_case = ((pending_po.case_quantity || 1)/(pending_po.bundle_quantity || 1)) || 1
         inbound_shipment_item.pending_po_id = pending_po.id
         inbound_shipment_item.save
 
@@ -672,7 +673,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           seller_sku: pending_po.vendoritem.sellersku,
           quantity_shipped: shipping_quantity
         }
-        pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id, available_quantity: pending_po.quantity_available_for_shipment}
+        pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id, available_quantity: pending_po.quantity_available_for_shipment, case_quantity: pending_po.case_quantity, bundle_quantity: pending_po.bundle_quantity}
         inbound_shipment_items << inbound_shipment_item
       else
         invalid_items << {seller_sku: sku, reason: "Prep Instructions are not present!", pending_po_id: pending_po[:pending_po_id]}
@@ -700,8 +701,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment_items.each do |item|
       pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
       inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  item[:seller_sku]).first_or_create
-      inbound_shipment_item.quantity_shipped = item[:quantity_shipped]
+      inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
+      inbound_shipment_item.quantity_in_case = ((pending_po[:case_quantity] || 1)/(pending_po[:bundle_quantity] || 1)) || 1
       inbound_shipment_item.save
 
       ppo = PendingPo.find(pending_po[:pending_po_id])
@@ -904,7 +906,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       if by_ppo
         prepinstruction = item.pending_po.vendoritem.seller_sku.prepinstruction
         seller_sku = item.pending_po.vendoritem.sellersku
-        case_qty = 1
+        case_qty = item.case_qty
       else
         prepinstruction = item.outbound_shipment.vendoritem.seller_sku.prepinstruction
         seller_sku = item.outbound_shipment.vendoritem.sellersku
