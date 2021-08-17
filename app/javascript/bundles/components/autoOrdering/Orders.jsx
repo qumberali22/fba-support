@@ -11,6 +11,7 @@ import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
 import InfoIcon from '@material-ui/icons/Info';
 import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
+import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
 const { Option } = Select;
@@ -32,7 +33,9 @@ class OrdersGrid extends React.Component {
     activeTab: tab == "verify_match"? "Verify Match" : "New",
     activeType: "Tab",
     isVerifyMatchModalVisible: false,
-    activeMatchId: null
+    isTrackingInfoModalVisible: false,
+    activeMatchId: null,
+    activeTrackingOrderId: null
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -268,12 +271,12 @@ class OrdersGrid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 130,
+      width: 160,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+        <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
           {this.state.activeTab === "Issue"  &&
             <Tooltip title='Mark Fulfilled By VA'>
                 <Button
@@ -307,6 +310,15 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
+          <Tooltip title='Tracking Info'>
+              <Button
+                  style={{ width:35 }}
+                  size='small'
+                  onClick={() => this.showTrackingInfoModal(data.orderId)}
+                  >
+                  <TrendingUpIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
         </div>
         )
       }
@@ -450,7 +462,14 @@ class OrdersGrid extends React.Component {
     getOrderItemInfo(id);
     this.setState({isVerifyMatchModalVisible : true, activeMatchId: id});
   };
-
+  showTrackingInfoModal = (orderId) => {
+    const { getTrackingInfo } = this.props;
+    getTrackingInfo(orderId);
+    this.setState({isTrackingInfoModalVisible : true, activeTrackingOrderId: orderId});
+  }
+  handleCancelTrackingInfo = () => {
+    this.setState({isTrackingInfoModalVisible : false, activeTrackingOrderId: null});
+  };
   handleVerifyMatch = () => {
     const { verifyMatch, getOrders, orders: { infoData } } = this.props;
     const { activeMatchId } = this.state;
@@ -465,9 +484,9 @@ class OrdersGrid extends React.Component {
   };
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
-    const { filters, infoData, fetching } = redOrder;
+    const { filters, infoData, trackingInfoData , fetching } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible, isTrackingInfoModalVisible } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -674,6 +693,20 @@ class OrdersGrid extends React.Component {
               :
               <>
               <p style={{marginBottom: 0, fontSize: 20}}>Opps, we didn't find any match with this product</p>
+              </>
+            }
+          </Spin>
+        </Modal>
+        <Modal title="Tracking Info" visible={isTrackingInfoModalVisible} okText = "Ok" onOk={() => this.handleCancelTrackingInfo()} onCancel={() => this.handleCancelTrackingInfo()}>
+          <Spin spinning={fetching}>
+            { trackingInfoData?.tracking_number ?
+              <>
+                <p><b>Tracking Number: </b>{trackingInfoData?.tracking_number}</p>
+                <p><b>Tracking Url: </b>{trackingInfoData?.tracking_url}</p>
+              </>
+              :
+              <>
+                <p style={{marginBottom: 0, fontSize: 20}}>Opps, we didn't find any tracking info against this order</p>
               </>
             }
           </Spin>
