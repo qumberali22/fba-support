@@ -84,6 +84,7 @@
 #  informed_api_key_flag            :boolean          default(FALSE)
 #  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
+#  unverified_order_items_count     :integer          default(0)
 #
 # Indexes
 #
@@ -178,7 +179,7 @@ class User < ApplicationRecord
 
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
-  
+
   before_update :update_auto_ordering_auth_token
   before_update :manage_mws_credentials, if: [:seller_id_changed?, :mws_access_token_changed?]
   before_update :manage_walmart_credentials
@@ -780,7 +781,7 @@ class User < ApplicationRecord
       end
     end
   end
-  
+
   def manage_walmart_credentials
     if walmart_consumer_key_changed? || walmart_secret_key_changed?
       if check_walmart_credentials?
