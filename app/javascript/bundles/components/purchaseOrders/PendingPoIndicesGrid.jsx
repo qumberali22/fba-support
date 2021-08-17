@@ -360,7 +360,7 @@ class Grid extends React.Component {
       anchor.click();
     }
   }
-  statusHandle = (id, value) => {
+  statusHandle = (id, value, node) => {
     const { updatePendingPoIndices } = this.props;
     if (value) {
       updatePendingPoIndices({ id, updateObj: { pending_status: value } }).then(({ payload }) => {
@@ -506,7 +506,7 @@ class Grid extends React.Component {
             size="small"
             style={{ width: '100%' }}
             defaultValue={value !== null ? value : 'N/A'}
-            onChange={(value) => this.statusHandle(id, value)}
+            onChange={(value) => this.statusHandle(id, value, node)}
           >
             {
               (values = values.map((value, i) => {
