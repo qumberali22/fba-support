@@ -250,6 +250,28 @@ class Grid extends React.Component {
       },
     },
     {
+      headerName: "Unverified SKUs",
+      field: "unverified_order_items_count",
+      sortable: true,
+      width: 200,
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { unverified_order_items_count, id } = data;
+        return (
+          <div>
+            {unverified_order_items_count && unverified_order_items_count > 0 ?
+              <Tooltip title="Impersonate">
+                <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true`}>
+                  {unverified_order_items_count}
+                </a>
+              </Tooltip>
+            : 0
+            }
+          </div>
+        );
+      },
+    },
+    {
       headerName: "Profit Percentage",
       field: "profit_percentage",
       width: 140,

@@ -18,6 +18,8 @@ const { confirm } = Modal;
 const { TabPane } = Tabs;
 message.config({ top: 60 });
 const { RangePicker } = DatePicker;
+const url = new URL(window.location.href);
+const tab = url.searchParams.get('tab');
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],
@@ -27,7 +29,7 @@ class OrdersGrid extends React.Component {
     columnOptions: [],
     isVAModalVisible: false,
     activeOrder: null,
-    activeTab: "New",
+    activeTab: tab == "verify_match"? "Verify Match" : "New",
     activeType: "Tab",
     isVerifyMatchModalVisible: false,
     activeMatchId: null
@@ -40,6 +42,9 @@ class OrdersGrid extends React.Component {
       operator: "equal",
       value: 'New'
     }
+    if(tab == "verify_match") {
+      data.value = "Verify Match";
+    } 
     addToFilters(data);
     getOrders();
   }

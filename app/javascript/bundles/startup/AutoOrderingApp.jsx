@@ -17,10 +17,11 @@ const AutoOrderingApp = (props) => (
     <AO />
   </Provider>
 );
-
+const url = new URL(window.location.href);
+const tab = url.searchParams.get('tab');
 class AO extends React.Component {
   state = {
-    activeTab: 'stats',
+    activeTab: tab == "verify_match"? "orders" : 'stats',
   }
 
   getContainer = () => {
