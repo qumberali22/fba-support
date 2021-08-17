@@ -1,4 +1,4 @@
-import PropTypes from 'prop-types';
+import PropTypes, { node } from 'prop-types';
 import React from 'react';
 import { indexOf, round, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -250,7 +250,7 @@ class Grid extends React.Component {
     })
   }
 
-  onShipToAddressChange = (id, company_address_id) => {
+  onShipToAddressChange = (id, company_address_id, node) => {
     const { updatePendingPoIndices } = this.props;
 
     if (company_address_id) {
@@ -433,7 +433,7 @@ class Grid extends React.Component {
         return title;
       },
       cellStyle: { padding: 0 },
-      cellRendererFramework: ({ value, data }) => {
+      cellRendererFramework: ({ value, data, node }) => {
         const { ship_to_addresses, id } = data;
 
         let addressList = [];
@@ -462,7 +462,7 @@ class Grid extends React.Component {
             style={{ width: '100%' }}
             placeholder='Select Ship To'
             defaultValue={value}
-            onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}>
+            onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id, node)}>
             {addressList}
           </Select>
         )
