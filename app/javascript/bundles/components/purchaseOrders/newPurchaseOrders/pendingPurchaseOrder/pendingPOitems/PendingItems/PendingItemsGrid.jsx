@@ -505,7 +505,7 @@ export default class AddToShipmentModal extends Component {
       return this.gridApi.redrawRows({ rowNodes: [node] });
     }
 
-    if ((Number(newValue) % bundle_quantity) > 0 || order_quantity % Number(newValue)) {
+    if ((Number(newValue) % bundle_quantity) > 0 || (order_quantity % Number(newValue)) > 0) {
 
       notification.error({
         message: 'UPDATE CASE QUANTITY',
