@@ -274,7 +274,6 @@ class Api::V2::PendingPosController < ActionController::API
     pending_po = PendingPo.find_by(id: params[:id])
     ((render json: {status: false, message: 'Pending Po is not valid.'}, status: 404);return) if pending_po.nil?
     ((render json: {status: false, message: 'Missing Parameters!'}, status: 422 );return) if params[:quantity].nil?
-    ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) unless params[:are_cases_required] == true || params[:are_cases_required] == false
     ((render json: {success: false, message: "No more quantity available for shipment!"}, status: 422);return) if pending_po.quantity_available_for_shipment <= 0
     qty = params[:quantity].to_i
     pending_po_index = pending_po.pending_po_index
