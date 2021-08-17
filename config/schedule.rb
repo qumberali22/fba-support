@@ -26,6 +26,10 @@ when 'production'
     rake "reports:process_stranded_reports", :environment => :production
   end
 
+  every 30.minutes do
+    rake "sync_unverified_order_items", :environment => :production
+  end
+
   every 1.day, at: "01:00 am" do
     rake "reports:run_daily", :environment => :production
   end
