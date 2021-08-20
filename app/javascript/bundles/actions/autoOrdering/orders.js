@@ -14,8 +14,8 @@ export const getOrders = () => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     if (data) {
-      const { getRes: orders, count: total } = data || {};
-      return dispatch({ type: 'FETCHING_ORDERS_SUCCESS', payload: { orders, total } });
+      const { getRes: orders, count: total, counts } = data || {};
+      return dispatch({ type: 'FETCHING_ORDERS_SUCCESS', payload: { orders, total, counts } });
     }
   }).catch((error) => {
     notification.error({

@@ -7,7 +7,8 @@ const initialState = {
   },
   infoData: null,
   total: 0,
-  orders: []
+  orders: [],
+  counts: {}
 };
 
 const reducer = (state = initialState, action) => {
