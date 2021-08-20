@@ -30,7 +30,7 @@ class OrdersGrid extends React.Component {
     columnOptions: [],
     isVAModalVisible: false,
     activeOrder: null,
-    activeTab: tab == "verify_match"? "Verify Match" : "New",
+    activeTab: tab == "verify_match"? "Verify Match" : "All",
     activeType: "Tab",
     isVerifyMatchModalVisible: false,
     isTrackingInfoModalVisible: false,
@@ -43,7 +43,7 @@ class OrdersGrid extends React.Component {
     const data = {
       field: "tab",
       operator: "equal",
-      value: 'New'
+      value: 'All'
     }
     if(tab == "verify_match") {
       data.value = "Verify Match";
@@ -310,7 +310,7 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
-          <Tooltip title='Tracking Info'>
+          <Tooltip title='Generate Proxy Tracking'>
               <Button
                   style={{ width:35 }}
                   size='small'
@@ -398,6 +398,13 @@ class OrdersGrid extends React.Component {
     }
     setPageNum(1);
     resetFilters();
+    const searchValue = this.searchInput.state.value;
+    const searchdata = {
+      field: "searchText",
+      operator: "contains",
+      value: searchValue
+    }
+    addToFilters(searchdata);
     addToFilters(data);
     getOrders();
   }
@@ -484,7 +491,7 @@ class OrdersGrid extends React.Component {
   };
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
-    const { filters, infoData, trackingInfoData , fetching } = redOrder;
+    const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
     const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible, isTrackingInfoModalVisible } = this.state;
     return (
@@ -497,6 +504,7 @@ class OrdersGrid extends React.Component {
                   <Icon type="question-circle" />
                 </Tooltip>
               }
+              ref={el => this.searchInput = el}
               key="2"
               onChange={(e) => {
                 e.persist();
@@ -527,28 +535,31 @@ class OrdersGrid extends React.Component {
         </div>
         { activeType === "Tab" ?
           <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
-            <TabPane tab="New" key="New">
+            <TabPane tab={`All(${counts.allOrders || 0})`} key="All">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="In Queue" key="In Queue">
+            <TabPane tab={`New(${counts.new || 0})`} key="New">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Verify Match(VA)" key="Verify Match">
+            <TabPane tab={`In Queue(${counts.inQueue || 0})`} key="In Queue">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Fulfilled(VA)" key="Processed">
+            <TabPane tab={`Verify Match(VA)(${counts.verifyMatch || 0})`} key="Verify Match">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Shipped" key="Shipped">
+            <TabPane tab={`Fulfilled(VA)(${counts.processed || 0})`} key="Processed">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Issue(VA)" key="Issue">
+            <TabPane tab={`Shipped(${counts.shipped || 0})`} key="Shipped">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Cancelled" key="Cancelled">
+            <TabPane tab={`Issue(VA)(${counts.issue || 0})`} key="Issue">
               {this.ordersGrid()}
             </TabPane>
-            <TabPane tab="Refunded" key="Refunded">
+            <TabPane tab={`Cancelled(${counts.cancelled || 0})`} key="Cancelled">
+              {this.ordersGrid()}
+            </TabPane>
+            <TabPane tab={`Refunded(${counts.refunded || 0})`} key="Refunded">
               {this.ordersGrid()}
             </TabPane>
           </Tabs>

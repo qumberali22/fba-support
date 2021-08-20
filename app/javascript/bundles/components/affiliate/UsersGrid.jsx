@@ -250,7 +250,7 @@ class Grid extends React.Component {
       },
     },
     {
-      headerName: "Unverified SKUs",
+      headerName: "Waiting to be matched",
       field: "unverified_order_items_count",
       sortable: true,
       width: 200,
