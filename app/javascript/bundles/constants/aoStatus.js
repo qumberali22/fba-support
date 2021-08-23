@@ -23,7 +23,9 @@ export const ORDER_ITEM_STATES = {
   MATCH_NOT_VERIFIED: 21, //match not verified manually
   MATCH_VERIFIED: 22, //match verified manually
   ERROR_IN_ACKNOWLEDGEMENT: 23, //some error occured in acknowledgement
-  ERROR_IN_GET_ASIN: 24 //some error occured in getting asin
+  ERROR_IN_GET_ASIN: 24, //some error occured in getting asin,
+  API_ERROR: 25, //there is some error with API
+  PURCHASE_PERMISSION_ISSUE: 26 //purchase permisions issues
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -51,5 +53,7 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   21: "Match not verified manually",
   22: "Match verified manually",
   23: "Some error occured in order acknowledgement",
-  24: "Some error occured in finding product on Amazon"
+  24: "Some error occured in finding product on Amazon",
+  25: "AO Server Issues",
+  26: "Purchase Permisions Issues"
 };
