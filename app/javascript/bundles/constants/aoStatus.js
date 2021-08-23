@@ -55,5 +55,5 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   23: "Some error occured in order acknowledgement",
   24: "Some error occured in finding product on Amazon",
   25: "AO Server Issues",
-  26: "Purchase Permisions Issues"
+  26: "Purchasing Account Permisions Issues"
 };
