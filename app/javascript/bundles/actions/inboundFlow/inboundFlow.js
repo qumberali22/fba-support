@@ -541,8 +541,8 @@ export const checkSku = ({ id }) => (dispatch, getState) => {
     .then(({ data }) => {
       const { pending_po: pendingPo } = data || {};
 
-      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
-      receiving[index].pending_po = pendingPo;
+      const index = findIndex(receiving, (pending_po) => pending_po.id === pendingPo.id);
+      receiving[index] = pendingPo;
 
       notification.success({
         message: 'GATED STATUS REFRESHED',
