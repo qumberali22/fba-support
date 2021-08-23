@@ -232,6 +232,7 @@ class PendingPo < ApplicationRecord
       if [:list_pending]
         hash["missing"] = missing
         hash["created_at"] = created_at.strftime("%B %d, %Y")
+        hash["pending_po_index"] = {po_code: pending_po_index.po_code, customer_code: pending_po_index.customer_code,  po_name: pending_po_index.po_name, order_id: pending_po_index.order_id}
         hash["vendoritem"] = {
           id: vendoritem.id,
           asin: vendoritem.asin.presence || vendoritem.try(:vendorasin).try(:asin),
