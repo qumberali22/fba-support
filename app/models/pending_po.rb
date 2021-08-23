@@ -227,8 +227,42 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={all_info: false, pending_po_index__not_required: false})
+  def as_json(options={all_info: false, pending_po_index__not_required: false, list_pending: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
+      if [:list_pending]
+        hash["missing"] = missing
+        hash["created_at"] = created_at.strftime("%B %d, %Y")
+        hash["vendoritem"] = {
+          id: vendoritem.id,
+          asin: vendoritem.asin.presence || vendoritem.try(:vendorasin).try(:asin),
+          upc: vendoritem.upc,
+          vendor_sku: vendoritem.vendorsku,
+          vendortitle: vendoritem.vendortitle,
+          vendor: {name: vendoritem.vendor.name},
+          vendorasin: {
+            name: vendoritem.try(:vendorasin).name,
+            small_image: vendoritem.try(:vendorasin).small_image,
+            upc: vendoritem.try(:vendorasin).upc,
+            dm_status: vendoritem.try(:vendorasin).dm_status,
+            dm_message: vendoritem.try(:vendorasin).dm_message,
+            packagelength: vendoritem.try(:vendorasin).packagelength,
+            packageweight: vendoritem.try(:vendorasin).packageweight,
+            packagewidth: vendoritem.try(:vendorasin).packagewidth,
+            packageheight: vendoritem.try(:vendorasin).packageheight,
+          },
+          seller_sku: {
+            item_name: vendoritem.try(:seller_sku).item_name,
+            sku: vendoritem.try(:seller_sku).sku,
+            sku_status: vendoritem.try(:seller_sku).sku_status,
+            stranded: vendoritem.try(:seller_sku).stranded,
+            fnsku: vendoritem.try(:seller_sku).fnsku,
+            prepinstruction: vendoritem.try(:seller_sku).prepinstruction,
+            user_id: vendoritem.try(:seller_sku).user_id,
+            user: {full_name: vendoritem.try(:seller_sku).try(:user).try(:full_name) }
+          }
+        }
+        next
+      end
       hash["remained"] = remained
       hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")

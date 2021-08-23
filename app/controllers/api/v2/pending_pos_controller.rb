@@ -483,22 +483,7 @@ class Api::V2::PendingPosController < ActionController::API
     total_pending_pos = pending_pos.count
     pending_pos = pending_pos.page(page.to_i).per(per_page.to_i)
 
-    {
-      pending_pos: pending_pos.as_json(
-        root: true,
-        methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
-                    confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
-        include: [
-          {
-            vendoritem: {
-              methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name, include: :company } } }]
-            }
-          },
-          :pending_po_index
-        ]
-      ),
-      total_records: total_pending_pos
-    }
+    {pending_pos: pending_pos.as_json(list_pending: true), total_records: total_pending_pos}
   end
 
   def pending_po_json(pending_po, user_id: nil)
