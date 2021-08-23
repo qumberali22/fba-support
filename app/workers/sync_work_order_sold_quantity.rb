@@ -18,6 +18,10 @@ class SyncWorkOrderSoldQuantity
       synced_quantity_in_financial_events = financial_events.sum(&:synced_quantity)
       total_sync_quantity_in_inbound_shipment_items_of_skus = work_orders.sum{| work_order | work_order.inbound_shipment_item.sold_quantity_added_to_work_orders.to_i }
 
+      if (synced_quantity_in_financial_events - refunded_quantity_in_financial_events) < 0
+        total_sync_quantity_in_inbound_shipment_items_of_skus = (synced_quantity_in_financial_events - refunded_quantity_in_financial_events)
+      end
+
       if total_sync_quantity_in_inbound_shipment_items_of_skus <=  synced_quantity_in_financial_events - refunded_quantity_in_financial_events
         work_orders = work_orders.where(inbound_shipment_items: {synced_status: false})
         financial_events = financial_events.where(is_quantity_synced: false)
@@ -112,33 +116,33 @@ class SyncWorkOrderSoldQuantity
         quantity_required_to_adjust_for_inbound_shipment_items = total_sync_quantity_in_inbound_shipment_items_of_skus - (synced_quantity_in_financial_events - refunded_quantity_in_financial_events)
         quantity_required_to_adjust_for_work_orders = quantity_required_to_adjust_for_inbound_shipment_items
 
-        # Sync Back Inbound Shipment Items
-        work_orders_by_inbound_shipment_item = work_orders.group_by(&:inbound_shipment_item_id)
-        work_orders_by_inbound_shipment_item.keys.each do |key|
-          inbound_shipment_item = InboundShipmentItem.find(key)
-          break if quantity_required_to_adjust_for_inbound_shipment_items.zero?
+        if quantity_required_to_adjust_for_inbound_shipment_items > 0
+          work_orders_by_inbound_shipment_item = work_orders.group_by(&:inbound_shipment_item_id)
+          work_orders_by_inbound_shipment_item.keys.each do |key|
+            inbound_shipment_item = InboundShipmentItem.find(key)
+            break if quantity_required_to_adjust_for_inbound_shipment_items.zero?
 
-          if inbound_shipment_item.sold_quantity_added_to_work_orders.to_i > quantity_required_to_adjust_for_inbound_shipment_items
-            inbound_shipment_item.update(synced_status: false, sold_quantity_added_to_work_orders: inbound_shipment_item.sold_quantity_added_to_work_orders.to_i - quantity_required_to_adjust_for_inbound_shipment_items)
-            quantity_required_to_adjust_for_inbound_shipment_items = 0
-          elsif inbound_shipment_item.sold_quantity_added_to_work_orders.to_i <= quantity_required_to_adjust_for_inbound_shipment_items
-            quantity_required_to_adjust_for_inbound_shipment_items -= inbound_shipment_item.sold_quantity_added_to_work_orders.to_i
-            inbound_shipment_item.update(synced_status: false, sold_quantity_added_to_work_orders: 0)
+            if inbound_shipment_item.sold_quantity_added_to_work_orders.to_i > quantity_required_to_adjust_for_inbound_shipment_items
+              inbound_shipment_item.update(synced_status: false, sold_quantity_added_to_work_orders: inbound_shipment_item.sold_quantity_added_to_work_orders.to_i - quantity_required_to_adjust_for_inbound_shipment_items)
+              quantity_required_to_adjust_for_inbound_shipment_items = 0
+            elsif inbound_shipment_item.sold_quantity_added_to_work_orders.to_i <= quantity_required_to_adjust_for_inbound_shipment_items
+              quantity_required_to_adjust_for_inbound_shipment_items -= inbound_shipment_item.sold_quantity_added_to_work_orders.to_i
+              inbound_shipment_item.update(synced_status: false, sold_quantity_added_to_work_orders: 0)
+            end
+          end
+
+          work_orders.order("created_at desc").each do |work_order|
+            break if quantity_required_to_adjust_for_work_orders.zero?
+
+            if work_order.sold_quantity <= quantity_required_to_adjust_for_work_orders
+              quantity_required_to_adjust_for_work_orders -= work_order.sold_quantity
+              work_order.update(sold_quantity: 0)
+            else
+              work_order.update(sold_quantity: work_order.sold_quantity - quantity_required_to_adjust_for_work_orders)
+              quantity_required_to_adjust_for_work_orders = 0
+            end
           end
         end
-
-        work_order.each do |work_order|
-          break if quantity_required_to_adjust_for_work_orders.zero?
-
-          if work_order.sold_quantity <= quantity_required_to_adjust_for_work_orders
-            quantity_required_to_adjust_for_work_orders -= work_order.sold_quantity
-            work_order.update(sold_quantity: 0)
-          else
-            work_order.update(sold_quantity: work_order.sold_quantity - quantity_required_to_adjust_for_work_orders)
-            quantity_required_to_adjust_for_work_orders = 0
-          end
-        end
-
       end
     end
   end
