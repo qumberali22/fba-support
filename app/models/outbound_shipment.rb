@@ -153,7 +153,7 @@ class OutboundShipment < ApplicationRecord
       ppo_bundle_quantity
     end
 
-    def as_json(options = {})
+    def as_json(options = {list_work_order: false})
         super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
@@ -164,24 +164,62 @@ class OutboundShipment < ApplicationRecord
             # hash["damaged_qty"] = pending_po.damaged_qty
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
-            hash["vendoritem"] = vendoritem ? vendoritem : pending_po.vendoritem
-            hash["workable"] = workable
-            hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity
             hash["workable_quantity"] = workable_quantity
             hash["in_shipment_quantity"] = in_shipment_quantity
+            hash["images"] = images
+            hash["work_order_detail"] =  work_order_detail
+            hash["location_item"] =  location_item_id.present? ? LocationItem.find_by(id: location_item_id) : location_item
+            hash["received_by"] = receiver
+            hash["workable"] = (workable.class.name == "PendingPo") ? { cost: workable.cost, warehouse_paid: workable.warehouse_paid, warehouse_invoiced_unit_cost: workable.warehouse_invoiced_unit_cost, stage_status: workable.status, pending_po_index: {po_code: workable.pending_po_index.po_code, po_code: workable.pending_po_index.po_name} } : workable
+            if options[:list_work_order]
+              hash["vendoritem"] = {
+                id: vendoritem.id,
+                asin: vendoritem.asin.presence || vendoritem.try(:vendorasin).try(:asin),
+                upc: vendoritem.upc,
+                vendorsku: vendoritem.vendorsku,
+                vendortitle: vendoritem.vendortitle,
+                vendor: vendoritem.vendor.name,
+                vendorasin: {
+                  name: vendoritem.try(:vendorasin).name,
+                  small_image: vendoritem.try(:vendorasin).small_image,
+                  upc: vendoritem.try(:vendorasin).upc
+                },
+                seller_sku: {
+                  item_name: vendoritem.try(:seller_sku).item_name,
+                  sku: vendoritem.try(:seller_sku).sku,
+                  sku_status: vendoritem.try(:seller_sku).sku_status,
+                  stranded: vendoritem.try(:seller_sku).stranded,
+                  fnsku: vendoritem.try(:seller_sku).fnsku,
+                  prepinstruction: vendoritem.try(:seller_sku).prepinstruction,
+                  recent_vendor: {user: {full_name: vendoritem&.seller_sku&.recent_vendor&.user&.full_name} },
+                  user: {full_name: vendoritem&.seller_sku&.user&.full_name }
+                },
+                vendor_obj: {user: {full_name: vendoritem&.seller_sku&.user&.full_name, company: {name: vendoritem.try(:seller_sku).try(:user).try(:company).try(:name) } } }
+              }
+              if inbound_shipment_item
+                inbound_shipment = inbound_shipment_item.inbound_shipment
+                hash["inbound_shipment_item"] =  {
+                  inbound_shipment: {
+                    shipment_id: inbound_shipment.shipment_id,
+                    shipment_name: inbound_shipment.shipment_name,
+                    destination_fulfillment_center_id: inbound_shipment.destination_fulfillment_center_id,
+                    status: inbound_shipment.shipment_status,
+                    locations: inbound_shipment.shipment_locations
+                  }
+                }
+              end
+              next
+            end
+            hash["inbound_shipment_item"] = inbound_shipment_item.as_json(current_user: options[:current_user])
+            hash["vendoritem"] = vendoritem ? vendoritem : pending_po.vendoritem
+            hash["shipped_packs"] = received_quantity_pack
             hash["boxable_quantity"] = boxable_quantity
             hash["bundle_quantity"] = bundle_quantity
-
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
-            hash["inbound_shipment_item"] =  inbound_shipment_item.as_json(current_user: options[:current_user])
-            hash["work_order_detail"] =  work_order_detail
-            hash["images"] = images
 
-            hash["received_by"] = receiver
             hash["warehouse"] = receiver&.warehouse
-            hash["location_item"] =  location_item_id.present? ? LocationItem.find_by(id: location_item_id) : location_item
         end
 
     end

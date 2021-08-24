@@ -691,9 +691,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     total_work_orders = work_orders.size
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
     work_orders = {
-      work_orders: work_orders.as_json(current_user: current_user,
-        methods: %i[received_quantity received_quantity_pack]
-      ),
+      work_orders: work_orders.as_json(current_user: current_user, list_work_order: true),
       total_records: total_work_orders
     }
     work_orders
