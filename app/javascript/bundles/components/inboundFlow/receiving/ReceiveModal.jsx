@@ -47,7 +47,8 @@ class ReceiveModal extends Component {
     if (newReceived) {
       // const { pending_po: pendingPo, } = newReceived;
       const pendingPo = newReceived;
-      const { id } = pendingPo || {};
+      const { pending_po } = pendingPo || {};
+      const { id } = pending_po || {};
 
       getSticker(id, noOfStecker, expiryDate, labelType);
       clearNewReceived();
@@ -102,7 +103,6 @@ class ReceiveModal extends Component {
         })
           .then(({ newWorkOrder, newReceived, error }) => {
             if (error) return;
-
             // const { pending_po } = newReceived || {};
             const pending_po = newReceived || {};
             if (!pending_po || !newWorkOrder) return;

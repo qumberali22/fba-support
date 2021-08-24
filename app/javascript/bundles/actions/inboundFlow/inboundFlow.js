@@ -142,7 +142,8 @@ export const submitReceiving = ({
       const { pending_po: pendingPo } = pendingPoRoot || {};
 
       const { receiving } = getState().inboundFlow;
-      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      // const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      const index = findIndex(receiving, (pending_po) => pending_po.id === pendingPo.id);
       receiving[index] = pendingPoRoot;
       dispatch({
         type: 'SUBMIT_RECEINING_SUCCESS',
