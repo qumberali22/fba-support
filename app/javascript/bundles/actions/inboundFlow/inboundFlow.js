@@ -138,18 +138,22 @@ export const submitReceiving = ({
     }
   })
     .then(({ data }) => {
+
+      console.log("this is the data: ", { data })
+
       const { pending_po: pendingPoRoot, work_order: newWorkOrder } = data || {};
       const { pending_po: pendingPo } = pendingPoRoot || {};
 
       const { receiving } = getState().inboundFlow;
       // const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
       const index = findIndex(receiving, (pending_po) => pending_po.id === pendingPo.id);
-      receiving[index] = pendingPoRoot;
+      // receiving[index] = pendingPoRoot;
+      receiving[index] = pendingPo;
       dispatch({
         type: 'SUBMIT_RECEINING_SUCCESS',
         payload: {
           receiving,
-          newReceived: pendingPoRoot,
+          newReceived: pendingPo,
           newWorkOrder,
           isReceivedForShipment
         }

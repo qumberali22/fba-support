@@ -47,8 +47,9 @@ class ReceiveModal extends Component {
     if (newReceived) {
       // const { pending_po: pendingPo, } = newReceived;
       const pendingPo = newReceived;
-      const { pending_po } = pendingPo || {};
-      const { id } = pending_po || {};
+      // const { pending_po } = pendingPo || {};
+      // const { id } = pending_po || {};
+      const { id } = pendingPo || {};
 
       getSticker(id, noOfStecker, expiryDate, labelType);
       clearNewReceived();

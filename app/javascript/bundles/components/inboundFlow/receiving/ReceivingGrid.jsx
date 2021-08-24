@@ -632,6 +632,7 @@ class Grid extends React.Component {
     // const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     // if (!pending_po) return;
     const pending_po_obj = receiving.find((pending_po) => pending_po.id === id) || {};
+
     if (!pending_po_obj) return;
 
     const { vendoritem, bundle_quantity } = pending_po_obj;
@@ -983,7 +984,7 @@ class Grid extends React.Component {
               rowHeight={30}
               enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
-              getRowNodeId={({ pending_po: { id } = {} }) => id}
+              getRowNodeId={(id) => id}
               pagination={false}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
