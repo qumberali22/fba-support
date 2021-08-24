@@ -45,7 +45,8 @@ class ReceiveModal extends Component {
     const { noOfStecker, isLooseQty, expiryDate, labelType } = this.state;
 
     if (newReceived) {
-      const { pending_po: pendingPo, } = newReceived;
+      // const { pending_po: pendingPo, } = newReceived;
+      const pendingPo = newReceived;
       const { id } = pendingPo || {};
 
       getSticker(id, noOfStecker, expiryDate, labelType);
@@ -80,8 +81,9 @@ class ReceiveModal extends Component {
 
     const { form, submitReceiving, receiving, selectedId } = this.props;
     const { isLooseQty } = this.state;
-    const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
-    const { id, bundle_quantity } = pending_po || {};
+    // const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
+    const pending_po_obj = receiving.find((pending_po) => pending_po.id === selectedId) || {};
+    const { id, bundle_quantity } = pending_po_obj || {};
 
     form.validateFields();
     form.validateFieldsAndScroll((err, values) => {
@@ -101,7 +103,8 @@ class ReceiveModal extends Component {
           .then(({ newWorkOrder, newReceived, error }) => {
             if (error) return;
 
-            const { pending_po } = newReceived || {};
+            // const { pending_po } = newReceived || {};
+            const pending_po = newReceived || {};
             if (!pending_po || !newWorkOrder) return;
 
             const { vendoritem, bundle_quantity } = pending_po;
@@ -408,8 +411,9 @@ class ReceiveModal extends Component {
     if (key == 'user') {
       const { selectedId, receiving = [] } = this.props;
 
-      const { pending_po } = receiving.find(({ pending_po: { id } }) => id === selectedId) || {};
-      const { vendoritem } = pending_po;
+      // const { pending_po } = receiving.find(({ pending_po: { id } }) => id === selectedId) || {};
+      const pending_po_obj = receiving.find((pending_po) => pending_po.id === selectedId) || {};
+      const { vendoritem } = pending_po_obj;
       const { seller_sku } = vendoritem || {};
       const { user_id } = seller_sku || {};
       return user_id;
@@ -420,9 +424,11 @@ class ReceiveModal extends Component {
     const { isLocationPanelOpen } = this.state
     const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props;
 
-    const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
-    const { pending_po } = selectedReceiving || {};
-    const { id, vendoritem, bundle_quantity = 1 } = pending_po || {};
+    // const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
+    const selectedReceiving = receiving.find((pending_po) => pending_po.id === selectedId);
+    // const { pending_po } = selectedReceiving || {};
+    // const { id, vendoritem, bundle_quantity = 1 } = pending_po || {};
+    const { id, vendoritem, bundle_quantity = 1 } = selectedReceiving || {};
     const { vendorasin, asin, seller_sku } = vendoritem || {};
     const { small_image, name } = vendorasin || {};
     const imgURL = small_image || '/assets/no-image.png';
