@@ -290,6 +290,7 @@ class Grid extends React.Component {
       const { checkSku } = this.props;
       // const { pending_po } = data;
       // const { id, vendoritem, bundle_quantity } = pending_po || {};
+      const { pending_po } = data || {};
       const { id, vendoritem, bundle_quantity } = data || {};
       const { seller_sku, id: vendorItemId, vendorasin } = vendoritem || {};
       const { dm_status } = vendorasin || {};
@@ -314,7 +315,7 @@ class Grid extends React.Component {
             <Tooltip title='Verify Gated'>
               <Button
                 style={{ width: 35 }}
-                onClick={() => checkSku({ id })}
+                onClick={() => checkSku({ id: id ? id : pending_po?.id })}
                 size='small'>
                 <Icon type="sync" />
               </Button>
@@ -557,8 +558,10 @@ class Grid extends React.Component {
 
   handleModalOpen = ({ id, node }) => {
     const { checkSku, getLocations } = this.props;
+    const { data } = node || {};
+    const { pending_po } = data || {}
 
-    checkSku({ id }).then(({ pendingPo }) => {
+    checkSku({ id: id ? id : pending_po?.id }).then(({ pendingPo }) => {
       if (!pendingPo) return;
 
       // node.data.pending_po = pendingPo;
@@ -586,7 +589,8 @@ class Grid extends React.Component {
   handleModalClose = () => {
     this.setState({
       isModalOpen: false,
-      selectedNode: ''
+      selectedNode: '',
+      selectedId: ''
     });
   }
 
