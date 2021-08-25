@@ -277,17 +277,15 @@ class OrdersGrid extends React.Component {
         const data = params.data;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
-          {this.state.activeTab === "Issue"  &&
-            <Tooltip title='Mark Fulfilled By VA'>
-                <Button
-                    style={{ width:35, marginRight: '15px' }}
-                    size='small'
-                    onClick={() => this.showVAModal(data)}
-                    >
-                    <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-                </Button>
-            </Tooltip>
-          }
+          <Tooltip title='Mark Fulfilled By VA'>
+              <Button
+                  style={{ width:35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.showVAModal(data)}
+                  >
+                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+          </Tooltip>
           {/* {this.state.activeTab === "Processed" && */}
             <Tooltip title='Order Item Info'>
               <Button
