@@ -1,5 +1,4 @@
 import axios from 'axios';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
@@ -145,9 +144,7 @@ export const submitReceiving = ({
       const { pending_po: pendingPo } = pendingPoRoot || {};
 
       const { receiving } = getState().inboundFlow;
-      // const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
       const index = findIndex(receiving, (pending_po) => pending_po.id === pendingPo.id);
-      // receiving[index] = pendingPoRoot;
       receiving[index] = pendingPo;
       dispatch({
         type: 'SUBMIT_RECEINING_SUCCESS',

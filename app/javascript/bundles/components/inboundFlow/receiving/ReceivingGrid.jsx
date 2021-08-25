@@ -56,7 +56,6 @@ class Grid extends React.Component {
     const { fetching, newPackcountReceived } = updatePackcount || {};
 
     if (newReceived) {
-      // const { pending_po: pendingPo } = newReceived;
       const pendingPo = newReceived;
       const { id } = pendingPo || {};
       selectedNode.data = newReceived;
@@ -114,7 +113,6 @@ class Grid extends React.Component {
     field: 'pending_po_index.po_code',
     width: 110,
     cellRenderer: ({ value, data }) => {
-      // const po_name = data.pending_po.pending_po_index.po_name;
       const po_name = data.pending_po_index.po_name;
 
       return (value || po_name || 'N/A');
@@ -139,8 +137,6 @@ class Grid extends React.Component {
     field: 'vendoritem.vendorasin.name',
     width: 180,
     cellRenderer: ({ value, data }) => {
-      // const { pending_po } = data || {};
-      // const { vendoritem } = pending_po || {};
       const { vendoritem } = data || {};
       const { seller_sku, vendortitle } = vendoritem || {};
       const { item_name } = seller_sku || {};
@@ -288,8 +284,6 @@ class Grid extends React.Component {
     width: 220,
     cellRendererFramework: ({ node, data }) => {
       const { checkSku } = this.props;
-      // const { pending_po } = data;
-      // const { id, vendoritem, bundle_quantity } = pending_po || {};
       const { pending_po } = data || {};
       const { id, vendoritem, bundle_quantity } = data || {};
       const { seller_sku, id: vendorItemId, vendorasin } = vendoritem || {};
@@ -431,8 +425,6 @@ class Grid extends React.Component {
     width: 90,
     cellRendererFramework: ({ node, data }) => {
       const { markAsIncomplete, getReceivings } = this.props;
-      // const { pending_po } = data;
-      // const { id, vendoritem, bundle_quantity } = pending_po || {};
       const { id, vendoritem, bundle_quantity } = data || {};
       const { seller_sku } = vendoritem || {};
       const { fnsku } = seller_sku || {};
@@ -542,8 +534,6 @@ class Grid extends React.Component {
   handleComplete = ({ node }) => {
     const { complete, getReceivings } = this.props;
     const { data } = node;
-    // const { pending_po } = data || {};
-    // const { id } = pending_po || {};
     const { id } = data || {};
 
     complete({ id }).then(({ isCompleted }) => {
@@ -564,7 +554,6 @@ class Grid extends React.Component {
     checkSku({ id: id ? id : pending_po?.id }).then(({ pendingPo }) => {
       if (!pendingPo) return;
 
-      // node.data.pending_po = pendingPo;
       node.data = pendingPo;
       this.gridApi.refreshCells({
         rowNodes: [node],
@@ -629,8 +618,6 @@ class Grid extends React.Component {
 
   handleGetSticker = (id, stickerCount, expiryDate, labelType, isAdditional) => {
     const { receiving } = this.props;
-    // const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
-    // if (!pending_po) return;
     const pending_po_obj = receiving.find((pending_po) => pending_po.id === id) || {};
 
     if (!pending_po_obj) return;
@@ -782,8 +769,6 @@ class Grid extends React.Component {
 
     const rows = this.gridApi.getSelectedRows();
     const data = rows[0] || {};
-    // const { pending_po: pendingPo } = data;
-    // const { id } = pendingPo || {};
     const { id } = data || {};
 
     setPoFilter({ id });
