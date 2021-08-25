@@ -137,9 +137,6 @@ export const submitReceiving = ({
     }
   })
     .then(({ data }) => {
-
-      console.log("this is the data: ", { data })
-
       const { pending_po: pendingPoRoot, work_order: newWorkOrder } = data || {};
       const { pending_po: pendingPo } = pendingPoRoot || {};
 
