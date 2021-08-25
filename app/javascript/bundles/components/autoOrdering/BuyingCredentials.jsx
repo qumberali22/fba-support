@@ -56,7 +56,7 @@ class BuyingCredentialsGrid extends React.Component {
     confirm({
       okText: 'Unblock',
       cancelText: 'Cancel',
-      title: `Your card is blocked because of ${blockedReason}`,
+      title: `Your Purchasing Account is blocked because of ${blockedReason}`,
       onOk() {
         updateCredential({id, blocked, blockedReason: ''}).then(() => {
           getCredentials();
