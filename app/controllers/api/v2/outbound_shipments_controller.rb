@@ -682,7 +682,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(workable_type: @workable_type) if @workable_type.present?
     work_orders = work_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
-    work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
+    work_orders = work_orders.where(loose_box: @loose_box) if @loose_box == false or @loose_box == true
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
     work_orders = work_orders.where(seller_skus: {sku_status: "OK"}).where(shipment_id: nil) if @pending_gated == "only_pending"
     work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
