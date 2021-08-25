@@ -467,7 +467,7 @@ class Api::V2::PendingPosController < ActionController::API
     total_pos = total_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search) ',
+                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(vendorasins.upc) LIKE lower(:search) OR lower(vendorasins.asin) LIKE lower(:search) ',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
@@ -483,22 +483,7 @@ class Api::V2::PendingPosController < ActionController::API
     total_pending_pos = pending_pos.count
     pending_pos = pending_pos.page(page.to_i).per(per_page.to_i)
 
-    {
-      pending_pos: pending_pos.as_json(
-        root: true,
-        methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
-                    confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
-        include: [
-          {
-            vendoritem: {
-              methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name, include: :company } } }]
-            }
-          },
-          :pending_po_index
-        ]
-      ),
-      total_records: total_pending_pos
-    }
+    {pending_pos: pending_pos.as_json(list_pending: true), total_records: total_pending_pos}
   end
 
   def pending_po_json(pending_po, user_id: nil)

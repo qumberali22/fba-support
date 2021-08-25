@@ -334,11 +334,6 @@ export const getShipmentPlans = ({ stageId }) => (dispatch) => {
       });
     })
     .catch((error) =>
-      // notification.error({
-      //   message: 'GET PLAN FOR NEW SHIPMENT SUCCESS',
-      //   description: error.message,
-      //   top: 65
-      // });
       dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
 };
 

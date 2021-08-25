@@ -56,7 +56,7 @@ class Grid extends React.Component {
     const { fetching, newPackcountReceived } = updatePackcount || {};
 
     if (newReceived) {
-      const { pending_po: pendingPo } = newReceived;
+      const pendingPo = newReceived;
       const { id } = pendingPo || {};
       selectedNode.data = newReceived;
       this.gridApi.redrawRows({
@@ -99,32 +99,32 @@ class Grid extends React.Component {
     sortable: false,
   }, {
     headerName: 'User',
-    field: 'pending_po.vendoritem.seller_sku.user.full_name',
+    field: 'vendoritem.seller_sku.user.full_name',
     width: 130,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Missing',
-    field: 'pending_po.missing',
+    field: 'missing',
     width: 85,
     sortable: true,
   }, {
     headerName: 'PO#',
-    field: 'pending_po.pending_po_index.po_code',
+    field: 'pending_po_index.po_code',
     width: 110,
     cellRenderer: ({ value, data }) => {
-      const po_name = data.pending_po.pending_po_index.po_name;
+      const po_name = data.pending_po_index.po_name;
 
       return (value || po_name || 'N/A');
     }
   }, {
     headerName: 'Customer Code',
-    field: 'pending_po.pending_po_index.customer_code',
+    field: 'pending_po_index.customer_code',
     width: 170,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Order ID',
-    field: 'pending_po.pending_po_index.order_id',
+    field: 'pending_po_index.order_id',
     width: 170,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -134,47 +134,46 @@ class Grid extends React.Component {
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Title',
-    field: 'pending_po.vendoritem.vendorasin.name',
+    field: 'vendoritem.vendorasin.name',
     width: 180,
     cellRenderer: ({ value, data }) => {
-      const { pending_po } = data || {};
-      const { vendoritem } = pending_po || {};
+      const { vendoritem } = data || {};
       const { seller_sku, vendortitle } = vendoritem || {};
       const { item_name } = seller_sku || {};
       return (item_name || vendortitle || value || 'N/A');
     }
   }, {
     headerName: 'ASIN',
-    field: 'pending_po.vendoritem.asin',
+    field: 'vendoritem.asin',
     width: 110,
     cellRendererFramework: ({ value }) =>
       <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
   }, {
     headerName: 'Vendor',
-    field: 'pending_po.vendoritem.vendor.name',
+    field: 'vendoritem.vendor.name',
     width: 80,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Vendor SKU',
-    field: 'pending_po.vendoritem.vendorsku',
+    field: 'vendoritem.vendorsku',
     width: 150,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Seller SKU',
-    field: 'pending_po.vendoritem.seller_sku.sku',
+    field: 'vendoritem.seller_sku.sku',
     width: 150,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'SKU Status',
-    field: 'pending_po.vendoritem.seller_sku.sku_status',
+    field: 'vendoritem.seller_sku.sku_status',
     width: 100,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Stranded',
-    field: 'pending_po.vendoritem.seller_sku.stranded',
+    field: 'vendoritem.seller_sku.stranded',
     width: 100,
     cellRendererFramework: ({ value }) => {
       if (value === true) {
@@ -192,50 +191,50 @@ class Grid extends React.Component {
     }
   }, {
     headerName: 'FNSKU',
-    field: 'pending_po.vendoritem.seller_sku.fnsku',
+    field: 'vendoritem.seller_sku.fnsku',
     width: 160,
     sortable: true
   }, {
     headerName: 'UPC',
-    field: 'pending_po.vendoritem.vendorasin.upc',
+    field: 'vendoritem.vendorasin.upc',
     width: 160,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Vendor UPC',
-    field: 'pending_po.vendoritem.upc',
+    field: 'vendoritem.upc',
     width: 160,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Received',
-    field: 'pending_po.received_quantity',
+    field: 'received_quantity',
     width: 100,
     sortable: true
   }, {
     headerName: 'Buy Qty',
-    field: 'pending_po.order_quantity',
+    field: 'order_quantity',
     width: 100,
     sortable: true
   }, {
     headerName: 'Damage',
-    field: 'pending_po.damaged_qty',
+    field: 'damaged_qty',
     width: 100,
     sortable: true
   }, {
     headerName: 'Bundle Quantity',
-    field: 'pending_po.bundle_quantity',
+    field: 'bundle_quantity',
     width: 150,
     sortable: true
   }, {
     headerName: 'Prep Instruction',
-    field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+    field: 'vendoritem.seller_sku.prepinstruction',
     width: 150,
     cellRenderer: ({ value }) => value || 'N/A'
   },
   {
     headerName: 'Dimension Status',
-    field: 'pending_po.vendoritem.vendorasin.dm_status',
+    field: 'vendoritem.vendorasin.dm_status',
     width: 150,
     cellRendererFramework: ({ value }) => {
       if (value == null) {
@@ -250,31 +249,31 @@ class Grid extends React.Component {
   },
   {
     headerName: 'Dimension Message',
-    field: 'pending_po.vendoritem.vendorasin.dm_message',
+    field: 'vendoritem.vendorasin.dm_message',
     width: 170,
     cellRendererFramework: ({ value }) => (value ? <div>{value}</div> : <div>N/A</div>)
   },
   {
     headerName: 'Package Length',
-    field: 'pending_po.vendoritem.vendorasin.packagelength',
+    field: 'vendoritem.vendorasin.packagelength',
     width: 150,
     cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
   },
   {
     headerName: 'Package Width',
-    field: 'pending_po.vendoritem.vendorasin.packagewidth',
+    field: 'vendoritem.vendorasin.packagewidth',
     width: 150,
     cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
   },
   {
     headerName: 'Package Height',
-    field: 'pending_po.vendoritem.vendorasin.packageheight',
+    field: 'vendoritem.vendorasin.packageheight',
     width: 150,
     cellRenderer: ({ value }) => value ? `${value} in` : 'N/A'
   },
   {
     headerName: 'Package Weight',
-    field: 'pending_po.vendoritem.vendorasin.packageweight',
+    field: 'vendoritem.vendorasin.packageweight',
     width: 150,
     cellRenderer: ({ value }) => value ? `${value} lb` : 'N/A'
   },
@@ -285,10 +284,10 @@ class Grid extends React.Component {
     width: 220,
     cellRendererFramework: ({ node, data }) => {
       const { checkSku } = this.props;
-      const { pending_po } = data;
-      const { id, vendoritem, bundle_quantity } = pending_po || {};
+      const { pending_po } = data || {};
+      const { id, vendoritem, bundle_quantity } = data || {};
       const { seller_sku, id: vendorItemId, vendorasin } = vendoritem || {};
-      const { dm_status } = vendorasin || {};
+      const { dm_status, packagelength, packagewidth, packageheight, packageweight } = vendorasin || {};
       const { fnsku } = seller_sku || {};
 
       let expiryDate;
@@ -310,7 +309,7 @@ class Grid extends React.Component {
             <Tooltip title='Verify Gated'>
               <Button
                 style={{ width: 35 }}
-                onClick={() => checkSku({ id })}
+                onClick={() => checkSku({ id: id ? id : pending_po?.id })}
                 size='small'>
                 <Icon type="sync" />
               </Button>
@@ -407,7 +406,7 @@ class Grid extends React.Component {
             </Popover>
             <Tooltip title={dm_status == 'Pending' ? 'Previous dimension submission is in progress' : "Add Dimensions"}>
               <Button
-                disabled={dm_status == 'Pending'}
+                disabled={dm_status == 'Pending' || (packagelength && packagewidth && packageheight && packageweight)}
                 style={{ width: 35 }}
                 size="small"
                 onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}
@@ -426,8 +425,7 @@ class Grid extends React.Component {
     width: 90,
     cellRendererFramework: ({ node, data }) => {
       const { markAsIncomplete, getReceivings } = this.props;
-      const { pending_po } = data;
-      const { id, vendoritem, bundle_quantity } = pending_po || {};
+      const { id, vendoritem, bundle_quantity } = data || {};
       const { seller_sku } = vendoritem || {};
       const { fnsku } = seller_sku || {};
 
@@ -536,8 +534,7 @@ class Grid extends React.Component {
   handleComplete = ({ node }) => {
     const { complete, getReceivings } = this.props;
     const { data } = node;
-    const { pending_po } = data || {};
-    const { id } = pending_po || {};
+    const { id } = data || {};
 
     complete({ id }).then(({ isCompleted }) => {
       if (!isCompleted) return;
@@ -551,11 +548,13 @@ class Grid extends React.Component {
 
   handleModalOpen = ({ id, node }) => {
     const { checkSku, getLocations } = this.props;
+    const { data } = node || {};
+    const { pending_po } = data || {}
 
-    checkSku({ id }).then(({ pendingPo }) => {
+    checkSku({ id: id ? id : pending_po?.id }).then(({ pendingPo }) => {
       if (!pendingPo) return;
 
-      node.data.pending_po = pendingPo;
+      node.data = pendingPo;
       this.gridApi.refreshCells({
         rowNodes: [node],
         force: true,
@@ -579,7 +578,8 @@ class Grid extends React.Component {
   handleModalClose = () => {
     this.setState({
       isModalOpen: false,
-      selectedNode: ''
+      selectedNode: '',
+      selectedId: ''
     });
   }
 
@@ -618,10 +618,11 @@ class Grid extends React.Component {
 
   handleGetSticker = (id, stickerCount, expiryDate, labelType, isAdditional) => {
     const { receiving } = this.props;
-    const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
-    if (!pending_po) return;
+    const pending_po_obj = receiving.find((pending_po) => pending_po.id === id) || {};
 
-    const { vendoritem, bundle_quantity } = pending_po;
+    if (!pending_po_obj) return;
+
+    const { vendoritem, bundle_quantity } = pending_po_obj;
     const { seller_sku, title } = vendoritem || {};
     const { fnsku, prepinstruction, user, item_name, item_condition } = seller_sku || {};
     const { full_name, company } = user || {};
@@ -768,8 +769,7 @@ class Grid extends React.Component {
 
     const rows = this.gridApi.getSelectedRows();
     const data = rows[0] || {};
-    const { pending_po: pendingPo } = data;
-    const { id } = pendingPo || {};
+    const { id } = data || {};
 
     setPoFilter({ id });
     setWorkOrderPage(1);
@@ -969,7 +969,7 @@ class Grid extends React.Component {
               rowHeight={30}
               enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
-              getRowNodeId={({ pending_po: { id } = {} }) => id}
+              getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
