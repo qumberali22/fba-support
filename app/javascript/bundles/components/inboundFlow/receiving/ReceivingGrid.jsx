@@ -984,7 +984,7 @@ class Grid extends React.Component {
               rowHeight={30}
               enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
-              getRowNodeId={(id) => id}
+              getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
