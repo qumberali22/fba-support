@@ -293,7 +293,7 @@ class Grid extends React.Component {
       const { pending_po } = data || {};
       const { id, vendoritem, bundle_quantity } = data || {};
       const { seller_sku, id: vendorItemId, vendorasin } = vendoritem || {};
-      const { dm_status } = vendorasin || {};
+      const { dm_status, packagelength, packagewidth, packageheight, packageweight } = vendorasin || {};
       const { fnsku } = seller_sku || {};
 
       let expiryDate;
@@ -412,7 +412,7 @@ class Grid extends React.Component {
             </Popover>
             <Tooltip title={dm_status == 'Pending' ? 'Previous dimension submission is in progress' : "Add Dimensions"}>
               <Button
-                disabled={dm_status == 'Pending'}
+                disabled={dm_status == 'Pending' || (packagelength && packagewidth && packageheight && packageweight)}
                 style={{ width: 35 }}
                 size="small"
                 onClick={() => this.setState({ showDimensionModal: true, vendorItemId })}
