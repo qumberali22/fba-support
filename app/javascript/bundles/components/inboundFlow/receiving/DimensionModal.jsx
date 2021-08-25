@@ -48,7 +48,7 @@ class DimensionModal extends Component {
     })
   }
   validate = (rule, value, callback) => {
-    if (!(value >= 0)) {
+    if (value && !(value > 0)) {
       callback(`Please Enter the valid Value !`)
     } else {
       callback()
