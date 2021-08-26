@@ -309,9 +309,9 @@ module SellerSkusHelper
       else
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
         sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
-        sku_title = sku_title.first(35) if sku_title.size > 40
 
         sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+        sku_title = sku_title.first(35) if sku_title.size > 40
         sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
 
         count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
@@ -491,9 +491,9 @@ module SellerSkusHelper
     vendoritems.each do |vendoritem|
       sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku.to_s[0..5]}"
       sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
-      sku_title = sku_title.first(35) if sku_title.size > 40
 
       sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+      sku_title = sku_title.first(35) if sku_title.size > 40
       sku = user.seller_skus.find_by(:vendorasin_id => vendoritem.vendorasin.id)
 
       count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
