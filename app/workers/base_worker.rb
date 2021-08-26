@@ -425,6 +425,7 @@ class BaseWorker
       if sku_title.blank?
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
         sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
+        sku_title = sku_title.first(35) if sku_title.size > 40
 
         sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
         count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
