@@ -265,7 +265,6 @@ class Grid extends React.Component {
             return obj;
           }
         });
-
         if (objectWithKeyFound && objectWithKeyFound.actualKey) {
           let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
           if (!(isEmpty(invalidItem))) {
@@ -319,6 +318,7 @@ class Grid extends React.Component {
   }
 
   parseFileData = (actualKey, value, identityType) => {
+
     const invalidItem = {};
     let parsedValue = value;
 
@@ -347,6 +347,11 @@ class Grid extends React.Component {
       invalidItem.identityColumn = value;
       invalidItem.identityType = actualKey;
       invalidItem.reason = 'The following Vendor UPC is not 12-digit format.';
+    }
+    else if (actualKey === 'sellerSku' && value && (value.length >= 40)) {
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = actualKey;
+      invalidItem.reason = 'The following Seller Sku is not 40-digit format.';
     }
     else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof (value) === 'string') {
       parsedValue = value.replace(/[$]/g, "");
