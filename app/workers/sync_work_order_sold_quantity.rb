@@ -16,7 +16,7 @@ class SyncWorkOrderSoldQuantity
       financial_events = sku.financial_events.where(transaction_type: "ShipmentEventList").principal.where(FiltersService.purchase_date_query_string_for_events(first_received_date, Time.now))
       refunded_quantity_in_financial_events = sku.financial_events.where(transaction_type: "RefundEventList", amount_type: "Principal").where(FiltersService.purchase_date_query_string_for_events(first_received_date, Time.now)).sum(&:quantity)
       synced_quantity_in_financial_events = financial_events.sum(&:synced_quantity)
-      total_sync_quantity_in_inbound_shipment_items_of_skus = work_orders.sum{| work_order | work_order.inbound_shipment_item.sold_quantity_added_to_work_orders.to_i }
+      total_sync_quantity_in_inbound_shipment_items_of_skus = work_orders.group(:inbound_shipment_item_id).sum{| work_order | work_order.inbound_shipment_item.sold_quantity_added_to_work_orders.to_i }
 
       if (synced_quantity_in_financial_events - refunded_quantity_in_financial_events) < 0
         total_sync_quantity_in_inbound_shipment_items_of_skus = (synced_quantity_in_financial_events - refunded_quantity_in_financial_events)
@@ -37,7 +37,6 @@ class SyncWorkOrderSoldQuantity
 
           if remaining_received_quantity.zero? && inbound_shipment_item.inbound_shipment.shipment_status == "CLOSED"
             inbound_shipment_item.update(synced_status: true)
-            break
 
           elsif remaining_received_quantity > 0
             financial_events.where(is_quantity_synced: false).each do |financial_event|
