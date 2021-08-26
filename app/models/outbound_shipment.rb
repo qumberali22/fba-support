@@ -192,6 +192,7 @@ class OutboundShipment < ApplicationRecord
                   stranded: vendoritem.try(:seller_sku).stranded,
                   fnsku: vendoritem.try(:seller_sku).fnsku,
                   prepinstruction: vendoritem.try(:seller_sku).prepinstruction,
+                  user_id: vendoritem&.seller_sku&.user&.id,
                   recent_vendor: {user: {full_name: vendoritem&.seller_sku&.recent_vendor&.user&.full_name} },
                   user: {full_name: vendoritem&.seller_sku&.user&.full_name }
                 },

@@ -136,8 +136,8 @@ class AddtoStorageModal extends Component {
 
   receiveForm = ({ packcount, sku_status, selectedNod }) => {
     const { form, locations } = this.props;
-    const { workable, box_qty, case_qty, loose_box } = selectedNod || {};
-    const { received_quantity } = workable || {};
+    const { workable, box_qty, case_qty, loose_box, received_quantity } = selectedNod || {};
+    // const { received_quantity } = workable || {};
     const { getFieldDecorator } = form;
 
     const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
