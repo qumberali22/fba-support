@@ -37,7 +37,6 @@ class SyncWorkOrderSoldQuantity
 
           if remaining_received_quantity.zero? && inbound_shipment_item.inbound_shipment.shipment_status == "CLOSED"
             inbound_shipment_item.update(synced_status: true)
-            break
 
           elsif remaining_received_quantity > 0
             financial_events.where(is_quantity_synced: false).each do |financial_event|
