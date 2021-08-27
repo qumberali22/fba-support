@@ -41,7 +41,7 @@ export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
       }
     };
     return axios.put(signedRequest, json, options)
-      .then(() => dispatch({ type: 'UPLOAD_PO_FILE_SUCCESS' }));
+      .then(() => dispatch({ type: 'UPLOAD_PO_FILE_SUCCESS', url: signedRequest }));
   }).catch(() => {
     notification.error({
       top: 65,
@@ -52,10 +52,16 @@ export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
   });
 };
 
-export const saveFileName = ({ fileName, po_name }) => (dispatch) => {
+export const saveFileName = ({ fileName, po_name, presignedUrl }) => (dispatch) => {
+
+  const splittedPreSignedUrl = presignedUrl.split("/")
+  const slicedPreSignedUrl = splittedPreSignedUrl.slice(0, splittedPreSignedUrl.length - 1);
+  const finalPreSignedUrl = slicedPreSignedUrl.join('/')
+
   const params = {
-    file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
+    file_path: `${finalPreSignedUrl}/${fileName}`
   };
+
   if (po_name) {
     extend(params, {
       po_name

@@ -34,13 +34,15 @@ class Grid extends React.Component {
       showModalForInvalidUploadedItems: false
     });
     if (uploadedFileData && uploadedFileData.length) {
-      uploadFileOnS3(uploadedFileData, fileName).then(() => {
+      uploadFileOnS3(uploadedFileData, fileName).then((res) => {
         const [{ name }] = fileList;
         const [actualFileName] = name.split('.');
+        const { url } = res || {}
 
         saveFileName({
           fileName,
-          po_name: isSwitched ? actualFileName : null
+          po_name: isSwitched ? actualFileName : null,
+          presignedUrl: url
         }).then(() => {
           getSimplePurchaseOrdersVendors();
           getSimplePurchaseOrders();
@@ -408,13 +410,16 @@ class Grid extends React.Component {
         } else {
           const { uploadFileOnS3, saveFileName, updateServerlessDB, getSimplePurchaseOrdersVendors } = this.props;
           const fileName = this.constructFileName();
-          uploadFileOnS3(uploadedFileData, fileName).then(() => {
+          uploadFileOnS3(uploadedFileData, fileName).then((res) => {
+
             const [{ name }] = fileList;
             const [actualFileName] = name.split('.');
+            const { url } = res || {}
 
             saveFileName({
               fileName,
-              po_name: isSwitched ? actualFileName : null
+              po_name: isSwitched ? actualFileName : null,
+              presignedUrl: url
             }).then(() => {
               this.clearFieldsAndFileData();
               getSimplePurchaseOrders();
