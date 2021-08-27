@@ -350,7 +350,7 @@ class Grid extends React.Component {
       invalidItem.identityType = actualKey;
       invalidItem.reason = 'The following Vendor UPC is not 12-digit format.';
     }
-    else if (actualKey === 'sellerSku' && value && (value.length >= 40)) {
+    else if (actualKey === 'sellerSku' && value && (value.length > 40)) {
       invalidItem.identityColumn = value;
       invalidItem.identityType = actualKey;
       invalidItem.reason = 'The following Seller Sku is not 40-digit format.';
