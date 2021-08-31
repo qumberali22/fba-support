@@ -11,6 +11,7 @@ import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
+import OrdersProgressDrawer from './OrdersProgressUpdatesGrid';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -51,7 +52,8 @@ class Grid extends React.Component {
   }
   state = {
     fileList: [],
-    selectedRows: []
+    selectedRows: [],
+    openOrdersDrawer: false
   };
 
   formatAmount = (amount) => {
@@ -1100,6 +1102,10 @@ class Grid extends React.Component {
     });
   }
 
+  openOrdersDrawer = () => {
+    this.setState({ openOrdersDrawer: !this.state.openOrdersDrawer })
+  }
+
   render() {
     const {
       pendingPoIndices,
@@ -1209,6 +1215,14 @@ class Grid extends React.Component {
                 <div style={{ float: 'right' }}>
                   <Button
                     style={{ marginRight: '2px' }}
+                    key='orders_drawer'
+                    type='primary'
+                    onClick={this.openOrdersDrawer}
+                  >
+                    Orders Progress Update
+                  </Button>
+                  <Button
+                    style={{ marginRight: '2px' }}
                     key='export-sale-data'
                     onClick={this.handleExportAsXslx}
                     type='primary'
@@ -1290,6 +1304,11 @@ class Grid extends React.Component {
             </div>
           </div>
         </div>
+        <OrdersProgressDrawer
+          {...this.props}
+          {...this.state}
+          close={this.openOrdersDrawer}
+        />
       </div>
     );
   }
