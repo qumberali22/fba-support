@@ -121,26 +121,21 @@ class Grid extends Component {
           renderItem={item => (
             <List.Item
             >
-              <List.Item.Meta
+              {/* <List.Item.Meta
                 // title={'Level'}
                 title={item.level}
               // description={item.level}
-              />
-
-              <div >
-                <div>{item.location}</div>
-              </div>
-              <div >
-                <h5>Units: {item.total_units}</h5>
-              </div>
-
-              <div >
-                <h5>
+              /> */}
+              <div style={{display:'flex',justifyContent:'space-between',width:'100%'}}>
+              <div style={{minWidth:'300px'}}> {item.level} </div>
+                <div style={{minWidth:'230px'}}>{item.location}</div>
+                <div style={{minWidth:'270px'}}><span>Units:</span> {item.total_units}</div>
+                <div style={{minWidth:'230px'}}>
                   {/* Total Cost */}
                   ${item.total_cost}
-                </h5>
+                </div>
+                </div>
                 {/* <div>${item.total_cost}</div> */}
-              </div>
             </List.Item>
           )}
 
@@ -190,8 +185,8 @@ class Grid extends Component {
       //         </div>
       //       </Spin>
       //     </div>
-      //   </div> 
-      // </div> 
+      //   </div>
+      // </div>
     )
   }
 }
