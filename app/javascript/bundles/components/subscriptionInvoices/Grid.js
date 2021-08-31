@@ -47,7 +47,7 @@ class Grid extends React.Component {
       sortable: true,
       cellRendererFramework: ({ value }) => (
         <Tag color="magenta">
-          {value.toUpperCase()}
+          {value ? value.toUpperCase() : 'N/A'}
         </Tag>
       )
     }, {
@@ -69,7 +69,7 @@ class Grid extends React.Component {
       sortable: true,
       cellRendererFramework: ({ value }) => (
         <Tag color="purple">
-          {value.toUpperCase()}
+          {value ? value.toUpperCase() : 'N/A'}
         </Tag>
       )
     }, {
