@@ -53,9 +53,9 @@ class UserInventoryUpdater < ApplicationService
 
   def update_seller_skus(report)
     inventory_histories = []
-    columns_for_inventory_histories = [:id, :price, :fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
+    columns_for_inventory_histories = [:id, :price, :fulfillable_quantity, :unsellable_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
     seller_skus = []
-    columns_for_seller_skus = [:id, :unsellable_quantity, :final_fullfillable_quantity, :reserved_quantity, :inbound_quantity]
+    columns_for_seller_skus = [:id, :unsellable_quantity, :final_fullfillable_quantity, :inbound_quantity]
     seller_skus_ids_in_report = []
 
     report.each do |line|
@@ -74,7 +74,6 @@ class UserInventoryUpdater < ApplicationService
         price: line['your-price'],
         fulfillable_quantity: line['afn-fulfillable-quantity'],
         unsellable_quantity: line['afn-unsellable-quantity'],
-        reserved_quantity: line['afn-reserved-quantity'],
         total_quantity: line['afn-total-quantity'],
         per_unit_volume: line['per-unit-volume'],
         inbound_working_quantity: line['afn-inbound-working-quantity'],
@@ -86,16 +85,15 @@ class UserInventoryUpdater < ApplicationService
         id: seller_sku.id,
         final_fullfillable_quantity: line['afn-fulfillable-quantity'],
         unsellable_quantity: line['afn-unsellable-quantity'],
-        reserved_quantity: line['afn-reserved-quantity'],
         inbound_quantity: line["afn-inbound-working-quantity"].to_i + line["afn-inbound-shipped-quantity"].to_i + line["afn-inbound-receiving-quantity"].to_i }
     end
 
     seller_skus.each_slice(400) do |sku_batch|
-      SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity, :final_fullfillable_quantity, :reserved_quantity, :inbound_quantity])
+      SellerSku.import(columns_for_seller_skus, sku_batch, on_duplicate_key_update: [:unsellable_quantity, :final_fullfillable_quantity, :inbound_quantity])
     end
 
     skus_not_in_report = user.seller_skus.valid.where.not(id: seller_skus_ids_in_report)
-    skus_not_in_report.update_all(unsellable_quantity: 0, unsellable_quantity:0, reserved_quantity: 0, inbound_quantity: 0)
+    skus_not_in_report.update_all(final_fullfillable_quantity: 0, unsellable_quantity: 0, inbound_quantity: 0)
 
     skus_not_in_report.each do |seller_sku|
       sku_inventory_histories = seller_sku.inventory_histories
@@ -112,7 +110,6 @@ class UserInventoryUpdater < ApplicationService
         price: 0,
         fulfillable_quantity: 0,
         unsellable_quantity: 0,
-        reserved_quantity: 0,
         total_quantity: 0,
         per_unit_volume: 0,
         inbound_working_quantity: 0,
@@ -122,7 +119,7 @@ class UserInventoryUpdater < ApplicationService
     end
 
     inventory_histories.each_slice(400) do |inventory_history_batch|
-      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :reserved_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
+      InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
     end
   end
 end

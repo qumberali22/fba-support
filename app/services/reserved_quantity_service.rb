@@ -44,7 +44,7 @@ class ReservedQuantityService < ApplicationService
 
   def update_seller_skus(report)
     seller_skus = []
-    columns = [:id, :reserved_fc_processing, :reserved_fc_transfers, :reserved_customerorders]
+    columns = [:id, :reserved_quantity, :reserved_fc_processing, :reserved_fc_transfers, :reserved_customerorders]
     seller_skus_ids_in_report = []
     report.each do |line|
       seller_sku = user.seller_skus.find_by(sku: line['sku'])
@@ -53,15 +53,16 @@ class ReservedQuantityService < ApplicationService
       seller_skus_ids_in_report << seller_sku.id
       seller_skus << {
         id: seller_sku.id,
+        reserved_quantity: line['reserved_qty'],
         reserved_fc_processing: line['reserved_fc-processing'],
         reserved_fc_transfers: line['reserved_fc-transfers'],
         reserved_customerorders: line['reserved_customerorders']
       }
     end
-    user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).update_all(reserved_fc_processing: 0, reserved_fc_transfers:0, reserved_customerorders: 0)
+    user.seller_skus.valid.where.not(id: seller_skus_ids_in_report).update_all(reserved_quantity: 0, reserved_fc_processing: 0, reserved_fc_transfers:0, reserved_customerorders: 0)
 
     seller_skus.each_slice(400) do |seller_sku_batch|
-      SellerSku.import(columns, seller_sku_batch, on_duplicate_key_update: [:reserved_fc_processing, :reserved_fc_transfers, :reserved_customerorders])
+      SellerSku.import(columns, seller_sku_batch, on_duplicate_key_update: [:reserved_quantity, :reserved_fc_processing, :reserved_fc_transfers, :reserved_customerorders])
     end
   end
 end
