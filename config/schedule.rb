@@ -98,6 +98,10 @@ when 'production'
     runner "SyncInventoryHistoriesForAllUsers.new.perform", environment: :production
   end
 
+  every 1.hour do
+    runner "SyncReservedQuantityForAllUsers.new.perform", environment: :production
+  end
+
   every "5 */1 * * *" do
     runner "GenerateFinancialDataWorker.new.process()", :environment => :production
   end
