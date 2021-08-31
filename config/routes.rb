@@ -864,6 +864,7 @@ Rails.application.routes.draw do
   get '/react/belt_removal/scan' => 'react/belt_removal#scan'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/orders_progress_update' => 'react/purchase_orders#pending_po_indices'
   get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/all_orders' => 'react/all_orders#index'

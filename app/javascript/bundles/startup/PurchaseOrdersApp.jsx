@@ -10,6 +10,7 @@ import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurch
 import combinedOrdersContainer from '../containers/purchaseOrders/combinedOrders/combinedOrdersContainer';
 import Journal from '../containers/purchaseOrders/JournalContainer';
 import PendingItemsContainer from '../containers/purchaseOrders/PendingItemsContainer';
+import OrdersProgressUpdate from '../containers/purchaseOrders/OrdersProgressUpdates';
 
 import PoInvoicesContainer from '../containers/PoInvoicesContainer';
 import PurchaseInvoicesContainer from '../containers/PurchasingInvoicesContainer';
@@ -29,6 +30,7 @@ const PurchaseOrdersApp = (props) => (
     <BrowserRouter>
       <Switch>
         <ContainerRoute exact path="/react/pending_po_indices" component={PendingPoIndicesContainer} />
+        <ContainerRoute exact path="/react/orders_progress_update" component={OrdersProgressUpdate} />
         <ContainerRoute path="/react/pending_po_indices/:id" component={PendingPosContainer} />
         <ContainerRoute exact path="/react/po/list" component={NewPurchaseOrderContainer} />
         <ContainerRoute exact path="/react/pos/:id" component={PurchaseOrderDetailsContainer} />
