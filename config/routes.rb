@@ -455,6 +455,7 @@ Rails.application.routes.draw do
           get :users
           get :po_data_stats
           get :receiving_users
+          get :inventory_levels_summary
           get :units_arrived_in_not_recieved_info
           get :invoice_numbers
           patch :amount_adjsutment
