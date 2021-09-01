@@ -5,8 +5,6 @@ class GlobalRequestListReportWorker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform(report_type = nil, user_id = nil)
-    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
-    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
     users = if user_id.present?
               User.joins(:qb_subscriptions).where(id: user_id)
             else
@@ -22,9 +20,9 @@ class GlobalRequestListReportWorker
         begin
           client = MWS.reports(marketplace: user.mws_market_place_id,
             merchant_id: user.seller_id.to_s.upcase,
-            aws_access_key_id: mws_developer_id,
+            aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
             auth_token: user.mws_access_token,
-            aws_secret_access_key: mws_developer_secret)
+            aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
 
           opt = {
             report_request_id_list: [report.report_request_id],

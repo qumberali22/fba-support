@@ -18,10 +18,6 @@ case @environment
 
 when 'production'
 
-  every 4.hours do
-    rake "reports:run_real_time", :environment => :production
-  end
-
   every 30.minutes do
     rake "reports:process_stranded_reports", :environment => :production
   end
@@ -58,10 +54,6 @@ when 'production'
   #   runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   # end
 
-  # every 4.hours do
-  #   rake "re_order:build_inventory", :environment => :production
-  # end
-
   every 4.hours do
     runner "UpdateMissingAsinWorker.perform_async()", :environment => :production
   end
@@ -96,6 +88,10 @@ when 'production'
 
   every 1.hour do
     runner "SyncInventoryHistoriesForAllUsers.new.perform", environment: :production
+  end
+
+  every 1.hour do
+    runner "SyncReservedQuantityForAllUsers.new.perform", environment: :production
   end
 
   every "5 */1 * * *" do
@@ -224,10 +220,6 @@ when 'production'
 
 when 'staging'
 
-  every 6.hours do
-    runner "GlobalRequestReportWorker.perform_async()", :environment => :staging
-  end
-
   every 4.hours do
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :staging
   end
@@ -239,10 +231,6 @@ when 'staging'
   every '30 */4 * * *' do
     runner "PullInventoryOrderWorker.new.perform()", :environment => :staging
   end
-
-  # every 4.hours do
-  #   rake "re_order:build_inventory", :environment => :staging
-  # end
 
   every 8.hours do
     runner "SyncEstimatedFeesWorker.perform_async()", :environment => :staging
