@@ -431,7 +431,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     stats_by_po_status, stats_by_location = InventoryLevelsStatsService.new.generate_stats(current_user)
     render json: {
       success: true,
-      inventroy_level_stats: {
+      inventory_level_stats: {
         stats_by_po_status: stats_by_po_status,
         stats_by_location: stats_by_location
       }

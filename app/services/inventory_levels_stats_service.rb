@@ -31,64 +31,50 @@ class InventoryLevelsStatsService < ApplicationService
   SQL
 
   def generate_stats(user)
-    inventroy_level_stats = []
+    inventroy_level_stats_on_po_status_based = []
+    inventroy_level_stats_on_location_based = []
     valid_skus = user.seller_skus.valid
     stats_by_pending_status = user.pending_po_indices.joins(:pending_pos).group(:pending_status).select(CALCULATE_COST_ON_PO_STATUS)
     in_reserve_waiting_stats = MwsOrderItem.where(seller_sku_id: valid_skus.ids).joins(:seller_sku, :mws_order).where(mws_orders: {order_status: "Pending"}).select(ORDER_ITEM_LEVEL_QUANTITY_STATS).first
     seller_skus_stats = valid_skus.select(INVENTORIES_LEVEL_QUANTITY_STATS).first
 
-    inventroy_level_stats_on_po_status_based = stats_by_po_status(stats_by_pending_status)
-    inventroy_level_stats_on_location_based = stats_by_location(seller_skus_stats, in_reserve_waiting_stats)
+    stats_by_po_status(inventroy_level_stats_on_po_status_based, stats_by_pending_status)
+    stats_by_location(inventroy_level_stats_on_location_based, seller_skus_stats, in_reserve_waiting_stats)
     [inventroy_level_stats_on_po_status_based, inventroy_level_stats_on_location_based]
   end
 
   private
 
-  def stats_by_po_status(stats_by_pending_status)
+  def stats_by_po_status(inventroy_level_stats_on_po_status_based, stats_by_pending_status)
+    send_to_client_for_approval = stats_by_pending_status.find{|stat| stat.pending_status == "Sent"}
+    order_submitted_to_vendor = stats_by_pending_status.find{|stat| stat.pending_status == "Confirmed"}
+    pending_payment = stats_by_pending_status.find{|stat| stat.pending_status == "Payment"}
+    order_paid = stats_by_pending_status.find{|stat| stat.pending_status == "Invoice"}
+    inbound_to_amazon_fba = stats_by_pending_status.find{|stat| stat.pending_status == "Completed"}
+    order_cancelled = stats_by_pending_status.find{|stat| stat.pending_status == "Cancelled"}
 
-    {
-      send_to_client_for_approval_quantity: 0,
-      send_to_client_for_approval_cost: 0,
-      order_submitted_to_vendor_quantity: 0,
-      order_submitted_to_vendor_cost: 0,
-      pending_payment_quantity: 0,
-      pending_payment_cost: 0,
-      order_paid_quantity: 0,
-      order_paid_cost: 0,
-      order_pending_quantity: 0,
-      order_pending_cost: 0,
-      order_shipped_by_vendor_quantity: 0,
-      order_shipped_by_vendor_cost: 0,
-      order_pending_at_threepl_quantity: 0,
-      order_pending_at_threepl_cost: 0,
-      inbound_to_amazon_fba_quantity: 0,
-      inbound_to_amazon_fba_cost: 0,
-      order_cancelled_quantity: 0,
-      order_cancelled_cost: 0,
-    }
+
+    inventroy_level_stats_on_po_status_based << { name: "Send to Client For Approval", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Order Submitted to Vendor", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Pending Payment", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Order Paid (Waiting on shipment/invoice)", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Order Pending Shipment with Vendor", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Order Shipped by Vendor (Invoice Retrieved)", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Order Pending at 3PL (Ready for Recon)", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Inbound to Amazon FBA", total_units: 0, total_cost: 0}
+    inventroy_level_stats_on_po_status_based << { name: "Order Cancelled", total_units: 0, total_cost: 0}
   end
 
-  def stats_by_location(seller_skus_stats, in_reserve_waiting_stats)
-    {
-      total_inbound_quantity: seller_skus_stats.total_inbound_quantity,
-      total_inbound_cost: seller_skus_stats.total_inbound_cost.to_f.round(2),
-      total_unsellable_quantity: seller_skus_stats.total_unsellable_quantity,
-      total_unsellable_cost: seller_skus_stats.total_unsellable_cost.to_f.round(2),
-      total_final_fullfillable_quantity: seller_skus_stats.total_final_fullfillable_quantity,
-      total_final_fullfillable_cost: seller_skus_stats.total_final_fullfillable_cost.to_f.round(2),
-      total_reserved_quantity: seller_skus_stats.total_reserved_quantity,
-      total_reserved_cost: seller_skus_stats.total_reserved_cost.to_f.round(2),
-      total_reserved_fc_processing_quantity: seller_skus_stats.total_reserved_fc_processing_quantity,
-      total_reserved_fc_processing_cost: seller_skus_stats.total_reserved_fc_processing_cost.to_f.round(2),
-      total_reserved_fc_transfers_quantity: seller_skus_stats.total_reserved_fc_transfers_quantity,
-      total_reserved_fc_transfers_cost: seller_skus_stats.total_reserved_fc_transfers_cost.to_f.round(2),
-      total_reserved_customerorders_quantity: seller_skus_stats.total_reserved_customerorders_quantity,
-      total_reserved_customerorders_cost: seller_skus_stats.total_reserved_customerorders_cost.to_f.round(2),
-      total_researching_quantity: seller_skus_stats.total_researching_quantity,
-      total_researching_cost: seller_skus_stats.total_researching_cost.to_f.round(2),
-      total_in_reserve_quantity: in_reserve_waiting_stats.total_quantity,
-      total_in_reserve_cost: in_reserve_waiting_stats.total_cost.to_f.round(2)
-    }
+  def stats_by_location(inventroy_level_stats_on_location_based, seller_skus_stats, in_reserve_waiting_stats)
+    inventroy_level_stats_on_location_based << { name: "Inbound Amazon", total_units: seller_skus_stats.total_inbound_quantity, total_cost: seller_skus_stats.total_inbound_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "Unfulfillable", total_units: seller_skus_stats.total_unsellable_quantity, total_cost: seller_skus_stats.total_unsellable_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "Inventory Available for Sale at Amazon", total_units: seller_skus_stats.total_final_fullfillable_quantity, total_cost: seller_skus_stats.total_final_fullfillable_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "Reserved", total_units: seller_skus_stats.total_reserved_quantity, total_cost: seller_skus_stats.total_reserved_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "FC Transfer", total_units: seller_skus_stats.total_reserved_fc_transfers_quantity, total_cost: seller_skus_stats.total_reserved_fc_transfers_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "FC Processing", total_units: seller_skus_stats.total_reserved_fc_processing_quantity, total_cost: seller_skus_stats.total_reserved_fc_processing_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "Customer Orders", total_units: seller_skus_stats.total_reserved_customerorders_quantity, total_cost: seller_skus_stats.total_reserved_customerorders_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "Researching", total_units: seller_skus_stats.total_researching_quantity, total_cost: seller_skus_stats.total_researching_cost.to_f.round(2) }
+    inventroy_level_stats_on_location_based << { name: "In reserve - Waiting for Payout", total_units: in_reserve_waiting_stats.total_quantity, total_cost: in_reserve_waiting_stats.total_cost.to_f.round(2) }
   end
 
 end
