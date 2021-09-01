@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { PageHeader, Select, Spin, Drawer, List, Button, Icon } from 'antd';
+import React, { Component, Fragment } from 'react';
+import { PageHeader, Select, Spin, Drawer, List, Button, Icon, Collapse } from 'antd';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -8,11 +8,12 @@ import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 library.add(faWarehouse);
 
 const { Option } = Select
-
+const { Panel } = Collapse
 class Grid extends Component {
 
   state = {
     count: 15,
+    selectKey: 1,
     users: [
       {
         id: 1,
@@ -30,27 +31,55 @@ class Grid extends Component {
         email: 'jasonbourn12@gmail.com'
       },
     ],
-    something: [
-      { level: 'Sent to Client For Approval', total_units: 30, total_cost: 300, location: 'At Amazon' },
-      { level: 'Order Submitted to Vendor', total_units: 20, total_cost: 200, location: '' },
-      { level: 'Pending Payment', total_units: 10, total_cost: 100, location: '3PL' },
-      { level: 'Order Payed(Waiting On Shipment)', total_units: 15, total_cost: 150, location: '' },
-      { level: 'Order Pending Shipment with Vendor', total_units: 17, total_cost: 170, location: 'At 3PL' },
-      { level: 'Order Shipped by Vendor(Invoice Retrieved)', total_units: 19, total_cost: 190, location: '' },
-      { level: 'Order Pending at 3PL(Ready for Recon)', total_units: 21, total_cost: 210, location: '' },
-      { level: 'Inbound to Amazon FBA', total_units: 23, total_cost: 230, location: '' },
-      { level: 'Order Cancelled', total_units: 24, total_cost: 240, location: '' },
-      { level: 'At Vendor', total_units: 27, total_cost: 270, location: 'VENDOR' },
-      { level: 'In transit to 3PL', total_units: 2, total_cost: 20, location: 'VENDOR' },
-      { level: 'At 3PL Arrived', total_units: 11, total_cost: 110, location: '3PL' },
-      { level: 'On Working Spiment-Received', total_units: 13, total_cost: 130, location: '3PL' },
-      { level: 'Inbound Amazon', total_units: 31, total_cost: 310, location: 'At Amazon' },
-      { level: 'Reserved', total_units: 32, total_cost: 320, location: 'At Amazon' },
-    ]
+
+  }
+
+  showCollapseComponent = () => {
+    const { something } = this.props
+    return (
+      something.map((obj, index) => {
+        return (
+          <Collapse
+            style={{ marginBottom: '0.3rem' }}
+            defaultActiveKey={[`${this.state.count}`]}
+            expandIconPosition="right"
+          >
+            {/* <Panel header={`${obj.level}`} key={index + 1} extra={this.generateExtra(obj)}> */}
+            <Panel header={this.generateLevel(obj)} key={index + 1} extra={this.generateExtra(obj)}>
+              <div>{obj.level}</div>
+            </Panel>
+          </Collapse>
+        )
+      })
+    )
+  }
+
+  generateLevel = (obj) => {
+    return (
+      obj.location == "At 3PL" || obj.location == "VENDOR" ?
+        <div>
+          <FontAwesomeIcon
+            style={{ marginTop: '0.2rem', paddingRight: '0.5rem' }}
+            icon='warehouse'
+          />
+          {obj.level}
+        </div>
+        :
+        <div>
+          <Icon style={{ marginTop: '0.2rem', paddingRight: '0.5rem' }} type="amazon" />
+          {obj.level}
+        </div>
+    )
+  }
+
+  generateExtra = (obj) => {
+    return (
+      <div style={{ marginTop: '-2rem' }}>${obj.total_cost}</div>
+    )
   }
 
   render() {
-    const { openOrdersDrawer, close } = this.props
+    const { openOrdersDrawer, close, something } = this.props
     let payment_history = [];
     let usersList = this.state.users.map((user) => {
       return <Option key={user.id} value={user.id} label={`${user.full_name}${user.email}`}>
@@ -65,57 +94,58 @@ class Grid extends Component {
       </Option>
     })
 
-    for (let i = 0; i < this.state.count; i++) {
+    // for (let i = 0; i < this.state.count; i++) {
 
-      let data = {
-        level: this.state.something[i].level,
-        total_units: this.state.something[i].total_units,
-        toal_cost: this.state.something[i].total_cost
-      }
-      payment_history.push(data)
-    }
+    //   let data = {
+    //     level: this.state.something[i].level,
+    //     total_units: this.state.something[i].total_units,
+    //     toal_cost: this.state.something[i].total_cost
+    //   }
+    //   payment_history.push(data)
+    // }
 
     return (
+      // <Fragment>
+      // {
+      // this.showCollapseComponent()
 
-      <Drawer
-        title="Orders Progress Update"
-        width="70%"
-        style={{ marginTop: '55px' }}
-        visible={openOrdersDrawer}
-        onClose={close}
-      >
-        <List
-          itemLayout='horizontal'
-          size="small"
-          dataSource={this.state.something}
-          bordered
-          renderItem={item => (
-            <List.Item
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                <div style={{ minWidth: '28px', marginTop: '0.2rem' }}>
-                  {item.location == "At 3PL" || item.location == "VENDOR" ?
-                    <FontAwesomeIcon
-                      icon='warehouse'
-                    />
-                    :
-                    <Icon
-                      type='amazon'
-                    />
-                  }
-                </div>
-                <div style={{ minWidth: '300px' }}> {item.level} </div>
-                {/* <div style={{ minWidth: '230px' }}>{item.location}</div> */}
-                <div style={{ minWidth: '230px' }}></div>
-                <div style={{ minWidth: '270px' }}></div>
-                <div style={{ minWidth: '230px' }}>
-                  ${item.total_cost}
-                </div>
+      // }
+      // </Fragment >
+      <List
+        itemLayout='horizontal'
+        size="small"
+        dataSource={something}
+        bordered
+        renderItem={item => (
+          <List.Item
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+              <div style={{ minWidth: '20px', marginTop: '0.2rem' }}>
+                {item.location == "At 3PL" || item.location == "VENDOR" ?
+                  <FontAwesomeIcon
+                    icon='warehouse'
+                  />
+                  :
+                  <Icon
+                    type='amazon'
+                  />
+                }
               </div>
-            </List.Item>
-          )}
-        />
-      </Drawer>
+              <div style={{ minWidth: '300px' }}> {item.level} </div>
+              {/* <div style={{ minWidth: '230px' }}>{item.location}</div> */}
+              <div style={{ minWidth: '230px' }}></div>
+              {/* <div style={{ minWidth: '270px' }}></div> */}
+              <div style={{ minWidth: '230px' }}>
+                ${item.total_cost}
+              </div>
+            </div>
+          </List.Item >
+          //         )
+          // }
+          //       /> 
+        )
+        }
+      />
     )
   }
 }

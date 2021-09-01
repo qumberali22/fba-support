@@ -11,7 +11,8 @@ import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
-import OrdersProgressDrawer from './OrdersProgressUpdatesGrid';
+// import OrdersProgressDrawer from './OrdersProgressUpdatesGrid';
+import OrdersProgressDrawer from './OrdersProgress';
 
 const { Option } = Select;
 const { Group } = Input;
