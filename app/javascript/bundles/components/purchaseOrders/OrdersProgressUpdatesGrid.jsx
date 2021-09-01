@@ -1,5 +1,11 @@
 import React, { Component } from 'react';
-import { PageHeader, Select, Spin, Drawer, List, Button } from 'antd';
+import { PageHeader, Select, Spin, Drawer, List, Button, Icon } from 'antd';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
+
+library.add(faWarehouse);
 
 const { Option } = Select
 
@@ -42,41 +48,6 @@ class Grid extends Component {
       { level: 'Reserved', total_units: 32, total_cost: 320, location: 'At Amazon' },
     ]
   }
-
-  // columnDefs = [
-  //   {
-  //     headerName: 'Level',
-  //     field: 'level',
-  //     width: 200,
-  //     cellRenderer: ({ value }) => value ? value : 'N/A'
-  //   },
-  //   {
-  //     headerName: 'Total Units',
-  //     field: 'total_units',
-  //     width: 200,
-  //     cellRenderer: ({ value }) => value ? value : 'N/A'
-  //   },
-  //   {
-  //     headerName: 'Total Cost',
-  //     field: 'toal_cost',
-  //     width: 200,
-  //     // cellRenderer: ({ value }) => value ? value : 'N/A'
-  //     cellRenderer: ({ value }) => this.formatAamount(value)
-  //   },
-  // ]
-
-  // formatAamount = (amount) => {
-  //   let value = '';
-  //   if (amount && amount >= 0) {
-  //     value = `$${amount}`
-  //     return value
-  //   };
-  //   return value
-  // }
-
-  // defaultColDef = {
-  //   resizable: true
-  // }
 
   render() {
     const { openOrdersDrawer, close } = this.props
@@ -121,72 +92,30 @@ class Grid extends Component {
           renderItem={item => (
             <List.Item
             >
-              {/* <List.Item.Meta
-                // title={'Level'}
-                title={item.level}
-              // description={item.level}
-              /> */}
-              <div style={{display:'flex',justifyContent:'space-between',width:'100%'}}>
-              <div style={{minWidth:'300px'}}> {item.level} </div>
-                <div style={{minWidth:'230px'}}>{item.location}</div>
-                <div style={{minWidth:'270px'}}><span>Units:</span> {item.total_units}</div>
-                <div style={{minWidth:'230px'}}>
-                  {/* Total Cost */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                <div style={{ minWidth: '28px', marginTop: '0.2rem' }}>
+                  {item.location == "At 3PL" || item.location == "VENDOR" ?
+                    <FontAwesomeIcon
+                      icon='warehouse'
+                    />
+                    :
+                    <Icon
+                      type='amazon'
+                    />
+                  }
+                </div>
+                <div style={{ minWidth: '300px' }}> {item.level} </div>
+                {/* <div style={{ minWidth: '230px' }}>{item.location}</div> */}
+                <div style={{ minWidth: '230px' }}></div>
+                <div style={{ minWidth: '270px' }}></div>
+                <div style={{ minWidth: '230px' }}>
                   ${item.total_cost}
                 </div>
-                </div>
-                {/* <div>${item.total_cost}</div> */}
+              </div>
             </List.Item>
           )}
-
-
-        ></List>
+        />
       </Drawer>
-      // <div id="mainDivForPendingPurchaseOrder" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-      //   <PageHeader
-      //     title="Orders Progress Update"
-      //     extra={[
-      //       <Select
-      //         key="1"
-      //         maxTagTextLength={10}
-      //         showSearch
-      //         getPopupContainer={trigger => trigger.parentNode}
-      //         allowClear
-      //         optionFilterProp='label'
-      //         style={{ width: '200px', marginRight: '5px' }}
-      //         placeholder='Search by Users'
-      //       >
-      //         {usersList}
-      //       </Select>
-      //     ]}
-      //   />
-
-      //    <div style={{ height: 'calc(100% - 26px)' }}>
-      //     <div style={{ height: '100%' }}>
-      //       <Spin tip="Loading...." spinning={false}>
-      //         <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
-      //           <AgGridReact
-      //             reactNext={true}
-      //             onGridReady={this.gridReady}
-      //             deltaRowDataMode={false}
-      //             animateRows={true}
-      //             defaultColDef={this.defaultColDef}
-      //             columnDefs={this.columnDefs}
-      //             // rowData={pending_po_indices || []}
-      //             rowData={payment_history || []}
-      //             rowHeight={30}
-      //             enableCellTextSelection={true}
-      //             getRowNodeId={({ po_code }) => po_code}
-      //             pagination={false}
-      //             suppressRowClickSelection={true}
-      //             suppressPaginationPanel={true}
-      //             suppressScrollOnNewData={true}
-      //           />
-      //         </div>
-      //       </Spin>
-      //     </div>
-      //   </div>
-      // </div>
     )
   }
 }
