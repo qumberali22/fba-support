@@ -39,7 +39,7 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
     if (axios.isCancel(error)) return;
     notification.error({
       message: 'GET PENDING PO INDICES',
-      description:  message || error.message || 'Po Code Not Found',
+      description: message || error.message || 'Po Code Not Found',
       top: 65
     });
 
@@ -651,5 +651,42 @@ export const updateExpectedDate = (date, id) => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'UPDATE_EXPECTED_DELEVERY_DATE_FAILED' });
+  })
+}
+
+
+export const getOrdersDetails = () => (dispatch) => {
+  dispatch({ type: 'GET_ORDERS_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/inventory_levels_summary'
+  }).then(({ data }) => {
+    console.log('this is the data: ', data)
+    const { success, inventory_level_stats, message } = data || {}
+    if (success) {
+      return dispatch({ type: 'GET_ORDERS_DETAILS_SUCCESS', payload: { inventory_level_stats } })
+    } else {
+      console.log('in this is ')
+      notification.error({
+        message: 'ORDERS DETAILS',
+        description: message || "Can't get Orders Details",
+        top: 65
+      });
+      return dispatch({ type: 'GET_ORDERS_DETAILS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error || {}
+    const { data } = response || {}
+    const { message } = data || {}
+
+
+    notification.error({
+      message: 'ORDERS DETAILS',
+      description: message || error.message || "Can't get Orders Details",
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_ORDERS_DETAILS_FAILED' })
   })
 }

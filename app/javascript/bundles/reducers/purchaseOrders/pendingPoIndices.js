@@ -5,6 +5,7 @@ const initialState = {
   fetchingVendors: false,
   fetchingStats: false,
   purchaseOrders: [],
+  fetchingOrderDetails: false,
   stats: {},
   total_records: 0,
   vendors: [],
@@ -15,11 +16,35 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  inventory_level_stats: {
+    stats_by_location: [],
+    stats_by_po_status: []
   }
 };
 
 const pendingPoIndices = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'GET_ORDERS_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetchingOrderDetails: true
+      }
+    }
+    case 'GET_ORDERS_DETAILS_SUCCESS': {
+      return {
+        ...state,
+        fetchingOrderDetails: false,
+        ...action.payload,
+      }
+    }
+    case 'GET_ORDERS_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetchingOrderDetails: false
+      }
+    }
     case 'SET_USERID_FILTER_PENDING_PO_INDICES': {
       return {
         ...state,
