@@ -2,24 +2,18 @@ class InventoryLevelsStatsService < ApplicationService
 
   CALCULATE_COST_ON_PO_STATUS = <<-SQL.squish
     pending_po_indices.pending_status,
-    SUM(pending_pos.order_quantity) AS total_units,
     SUM(pending_pos.order_quantity * pending_pos.cost) AS total_cost
   SQL
 
   INVENTORIES_LEVEL_QUANTITY_STATS = <<-SQL.squish
-  SUM(seller_skus.inbound_quantity * seller_skus.pack_count * seller_skus.cost) AS total_inbound_cost,
-  SUM(seller_skus.final_fullfillable_quantity * seller_skus.pack_count * seller_skus.cost) AS total_final_fullfillable_cost,
-  SUM(seller_skus.unsellable_quantity * seller_skus.pack_count * seller_skus.cost) AS total_unsellable_cost,
-  SUM(seller_skus.reserved_quantity * seller_skus.pack_count * seller_skus.cost) AS total_reserved_cost,
-  SUM(seller_skus.reserved_fc_processing * seller_skus.pack_count * seller_skus.cost) AS total_reserved_fc_processing_cost,
-  SUM(seller_skus.reserved_fc_transfers * seller_skus.pack_count * seller_skus.cost) AS total_reserved_fc_transfers_cost,
-  SUM(seller_skus.reserved_customerorders * seller_skus.pack_count * seller_skus.cost) AS total_reserved_customerorders_cost,
-  SUM(seller_skus.researching_quantity * seller_skus.pack_count * seller_skus.cost) AS total_researching_cost
-  SQL
-
-  ORDER_ITEM_LEVEL_QUANTITY_STATS = <<-SQL.squish
-  SUM(mws_order_items.quantity * seller_skus.pack_count) AS total_quantity,
-  SUM(mws_order_items.quantity * seller_skus.pack_count * seller_skus.cost) AS total_cost
+    SUM(seller_skus.inbound_quantity * seller_skus.pack_count * seller_skus.cost) AS total_inbound_cost,
+    SUM(seller_skus.final_fullfillable_quantity * seller_skus.pack_count * seller_skus.cost) AS total_final_fullfillable_cost,
+    SUM(seller_skus.unsellable_quantity * seller_skus.pack_count * seller_skus.cost) AS total_unsellable_cost,
+    SUM(seller_skus.reserved_quantity * seller_skus.pack_count * seller_skus.cost) AS total_reserved_cost,
+    SUM(seller_skus.reserved_fc_processing * seller_skus.pack_count * seller_skus.cost) AS total_reserved_fc_processing_cost,
+    SUM(seller_skus.reserved_fc_transfers * seller_skus.pack_count * seller_skus.cost) AS total_reserved_fc_transfers_cost,
+    SUM(seller_skus.reserved_customerorders * seller_skus.pack_count * seller_skus.cost) AS total_reserved_customerorders_cost,
+    SUM(seller_skus.researching_quantity * seller_skus.pack_count * seller_skus.cost) AS total_researching_cost
   SQL
 
   def generate_stats(user)
@@ -27,7 +21,9 @@ class InventoryLevelsStatsService < ApplicationService
     inventroy_level_stats_on_location_based = []
     valid_skus = user.seller_skus.valid
     stats_by_pending_status = user.pending_po_indices.joins(:pending_pos).group(:pending_status).select(CALCULATE_COST_ON_PO_STATUS)
-    in_reserve_waiting_stats = MwsOrderItem.where(seller_sku_id: valid_skus.ids).joins(:seller_sku, :mws_order).where(mws_orders: {order_status: "Pending"}).select(ORDER_ITEM_LEVEL_QUANTITY_STATS).first
+    in_reserve_waiting_stats = MwsOrderItem.where(seller_sku_id: valid_skus.ids).
+                                joins(:seller_sku, :mws_order).where(mws_orders: {order_status: "Pending"}).
+                                select("SUM(mws_order_items.quantity * seller_skus.pack_count * seller_skus.cost) AS total_cost").first
     seller_skus_stats = valid_skus.select(INVENTORIES_LEVEL_QUANTITY_STATS).first
 
     stats_by_po_status(inventroy_level_stats_on_po_status_based, stats_by_pending_status)
