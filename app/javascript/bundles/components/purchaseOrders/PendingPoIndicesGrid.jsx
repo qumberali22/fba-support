@@ -11,7 +11,6 @@ import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
-// import OrdersProgressDrawer from './OrdersProgressUpdatesGrid';
 import OrdersProgressDrawer from './OrdersProgress';
 
 const { Option } = Select;
@@ -1104,7 +1103,14 @@ class Grid extends React.Component {
   }
 
   openOrdersDrawer = () => {
-    this.setState({ openOrdersDrawer: !this.state.openOrdersDrawer })
+    const { getOrdersDetails } = this.props;
+    getOrdersDetails().then(() => {
+      this.setState({ openOrdersDrawer: true })
+    })
+  }
+
+  closeOrderDrawer = () => {
+    this.setState({ openOrdersDrawer: false })
   }
 
   render() {
@@ -1220,7 +1226,7 @@ class Grid extends React.Component {
                     type='primary'
                     onClick={this.openOrdersDrawer}
                   >
-                    Orders Progress Update
+                    Orders Details
                   </Button>
                   <Button
                     style={{ marginRight: '2px' }}
@@ -1308,7 +1314,7 @@ class Grid extends React.Component {
         <OrdersProgressDrawer
           {...this.props}
           {...this.state}
-          close={this.openOrdersDrawer}
+          close={this.closeOrderDrawer}
         />
       </div>
     );
