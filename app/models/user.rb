@@ -180,11 +180,11 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
 
-  before_update :update_auto_ordering_auth_token
   before_update :manage_mws_credentials, if: [:seller_id_changed?, :mws_access_token_changed?]
-  before_update :manage_walmart_credentials
+  before_update :manage_walmart_credentials, if: [:walmart_consumer_key_changed? , :walmart_secret_key_changed?]
   before_update :manage_walmart_informed_service
-
+  before_update :update_auto_ordering_auth_token
+  before_update :manage_walmart_credentials_for_auto_ordering, if: [:walmart_consumer_key_changed? , :walmart_secret_key_changed?]
 
   def qb_credentials
     if with_new_qb_account
@@ -779,6 +779,20 @@ class User < ApplicationRecord
         errors.add(:base, response.parsed_response["message"])
         return false
       end
+    end
+  end
+
+  def manage_walmart_credentials_for_auto_ordering
+    if auto_ordering_auth_token.present? && walmart_consumer_key.present? && walmart_secret_key.present?
+      payload = {
+        consumerKey: walmart_consumer_key,
+        secretKey: walmart_secret_key
+      }
+      headers = {
+        'Content-Type' => 'application/json',
+        'Authorization' => "Bearer #{auto_ordering_auth_token}"
+      }
+      HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
     end
   end
 
