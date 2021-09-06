@@ -180,11 +180,11 @@ class User < ApplicationRecord
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
 
-  before_update :update_auto_ordering_auth_token
   before_update :manage_mws_credentials, if: [:seller_id_changed?, :mws_access_token_changed?]
-  before_update :manage_walmart_credentials
+  before_update :manage_walmart_credentials, if: [:walmart_consumer_key_changed? , :walmart_secret_key_changed?]
   before_update :manage_walmart_informed_service
-
+  before_update :update_auto_ordering_auth_token
+  before_update :manage_walmart_credentials_for_auto_ordering, if: [:walmart_consumer_key_changed? , :walmart_secret_key_changed?]
 
   def qb_credentials
     if with_new_qb_account
@@ -369,6 +369,8 @@ class User < ApplicationRecord
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
+        hash[:total_affiliates] = affiliates.load.size
+        hash[:affiliate_manager_email] = affiliate_manager.try(:email)
       end
       if options[:set_stats]
         hash[:qb_plan] = qb_subscription&.qb_plan
@@ -383,8 +385,6 @@ class User < ApplicationRecord
         sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false, for_report: false)
         sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true, for_report: false)
         hash[:affiliates] = user_affiliates
-        hash[:total_affiliates] = user_affiliates.size
-        hash[:affiliate_manager_email] = affiliate_manager.try(:email)
         hash[:active_inventory] = seller_skus.where(status: "Active").count
         hash[:total_pos] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).count
         hash[:total_po_units] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum(:order_quantity)
@@ -782,6 +782,20 @@ class User < ApplicationRecord
     end
   end
 
+  def manage_walmart_credentials_for_auto_ordering
+    if auto_ordering_auth_token.present? && walmart_consumer_key.present? && walmart_secret_key.present?
+      payload = {
+        consumerKey: walmart_consumer_key,
+        secretKey: walmart_secret_key
+      }
+      headers = {
+        'Content-Type' => 'application/json',
+        'Authorization' => "Bearer #{auto_ordering_auth_token}"
+      }
+      HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
+    end
+  end
+
   def manage_walmart_credentials
     if walmart_consumer_key_changed? || walmart_secret_key_changed?
       if check_walmart_credentials?
@@ -849,10 +863,6 @@ class User < ApplicationRecord
 
   def is_not_special_user?
     email != "test@sales.support.com"
-  end
-
-  def walmart_credentials_present?
-    !(walmart_consumer_key.blank? && walmart_secret_key.blank?)
   end
 
   def update_crendetial_over_repricer
