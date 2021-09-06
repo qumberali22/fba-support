@@ -361,6 +361,8 @@ class User < ApplicationRecord
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
       hash[:qb_accounts] = qb_accounts
+      hash[:total_affiliates] = affiliates.load.size
+      hash[:affiliate_manager_email] = affiliate_manager.try(:email)
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -369,8 +371,6 @@ class User < ApplicationRecord
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
-        hash[:total_affiliates] = affiliates.load.size
-        hash[:affiliate_manager_email] = affiliate_manager.try(:email)
       end
       if options[:set_stats]
         hash[:qb_plan] = qb_subscription&.qb_plan
