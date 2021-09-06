@@ -361,6 +361,8 @@ class User < ApplicationRecord
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
       hash[:qb_accounts] = qb_accounts
+      hash[:total_affiliates] = affiliates.load.size
+      hash[:affiliate_manager_email] = affiliate_manager.try(:email)
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -383,8 +385,6 @@ class User < ApplicationRecord
         sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: false, for_report: false)
         sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true, for_report: false)
         hash[:affiliates] = user_affiliates
-        hash[:total_affiliates] = user_affiliates.size
-        hash[:affiliate_manager_email] = affiliate_manager.try(:email)
         hash[:active_inventory] = seller_skus.where(status: "Active").count
         hash[:total_pos] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).count
         hash[:total_po_units] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum(:order_quantity)
@@ -863,10 +863,6 @@ class User < ApplicationRecord
 
   def is_not_special_user?
     email != "test@sales.support.com"
-  end
-
-  def walmart_credentials_present?
-    !(walmart_consumer_key.blank? && walmart_secret_key.blank?)
   end
 
   def update_crendetial_over_repricer
