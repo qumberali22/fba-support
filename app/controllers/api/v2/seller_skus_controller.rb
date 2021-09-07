@@ -51,10 +51,10 @@ class Api::V2::SellerSkusController < ApplicationController
     return if params[:filters_hash].nil?
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
+    @days_of_sale = 30
     return if filters.count <= 0
 
     format_filters
-    @days_of_sale = 30
     filters.each do |filter|
       @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
