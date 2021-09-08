@@ -607,7 +607,7 @@ class SellerSku < ApplicationRecord
     elsif gating_code.include?("STRANDED")
       gating_code = "Item is Stranded"
     elsif gating_code.include?("NOT_IN_PRODUCT_CATALOG")
-      gating_code = "AMAZON.com information and API not in sync, please try again later!"
+      gating_code = "Product not exist in Catalog!"
     elsif gating_code.include?("ITEM_EXCLUDED_FROM_COMMINGLING_FOR_EXISTING_MAP")
       gating_code = "Item not eligible for Stickerless Commingled Inventory"
     elsif gating_code.include?("ITEM_WITH_NO_VALID_FC")
