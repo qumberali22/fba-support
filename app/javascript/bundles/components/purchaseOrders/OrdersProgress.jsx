@@ -10,7 +10,7 @@ class OrdersProgressGrid extends Component {
     const { close, openOrdersDrawer } = this.props
     return (
       <Drawer
-        title="Orders Summary"
+        title="Purchase Orders Summary"
         width="70%"
         style={{ marginTop: '55px' }}
         visible={openOrdersDrawer}

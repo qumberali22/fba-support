@@ -1226,7 +1226,7 @@ class Grid extends React.Component {
                     type='primary'
                     onClick={this.openOrdersDrawer}
                   >
-                    Orders Summary
+                    Purchase Orders Summary
                   </Button>
                   <Button
                     style={{ marginRight: '2px' }}
