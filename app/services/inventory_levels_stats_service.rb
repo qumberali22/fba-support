@@ -34,23 +34,12 @@ class InventoryLevelsStatsService < ApplicationService
   private
 
   def stats_by_po_status(inventroy_level_stats_on_po_status_based, stats_by_pending_status)
-    send_to_client_for_approval = stats_by_pending_status.find{|stat| stat.pending_status == "Sent"}
-    order_submitted_to_vendor = stats_by_pending_status.find{|stat| stat.pending_status == "Confirmed"}
-    pending_payment = stats_by_pending_status.find{|stat| stat.pending_status == "Payment"}
-    order_paid = stats_by_pending_status.find{|stat| stat.pending_status == "Invoice"}
-    inbound_to_amazon_fba = stats_by_pending_status.find{|stat| stat.pending_status == "Completed"}
-    order_cancelled = stats_by_pending_status.find{|stat| stat.pending_status == "Cancelled"}
-
-
-    inventroy_level_stats_on_po_status_based << { name: "Send to Client For Approval", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Order Submitted to Vendor", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Pending Payment", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Order Paid (Waiting on shipment/invoice)", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Order Pending Shipment with Vendor", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Order Shipped by Vendor (Invoice Retrieved)", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Order Pending at 3PL (Ready for Recon)", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Inbound to Amazon FBA", total_cost: 0}
-    inventroy_level_stats_on_po_status_based << { name: "Order Cancelled", total_cost: 0}
+    pending_statuses = ["Order Submitted to Vendor", "Confirmed", "Pending Payment", "Order Pending Shipment with Vendor", "Order Shipped by Vendor(Invoice Retrieved)", "Inbound to Amazon FBA", "Order Cancelled", "Sent to Client for Approval", "Order Paid (Waiting on shipment/invoice)", "Order Pending at 3PL (Ready for Recon)"]
+    pending_statuses.each do |status|
+      inventroy_level_stats_on_po_status_based << {
+        name: status,
+        total_cost: stats_by_pending_status.find{|stat| stat.pending_status == status}&.total_cost}
+    end
   end
 
   def stats_by_location(inventroy_level_stats_on_location_based, seller_skus_stats, in_reserve_waiting_stats)
