@@ -494,14 +494,27 @@ class Grid extends React.Component {
     }, {
       headerName: 'PO Status',
       field: 'pending_status',
-      width: 280,
+      width: 300,
       cellStyle: { padding: 0 },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
 
         const { value, data, node } = params;
         const { id } = data;
-        let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed', 'Cancelled'];
+        let values = [
+          'N/A',
+          'Order Submitted to Vendor',
+          'CONFIRMED',
+          'Pending Payment',
+          'Order Pending Shipment with Vendor',
+          'Order Shipped by Vendor(Invoice Retrieved)',
+          'Inbound to Amazon FBA',
+          'Order Cancelled',
+          'Sent to Client for Approval',
+          'Order Paid (Waiting on shipment/invoice)',
+          'Order Pending at 3PL (Ready for Recon)'
+        ];
+
         return (
           <Select
             backgroundColor="none"
@@ -1014,8 +1027,6 @@ class Grid extends React.Component {
       getPendingPoIndices
     } = this.props;
 
-    console.log({ status })
-
     setPoStatusFilter(status);
     setPageNumber(1);
     getPendingPoIndices();
@@ -1187,7 +1198,7 @@ class Grid extends React.Component {
                 getPopupContainer={trigger => trigger.parentNode}
                 allowClear
                 optionFilterProp="children"
-                style={{ width: "180px", marginRight: 5 }}
+                style={{ width: "220px", marginRight: 5 }}
                 placeholder="Select PO Status"
                 onChange={this.selectPoStatus}
               >
