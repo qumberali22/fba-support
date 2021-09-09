@@ -1014,6 +1014,8 @@ class Grid extends React.Component {
       getPendingPoIndices
     } = this.props;
 
+    console.log({ status })
+
     setPoStatusFilter(status);
     setPageNumber(1);
     getPendingPoIndices();
@@ -1185,7 +1187,7 @@ class Grid extends React.Component {
                 getPopupContainer={trigger => trigger.parentNode}
                 allowClear
                 optionFilterProp="children"
-                style={{ width: "145px", marginRight: 5 }}
+                style={{ width: "180px", marginRight: 5 }}
                 placeholder="Select PO Status"
                 onChange={this.selectPoStatus}
               >

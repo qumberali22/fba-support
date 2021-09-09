@@ -25,7 +25,7 @@ class Grid extends Component {
                   />
                 </div>
                 <div style={{ minWidth: '395px' }}> {item.name} </div>
-                <div style={{ minWidth: '250px' }}>
+                <div style={{ minWidth: '70px' }}>
                   ${item.total_cost}
                 </div>
               </div>

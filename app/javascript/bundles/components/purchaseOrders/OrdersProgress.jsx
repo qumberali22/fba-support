@@ -11,7 +11,7 @@ class OrdersProgressGrid extends Component {
     return (
       <Drawer
         title="Purchase Orders Summary"
-        width="70%"
+        width="80%"
         style={{ marginTop: '55px' }}
         visible={openOrdersDrawer}
         onClose={close}
