@@ -169,3 +169,7 @@ export const getReasonSuggestions = () => (dispatch) => {
 export const keywordFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
 }
+
+export const setListingToggleValue = (val) => (dispatch) => {
+  dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
+}

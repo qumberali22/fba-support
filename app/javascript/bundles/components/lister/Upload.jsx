@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -100,12 +100,19 @@ class UploadForm extends React.Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    const { form, submitWalkmartFile, setFetching } = this.props;
+    const { form, submitWalkmartFile, setFetching, is_listing } = this.props;
     form.validateFieldsAndScroll((err, values) => {
-      if (!err) {
-        const { fileData } = this.state;
+      // if (!err && is_listing) {
+      const { fileData } = this.state;
+      let dataToBeUploaded;
 
-        const dataToBeUploaded = fileData.map((data) => {
+      if (!is_listing) {
+        dataToBeUploaded = fileData.map((data) => {
+          let value = Object.keys(data)
+          return data[`${value[0]}`];
+        });
+      } else if (!err) {
+        dataToBeUploaded = fileData.map((data) => {
           const formattedObject = {};
           Object.entries(values).forEach(([key, value]) => {
             const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
@@ -116,34 +123,42 @@ class UploadForm extends React.Component {
 
           return formattedObject;
         });
-
-        const filename = this.constructFileName();
-
-        setFetching({ fetching: true });
-        upload({
-          name: filename,
-          json: dataToBeUploaded,
-          url: '/api/v2/file_uploads/presigned_url_for_lister',
-          onSuccess: ({ url }) => {
-            submitWalkmartFile({ url }).then(({ isSuccess }) => {
-              if (!isSuccess) return;
-              this.clearFieldsAndFileData();
-            })
-          },
-          onError: (data) => {
-            setFetching({ fetching: false })
-          }
+      } else {
+        notification.error({
+          message: 'UPLOAD FILE',
+          description: 'File Cannot Be Uploaded',
+          top: 65
         });
-
-        if (error) {
-          notification.error({
-            message: 'Upload File',
-            description: error,
-            top: 65
-          });
-          return;
-        }
+        return;
       }
+
+      const filename = this.constructFileName();
+
+      setFetching({ fetching: true });
+      upload({
+        name: filename,
+        json: dataToBeUploaded,
+        url: '/api/v2/file_uploads/presigned_url_for_lister',
+        onSuccess: ({ url }) => {
+          submitWalkmartFile({ url }).then(({ isSuccess }) => {
+            if (!isSuccess) return;
+            this.clearFieldsAndFileData();
+          })
+        },
+        onError: (data) => {
+          setFetching({ fetching: false })
+        }
+      });
+
+      if (error) {
+        notification.error({
+          message: 'Upload File',
+          description: error,
+          top: 65
+        });
+        return;
+      }
+      // }
     });
   }
 
@@ -362,7 +377,7 @@ class UploadForm extends React.Component {
   }, 500)
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type } = this.state;
@@ -405,57 +420,68 @@ class UploadForm extends React.Component {
                         <Icon type='download' /> Download Sample File
                       </Button>
                     </div>
+                    <Switch
+                      checkedChildren="Listing"
+                      unCheckedChildren="Retire"
+                      defaultChecked={is_listing}
+                      style={{ float: 'right', marginTop: '-3rem' }}
+                      onChange={(val) => setListingToggleValue(val)}
+                    />
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
-                      <Row>
-                        <Col span={12}>
-                          <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
-                          <Form.Item style={{ width: '95%' }}>
-                            {getFieldDecorator('sourceUrl', {
-                              rules: [
-                                {
-                                  required: true,
-                                  message: 'Please select source URL',
-                                }
-                              ]
-                            })(
-                              <Select
-                                style={{ width: '100%' }}
-                                getPopupContainer={trigger => trigger.parentNode}
-                                allowClear
-                                showSearch
-                                optionFilterProp='children'
-                                onChange={(columnName) => this.selectIdentifier(columnName, 'sourceUrl')}>
-                                {columnOptions}
-                              </Select>
-                            )}
-                          </Form.Item>
-                        </Col>
+                      {is_listing &&
 
-                        <Col span={12}>
-                          <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
-                          <Form.Item style={{ width: '95%' }}>
-                            {getFieldDecorator('destinationUrl', {
-                              rules: [
-                                {
-                                  required: true,
-                                  message: 'Please select destination URL',
-                                },
-                              ]
-                            })(
-                              <Select
-                                allowClear
-                                getPopupContainer={trigger => trigger.parentNode}
-                                showSearch
-                                optionFilterProp='children'
-                                onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
-                                {columnOptions}
-                              </Select>
-                            )}
-                          </Form.Item>
-                        </Col>
-                      </Row>
+                        <Row>
+                          <Col span={12}>
+                            <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
+                            <Form.Item style={{ width: '95%' }}>
+                              {getFieldDecorator('sourceUrl', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select source URL',
+                                  }
+                                ]
+                              })(
+                                <Select
+                                  style={{ width: '100%' }}
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  allowClear
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'sourceUrl')}>
+                                  {columnOptions}
+                                </Select>
+                              )}
+                            </Form.Item>
+                          </Col>
+
+                          <Col span={12}>
+                            <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
+                            <Form.Item style={{ width: '95%' }}>
+                              {getFieldDecorator('destinationUrl', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select destination URL',
+                                  },
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
+                                  {columnOptions}
+                                </Select>
+                              )}
+                            </Form.Item>
+                          </Col>
+                        </Row>
+
+                      }
                       <div style={{ textAlign: 'center' }}>
                         <Form.Item>
                           <Button
