@@ -30,7 +30,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
     total_records = @users.count
     render json: {
-      users: @users.page(params[:page] || 1).per(params[:per_page] || 10).as_json({affiliates: true}),
+      users: @users.page(params[:page] || 1).per(params[:per_page] || 10),
       roles: Role.all,
       affiliate_managers: User.affiliate_manager_information,
       total_records: total_records
