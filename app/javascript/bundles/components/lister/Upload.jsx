@@ -102,16 +102,11 @@ class UploadForm extends React.Component {
     e.preventDefault();
     const { form, submitWalkmartFile, setFetching, is_listing } = this.props;
     form.validateFieldsAndScroll((err, values) => {
-      // if (!err && is_listing) {
-      const { fileData } = this.state;
-      let dataToBeUploaded;
+      if (!err) {
+        const { fileData } = this.state;
+        let dataToBeUploaded;
 
-      if (!is_listing) {
-        dataToBeUploaded = fileData.map((data) => {
-          let value = Object.keys(data)
-          return data[`${value[0]}`];
-        });
-      } else if (!err) {
+        // if (!is_listing) {
         dataToBeUploaded = fileData.map((data) => {
           const formattedObject = {};
           Object.entries(values).forEach(([key, value]) => {
@@ -120,45 +115,47 @@ class UploadForm extends React.Component {
               formattedObject[key] = csvValue;
             }
           });
-
           return formattedObject;
         });
-      } else {
-        notification.error({
-          message: 'UPLOAD FILE',
-          description: 'File Cannot Be Uploaded',
-          top: 65
+        // dataToBeUploaded = fileData.map((data) => {
+        //   const formattedObject = {};
+        //   Object.entries(values).forEach(([key, value]) => {
+        //     const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
+        //     if (value == csvKey) {
+        //       formattedObject[key] = csvValue;
+        //     }
+        //   });
+
+        //   return formattedObject;
+        // });
+
+        const filename = this.constructFileName();
+
+        setFetching({ fetching: true });
+        upload({
+          name: filename,
+          json: dataToBeUploaded,
+          url: '/api/v2/file_uploads/presigned_url_for_lister',
+          onSuccess: ({ url }) => {
+            submitWalkmartFile({ url }).then(({ isSuccess }) => {
+              if (!isSuccess) return;
+              this.clearFieldsAndFileData();
+            })
+          },
+          onError: (data) => {
+            setFetching({ fetching: false })
+          }
         });
-        return;
-      }
 
-      const filename = this.constructFileName();
-
-      setFetching({ fetching: true });
-      upload({
-        name: filename,
-        json: dataToBeUploaded,
-        url: '/api/v2/file_uploads/presigned_url_for_lister',
-        onSuccess: ({ url }) => {
-          submitWalkmartFile({ url }).then(({ isSuccess }) => {
-            if (!isSuccess) return;
-            this.clearFieldsAndFileData();
-          })
-        },
-        onError: (data) => {
-          setFetching({ fetching: false })
+        if (error) {
+          notification.error({
+            message: 'Upload File',
+            description: error,
+            top: 65
+          });
+          return;
         }
-      });
-
-      if (error) {
-        notification.error({
-          message: 'Upload File',
-          description: error,
-          top: 65
-        });
-        return;
       }
-      // }
     });
   }
 
@@ -186,12 +183,33 @@ class UploadForm extends React.Component {
   };
 
   downloadSampleFile = () => {
-    const sampleList = [
-      { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
-    ];
+    const { is_listing } = this.props;
+    let sampleList, headers;
+    if (is_listing) {
+      sampleList = [
+        { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
+      ];
 
-    const headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
-
+      headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
+    } else {
+      sampleList = [
+        {
+          sku: 'SKU_WM_123_TEST'
+        },
+        {
+          sku: 'SKU_WM_1234_TEST'
+        },
+        {
+          sku: 'SKU_WM_12345_TEST'
+        },
+        {
+          sku: 'SKU_WM_123456_TEST'
+        },
+      ];
+      headers = {
+        sku: 'sku'
+      }
+    }
     downloadCsv(sampleList, headers, 'sample_lister_file.csv');
   };
 
@@ -430,8 +448,7 @@ class UploadForm extends React.Component {
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
-                      {is_listing &&
-
+                      {is_listing ?
                         <Row>
                           <Col span={12}>
                             <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
@@ -480,7 +497,33 @@ class UploadForm extends React.Component {
                             </Form.Item>
                           </Col>
                         </Row>
-
+                        :
+                        <Col span={24}>
+                          {/* <h5>Choose the Field<span style={{ color: 'red' }}>*</span></h5> */}
+                          <Form.Item style={{ width: '100%' }}>
+                            {
+                              getFieldDecorator('sku', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please Select the Retire Field'
+                                  }
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'retireField')}
+                                  placeholder="Select the Sku Field"
+                                >
+                                  {columnOptions}
+                                </Select>
+                              )
+                            }
+                          </Form.Item>
+                        </Col>
                       }
                       <div style={{ textAlign: 'center' }}>
                         <Form.Item>
