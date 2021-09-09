@@ -2,7 +2,7 @@
 
 # Miscellaneous Charge API V2
 class Api::V2::MiscellaneousChargesController < ActionController::API
-  # before_action :authenticate_user!
+  before_action :authenticate_user!
   impersonates :user
 
   def index

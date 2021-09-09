@@ -10,6 +10,10 @@ const MiscellaneousExpenses = (props) => {
 
   const [openExpenseModal, setOpenExpenseModal] = useState(false);
 
+  useEffect(() => {
+    props.getMiscellaneousExpenses();
+  }, [])
+
   const gridReady = (params) => {
     window.grid = params;
     // this.gridApi = params.api;
@@ -61,59 +65,58 @@ const MiscellaneousExpenses = (props) => {
         return (value || 'N/A');
       }
     }, {
-      headerName: 'Created At',
-      field: 'created_at',
+      headerName: 'Charged At',
+      field: 'charged_at',
       width: 250,
       sortable: false,
       cellRenderer: ({ value }) => {
-        return (value || 'N/A');
+        if (value) {
+          return moment(value).format('MMM, DD YYYY hh:mm:ss')
+        }
+        return 'N/A';
       }
     }
   ];
 
   return (
-    <div style={{height: '100%'}}>
+    <>
       <PageHeader
         ghost={false}
-        style={{height: '54px'}}
         title="Miscellaneous Expenses"
         extra={[
           <Button key="1" type="primary" onClick={() => setOpenExpenseModal(true)}>Add Expenses</Button>,
         ]}
       >
       </PageHeader>
-      <h1>HEllo World</h1>
-      <div style={{height: 'calc(100% - 54px)'}}>
-        <Spin spinning={false} tip="Loading ....">
-          <div className='ag-theme-balham' style={{ height: '100%' }}>
-            <AgGridReact
-              reactNext={true} //
-              onGridReady={gridReady} //
-              rowSelection='multiple'
-              deltaRowDataMode={false} //
-              animateRows={true}
-              columnDefs={columnDefinitions}
-              rowData={products}
-              rowHeight={30}
-              enableCellTextSelection={true}
-              getRowNodeId={({ id }) => id} //
-              pagination={false} //
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-            />
-          </div>
+      <Spin spinning={false} tip="Loading ...">
+        <div className='ag-theme-balham' style={{ height: '100%' }}>
+          <AgGridReact
+            reactNext={true} //
+            onGridReady={gridReady} //
+            rowSelection='multiple'
+            deltaRowDataMode={false} //
+            animateRows={true}
+            columnDefs={columnDefinitions}
+            rowData={props.miscellaneous_charges}
+            rowHeight={30}
+            enableCellTextSelection={true}
+            getRowNodeId={({ id }) => id} //
+            pagination={false} //
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+          />
+        </div>
 
-         </Spin> 
-
-      </div>
+      </Spin>
 
       <ExpenseModal 
         openExpenseModal={openExpenseModal}
         closeExpenseModal={() => setOpenExpenseModal(false)}
+        {...props}
       />
 
-    </div>
+    </>
   )
 }
 

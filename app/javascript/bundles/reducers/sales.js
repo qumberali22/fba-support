@@ -14,7 +14,8 @@ const initialState = {
   },
   combined_data: {},
   graph_data: {},
-  skus_without_cost: 0
+  skus_without_cost: 0,
+  miscellaneous_charges: []
 };
 
 const sales = (state = initialState, action) => {
@@ -104,6 +105,20 @@ const sales = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      };
+    }
+
+
+
+    case 'POST_MISCELLANEOUS_CHARGE_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_MISCELLANEOUS_CHARGES_SUCCESS': {
+      return {
+        ...state,
+        miscellaneous_charges: action.payload
       };
     }
 

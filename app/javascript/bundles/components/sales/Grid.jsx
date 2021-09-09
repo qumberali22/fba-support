@@ -14,7 +14,7 @@ function OuterGrid(props) {
           <SalesAnalysisGrid {...props}/>
         </TabPane>
         <TabPane tab="Miscellaneous Expenses" key="2">
-          <MiscellaneousExpensesGrid />
+          <MiscellaneousExpensesGrid {...props}/>
         </TabPane>
       </Tabs>
         </div>
