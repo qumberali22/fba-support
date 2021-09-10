@@ -34,11 +34,11 @@ const ExpenseModal = ({
                     channel
                 })
                     .then(({ success, message }) => {
-                        alert('Successfully Created');
                         getMiscellaneousExpenses();
                     }).catch((err) => {
                         alert('Error    !!!!!!');
                     });
+                closeExpenseModal();
             } else {
                 console.log({ err })
             }

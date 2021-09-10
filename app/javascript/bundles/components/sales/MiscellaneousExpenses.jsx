@@ -6,9 +6,14 @@ import { AgGridColumn, AgGridReact } from 'ag-grid-react';
 
 import ExpenseModal from './ExpenseModal';
 
+
+let gridApi, columnApi;
 const MiscellaneousExpenses = (props) => {
 
   const [openExpenseModal, setOpenExpenseModal] = useState(false);
+
+  let pagination = {};
+  const total_records = 0;
 
   useEffect(() => {
     props.getMiscellaneousExpenses();
@@ -16,8 +21,8 @@ const MiscellaneousExpenses = (props) => {
 
   const gridReady = (params) => {
     window.grid = params;
-    // this.gridApi = params.api;
-    // this.columnApi = params.columnApi;
+    gridApi = params.api;
+    columnApi = params.columnApi;
   }
 
   const products = [
@@ -45,21 +50,21 @@ const MiscellaneousExpenses = (props) => {
     {
       headerName: 'Amount',
       field: 'amount',
-      width: 250,
+      width: 150,
       sortable: false,
-      pinned: 'left',
+      // pinned: 'left',
       cellRenderer: ({ value }) => {
         return (value || 'N/A');
       }
     }, {
       headerName: 'Description',
       field: 'description',
-      width: 350,
+      width: 180,
       sortable: false,
     }, {
       headerName: 'Channel',
       field: 'channel',
-      width: 250,
+      width: 160,
       sortable: false,
       cellRenderer: ({ value }) => {
         return (value || 'N/A');
@@ -67,7 +72,7 @@ const MiscellaneousExpenses = (props) => {
     }, {
       headerName: 'Charged At',
       field: 'charged_at',
-      width: 250,
+      width: 170,
       sortable: false,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -77,40 +82,70 @@ const MiscellaneousExpenses = (props) => {
       }
     }
   ];
+  
+  const refreshGrid = () => {
+
+  };
 
   return (
     <>
       <PageHeader
         ghost={false}
+        style={{height: '54px'}}
         title="Miscellaneous Expenses"
         extra={[
           <Button key="1" type="primary" onClick={() => setOpenExpenseModal(true)}>Add Expenses</Button>,
         ]}
       >
       </PageHeader>
-      <Spin spinning={false} tip="Loading ...">
-        <div className='ag-theme-balham' style={{ height: '100%' }}>
-          <AgGridReact
-            reactNext={true} //
-            onGridReady={gridReady} //
-            rowSelection='multiple'
-            deltaRowDataMode={false} //
-            animateRows={true}
-            columnDefs={columnDefinitions}
-            rowData={props.miscellaneous_charges}
-            rowHeight={30}
-            enableCellTextSelection={true}
-            getRowNodeId={({ id }) => id} //
-            pagination={false} //
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-          />
-        </div>
+      <div style={{ height: 'calc(100% - 152px)' }}>
+        <Spin spinning={props.miscellaneous_charges.fetchingMiscellaneousChargesData} tip="Loading ...">
+          <div className='ag-theme-balham' style={{ height: '100%' }}>
+            <AgGridReact
+              reactNext={true} //
+              onGridReady={gridReady} //
+              rowSelection='multiple'
+              deltaRowDataMode={false} //
+              animateRows={true}
+              columnDefs={columnDefinitions}
+              rowData={props.miscellaneous_charges.miscellaneous_charges_data}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => id} //
+              pagination={false} //
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+            />
+          </div>
+        </Spin>
 
-      </Spin>
+          <div style={{ marginTop: '5px', height: '20px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.pageNumber || 1}
+                  defaultPageSize={pagination.pageSize || 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  // onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total_records}
+                  // onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={refreshGrid} key="2" type="primary" icon="reload"></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+      </div>
 
-      <ExpenseModal 
+      <ExpenseModal
         openExpenseModal={openExpenseModal}
         closeExpenseModal={() => setOpenExpenseModal(false)}
         {...props}

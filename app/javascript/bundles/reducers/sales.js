@@ -15,7 +15,14 @@ const initialState = {
   combined_data: {},
   graph_data: {},
   skus_without_cost: 0,
-  miscellaneous_charges: []
+  miscellaneous_charges : {
+    fetchingMiscellaneousChargesData: false,
+    pagination: {
+      pageNumber: 1,
+      pageSize: 25
+    },
+    miscellaneous_charges_data: []
+  },
 };
 
 const sales = (state = initialState, action) => {
@@ -115,10 +122,27 @@ const sales = (state = initialState, action) => {
         ...state
       };
     }
-    case 'GET_MISCELLANEOUS_CHARGES_SUCCESS': {
+
+    case 'GET_MISCELLANEOUS_CHARGES_REQUEST': {
       return {
         ...state,
-        miscellaneous_charges: action.payload
+        miscellaneous_charges: {
+          ...state.miscellaneous_charges,
+          fetchingMiscellaneousChargesData: true
+        }
+      }
+    }
+    case 'GET_MISCELLANEOUS_CHARGES_SUCCESS':
+    case 'GET_MISCELLANEOUS_CHARGES_FAILED': {
+      console.log({some: action.payload})      
+      return {
+        ...state,
+        miscellaneous_charges: {
+          ...state.miscellaneous_charges,
+          ...action.payload,
+          fetchingMiscellaneousChargesData: false
+          // miscellaneous_charges_data: action.payload
+        }
       };
     }
 

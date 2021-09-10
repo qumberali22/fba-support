@@ -179,48 +179,59 @@ export const getExportSales = ({ startDate, endDate, withoutPagination }) => (di
 
 // *** Miscellaneous Expenses ***
 export const createMiscellaneousExpense = ({ description, amount, charged_at, channel }) => (dispatch, getState) => {
-    return axios({
-      method: 'post',
-      url: '/api/v2/miscellaneous_charges',
-      params: {
-        miscellaneous_charge: {
-          description, 
-          amount, 
-          charged_at, 
-          channel
-        }
+  return axios({
+    method: 'post',
+    url: '/api/v2/miscellaneous_charges',
+    params: {
+      miscellaneous_charge: {
+        description,
+        amount,
+        charged_at,
+        channel
       }
-    })
-      .then(({ data }) => {
-        const { success, message } = data || {};
-        dispatch({ type: 'POST_MISCELLANEOUS_CHARGE_SUCCESS' });
-        return { success, message };
-      })
-      .catch((error) => {
-        const { response } = error || {};
-        const { data } = response || {};
-        const { message } = data || {};
-  
-        notification.error({
-          message: 'Somwthing went wrong !!',
-          description: message || error.message,
-          top: 65
-        });
-  
-        return { error };
+    }
+  })
+    .then(({ data }) => {
+      const { success, message } = data || {};
+      dispatch({ type: 'POST_MISCELLANEOUS_CHARGE_SUCCESS' });
+
+      notification.success({
+        message: 'Successfully Created !!',
+        description: message || '',
+        top: 65
       });
+
+      return { success, message };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Somwthing went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+
+      return { error };
+    });
 }
 
 export const getMiscellaneousExpenses = () => (dispatch, getState) => {
-  
+
+  dispatch({type: 'GET_MISCELLANEOUS_CHARGES_REQUEST'})
+
+  // setTimeout(() => {
+
     return axios({
       method: 'get',
       url: '/api/v2/miscellaneous_charges',
     })
       .then(({ data }) => {
-        const { success, miscellaneous_charge_list } = data || {};
-        console.log({data});
-        dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS', payload: miscellaneous_charge_list });
+        const { success, miscellaneous_charges } = data || {};
+        console.log({ data });
+        dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS', payload: {miscellaneous_charges_data: miscellaneous_charges} });
         return { success };
       })
       .catch((error) => {
@@ -233,9 +244,73 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
           description: message || error.message,
           top: 65
         });
-  
+        dispatch({type: 'GET_MISCELLANEOUS_CHARGES_FAILED'})
         return { error };
       });
+  // }, 2000)
+
+}
+
+export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/miscellaneous_charges/${id}`,
+  })
+    .then(({ data }) => {
+      const { success, message } = data || {};
+      console.log({ data });
+      dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGES_SUCCESS' });
+      return { success };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Something went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+
+      return { error };
+    });
+}
+
+export const updateMiscellaneousExpense = ({ description, amount, charged_at, channel, id }) => (dispatch, getState) => {
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/miscellaneous_charges/${id}`,
+    params: {
+      miscellaneous_charge: {
+        description,
+        amount,
+        charged_at,
+        channel
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { success, message } = data || {};
+      console.log({ data });
+      dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGES_SUCCESS' });
+      return { success };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Something went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+
+      return { error };
+    });
 }
 
 
