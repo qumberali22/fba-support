@@ -7,7 +7,9 @@ class Api::V2::MiscellaneousChargesController < ActionController::API
 
   def index
     miscellaneous_charges = current_user.miscellaneous_charges
-    render json: { success: true, miscellaneous_charges: miscellaneous_charges, miscellaneous_charges_count: miscellaneous_charges.count }
+    render json: { success: true, miscellaneous_charges: miscellaneous_charges.page(params[:page_number] || 1)
+                                                                              .per(params[:per_page] || 10),
+                   miscellaneous_charges_count: miscellaneous_charges.count }
   end
 
   def update
