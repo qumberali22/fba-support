@@ -85,6 +85,7 @@
 #  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
 #  unverified_order_items_count     :integer          default(0)
+#  informed_marketplace_key         :string(255)
 #
 # Indexes
 #
@@ -827,17 +828,18 @@ class User < ApplicationRecord
   end
 
   def manage_walmart_informed_service
-    if informed_marketplace_id_changed? || informed_api_key_flag_changed?
+    if informed_marketplace_id_changed? || informed_api_key_flag_changed? || informed_marketplace_key_changed?
       payload = {
         user_id: id,
         informed_marketplace_id: informed_marketplace_id,
+        informed_marketplace_key: informed_marketplace_key,
         enabled: informed_api_key_flag
       }
       response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/informed/update_informed_api", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
       if response.parsed_response["success"]
         return true
       else
-        update_columns(informed_marketplace_id: nil, informed_api_key_flag: false)
+        update_columns(informed_marketplace_id: nil, informed_marketplace_key: nil, informed_api_key_flag: false)
         throw :abort
       end
     end
