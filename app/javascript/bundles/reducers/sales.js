@@ -15,13 +15,14 @@ const initialState = {
   combined_data: {},
   graph_data: {},
   skus_without_cost: 0,
-  miscellaneous_charges : {
+  miscellaneous_charges: {
     fetchingMiscellaneousChargesData: false,
     pagination: {
       pageNumber: 1,
       pageSize: 25
     },
-    miscellaneous_charges_data: []
+    miscellaneous_charges_data: [],
+    miscellaneous_charges_count: 0,
   },
 };
 
@@ -71,7 +72,7 @@ const sales = (state = initialState, action) => {
       };
     }
     case 'GET_SALES_SUCCESS': {
-      const {total_records, products} = action.payload;
+      const { total_records, products } = action.payload;
       return {
         ...state,
         fetchingForGrid: false,
@@ -115,8 +116,15 @@ const sales = (state = initialState, action) => {
       };
     }
 
-
-
+    // miscellaneous_charges : {
+    //   fetchingMiscellaneousChargesData: false,
+    //   pagination: {
+    //     pageNumber: 1,
+    //     pageSize: 25
+    //   },
+    //   miscellaneous_charges_data: [],
+    //   miscellaneous_charges_count: 0,
+    // },
     case 'POST_MISCELLANEOUS_CHARGE_SUCCESS': {
       return {
         ...state
@@ -134,7 +142,7 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_MISCELLANEOUS_CHARGES_SUCCESS':
     case 'GET_MISCELLANEOUS_CHARGES_FAILED': {
-      console.log({some: action.payload})      
+      console.log({ some: action.payload })
       return {
         ...state,
         miscellaneous_charges: {
@@ -145,6 +153,21 @@ const sales = (state = initialState, action) => {
         }
       };
     }
+
+    case 'SET_PAGE_NUMBER_MISCELLAN_EXP':
+    case 'SET_PAGE_SIZE_MISCELLAN_EXP': {
+      return {
+        ...state,
+        miscellaneous_charges: {
+          ...state.miscellaneous_charges,
+          pagination: {
+            ...state.miscellaneous_charges.pagination,
+            ...action.payload
+          }
+        }
+      }
+    }
+
 
     default:
       return state;

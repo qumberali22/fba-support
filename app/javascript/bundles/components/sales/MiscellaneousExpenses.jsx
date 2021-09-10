@@ -12,8 +12,20 @@ const MiscellaneousExpenses = (props) => {
 
   const [openExpenseModal, setOpenExpenseModal] = useState(false);
 
+  const onPageSizeChange = (current, pageSize) => {
+    props.setPageSizeForMiscellanExp(pageSize);
+    props.getMiscellaneousExpenses();
+    console.log(pageSize);
+  };
+
+  const onPageChange = (pageNum) => {
+    props.setPageNumberForMiscellanExp(pageNum);
+    props.getMiscellaneousExpenses();
+    console.log(pageNum);
+  };
+
   let pagination = {};
-  const total_records = 0;
+  const total_records = props.miscellaneous_charges.miscellaneous_charges_count;
 
   useEffect(() => {
     props.getMiscellaneousExpenses();
@@ -129,10 +141,10 @@ const MiscellaneousExpenses = (props) => {
                   defaultPageSize={pagination.pageSize || 25}
                   pageSizeOptions={['25', '50', '100']}
                   showSizeChanger
-                  // onShowSizeChange={this.onPageSizeChange}
+                  onShowSizeChange={onPageSizeChange}
                   showQuickJumper
                   total={total_records}
-                  // onChange={this.onPageChange}
+                  onChange={onPageChange}
                   showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
                 />
               </Col>

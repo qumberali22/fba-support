@@ -220,35 +220,54 @@ export const createMiscellaneousExpense = ({ description, amount, charged_at, ch
 
 export const getMiscellaneousExpenses = () => (dispatch, getState) => {
 
-  dispatch({type: 'GET_MISCELLANEOUS_CHARGES_REQUEST'})
+  dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_REQUEST' })
+  const { pageSize, pageNumber } = getState().sales.miscellaneous_charges.pagination;
 
   // setTimeout(() => {
 
-    return axios({
-      method: 'get',
-      url: '/api/v2/miscellaneous_charges',
-    })
-      .then(({ data }) => {
-        const { success, miscellaneous_charges } = data || {};
-        console.log({ data });
-        dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS', payload: {miscellaneous_charges_data: miscellaneous_charges} });
-        return { success };
-      })
-      .catch((error) => {
-        const { response } = error || {};
-        const { data } = response || {};
-        const { message } = data || {};
-  
-        notification.error({
-          message: 'Something went wrong !!',
-          description: message || error.message,
-          top: 65
-        });
-        dispatch({type: 'GET_MISCELLANEOUS_CHARGES_FAILED'})
-        return { error };
+  return axios({
+    method: 'get',
+    url: '/api/v2/miscellaneous_charges',
+    params: {
+      per_page: pageSize || 25,
+      page_number: pageNumber || 1
+    }
+  })
+    .then(({ data }) => {
+      const { success, miscellaneous_charges, miscellaneous_charges_count } = data || {};
+      console.log({ data });
+      dispatch({
+        type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS',
+        payload: { 
+          miscellaneous_charges_data: miscellaneous_charges,
+          miscellaneous_charges_count: miscellaneous_charges_count,
+        }
       });
+      return { success };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Something went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_FAILED' })
+      return { error };
+    });
   // }, 2000)
 
+}
+
+export const setPageNumberForMiscellanExp = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_NUMBER_MISCELLAN_EXP', payload: { pageNumber } });
+}
+
+export const setPageSizeForMiscellanExp = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_SIZE_MISCELLAN_EXP', payload: { pageSize } });
 }
 
 export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
@@ -260,7 +279,7 @@ export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
     .then(({ data }) => {
       const { success, message } = data || {};
       console.log({ data });
-      dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGES_SUCCESS' });
+      dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS' });
       return { success };
     })
     .catch((error) => {
@@ -295,7 +314,7 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
     .then(({ data }) => {
       const { success, message } = data || {};
       console.log({ data });
-      dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGES_SUCCESS' });
+      dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS' });
       return { success };
     })
     .catch((error) => {
