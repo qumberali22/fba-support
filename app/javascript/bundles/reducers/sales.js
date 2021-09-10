@@ -116,19 +116,22 @@ const sales = (state = initialState, action) => {
       };
     }
 
-    // miscellaneous_charges : {
-    //   fetchingMiscellaneousChargesData: false,
-    //   pagination: {
-    //     pageNumber: 1,
-    //     pageSize: 25
-    //   },
-    //   miscellaneous_charges_data: [],
-    //   miscellaneous_charges_count: 0,
-    // },
     case 'POST_MISCELLANEOUS_CHARGE_SUCCESS': {
       return {
         ...state
       };
+    }
+
+    case 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS': {
+      return {
+        ...state
+      }
+    }
+
+    case 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS': {
+      return {
+        ...state
+      }
     }
 
     case 'GET_MISCELLANEOUS_CHARGES_REQUEST': {
@@ -142,14 +145,12 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_MISCELLANEOUS_CHARGES_SUCCESS':
     case 'GET_MISCELLANEOUS_CHARGES_FAILED': {
-      console.log({ some: action.payload })
       return {
         ...state,
         miscellaneous_charges: {
           ...state.miscellaneous_charges,
           ...action.payload,
           fetchingMiscellaneousChargesData: false
-          // miscellaneous_charges_data: action.payload
         }
       };
     }

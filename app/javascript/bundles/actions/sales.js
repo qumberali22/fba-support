@@ -177,7 +177,6 @@ export const getExportSales = ({ startDate, endDate, withoutPagination }) => (di
 };
 
 
-// *** Miscellaneous Expenses ***
 export const createMiscellaneousExpense = ({ description, amount, charged_at, channel }) => (dispatch, getState) => {
   return axios({
     method: 'post',
@@ -223,8 +222,6 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
   dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_REQUEST' })
   const { pageSize, pageNumber } = getState().sales.miscellaneous_charges.pagination;
 
-  // setTimeout(() => {
-
   return axios({
     method: 'get',
     url: '/api/v2/miscellaneous_charges',
@@ -235,7 +232,6 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
   })
     .then(({ data }) => {
       const { success, miscellaneous_charges, miscellaneous_charges_count } = data || {};
-      console.log({ data });
       dispatch({
         type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS',
         payload: { 
@@ -258,8 +254,6 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
       dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_FAILED' })
       return { error };
     });
-  // }, 2000)
-
 }
 
 export const setPageNumberForMiscellanExp = (pageNumber) => (dispatch) => {
@@ -278,9 +272,15 @@ export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
   })
     .then(({ data }) => {
       const { success, message } = data || {};
-      console.log({ data });
       dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS' });
-      return { success };
+
+      notification.success({
+        message: 'Successfully Deleted !!',
+        description: message || '',
+        top: 65
+      });
+
+      return { success, message };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -313,8 +313,14 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
   })
     .then(({ data }) => {
       const { success, message } = data || {};
-      console.log({ data });
       dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS' });
+
+      notification.success({
+        message: 'Successfully Updated !!',
+        description: message || '',
+        top: 65
+      });
+
       return { success };
     })
     .catch((error) => {
@@ -331,5 +337,4 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
       return { error };
     });
 }
-
 

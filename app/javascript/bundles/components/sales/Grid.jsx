@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react'
+import React from 'react'
 import { Tabs } from 'antd';
 const { TabPane } = Tabs;
 
@@ -7,18 +7,16 @@ import MiscellaneousExpensesGrid from './MiscellaneousExpenses';
 
 function OuterGrid(props) {
   return (
-    // <Fragment>
-      <div style={{height: '100%'}}>
+    <div style={{ height: '100%' }}>
       <Tabs defaultActiveKey="1">
         <TabPane tab="Sales Analysis" key="1">
-          <SalesAnalysisGrid {...props}/>
+          <SalesAnalysisGrid {...props} />
         </TabPane>
         <TabPane tab="Miscellaneous Expenses" key="2">
-          <MiscellaneousExpensesGrid {...props}/>
+          <MiscellaneousExpensesGrid {...props} />
         </TabPane>
       </Tabs>
-        </div>
-    // </Fragment>
+    </div>
   )
 }
 

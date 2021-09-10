@@ -3,8 +3,6 @@ import React, { Fragment } from 'react';
 import { consoleReplay } from 'react-on-rails/node_package/lib/buildConsoleReplay';
 const { Option } = Select;
 
-// import { createMiscellaneousExpense } from '../../actions/sales';
-
 const ExpenseModal = ({
     openExpenseModal,
     closeExpenseModal,
@@ -36,11 +34,12 @@ const ExpenseModal = ({
                     .then(({ success, message }) => {
                         getMiscellaneousExpenses();
                     }).catch((err) => {
-                        alert('Error    !!!!!!');
+                        notification.error({
+                            message: "Something went wrong !!",
+                            top: 65,
+                          });
                     });
                 closeExpenseModal();
-            } else {
-                console.log({ err })
             }
         })
     };
@@ -56,22 +55,18 @@ const ExpenseModal = ({
 
             okText='Add'
             onOk={AddMiscellaneousExpense}
-            cancelText="Cancel"
+            cancelText='Cancel'
             onCancel={closeExpenseModal}
         >
             <Fragment>
                 <Form>
                     <Form.Item>
-                        {getFieldDecorator('amount', {
+                        {getFieldDecorator('charged_at', {
                             rules: [
-                                { required: true, message: 'Enter Amount' },
-                                { validator: validateAmount }
+                                { required: true, message: 'Select Date' },
                             ],
                         })(
-                            <Input
-                                style={{ width: '100%' }}
-                                placeholder='Enter Amount ...'
-                                type='number' />
+                            <DatePicker style={{ width: '100%' }} />
                         )}
                     </Form.Item>
                     <Form.Item>
@@ -86,6 +81,19 @@ const ExpenseModal = ({
                         )}
                     </Form.Item>
                     <Form.Item>
+                        {getFieldDecorator('amount', {
+                            rules: [
+                                { required: true, message: 'Enter Amount' },
+                                { validator: validateAmount }
+                            ],
+                        })(
+                            <Input
+                                style={{ width: '100%' }}
+                                placeholder='Enter Amount ...'
+                                type='number' />
+                        )}
+                    </Form.Item>
+                    <Form.Item>
                         {getFieldDecorator('channel', {
                             initialValue: 'fba'
                         })(
@@ -93,15 +101,6 @@ const ExpenseModal = ({
                                 <Option value="fba">FBA</Option>
                                 <Option value="fbm">FBM</Option>
                             </Select>
-                        )}
-                    </Form.Item>
-                    <Form.Item>
-                        {getFieldDecorator('charged_at', {
-                            rules: [
-                                { required: true, message: 'Select Date' },
-                            ],
-                        })(
-                            <DatePicker style={{ width: '100%' }} />
                         )}
                     </Form.Item>
                 </Form>

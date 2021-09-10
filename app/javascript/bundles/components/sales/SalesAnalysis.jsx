@@ -1004,8 +1004,7 @@ class SalesAnalysis extends React.Component {
       <Fragment>
         <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-5px', marginRight: '-5px' }}>
           <PageHeader
-            style={{ height: '54px' }}
-            title='Sales Analysis'
+            style={{ height: '55px' }}
             extra={[
               // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
               // <Select
