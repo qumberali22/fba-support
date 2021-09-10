@@ -95,11 +95,11 @@ const ExpenseModal = ({
                     </Form.Item>
                     <Form.Item>
                         {getFieldDecorator('channel', {
-                            initialValue: 'fba'
+                            initialValue: 'FBA'
                         })(
                             <Select style={{ width: '100%' }}>
-                                <Option value="fba">FBA</Option>
-                                <Option value="fbm">FBM</Option>
+                                <Option value="FBA">FBA</Option>
+                                <Option value="FBM">FBM</Option>
                             </Select>
                         )}
                     </Form.Item>
