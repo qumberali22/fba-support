@@ -53,7 +53,8 @@ class Grid extends React.Component {
   state = {
     fileList: [],
     selectedRows: [],
-    openOrdersDrawer: false
+    openOrdersDrawer: false,
+    isLoadingOrdersSummary: false
   };
 
   formatAmount = (amount) => {
@@ -1116,9 +1117,10 @@ class Grid extends React.Component {
   }
 
   openOrdersDrawer = () => {
+    this.setState({ isLoadingOrdersSummary: true })
     const { getOrdersDetails } = this.props;
     getOrdersDetails().then(() => {
-      this.setState({ openOrdersDrawer: true })
+      this.setState({ openOrdersDrawer: true, isLoadingOrdersSummary: false })
     })
   }
 
@@ -1156,7 +1158,7 @@ class Grid extends React.Component {
       });
     }
 
-    const { selectedRows } = this.state
+    const { selectedRows, isLoadingOrdersSummary } = this.state
     const isAdmin = (currentUser && currentUser.is_admin) || false;
     return (
       <div
@@ -1238,6 +1240,7 @@ class Grid extends React.Component {
                     key='orders_drawer'
                     type='primary'
                     onClick={this.openOrdersDrawer}
+                    loading={isLoadingOrdersSummary}
                   >
                     Purchase Orders Summary
                   </Button>

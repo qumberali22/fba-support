@@ -662,12 +662,10 @@ export const getOrdersDetails = () => (dispatch) => {
     method: 'get',
     url: '/api/v2/pending_po_indices/inventory_levels_summary'
   }).then(({ data }) => {
-    console.log('this is the data: ', data)
     const { success, inventory_level_stats, message } = data || {}
     if (success) {
       return dispatch({ type: 'GET_ORDERS_DETAILS_SUCCESS', payload: { inventory_level_stats } })
     } else {
-      console.log('in this is ')
       notification.error({
         message: 'ORDERS DETAILS',
         description: message || "Can't get Orders Details",
