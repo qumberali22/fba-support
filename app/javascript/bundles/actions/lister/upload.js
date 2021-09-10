@@ -1,7 +1,19 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const submitWalkmartFile = ({ url }) => (dispatch) => {
+export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
+  let data;
+  if (is_listing) {
+    data = {
+      url
+    }
+  } else {
+    data = {
+      url,
+      client_id: cunsumer_key,
+      is_listing
+    }
+  }
 
   dispatch({
     type: 'SUBMIT_WALMART_FILE_FOR_JSON_REQUEST',
@@ -11,9 +23,7 @@ export const submitWalkmartFile = ({ url }) => (dispatch) => {
   return axios({
     method: 'POST',
     url: '/api/v2/file_uploads/submit_walmart_file',
-    data: {
-      url
-    }
+    data
   })
     .then(({ data }) => {
       const { success } = data || {};
