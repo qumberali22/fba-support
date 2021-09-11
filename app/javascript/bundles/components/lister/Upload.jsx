@@ -106,8 +106,6 @@ class UploadForm extends React.Component {
       if (!err) {
         const { fileData } = this.state;
         let dataToBeUploaded;
-
-        // if (!is_listing) {
         dataToBeUploaded = fileData.map((data) => {
           const formattedObject = {};
           Object.entries(values).forEach(([key, value]) => {
@@ -118,18 +116,6 @@ class UploadForm extends React.Component {
           });
           return formattedObject;
         });
-        // dataToBeUploaded = fileData.map((data) => {
-        //   const formattedObject = {};
-        //   Object.entries(values).forEach(([key, value]) => {
-        //     const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
-        //     if (value == csvKey) {
-        //       formattedObject[key] = csvValue;
-        //     }
-        //   });
-
-        //   return formattedObject;
-        // });
-
         const filename = this.constructFileName();
 
         setFetching({ fetching: true });
