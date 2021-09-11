@@ -78,7 +78,6 @@ class UserInventoryUpdater < ApplicationService
         id: seller_sku.id,
         final_fullfillable_quantity: line['afn-fulfillable-quantity'],
         unsellable_quantity: line['afn-unsellable-quantity'],
-        reserved_quantity: line['afn-reserved-quantity'],
         researching_quantity: line['afn-researching-quantity'],
         inbound_quantity: line["afn-inbound-working-quantity"].to_i + line["afn-inbound-shipped-quantity"].to_i + line["afn-inbound-receiving-quantity"].to_i }
     end
