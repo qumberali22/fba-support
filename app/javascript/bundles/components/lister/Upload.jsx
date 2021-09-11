@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -100,12 +100,13 @@ class UploadForm extends React.Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    const { form, submitWalkmartFile, setFetching } = this.props;
+    const { form, submitWalkmartFile, setFetching, is_listing, currentUser } = this.props;
+    const { cunsumer_key } = currentUser || {}
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
-
-        const dataToBeUploaded = fileData.map((data) => {
+        let dataToBeUploaded;
+        dataToBeUploaded = fileData.map((data) => {
           const formattedObject = {};
           Object.entries(values).forEach(([key, value]) => {
             const [csvKey, csvValue] = Object.entries(data).find(([csvKey]) => value == csvKey);
@@ -113,10 +114,8 @@ class UploadForm extends React.Component {
               formattedObject[key] = csvValue;
             }
           });
-
           return formattedObject;
         });
-
         const filename = this.constructFileName();
 
         setFetching({ fetching: true });
@@ -125,7 +124,7 @@ class UploadForm extends React.Component {
           json: dataToBeUploaded,
           url: '/api/v2/file_uploads/presigned_url_for_lister',
           onSuccess: ({ url }) => {
-            submitWalkmartFile({ url }).then(({ isSuccess }) => {
+            submitWalkmartFile({ url, is_listing, cunsumer_key }).then(({ isSuccess }) => {
               if (!isSuccess) return;
               this.clearFieldsAndFileData();
             })
@@ -171,12 +170,33 @@ class UploadForm extends React.Component {
   };
 
   downloadSampleFile = () => {
-    const sampleList = [
-      { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
-    ];
+    const { is_listing } = this.props;
+    let sampleList, headers;
+    if (is_listing) {
+      sampleList = [
+        { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
+      ];
 
-    const headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
-
+      headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
+    } else {
+      sampleList = [
+        {
+          sku: 'SKU_WM_123_TEST'
+        },
+        {
+          sku: 'SKU_WM_1234_TEST'
+        },
+        {
+          sku: 'SKU_WM_12345_TEST'
+        },
+        {
+          sku: 'SKU_WM_123456_TEST'
+        },
+      ];
+      headers = {
+        sku: 'sku'
+      }
+    }
     downloadCsv(sampleList, headers, 'sample_lister_file.csv');
   };
 
@@ -362,7 +382,7 @@ class UploadForm extends React.Component {
   }, 500)
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type } = this.state;
@@ -405,57 +425,93 @@ class UploadForm extends React.Component {
                         <Icon type='download' /> Download Sample File
                       </Button>
                     </div>
+                    <Switch
+                      checkedChildren="Listing"
+                      unCheckedChildren="Retire"
+                      defaultChecked={is_listing}
+                      style={{ float: 'right', marginTop: '-3rem' }}
+                      onChange={(val) => setListingToggleValue(val)}
+                    />
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
-                      <Row>
-                        <Col span={12}>
-                          <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
-                          <Form.Item style={{ width: '95%' }}>
-                            {getFieldDecorator('sourceUrl', {
-                              rules: [
-                                {
-                                  required: true,
-                                  message: 'Please select source URL',
-                                }
-                              ]
-                            })(
-                              <Select
-                                style={{ width: '100%' }}
-                                getPopupContainer={trigger => trigger.parentNode}
-                                allowClear
-                                showSearch
-                                optionFilterProp='children'
-                                onChange={(columnName) => this.selectIdentifier(columnName, 'sourceUrl')}>
-                                {columnOptions}
-                              </Select>
-                            )}
-                          </Form.Item>
-                        </Col>
+                      {is_listing ?
+                        <Row>
+                          <Col span={12}>
+                            <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
+                            <Form.Item style={{ width: '95%' }}>
+                              {getFieldDecorator('sourceUrl', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select source URL',
+                                  }
+                                ]
+                              })(
+                                <Select
+                                  style={{ width: '100%' }}
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  allowClear
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'sourceUrl')}>
+                                  {columnOptions}
+                                </Select>
+                              )}
+                            </Form.Item>
+                          </Col>
 
-                        <Col span={12}>
-                          <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
-                          <Form.Item style={{ width: '95%' }}>
-                            {getFieldDecorator('destinationUrl', {
-                              rules: [
-                                {
-                                  required: true,
-                                  message: 'Please select destination URL',
-                                },
-                              ]
-                            })(
-                              <Select
-                                allowClear
-                                getPopupContainer={trigger => trigger.parentNode}
-                                showSearch
-                                optionFilterProp='children'
-                                onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
-                                {columnOptions}
-                              </Select>
-                            )}
+                          <Col span={12}>
+                            <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
+                            <Form.Item style={{ width: '95%' }}>
+                              {getFieldDecorator('destinationUrl', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select destination URL',
+                                  },
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
+                                  {columnOptions}
+                                </Select>
+                              )}
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                        :
+                        <Col span={24}>
+                          {/* <h5>Choose the Field<span style={{ color: 'red' }}>*</span></h5> */}
+                          <Form.Item style={{ width: '100%' }}>
+                            {
+                              getFieldDecorator('sku', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please Select the Retire Field'
+                                  }
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'retireField')}
+                                  placeholder="Select the Sku Field"
+                                >
+                                  {columnOptions}
+                                </Select>
+                              )
+                            }
                           </Form.Item>
                         </Col>
-                      </Row>
+                      }
                       <div style={{ textAlign: 'center' }}>
                         <Form.Item>
                           <Button
