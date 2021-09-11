@@ -142,13 +142,11 @@ class Api::V2::FileUploadsController < ActionController::API
   end
 
   def submit_walmart_file
+
     payload = {
-      account_title: current_user.account_title_for_lister,
-      walmart_public_key: current_user.walmart_consumer_key,
-      walmart_secret_key: current_user.walmart_secret_key,
-      user_id: current_user.id,
-      email: current_user.email,
-      file_url: params[:url]
+      client_id: current_user.walmart_consumer_key,
+      file_url: params[:url],
+      is_listing: params[:is_listing]
     }
     response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/start_listing", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
     if response.parsed_response["success"]

@@ -7,7 +7,9 @@ const initialState = {
   total: 0,
   profitableProducts: [],
   removeForReasons: [],
-  search_term: ''
+  search_term: '',
+  switchToggle: false,
+  is_listing: true
 };
 
 const reducer = (state = initialState, action) => {
@@ -25,6 +27,12 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      }
+    }
+    case 'SET_SWITCH_TOGGLER_VALUE': {
+      return {
+        ...state,
+        is_listing: action.payload
       }
     }
     case 'GET_LIST_MATCHES_REQUEST':
