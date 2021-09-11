@@ -21,7 +21,7 @@ const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
 class AO extends React.Component {
   state = {
-    activeTab: tab == "verify_match"? "orders" : 'stats',
+    activeTab: tab ? "orders" : 'stats',
   }
 
   getContainer = () => {
