@@ -34,7 +34,7 @@ class Api::V2::ReportsController < ApplicationController
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
     financial_data = current_user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
 
-    graph_data, combined_data = GraphDataService.generate(financial_data, start_date, end_date)
+    graph_data, combined_data = GraphDataService.generate(financial_data, start_date, end_date, false, current_user)
     render json: {
       status: 200,
       range: {
