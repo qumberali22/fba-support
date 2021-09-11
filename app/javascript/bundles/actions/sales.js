@@ -195,8 +195,7 @@ export const createMiscellaneousExpense = ({ description, amount, charged_at, ch
       dispatch({ type: 'POST_MISCELLANEOUS_CHARGE_SUCCESS' });
 
       notification.success({
-        message: 'Successfully Created !!',
-        description: message || '',
+        message: message,
         top: 65
       });
 
@@ -208,8 +207,7 @@ export const createMiscellaneousExpense = ({ description, amount, charged_at, ch
       const { message } = data || {};
 
       notification.error({
-        message: 'Somwthing went wrong !!',
-        description: message || error.message,
+        message: message,
         top: 65
       });
 
@@ -247,8 +245,7 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'Something went wrong !!',
-        description: message || error.message,
+        message: message,
         top: 65
       });
       dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_FAILED' })
@@ -275,8 +272,7 @@ export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
       dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS' });
 
       notification.success({
-        message: 'Successfully Deleted !!',
-        description: message || '',
+        message: message,
         top: 65
       });
 
@@ -288,8 +284,7 @@ export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'Something went wrong !!',
-        description: message || error.message,
+        message: message,
         top: 65
       });
 
@@ -316,8 +311,7 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
       dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS' });
 
       notification.success({
-        message: 'Successfully Updated !!',
-        description: message || '',
+        message: message,
         top: 65
       });
 
@@ -329,8 +323,7 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
       const { message } = data || {};
 
       notification.error({
-        message: 'Something went wrong !!',
-        description: message || error.message,
+        message: message,
         top: 65
       });
 

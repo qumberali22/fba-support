@@ -1,6 +1,5 @@
-import { Modal, Input, DatePicker, Select, Button, Form } from 'antd';
+import { Modal, Input, DatePicker, Select, Form } from 'antd';
 import React, { Fragment } from 'react';
-import { consoleReplay } from 'react-on-rails/node_package/lib/buildConsoleReplay';
 const { Option } = Select;
 
 const ExpenseModal = ({
@@ -33,11 +32,6 @@ const ExpenseModal = ({
                 })
                     .then(({ success, message }) => {
                         getMiscellaneousExpenses();
-                    }).catch((err) => {
-                        notification.error({
-                            message: "Something went wrong !!",
-                            top: 65,
-                          });
                     });
                 closeExpenseModal();
             }

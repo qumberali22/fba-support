@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import 'antd/dist/antd.css';
 import { PageHeader, Button, Row, Col, Pagination, Spin, Input, Icon, Tooltip, notification } from 'antd';
-import { AgGridColumn, AgGridReact } from 'ag-grid-react';
+import { AgGridReact } from 'ag-grid-react';
 import { isEmpty } from "lodash";
 const { Group } = Input;
 
@@ -93,8 +93,6 @@ const MiscellaneousExpenses = (props) => {
     deleteMiscellaneousExpense(id)
       .then(({ success, message }) => {
         getMiscellaneousExpenses();
-      }).catch((err) => {
-        alert('Error    !!!!!!');
       });
   };
 

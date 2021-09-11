@@ -5,7 +5,7 @@ const { TabPane } = Tabs;
 import SalesAnalysisGrid from './SalesAnalysis';
 import MiscellaneousExpensesGrid from './MiscellaneousExpenses';
 
-function OuterGrid(props) {
+function Grid(props) {
   return (
     <div style={{ height: '100%' }}>
       <Tabs defaultActiveKey="1">
@@ -20,4 +20,4 @@ function OuterGrid(props) {
   )
 }
 
-export default OuterGrid;
+export default Grid;
