@@ -5,7 +5,8 @@ export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispat
   let data;
   if (is_listing) {
     data = {
-      url
+      url,
+      is_listing
     }
   } else {
     data = {
