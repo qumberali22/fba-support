@@ -148,7 +148,6 @@ class Api::V2::FileUploadsController < ActionController::API
       file_url: params[:url],
       is_listing: params[:is_listing]
     }
-    byebug
     response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/start_listing", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
     if response.parsed_response["success"]
       render json: {
