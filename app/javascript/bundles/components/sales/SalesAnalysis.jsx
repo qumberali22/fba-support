@@ -140,7 +140,7 @@ class SalesAnalysis extends React.Component {
 
   state = {
 
-    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Gross Profit', 'Net Profit'] },
+    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Gross Profit', 'Net Profit', 'Miscellaneous Charges'] },
     chartOptions: {
       title: {
         text: 'Sales chart'
@@ -760,6 +760,12 @@ class SalesAnalysis extends React.Component {
         by_fba: '',
         by_fbm: ''
       },
+      {
+        name: 'Miscellaneous Charges',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
     ];
 
     Object.entries(combined_data).forEach(([key, value]) => {
@@ -795,6 +801,19 @@ class SalesAnalysis extends React.Component {
         case 'total_net_profit_by_fba':
         case 'total_net_profit_by_fbm': {
           let something = salesList[7];
+          if (key.includes('fba')) {
+            something.by_fba = this.formatAmount(value)
+          } else if (key.includes('fbm')) {
+            something.by_fbm = this.formatAmount(value)
+          } else {
+            something.total = this.formatAmount(value)
+          }
+          break;
+        }
+        case 'total_miscellaneous_charges':
+        case 'total_miscellaneous_charges_by_fba':
+        case 'total_miscellaneous_charges_by_fbm': {
+          let something = salesList[8];
           if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
           } else if (key.includes('fbm')) {
@@ -1004,8 +1023,7 @@ class SalesAnalysis extends React.Component {
       <Fragment>
         <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-5px', marginRight: '-5px' }}>
           <PageHeader
-            style={{ height: '54px' }}
-            title='Sales Analysis'
+            style={{ height: '55px' }}
             extra={[
               // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
               // <Select

@@ -53,7 +53,7 @@ class UserInventoryUpdater < ApplicationService
 
   def update_seller_skus(report)
     inventory_histories = []
-    columns_for_inventory_histories = [:id, :price, :fulfillable_quantity, :unsellable_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
+    columns_for_inventory_histories = [:price, :fulfillable_quantity, :unsellable_quantity, :total_quantity, :per_unit_volume, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity, :seller_sku_id]
     seller_skus = []
     columns_for_seller_skus = [:id, :unsellable_quantity, :final_fullfillable_quantity, :inbound_quantity]
     seller_skus_ids_in_report = []
@@ -62,15 +62,8 @@ class UserInventoryUpdater < ApplicationService
       seller_sku = user.seller_skus.find_by(sku: line['sku'])
       next if seller_sku.nil?
 
-      if seller_sku.inventory_histories&.last&.created_at&.to_date == Date.current
-        inventory_history =  seller_sku.inventory_histories&.last
-      else
-        inventory_history = seller_sku.inventory_histories.create
-      end
-
       seller_skus_ids_in_report << seller_sku.id
       inventory_histories << {
-        id: inventory_history.id,
         price: line['your-price'],
         fulfillable_quantity: line['afn-fulfillable-quantity'],
         unsellable_quantity: line['afn-unsellable-quantity'],
@@ -96,17 +89,7 @@ class UserInventoryUpdater < ApplicationService
     skus_not_in_report.update_all(final_fullfillable_quantity: 0, unsellable_quantity: 0, inbound_quantity: 0)
 
     skus_not_in_report.each do |seller_sku|
-      sku_inventory_histories = seller_sku.inventory_histories
-      next if sku_inventory_histories.blank?
-
-      if sku_inventory_histories&.last&.created_at&.to_date == Date.current
-        inventory_history =  sku_inventory_histories&.last
-      else
-        inventory_history = seller_sku.inventory_histories.create
-      end
-
       inventory_histories << {
-        id: inventory_history.id,
         price: 0,
         fulfillable_quantity: 0,
         unsellable_quantity: 0,

@@ -4,7 +4,7 @@ class GenerateCombinedDataService
                 :total_sale_price_profit, :total_buy_box_profit,
                 :total_income, :total_orders, :total_taxes,
                 :total_promotions, :total_other_finances,
-                :user_id, :seller_sku_id, :total_quantity,
+                :user_id, :seller_sku_id, :fulfillment_channel, :total_quantity,
                 :refund_sale, :refund_units, :refund_total_amazon_fee,
                 :refund_total_orders, :refund_total_taxes,
                 :refund_total_promotions, :refund_total_other_finances]
@@ -45,6 +45,7 @@ class GenerateCombinedDataService
           financial_events.others_for_financials.sum('amount').round(2),
           @user.id,
           seller_sku.id,
+          seller_sku.fulfillment_channel,
           financial_events.principal.sum(:quantity),
           financial_events.refund_principal.sum(:amount),
           financial_events.refund_principal.sum(:quantity),
@@ -57,7 +58,7 @@ class GenerateCombinedDataService
       end
     end
 
-    @values.each_slice(1000) do |financial_data_batch|
+    @values.each_slice(500) do |financial_data_batch|
       FinancialsDatum.import(
         @columns,
         financial_data_batch,
@@ -73,6 +74,7 @@ class GenerateCombinedDataService
           :total_other_finances,
           :user_id,
           :seller_sku_id,
+          :fulfillment_channel,
           :total_quantity,
           :refund_sale,
           :refund_units,

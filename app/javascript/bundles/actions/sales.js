@@ -175,3 +175,166 @@ export const getExportSales = ({ startDate, endDate, withoutPagination }) => (di
       return { error };
     });
 };
+
+
+export const createMiscellaneousExpense = ({ description, amount, charged_at, channel }) => (dispatch, getState) => {
+  return axios({
+    method: 'post',
+    url: '/api/v2/miscellaneous_charges',
+    params: {
+      miscellaneous_charge: {
+        description,
+        amount,
+        charged_at,
+        channel
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { success, message } = data || {};
+      dispatch({ type: 'POST_MISCELLANEOUS_CHARGE_SUCCESS' });
+
+      notification.success({
+        message: 'Successfully Created !!',
+        description: message || '',
+        top: 65
+      });
+
+      return { success, message };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Somwthing went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+
+      return { error };
+    });
+}
+
+export const getMiscellaneousExpenses = () => (dispatch, getState) => {
+
+  dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_REQUEST' })
+  const { pageSize, pageNumber } = getState().sales.miscellaneous_charges.pagination;
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/miscellaneous_charges',
+    params: {
+      per_page: pageSize || 25,
+      page_number: pageNumber || 1
+    }
+  })
+    .then(({ data }) => {
+      const { success, miscellaneous_charges, miscellaneous_charges_count } = data || {};
+      dispatch({
+        type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS',
+        payload: { 
+          miscellaneous_charges_data: miscellaneous_charges,
+          miscellaneous_charges_count: miscellaneous_charges_count,
+        }
+      });
+      return { success };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Something went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_FAILED' })
+      return { error };
+    });
+}
+
+export const setPageNumberForMiscellanExp = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_NUMBER_MISCELLAN_EXP', payload: { pageNumber } });
+}
+
+export const setPageSizeForMiscellanExp = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_SIZE_MISCELLAN_EXP', payload: { pageSize } });
+}
+
+export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/miscellaneous_charges/${id}`,
+  })
+    .then(({ data }) => {
+      const { success, message } = data || {};
+      dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS' });
+
+      notification.success({
+        message: 'Successfully Deleted !!',
+        description: message || '',
+        top: 65
+      });
+
+      return { success, message };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Something went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+
+      return { error };
+    });
+}
+
+export const updateMiscellaneousExpense = ({ description, amount, charged_at, channel, id }) => (dispatch, getState) => {
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/miscellaneous_charges/${id}`,
+    params: {
+      miscellaneous_charge: {
+        description,
+        amount,
+        charged_at,
+        channel
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { success, message } = data || {};
+      dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS' });
+
+      notification.success({
+        message: 'Successfully Updated !!',
+        description: message || '',
+        top: 65
+      });
+
+      return { success };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Something went wrong !!',
+        description: message || error.message,
+        top: 65
+      });
+
+      return { error };
+    });
+}
+
