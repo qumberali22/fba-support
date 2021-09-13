@@ -427,6 +427,17 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: { success: true, items: pending_pos}, status: 200
   end
 
+  def inventory_levels_summary
+    stats_by_po_status, stats_by_location = InventoryLevelsStatsService.new(current_user).generate_stats
+    render json: {
+      success: true,
+      inventory_level_stats: {
+        stats_by_po_status: stats_by_po_status,
+        stats_by_location: stats_by_location
+      }
+    }, status: 200
+  end
+
   def items_before_approval
     ppois = PendingPoIndex.where.not(invoice_approved_at: nil).where(invoice_urls: nil)
     pos = []

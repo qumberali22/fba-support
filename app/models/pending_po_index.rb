@@ -74,7 +74,20 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   belongs_to :warehouse
-  enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed", "Cancelled", "All"]
+  enum pending_status: [
+    "",
+    "Order Submitted to Vendor",
+    "Confirmed",
+    "Pending Payment",
+    "Order Pending Shipment with Vendor",
+    "Order Shipped by Vendor(Invoice Retrieved)",
+    "Rep Payout",
+    "Inbound to Amazon FBA",
+    "Order Cancelled",
+    "Sent to Client for Approval",
+    "Order Paid (Waiting on shipment/invoice)",
+    "Order Pending at 3PL (Ready for Recon)",
+    "All"]
   before_save :verify_addresses
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
@@ -396,8 +409,16 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.sum(:order_quantity)
   end
 
+  def checked_in_units_cost
+    pending_pos.sum{|pending_po| pending_po.order_quantity * pending_po.cost.to_f}
+  end
+
   def received_units
     pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.received_quantity > pending_po.order_quantity ? pending_po.order_quantity : pending_po.received_quantity }
+  end
+
+  def received_units_cost
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.cost.to_f * pending_po.received_quantity.to_i > pending_po.order_quantity.to_i ? pending_po.order_quantity.to_i : pending_po.received_quantity.to_i }
   end
 
 end
