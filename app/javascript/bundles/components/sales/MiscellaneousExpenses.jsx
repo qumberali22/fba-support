@@ -129,7 +129,7 @@ const MiscellaneousExpenses = (props) => {
     }, {
       headerName: 'Description',
       field: 'description',
-      width: 180,
+      width: 260,
       sortable: false,
       editable: true,
       valueSetter: updateDescription,
