@@ -140,7 +140,7 @@ class SalesAnalysis extends React.Component {
 
   state = {
 
-    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Gross Profit', 'Net Profit', 'Miscellaneous Charges'] },
+    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Gross Profit', 'Net Profit'] },
     chartOptions: {
       title: {
         text: 'Sales chart'
@@ -339,7 +339,16 @@ class SalesAnalysis extends React.Component {
     {
       headerName: 'Total Fees',
       field: 'total_fees',
-      width: 150,
+      width: 100,
+      sortable: false,
+      cellRenderer: (params) => {
+        const value = Math.abs(params.value);
+        return this.formatAmount(value);
+      }
+    }, {
+      headerName: 'Prep Fee',
+      field: 'additional_fee',
+      width: 100,
       sortable: false,
       cellRenderer: (params) => {
         const value = Math.abs(params.value);
@@ -749,6 +758,12 @@ class SalesAnalysis extends React.Component {
         by_fbm: ''
       },
       {
+        name: 'Miscellaneous Charges',
+        total: '',
+        by_fba: '',
+        by_fbm: ''
+      },
+      {
         name: 'Gross Profit',
         total: '',
         by_fba: '',
@@ -756,12 +771,6 @@ class SalesAnalysis extends React.Component {
       },
       {
         name: 'Net Profit',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
-      },
-      {
-        name: 'Miscellaneous Charges',
         total: '',
         by_fba: '',
         by_fbm: ''
@@ -787,7 +796,7 @@ class SalesAnalysis extends React.Component {
         case 'total_gross_profit':
         case 'total_gross_profit_by_fba':
         case 'total_gross_profit_by_fbm': {
-          let something = salesList[6];
+          let something = salesList[7];
           if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
           } else if (key.includes('fbm')) {
@@ -800,7 +809,7 @@ class SalesAnalysis extends React.Component {
         case 'total_net_profit':
         case 'total_net_profit_by_fba':
         case 'total_net_profit_by_fbm': {
-          let something = salesList[7];
+          let something = salesList[8];
           if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
           } else if (key.includes('fbm')) {
@@ -813,13 +822,13 @@ class SalesAnalysis extends React.Component {
         case 'total_miscellaneous_charges':
         case 'total_miscellaneous_charges_by_fba':
         case 'total_miscellaneous_charges_by_fbm': {
-          let something = salesList[8];
+          let something = salesList[6];
           if (key.includes('fba')) {
-            something.by_fba = this.formatAmount(value)
+            something.by_fba = this.formatAmount(value * -1)
           } else if (key.includes('fbm')) {
-            something.by_fbm = this.formatAmount(value)
+            something.by_fbm = this.formatAmount(value * -1)
           } else {
-            something.total = this.formatAmount(value)
+            something.total = this.formatAmount(value * -1)
           }
           break;
         }

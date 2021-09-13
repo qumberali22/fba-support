@@ -57,7 +57,7 @@ const MiscellaneousExpenses = (props) => {
         if (quantity > 0) {
           data.amount = quantity;
           isValueChanged = true;
-          updateMiscellaneousExpense({ id, amount, description, channel, charged_at });
+          updateMiscellaneousExpense({ id, amount: newValue, description, channel, charged_at });
           return isValueChanged;
         } else {
           notification.error({
@@ -81,7 +81,7 @@ const MiscellaneousExpenses = (props) => {
       if (newValue && !isEmpty(newValue) && newValue.trim() !== "") {
         data.description = newValue;
         isValueChanged = true;
-        updateMiscellaneousExpense({ id, amount, description, channel, charged_at });
+        updateMiscellaneousExpense({ id, amount, description: newValue, channel, charged_at });
         return isValueChanged;
       }
     }
@@ -104,6 +104,10 @@ const MiscellaneousExpenses = (props) => {
     window.grid = params;
     gridApi = params.api;
     columnApi = params.columnApi;
+  }
+
+  const defaultColDef = {
+    resizable: true
   }
 
   const columnDefinitions = [
@@ -214,6 +218,7 @@ const MiscellaneousExpenses = (props) => {
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
+              defaultColDef={defaultColDef}
             />
           </div>
         </Spin>

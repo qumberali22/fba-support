@@ -193,12 +193,6 @@ export const createMiscellaneousExpense = ({ description, amount, charged_at, ch
     .then(({ data }) => {
       const { success, message } = data || {};
       dispatch({ type: 'POST_MISCELLANEOUS_CHARGE_SUCCESS' });
-
-      notification.success({
-        message: message,
-        top: 65
-      });
-
       return { success, message };
     })
     .catch((error) => {
@@ -207,7 +201,7 @@ export const createMiscellaneousExpense = ({ description, amount, charged_at, ch
       const { message } = data || {};
 
       notification.error({
-        message: message,
+        message: message || error.message || 'Something went wrong !!',
         top: 65
       });
 
@@ -217,8 +211,8 @@ export const createMiscellaneousExpense = ({ description, amount, charged_at, ch
 
 export const getMiscellaneousExpenses = () => (dispatch, getState) => {
 
+  const { pageSize, pageNumber } = getState().sales.miscellaneous_charges.pagination || {};
   dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_REQUEST' })
-  const { pageSize, pageNumber } = getState().sales.miscellaneous_charges.pagination;
 
   return axios({
     method: 'get',
@@ -232,7 +226,7 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
       const { success, miscellaneous_charges, miscellaneous_charges_count } = data || {};
       dispatch({
         type: 'GET_MISCELLANEOUS_CHARGES_SUCCESS',
-        payload: { 
+        payload: {
           miscellaneous_charges_data: miscellaneous_charges,
           miscellaneous_charges_count: miscellaneous_charges_count,
         }
@@ -245,7 +239,7 @@ export const getMiscellaneousExpenses = () => (dispatch, getState) => {
       const { message } = data || {};
 
       notification.error({
-        message: message,
+        message: message || error.message || 'Something went wrong !!',
         top: 65
       });
       dispatch({ type: 'GET_MISCELLANEOUS_CHARGES_FAILED' })
@@ -270,12 +264,6 @@ export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
     .then(({ data }) => {
       const { success, message } = data || {};
       dispatch({ type: 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS' });
-
-      notification.success({
-        message: message,
-        top: 65
-      });
-
       return { success, message };
     })
     .catch((error) => {
@@ -284,7 +272,7 @@ export const deleteMiscellaneousExpense = (id) => (dispatch, getState) => {
       const { message } = data || {};
 
       notification.error({
-        message: message,
+        message: message || error.message || 'Something went wrong !!',
         top: 65
       });
 
@@ -309,12 +297,6 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
     .then(({ data }) => {
       const { success, message } = data || {};
       dispatch({ type: 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS' });
-
-      notification.success({
-        message: message,
-        top: 65
-      });
-
       return { success };
     })
     .catch((error) => {
@@ -323,7 +305,7 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
       const { message } = data || {};
 
       notification.error({
-        message: message,
+        message: message || error.message || 'Something went wrong !!',
         top: 65
       });
 
