@@ -24,8 +24,8 @@ class Grid extends Component {
                     type='amazon'
                   />
                 </div>
-                <div style={{ minWidth: '395px' }}> {item.name} </div>
-                <div style={{ minWidth: '70px' }}>
+                <div style={{ minWidth: '350px' }}> {item.name} </div>
+                <div style={{ minWidth: '100px' }}>
                   ${item.total_cost}
                 </div>
               </div>

@@ -34,8 +34,8 @@ class LocationProgressUpdates extends Component {
                     icon='warehouse'
                   />
                 </div>
-                <div style={{ minWidth: '395px', marginTop: '0.2rem' }}> {item.name} </div>
-                <div style={{ minWidth: '70px' }}>
+                <div style={{ minWidth: '350px', marginTop: '0.2rem' }}> {item.name} </div>
+                <div style={{ minWidth: '100px' }}>
                   ${item.total_cost || 0}
                 </div>
               </div>
