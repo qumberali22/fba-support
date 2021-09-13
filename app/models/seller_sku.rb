@@ -100,6 +100,7 @@
 #  ship_fee                                 :float(24)        default(0.0)
 #  quanity_to_be_expired_in_month           :integer
 #  stranded_reason                          :string(255)
+#  researching_quantity                     :integer          default(0)
 #
 # Indexes
 #

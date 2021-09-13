@@ -11,6 +11,7 @@ import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
+import OrdersProgressDrawer from './OrdersProgress';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -51,7 +52,9 @@ class Grid extends React.Component {
   }
   state = {
     fileList: [],
-    selectedRows: []
+    selectedRows: [],
+    openOrdersDrawer: false,
+    isLoadingOrdersSummary: false
   };
 
   formatAmount = (amount) => {
@@ -492,14 +495,27 @@ class Grid extends React.Component {
     }, {
       headerName: 'PO Status',
       field: 'pending_status',
-      width: 280,
+      width: 300,
       cellStyle: { padding: 0 },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
 
         const { value, data, node } = params;
         const { id } = data;
-        let values = ['N/A', 'Sent', 'Confirmed', 'Inbound', 'Invoice', 'Completed', 'Cancelled'];
+        let values = [
+          'N/A',
+          'Order Submitted to Vendor',
+          'CONFIRMED',
+          'Pending Payment',
+          'Order Pending Shipment with Vendor',
+          'Order Shipped by Vendor(Invoice Retrieved)',
+          'Inbound to Amazon FBA',
+          'Order Cancelled',
+          'Sent to Client for Approval',
+          'Order Paid (Waiting on shipment/invoice)',
+          'Order Pending at 3PL (Ready for Recon)'
+        ];
+
         return (
           <Select
             backgroundColor="none"
@@ -1100,6 +1116,18 @@ class Grid extends React.Component {
     });
   }
 
+  openOrdersDrawer = () => {
+    this.setState({ isLoadingOrdersSummary: true })
+    const { getOrdersDetails } = this.props;
+    getOrdersDetails().then(() => {
+      this.setState({ openOrdersDrawer: true, isLoadingOrdersSummary: false })
+    })
+  }
+
+  closeOrderDrawer = () => {
+    this.setState({ openOrdersDrawer: false })
+  }
+
   render() {
     const {
       pendingPoIndices,
@@ -1130,7 +1158,7 @@ class Grid extends React.Component {
       });
     }
 
-    const { selectedRows } = this.state
+    const { selectedRows, isLoadingOrdersSummary } = this.state
     const isAdmin = (currentUser && currentUser.is_admin) || false;
     return (
       <div
@@ -1172,7 +1200,7 @@ class Grid extends React.Component {
                 getPopupContainer={trigger => trigger.parentNode}
                 allowClear
                 optionFilterProp="children"
-                style={{ width: "145px", marginRight: 5 }}
+                style={{ width: "220px", marginRight: 5 }}
                 placeholder="Select PO Status"
                 onChange={this.selectPoStatus}
               >
@@ -1207,6 +1235,15 @@ class Grid extends React.Component {
               />,
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
+                  <Button
+                    style={{ marginRight: '2px' }}
+                    key='orders_drawer'
+                    type='primary'
+                    onClick={this.openOrdersDrawer}
+                    loading={isLoadingOrdersSummary}
+                  >
+                    Purchase Orders Summary
+                  </Button>
                   <Button
                     style={{ marginRight: '2px' }}
                     key='export-sale-data'
@@ -1290,6 +1327,11 @@ class Grid extends React.Component {
             </div>
           </div>
         </div>
+        <OrdersProgressDrawer
+          {...this.props}
+          {...this.state}
+          close={this.closeOrderDrawer}
+        />
       </div>
     );
   }
