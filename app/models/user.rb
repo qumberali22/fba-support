@@ -85,6 +85,9 @@
 #  walmart_key_valid                :boolean          default(FALSE)
 #  auto_ordering_auth_token         :string(255)
 #  unverified_order_items_count     :integer          default(0)
+#  due_today_items                  :integer          default(0)
+#  fullfilled_order_items           :integer          default(0)
+#  issues_order_items               :integer          default(0)
 #  informed_marketplace_key         :string(255)
 #
 # Indexes

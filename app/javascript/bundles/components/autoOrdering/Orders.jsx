@@ -30,7 +30,7 @@ class OrdersGrid extends React.Component {
     columnOptions: [],
     isVAModalVisible: false,
     activeOrder: null,
-    activeTab: tab == "verify_match"? "Verify Match" : "All",
+    activeTab: tab == "verify_match" ? "Verify Match" : tab == "fulfilled" ? "Processed" : tab == "issues" ? "Issue" : "All",
     activeType: "Tab",
     isVerifyMatchModalVisible: false,
     isTrackingInfoModalVisible: false,
@@ -47,7 +47,11 @@ class OrdersGrid extends React.Component {
     }
     if(tab == "verify_match") {
       data.value = "Verify Match";
-    } 
+    } else if(tab == "fulfilled") {
+      data.value = "Processed";
+    } else if(tab == "issues") {
+      data.value = "Issue";
+    }
     addToFilters(data);
     getOrders();
   }
