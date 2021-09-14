@@ -1190,7 +1190,7 @@ class Grid extends React.Component {
       {isInventoryRendered && this.renderGridForInventory()} */}
 
         <PageHeader
-          style={{ height: '95px', marginTop: '-15px' }}
+          style={{ height: '58px', marginTop: '-15px' }}
           title={headerTitle}
           extra={
             <div style={{ width: 'calc(100vw - 350px)' }}>

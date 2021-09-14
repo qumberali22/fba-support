@@ -173,7 +173,7 @@ export const deleteStrategy = (id) => (dispatch) => {
   });
 };
 
-export const getProducts = () => (dispatch, getState) => {
+export const getRepricerProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Products.pagination;
   const { filters, sortOptions } = getState().Products;
   const { id: USER_ID } = getState().currentUser;

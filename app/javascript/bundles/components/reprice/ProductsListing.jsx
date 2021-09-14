@@ -46,15 +46,16 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    const { isDataSynced, getProducts, location, setFilter } = this.props;
-    const { error } = queryString.parse(location.search);
+    // alert('In Repricer Products Did Mount');
+    // const { isDataSynced, getRepricerProducts, location, setFilter } = this.props;
+    // const { error } = queryString.parse(location.search);
 
-    setFilter({
-      field: 'error',
-      value: (error && error == 'true'),
-      operator: 'boolen'
-    });
-    getProducts();
+    // setFilter({
+    //   field: 'error',
+    //   value: (error && error == 'true'),
+    //   operator: 'boolen'
+    // });
+    // getRepricerProducts();
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
@@ -120,7 +121,7 @@ class Products extends React.Component {
   }
 
   setErrorFilter = ({ target: { checked } }) => {
-    const { setFilter, getProducts } = this.props;
+    const { setFilter, getRepricerProducts } = this.props;
 
     setFilter({
       field: 'error',
@@ -128,11 +129,11 @@ class Products extends React.Component {
       operator: 'boolen'
     });
 
-    getProducts();
+    getRepricerProducts();
   }
 
   setBuyboxFilter = ({ target: { checked } }) => {
-    const { setFilter, getProducts } = this.props;
+    const { setFilter, getRepricerProducts } = this.props;
 
     setFilter({
       field: 'buybox',
@@ -140,7 +141,7 @@ class Products extends React.Component {
       operator: 'boolen'
     });
 
-    getProducts();
+    getRepricerProducts();
   }
 
   columnDefinitions = [
@@ -544,13 +545,13 @@ class Products extends React.Component {
   onPageSizeChange = (current, pageSize) => {
     const { setProductsPageSize } = this.props;
     setProductsPageSize(pageSize);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   onPageChange = (pageNumber) => {
     const { setProductsPageNumber } = this.props;
     setProductsPageNumber(pageNumber);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleSelectionChange = () => {
@@ -565,25 +566,25 @@ class Products extends React.Component {
   handleKeywordFilterChange = (key) => {
     this.props.setProductsKeywordFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleStrategyFilter = (key) => {
     this.props.setStrategyFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleRepriceFilter = (key) => {
     this.props.setRepriceFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleStatusFilter = (key) => {
     this.props.setStatusFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   defaultColDef = {
@@ -592,7 +593,7 @@ class Products extends React.Component {
   }
 
   onSortChange = (params) => {
-    const { setProductsKeywordSortOptions, setProductsPageNumber, getProducts } = this.props;
+    const { setProductsKeywordSortOptions, setProductsPageNumber, getRepricerProducts } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -608,7 +609,7 @@ class Products extends React.Component {
 
     setProductsKeywordSortOptions(sortOptions);
     setProductsPageNumber(1);
-    getProducts();
+    getRepricerProducts();
   }
 
   assignStrategyToSelectedProducts = () => {
@@ -637,7 +638,7 @@ class Products extends React.Component {
           return;
         }
         ref.props.assignStrategy(ref.state.strategyToBeAssigned, ref.props.Products.selectedItems).then(() => {
-          ref.props.getProducts();
+          ref.props.getRepricerProducts();
         });
       },
       onCancel() {
@@ -647,10 +648,12 @@ class Products extends React.Component {
   }
 
   refreshGrid = () => {
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   render() {
+    console.log('Repricer Products : ' + this.props.Products, {props: this.props});
+    // console.log('Repricer Products : ' + this.props.Products);
     const { pagination, fetching, products, totalProducts, strategies, allExistingProducts, filters } = this.props.Products;
     const { showSyncSpin } = this.state;
     return (
