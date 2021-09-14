@@ -58,10 +58,11 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
+
     fetchVendorNames(null, true).then(() => {
       getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
         var url = new URL(window.location.href);
-        if(url.searchParams.get("missing-cost") == "active") {
+        if (url.searchParams.get("missing-cost") == "active") {
           this.setState({ missingCostText: 'All', missingCostFilter: true });
           setMissingCostFilter(true);
           setPageNumber(1);
@@ -72,6 +73,43 @@ class Grid extends React.Component {
       });
     });
   }
+
+  componentDidUpdate(prevProps) {
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
+    console.log({ prevProps, Currentprops: this.props }, { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered })
+
+    if (prevProps?.isStrandedRendered !== this.props?.isStrandedRendered && isStrandedRendered) {
+      this.renderGridForStranded()
+    }
+    else if (prevProps?.isSalesRendered !== this.props?.isSalesRendered && isSalesRendered) {
+      this.renderGridForSales()
+    }
+    else if (prevProps?.isReStockRendered !== this.props?.isReStockRendered && isReStockRendered) {
+      this.renderGridForRestocks()
+    }
+    else if (prevProps?.isInventoryRendered !== this.props?.isInventoryRendered && isInventoryRendered) {
+      this.renderGridForInventory()
+    }
+
+    //   if ( isStrandedRendered) {
+    //     console.log('in stranded: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
+    //     this.renderGridForStranded()
+    //   }
+    //   else if ( isSalesRendered) {
+    //     console.log('in sales: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
+    //     this.renderGridForSales()
+    //   }
+    //   else if ( isReStockRendered) {
+    //     console.log('in restock: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
+    //     this.renderGridForRestocks()
+    //   }
+    //   else if ( isInventoryRendered) {
+    //     console.log('in inventory: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
+    //     this.renderGridForInventory()
+    //   }
+  }
+
+
   isVendorAvailable = false;
   unshiftedItem = {};
 
@@ -817,10 +855,10 @@ class Grid extends React.Component {
     reorder_quantity: -1,
     selectedVendor: {},
     isModalVisible: false,
-    isInventoryRendered: false,
-    isReStockRendered: false,
-    isSalesRendered: false,
-    isStrandedRendered: false,
+    // isInventoryRendered: false,
+    // isReStockRendered: false,
+    // isSalesRendered: false,
+    // isStrandedRendered: false,
     missingCostText: 'Missing Cost',
     allInventory: false,
     selectedNode: {},
@@ -874,14 +912,14 @@ class Grid extends React.Component {
     const { setSortOptions, getProducts } = this.props;
     const { allInventory } = this.state;
     const sort = params.api.getSortModel();
-    if(sort[0]) {
+    if (sort[0]) {
       let sortOptions = {};
       if (sort.length > 0) {
         sort.forEach(({ colId, sort }) => {
           sortOptions[colId] = sort
         });
       }
-  
+
       setSortOptions(sortOptions);
       getProducts(allInventory ? 'Affiliates' : null);
     }
@@ -923,7 +961,7 @@ class Grid extends React.Component {
   }
 
   defaultColDef = {
-  singleClickEdit: true,
+    singleClickEdit: true,
     resizable: true,
     sortable: true
   }
@@ -942,7 +980,7 @@ class Grid extends React.Component {
   }
 
   renderGridForStranded = () => {
-    this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
+    // this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
     const { setStrandedFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
 
@@ -957,7 +995,7 @@ class Grid extends React.Component {
   }
 
   renderGridForRestocks = () => {
-    this.setState({ isInventoryRendered: false, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: true });
+    // this.setState({ isInventoryRendered: false, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: true });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -973,7 +1011,7 @@ class Grid extends React.Component {
 
   renderGridForSales = () => {
     this.gridApi.setSortModel([{}]);
-    this.setState({ isInventoryRendered: false, isSalesRendered: true, isStrandedRendered: false, isReStockRendered: false });
+    // this.setState({ isInventoryRendered: false, isSalesRendered: true, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -984,7 +1022,7 @@ class Grid extends React.Component {
 
   renderGridForInventory = () => {
     this.gridApi.setSortModel([{}]);
-    this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
+    // this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -1117,8 +1155,10 @@ class Grid extends React.Component {
   render() {
     const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser } = this.props;
     let { last_sync_at } = this.props;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText, missingCostFilter } = this.state;
+    const { missingCostText, missingCostFilter } = this.state;
     let vendorNamesList = [];
+
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
 
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 
@@ -1144,6 +1184,11 @@ class Grid extends React.Component {
     }
     return (
       <>
+        {/* {isStrandedRendered && this.renderGridForStranded()}
+      {isSalesRendered && this.renderGridForSales()}
+      {isReStockRendered && this.renderGridForRestocks()}
+      {isInventoryRendered && this.renderGridForInventory()} */}
+
         <PageHeader
           style={{ height: '95px', marginTop: '-15px' }}
           title={headerTitle}
@@ -1217,13 +1262,13 @@ class Grid extends React.Component {
               </div>
               <div style={{ marginTop: '5px', display: 'flex' }}>
                 <Group compact style={{ width: '327px' }}>
-                  <Button
+                  {/* <Button
                     onClick={this.renderGridForStranded}
                     disabled={fetching}
                     type={isStrandedRendered ? "primary" : "default"}>
                     Stranded
-                  </Button>
-                  <Button
+                  </Button> */}
+                  {/* <Button
                     onClick={this.renderGridForRestocks}
                     type={isReStockRendered ? "primary" : "default"}>
                     Restock
@@ -1238,7 +1283,7 @@ class Grid extends React.Component {
                     style={{ marginRight: 1 }}
                     type={isInventoryRendered ? "primary" : "default"}>
                     Inventory
-                  </Button>
+                  </Button> */}
                 </Group>
               </div>
             </div>

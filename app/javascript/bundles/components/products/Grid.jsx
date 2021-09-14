@@ -1,11 +1,14 @@
 import React from 'react';
 import { round } from 'lodash';
-import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch } from 'antd';
+import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch, Input, Button } from 'antd';
 import ProductGrid from './grid/ProductList';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
+import ProductListingContainer from '../../components/reprice/ProductsListing';
+// import ProductListingContainer from '../../containers/reprice/ProductListingContainer';
 
 const { TabPane } = Tabs;
+const { Group } = Input;
 
 const Description = ({ term, children, span = 7 }) => (
   <Col span={span}>
@@ -231,11 +234,14 @@ class Grid extends React.Component {
     reorder_quantity: -1,
     selectedVendor: {},
     isModalVisible: false,
-    isInventoryRendered: false,
+    isInventoryRendered: true,
     isReStockRendered: false,
     isSalesRendered: false,
     isStrandedRendered: false,
-    missingCostText: 'Show Missing Cost Only'
+    missingCostText: 'Show Missing Cost Only',
+
+    isAmazonTab: true,
+    isProductsRendered: false,
   }
 
   saveReorderQuantity = (value) => {
@@ -338,11 +344,13 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
+    const { fetching, vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost_by_fba, total_sellable_cost_by_fbm, total_sellable_quantity_by_fba, total_sellable_quantity_by_fbm, total_inbound_revenue, total_sellable_revenue_by_fba, total_sellable_revenue_by_fbm } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
+
+    const { isAmazonTab, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, isProductsRendered } = this.state;
 
     const data = [
       {
@@ -446,7 +454,77 @@ class Grid extends React.Component {
           <Tabs
             type='card'
             style={{ height: '100%' }}
+            onChange={(activeKey) => {
+              if (activeKey === '1') {
+                this.setState({ isAmazonTab: true })
+              }
+              else {
+                this.setState({ isAmazonTab: false })
+              }
+            }}
             tabBarExtraContent={[
+              isAmazonTab &&
+              <Group compact style={{ width: '420px', marginRight: '50px', float: 'left' }}>
+                <Button
+                  onClick={() => this.setState({
+                    isInventoryRendered: false,
+                    isSalesRendered: false,
+                    isReStockRendered: false,
+                    isStrandedRendered: true,
+                    isProductsRendered: false
+                  })}
+                  disabled={fetching}
+                  type={isStrandedRendered ? "primary" : "default"}>
+                  Stranded
+                </Button>
+                <Button
+                  onClick={() => this.setState({
+                    isInventoryRendered: false,
+                    isSalesRendered: false,
+                    isStrandedRendered: false,
+                    isReStockRendered: true,
+                    isProductsRendered: false
+                  })}
+                  type={isReStockRendered ? "primary" : "default"}>
+                  Restock
+                </Button>
+                <Button
+                  onClick={() => this.setState({
+                    isInventoryRendered: false,
+                    isSalesRendered: true,
+                    isReStockRendered: false,
+                    isStrandedRendered: false,
+                    isProductsRendered: false
+                  })}
+                  type={isSalesRendered ? "primary" : "default"}>
+                  Sales
+                </Button>
+                <Button
+                  onClick={() => this.setState({
+                    isInventoryRendered: true,
+                    isSalesRendered: false,
+                    isReStockRendered: false,
+                    isStrandedRendered: false,
+                    isProductsRendered: false
+                  })}
+                  style={{ marginRight: 1 }}
+                  type={isInventoryRendered ? "primary" : "default"}>
+                  Inventory
+                </Button>
+                <Button
+                  onClick={() => this.setState({
+                    isInventoryRendered: false,
+                    isSalesRendered: false,
+                    isReStockRendered: false,
+                    isStrandedRendered: false,
+                    isProductsRendered: true
+                  })}
+                  style={{ marginRight: 1 }}
+                  type={isProductsRendered ? "primary" : "default"}>
+                  Products
+                </Button>
+              </Group>
+              ,
               isAffiliateManager
               && (
                 <Switch
@@ -460,11 +538,14 @@ class Grid extends React.Component {
             ]}>
             <TabPane tab="Amazon" key="1">
               <div style={{ height: 'calc(100vh - 256px)' }}>
-                <ProductGrid
-                  {...this.props}
-                  ref={(ref) => this.InventoryGrid = ref}
-                  onSendToPo={() => this.setState({ isModalVisible: true })}
-                />
+                {isProductsRendered ? <ProductListingContainer /> :
+                  <ProductGrid
+                    {...this.props}
+                    {...this.state}
+                    ref={(ref) => this.InventoryGrid = ref}
+                    onSendToPo={() => this.setState({ isModalVisible: true })}
+                  />}
+
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">
