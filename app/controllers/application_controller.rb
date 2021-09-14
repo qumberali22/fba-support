@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
     elsif !(current_user.valid_subscription) || current_user.qb_subscription.blank?
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"} if current_user.is_not_special_user?
       return
-    elsif !(current_user.mws_key_valid)
+    elsif !(current_user.mws_key_valid) && !(current_user.walmart_credentials_present?)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
       return
     end
