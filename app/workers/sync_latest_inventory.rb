@@ -15,8 +15,6 @@ class SyncLatestInventory
         aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
         auth_token: user.mws_access_token,
         aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
-      start_date =  Time.now - 15.minutes
-      end_date =  Time.current
 
       opt = {
         marketplace_id_list: [user.mws_market_place_id],
@@ -26,7 +24,7 @@ class SyncLatestInventory
       response = response["ReportRequestInfo"]
 
       unless response["ReportRequestId"].empty?
-        user.mws_report_requests.create([{report_request_id: response["ReportRequestId"], report_type: report, start_date: start_date, end_date: end_date, report_read_status: 'not_yet', report_processing_status: response["ReportProcessingStatus"], attempt: 0}])
+        user.mws_report_requests.create([{report_request_id: response["ReportRequestId"], report_type: report, report_read_status: 'not_yet', report_processing_status: response["ReportProcessingStatus"], attempt: 0}])
         report_request_id = response["ReportRequestId"]
       end
     rescue Exception => error
@@ -45,10 +43,6 @@ class SyncLatestInventory
         break
       end
     end
-    #GlobalRequestListReportWorker.new.perform(report, [user.id])
-    sleep(30)
     GlobalReadReportWorker.new.perform([user.id])
   end
-
-
 end
