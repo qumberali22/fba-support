@@ -14,7 +14,16 @@ const initialState = {
   },
   combined_data: {},
   graph_data: {},
-  skus_without_cost: 0
+  skus_without_cost: 0,
+  miscellaneous_charges: {
+    fetchingMiscellaneousChargesData: false,
+    pagination: {
+      pageNumber: 1,
+      pageSize: 25
+    },
+    miscellaneous_charges_data: [],
+    miscellaneous_charges_count: 0,
+  },
 };
 
 const sales = (state = initialState, action) => {
@@ -63,7 +72,7 @@ const sales = (state = initialState, action) => {
       };
     }
     case 'GET_SALES_SUCCESS': {
-      const {total_records, products} = action.payload;
+      const { total_records, products } = action.payload;
       return {
         ...state,
         fetchingForGrid: false,
@@ -106,6 +115,60 @@ const sales = (state = initialState, action) => {
         ...action.payload
       };
     }
+
+    case 'POST_MISCELLANEOUS_CHARGE_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+
+    case 'DELETE_MISCELLANEOUS_CHARGE_SUCCESS': {
+      return {
+        ...state
+      }
+    }
+
+    case 'UPDATE_MISCELLANEOUS_CHARGE_SUCCESS': {
+      return {
+        ...state
+      }
+    }
+
+    case 'GET_MISCELLANEOUS_CHARGES_REQUEST': {
+      return {
+        ...state,
+        miscellaneous_charges: {
+          ...state.miscellaneous_charges,
+          fetchingMiscellaneousChargesData: true
+        }
+      }
+    }
+    case 'GET_MISCELLANEOUS_CHARGES_SUCCESS':
+    case 'GET_MISCELLANEOUS_CHARGES_FAILED': {
+      return {
+        ...state,
+        miscellaneous_charges: {
+          ...state.miscellaneous_charges,
+          ...action.payload,
+          fetchingMiscellaneousChargesData: false
+        }
+      };
+    }
+
+    case 'SET_PAGE_NUMBER_MISCELLAN_EXP':
+    case 'SET_PAGE_SIZE_MISCELLAN_EXP': {
+      return {
+        ...state,
+        miscellaneous_charges: {
+          ...state.miscellaneous_charges,
+          pagination: {
+            ...state.miscellaneous_charges.pagination,
+            ...action.payload
+          }
+        }
+      }
+    }
+
 
     default:
       return state;

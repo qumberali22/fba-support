@@ -2,11 +2,11 @@ Rails.application.routes.draw do
 
   mount Rswag::Ui::Engine => '/api-docs'
   mount Rswag::Api::Engine => '/api-docs'
-  get 'hello_world', to: 'hello_world#index'
+
   resources :user_table_sessions
   resources :file_uploads
 
-  resource :threepl , controller: :threepl do
+  resource :threepl, controller: :threepl do
     member do
       post :visitor
     end
@@ -14,7 +14,7 @@ Rails.application.routes.draw do
 
   resources :warehouse_vendors do
     collection do
-      post  :load_warehouse_vendor
+      post :load_warehouse_vendor
       post :update_fields
       get :list
     end
@@ -27,7 +27,7 @@ Rails.application.routes.draw do
       post :generate_invoice
     end
   end
-  resources :invoices,  only: [:index, :show] do
+  resources :invoices, only: %i[index show] do
     collection do
       post :list
       post  :updateitem
@@ -61,7 +61,6 @@ Rails.application.routes.draw do
   resources :seller_skus do
     collection do
       get :download_valid_skus, defaults: { format: :csv }
-
     end
   end
   get '/sellerskus/load' => 'seller_skus#load'
@@ -72,7 +71,7 @@ Rails.application.routes.draw do
 
   resources :pull_inventories
   resources :skynets
-  resources :users, only: [:generate_link, :generate_link_for_bqool] do
+  resources :users, only: %i[generate_link generate_link_for_bqool] do
     collection do
       get :generate_link
       get :generate_link_for_bqool
@@ -99,12 +98,12 @@ Rails.application.routes.draw do
     collection do
       get :list_pending
       post :complete
-      post  :receive
+      post :receive
       get :recreate_sku
       get :remove_sku
       get :check_sku
       get :list_options
-      get  :list_all_po
+      get :list_all_po
       post  :updateitem
       post  :cancel
     end
@@ -133,7 +132,7 @@ Rails.application.routes.draw do
     confirmations: 'users/confirmations'
   }
 
-  resources :users, only: [:edit, :update, :create, :new, :destroy] do
+  resources :users, only: %i[edit update create new destroy] do
     collection do
       post :update_warehouse
     end
@@ -153,7 +152,7 @@ Rails.application.routes.draw do
   resources :companies
 
   get '/' => 'home#index'
-  root :to => redirect('/')
+  root to: redirect('/')
 
   # view routes
   get '/userlist' => 'home#userlist'
@@ -181,12 +180,11 @@ Rails.application.routes.draw do
     mount Sidekiq::Web => '/sidekiq'
   end
 
+  post 'updatevendoritem' => 'vendoritems#updatevendoritem'
+  post 'deletevendoritem' => 'vendoritems#deletevendoritem'
+  post 'addvendoritem' => 'vendoritems#addvendoritem'
 
-  post 'updatevendoritem' =>'vendoritems#updatevendoritem'
-  post 'deletevendoritem' =>'vendoritems#deletevendoritem'
-  post 'addvendoritem' =>'vendoritems#addvendoritem'
-
-  get 'getprofitable' =>'vendoritems#getprofitable'
+  get 'getprofitable' => 'vendoritems#getprofitable'
 
   namespace :api do
     get 'skynethisotry' => 'skynet#skynethisotry'
@@ -305,6 +303,9 @@ Rails.application.routes.draw do
           post :update_invoice
         end
       end
+
+      resources :miscellaneous_charges, only: %i[index update create destroy]
+
       resources :users do
         collection do
           post :add_vendor
@@ -815,7 +816,7 @@ Rails.application.routes.draw do
   get 'tables/datatable'
   get 'tables/jqgrid'
   get 'ecommerce/ecommerce_orders'
-  resources :pages, path: "" do
+  resources :pages, path: '' do
     collection do
       get :contact_us
       get :terms
@@ -949,5 +950,4 @@ Rails.application.routes.draw do
     post :impersonate, on: :member
     post :stop_impersonating, on: :collection
   end
-
 end

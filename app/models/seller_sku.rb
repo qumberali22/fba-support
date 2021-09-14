@@ -598,6 +598,11 @@ class SellerSku < ApplicationRecord
     fee
   end
 
+  def additional_fee(total_quantity)
+    work_orders_quantity = work_orders.with_shipment.sum(&:received_quantity)
+    prep_fee.to_f * (total_quantity >= work_orders_quantity ? work_orders_quantity : total_quantity)
+  end
+
   def sku_status
     current_status = super
     gating_code = current_status.gsub("This operation may be partially successful, Please check the status. ", "").split("with reason").last
@@ -709,10 +714,11 @@ class SellerSku < ApplicationRecord
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:, not_required_for_sales_report: false)
     saturation, saturation_beta = vendorasin&.saturation(ids)
 
+    total_sold_units = quantity_sold_between(start_date, end_date)
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'fulfillable_quantity' => quantity_for_restocking,
-      'sold_units' => quantity_sold_between(start_date, end_date),
+      'sold_units' => total_sold_units,
       'total_cost' => total_pack_cost(items_sold_between_value ,start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'total_fees' => total_amazon_fee(start_date, end_date),
@@ -720,7 +726,8 @@ class SellerSku < ApplicationRecord
       'promotions' => amazon_promotions(start_date, end_date),
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
       'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
-      'total_profit' => sale_price_profit(start_date, end_date)
+      'total_profit' => sale_price_profit(start_date, end_date),
+      'additional_fee' => additional_fee(total_sold_units)
     )
 
     unless not_required_for_sales_report

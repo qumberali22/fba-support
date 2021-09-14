@@ -12,7 +12,7 @@ class GraphDataService
     SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price
   SQL
 
-  def self.generate(financials, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
+  def self.generate(financials, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false, user = nil)
     data_hash = create_data_hash
     combined_hash = create_aggregated_hash
     return if financials.count.zero?
@@ -20,10 +20,10 @@ class GraphDataService
     financials_with_sku_stats = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
 
     generate_combine_data(combined_hash, financials_with_sku_stats)
-    grouped_data = financials_with_sku_stats.group_by{|f| f.purchase_date.to_date}
+    grouped_data = financials_with_sku_stats.group_by { |f| f.purchase_date.to_date }
 
     (start_date..end_date).each do |date|
-      financial_with_sku_stats_by_date =  grouped_data.find{ |data| data.first == date}
+      financial_with_sku_stats_by_date = grouped_data.find { |data| data.first == date }
 
       if financial_with_sku_stats_by_date.present?
         financial_with_sku_stats_by_date = financial_with_sku_stats_by_date.last
@@ -48,6 +48,24 @@ class GraphDataService
         add_data_attributes!(data_hash, date: date.strftime('%Q').to_i)
       end
     end
+
+    if user
+      miscellaneous_charges = user.miscellaneous_charges.where(charged_at: start_date..end_date)
+                                  .group(:channel).sum(:amount)
+
+      combined_hash[:total_miscellaneous_charges_by_fba] = miscellaneous_charges['FBA'].to_f
+      combined_hash[:total_miscellaneous_charges_by_fbm] = miscellaneous_charges['FBM'].to_f
+      combined_hash[:total_miscellaneous_charges] = miscellaneous_charges['FBA'].to_f + miscellaneous_charges['FBM'].to_f
+
+      combined_hash[:total_gross_profit_by_fbm] -= combined_hash[:total_miscellaneous_charges_by_fbm]
+      combined_hash[:total_gross_profit_by_fba] -= combined_hash[:total_miscellaneous_charges_by_fba]
+      combined_hash[:total_gross_profit] = combined_hash[:total_gross_profit_by_fbm] + combined_hash[:total_gross_profit_by_fba]
+
+      combined_hash[:total_net_profit_by_fbm] -= combined_hash[:total_miscellaneous_charges_by_fbm]
+      combined_hash[:total_net_profit_by_fba] -= combined_hash[:total_miscellaneous_charges_by_fba]
+      combined_hash[:total_net_profit] = combined_hash[:total_net_profit_by_fbm] + combined_hash[:total_net_profit_by_fba]
+    end
+
     [data_hash, combined_hash]
   end
 
@@ -64,13 +82,13 @@ class GraphDataService
     return @data_array if financial_data.count.zero?
 
     financials = financial_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_with_sku_stats = financials.left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
+    financials_with_sku_stats = financials.left_outer_joins(:seller_sku).where('seller_skus.skip_from_calculation = ?', skip_from_calculation).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL).to_a
 
     (start_date..end_date).each do |date|
       financial_with_sku_stats = financials_with_sku_stats.find { |stats| stats.purchase_date.to_date == date }
       if financial_with_sku_stats
         total_net_profit = ((financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_fee_sum.abs) - financial_with_sku_stats.total_sale_cost_price)
-        @data_array << {date: date, total_sale_amount: financial_with_sku_stats.total_income_sum, total_gross_profit: (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price), total_net_profit: total_net_profit, percentage_profit: (total_net_profit/financial_with_sku_stats.total_income_sum) * 100}
+        @data_array << { date: date, total_sale_amount: financial_with_sku_stats.total_income_sum, total_gross_profit: (financial_with_sku_stats.total_income_sum - financial_with_sku_stats.total_sale_cost_price), total_net_profit: total_net_profit, percentage_profit: (total_net_profit/financial_with_sku_stats.total_income_sum) * 100}
       end
     end
     @data_array
@@ -83,47 +101,58 @@ class GraphDataService
     stats_by_fbm = financials_by_fbm.map{|stat| [stat[:total_sale_cost_price], stat[:total_orders_count], stat[:total_income_sum],  stat[:total_amazon_fee_sum], stat[:total_promotions_sum], stat[:total_other_finances_sum], stat[:total_quantity_sum], stat[:total_taxes_sum]]}.transpose.map {|x| x.reduce(:+)}
     stats_by_fba = financials_by_fba.map{|stat| [stat[:total_sale_cost_price], stat[:total_orders_count], stat[:total_income_sum],  stat[:total_amazon_fee_sum], stat[:total_promotions_sum], stat[:total_other_finances_sum], stat[:total_quantity_sum], stat[:total_taxes_sum]]}.transpose.map {|x| x.reduce(:+)}
 
-    combined_hash[:total_units_sold_by_fbm] = financials_by_fbm.sum(&:total_quantity_sum)
-    combined_hash[:total_units_sold_by_fba] = financials_by_fba.sum(&:total_quantity_sum)
+    combined_hash[:total_units_sold_by_fbm] = stats_by_fbm[6] || 0
+    combined_hash[:total_units_sold_by_fba] = stats_by_fba[6] || 0
     combined_hash[:total_units_sold] = combined_hash[:total_units_sold_by_fbm] + combined_hash[:total_units_sold_by_fba]
 
-    combined_hash[:total_sale_costs_by_fbm] = stats_by_fbm[0]
-    combined_hash[:total_sale_costs_by_fba] = stats_by_fba[0]
-    combined_hash[:total_sale_costs] = stats_by_fbm[0] + stats_by_fba[0]
+    combined_hash[:total_sale_costs_by_fbm] = stats_by_fbm[0] || 0
+    combined_hash[:total_sale_costs_by_fba] = stats_by_fba[0] || 0
+    combined_hash[:total_sale_costs] = combined_hash[:total_sale_costs_by_fbm] + combined_hash[:total_sale_costs_by_fba]
 
-    combined_hash[:total_orders_by_fbm] = stats_by_fbm[1]
-    combined_hash[:total_orders_by_fba] = stats_by_fba[1]
-    combined_hash[:total_orders] = stats_by_fbm[1] + stats_by_fba[1]
+    combined_hash[:total_orders_by_fbm] = stats_by_fbm[1] || 0
+    combined_hash[:total_orders_by_fba] = stats_by_fba[1] || 0
+    combined_hash[:total_orders] = combined_hash[:total_orders_by_fbm] + combined_hash[:total_orders_by_fba]
 
-    combined_hash[:total_sales_by_fbm] = stats_by_fbm[2]
-    combined_hash[:total_sales_by_fba] = stats_by_fba[2]
-    combined_hash[:total_sales] = stats_by_fbm[2] + stats_by_fba[2]
+    combined_hash[:total_sales_by_fbm] = stats_by_fbm[2] || 0
+    combined_hash[:total_sales_by_fba] = stats_by_fba[2] || 0
+    combined_hash[:total_sales] = combined_hash[:total_sales_by_fbm] + combined_hash[:total_sales_by_fba]
 
-    combined_hash[:total_amazon_fees_by_fbm] = stats_by_fbm[3]
-    combined_hash[:total_amazon_fees_by_fba] = stats_by_fba[3]
-    combined_hash[:total_amazon_fees] = stats_by_fbm[3] + stats_by_fba[3]
+    combined_hash[:total_amazon_fees_by_fbm] = stats_by_fbm[3] || 0
+    combined_hash[:total_amazon_fees_by_fba] = stats_by_fba[3] || 0
+    combined_hash[:total_amazon_fees] = combined_hash[:total_amazon_fees_by_fbm] +
+                                        combined_hash[:total_amazon_fees_by_fba]
 
-    combined_hash[:total_promotions_by_fbm] = stats_by_fbm[4]
-    combined_hash[:total_promotions_by_fba] = stats_by_fbm[4]
-    combined_hash[:total_promotions] = stats_by_fbm[4] + stats_by_fbm[4]
+    combined_hash[:total_promotions_by_fbm] = stats_by_fbm[4] || 0
+    combined_hash[:total_promotions_by_fba] = stats_by_fba[4] || 0
+    combined_hash[:total_promotions] = combined_hash[:total_promotions_by_fbm] + combined_hash[:total_promotions_by_fba]
 
-    combined_hash[:total_other_finances_by_fbm] = stats_by_fbm[5]
-    combined_hash[:total_other_finances_by_fba] = stats_by_fba[5]
-    combined_hash[:total_other_finances] = stats_by_fbm[5] + stats_by_fba[5]
+    combined_hash[:total_other_finances_by_fbm] = stats_by_fbm[5] || 0
+    combined_hash[:total_other_finances_by_fba] = stats_by_fba[5] || 0
+    combined_hash[:total_other_finances] = combined_hash[:total_other_finances_by_fbm] +
+                                           combined_hash[:total_other_finances_by_fba]
 
-    combined_hash[:total_gross_profit_by_fbm] =  stats_by_fbm[2] - stats_by_fbm[0] + stats_by_fbm[3] + stats_by_fbm[4] + stats_by_fbm[5] + stats_by_fbm[7]
-    combined_hash[:total_gross_profit_by_fba] =  stats_by_fba[2] - stats_by_fba[0] + stats_by_fba[3] + stats_by_fba[4] + stats_by_fba[5] + stats_by_fba[7]
-    combined_hash[:total_gross_profit] =  combined_hash[:total_gross_profit_by_fbm] + combined_hash[:total_gross_profit_by_fba]
+    combined_hash[:total_gross_profit_by_fbm] =  combined_hash[:total_sales_by_fbm] -
+                                                 combined_hash[:total_sale_costs_by_fbm] +
+                                                 combined_hash[:total_amazon_fees_by_fbm] +
+                                                 combined_hash[:total_promotions_by_fbm] +
+                                                 combined_hash[:total_other_finances_by_fbm] +
+                                                 (stats_by_fbm[7] || 0)
+    combined_hash[:total_gross_profit_by_fba] =  combined_hash[:total_sales_by_fba] -
+                                                 combined_hash[:total_sale_costs_by_fba] +
+                                                 combined_hash[:total_amazon_fees_by_fba] +
+                                                 combined_hash[:total_promotions_by_fba] +
+                                                 combined_hash[:total_other_finances_by_fba] +
+                                                 (stats_by_fba[7] || 0)
+    combined_hash[:total_gross_profit] = combined_hash[:total_gross_profit_by_fbm] + combined_hash[:total_gross_profit_by_fba]
 
-    combined_hash[:total_net_profit_by_fbm] = stats_by_fbm[2] - stats_by_fbm[0]
-    combined_hash[:total_net_profit_by_fba] = stats_by_fba[2] - stats_by_fba[0]
+    combined_hash[:total_net_profit_by_fbm] = combined_hash[:total_sales_by_fbm] - combined_hash[:total_sale_costs_by_fbm]
+    combined_hash[:total_net_profit_by_fba] = combined_hash[:total_sales_by_fba] - combined_hash[:total_sale_costs_by_fba]
     combined_hash[:total_net_profit] = combined_hash[:total_net_profit_by_fbm] + combined_hash[:total_net_profit_by_fba]
   end
 
-
   def self.create_data_hash
     {
-      total_orders:[],
+      total_orders: [],
       total_sale_amount: [],
       total_sale_cost_price: [],
       total_amazon_fee: [],
@@ -164,7 +193,10 @@ class GraphDataService
       total_gross_profit_by_fba: 0,
       total_units_sold: 0,
       total_units_sold_by_fbm: 0,
-      total_units_sold_by_fba: 0
+      total_units_sold_by_fba: 0,
+      total_miscellaneous_charges: 0,
+      total_miscellaneous_charges_by_fbm: 0,
+      total_miscellaneous_charges_by_fba: 0
     }
   end
 
@@ -191,3 +223,4 @@ class GraphDataService
 
   private_class_method :create_data_hash, :add_data_attributes!
 end
+
