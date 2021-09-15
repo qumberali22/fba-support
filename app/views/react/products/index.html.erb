@@ -36,4 +36,4 @@
     }
 
 </style>
-<%= react_component("ProductsApp", prerender: false, props: { currentUser: current_user}, id: "productsApp-parent-component") %>
+<%= react_component("ProductsApp", prerender: false, props: { currentUser: current_user, isRepricerDataSynced: @is_repricer_data_synced }, id: "productsApp-parent-component") %>

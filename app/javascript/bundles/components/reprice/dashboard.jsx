@@ -181,7 +181,7 @@ class Settings extends React.Component {
                             renderItem={({ key, value }) => (
                               <List.Item>
                                 <div
-                                  onClick={() => (key == 'errors' && window.open('/react/reprice/products?error=true'))}
+                                  onClick={() => (key == 'errors' && window.open('/react/products?error=true'))}
                                   style={{
                                     display: 'flex',
                                     width: '100%',

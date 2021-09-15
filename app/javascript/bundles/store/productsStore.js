@@ -12,6 +12,7 @@ const configureStore = (railsProps) => {
   const createStoreWithMiddleware = applyMiddleware(...middleware)(createStore);
 
   const store = createStoreWithMiddleware(productsReducer, railsProps);
+  console.log('Rails Props : ', railsProps);
 
   return store;
 }

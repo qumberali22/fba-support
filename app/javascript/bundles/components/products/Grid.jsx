@@ -5,7 +5,8 @@ import ProductGrid from './grid/ProductList';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
 import ProductListingContainer from '../../components/reprice/ProductsListing';
-// import ProductListingContainer from '../../containers/reprice/ProductListingContainer';
+import queryString from 'query-string';
+
 
 const { TabPane } = Tabs;
 const { Group } = Input;
@@ -244,6 +245,19 @@ class Grid extends React.Component {
     isProductsRendered: false,
   }
 
+  componentDidMount() {
+    const { error } = queryString.parse(location.search);
+    if (error) {
+      this.setState({
+        isInventoryRendered: false,
+        isSalesRendered: false,
+        isReStockRendered: false,
+        isStrandedRendered: false,
+        isProductsRendered: true
+      })
+    }
+  }
+
   saveReorderQuantity = (value) => {
     this.setState({ reorder_quantity: value });
   }
@@ -344,7 +358,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { fetching, vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser } = this.props;
+    const { fetching, vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser, isRepricerDataSynced } = this.props;
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost_by_fba, total_sellable_cost_by_fbm, total_sellable_quantity_by_fba, total_sellable_quantity_by_fbm, total_inbound_revenue, total_sellable_revenue_by_fba, total_sellable_revenue_by_fbm } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
@@ -450,6 +464,10 @@ class Grid extends React.Component {
           flexDirection: 'column',
           justifyContent: 'space-between'
         }}>
+        {console.log('Current User : ', { CU: currentUser }, Object.keys(currentUser))}
+        {console.log('WareHouse Worker : ', { CU: currentUser.warehouse_worker })}
+        {console.log('Is Owner : ', { CU: currentUser.is_owner })}
+        {console.log('@ : ', { isRepricerDataSynced })}
         <div style={{ height: '100%' }}>
           <Tabs
             type='card'
@@ -511,6 +529,7 @@ class Grid extends React.Component {
                   type={isInventoryRendered ? "primary" : "default"}>
                   Inventory
                 </Button>
+
                 <Button
                   onClick={() => this.setState({
                     isInventoryRendered: false,
@@ -519,10 +538,12 @@ class Grid extends React.Component {
                     isStrandedRendered: false,
                     isProductsRendered: true
                   })}
+                  disabled={!isRepricerDataSynced}
                   style={{ marginRight: 1 }}
                   type={isProductsRendered ? "primary" : "default"}>
                   Products
                 </Button>
+
               </Group>
               ,
               isAffiliateManager

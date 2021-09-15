@@ -9,10 +9,4 @@ const mapStateToProps = ({ products, currentUser, Products }) => ({
   Products, 
 });
 
-// const mapStateToProps = ({ products, currentUser }) => ({
-//   ...products,
-//   currentUser
-// });
-
 export default connect(mapStateToProps, { ...actions, ...repricerProductAction }, null, { forwardRef: true })(Grid);
-// export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);
