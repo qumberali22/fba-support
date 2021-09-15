@@ -520,6 +520,10 @@ class User < ApplicationRecord
     CheckValidCredentialsWorker.new.perform(id)
   end
 
+  def walmart_credentials_present?
+    walmart_consumer_key.present? and walmart_secret_key.present?
+  end
+
   def generate_csv_for_repricing
     file_path = local_repricing_file_path
     output_file_url = "#{Rails.root}/#{file_path}"
@@ -584,7 +588,7 @@ class User < ApplicationRecord
       csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"].join("\t") + "\n"
       csv << ["Channel", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"].join("\t") + "\n"
       seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
-        csv << ['Amazon US', seller_sku.sku.to_s, seller_sku.pack_cost, additional_cost, 'Compete for the Buy Box - Maximize Profit', 
+        csv << ['Amazon US', seller_sku.sku.to_s, seller_sku.pack_cost, additional_cost, 'Compete for the Buy Box - Maximize Profit',
                 seller_sku.min_price, seller_sku.max_price, 0, 'a', '', 1].join("\t") + "\n"
       end
     end
