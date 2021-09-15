@@ -387,9 +387,9 @@ class SellerSku < ApplicationRecord
     CONDITIONS[item_condition]
   end
 
-    def sale_price_profit(start_date = nil, end_date = nil)
+    def sale_price_profit(start_date = nil, end_date = nil, prep_fee = nil)
       if start_date.present? && end_date.present?
-        sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
+        sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f - prep_fee.to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
       else
         price - pack_cost - gross_fba_fee
       end
@@ -715,6 +715,7 @@ class SellerSku < ApplicationRecord
     saturation, saturation_beta = vendorasin&.saturation(ids)
 
     total_sold_units = quantity_sold_between(start_date, end_date)
+    total_prep_fee = additional_fee(total_sold_units)
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'fulfillable_quantity' => quantity_for_restocking,
@@ -724,10 +725,10 @@ class SellerSku < ApplicationRecord
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
-      'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
-      'total_profit' => sale_price_profit(start_date, end_date),
-      'additional_fee' => additional_fee(total_sold_units)
+      'percentage_profit' => (sale_price_profit(start_date, end_date, total_prep_fee) / sold_amount_between(start_date, end_date)) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date, total_prep_fee) / pack_cost_of_sales(start_date, end_date)) * 100,
+      'total_profit' => sale_price_profit(start_date, end_date, total_prep_fee),
+      'additional_fee' => total_prep_fee
     )
 
     unless not_required_for_sales_report
