@@ -685,7 +685,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = {}
     while true
       break if inbound_shipment_items.count == 0
-      ((render json: {status: false, message: 'Unhandled response occurred!'}, status: 422);return) if iteration > items_count
+      break if iteration > items_count
 
       result = update_bulk_items_in_shipment(inbound_shipment.id, inbound_shipment_items)
       break if result[:status]
