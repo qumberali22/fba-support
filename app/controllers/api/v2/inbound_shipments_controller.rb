@@ -682,6 +682,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     items_count = inbound_shipment_items.count
     iteration = 0
+    result = {}
     while true
       break if inbound_shipment_items.count == 0
       ((render json: {status: false, message: 'Unhandled response occurred!'}, status: 422);return) if iteration > items_count
@@ -691,24 +692,27 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
       sku = extract_string(result[:msg], "sku=", ",")
       reason = extract_string(result[:msg], "reason=", "]")&.delete(")")
+      reason = extract_string(result[:msg], "Reason:", "]")&.delete(")") if reason.blank?
 
       inbound_shipment_items.delete_if { |h| h[:seller_sku] == sku }
       pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == sku }
-      invalid_items << {seller_sku: sku, reason: reason, pending_po_id: pending_po[:pending_po_id]}
+      invalid_items << {seller_sku: sku, reason: reason, pending_po_id: pending_po ? pending_po[:pending_po_id] : nil }
       iteration += 1
     end
 
-    inbound_shipment_items.each do |item|
-      pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
-      inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  item[:seller_sku]).first_or_create
-      inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
-      inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
-      inbound_shipment_item.quantity_in_case = ((pending_po[:case_quantity] || 1)/(pending_po[:bundle_quantity] || 1)) || 1
-      inbound_shipment_item.save
+    if result[:status]
+      inbound_shipment_items.each do |item|
+        pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
+        inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  item[:seller_sku]).first_or_create
+        inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
+        inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
+        inbound_shipment_item.quantity_in_case = ((pending_po[:case_quantity] || 1)/(pending_po[:bundle_quantity] || 1)) || 1
+        inbound_shipment_item.save
 
-      ppo = PendingPo.find(pending_po[:pending_po_id])
-      ppo.in_shipment_quantity += pending_po[:available_quantity]
-      ppo.save
+        ppo = PendingPo.find(pending_po[:pending_po_id])
+        ppo.in_shipment_quantity += pending_po[:available_quantity]
+        ppo.save
+      end
     end
 
     message, status = invalid_items.count > 0 ? ["This operation may be partially successful, Please check the reason from invalid items list", 200] : ["Operation Completed.", 200]
