@@ -131,23 +131,23 @@ class GraphDataService
     combined_hash[:total_other_finances] = combined_hash[:total_other_finances_by_fbm] +
                                            combined_hash[:total_other_finances_by_fba]
 
-    combined_hash[:total_gross_profit_by_fbm] =  combined_hash[:total_sales_by_fbm] -
+    combined_hash[:total_net_profit_by_fbm] =  combined_hash[:total_sales_by_fbm] -
                                                  combined_hash[:total_sale_costs_by_fbm] +
                                                  combined_hash[:total_amazon_fees_by_fbm] +
                                                  combined_hash[:total_promotions_by_fbm] +
                                                  combined_hash[:total_other_finances_by_fbm] +
                                                  (stats_by_fbm[7] || 0)
-    combined_hash[:total_gross_profit_by_fba] =  combined_hash[:total_sales_by_fba] -
+    combined_hash[:total_net_profit_by_fba] =  combined_hash[:total_sales_by_fba] -
                                                  combined_hash[:total_sale_costs_by_fba] +
                                                  combined_hash[:total_amazon_fees_by_fba] +
                                                  combined_hash[:total_promotions_by_fba] +
                                                  combined_hash[:total_other_finances_by_fba] +
                                                  (stats_by_fba[7] || 0)
-    combined_hash[:total_gross_profit] = combined_hash[:total_gross_profit_by_fbm] + combined_hash[:total_gross_profit_by_fba]
-
-    combined_hash[:total_net_profit_by_fbm] = combined_hash[:total_sales_by_fbm] - combined_hash[:total_sale_costs_by_fbm]
-    combined_hash[:total_net_profit_by_fba] = combined_hash[:total_sales_by_fba] - combined_hash[:total_sale_costs_by_fba]
     combined_hash[:total_net_profit] = combined_hash[:total_net_profit_by_fbm] + combined_hash[:total_net_profit_by_fba]
+
+    combined_hash[:total_gross_profit_by_fbm] = combined_hash[:total_sales_by_fbm] - combined_hash[:total_sale_costs_by_fbm]
+    combined_hash[:total_gross_profit_by_fba] = combined_hash[:total_sales_by_fba] - combined_hash[:total_sale_costs_by_fba]
+    combined_hash[:total_gross_profit] = combined_hash[:total_gross_profit_by_fbm] + combined_hash[:total_gross_profit_by_fba]
   end
 
   def self.create_data_hash
