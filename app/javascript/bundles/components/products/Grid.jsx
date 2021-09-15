@@ -559,13 +559,14 @@ class Grid extends React.Component {
             </TabPane>
           </Tabs>
         </div>
-        {!isProductsRendered ? <div style={{ marginBottom: '-20px' }} id='divForAggregateDataTable'>
-          <Spin tip="Loading..." spinning={fetchingAggregateData}>
-            <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset', marginRight: '8rem' }}>
+        {!isProductsRendered ?
+          <div style={{ marginBottom: '-20px' }} id='divForAggregateDataTable'>
+            <Spin tip="Loading..." spinning={fetchingAggregateData}>
+              <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset', marginRight: '8rem' }}>
                 <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
-            </div>
-          </Spin>
-        </div> : null}
+              </div>
+            </Spin>
+          </div> : null}
 
         <Modal
           width="70%"

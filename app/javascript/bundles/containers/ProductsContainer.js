@@ -3,12 +3,10 @@ import Grid from '../components/products/Grid';
 import * as actions from '../actions/products';
 import * as repricerProductAction from '../actions/reprice';
 
-const mapStateToProps = ({ products, currentUser, Strategies, Products, Setting }) => ({
+const mapStateToProps = ({ products, currentUser, Products }) => ({
   ...products,
   currentUser,
-  Strategies, 
   Products, 
-  Setting
 });
 
 // const mapStateToProps = ({ products, currentUser }) => ({

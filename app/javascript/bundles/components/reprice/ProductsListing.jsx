@@ -46,16 +46,15 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    // alert('In Repricer Products Did Mount');
-    // const { isDataSynced, getRepricerProducts, location, setFilter } = this.props;
-    // const { error } = queryString.parse(location.search);
+    const { isDataSynced, getRepricerProducts, setFilter } = this.props;
+    const { error } = queryString.parse(location.search);
 
-    // setFilter({
-    //   field: 'error',
-    //   value: (error && error == 'true'),
-    //   operator: 'boolen'
-    // });
-    // getRepricerProducts();
+    setFilter({
+      field: 'error',
+      value: (error && error == 'true'),
+      operator: 'boolen'
+    });
+    getRepricerProducts();
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
@@ -657,7 +656,7 @@ class Products extends React.Component {
     const { pagination, fetching, products, totalProducts, strategies, allExistingProducts, filters } = this.props.Products;
     const { showSyncSpin } = this.state;
     return (
-      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-12px', marginRight: '-18px', marginTop: '-16px' }}>
         <Spin
           style={{ color: 'red', fontSize: 16 }}
           tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
@@ -746,9 +745,9 @@ class Products extends React.Component {
               </Row>
             ]}
           />
-          <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
+          <div id='nested-spin' style={{ height: 'calc(100% + 208px)' }}>
             <Spin tip='Loading...' spinning={fetching}>
-              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+              <div className='ag-theme-balham' style={{ height: 'calc(100% + 186px)', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -774,7 +773,7 @@ class Products extends React.Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginTop: '5px', height: '20px' }}>
+          <div style={{ marginTop: '23px', height: '37px' }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination
