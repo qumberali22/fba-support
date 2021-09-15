@@ -86,11 +86,11 @@ when 'production'
     runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production
   end
 
-  every 1.hour do
+  every 2.hour do
     runner "SyncInventoryHistoriesForAllUsers.new.perform", environment: :production
   end
 
-  every 1.hour do
+  every 4.hour do
     runner "SyncReservedQuantityForAllUsers.new.perform", environment: :production
   end
 
