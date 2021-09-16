@@ -46,7 +46,7 @@ class InventoryLevelsStatsService < ApplicationService
       inventroy_level_stats_on_po_status_based << { name: status, total_cost: status_cost }
       sum += status_cost
     end
-    inventroy_level_stats_on_po_status_based << { name: 'Total', total_cost: sum }
+    inventroy_level_stats_on_po_status_based << { name: 'Total', total_cost: sum.to_f.round(2) }
   end
 
   def stats_by_location(inventroy_level_stats_on_location_based, seller_skus_stats, in_reserve_waiting_stats, stats_by_pending_status)
@@ -70,7 +70,7 @@ class InventoryLevelsStatsService < ApplicationService
     inventroy_level_stats_on_location_based << { name: "Customer Orders", total_cost: seller_skus_stats.total_reserved_customerorders_cost.to_f.round(2) }
     inventroy_level_stats_on_location_based << { name: "Researching", total_cost: seller_skus_stats.total_researching_cost.to_f.round(2) }
     inventroy_level_stats_on_location_based << { name: "In reserve - Waiting for Payout", total_cost: in_reserve_waiting_stats.total_cost.to_f.round(2) }
-    inventroy_level_stats_on_location_based << { name: "Total", total_cost: inventroy_level_stats_on_location_based.map{|cost| cost[:total_cost]}.sum }
+    inventroy_level_stats_on_location_based << { name: "Total", total_cost: inventroy_level_stats_on_location_based.map{|cost| cost[:total_cost]}.sum.to_f.round(2) }
   end
 
 end
