@@ -13,16 +13,6 @@ const productReducer = combineReducers({
 
   Products,
   currentUser,
-
-  // currentUser: (state = {}) => {
-  //   console.log('Reducer State',state)
-  //   return state;
-  // },
-
-  // isRepricerDataSynced: (state) => {
-  //   console.log('Reducer State',state)
-  //   return state;
-  // }
 });
 
 export default productReducer;

@@ -464,10 +464,6 @@ class Grid extends React.Component {
           flexDirection: 'column',
           justifyContent: 'space-between'
         }}>
-        {console.log('Current User : ', { CU: currentUser }, Object.keys(currentUser))}
-        {console.log('WareHouse Worker : ', { CU: currentUser.warehouse_worker })}
-        {console.log('Is Owner : ', { CU: currentUser.is_owner })}
-        {console.log('@ : ', { isRepricerDataSynced })}
         <div style={{ height: '100%' }}>
           <Tabs
             type='card'
@@ -541,7 +537,7 @@ class Grid extends React.Component {
                   disabled={!isRepricerDataSynced}
                   style={{ marginRight: 1 }}
                   type={isProductsRendered ? "primary" : "default"}>
-                  Products
+                  Repricer
                 </Button>
 
               </Group>

@@ -76,7 +76,6 @@ class Grid extends React.Component {
 
   componentDidUpdate(prevProps) {
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
-    console.log({ prevProps, Currentprops: this.props }, { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered })
 
     if (prevProps?.isStrandedRendered !== this.props?.isStrandedRendered && isStrandedRendered) {
       this.renderGridForStranded()
@@ -90,23 +89,6 @@ class Grid extends React.Component {
     else if (prevProps?.isInventoryRendered !== this.props?.isInventoryRendered && isInventoryRendered) {
       this.renderGridForInventory()
     }
-
-    //   if ( isStrandedRendered) {
-    //     console.log('in stranded: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
-    //     this.renderGridForStranded()
-    //   }
-    //   else if ( isSalesRendered) {
-    //     console.log('in sales: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
-    //     this.renderGridForSales()
-    //   }
-    //   else if ( isReStockRendered) {
-    //     console.log('in restock: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
-    //     this.renderGridForRestocks()
-    //   }
-    //   else if ( isInventoryRendered) {
-    //     console.log('in inventory: ', {isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered})
-    //     this.renderGridForInventory()
-    //   }
   }
 
 
@@ -1184,11 +1166,6 @@ class Grid extends React.Component {
     }
     return (
       <>
-        {/* {isStrandedRendered && this.renderGridForStranded()}
-      {isSalesRendered && this.renderGridForSales()}
-      {isReStockRendered && this.renderGridForRestocks()}
-      {isInventoryRendered && this.renderGridForInventory()} */}
-
         <PageHeader
           style={{ height: '58px', marginTop: '-15px' }}
           title={headerTitle}
@@ -1259,32 +1236,6 @@ class Grid extends React.Component {
                     icon='export'
                   />
                 </Tooltip>
-              </div>
-              <div style={{ marginTop: '5px', display: 'flex' }}>
-                <Group compact style={{ width: '327px' }}>
-                  {/* <Button
-                    onClick={this.renderGridForStranded}
-                    disabled={fetching}
-                    type={isStrandedRendered ? "primary" : "default"}>
-                    Stranded
-                  </Button> */}
-                  {/* <Button
-                    onClick={this.renderGridForRestocks}
-                    type={isReStockRendered ? "primary" : "default"}>
-                    Restock
-                  </Button>
-                  <Button
-                    onClick={this.renderGridForSales}
-                    type={isSalesRendered ? "primary" : "default"}>
-                    Sales
-                  </Button>
-                  <Button
-                    onClick={this.renderGridForInventory}
-                    style={{ marginRight: 1 }}
-                    type={isInventoryRendered ? "primary" : "default"}>
-                    Inventory
-                  </Button> */}
-                </Group>
               </div>
             </div>
           }

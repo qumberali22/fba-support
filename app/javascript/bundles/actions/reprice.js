@@ -508,7 +508,6 @@ export const setRepricerMode = (id, mode) => (dispatch) => {
 
 export const assignStrategy = (strategyId, productsList) => (dispatch) => {
   dispatch({ type: 'ASSIGN_STRATEGY_REQUEST' });
-  console.log({ strategyId, productsList });
 
   return axios({
     method: 'post',

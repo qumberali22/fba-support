@@ -744,7 +744,7 @@ class Products extends React.Component {
               </Row>
             ]}
           />
-          <div id='nested-spin' style={{ height: 'calc(100% + 208px)' }}>
+          <div id='nested-spin' style={{ height: `calc(100% + ${(this.props.Products.selectedItems.length) !== 0 ? 208 : 169}px)` }}>
             <Spin tip='Loading...' spinning={fetching}>
               <div className='ag-theme-balham' style={{ height: 'calc(100% + 186px)', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
