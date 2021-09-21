@@ -101,6 +101,7 @@
 #  quanity_to_be_expired_in_month           :integer
 #  stranded_reason                          :string(255)
 #  researching_quantity                     :integer          default(0)
+#  prep_fee                                 :float(24)
 #
 # Indexes
 #
@@ -127,6 +128,7 @@ class SellerSku < ApplicationRecord
   has_many    :financial_events
   has_many    :fba_removal_shipments
   has_many    :financials_data
+  has_many    :inbound_shipment_items
 
   VALID_DAYS = [1, 7, 30, 60, 90, 360].freeze
   CONDITIONS = { '1' => 'UsedLikeNew', '2' => 'UsedVeryGood', '3' => 'UsedGood', '4' => 'UsedAcceptable',
@@ -144,6 +146,21 @@ class SellerSku < ApplicationRecord
   after_save :update_filterable_data
   after_update :update_sibling_skus, if: :pack_count_changed?
   after_save :call_repricer_api, if: :cost_changed?
+
+  before_update :add_prep_fee, if: :prepinstruction_changed?
+
+  def add_prep_fee
+    fee = 0.0
+    unless prepinstruction.nil?
+      fee += LABELING_CHARGES if prepinstruction.downcase.include? "Labeling".downcase
+      fee += BUBBLE_CHARGES if prepinstruction.downcase.include? "Bubble".downcase
+      fee += POLYBAG_CHARGES if prepinstruction.downcase.include? "Polybag".downcase and pack_count.to_i <= 1
+      fee += BOX_CHARGES if prepinstruction.downcase.include? "Box".downcase
+      fee += TAPING_CHARGES if prepinstruction.downcase.include? "Taping".downcase
+      fee += QUANTITY_IN_CASE_CHARGES if pack_count > 1
+    end
+    update_columns(prep_fee: fee)
+  end
 
   def update_sibling_skus
     vendorasin.update_bundle_quantity_to_roots(pack_count, user_id) if vendorasin
