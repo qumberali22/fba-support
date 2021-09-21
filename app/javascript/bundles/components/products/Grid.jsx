@@ -474,7 +474,7 @@ class Grid extends React.Component {
             }}
             tabBarExtraContent={[
               isAmazonTab &&
-              <Group compact style={{ width: '420px', marginRight: '50px', float: 'left' }}>
+              <Group compact style={{ width: '420px', marginRight: '25px', float: 'left' }}>
                 <Button
                   onClick={() => this.setState({
                     isInventoryRendered: false,

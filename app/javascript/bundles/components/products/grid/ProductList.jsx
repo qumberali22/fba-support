@@ -1230,9 +1230,9 @@ class Grid extends React.Component {
             </div>
           }
         />
-        <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
+        <h5 style={{ marginLeft: '10px', marginRight: '15px', height: 'fit-content', marginTop: '10px', display: 'flex', justifyContent: 'space-between' }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
           <span style={{ marginTop: '-7px', float: 'right' }}>
-            <strong> Last Sync At: </strong> {last_sync_at}
+            <strong> Last Sync At: </strong> {last_sync_at} &nbsp;
             <Popconfirm
               key='4'
               placement='bottomRight'
@@ -1240,7 +1240,7 @@ class Grid extends React.Component {
               onConfirm={this.performSync}
               okText='Yes'
               cancelText='No'>
-              <Button style={{ marginTop: '-7px' }} type='primary'>Sync Inventory</Button>
+              <Button type='primary'>Sync Inventory</Button>
             </Popconfirm>
           </span>
         </h5>
