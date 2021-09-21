@@ -20,7 +20,7 @@ class GraphDataService
     financials = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date)).left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation)
     return if financials.count.zero?
 
-    prep_fee = InboundShipmentItem.joins(:seller_sku).where(seller_sku_id: financials.pluck(:seller_sku_id)).select(PREP_FEE_CALCULATION_SQL).reject{|e| e[:total_prep_fee].nil?}.sum(&:total_prep_fee)
+    prep_fee = InboundShipmentItem.joins(:seller_sku, inbound_shipment: :shipment_invoice).where.not(shipment_invoices: {approval_date: nil}).where(seller_sku_id: financials.pluck(:seller_sku_id)).select(PREP_FEE_CALCULATION_SQL).reject{|e| e[:total_prep_fee].nil?}.sum(&:total_prep_fee)
     data_hash = create_data_hash
     combined_hash = create_aggregated_hash
     financials_with_sku_stats = financials.group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
