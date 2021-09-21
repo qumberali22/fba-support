@@ -261,20 +261,54 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
     }
   })
     .then(({ data }) => {
-      const { invalid_items } = data || {};
+      const { invalid_items, status, message } = data || {};
+      let invalidItemsWithReason = [];
+      let sampleTestError = '';
+      if (status) {
+        sampleTestError = invalid_items[0]?.reason;
+        invalid_items.length > 0 && invalid_items.forEach(({ seller_sku, reason }) => {
+          invalidItemsWithReason = [...invalidItemsWithReason, `${seller_sku}: ${reason}`]
+        })
 
-      dispatch({
-        type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
-        payload: { invalidItems: invalid_items }
-      })
+        sampleTestError = invalidItemsWithReason[0].split(':')[1]
+        const haveSameError = invalidItemsWithReason.filter((item) => {
+          if (item.split(':')[1] == sampleTestError) {
+            return item.split(':')[1];
+          }
+        })
 
-      notification.success({
-        message: 'ADD REMAINING PO TO SHIPMENT',
-        description: 'Items has been added successfully into existing Shipment',
-        top: 65
-      });
+        if (haveSameError.length == invalidItemsWithReason.length) {
 
-      return { isAddedIntoShipment: true };
+          notification.error({
+            message: 'ERROR',
+            description: sampleTestError || 'Cannot add all items to shipment',
+            top: 65
+          });
+        } else {
+          notification.error({
+            message: 'ERROR',
+            description: invalidItemsWithReason || 'Cannot add all items to shipment',
+            top: 65
+
+          })
+        }
+
+        return;
+      } else {
+        dispatch({
+          type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+          payload: { invalidItems: invalid_items }
+        })
+
+        notification.success({
+          message: 'ADD REMAINING PO TO SHIPMENT',
+          description: 'Items has been added successfully into existing Shipment',
+          top: 65
+        });
+
+        return { isAddedIntoShipment: true };
+      }
+
     })
     .catch((error) => {
       const { response } = error || {};
