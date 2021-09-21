@@ -6,15 +6,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def index
     pending_po_indices = set_pending_po_indices
     total_records = pending_po_indices.count
-    param = "order_qty"
-    # byebug
+    param = :order_qty
     pending_po_indices = (pending_po_indices.sort_by { |pending_po_indice| pending_po_indice.send(param.to_sym).to_i })
     pending_po_indices = Kaminari.paginate_array(pending_po_indices).page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination]
-    methods_to_call = (%i[order_qty order_e_cost confirmed_qty confiremd_e_cost received_quantity total_shipped_pack
+    methods_to_call = %i[order_qty order_e_cost confirmed_qty confiremd_e_cost received_quantity total_shipped_pack
                           sku_count missing_quantity invoice_numbers total_warehouse_received_quantity
                           total_warehouse_received_quantity_in_units total_warehouse_pending_quantity_in_units
                           total_amz_received_quantity_in_units total_reimbursed total_on_invoice
-                          total_shipped_pack_to_amz_in_units total_shipped_pack_to_amz first_received_48_hours_ago]).delete(param)
+                          total_shipped_pack_to_amz_in_units total_shipped_pack_to_amz first_received_48_hours_ago]
+    methods_to_call.delete(param)
     render json: {
       total_records: total_records,
       pending_po_indices: pending_po_indices.as_json(
