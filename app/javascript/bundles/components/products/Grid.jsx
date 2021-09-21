@@ -7,7 +7,6 @@ import MasterInternalStorage from '../../containers/internal-storage/MasterInter
 import ProductListingContainer from '../../components/reprice/ProductsListing';
 import queryString from 'query-string';
 
-
 const { TabPane } = Tabs;
 const { Group } = Input;
 
@@ -240,7 +239,6 @@ class Grid extends React.Component {
     isSalesRendered: false,
     isStrandedRendered: false,
     missingCostText: 'Show Missing Cost Only',
-
     isAmazonTab: true,
     isProductsRendered: false,
   }
@@ -360,11 +358,9 @@ class Grid extends React.Component {
   render() {
     const { fetching, vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser, isRepricerDataSynced } = this.props;
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost_by_fba, total_sellable_cost_by_fbm, total_sellable_quantity_by_fba, total_sellable_quantity_by_fbm, total_inbound_revenue, total_sellable_revenue_by_fba, total_sellable_revenue_by_fbm } = aggregateData;
-    const { isModalVisible, reorder_quantity, selectedVendorId } = this.state;
+    const { isModalVisible, reorder_quantity, selectedVendorId, isAmazonTab, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, isProductsRendered } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
-
-    const { isAmazonTab, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, isProductsRendered } = this.state;
 
     const data = [
       {
@@ -525,7 +521,6 @@ class Grid extends React.Component {
                   type={isInventoryRendered ? "primary" : "default"}>
                   Inventory
                 </Button>
-
                 <Button
                   onClick={() => this.setState({
                     isInventoryRendered: false,
@@ -539,10 +534,8 @@ class Grid extends React.Component {
                   type={isProductsRendered ? "primary" : "default"}>
                   Repricer
                 </Button>
-
               </Group>
-              ,
-              isAffiliateManager
+              , isAffiliateManager
               && (
                 <Switch
                   key='1'
@@ -566,7 +559,7 @@ class Grid extends React.Component {
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">
-              <div style={{ height: 'calc(100vh - 257px)', margin: '-16px 20px 2px 20px' }}>
+              <div style={{ height: `calc(100vh - ${!isProductsRendered ? 257 : 115}px)`, margin: '-16px 20px 2px 20px' }}>
                 {
                   currentUser?.is_warehouse_owner_admin
                     ? <MasterInternalStorage />

@@ -837,10 +837,6 @@ class Grid extends React.Component {
     reorder_quantity: -1,
     selectedVendor: {},
     isModalVisible: false,
-    // isInventoryRendered: false,
-    // isReStockRendered: false,
-    // isSalesRendered: false,
-    // isStrandedRendered: false,
     missingCostText: 'Missing Cost',
     allInventory: false,
     selectedNode: {},
@@ -962,7 +958,6 @@ class Grid extends React.Component {
   }
 
   renderGridForStranded = () => {
-    // this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
     const { setStrandedFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
 
@@ -977,7 +972,6 @@ class Grid extends React.Component {
   }
 
   renderGridForRestocks = () => {
-    // this.setState({ isInventoryRendered: false, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: true });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -993,7 +987,6 @@ class Grid extends React.Component {
 
   renderGridForSales = () => {
     this.gridApi.setSortModel([{}]);
-    // this.setState({ isInventoryRendered: false, isSalesRendered: true, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -1004,7 +997,6 @@ class Grid extends React.Component {
 
   renderGridForInventory = () => {
     this.gridApi.setSortModel([{}]);
-    // this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -1135,12 +1127,10 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser } = this.props;
+    const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
     let { last_sync_at } = this.props;
     const { missingCostText, missingCostFilter } = this.state;
     let vendorNamesList = [];
-
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
 
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
 

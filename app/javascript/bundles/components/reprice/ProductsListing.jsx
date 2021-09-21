@@ -651,7 +651,6 @@ class Products extends React.Component {
   }
 
   render() {
-    console.log('Repricer Products : ' + this.props.Products, {props: this.props});
     const { pagination, fetching, products, totalProducts, strategies, allExistingProducts, filters } = this.props.Products;
     const { showSyncSpin } = this.state;
     return (
