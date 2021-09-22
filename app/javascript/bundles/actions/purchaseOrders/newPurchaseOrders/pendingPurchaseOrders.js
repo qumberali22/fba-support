@@ -270,10 +270,10 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
           invalidItemsWithReason = [...invalidItemsWithReason, `${seller_sku}: ${reason}`]
         })
 
-        sampleTestError = invalidItemsWithReason[0].split(':')[1]
+        sampleTestError = invalidItemsWithReason[0];
         const haveSameError = invalidItemsWithReason.filter((item) => {
-          if (item.split(':')[1] == sampleTestError) {
-            return item.split(':')[1];
+          if (item == sampleTestError) {
+            return item;
           }
         })
 
