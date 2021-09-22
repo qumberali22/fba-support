@@ -675,7 +675,7 @@ class Products extends React.Component {
             style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
             title='Repricer/Products'
             extra={[
-              <Row>
+              <Row style={{ width: '68vw', display: 'flex', justifyContent: 'flex-end' }}>
                 <Col key='col1'>
                   <Checkbox
                     checked={filters.some(({ field }) => field === 'buybox')}
@@ -690,7 +690,7 @@ class Products extends React.Component {
                   <Select
                     key='strategy'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '150px', padding: '0px 8px' }}
+                    style={{ width: '145px', padding: '0px 3px' }}
                     placeholder='Select Strategy'
                     bordered={false}
                     allowClear={true}
@@ -701,7 +701,7 @@ class Products extends React.Component {
                   <Select
                     key='reprice1'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '150px', padding: '0px 8px' }}
+                    style={{ width: '140px', padding: '0px 3px' }}
                     placeholder='Repricer Filter'
                     bordered={false}
                     allowClear={true}
@@ -713,7 +713,7 @@ class Products extends React.Component {
                   <Select
                     key='reprice2'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '150px', padding: '0px 8px' }}
+                    style={{ width: '140px', padding: '0px 3px' }}
                     placeholder='Product Status'
                     bordered={false}
                     allowClear={true}
@@ -731,7 +731,7 @@ class Products extends React.Component {
                     key='filter'
                     style={{ borderRadius: '8px' }}
                     placeholder='Search'
-                    style={{ width: '150px' }}
+                    style={{ width: '130px' }}
                     onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
                   />
                 </Col>
