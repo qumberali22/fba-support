@@ -293,6 +293,8 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
           })
         }
 
+        dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' })
+
         return { isAddedIntoShipment: false };
       } else {
         dispatch({
