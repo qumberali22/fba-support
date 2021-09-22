@@ -23,7 +23,7 @@ class GraphDataService
 
     return [data_hash, combined_hash] if financials.count.zero?
 
-    prep_fee = InboundShipmentItem.joins(:seller_sku, inbound_shipment: :shipment_invoice).where.not(shipment_invoices: {approval_date: nil}).where(seller_sku_id: financials.pluck(:seller_sku_id)).select(PREP_FEE_CALCULATION_SQL).sum{|e| e[:total_prep_fee].to_f}
+    prep_fee = InboundShipmentItem.joins(:seller_sku, inbound_shipment: :shipment_invoice).where(shipment_invoices: {approval_date: start_date..end_date}).where(seller_sku_id: financials.pluck(:seller_sku_id)).select(PREP_FEE_CALCULATION_SQL).sum{|e| e[:total_prep_fee].to_f}
     financials_with_sku_stats = financials.group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
 
     generate_combine_data(combined_hash, financials_with_sku_stats, prep_fee)
