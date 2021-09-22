@@ -692,6 +692,22 @@ class SellerSku < ApplicationRecord
     cost
   end
 
+  def return_on_investment(start_date = nil, end_date = nil)
+    (sale_price_profit(start_date, end_date)) #/ pack_cost_of_sales(start_date, end_date)) * 100
+  end
+
+  def percentage_profit(start_date = nil, end_date = nil)
+    (sale_price_profit(start_date, end_date)) #/ sold_amount_between(start_date, end_date)) * 100
+  end
+
+  def total_profit(start_date = nil, end_date = nil)
+    sale_price_profit(start_date, end_date)
+  end
+
+  def sold_units(start_date = nil, end_date = nil)
+    quantity_sold_between(start_date, end_date)
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -712,82 +728,82 @@ class SellerSku < ApplicationRecord
   end
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:, not_required_for_sales_report: false)
-    saturation, saturation_beta = vendorasin&.saturation(ids)
-
     total_sold_units = quantity_sold_between(start_date, end_date)
+    date_range_sale_price_profit = sale_price_profit(start_date, end_date)
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'fulfillable_quantity' => quantity_for_restocking,
       'sold_units' => total_sold_units,
-      'total_cost' => total_pack_cost(items_sold_between_value ,start_date, end_date),
+      'total_cost' => total_pack_cost(items_sold_between_value, start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
-      'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
-      'total_profit' => sale_price_profit(start_date, end_date),
+      'return_on_investment' => (date_range_sale_price_profit / pack_cost_of_sales(start_date, end_date)) * 100,
+      'total_profit' => date_range_sale_price_profit,
+      'percentage_profit' => (date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100,
       'additional_fee' => additional_fee(total_sold_units)
     )
 
-    unless not_required_for_sales_report
-      hash.merge!(
-        'amazon_selling' => vendorasin.try(:amazon_selling),
-        'item_name' => item_name || vendorasin.try(:name),
-        'labeling' => is_type_of_prep('labeling'),
-        'bubble' => is_type_of_prep('Bubble'),
-        'polybag' => is_type_of_prep('Polybag'),
-        'bundle' => is_type_of_prep('Bundle'),
-        'box' => is_type_of_prep('Box'),
-        'bbs' => bbs,
-        'days_of_sale' => item_available_in_inventory_for(days_for_data),
-        'sales_velocity_for' => sales_velocity_for(days_for_data).to_f.round(2),
-        'reorder_quantity' => [re_order_quantity(days_for_data), 0].max,
-        'already_ordered_amount' => already_ordered_amount,
-        'buy_box_price' => vendorasin.try(:buyboxprice),
-        'lowest_fba_offer' => vendorasin.try(:lowestfbaoffer),
-        'lowest_fbm_offer' => vendorasin.try(:lowestfbmoffer),
-        'sales_rank' => vendorasin.try(:salesrank),
-        'small_image' => vendorasin.try(:small_image),
-        'estimated_profit_for_1_days' => estimated_profit_for(1),
-        'estimated_profit_for_7_days' => estimated_profit_for(7),
-        'estimated_profit_for_30_days' => estimated_profit_for(30),
-        'estimated_profit_for_60_days' => estimated_profit_for(60),
-        'expected_fullfillment_fee' => expected_fullfillment_fee,
-        'expected_order_handling_fee' => expected_order_handling_fee,
-        'expected_weight_handling_fee' => expected_weight_handling_fee,
-        'expected_pick_pack_fee' => expected_pick_pack_fee,
-        'expected_referral_fee' => expected_referral_fee,
-        'break_even' => break_even.round(2),
-        'net' => net.round(2),
-        'lowest_offer_price' => lowest_offer_price.round(2),
-        'excess_units' => excess_units(days_for_data),
-        'stock_days_remaining' => stock_days_remaining(days_for_data),
-        'list_price' => price,
-        'my_price' => my_price,
-        'formatted_condition' => formatted_condition,
-        'recent_vendor' => recent_vendor,
-        'buy_box_profit' => buy_box_profit.to_f,
-        'sale_price_profit' => sale_price_profit.to_f,
-        'pack_sale_price_profit' => pack_sale_price_profit.to_f,
-        'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
-        'refund_units' => quantity_sold_between_refund(start_date, end_date),
-        'refund_sales' => sold_amount_between_refund(start_date, end_date),
-        'total_refund_cost' => total_refund_cost(start_date, end_date),
-        'bundle_cost' => pack_cost,
-        "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
-        "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),
-        "last30daysales" => quantity_sold_between(Time.now - 30.days, Time.now),
-        "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
-        "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
-        "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
-        "sku_status" => sku_status,
-        're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
-        "saturation" => saturation,
-        "saturation_beta" => saturation_beta,
-        "user" => user
-      )
-    end
+    return unless not_required_for_sales_report
+
+    saturation, saturation_beta = vendorasin&.saturation(ids)
+    hash.merge!(
+      'amazon_selling' => vendorasin.try(:amazon_selling),
+      'item_name' => item_name || vendorasin.try(:name),
+      'labeling' => is_type_of_prep('labeling'),
+      'bubble' => is_type_of_prep('Bubble'),
+      'polybag' => is_type_of_prep('Polybag'),
+      'bundle' => is_type_of_prep('Bundle'),
+      'box' => is_type_of_prep('Box'),
+      'bbs' => bbs,
+      'days_of_sale' => item_available_in_inventory_for(days_for_data),
+      'sales_velocity_for' => sales_velocity_for(days_for_data).to_f.round(2),
+      'reorder_quantity' => [re_order_quantity(days_for_data), 0].max,
+      'already_ordered_amount' => already_ordered_amount,
+      'buy_box_price' => vendorasin.try(:buyboxprice),
+      'lowest_fba_offer' => vendorasin.try(:lowestfbaoffer),
+      'lowest_fbm_offer' => vendorasin.try(:lowestfbmoffer),
+      'sales_rank' => vendorasin.try(:salesrank),
+      'small_image' => vendorasin.try(:small_image),
+      'estimated_profit_for_1_days' => estimated_profit_for(1),
+      'estimated_profit_for_7_days' => estimated_profit_for(7),
+      'estimated_profit_for_30_days' => estimated_profit_for(30),
+      'estimated_profit_for_60_days' => estimated_profit_for(60),
+      'expected_fullfillment_fee' => expected_fullfillment_fee,
+      'expected_order_handling_fee' => expected_order_handling_fee,
+      'expected_weight_handling_fee' => expected_weight_handling_fee,
+      'expected_pick_pack_fee' => expected_pick_pack_fee,
+      'expected_referral_fee' => expected_referral_fee,
+      'break_even' => break_even.round(2),
+      'net' => net.round(2),
+      'lowest_offer_price' => lowest_offer_price.round(2),
+      'excess_units' => excess_units(days_for_data),
+      'stock_days_remaining' => stock_days_remaining(days_for_data),
+      'list_price' => price,
+      'my_price' => my_price,
+      'formatted_condition' => formatted_condition,
+      'recent_vendor' => recent_vendor,
+      'buy_box_profit' => buy_box_profit.to_f,
+      'sale_price_profit' => sale_price_profit.to_f,
+      'pack_sale_price_profit' => pack_sale_price_profit.to_f,
+      'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
+      'refund_units' => quantity_sold_between_refund(start_date, end_date),
+      'refund_sales' => sold_amount_between_refund(start_date, end_date),
+      'total_refund_cost' => total_refund_cost(start_date, end_date),
+      'bundle_cost' => pack_cost,
+      "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
+      "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),
+      "last30daysales" => quantity_sold_between(Time.now - 30.days, Time.now),
+      "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
+      "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
+      "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
+      "sku_status" => sku_status,
+      're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
+      "saturation" => saturation,
+      "saturation_beta" => saturation_beta,
+      "user" => user
+    )
   end
 
   def units_sold_between(start_date, end_date)
