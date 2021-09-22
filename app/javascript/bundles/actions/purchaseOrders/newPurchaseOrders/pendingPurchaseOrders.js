@@ -293,6 +293,13 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
           })
         }
 
+        invalidItemsWithReason.length > 0 ?
+          dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' }) :
+          dispatch({
+            type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+            payload: { invalidItems: invalid_items }
+          })
+
         return { isAddedIntoShipment: false };
       } else {
         dispatch({
