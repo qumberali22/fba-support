@@ -162,14 +162,12 @@ const ApproveMatching = (props) => {
   ]
 
   const setUPCFilter = _.debounce(({ target: { value } }) => {
-    console.log('this is the value of event: ', value);
     setKeywordFilter(value);
     getDataForApproveMatches()
 
   }, 1000)
 
   const makeApproveHandler = ({ id, is_approved }) => {
-    console.log('this is the fucking approve handler ', { id, is_approved });
     confirm({
       okText: 'Yes',
       cancelText: 'No',
@@ -183,11 +181,6 @@ const ApproveMatching = (props) => {
 
       }
     })
-  }
-
-  const makeDisapproveHandler = ({ id, is_approved }) => {
-    console.log('this is the fucking Disapprove handler ', { id, is_approved })
-    changeStatusMatches({ match_id: id, is_approved })
   }
 
   const refreshGrid = () => {

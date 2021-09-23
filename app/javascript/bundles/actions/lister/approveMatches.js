@@ -38,8 +38,6 @@ export const getDataForApproveMatches = () => (dispatch, getState) => {
 }
 
 export const changeStatusMatches = ({ match_id, is_approved }) => (dispatch, getState) => {
-  console.log('this is the matchid and isapproved: ', { match_id, is_approved })
-
   dispatch({ type: 'CHANGE_STATUS_FOR_MATCHES_REQUEST' })
 
   return axios({
@@ -50,11 +48,9 @@ export const changeStatusMatches = ({ match_id, is_approved }) => (dispatch, get
       status: is_approved
     }
   }).then(({ data }) => {
-    console.log('this is the data: ', { data });
 
     return dispatch({ type: 'CHANGE_STATUS_FOR_MATCHES_SUCCESS' })
   }).catch((error) => {
-    console.log('this is the error: ', { error })
 
     const { response } = error || {};
     const { data } = response || {};
