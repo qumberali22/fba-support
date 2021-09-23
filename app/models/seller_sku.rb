@@ -101,6 +101,7 @@
 #  quanity_to_be_expired_in_month           :integer
 #  stranded_reason                          :string(255)
 #  researching_quantity                     :integer          default(0)
+#  prep_fee                                 :float(24)
 #
 # Indexes
 #
@@ -127,6 +128,7 @@ class SellerSku < ApplicationRecord
   has_many    :financial_events
   has_many    :fba_removal_shipments
   has_many    :financials_data
+  has_many    :inbound_shipment_items
 
   VALID_DAYS = [1, 7, 30, 60, 90, 360].freeze
   CONDITIONS = { '1' => 'UsedLikeNew', '2' => 'UsedVeryGood', '3' => 'UsedGood', '4' => 'UsedAcceptable',
@@ -144,6 +146,21 @@ class SellerSku < ApplicationRecord
   after_save :update_filterable_data
   after_update :update_sibling_skus, if: :pack_count_changed?
   after_save :call_repricer_api, if: :cost_changed?
+
+  before_update :add_prep_fee, if: :prepinstruction_changed?
+
+  def add_prep_fee
+    fee = 0.0
+    unless prepinstruction.nil?
+      fee += LABELING_CHARGES if prepinstruction.downcase.include? "Labeling".downcase
+      fee += BUBBLE_CHARGES if prepinstruction.downcase.include? "Bubble".downcase
+      fee += POLYBAG_CHARGES if prepinstruction.downcase.include? "Polybag".downcase and pack_count.to_i <= 1
+      fee += BOX_CHARGES if prepinstruction.downcase.include? "Box".downcase
+      fee += TAPING_CHARGES if prepinstruction.downcase.include? "Taping".downcase
+      fee += QUANTITY_IN_CASE_CHARGES if pack_count > 1
+    end
+    update_columns(prep_fee: fee)
+  end
 
   def update_sibling_skus
     vendorasin.update_bundle_quantity_to_roots(pack_count, user_id) if vendorasin
@@ -387,9 +404,9 @@ class SellerSku < ApplicationRecord
     CONDITIONS[item_condition]
   end
 
-    def sale_price_profit(start_date = nil, end_date = nil)
+    def sale_price_profit(start_date = nil, end_date = nil, prep_fee = nil)
       if start_date.present? && end_date.present?
-        sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
+        sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f - prep_fee.to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
       else
         price - pack_cost - gross_fba_fee
       end
@@ -715,6 +732,7 @@ class SellerSku < ApplicationRecord
     saturation, saturation_beta = vendorasin&.saturation(ids)
 
     total_sold_units = quantity_sold_between(start_date, end_date)
+    total_prep_fee = additional_fee(total_sold_units)
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'fulfillable_quantity' => quantity_for_restocking,
@@ -724,10 +742,10 @@ class SellerSku < ApplicationRecord
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
-      'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
-      'total_profit' => sale_price_profit(start_date, end_date),
-      'additional_fee' => additional_fee(total_sold_units)
+      'percentage_profit' => (sale_price_profit(start_date, end_date, total_prep_fee) / sold_amount_between(start_date, end_date)) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date, total_prep_fee) / pack_cost_of_sales(start_date, end_date)) * 100,
+      'total_profit' => sale_price_profit(start_date, end_date, total_prep_fee),
+      'additional_fee' => total_prep_fee
     )
 
     unless not_required_for_sales_report

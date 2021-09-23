@@ -19,6 +19,7 @@
 #  done_synced_quantity               :integer          default(0)
 #  sold_quantity_added_to_work_orders :integer
 #  quantity_in_box                    :integer          default(0)
+#  seller_sku_id                      :bigint
 #
 # Indexes
 #
@@ -26,11 +27,13 @@
 #  index_inbound_shipment_items_on_outbound_shipment_id  (outbound_shipment_id)
 #  index_inbound_shipment_items_on_pending_po_id         (pending_po_id)
 #  index_inbound_shipment_items_on_seller_sku            (seller_sku)
+#  index_inbound_shipment_items_on_seller_sku_id         (seller_sku_id)
 #
 
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
   belongs_to  :pending_po
+  belongs_to  :seller_sku
   has_many :shipment_invoice_items
   has_many :outbound_shipments
   has_many :box_items
