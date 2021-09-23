@@ -414,7 +414,8 @@ class SalesAnalysis extends React.Component {
     let sortOptions = {};
     if (sort.length > 0) {
       sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
+        sortOptions['column_to_sort'] = colId
+        sortOptions['order'] = sort
       });
     }
 
