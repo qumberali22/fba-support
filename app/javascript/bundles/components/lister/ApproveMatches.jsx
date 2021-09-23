@@ -214,7 +214,6 @@ const ApproveMatching = (props) => {
         extra={[
           <Select
             key='4'
-            allowClear
             style={{ width: '20rem' }}
             placeholder='Select Status'
             optionFilterProp="label"
