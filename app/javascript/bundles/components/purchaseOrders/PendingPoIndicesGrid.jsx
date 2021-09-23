@@ -547,7 +547,7 @@ class Grid extends React.Component {
       headerName: "Missing",
       field: "missing_quantity",
       width: 90,
-      sortingOrder: ['desc', 'asc', null],
+      sortable: false,
       cellRenderer: ({ value, data }) => {
         if (value || value >= 0) {
           const { first_received_48_hours_ago } = data;
