@@ -147,7 +147,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
         inbound_shipment_item.quantity_shipped += new_qty
         inbound_shipment_item.pending_po_id = work_order.pending_po_id
-        inbound_shipment_item.seller_sku_id = seller_sku.id
+        #inbound_shipment_item.seller_sku_id = seller_sku.id
         inbound_shipment_item.save
 
         work_order.shipment_id = inbound_shipment.shipment_id
@@ -576,7 +576,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.quantity_shipped += new_qty
         inbound_shipment_item.quantity_in_case = ((pending_po.case_quantity || 1)/(pending_po.bundle_quantity || 1)) || 1
         inbound_shipment_item.pending_po_id = pending_po.id
-        inbound_shipment_item.seller_sku_id = seller_sku.id
+        #inbound_shipment_item.seller_sku_id = seller_sku.id
         inbound_shipment_item.save
 
         pending_po.in_shipment_quantity += new_qty
@@ -709,7 +709,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
       inbound_shipment_item.quantity_in_case = ((pending_po[:case_quantity] || 1)/(pending_po[:bundle_quantity] || 1)) || 1
-      inbound_shipment_item.seller_sku_id = seller_sku&.id
+      #inbound_shipment_item.seller_sku_id = seller_sku&.id
       inbound_shipment_item.save
 
       ppo = PendingPo.find(pending_po[:pending_po_id])
@@ -958,10 +958,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
         ship_plan.inbound_shipplan_items.each do |item|
           if by_ppo
             item_sku = item.try(:pending_po).try(:vendoritem).try(:seller_sku).try(:sku)
-            seller_sku_id = item.try(:pending_po).try(:vendoritem).try(:seller_sku).try(:id)
+            #seller_sku_id = item.try(:pending_po).try(:vendoritem).try(:seller_sku).try(:id)
           else
             item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
-            seller_sku_id = item.try(:pending_po).try(:vendoritem).try(:seller_sku).try(:id)
+            #seller_sku_id = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:id)
           end
 
           if item_sku.blank?
@@ -974,7 +974,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           shipment_item.quantity_received = 0
           shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
           shipment_item.pending_po_id = by_ppo ? item.try(:pending_po).try(:id) : item&.outbound_shipment&.pending_po_id
-          shipment_item.seller_sku_id = seller_sku_id
+          #shipment_item.seller_sku_id = seller_sku_id
           shipment_item.save
 
           # work_order = item.outbound_shipment

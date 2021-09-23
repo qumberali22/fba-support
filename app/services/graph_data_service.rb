@@ -12,9 +12,9 @@ class GraphDataService
     SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price
   SQL
 
-  PREP_FEE_CALCULATION_SQL = <<-SQL.squish
-    IF(inbound_shipment_items.quantity_shipped >= inbound_shipment_items.sold_quantity_added_to_work_orders, inbound_shipment_items.sold_quantity_added_to_work_orders, inbound_shipment_items.quantity_shipped) * seller_skus.prep_fee AS total_prep_fee
-  SQL
+  # PREP_FEE_CALCULATION_SQL = <<-SQL.squish
+  #   IF(inbound_shipment_items.quantity_shipped >= inbound_shipment_items.sold_quantity_added_to_work_orders, inbound_shipment_items.sold_quantity_added_to_work_orders, inbound_shipment_items.quantity_shipped) * seller_skus.prep_fee AS total_prep_fee
+  # SQL
 
   def self.generate(user, start_date = DateTime.now.beginning_of_month, end_date = DateTime.now.end_of_month, skip_from_calculation = false)
     financials = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date)).left_outer_joins(:seller_sku).where("seller_skus.skip_from_calculation = ?", skip_from_calculation)
@@ -23,7 +23,8 @@ class GraphDataService
 
     return [data_hash, combined_hash] if financials.count.zero?
 
-    prep_fee = InboundShipmentItem.joins(:seller_sku, inbound_shipment: :shipment_invoice).where(shipment_invoices: {approval_date: start_date..end_date}).where(seller_sku_id: financials.pluck(:seller_sku_id)).select(PREP_FEE_CALCULATION_SQL).sum{|e| e[:total_prep_fee].to_f}
+    # prep_fee = InboundShipmentItem.joins(:seller_sku, inbound_shipment: :shipment_invoice).where(shipment_invoices: {approval_date: start_date..end_date}).where(seller_sku_id: financials.pluck(:seller_sku_id)).select(PREP_FEE_CALCULATION_SQL).sum{|e| e[:total_prep_fee].to_f}
+    prep_fee = 0
     financials_with_sku_stats = financials.group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
 
     generate_combine_data(combined_hash, financials_with_sku_stats, prep_fee)

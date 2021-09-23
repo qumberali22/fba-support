@@ -33,7 +33,7 @@
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
   belongs_to  :pending_po
-  belongs_to  :seller_sku
+  #belongs_to  :seller_sku
   has_many :shipment_invoice_items
   has_many :outbound_shipments
   has_many :box_items
