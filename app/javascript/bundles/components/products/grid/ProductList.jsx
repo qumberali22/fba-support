@@ -1264,7 +1264,7 @@ class Grid extends React.Component {
                   onClick={this.openOrdersDrawer}
                   loading={isLoadingOrdersSummary}
                 >
-                  Purchase Orders Summary
+                  PO Summary
                 </Button> : null}
                 <Tooltip title='Export as xlsx'>
                   <Button
