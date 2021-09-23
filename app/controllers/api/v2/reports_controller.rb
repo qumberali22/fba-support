@@ -69,15 +69,10 @@ class Api::V2::ReportsController < ApplicationController
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
-    # @inventories = current_user.seller_skus.valid.allowed_for_profit.includes(
-    #   :inventory_histories, user: :role, vendorasin: :asin_sellers,
-    #                         recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
-    # ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
     @inventories = current_user.seller_skus.valid.allowed_for_profit.includes(
       :inventory_histories, user: :role, vendorasin: :asin_sellers,
                             recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
-    ).joins(:financial_events).where('profit > 0').distinct.limit(50)
-
+    ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
     inventories_count = @inventories.count
     params[:sortOptions] = JSON.parse(params[:sortOptions])
     unless params[:sortOptions].blank?
