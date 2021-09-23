@@ -69,13 +69,22 @@ class Api::V2::ReportsController < ApplicationController
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
+    # @inventories = current_user.seller_skus.valid.allowed_for_profit.includes(
+    #   :inventory_histories, user: :role, vendorasin: :asin_sellers,
+    #                         recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
+    # ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
     @inventories = current_user.seller_skus.valid.allowed_for_profit.includes(
       :inventory_histories, user: :role, vendorasin: :asin_sellers,
                             recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
-    ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
+    ).joins(:financial_events).where('profit > 0').distinct.limit(50)
+
     inventories_count = @inventories.count
-    @inventories = (@inventories.sort_by { |inventory| inventory.method(param).call(start_date, end_date).to_i }) if param
-    @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
+    params[:sortOptions] = JSON.parse(params[:sortOptions])
+    unless params[:sortOptions].blank?
+      @inventories = (@inventories.sort_by { |inventory| inventory.method(params[:sortOptions][:column_to_sort]).call(start_date, end_date).to_i }) if params[:sortOptions][:column_to_sort]
+      @inventories.reverse! if params[:sortOptions][:order] == 'desc'
+    end
+      @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
 
     financials_events_stats = FinancialEvent.with_orders.where(seller_sku_id: @inventories.pluck(:id))
                                             .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))

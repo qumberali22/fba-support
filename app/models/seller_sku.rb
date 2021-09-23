@@ -739,9 +739,9 @@ class SellerSku < ApplicationRecord
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
-      'return_on_investment' => (date_range_sale_price_profit / pack_cost_of_sales(start_date, end_date)) * 100,
+      'return_on_investment' => ((date_range_sale_price_profit / pack_cost_of_sales(start_date, end_date)) * 100) ? 0 : ((date_range_sale_price_profit / pack_cost_of_sales(start_date, end_date)) * 100),
       'total_profit' => date_range_sale_price_profit,
-      'percentage_profit' => (date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100,
+      'percentage_profit' => ((date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100) ? 0 : ((date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100),
       'additional_fee' => additional_fee(total_sold_units)
     )
 
