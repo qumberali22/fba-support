@@ -1,0 +1,87 @@
+import axios from 'axios';
+import { notification } from 'antd'
+
+export const getDataForApproveMatches = () => (dispatch, getState) => {
+  const { pagination, applied_status, search_term } = getState().approveMatches;
+  const { per_page, page_num } = pagination || {}
+
+  dispatch({ type: 'GETTING_APPROVE_MATCHES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `${process.env.LISTER_BASE_URL}/api/potential_matches/list_all_matches`,
+    params: {
+      per_page: per_page || 25,
+      page: page_num || 1,
+      status: applied_status || 'PENDING',
+      search_term: search_term || ''
+    }
+  }).then(({ data }) => {
+    const { data: approve_matches, total } = data || {};
+    return dispatch({ type: 'GETTING_APPROVE_MATCHES_SUCCESS', payload: { approve_matches, total } })
+  }).catch((error) => {
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+
+    notification.error({
+      message: 'Approve Matches',
+      description: message || error.message || 'Failed to Get',
+      top: 65
+    });
+
+    return dispatch({ type: 'GETTING_APPROVE_MATCHES_FAILED' })
+
+  })
+}
+
+export const changeStatusMatches = ({ match_id, is_approved }) => (dispatch, getState) => {
+  console.log('this is the matchid and isapproved: ', { match_id, is_approved })
+
+  dispatch({ type: 'CHANGE_STATUS_FOR_MATCHES_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/potential_matches/matches_approval`,
+    data: {
+      match_id,
+      status: is_approved
+    }
+  }).then(({ data }) => {
+    console.log('this is the data: ', { data });
+
+    return dispatch({ type: 'CHANGE_STATUS_FOR_MATCHES_SUCCESS' })
+  }).catch((error) => {
+    console.log('this is the error: ', { error })
+
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'CHANGE STATUS',
+      description: message || error.message || 'Failed to Change Status',
+      top: 65
+    })
+
+    dispatch({ type: 'CHANGE_STATUS_FOR_MATCHES_FAILED' })
+  })
+}
+
+export const setPageNum = (page_num) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
+}
+
+export const setPerPage = (per_page) => (dispatch) => {
+  dispatch({ type: 'SET_PAGE_SIZE', payload: { per_page } })
+}
+
+export const setStatus = (status) => (dispatch) => {
+  dispatch({ type: 'SET_STATUS', payload: { applied_status: status } })
+}
+
+export const setKeywordFilter = (keyword) => (dispatch) => {
+  dispatch({ type: 'SET_KEYWORD_FILTER', payload: { search_term: keyword } })
+}

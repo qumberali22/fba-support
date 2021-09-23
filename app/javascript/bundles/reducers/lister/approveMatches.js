@@ -1,0 +1,82 @@
+
+
+const inittialState = {
+  fetching: false,
+  pagination: {
+    page_num: 1,
+    per_page: 25
+  },
+  statuses: [
+    {
+      showName: 'Approved',
+      value: 'APPROVED_BY_USER'
+    },
+    {
+      showName: 'Disapproved',
+      value: 'DISAPPROVED_BY_USER'
+    },
+    {
+      showName: 'Pending',
+      value: 'PENDING'
+    },
+  ],
+  search_term: '',
+  applied_status: 'PENDING',
+  approve_matches: [],
+  total: 0,
+};
+
+
+const appproveMatchesReducer = (state = inittialState, action) => {
+
+  switch (action.type) {
+
+    case 'GETTING_APPROVE_MATCHES_REQUEST':
+    case 'CHANGE_STATUS_FOR_MATCHES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+
+    case 'GETTING_APPROVE_MATCHES_SUCCESS':
+    case 'GETTING_APPROVE_MATCHES_FAILED':
+    case 'CHANGE_STATUS_FOR_MATCHES_SUCCESS':
+    case 'CHANGE_STATUS_FOR_MATCHES_FAILED': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      }
+    }
+
+    case 'SET_PAGE_NUMBER':
+    case 'SET_PAGE_SIZE': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+
+    case 'SET_STATUS':
+    case 'SET_KEYWORD_FILTER': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+
+    default: {
+      return {
+        ...state
+      }
+    }
+  }
+}
+
+
+
+export default appproveMatchesReducer;
