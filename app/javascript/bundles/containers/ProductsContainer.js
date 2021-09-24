@@ -1,7 +1,7 @@
 import { connect } from 'react-redux';
 import Grid from '../components/products/Grid';
 import * as ProdActions from '../actions/products';
-import * as POActions from '../actions/purchaseOrders/pendingPoIndices';
+import {getOrdersDetails} from '../actions/purchaseOrders/pendingPoIndices'
 
 const mapStateToProps = ({ products, currentUser, pendingPoIndices }) => ({
   ...products,
@@ -9,4 +9,4 @@ const mapStateToProps = ({ products, currentUser, pendingPoIndices }) => ({
   pendingPoIndices
 });
 
-export default connect(mapStateToProps, {...ProdActions, ...POActions}, null, { forwardRef: true })(Grid);
+export default connect(mapStateToProps, {...ProdActions, getOrdersDetails}, null, { forwardRef: true })(Grid);
