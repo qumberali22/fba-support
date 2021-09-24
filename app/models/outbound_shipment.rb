@@ -78,10 +78,12 @@ class OutboundShipment < ApplicationRecord
     scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
     scope :location_items, -> {where(workable_type: "LocationItem").or(where.not(location_item_id: nil))}
 
+    scope :with_shipment, -> {joins(inbound_shipment_item: :inbound_shipment).where.not(shipment_id: nil).where(inbound_shipments: {shipment_status: "WORKING"})}
     scope :by_new_flow, ->{ where(by_new_flow: true)}
     scope :by_old_flow, ->{ where(by_new_flow: false)}
 
     scope :today, -> {where("created_at >= ? AND created_at <= ?", Date.current.beginning_of_day, Date.current.end_of_day)}
+    scope :with_working_shipments, -> { joins(inbound_shipment_item: :inbound_shipment).where.not(shipment_id: nil).where(inbound_shipments: {shipment_status: "WORKING"}) }
 
     def shipplan_creatable
       if stage_status == "SHIPMENT"

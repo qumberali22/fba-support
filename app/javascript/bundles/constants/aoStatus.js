@@ -25,7 +25,11 @@ export const ORDER_ITEM_STATES = {
   ERROR_IN_ACKNOWLEDGEMENT: 23, //some error occured in acknowledgement
   ERROR_IN_GET_ASIN: 24, //some error occured in getting asin,
   API_ERROR: 25, //there is some error with API
-  PURCHASE_PERMISSION_ISSUE: 26 //purchase permisions issues
+  PURCHASE_PERMISSION_ISSUE: 26, //purchase permisions issues
+  ERR_PROXY_CONNECTION_FAILED: 27, // proxy error
+  MISSING_PURCHASING_ACCOUNT: 28, //purchasing account is blocked/not-available
+  MULTIPLE_QUANTITY: 29, // multiple quantity found
+  ERROR_IN_MATCH_VERIFICATION: 30, //some error occured in verification
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -55,5 +59,9 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   23: "Some error occured in order acknowledgement",
   24: "Some error occured in finding product on Amazon",
   25: "AO Server Issues",
-  26: "Purchasing Account Permisions Issues"
+  26: "Purchasing Account Permisions Issues",
+  27: "Proxy error",
+  28: "Purchasing account is blocked/not-available",
+  29: "Multiple quantity found",
+  30: "Some error occured in verification"
 };

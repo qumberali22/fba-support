@@ -13,6 +13,8 @@ class ApplicationController < ActionController::Base
 
   def check_mws_keys
     return unless current_user
+    return if check_walmart_controllers
+
     qb_creds, c_name = current_user.qb_credentials()
     if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?) || current_user.warehouse_worker?
       # DO NOTHING
@@ -25,6 +27,11 @@ class ApplicationController < ActionController::Base
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
       return
     end
+  end
+
+  def check_walmart_controllers
+    controller = params[:controller]
+    controller == "react/lister" || controller == "react/auto_ordering"
   end
 
   def check_basic_plan

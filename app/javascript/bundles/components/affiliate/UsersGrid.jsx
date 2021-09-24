@@ -250,26 +250,90 @@ class Grid extends React.Component {
       },
     },
     {
-      headerName: "Waiting to be matched",
-      field: "unverified_order_items_count",
-      sortable: true,
-      width: 200,
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { unverified_order_items_count, id } = data;
-        return (
-          <div>
-            {unverified_order_items_count && unverified_order_items_count > 0 ?
-              <Tooltip title="Impersonate">
-                <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true`}>
-                  {unverified_order_items_count}
-                </a>
-              </Tooltip>
-            : 0
-            }
-          </div>
-        );
-      },
+      headerName: 'Auto Ordering',
+      children: [
+        {
+          headerName: "Waiting to be matched",
+          field: "unverified_order_items_count",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { unverified_order_items_count, id } = data;
+            return (
+              <div>
+                {unverified_order_items_count && unverified_order_items_count > 0 ?
+                  <Tooltip title="Impersonate">
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=verify_match`}>
+                      {unverified_order_items_count}
+                    </a>
+                  </Tooltip>
+                : 0
+                }
+              </div>
+            );
+          },
+        },
+        {
+          headerName: "Due Today",
+          field: "due_today_items",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { due_today_items, id } = data;
+            return (
+              <div>
+                {due_today_items}
+              </div>
+            );
+          },
+        },
+        {
+          headerName: "Fulfilled",
+          field: "fullfilled_order_items",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { fullfilled_order_items, id } = data;
+            return (
+              <div>
+                {fullfilled_order_items && fullfilled_order_items > 0 ?
+                  <Tooltip title="Impersonate">
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=fulfilled`}>
+                      {fullfilled_order_items}
+                    </a>
+                  </Tooltip>
+                : 0
+                }
+              </div>
+            );
+          },
+        },
+        {
+          headerName: "Issue",
+          field: "issues_order_items",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { issues_order_items, id } = data;
+            return (
+              <div>
+                {issues_order_items && issues_order_items > 0 ?
+                  <Tooltip title="Impersonate">
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=truetab=issues`}>
+                      {issues_order_items}
+                    </a>
+                  </Tooltip>
+                : 0
+                }
+              </div>
+            );
+          },
+        },
+      ]
     },
     {
       headerName: "Profit Percentage",

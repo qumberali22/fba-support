@@ -106,7 +106,7 @@ class UsersController < ApplicationController
     user = User.find(params[:id])
     if true_user.is_owner? || (true_user.is_affiliate_manager && true_user.has_affiliate?(user))
       impersonate_user(user)
-      redirect_to params[:auto_ordering] ? react_auto_ordering_path(tab: "verify_match") : react_catalog_jobs_path
+      redirect_to params[:auto_ordering] ? react_auto_ordering_path(tab: params[:tab]) : react_catalog_jobs_path
     else
       redirect_to react_catalog_jobs_path, flash: {notice: "You are not allowed to do this action!"}
     end
@@ -159,11 +159,11 @@ class UsersController < ApplicationController
     page = params[:page]
     if page.nil? && page != 'profile'
       params.require(:user).permit(:email, :role_id, :walmart_consumer_key,
-                                   :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag)
+                                   :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag, :informed_marketplace_key)
     else
       params.require(:user).permit(:email, :seller_id, :mws_access_token,
                                    :first_name, :last_name,
-                                   :walmart_consumer_key, :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag)
+                                   :walmart_consumer_key, :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag, :informed_marketplace_key)
     end
 
   end

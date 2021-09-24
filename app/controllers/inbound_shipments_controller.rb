@@ -194,6 +194,7 @@ class InboundShipmentsController < ApplicationController
         return
       end
       sku = stage_item.pending_po.vendoritem.seller_sku.sku
+      seller_sku_id = stage_item.pending_po.vendoritem.seller_sku.id
       shipped_qty = (qty * stage_item.case_qty / stage_item.bundle_quantity).to_i
       shipment = InboundShipment.where(:shipment_id => shipment_id).first
       result = updateshipment(shipment.id, stage_id,0)
@@ -203,6 +204,7 @@ class InboundShipmentsController < ApplicationController
           inbound_shipment_item = shipment.inbound_shipment_items.where(:seller_sku => sku).first_or_create
           inbound_shipment_item.quantity_shipped = shipped_qty
           inbound_shipment_item.pending_po_id = stage_item.pending_po_id
+          #inbound_shipment_item.seller_sku_id = seller_sku_id
           inbound_shipment_item.save
 
           stage_item.update_pending_po_receive(qty - stage_item.box_qty)
@@ -241,6 +243,7 @@ class InboundShipmentsController < ApplicationController
     end
 
     sku = out_stage.pending_po.vendoritem.seller_sku.sku
+    seller_sku_id = out_stage.pending_po.vendoritem.seller_sku.id
     same_product = inbound_shipment.inbound_shipment_items.where(:seller_sku => sku).first
     unless same_product.blank?
       new_qty = same_product.quantity_shipped +  out_stage.received_quantity_pack
@@ -255,6 +258,7 @@ class InboundShipmentsController < ApplicationController
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(:seller_sku => sku).first_or_create
         inbound_shipment_item.quantity_shipped = new_qty
         inbound_shipment_item.pending_po_id = out_stage.pending_po_id
+        #inbound_shipment_item.seller_sku_id = seller_sku_id
         inbound_shipment_item.save
 
         out_stage.shipment_id = inbound_shipment.shipment_id
@@ -300,6 +304,7 @@ class InboundShipmentsController < ApplicationController
     end
 
     sku = out_stage.pending_po.vendoritem.seller_sku.sku
+    seller_sku_id = out_stage.pending_po.vendoritem.seller_sku.id
     existed_shipped = inbound_shipment.inbound_shipment_items.where(:seller_sku => sku).sum(:quantity_shipped)
     shipped_qty = existed_shipped - out_stage.received_quantity_pack
     shipped_qty = 0 if shipped_qty < 0
@@ -311,6 +316,7 @@ class InboundShipmentsController < ApplicationController
         if result[:status]
           inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(:seller_sku => sku).first_or_create
           inbound_shipment_item.quantity_shipped = shipped_qty
+          #inbound_shipment_item.seller_sku_id = seller_sku_id
           inbound_shipment_item.save
 
           out_stage.shipment_id = ""
@@ -533,6 +539,7 @@ class InboundShipmentsController < ApplicationController
             if item_sku.blank?
               next
             end
+            seller_sku_id = item.try(:outbound_shipment).try(:pending_po).try(:vendoritem).try(:seller_sku).try(:id)
             shipment_item = shipment.inbound_shipment_items.where(:seller_sku => item_sku).first_or_create
             unless shipment_item.nil?
               shipment_item.seller_sku = item_sku
@@ -541,6 +548,7 @@ class InboundShipmentsController < ApplicationController
               shipment_item.quantity_received = 0
               shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
               shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
+              #shipment_item.seller_sku_id = seller_sku_id
               shipment_item.save
             end
             out_stage_item = item.outbound_shipment
