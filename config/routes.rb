@@ -893,6 +893,7 @@ Rails.application.routes.draw do
   get '/react/lister/upload' => 'react/lister#index'
   get '/react/lister/inventory' => 'react/lister#inventory'
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
+  get '/react/lister/approve_matches' => 'react/lister#approve_matches'
   get '/react/auto_ordering' => 'react/auto_ordering#index'
 
   get '/react/lister/restricted_brands' => 'react/lister#restricted_brands'

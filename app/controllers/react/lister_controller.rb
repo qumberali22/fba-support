@@ -14,6 +14,9 @@ class React::ListerController < ApplicationController
   def restricted_brands
   end
 
+  def approve_matches
+  end
+
   private
 
   def check_walmart_credentials
