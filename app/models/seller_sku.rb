@@ -746,8 +746,8 @@ class SellerSku < ApplicationRecord
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil, ids:, not_required_for_sales_report: false)
     total_sold_units = quantity_sold_between(start_date, end_date)
-    date_range_sale_price_profit = sale_price_profit(start_date, end_date)
     total_prep_fee = additional_fee(total_sold_units)
+    date_range_sale_price_profit = sale_price_profit(start_date, end_date, total_prep_fee)
     hash.merge!(
       'asin' => vendorasin.try(:asin),
       'fulfillable_quantity' => quantity_for_restocking,
@@ -760,7 +760,7 @@ class SellerSku < ApplicationRecord
       'return_on_investment' => ((date_range_sale_price_profit / pack_cost_of_sales(start_date, end_date)) * 100).nan? ? 0 : ((date_range_sale_price_profit / pack_cost_of_sales(start_date, end_date)) * 100),
       'total_profit' => date_range_sale_price_profit,
       'percentage_profit' => ((date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100).nan? ? 0 : ((date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100),
-      'additional_fee' => additional_fee(total_sold_units)
+      'additional_fee' => total_prep_fee
     )
     return unless not_required_for_sales_report
 
