@@ -7,14 +7,14 @@ const inittialState = {
     per_page: 25
   },
   statuses: [
-    {
-      showName: 'Approved',
-      value: 'APPROVED_BY_USER'
-    },
-    {
-      showName: 'Disapproved',
-      value: 'DISAPPROVED_BY_USER'
-    },
+    // {
+    //   showName: 'Approved',
+    //   value: 'APPROVED_BY_USER'
+    // },
+    // {
+    //   showName: 'Disapproved',
+    //   value: 'DISAPPROVED_BY_USER'
+    // },
     {
       showName: 'Pending',
       value: 'PENDING'

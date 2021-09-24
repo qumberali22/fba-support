@@ -198,13 +198,10 @@ const ApproveMatching = (props) => {
     getDataForApproveMatches()
   }
 
-  const statusChangeHandler = (value) => {
-    setStatus(value);
-    getDataForApproveMatches();
-  }
-
-
-
+  // const statusChangeHandler = (value) => {
+  //   setStatus(value);
+  //   getDataForApproveMatches();
+  // }
 
   return (
     <div id="approve-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -212,20 +209,21 @@ const ApproveMatching = (props) => {
         title="Approve Matches"
         style={{ height: '54px' }}
         extra={[
-          <Select
-            key='4'
-            style={{ width: '20rem' }}
-            placeholder='Select Status'
-            optionFilterProp="label"
-            onChange={statusChangeHandler}
-            defaultValue={statuses[2]?.showName}
-          >
-            {
-              statuses?.map(({ showName, value }) => {
-                return <Option key={value} value={value} label={showName} >{showName}</Option>
-              })
-            }
-          </Select>,
+          // <Select
+          //   key='4'
+          //   style={{ width: '20rem' }}
+          //   placeholder='Select Status'
+          //   optionFilterProp="label"
+          //   onChange={statusChangeHandler}
+          //   // defaultValue={statuses[0]?.showName}
+          //   defaultValue={statuses.filter(({ value }) => value == 'PENDING')[0].value}
+          // >
+          //   {
+          //     statuses?.map(({ showName, value }) => {
+          //       return <Option key={value} value={value} label={showName} >{showName}</Option>
+          //     })
+          //   }
+          // </Select>,
           <Input
             placeholder="Search UPC"
             style={{ width: '20rem', marginRight: 20 }}
