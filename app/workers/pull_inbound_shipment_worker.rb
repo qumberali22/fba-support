@@ -52,7 +52,7 @@ class PullInboundShipmentWorker
                                 :label_prep_type, :city, :country_code, :postal_code, :name, :address_line1, :address_line2,
                                 :state_or_province_code]
     inbound_shipment_items_data = []
-    inbound_shipment_items_columns = [:id, :quantity_shipped, :quantity_received, :quantity_in_case]
+    inbound_shipment_items_columns = [:id, :quantity_shipped, :quantity_received, :quantity_in_case, :seller_sku_id]
     members.each do |member|
       shipment_id = member["ShipmentId"]
       next if shipment_id.blank?
@@ -84,7 +84,7 @@ class PullInboundShipmentWorker
     end
 
     inbound_shipment_items_data.flatten.each_slice(1000) do |inbound_shipment_item_batch|
-      InboundShipmentItem.import(inbound_shipment_items_columns, inbound_shipment_item_batch, on_duplicate_key_update: [:quantity_shipped, :quantity_received, :quantity_in_case])
+      InboundShipmentItem.import(inbound_shipment_items_columns, inbound_shipment_item_batch, on_duplicate_key_update: [:quantity_shipped, :quantity_received, :quantity_in_case, :seller_sku_id])
     end
   end
 
@@ -116,12 +116,14 @@ class PullInboundShipmentWorker
       shipment_id = member["ShipmentId"]
       next unless shipment_id == shipment.shipment_id
 
+      seller_sku = SellerSku.where(sku: member["SellerSKU"]).first_or_create
       item = shipment.inbound_shipment_items.find_or_create_by(seller_sku: member["SellerSKU"])
       inbound_shipment_items_data << {
         id: item.id,
         quantity_shipped: member["QuantityShipped"].to_i,
         quantity_received: member["QuantityReceived"].to_i,
-        quantity_in_case: member["QuantityInCase"].to_i
+        quantity_in_case: member["QuantityInCase"].to_i,
+        seller_sku_id: seller_sku.id
       }
     end
     inbound_shipment_items_data
