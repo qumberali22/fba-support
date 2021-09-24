@@ -478,7 +478,7 @@ class Grid extends React.Component {
       headerName: "Created",
       field: "created_at",
       width: 150,
-      sortable: false,
+      sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -556,7 +556,7 @@ class Grid extends React.Component {
           }
           return value;
         }
-        return "N/A";
+        return "N/A"; 
       },
     }, {
       headerName: '@Vendor',
@@ -686,7 +686,7 @@ class Grid extends React.Component {
         headerName: 'Missing',
         field: 'missing_quantity',
         width: 100,
-        sortable: true,
+        sortable: false,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
@@ -828,7 +828,7 @@ class Grid extends React.Component {
       headerName: 'Received At',
       field: 'received_at',
       width: 150,
-      sortable: false,
+      sortable: true,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
@@ -855,7 +855,7 @@ class Grid extends React.Component {
       headerName: 'Expected Delivery At',
       field: 'expected_delivery_at',
       width: 180,
-      sortable: false,
+      sortable: true,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data || {};
         return (
