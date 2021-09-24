@@ -10,14 +10,19 @@ class Grid extends Component {
     return (
       <Spin tip="Loading ..." spinning={fetchingOrderDetails}>
         <List
-          header={<h4 style={{ fontWeight: 'bold', color: '#253E4C' }}>PO Stats</h4>}
+          header={
+            <div style={{ display: 'flex', justifyContent: 'space-between'}}>
+              <h4 style={{ fontWeight: "bold", color: "#253E4C" }}>PO Stats</h4>
+              <h5 style={{ fontWeight: "bold" }}>{stats_by_po_status[stats_by_po_status.length -1].name}: ${stats_by_po_status[stats_by_po_status.length -1].total_cost}</h5>
+            </div>
+          }
           itemLayout='horizontal'
           size="small"
           dataSource={stats_by_po_status}
           bordered
           renderItem={item => (
-            <List.Item
-            >
+            item.name != 'Total' ?
+            <List.Item>
               <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
                 <div style={{ minWidth: '20px', marginTop: '0.2rem' }}>
                   <Icon
@@ -29,7 +34,7 @@ class Grid extends Component {
                   ${item.total_cost}
                 </div>
               </div>
-            </List.Item >
+            </List.Item > : <div/> 
           )}
         />
       </Spin>

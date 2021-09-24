@@ -20,14 +20,19 @@ class LocationProgressUpdates extends Component {
     return (
       <Fragment>
         <List
-          header={<h4 style={{ fontWeight: 'bold', color: '#253E4C' }}>Location Stats</h4>}
+          header={
+            <div style={{ display: 'flex', justifyContent: 'space-between'}}>
+              <h4 style={{ fontWeight: "bold", color: "#253E4C" }}>Location Stats</h4>
+              <h5 style={{ fontWeight: "bold" }}>{stats_by_location[stats_by_location.length -1].name}: ${stats_by_location[stats_by_location.length -1].total_cost}</h5>
+            </div>
+          }
           itemLayout='horizontal'
           size="small"
           dataSource={stats_by_location}
           bordered
           renderItem={item => (
-            <List.Item
-            >
+            item.name != 'Total' ? 
+            <List.Item>
               <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
                 <div style={{ minWidth: '20px', marginTop: '0.2rem' }}>
                   <FontAwesomeIcon
@@ -39,7 +44,7 @@ class LocationProgressUpdates extends Component {
                   ${item.total_cost || 0}
                 </div>
               </div>
-            </List.Item >
+            </List.Item >: <div/>
           )
           }
         />

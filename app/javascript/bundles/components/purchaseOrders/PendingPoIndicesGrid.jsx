@@ -513,7 +513,8 @@ class Grid extends React.Component {
           'Order Cancelled',
           'Sent to Client for Approval',
           'Order Paid (Waiting on shipment/invoice)',
-          'Order Pending at 3PL (Ready for Recon)'
+          'Order Pending at 3PL (Ready for Recon)',
+          'Completed'
         ];
 
         return (
