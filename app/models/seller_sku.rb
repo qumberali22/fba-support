@@ -744,8 +744,6 @@ class SellerSku < ApplicationRecord
       'percentage_profit' => ((date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100).nan? ? 0 : ((date_range_sale_price_profit / sold_amount_between(start_date, end_date)) * 100),
       'additional_fee' => additional_fee(total_sold_units)
     )
-
-    byebug
     return unless not_required_for_sales_report
 
     saturation, saturation_beta = vendorasin&.saturation(ids)
