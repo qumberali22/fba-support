@@ -1177,7 +1177,6 @@ class SalesAnalysis extends React.Component {
               <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
             </Row>
             <Row style={{ height: 'calc(40% - 56px)' }}>
-              {/* <Row style={{ height: 'calc(10% - 2px)' }}> */}
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>
                   <div className='ag-theme-balham' style={{ height: 'calc(100% - 20px)' }}>
