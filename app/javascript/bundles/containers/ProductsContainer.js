@@ -1,15 +1,18 @@
 import { connect } from 'react-redux';
 import Grid from '../components/products/Grid';
-import * as actions from '../actions/products';
-import * as repricerProductAction from '../actions/reprice';
 
-const mapStateToProps = ({ products, currentUser, Products }) => {
+import * as repricerProdAction from '../actions/reprice';
+import * as ProdActions from '../actions/products';
+import * as POActions from '../actions/purchaseOrders/pendingPoIndices';
+
+const mapStateToProps = ({ products, currentUser, Products, pendingPoIndices }) => {
   return {
     ...products,
-    currentUser: currentUser.current_User,
-    isRepricerDataSynced: currentUser.isRepricerDataSynced,
+    currentUser: currentUser?.current_User,
+    isRepricerDataSynced: currentUser?.isRepricerDataSynced,
     Products,
+    pendingPoIndices
   }
 };
 
-export default connect(mapStateToProps, { ...actions, ...repricerProductAction }, null, { forwardRef: true })(Grid);
+export default connect(mapStateToProps, { ...repricerProdAction, ...ProdActions, ...POActions }, null, { forwardRef: true })(Grid);

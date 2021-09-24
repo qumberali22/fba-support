@@ -10,7 +10,7 @@ const pendingPoStatus = [
   { key: 9, value: 'Sent to Client for Approval' },
   { key: 10, value: 'Order Paid (Waiting on shipment/invoice)' },
   { key: 11, value: 'Order Pending at 3PL (Ready for Recon)' },
-
+  { key: 13, value: 'Completed' },
 
 ];
 

@@ -5,6 +5,7 @@ import masterInternalStorage from '../internal-storage/masterInternalStorage';
 
 import Products from '../reprice/products';
 import currentUser from '../reprice/currentUser';
+import pendingPoIndices from '../purchaseOrders/pendingPoIndices';
 
 const productReducer = combineReducers({
   products,
@@ -13,6 +14,7 @@ const productReducer = combineReducers({
 
   Products,
   currentUser,
+  pendingPoIndices,
 });
 
 export default productReducer;

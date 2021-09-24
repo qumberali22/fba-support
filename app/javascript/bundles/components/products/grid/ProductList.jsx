@@ -9,6 +9,7 @@ import ProductDetailModal from './ProductDetailModal';
 import { exportAsXlsx } from '../../../actions/utils/export';
 
 import SuperSelect from '../../customComponents/SuperSelect.jsx';
+import OrdersProgressDrawer from '../../purchaseOrders/OrdersProgress.jsx';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -880,6 +881,8 @@ class Grid extends React.Component {
     selectedNode: {},
     isProductDetailModalOpen: false,
     missingCostFilter: false,
+    isLoadingOrdersSummary: false,
+    openOrdersDrawer: false,
   }
 
   handleOpenProductDetailModal = ({ node }) => {
@@ -1164,10 +1167,22 @@ class Grid extends React.Component {
     fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
+  openOrdersDrawer = () => {
+    this.setState({ isLoadingOrdersSummary: true })
+    const { getOrdersDetails } = this.props;
+    getOrdersDetails().then(() => {
+      this.setState({ openOrdersDrawer: true, isLoadingOrdersSummary: false })
+    })
+  }
+
+  closeOrderDrawer = () => {
+    this.setState({ openOrdersDrawer: false })
+  }
+
   render() {
     const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
     let { last_sync_at } = this.props;
-    const { missingCostText, missingCostFilter } = this.state;
+    const { missingCostText, missingCostFilter, isLoadingOrdersSummary } = this.state;
     let vendorNamesList = [];
 
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -1195,14 +1210,18 @@ class Grid extends React.Component {
     return (
       <>
         <PageHeader
-          style={{ height: '58px', marginTop: '-15px' }}
-          title={headerTitle}
+          style={{ height: '58px', marginTop: '-15px', width: 'calc(100vw - 207px)' }}
+          title={
+            <div style={{ marginLeft: '-12px' }}>
+              {headerTitle}
+            </div>
+          }
           extra={
             <div style={{ width: 'calc(100vw - 350px)' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                 <Checkbox
                   onClick={this.setFilterExpireInMonth}
-                  style={{ marginRight: '5px' }}>
+                  style={{ marginRight: '3px' }}>
                   Expire in 3 Month
                 </Checkbox>
                 <Switch
@@ -1223,7 +1242,7 @@ class Grid extends React.Component {
                   showSearch
                   optionFilterProp='children'
                   mode='multiple'
-                  style={{ width: '210px', marginRight: 3 }}
+                  style={{ width: '200px', marginRight: 3 }}
                   placeholder='Search by Vendors'
                   onChange={this.selectVendorFilter}
                   notFoundContent={
@@ -1256,9 +1275,18 @@ class Grid extends React.Component {
                   placeholder="Search by Title/ASIN/SKU/FNSKU"
                   style={{ width: 240 }}
                 />
+                {isInventoryRendered ? <Button
+                  style={{ marginLeft: '3px' }}
+                  key='orders_drawer'
+                  type='primary'
+                  onClick={this.openOrdersDrawer}
+                  loading={isLoadingOrdersSummary}
+                >
+                  PO Summary
+                </Button> : null}
                 <Tooltip title='Export as xlsx'>
                   <Button
-                    style={{ marginLeft: '5px' }}
+                    style={{ marginLeft: '3px' }}
                     type='primary'
                     onClick={this.handleExportAsXslx}
                     icon='export'
@@ -1336,6 +1364,13 @@ class Grid extends React.Component {
             onClose={() => this.setState({ isProductDetailModalOpen: false })}
           />
         </div>
+
+        <OrdersProgressDrawer
+          {...this.props}
+          {...this.state}
+          close={this.closeOrderDrawer}
+        />
+
       </>
     );
   }
