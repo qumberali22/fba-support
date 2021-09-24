@@ -76,17 +76,23 @@ class Grid extends React.Component {
 
   componentDidUpdate(prevProps) {
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
+    const {
+      isInventoryRendered: prev_isInventoryRendered,
+      isReStockRendered: prev_isReStockRendered,
+      isSalesRendered: prev_isSalesRendered,
+      isStrandedRendered: prev_isStrandedRendered
+    } = prevProps;
 
-    if (prevProps?.isStrandedRendered !== this.props?.isStrandedRendered && isStrandedRendered) {
+    if (prev_isStrandedRendered !== isStrandedRendered && isStrandedRendered) {
       this.renderGridForStranded()
     }
-    else if (prevProps?.isSalesRendered !== this.props?.isSalesRendered && isSalesRendered) {
+    else if (prev_isSalesRendered !== isSalesRendered && isSalesRendered) {
       this.renderGridForSales()
     }
-    else if (prevProps?.isReStockRendered !== this.props?.isReStockRendered && isReStockRendered) {
+    else if (prev_isReStockRendered !== isReStockRendered && isReStockRendered) {
       this.renderGridForRestocks()
     }
-    else if (prevProps?.isInventoryRendered !== this.props?.isInventoryRendered && isInventoryRendered) {
+    else if (prev_isInventoryRendered !== isInventoryRendered && isInventoryRendered) {
       this.renderGridForInventory()
     }
   }
