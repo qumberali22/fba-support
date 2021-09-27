@@ -34,17 +34,23 @@ class AffiliateInvoiceService
   SQL
 
 
-  def create_pdf(month, year, affiliate, sales_data, invoice, sales_support_charges)
+  def create_pdf(month, year, affiliate, sales_data, invoice, invoice_type, sales_support_charges = 0)
     s3_pdf_object = nil
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
     FileUtils::mkdir_p "public/affiliate_data/pdfs" unless File.directory?('public/affiliate_data/pdfs')
-    pdf = WickedPdf.new.pdf_from_string(
-      view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, sales_support_charges: sales_support_charges})
+    if invoice_type == "Amazon"
+      pdf = WickedPdf.new.pdf_from_string(
+        view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, sales_support_charges: sales_support_charges})
       )
-    save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf")
+    else
+      pdf = WickedPdf.new.pdf_from_string(
+        view.render(template: 'invoices/walmart_affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice})
+      )
+    end
+    save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__#{invoice_type}.pdf")
     File.open(save_path, 'wb') do |file|
       file << pdf
-      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_new.pdf", body: open(file, 'rb'), acl: 'public-read'})
+      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__#{invoice_type}.pdf", body: open(file, 'rb'), acl: 'public-read'})
     end
     s3_pdf_object
   end

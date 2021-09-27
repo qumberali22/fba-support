@@ -158,6 +158,10 @@ when 'production'
     rake "generate_invoices:affiliate_invoices[1]", :environment => :production
   end
 
+  every 1.month, at: '12:00 am' do
+    runner "GenerateWalmartAffiliateInvoicesWork.new.perform(1)", :environment => :production
+  end
+
   every 6.hour do
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
