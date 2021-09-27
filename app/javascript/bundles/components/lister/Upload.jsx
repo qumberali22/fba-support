@@ -556,10 +556,12 @@ class UploadForm extends React.Component {
             <Button
               type="primary"
               style={{ marginRight: '11px' }}
-              icon="export"
+              // icon="export"
               loading={loadingExportButton}
               onClick={() => this.exportRecordsHandler()}
-            />
+            >
+              Export Listing
+            </Button>
 
           </Tooltip>
         </div>
