@@ -231,7 +231,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id_ppoi_based
-    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
 
     filters_array["filters"].each do |filter|
@@ -343,7 +343,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     #   ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     # end
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
-    pending_po_indices.update_all(po_for_distro: true)
+    pending_po_indices.update_all(po_for_distro: true, distro_user_id: current_user.id)
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end
 
