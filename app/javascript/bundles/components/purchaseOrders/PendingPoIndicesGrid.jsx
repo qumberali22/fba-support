@@ -545,10 +545,11 @@ class Grid extends React.Component {
     },
     {
       headerName: "Missing",
-      field: "missing_quantity",
+      // field: "missing_quantity",
       width: 90,
       sortable: false,
-      cellRenderer: ({ value, data }) => {
+      cellRenderer: ({ data }) => {
+        const { missing_quantity: value } = data;
         if (value || value >= 0) {
           const { first_received_48_hours_ago } = data;
           if (first_received_48_hours_ago === false) {
@@ -686,7 +687,7 @@ class Grid extends React.Component {
         headerName: 'Missing',
         field: 'missing_quantity',
         width: 100,
-        sortable: false,
+        sortable: true,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
