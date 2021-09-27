@@ -3,7 +3,7 @@ import Grid from '../components/products/Grid';
 
 import * as repricerProdAction from '../actions/reprice';
 import * as ProdActions from '../actions/products';
-import * as POActions from '../actions/purchaseOrders/pendingPoIndices';
+import {getOrdersDetails} from '../actions/purchaseOrders/pendingPoIndices'
 
 const mapStateToProps = ({ products, currentUser, Products, pendingPoIndices }) => {
   return {
@@ -15,4 +15,4 @@ const mapStateToProps = ({ products, currentUser, Products, pendingPoIndices }) 
   }
 };
 
-export default connect(mapStateToProps, { ...repricerProdAction, ...ProdActions, ...POActions }, null, { forwardRef: true })(Grid);
+export default connect(mapStateToProps, { ...repricerProdAction, ...ProdActions, getOrdersDetails }, null, { forwardRef: true })(Grid);
