@@ -177,6 +177,45 @@ export const getReasonSuggestions = () => (dispatch) => {
     return dispatch({ type: 'GET_REMOVAL_SUGGESTIONS_FAILED' })
   })
 }
+
+export const getListingReport = ({ client_id }) => (dispatch) => {
+  dispatch({ type: 'GET_LISTING_REPORT_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/report_process/fetch_listings_report`,
+    data: {
+      client_id
+    }
+  }).then(({ data }) => {
+
+
+    const blob = new Blob([data], { type: 'arraybuffer' });
+    const link = document.createElement('a');
+    link.href = window.URL.createObjectURL(blob);
+    link.setAttribute('download', `Listing_Report.csv`);
+    link.click();
+
+
+    return dispatch({ type: 'GET_LISTING_REPORT_SUCCESS' })
+
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Listing Report',
+      description: message || error.message || 'Failed to Fetch',
+      top: 65
+    })
+
+    return dispatch({ type: 'GET_LISTING_REPORT_FAILED' })
+
+  })
+}
+
 export const keywordFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
 }

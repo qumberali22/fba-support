@@ -381,8 +381,15 @@ class UploadForm extends React.Component {
     getDataForGrid(id)
   }, 500)
 
+
+  exportRecordsHandler = () => {
+    const { getListingReport, currentUser } = this.props || {};
+    const { cunsumer_key } = currentUser || {}
+    getListingReport({ client_id: cunsumer_key })
+  }
+
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type } = this.state;
@@ -539,12 +546,24 @@ class UploadForm extends React.Component {
               </Tooltip>
             }
             placeholder="Search Keyword"
-            style={{ width: '20rem', marginRight: 20 }}
+            style={{ width: '20rem', marginRight: '5px' }}
             onChange={(e) => {
               e.persist();
               this.setKeywordFilter(e)
             }}
           />
+          <Tooltip title="Export as xlsx">
+            <Button
+              type="primary"
+              style={{ marginRight: '11px' }}
+              // icon="export"
+              loading={loadingExportButton}
+              onClick={() => this.exportRecordsHandler()}
+            >
+              Export Listing
+            </Button>
+
+          </Tooltip>
         </div>
         <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>
