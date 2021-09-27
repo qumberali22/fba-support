@@ -3,6 +3,7 @@ import { Button, Icon, Tooltip, Layout, Menu, Spin, Input, notification } from '
 import { AgGridReact } from 'ag-grid-react';
 import { isEmpty } from 'lodash';
 import { wholeNumber } from '../../../../../../utils/regex'
+import ShipmentBoxModal from './ShipmentBoxModal';
 
 const { Sider } = Layout
 
@@ -11,7 +12,14 @@ const { Group } = Input
 class ItemsInBox extends Component {
 
   state = {
-    selectedBox: null
+    selectedBox: null,
+    openShipmentBoxModal: false,
+    box_length: 0,
+    box_width: 0,
+    dimension_unit: '',
+    box_height: 0,
+    box_weight: 0,
+    weight_unit: ''
   }
 
   componentDidUpdate(prevProps) {
@@ -191,7 +199,7 @@ class ItemsInBox extends Component {
               size="small"
               type="primary"
               style={{ marginRight: '0.5rem' }}
-              onClick={this.newBoxButtonHandler}
+              onClick={() => this.setState({ openShipmentBoxModal: true })}
             >
               <Icon type="plus" style={{ paddingLeft: '0.2rem' }} />
               New Box
@@ -263,7 +271,22 @@ class ItemsInBox extends Component {
             </div>
           </div>
         </Spin>
+
+        <ShipmentBoxModal
+          {...this.state}
+          closeShipmentBoxModal={() => this.setState({ openShipmentBoxModal: false })}
+          addNewShipmentBox={() => this.newBoxButtonHandler()}
+          newShipmentBoxData={() => ({
+            box_length: 0,
+            box_width: 0,
+            dimension_unit: '',
+            box_height: 0,
+            box_weight: 0,
+            weight_unit: ''
+          })}
+        />
       </div >
+
 
     )
   }
