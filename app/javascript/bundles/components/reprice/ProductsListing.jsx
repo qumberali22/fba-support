@@ -42,7 +42,8 @@ class Products extends React.Component {
     showSyncSpin: false,
     strategyToBeAssigned: null,
     isProductDetailModalOpen: false,
-    selectedData: {}
+    selectedData: {},
+    isAlertClose: 0
   }
 
   componentDidMount() {
@@ -668,6 +669,7 @@ class Products extends React.Component {
                 type='info'
                 showIcon
                 closable
+                onClose={() => this.setState({ isAlertClose: 37 })}
               />
             </div> : null
           }
@@ -743,7 +745,7 @@ class Products extends React.Component {
               </Row>
             ]}
           />
-          <div id='nested-spin' style={{ height: `calc(100% + ${(this.props.Products.selectedItems.length) !== 0 ? 208 : 169}px)` }}>
+          <div id='nested-spin' style={{ height: `calc(100% + ${((this.props.Products.selectedItems.length) !== 0 ? 208 : 169) + this.state.isAlertClose}px)` }}>
             <Spin tip='Loading...' spinning={fetching}>
               <div className='ag-theme-balham' style={{ height: 'calc(100% + 186px)', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
