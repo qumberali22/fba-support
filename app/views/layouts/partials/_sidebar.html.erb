@@ -186,9 +186,11 @@
                     </li>
 
                     <% if !(current_user.is_owner?) %>
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
+
+                    <!--<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
                         <%= link_to 'Products', react_reprice_products_path %>
-                    </li>
+                    </li> -->
+
                     <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
                         <%= link_to 'Strategies', react_reprice_strategies_path %>
                     </li>

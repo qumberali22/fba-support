@@ -173,11 +173,11 @@ export const deleteStrategy = (id) => (dispatch) => {
   });
 };
 
-export const getProducts = () => (dispatch, getState) => {
+export const getRepricerProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Products.pagination;
   const { filters, sortOptions } = getState().Products;
   const { id: USER_ID } = getState().currentUser;
-  dispatch({ type: 'GET_PRODUCTS_REQUEST' });
+  dispatch({ type: 'GET_REPRICE_PRODUCTS_REQUEST' });
 
   return axios({
     method: 'get',
@@ -193,7 +193,7 @@ export const getProducts = () => (dispatch, getState) => {
     const { success, error } = data;
     if (success) {
       return dispatch({
-        type: 'GET_PRODUCTS_SUCCESS', payload: {
+        type: 'GET_REPRICE_PRODUCTS_SUCCESS', payload: {
           totalProducts: data.total_records,
           products: data.products,
           strategies: data.strategies,
@@ -208,7 +208,7 @@ export const getProducts = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_PRODUCTS_FAILED' });
+    return dispatch({ type: 'GET_REPRICE_PRODUCTS_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'Get Products',
@@ -216,7 +216,7 @@ export const getProducts = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_PRODUCTS_FAILED' });
+    return dispatch({ type: 'GET_REPRICE_PRODUCTS_FAILED' });
   });
 };
 
@@ -508,7 +508,6 @@ export const setRepricerMode = (id, mode) => (dispatch) => {
 
 export const assignStrategy = (strategyId, productsList) => (dispatch) => {
   dispatch({ type: 'ASSIGN_STRATEGY_REQUEST' });
-  console.log({ strategyId, productsList });
 
   return axios({
     method: 'post',

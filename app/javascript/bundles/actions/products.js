@@ -27,7 +27,7 @@ export const syncInventory = () => (dispatch, getState) => {
 export const getProducts = (inventoryOf) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().products.pagination;
   const { filters, sortOptions } = getState().products;
-  dispatch({ type: 'GET_PRODUCTS_REQUEST' });
+  dispatch({ type: 'GET_INVENTORY_PRODUCTS_REQUEST' });
 
   return axios({
     method: 'get',
@@ -42,7 +42,7 @@ export const getProducts = (inventoryOf) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_INVENTORY_PRODUCTS_SUCCESS', payload: data });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification['error']({
@@ -51,7 +51,7 @@ export const getProducts = (inventoryOf) => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_PRODUCTS_FAILED' });
+    return dispatch({ type: 'GET_INVENTORY_PRODUCTS_FAILED' });
   });
 };
 
@@ -337,7 +337,7 @@ export const setExpireInMonthFilter = ({ isExpireInMonth }) => (dispatch, getSta
 }
 
 export const getProductDetail = ({ id }) => (dispatch) => {
-  dispatch({ type: 'GET_PRODUCTS_DETAILS_REQUEST' });
+  dispatch({ type: 'GET_INVENTORY_PRODUCTS_DETAILS_REQUEST' });
 
   return axios({
     method: 'GET',
@@ -346,7 +346,7 @@ export const getProductDetail = ({ id }) => (dispatch) => {
     .then(({ data }) => {
       const { fulfillments } = data || {};
       dispatch({
-        type: 'GET_PRODUCTS_DETAILS_SUCCESS',
+        type: 'GET_INVENTORY_PRODUCTS_DETAILS_SUCCESS',
         payload: { productDetails: fulfillments }
       });
     })
@@ -357,7 +357,7 @@ export const getProductDetail = ({ id }) => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'GET_PRODUCTS_DETAILS_FAILED' });
+      return dispatch({ type: 'GET_INVENTORY_PRODUCTS_DETAILS_FAILED' });
     });
 };
 

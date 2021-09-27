@@ -34,10 +34,14 @@
     #mainDivForMastersInternalStorage .ant-spin-nested-loading {
         height: calc(100% - 95px);
     }
+    
+    #productsApp-parent-component .ag-root-wrapper {
+        width: 100%;
+    }
 
     .ant-list-header {
         background-color: #d3d4d2 !important
     }
 
 </style>
-<%= react_component("ProductsApp", prerender: false, props: { currentUser: current_user}, id: "productsApp-parent-component") %>
+<%= react_component("ProductsApp", prerender: false, props: { currentUser: { current_User: current_user, isRepricerDataSynced: @is_repricer_data_synced }}, id: "productsApp-parent-component") %>
