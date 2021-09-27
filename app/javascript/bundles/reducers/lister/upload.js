@@ -9,7 +9,8 @@ const initialState = {
   removeForReasons: [],
   search_term: '',
   switchToggle: false,
-  is_listing: true
+  is_listing: true,
+  loadingExportButton: false
 };
 
 const reducer = (state = initialState, action) => {
@@ -62,6 +63,22 @@ const reducer = (state = initialState, action) => {
         ...action.payload
       }
     }
+
+    case 'GET_LISTING_REPORT_REQUEST': {
+      return {
+        ...state,
+        loadingExportButton: true
+      }
+    }
+
+    case 'GET_LISTING_REPORT_SUCCESS':
+    case 'GET_LISTING_REPORT_FAILED': {
+      return {
+        ...state,
+        loadingExportButton: false
+      }
+    }
+
     case 'SET_PAGE_NUMBER': {
       return {
         ...state,

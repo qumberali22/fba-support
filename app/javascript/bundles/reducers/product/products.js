@@ -45,7 +45,7 @@ export const products = (state = initialState, action) => {
       };
     }
     case 'GET_EXPORT_PRODUCTS_REQUEST':
-    case 'GET_PRODUCTS_REQUEST': {
+    case 'GET_INVENTORY_PRODUCTS_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -111,7 +111,7 @@ export const products = (state = initialState, action) => {
       };
     }
     case 'GET_EXPORT_PRODUCTS_SUCCESS':
-    case 'GET_PRODUCTS_SUCCESS': {
+    case 'GET_INVENTORY_PRODUCTS_SUCCESS': {
       return {
         ...state,
         fetching: false,
@@ -150,7 +150,7 @@ export const products = (state = initialState, action) => {
       };
     }
     case 'GET_EXPORT_PRODUCTS_FAILED':
-    case 'GET_PRODUCTS_FAILED': {
+    case 'GET_INVENTORY_PRODUCTS_FAILED': {
       return {
         ...state,
         fetching: false
@@ -183,7 +183,7 @@ export const products = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_PRODUCTS_DETAILS_REQUEST': {
+    case 'GET_INVENTORY_PRODUCTS_DETAILS_REQUEST': {
       return {
         ...state,
         details: {
@@ -192,8 +192,8 @@ export const products = (state = initialState, action) => {
         }
       };
     }
-    case 'GET_PRODUCTS_DETAILS_FAILED':
-    case 'GET_PRODUCTS_DETAILS_SUCCESS': {
+    case 'GET_INVENTORY_PRODUCTS_DETAILS_FAILED':
+    case 'GET_INVENTORY_PRODUCTS_DETAILS_SUCCESS': {
       return {
         ...state,
         details: {

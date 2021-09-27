@@ -42,11 +42,12 @@ class Products extends React.Component {
     showSyncSpin: false,
     strategyToBeAssigned: null,
     isProductDetailModalOpen: false,
-    selectedData: {}
+    selectedData: {},
+    isAlertClose: 0
   }
 
   componentDidMount() {
-    const { isDataSynced, getProducts, location, setFilter } = this.props;
+    const { isDataSynced, getRepricerProducts, setFilter } = this.props;
     const { error } = queryString.parse(location.search);
 
     setFilter({
@@ -54,7 +55,7 @@ class Products extends React.Component {
       value: (error && error == 'true'),
       operator: 'boolen'
     });
-    getProducts();
+    getRepricerProducts();
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
@@ -120,7 +121,7 @@ class Products extends React.Component {
   }
 
   setErrorFilter = ({ target: { checked } }) => {
-    const { setFilter, getProducts } = this.props;
+    const { setFilter, getRepricerProducts } = this.props;
 
     setFilter({
       field: 'error',
@@ -128,11 +129,11 @@ class Products extends React.Component {
       operator: 'boolen'
     });
 
-    getProducts();
+    getRepricerProducts();
   }
 
   setBuyboxFilter = ({ target: { checked } }) => {
-    const { setFilter, getProducts } = this.props;
+    const { setFilter, getRepricerProducts } = this.props;
 
     setFilter({
       field: 'buybox',
@@ -140,7 +141,7 @@ class Products extends React.Component {
       operator: 'boolen'
     });
 
-    getProducts();
+    getRepricerProducts();
   }
 
   columnDefinitions = [
@@ -544,13 +545,13 @@ class Products extends React.Component {
   onPageSizeChange = (current, pageSize) => {
     const { setProductsPageSize } = this.props;
     setProductsPageSize(pageSize);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   onPageChange = (pageNumber) => {
     const { setProductsPageNumber } = this.props;
     setProductsPageNumber(pageNumber);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleSelectionChange = () => {
@@ -565,25 +566,25 @@ class Products extends React.Component {
   handleKeywordFilterChange = (key) => {
     this.props.setProductsKeywordFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleStrategyFilter = (key) => {
     this.props.setStrategyFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleRepriceFilter = (key) => {
     this.props.setRepriceFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   handleStatusFilter = (key) => {
     this.props.setStatusFilter(key);
     this.props.setProductsPageNumber(1);
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   defaultColDef = {
@@ -592,7 +593,7 @@ class Products extends React.Component {
   }
 
   onSortChange = (params) => {
-    const { setProductsKeywordSortOptions, setProductsPageNumber, getProducts } = this.props;
+    const { setProductsKeywordSortOptions, setProductsPageNumber, getRepricerProducts } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -608,7 +609,7 @@ class Products extends React.Component {
 
     setProductsKeywordSortOptions(sortOptions);
     setProductsPageNumber(1);
-    getProducts();
+    getRepricerProducts();
   }
 
   assignStrategyToSelectedProducts = () => {
@@ -637,7 +638,7 @@ class Products extends React.Component {
           return;
         }
         ref.props.assignStrategy(ref.state.strategyToBeAssigned, ref.props.Products.selectedItems).then(() => {
-          ref.props.getProducts();
+          ref.props.getRepricerProducts();
         });
       },
       onCancel() {
@@ -647,14 +648,14 @@ class Products extends React.Component {
   }
 
   refreshGrid = () => {
-    this.props.getProducts();
+    this.props.getRepricerProducts();
   }
 
   render() {
     const { pagination, fetching, products, totalProducts, strategies, allExistingProducts, filters } = this.props.Products;
     const { showSyncSpin } = this.state;
     return (
-      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: `calc(100% - ${(this.props.Products.selectedItems.length) !== 0 ? 45 : 15}px)`, marginLeft: '-12px', marginRight: '-18px', marginTop: '-16px' }}>
         <Spin
           style={{ color: 'red', fontSize: 16 }}
           tip="We are setting up Repricer's Data. It may take up to 30 minutes. Please come back later."
@@ -668,6 +669,7 @@ class Products extends React.Component {
                 type='info'
                 showIcon
                 closable
+                onClose={() => this.setState({ isAlertClose: 37 })}
               />
             </div> : null
           }
@@ -675,7 +677,7 @@ class Products extends React.Component {
             style={this.props.Products.selectedItems.length !== 0 ? { height: '86px' } : { height: '54px' }}
             title='Repricer/Products'
             extra={[
-              <Row>
+              <Row style={{ width: '68vw', display: 'flex', justifyContent: 'flex-end' }}>
                 <Col key='col1'>
                   <Checkbox
                     checked={filters.some(({ field }) => field === 'buybox')}
@@ -690,7 +692,7 @@ class Products extends React.Component {
                   <Select
                     key='strategy'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '150px', padding: '0px 8px' }}
+                    style={{ width: '145px', padding: '0px 3px' }}
                     placeholder='Select Strategy'
                     bordered={false}
                     allowClear={true}
@@ -701,7 +703,7 @@ class Products extends React.Component {
                   <Select
                     key='reprice1'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '150px', padding: '0px 8px' }}
+                    style={{ width: '140px', padding: '0px 3px' }}
                     placeholder='Repricer Filter'
                     bordered={false}
                     allowClear={true}
@@ -713,7 +715,7 @@ class Products extends React.Component {
                   <Select
                     key='reprice2'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '150px', padding: '0px 8px' }}
+                    style={{ width: '140px', padding: '0px 3px' }}
                     placeholder='Product Status'
                     bordered={false}
                     allowClear={true}
@@ -731,7 +733,7 @@ class Products extends React.Component {
                     key='filter'
                     style={{ borderRadius: '8px' }}
                     placeholder='Search'
-                    style={{ width: '150px' }}
+                    style={{ width: '130px' }}
                     onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
                   />
                 </Col>
@@ -743,9 +745,9 @@ class Products extends React.Component {
               </Row>
             ]}
           />
-          <div id='nested-spin' style={{ height: 'calc(100% - 54px)' }}>
+          <div id='nested-spin' style={{ height: `calc(100% + ${((this.props.Products.selectedItems.length) !== 0 ? 208 : 169) + this.state.isAlertClose}px)` }}>
             <Spin tip='Loading...' spinning={fetching}>
-              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+              <div className='ag-theme-balham' style={{ height: 'calc(100% + 186px)', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -771,7 +773,7 @@ class Products extends React.Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginTop: '5px', height: '20px' }}>
+          <div style={{ marginTop: '23px', height: '37px' }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination

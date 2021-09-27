@@ -11,8 +11,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                          total_warehouse_received_quantity_in_units total_warehouse_pending_quantity_in_units
                          total_amz_received_quantity_in_units total_reimbursed total_on_invoice
                          total_shipped_pack_to_amz_in_units total_shipped_pack_to_amz first_received_48_hours_ago]
-    if params[:filters_hash][:sortOptions]
-      pending_po_indices = (pending_po_indices.sort_by { |pending_po_indice| pending_po_indice.send(params[:filters_hash][:sortOptions][:column_to_sort].to_sym) }) if params[:filters_hash][:sortOptions][:column_to_sort]
+    if params[:filters_hash][:sortOptions][:order]
+      pending_po_indices = (pending_po_indices.sort_by { |pending_po_indice|
+        pending_po_indice.send(params[:filters_hash][:sortOptions][:column_to_sort].to_sym).nil? ? 0 : pending_po_indice.send(params[:filters_hash][:sortOptions][:column_to_sort].to_sym).to_i
+      })
       pending_po_indices.reverse! if params[:filters_hash][:sortOptions][:order] == 'desc'
       methods_to_call.delete(params[:filters_hash][:sortOptions][:column_to_sort]) if params[:filters_hash][:sortOptions][:column_to_sort]
     end
