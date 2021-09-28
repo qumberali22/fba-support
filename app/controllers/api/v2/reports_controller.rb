@@ -68,10 +68,7 @@ class Api::V2::ReportsController < ApplicationController
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
-    @inventories = current_user.seller_skus.valid.allowed_for_profit.includes(
-      :inventory_histories, user: :role, vendorasin: :asin_sellers,
-                            recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
-    ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
+    @inventories = current_user.seller_skus.valid.allowed_for_profit.joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
     inventories_count = @inventories.count
     params[:sortOptions] = JSON.parse(params[:sortOptions])
     unless params[:sortOptions].blank?
@@ -80,19 +77,10 @@ class Api::V2::ReportsController < ApplicationController
     end
       @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
 
-    financials_events_stats = FinancialEvent.with_orders.where(seller_sku_id: @inventories.pluck(:id))
-                                            .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
-                                            .group('financial_events.seller_sku_id')
-                                            .select(FINANCIALS_EVENTS_STATS_SQL).to_a
-    inventory_history_stats = InventoryHistory.where(seller_sku_id: @inventories.pluck(:id))
-                                              .group('inventory_histories.seller_sku_id')
-                                              .with_stock.select(INVENTORY_HISTORY_STATS_SQL).to_a
     render json: {
       products: @inventories.as_json(
         start_date: start_date, end_date: end_date,
-        not_required_for_sales_report: true,
-        financials_events_stats: financials_events_stats,
-        inventory_history_stats: inventory_history_stats),
+        not_required_for_sales_report: true),
       total_records: inventories_count
     }
   end
