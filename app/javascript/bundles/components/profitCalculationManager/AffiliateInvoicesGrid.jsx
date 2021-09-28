@@ -91,7 +91,13 @@ class Grid extends React.Component {
       field: 'name',
       width: 200,
       cellRenderer: ({ value }) => value
-    }, {
+    },  {
+      headerName: 'Type',
+      field: 'invoice_type',
+      width: 100,
+      cellRenderer: ({ value }) => value
+    },
+    {
       headerName: 'Sales',
       children: [
         {
