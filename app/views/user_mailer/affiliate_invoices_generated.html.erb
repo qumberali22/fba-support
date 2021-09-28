@@ -2,4 +2,4 @@
   <%= image_tag(attachments['logo.png'].url)%>
 </div>
 
-<p>Affiliates invoices for the month of <%= @month %> have been re-generated.</p>
+<p> <%= "#{@invoice_type} Affiliates invoices for the month of #{@month}" %> have been re-generated.</p>

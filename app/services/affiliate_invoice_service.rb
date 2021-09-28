@@ -37,7 +37,6 @@ class AffiliateInvoiceService
   def create_pdf(month, year, affiliate, sales_data, invoice, invoice_type, sales_support_charges = 0)
     s3_pdf_object = nil
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
-    FileUtils::mkdir_p "public/affiliate_data/pdfs" unless File.directory?('public/affiliate_data/pdfs')
     if invoice_type == "Amazon"
       pdf = WickedPdf.new.pdf_from_string(
         view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, sales_support_charges: sales_support_charges})
@@ -47,12 +46,35 @@ class AffiliateInvoiceService
         view.render(template: 'invoices/walmart_affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice})
       )
     end
-    save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__#{invoice_type}.pdf")
-    File.open(save_path, 'wb') do |file|
-      file << pdf
-      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__#{invoice_type}.pdf", body: open(file, 'rb'), acl: 'public-read'})
-    end
+    s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__#{invoice_type}.pdf", body: pdf, acl: 'public-read'})
     s3_pdf_object
+  end
+
+  def create_walmart_csv(month, year, affiliate, combined_data, detailed_data)
+    s3_csv_object = nil
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+    work_book.styles.fonts.first.name = 'Calibri'
+
+    work_book.add_worksheet(name: "#{affiliate.full_name}") do |sheet|
+      sheet.add_row ["Description", "Total"], b: true, sz: 15, a: true
+      sheet.add_row ["Total Units", combined_data["total_units_sold"].to_i], b: true, sz: 15, a: true
+      sheet.add_row ["Total Sales", combined_data["total_sales"].to_f.round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Total Cost", (combined_data["total_sale_costs"].to_f * -1).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Total Fees", (combined_data["total_amazon_fees"].to_f * -1).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Profit", combined_data["total_net_profit"].to_f.round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Sales Support", (combined_data["total_net_profit"].to_f * (affiliate.profit_percentage * 0.01)).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["", "", "", ""]
+
+      headers = ["Order Id", "Order Type", "Sku", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Fees", "Profit", "30\% profit"]
+      sheet.add_row headers, b: true, sz: 15, a: true
+      detailed_data.each do |order|
+        sheet.add_row [order["orderId"], order["orderType"], order["sku"], order["channel"], order["saleUnit"], order["saleAmount"].to_f, (order["productCost"].to_f * -1), (order["taxes"].to_f * -1), order["netProfit"].to_f.round(3), (order["netProfit"].to_f * affiliate.profit_percentage * 0.01).round(3)]
+      end
+    end
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Walmart.xlsx", body: xlsx_package.to_stream.read, acl: 'public-read'})
+    s3_csv_object
   end
 
   def create_csv(date, month, year, affiliate)
@@ -60,7 +82,7 @@ class AffiliateInvoiceService
     end_date = date.end_of_month
     s3_csv_object = nil
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
-    save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx")
+    save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Amazon.xlsx")
     xlsx_package = Axlsx::Package.new
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
@@ -144,7 +166,7 @@ class AffiliateInvoiceService
     end
 
     File.write(save_path, xlsx_package.to_stream.read)
-    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}_latest_one.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Amazon.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
 
