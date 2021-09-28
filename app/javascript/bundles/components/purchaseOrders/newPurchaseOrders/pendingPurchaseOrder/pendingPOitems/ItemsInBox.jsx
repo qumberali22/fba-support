@@ -8,18 +8,11 @@ import ShipmentBoxModal from './ShipmentBoxModal';
 const { Sider } = Layout
 
 const { Group } = Input
-
 class ItemsInBox extends Component {
 
   state = {
     selectedBox: null,
     openShipmentBoxModal: false,
-    box_length: 0,
-    box_width: 0,
-    dimension_unit: '',
-    box_height: 0,
-    box_weight: 0,
-    weight_unit: ''
   }
 
   componentDidUpdate(prevProps) {
@@ -134,9 +127,17 @@ class ItemsInBox extends Component {
     }
   ]
 
-  newBoxButtonHandler = () => {
-    const { createNewBox, getAllBoxes, setBoxId, shipmentItemId } = this.props;
-    createNewBox(shipmentItemId).then(() => {
+  newBoxButtonHandler = (dimension_obj) => {
+    const { createNewBox, getAllBoxes, setBoxId, shipmentItemId, shipmentItems } = this.props;
+    console.log({ D_OBJ: dimension_obj });
+
+    const { inboundShipmentItems } = shipmentItems;
+    const { inbound_shipment } = inboundShipmentItems[0];
+    const { transport_plan_id } = inbound_shipment;
+    dimension_obj.transport_content_id = transport_plan_id;
+    console.log({ Updated_D_OBJ: dimension_obj });
+
+    createNewBox(shipmentItemId, dimension_obj).then(() => {
       getAllBoxes(shipmentItemId).then((res) => {
         const { payload } = res || {}
         const { boxes } = payload || {}
@@ -275,15 +276,7 @@ class ItemsInBox extends Component {
         <ShipmentBoxModal
           {...this.state}
           closeShipmentBoxModal={() => this.setState({ openShipmentBoxModal: false })}
-          addNewShipmentBox={() => this.newBoxButtonHandler()}
-          newShipmentBoxData={() => ({
-            box_length: 0,
-            box_width: 0,
-            dimension_unit: '',
-            box_height: 0,
-            box_weight: 0,
-            weight_unit: ''
-          })}
+          createNewShipmentBox={(values) => this.newBoxButtonHandler(values)}
         />
       </div >
 

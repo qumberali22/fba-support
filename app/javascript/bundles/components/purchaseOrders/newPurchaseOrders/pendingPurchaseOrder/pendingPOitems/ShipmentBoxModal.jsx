@@ -5,44 +5,24 @@ const { Option } = Select;
 const ShipmentBoxModal = ({
   openShipmentBoxModal,
   closeShipmentBoxModal,
-  addNewShipmentBox,
-  newShipmentBoxData,
+  createNewShipmentBox,
   form
 }) => {
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
-
+  
   const validateAmount = (rule, value, callback) => {
-    if (value <= 0) {
+    if (value && value <= 0) {
       callback('Invalid Amount');
-    } else {
+    }
+    else {
       callback();
     }
   }
 
-  const addTemp = () => {
+  const addNewShipmentBox = () => {
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        let obj = newShipmentBoxData();
-        console.log({ obj });
-        const { dimension_unit, length, width, weight_unit, height, weight } = values;
-        // obj.dimension_unit = dimension_unit;
-        // obj.length = length;
-        // obj.width = width;
-        // obj.weight_unit = weight_unit;
-        // obj.height = height;
-        // obj.weight = weight;
-        // console.log({ Updated: obj });
-
-        // createMiscellaneousExpense({
-        //   description,
-        //   amount,
-        //   charged_at: created_at,
-        //   channel
-        // })
-        //   .then(({ success, message }) => {
-        //     getMiscellaneousExpenses();
-        //     closeExpenseModal();
-        //   });
+        createNewShipmentBox(values);
       }
     })
   };
@@ -52,25 +32,6 @@ const ShipmentBoxModal = ({
       callback();
     }
   }
-
-  const AddMiscellaneousExpense = () => {
-    validateFieldsAndScroll((err, values) => {
-      if (!err) {
-        const { dimension_unit, length, width, weight_unit, height, weight } = values;
-
-        createMiscellaneousExpense({
-          description,
-          amount,
-          charged_at: created_at,
-          channel
-        })
-          .then(({ success, message }) => {
-            getMiscellaneousExpenses();
-            closeExpenseModal();
-          });
-      }
-    })
-  };
 
   return (
     <Modal
@@ -82,14 +43,13 @@ const ShipmentBoxModal = ({
       closable={true}
 
       okText='Add'
-      onOk={addTemp}
-      // onOk={addNewShipmentBox}
+      onOk={addNewShipmentBox}
       cancelText='Cancel'
       onCancel={closeShipmentBoxModal}
     >
       <Fragment>
         <Form>
-          <Fragment style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div>
             <Form.Item style={{ marginBottom: '2rem' }}>
               {getFieldDecorator('dimension_unit', {
                 rules: [
@@ -97,7 +57,7 @@ const ShipmentBoxModal = ({
                   { validator: validateUnit }
                 ],
               })(
-                <Select style={{ width: '100%' }} placeholder="Select Dimension Unit">
+                <Select style={{ width: '100%' }} placeholder="Select Dimension Unit ...">
                   <Option value="INCHES">inches</Option>
                   <Option value="CENTIMETERS">centimeters</Option>
                 </Select>
@@ -129,11 +89,9 @@ const ShipmentBoxModal = ({
                   type='number' />
               )}
             </Form.Item>
-          </Fragment>
-
+          </div>
           <hr />
-
-          <Fragment style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div>
             <Form.Item style={{ marginBottom: '2rem' }}>
               {getFieldDecorator('weight_unit', {
                 rules: [
@@ -141,7 +99,7 @@ const ShipmentBoxModal = ({
                   { validator: validateUnit }
                 ],
               })(
-                <Select style={{ width: '100%' }} placeholder="Select Weight Unit">
+                <Select style={{ width: '100%' }} placeholder="Select Weight Unit ...">
                   <Option value="POUNDS">pounds</Option>
                   <Option value="KILOGRAMS">kilograms</Option>
                 </Select>
@@ -173,7 +131,7 @@ const ShipmentBoxModal = ({
                   type='number' />
               )}
             </Form.Item>
-          </Fragment>
+          </div>
         </Form>
       </Fragment>
     </Modal>

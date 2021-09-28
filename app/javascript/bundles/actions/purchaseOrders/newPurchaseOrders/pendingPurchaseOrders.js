@@ -752,7 +752,7 @@ export const getBoxById = (box_id) => (dispatch, getState) => {
   })
 }
 
-export const createNewBox = (inbound_shipment_id) => (dispatch) => {
+export const createNewBox = (inbound_shipment_id, dimension_obj) => (dispatch) => {
 
   dispatch({ type: 'ADD_NEW_BUTTON_REQUEST' })
 
@@ -762,6 +762,9 @@ export const createNewBox = (inbound_shipment_id) => (dispatch) => {
     data: {
       s_box: {
         inbound_shipment_id: inbound_shipment_id ? inbound_shipment_id : null
+      },
+      package: {
+        ...dimension_obj
       }
     }
   }).then(({ data }) => {
