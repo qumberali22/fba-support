@@ -306,7 +306,8 @@ class SalesAnalysis extends React.Component {
           headerName: 'Sold',
           field: 'sold_units',
           width: 90,
-          sortable: false,
+          sortable: true,
+          sortingOrder: ['desc', 'asc', null],
           cellRenderer: ({ value }) => {
             if (value || value === 0) {
               return value;
@@ -370,19 +371,22 @@ class SalesAnalysis extends React.Component {
       headerName: 'Profit',
       field: 'percentage_profit',
       width: 100,
-      sortable: false,
+      sortable: true,
+      sortingOrder: ['desc', 'asc', null],
       cellRenderer: (params) => this.formatPercent(params.value)
     }, {
       headerName: 'Profit($)',
       field: 'total_profit',
       width: 120,
-      sortable: false,
+      sortable: true,
+      sortingOrder: ['desc', 'asc', null],
       cellRenderer: (params) => this.formatAmount(params.value)
     }, {
       headerName: 'ROI',
       width: 120,
       field: 'return_on_investment',
-      sortable: false,
+      sortable: true,
+      sortingOrder: ['desc', 'asc', null],
       cellRenderer: (params) => this.formatPercent(params.value)
     }
   ];
@@ -410,7 +414,8 @@ class SalesAnalysis extends React.Component {
     let sortOptions = {};
     if (sort.length > 0) {
       sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
+        sortOptions['column_to_sort'] = colId
+        sortOptions['order'] = sort
       });
     }
 
@@ -1172,7 +1177,6 @@ class SalesAnalysis extends React.Component {
               <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
             </Row>
             <Row style={{ height: 'calc(40% - 56px)' }}>
-            {/* <Row style={{ height: 'calc(10% - 2px)' }}> */}
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>
                   <div className='ag-theme-balham' style={{ height: 'calc(100% - 20px)' }}>

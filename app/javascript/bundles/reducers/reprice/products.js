@@ -30,13 +30,13 @@ const initialState = {
 
 const Products = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_PRODUCTS_REQUEST': {
+    case 'GET_REPRICE_PRODUCTS_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_PRODUCTS_SUCCESS': {
+    case 'GET_REPRICE_PRODUCTS_SUCCESS': {
       const { totalProducts, strategies, allExistingProducts } = action.payload;
       let { products } = action.payload;
       products = products.map((pro) => {
@@ -55,7 +55,7 @@ const Products = (state = initialState, action) => {
         allExistingProducts
       };
     }
-    case 'GET_PRODUCTS_FAILED': {
+    case 'GET_REPRICE_PRODUCTS_FAILED': {
       return {
         ...state,
         fetching: false

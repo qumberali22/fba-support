@@ -397,6 +397,7 @@ class Grid extends React.Component {
       field: "po_code",
       width: 160,
       filter: false,
+      sortable: false,
       exportRenderer: ({ value, data }) => {
         const { po_name } = data;
         return value || po_name || "N/A";
@@ -422,6 +423,7 @@ class Grid extends React.Component {
       field: "vendor.user.full_name",
       width: 190,
       filter: false,
+      sortable: false,
       exportRenderer: ({ value }) => value && value.trim() ? value : 'N/A',
       cellRenderer: ({ value }) => value && value.trim() ? value : 'N/A'
     },
@@ -429,6 +431,7 @@ class Grid extends React.Component {
       headerName: "Ship To",
       field: "company_address_id",
       width: 250,
+      sortable: false,
       cellStyle: { padding: 0 },
       exportRenderer: ({ data }) => {
         const { ship_to } = data || {};
@@ -475,6 +478,7 @@ class Grid extends React.Component {
       headerName: "Created",
       field: "created_at",
       width: 150,
+      sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -486,6 +490,7 @@ class Grid extends React.Component {
       headerName: "Vendor",
       field: "vendor.name",
       width: 160,
+      sortable: false,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -496,6 +501,7 @@ class Grid extends React.Component {
       headerName: 'PO Status',
       field: 'pending_status',
       width: 300,
+      sortable: false,
       cellStyle: { padding: 0 },
       exportRenderer: ({ value }) => value || 'N/A',
       cellRendererFramework: (params) => {
@@ -513,7 +519,8 @@ class Grid extends React.Component {
           'Order Cancelled',
           'Sent to Client for Approval',
           'Order Paid (Waiting on shipment/invoice)',
-          'Order Pending at 3PL (Ready for Recon)'
+          'Order Pending at 3PL (Ready for Recon)',
+          'Completed'
         ];
 
         return (
@@ -539,9 +546,11 @@ class Grid extends React.Component {
     },
     {
       headerName: "Missing",
-      field: "missing_quantity",
+      // field: "missing_quantity",
       width: 90,
-      cellRenderer: ({ value, data }) => {
+      sortable: false,
+      cellRenderer: ({ data }) => {
+        const { missing_quantity: value } = data;
         if (value || value >= 0) {
           const { first_received_48_hours_ago } = data;
           if (first_received_48_hours_ago === false) {
@@ -549,7 +558,7 @@ class Grid extends React.Component {
           }
           return value;
         }
-        return "N/A";
+        return "N/A"; 
       },
     }, {
       headerName: '@Vendor',
@@ -557,6 +566,7 @@ class Grid extends React.Component {
         headerName: 'On Order',
         field: 'order_qty',
         width: 100,
+        sortable: true,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
@@ -567,7 +577,7 @@ class Grid extends React.Component {
         headerName: 'On Invoice',
         field: 'total_on_invoice',
         width: 100,
-
+        sortable: true,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
@@ -581,6 +591,7 @@ class Grid extends React.Component {
         headerName: 'Recieved',
         field: 'total_warehouse_received_quantity_in_units',
         width: 100,
+        sortable: true,
         cellStyle: (params) => {
           const { data, value } = params;
           const { paid_qty } = data;
@@ -604,6 +615,7 @@ class Grid extends React.Component {
         headerName: 'Pending',
         field: 'total_warehouse_pending_quantity_in_units',
         width: 100,
+        sortable: true,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
@@ -614,6 +626,7 @@ class Grid extends React.Component {
         headerName: 'Shipped',
         field: 'total_shipped_pack_to_amz_in_units',
         width: 100,
+        sortable: true,
         cellStyle: (params) => {
           const { data, value } = params;
           const { total_warehouse_received_quantity } = data;
@@ -640,6 +653,7 @@ class Grid extends React.Component {
         headerName: 'Received',
         field: 'total_amz_received_quantity_in_units',
         width: 100,
+        sortable: true,
         cellStyle: (params) => {
           const { data, value } = params;
           const { total_shipped_pack_to_amz } = data;
@@ -663,6 +677,7 @@ class Grid extends React.Component {
         headerName: 'Reimbursed',
         field: 'total_reimbursed',
         width: 100,
+        sortable: true,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
@@ -673,6 +688,7 @@ class Grid extends React.Component {
         headerName: 'Missing',
         field: 'missing_quantity',
         width: 100,
+        sortable: true,
         cellRenderer: ({ value }) => {
           if (value || value >= 0) {
             return value;
@@ -687,12 +703,14 @@ class Grid extends React.Component {
         headerName: "Order",
         field: "order_e_cost",
         width: 120,
+        sortable: true,
         cellRenderer: ({ value }) => this.formatAmount(value),
       },
       {
         headerName: "Invoice",
         field: "invoice_e_cost",
         width: 120,
+        sortable: true,
         cellRenderer: ({ value }) => this.formatAmount(value),
       }]
     },
@@ -700,6 +718,7 @@ class Grid extends React.Component {
       headerName: "Tracking #",
       field: "tracking_number",
       width: 130,
+      sortable: true,
       cellStyle: ({ value }) =>
         !value || value.length === 0
           ? {
@@ -737,6 +756,7 @@ class Grid extends React.Component {
       field: "invoice_numbers",
       width: 120,
       filter: false,
+      sortable: true,
       cellStyle: ({ value }) =>
         !value || value.length === 0
           ? {
@@ -760,6 +780,7 @@ class Grid extends React.Component {
       field: "invoice_file.url",
       width: 420,
       filter: false,
+      sortable: false,
       cellStyle: ({ value }) =>
         !value || value.length === 0
           ? {
@@ -809,12 +830,14 @@ class Grid extends React.Component {
       headerName: 'Received At',
       field: 'received_at',
       width: 150,
+      sortable: true,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
       headerName: 'Credit Charge',
       field: 'credit_charge',
       width: 130,
+      sortable: true,
       editable: true,
       valueSetter: this.setCreditCharge,
       cellRendererFramework: ({ value }) => {
@@ -834,6 +857,7 @@ class Grid extends React.Component {
       headerName: 'Expected Delivery At',
       field: 'expected_delivery_at',
       width: 180,
+      sortable: true,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data || {};
         return (
@@ -979,7 +1003,8 @@ class Grid extends React.Component {
     let sortOptions = {};
     if (sort.length > 0) {
       sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort;
+        sortOptions.order = sort;
+        sortOptions.column_to_sort = colId;
       });
     }
 
@@ -998,7 +1023,7 @@ class Grid extends React.Component {
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    sortable: false,
+    sortingOrder: ['desc', 'asc', null]  
   };
 
   gridReady = (params) => {

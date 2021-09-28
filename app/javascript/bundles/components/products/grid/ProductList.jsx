@@ -9,6 +9,7 @@ import ProductDetailModal from './ProductDetailModal';
 import { exportAsXlsx } from '../../../actions/utils/export';
 
 import SuperSelect from '../../customComponents/SuperSelect.jsx';
+import OrdersProgressDrawer from '../../purchaseOrders/OrdersProgress.jsx';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -58,6 +59,7 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
+
     fetchVendorNames(null, true).then(() => {
       getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
         var url = new URL(window.location.href);
@@ -72,6 +74,31 @@ class Grid extends React.Component {
       });
     });
   }
+
+  componentDidUpdate(prevProps) {
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
+    const {
+      isInventoryRendered: prev_isInventoryRendered,
+      isReStockRendered: prev_isReStockRendered,
+      isSalesRendered: prev_isSalesRendered,
+      isStrandedRendered: prev_isStrandedRendered
+    } = prevProps;
+
+    if (prev_isStrandedRendered !== isStrandedRendered && isStrandedRendered) {
+      this.renderGridForStranded()
+    }
+    else if (prev_isSalesRendered !== isSalesRendered && isSalesRendered) {
+      this.renderGridForSales()
+    }
+    else if (prev_isReStockRendered !== isReStockRendered && isReStockRendered) {
+      this.renderGridForRestocks()
+    }
+    else if (prev_isInventoryRendered !== isInventoryRendered && isInventoryRendered) {
+      this.renderGridForInventory()
+    }
+  }
+
+
   isVendorAvailable = false;
   unshiftedItem = {};
 
@@ -849,15 +876,13 @@ class Grid extends React.Component {
     reorder_quantity: -1,
     selectedVendor: {},
     isModalVisible: false,
-    isInventoryRendered: false,
-    isReStockRendered: false,
-    isSalesRendered: false,
-    isStrandedRendered: false,
     missingCostText: 'Missing Cost',
     allInventory: false,
     selectedNode: {},
     isProductDetailModalOpen: false,
     missingCostFilter: false,
+    isLoadingOrdersSummary: false,
+    openOrdersDrawer: false,
   }
 
   handleOpenProductDetailModal = ({ node }) => {
@@ -974,7 +999,6 @@ class Grid extends React.Component {
   }
 
   renderGridForStranded = () => {
-    this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
     const { setStrandedFilter, setPageNumber } = this.props;
     const { allInventory } = this.state;
 
@@ -989,7 +1013,6 @@ class Grid extends React.Component {
   }
 
   renderGridForRestocks = () => {
-    this.setState({ isInventoryRendered: false, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: true });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -1005,7 +1028,6 @@ class Grid extends React.Component {
 
   renderGridForSales = () => {
     this.gridApi.setSortModel([{}]);
-    this.setState({ isInventoryRendered: false, isSalesRendered: true, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -1016,7 +1038,6 @@ class Grid extends React.Component {
 
   renderGridForInventory = () => {
     this.gridApi.setSortModel([{}]);
-    this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
     const { setStrandedFilter } = this.props;
     const { allInventory } = this.state;
 
@@ -1146,10 +1167,22 @@ class Grid extends React.Component {
     fetchVendorNames(allInventory ? 'Affiliates' : null);
   }
 
+  openOrdersDrawer = () => {
+    this.setState({ isLoadingOrdersSummary: true })
+    const { getOrdersDetails } = this.props;
+    getOrdersDetails().then(() => {
+      this.setState({ openOrdersDrawer: true, isLoadingOrdersSummary: false })
+    })
+  }
+
+  closeOrderDrawer = () => {
+    this.setState({ openOrdersDrawer: false })
+  }
+
   render() {
-    const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser } = this.props;
+    const { items, fetching, fetchingVendors, pagination, total, vendors, currentUser, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered } = this.props;
     let { last_sync_at } = this.props;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, missingCostText, missingCostFilter } = this.state;
+    const { missingCostText, missingCostFilter, isLoadingOrdersSummary } = this.state;
     let vendorNamesList = [];
 
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
@@ -1177,14 +1210,18 @@ class Grid extends React.Component {
     return (
       <>
         <PageHeader
-          style={{ height: '95px', marginTop: '-15px' }}
-          title={headerTitle}
+          style={{ height: '58px', marginTop: '-15px', width: 'calc(100vw - 207px)' }}
+          title={
+            <div style={{ marginLeft: '-12px' }}>
+              {headerTitle}
+            </div>
+          }
           extra={
             <div style={{ width: 'calc(100vw - 350px)' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                 <Checkbox
                   onClick={this.setFilterExpireInMonth}
-                  style={{ marginRight: '5px' }}>
+                  style={{ marginRight: '3px' }}>
                   Expire in 3 Month
                 </Checkbox>
                 <Switch
@@ -1205,7 +1242,7 @@ class Grid extends React.Component {
                   showSearch
                   optionFilterProp='children'
                   mode='multiple'
-                  style={{ width: '210px', marginRight: 3 }}
+                  style={{ width: '200px', marginRight: 3 }}
                   placeholder='Search by Vendors'
                   onChange={this.selectVendorFilter}
                   notFoundContent={
@@ -1238,47 +1275,30 @@ class Grid extends React.Component {
                   placeholder="Search by Title/ASIN/SKU/FNSKU"
                   style={{ width: 240 }}
                 />
+                {isInventoryRendered ? <Button
+                  style={{ marginLeft: '3px' }}
+                  key='orders_drawer'
+                  type='primary'
+                  onClick={this.openOrdersDrawer}
+                  loading={isLoadingOrdersSummary}
+                >
+                  PO Summary
+                </Button> : null}
                 <Tooltip title='Export as xlsx'>
                   <Button
-                    style={{ marginLeft: '5px' }}
+                    style={{ marginLeft: '3px' }}
                     type='primary'
                     onClick={this.handleExportAsXslx}
                     icon='export'
                   />
                 </Tooltip>
               </div>
-              <div style={{ marginTop: '5px', display: 'flex' }}>
-                <Group compact style={{ width: '327px' }}>
-                  <Button
-                    onClick={this.renderGridForStranded}
-                    disabled={fetching}
-                    type={isStrandedRendered ? "primary" : "default"}>
-                    Stranded
-                  </Button>
-                  <Button
-                    onClick={this.renderGridForRestocks}
-                    type={isReStockRendered ? "primary" : "default"}>
-                    Restock
-                  </Button>
-                  <Button
-                    onClick={this.renderGridForSales}
-                    type={isSalesRendered ? "primary" : "default"}>
-                    Sales
-                  </Button>
-                  <Button
-                    onClick={this.renderGridForInventory}
-                    style={{ marginRight: 1 }}
-                    type={isInventoryRendered ? "primary" : "default"}>
-                    Inventory
-                  </Button>
-                </Group>
-              </div>
             </div>
           }
         />
-        <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
+        <h5 style={{ marginLeft: '10px', marginRight: '15px', height: 'fit-content', marginTop: '10px', display: 'flex', justifyContent: 'space-between' }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
           <span style={{ marginTop: '-7px', float: 'right' }}>
-            <strong> Last Sync At: </strong> {last_sync_at}
+            <strong> Last Sync At: </strong> {last_sync_at} &nbsp;
             <Popconfirm
               key='4'
               placement='bottomRight'
@@ -1286,12 +1306,12 @@ class Grid extends React.Component {
               onConfirm={this.performSync}
               okText='Yes'
               cancelText='No'>
-              <Button style={{ marginTop: '-7px' }} type='primary'>Sync Inventory</Button>
+              <Button type='primary'>Sync Inventory</Button>
             </Popconfirm>
           </span>
         </h5>
         <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100% + 32px)', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
@@ -1316,7 +1336,7 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '32px' }}>
+        <div style={{ marginTop: '33px', marginBottom: '3px', height: '40px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
@@ -1344,6 +1364,13 @@ class Grid extends React.Component {
             onClose={() => this.setState({ isProductDetailModalOpen: false })}
           />
         </div>
+
+        <OrdersProgressDrawer
+          {...this.props}
+          {...this.state}
+          close={this.closeOrderDrawer}
+        />
+
       </>
     );
   }

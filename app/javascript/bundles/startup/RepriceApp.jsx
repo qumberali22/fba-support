@@ -5,7 +5,6 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 import configureStore from '../store/repriceStore';
 import RepriceContainer from '../containers/reprice/RepriceContainer';
 import StrategyListingContainer from '../containers/reprice/StrategyListingContainer';
-import ProductListingContainer from '../containers/reprice/ProductListingContainer';
 import SettingsContainer from '../containers/reprice/SettingsContainer';
 import PriceHistoryContainer from '../containers/reprice/PriceHistoryContainer';
 import DashboardContainer from '../containers/reprice/DashboardContainer';
@@ -35,7 +34,6 @@ const RepriceApp = (props) => {
           <ContainerRoute exact path="/react/reprice/dashboard" component={DashboardContainer} />
           <ContainerRoute exact path="/react/reprice/strategy/:id" component={RepriceContainer} />
           <ContainerRoute exact path="/react/reprice/strategies" component={StrategyListingContainer} />
-          <ContainerRoute exact path="/react/reprice/products" component={ProductListingContainer} />
           <ContainerRoute exact path="/react/reprice/price-history" component={PriceHistoryContainer} />
           <ContainerRoute exact path="/react/reprice/settings" component={SettingsContainer} />
         </Switch>
