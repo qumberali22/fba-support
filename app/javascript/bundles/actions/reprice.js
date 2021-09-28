@@ -176,7 +176,10 @@ export const deleteStrategy = (id) => (dispatch) => {
 export const getRepricerProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Products.pagination;
   const { filters, sortOptions } = getState().Products;
-  const { id: USER_ID } = getState().currentUser;
+
+  const { current_User }= getState().currentUser || {};
+  const { id: USER_ID } = current_User;
+
   dispatch({ type: 'GET_REPRICE_PRODUCTS_REQUEST' });
 
   return axios({
