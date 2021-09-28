@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { MonthPicker } = DatePicker;
@@ -69,13 +69,22 @@ class Grid extends React.Component {
   }
 
   formatAmount = (amount) => {
-    let value = 'N/A';
+    let value = '$0';
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
     }
     return value;
   }
+
+  // formatAmount = (amount) => {
+  //   let value = 'N/A';
+  //   if (amount || amount === 0) {
+  //     value = round(amount, 2).toFixed(2);
+  //     value = `$${value}`;
+  //   }
+  //   return value;
+  // }
 
   formatPercent = (amount) => {
     let value = 'N/A';
@@ -92,7 +101,7 @@ class Grid extends React.Component {
       field: 'name',
       width: 200,
       cellRenderer: ({ value }) => value
-    },  {
+    }, {
       headerName: 'Type',
       field: 'invoice_type',
       width: 100,
@@ -105,19 +114,19 @@ class Grid extends React.Component {
           headerName: 'FBM',
           field: "sales_by_fbm",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
           headerName: 'FBA',
           field: "sales_by_fba",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
           headerName: 'Refund',
           field: "refund_sales",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         }
       ],
     },
@@ -140,7 +149,7 @@ class Grid extends React.Component {
           headerName: 'Refund',
           field: "refund_cost",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         }
       ]
     },
@@ -370,7 +379,7 @@ class Grid extends React.Component {
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getAffiliateInvoices, affiliateInvoices } = this.props;
     const { selectedUser } = affiliateInvoices;
-    
+
     const keyword = event.target.value;
     setKeywordFilter(keyword);
     setPageNumber(1);
@@ -451,7 +460,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { affiliateInvoices, regeneratePreviousMonthInvoices } = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices, setRegenerateInvoiceType } = this.props;
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
     const { invoice_type_arr } = this.state;
@@ -537,20 +546,45 @@ class Grid extends React.Component {
                       {invoiceOptions}
                     </Select>
                   </Tooltip>
+
                   <Popconfirm
                     title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
-                    onConfirm={regeneratePreviousMonthInvoices}
+                    // onConfirm={regeneratePreviousMonthInvoices}
                     placement='left'
                     okText='yes'
                     cancelText='No'
-                    disabled={!isRegenerateInvoice}>
-                    <Button
-                      // disabled={true}
-                      disabled={!isRegenerateInvoice}
-                      loading={loadingRegenerate}
-                      type='primary'>
-                      Regenerate Previous Month Invoices
-                    </Button>
+                    // disabled={!isRegenerateInvoice}
+                    >
+                    <Popover
+                      placement="bottom"
+                      trigger="click"
+                      content={
+                        <Group>
+                          <Button
+                            style={{ marginRight: '0.2rem' }}
+                            size="small"
+                            type="primary"
+                            onClick={() => setRegenerateInvoiceType('Amazon')}
+                          >
+                            Amazon
+                          </Button>
+                          <Button
+                            size="small"
+                            type="primary"
+                            onClick={() => setRegenerateInvoiceType('Walmart')}
+                          >
+                            Walmart
+                          </Button>
+                        </Group>
+                      }
+                    >
+                      <Button
+                        // disabled={!isRegenerateInvoice}
+                        // loading={loadingRegenerate}
+                        type='primary'>
+                        Regenerate Previous Month Invoices
+                      </Button>
+                    </Popover>
                   </Popconfirm>
                 </div>
               </div>

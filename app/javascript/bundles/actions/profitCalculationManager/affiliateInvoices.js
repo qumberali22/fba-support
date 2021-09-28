@@ -198,11 +198,19 @@ export const getUsers = () => (dispatch, getState) => {
   });
 };
 
+export const setRegenerateInvoiceType = (currentRegenerateInvoiceType) => (dispatch) => {
+  dispatch({ type: 'SET_REGENERATE_INVOICE_TYPE', payload: { currentRegenerateInvoiceType } });
+};
+
 export const regeneratePreviousMonthInvoices = () => (dispatch) => {
+  const { currentRegenerateInvoiceType } = getState().affiliateInvoices;
   dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST' });
   return axios({
     method: 'POST',
     url: '/api/v2/affiliate_invoices/regenerate_invoices',
+    data: {
+      invoice_type: currentRegenerateInvoiceType
+    }
   })
     .then(({ data }) => {
       const { message, latest_updated_at: latestUpdatedAt } = data || {};
