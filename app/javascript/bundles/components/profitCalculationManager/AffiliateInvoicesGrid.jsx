@@ -77,15 +77,6 @@ class Grid extends React.Component {
     return value;
   }
 
-  // formatAmount = (amount) => {
-  //   let value = 'N/A';
-  //   if (amount || amount === 0) {
-  //     value = round(amount, 2).toFixed(2);
-  //     value = `$${value}`;
-  //   }
-  //   return value;
-  // }
-
   formatPercent = (amount) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -547,51 +538,49 @@ class Grid extends React.Component {
                     </Select>
                   </Tooltip>
 
-                  <Popconfirm
-                    title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
-                    // onConfirm={regeneratePreviousMonthInvoices}
-                    placement='left'
-                    okText='yes'
-                    cancelText='No'
-                    // disabled={!isRegenerateInvoice}
-                    >
-                    <Popover
-                      placement="bottom"
-                      trigger="click"
-                      content={
-                        <Group>
+                  <Popover
+                    placement="bottom"
+                    visible={false}
+                    trigger="click"
+                    content={
+                      <Group>
+                        <Popconfirm
+                          title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
+                          onConfirm={regeneratePreviousMonthInvoices}
+                          placement='left'
+                          okText='yes'
+                          cancelText='No'
+                          disabled={isRegenerateInvoice}
+                        >
                           <Button
                             style={{ marginRight: '0.2rem' }}
                             size="small"
                             type="primary"
-                            onClick={() => setRegenerateInvoiceType('Amazon')}
-                          >
+                            onClick={() => setRegenerateInvoiceType('Amazon')}>
                             Amazon
                           </Button>
                           <Button
                             size="small"
                             type="primary"
-                            onClick={() => setRegenerateInvoiceType('Walmart')}
-                          >
+                            onClick={() => setRegenerateInvoiceType('Walmart')}>
                             Walmart
                           </Button>
-                        </Group>
-                      }
-                    >
-                      <Button
-                        // disabled={!isRegenerateInvoice}
-                        // loading={loadingRegenerate}
-                        type='primary'>
-                        Regenerate Previous Month Invoices
-                      </Button>
-                    </Popover>
-                  </Popconfirm>
+                        </Popconfirm>
+                      </Group>
+                    }>
+                    <Button
+                      disabled={isRegenerateInvoice}
+                      loading={loadingRegenerate}
+                      type='primary'>
+                      Regenerate Previous Month Invoices
+                    </Button>
+                  </Popover>
                 </div>
               </div>
-            </div>
+            </div >
           }
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        < Spin tip='Loading...' spinning={fetching} >
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
@@ -616,7 +605,7 @@ class Grid extends React.Component {
               onFilterChanged={this.onFilterChange}
             />
           </div>
-        </Spin>
+        </Spin >
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
           <Row gutter={24}>
             <Col span={22}>
@@ -640,7 +629,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-      </div>
+      </div >
     );
   }
 }

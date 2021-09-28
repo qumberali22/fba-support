@@ -202,8 +202,10 @@ export const setRegenerateInvoiceType = (currentRegenerateInvoiceType) => (dispa
   dispatch({ type: 'SET_REGENERATE_INVOICE_TYPE', payload: { currentRegenerateInvoiceType } });
 };
 
-export const regeneratePreviousMonthInvoices = () => (dispatch) => {
+export const regeneratePreviousMonthInvoices = () => (dispatch, getState) => {
   const { currentRegenerateInvoiceType } = getState().affiliateInvoices;
+  console.log({Type: currentRegenerateInvoiceType});
+  return;
   dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST' });
   return axios({
     method: 'POST',
