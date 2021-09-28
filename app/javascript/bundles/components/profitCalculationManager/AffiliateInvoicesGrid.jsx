@@ -540,8 +540,9 @@ class Grid extends React.Component {
 
                   <Popover
                     placement="bottom"
-                    visible={false}
-                    trigger="click"
+                    // trigger={isRegenerateInvoice ? "click" : ""}
+                    trigger={"click"}
+                    // disabled={!isRegenerateInvoice}
                     content={
                       <Group>
                         <Popconfirm
@@ -550,26 +551,28 @@ class Grid extends React.Component {
                           placement='left'
                           okText='yes'
                           cancelText='No'
-                          disabled={isRegenerateInvoice}
+                        // disabled={!isRegenerateInvoice}
                         >
                           <Button
                             style={{ marginRight: '0.2rem' }}
                             size="small"
                             type="primary"
-                            onClick={() => setRegenerateInvoiceType('Amazon')}>
+                            onClick={() => setRegenerateInvoiceType('Amazon')}
+                          >
                             Amazon
                           </Button>
                           <Button
                             size="small"
                             type="primary"
-                            onClick={() => setRegenerateInvoiceType('Walmart')}>
+                            onClick={() => setRegenerateInvoiceType('Walmart')}
+                          >
                             Walmart
                           </Button>
                         </Popconfirm>
                       </Group>
                     }>
                     <Button
-                      disabled={isRegenerateInvoice}
+                      // disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
