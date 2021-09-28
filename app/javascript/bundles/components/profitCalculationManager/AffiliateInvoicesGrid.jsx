@@ -34,7 +34,8 @@ const sideBar = {
 class Grid extends React.Component {
   state = {
     exportMonth: moment().subtract(1, 'month').format('MMMM'),
-    exportYear: moment().subtract(1, 'month').year()
+    exportYear: moment().subtract(1, 'month').year(),
+    invoice_type_arr: ['Amazon', 'Walmart']
   }
   componentDidMount() {
     const { getUsers, currentUser, setMonthFilter, setYearFilter, setAffiliateManagerId } = this.props;
@@ -363,7 +364,7 @@ class Grid extends React.Component {
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getAffiliateInvoices, affiliateInvoices } = this.props;
     const { selectedUser } = affiliateInvoices;
-
+    
     const keyword = event.target.value;
     setKeywordFilter(keyword);
     setPageNumber(1);
@@ -388,6 +389,14 @@ class Grid extends React.Component {
       setUserFilter();
       getAffiliateInvoices(null);
     }
+  }
+
+  onInvoiceDropDownChange = (value, notify) => {
+    const { getAffiliateInvoices, setPageNumber, setInvoiceTypeFilter, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+    setPageNumber(1);
+    setInvoiceTypeFilter(value);
+    getAffiliateInvoices(selectedUser);
   }
 
   changeInvoiceStatus = (invoiceStatus) => {
@@ -439,6 +448,7 @@ class Grid extends React.Component {
     const { affiliateInvoices, regeneratePreviousMonthInvoices } = this.props;
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
+    const { invoice_type_arr } = this.state;
 
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
@@ -451,6 +461,15 @@ class Grid extends React.Component {
         <div style={{ fontSize: '13px' }}>{email}</div>
       </Option>);
     });
+
+    const invoiceOptions = invoice_type_arr && invoice_type_arr.map((val, index) => {
+      return (
+        <Option key={index} value={val} label={val}>
+          {val}
+        </Option>
+      );
+    });
+
     return (
       <div id='mainDivForProfitCalculationManagerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -499,6 +518,19 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
+                  <Tooltip key='2' title='Select Invoice Type'>
+                    <Select
+                      placeholder="Select Invoice Type ..."
+                      getPopupContainer={trigger => trigger.parentNode}
+                      showSearch
+                      optionFilterProp="label"
+                      allowClear
+                      style={{ width: '200px', marginRight: 5 }}
+                      onChange={this.onInvoiceDropDownChange}
+                    >
+                      {invoiceOptions}
+                    </Select>
+                  </Tooltip>
                   <Popconfirm
                     title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
                     onConfirm={regeneratePreviousMonthInvoices}
@@ -512,7 +544,7 @@ class Grid extends React.Component {
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
-                  </Button>
+                    </Button>
                   </Popconfirm>
                 </div>
               </div>

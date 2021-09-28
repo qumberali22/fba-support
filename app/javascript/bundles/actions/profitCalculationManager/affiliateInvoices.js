@@ -96,6 +96,22 @@ export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
 };
 
+export const setInvoiceTypeFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'invoice_type' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'invoice_type',
+      value: status
+    });
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
 export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
   const { filters, sortOptions, affiliate_manager_id: manager_id } = getState().affiliateInvoices;
