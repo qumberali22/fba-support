@@ -129,12 +129,13 @@ class ItemsInBox extends Component {
 
   newBoxButtonHandler = (dimension_obj) => {
     const { createNewBox, getAllBoxes, setBoxId, shipmentItemId, shipmentItems } = this.props;
-    const { inboundShipmentItems } = shipmentItems;
-    const { inbound_shipment } = inboundShipmentItems[0];
+    const { inboundShipmentItems } = shipmentItems || {};
+    const { inbound_shipment } = inboundShipmentItems[0] || {};
     const { transport_plan_id } = inbound_shipment;
     dimension_obj.transport_content_id = transport_plan_id;
 
     createNewBox(shipmentItemId, dimension_obj).then(() => {
+      this.setState({openShipmentBoxModal: false});
       getAllBoxes(shipmentItemId).then((res) => {
         const { payload } = res || {}
         const { boxes } = payload || {}
