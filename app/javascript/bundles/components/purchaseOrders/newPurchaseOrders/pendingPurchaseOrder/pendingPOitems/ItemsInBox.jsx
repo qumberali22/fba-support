@@ -13,6 +13,7 @@ class ItemsInBox extends Component {
   state = {
     selectedBox: null,
     openShipmentBoxModal: false,
+    isDimensionsEditable: false
   }
 
   componentDidUpdate(prevProps) {
@@ -135,7 +136,7 @@ class ItemsInBox extends Component {
     dimension_obj.transport_content_id = transport_plan_id;
 
     createNewBox(shipmentItemId, dimension_obj).then(() => {
-      this.setState({openShipmentBoxModal: false});
+      this.setState({ openShipmentBoxModal: false });
       getAllBoxes(shipmentItemId).then((res) => {
         const { payload } = res || {}
         const { boxes } = payload || {}
@@ -183,9 +184,14 @@ class ItemsInBox extends Component {
     })
   }
 
+  editHandler = (dimension_obj) => {
+    this.setState({ isDimensionsEditable: false });
+    this.setState({ openShipmentBoxModal: false });
+  }
+
   render() {
-    const { boxes, fetching, fetchingForBoxes, fetchingForBoxData, boxGridData, defaultSelectedBox } = this.props || {};
-    const { current_box_data } = boxGridData || {};
+    const { boxes, fetching, fetchingForBoxes, fetchingForBoxData, boxGridData, defaultSelectedBox, getBoxById } = this.props || {};
+    const { current_box_data, current_box_package } = boxGridData || {};
 
     return (
       <div style={{ marginTop: '1rem' }}>
@@ -218,7 +224,6 @@ class ItemsInBox extends Component {
                     style={{ overflow: 'scroll', height: 'calc(100vh - 57vh)' }}
                   >
                     {
-
                       boxes.map((boxContent, index) => {
                         return (
                           <Menu.Item key={boxContent?.id}>
@@ -226,6 +231,19 @@ class ItemsInBox extends Component {
                               <span style={{ fontWeight: 'bold' }}>
                                 BOX {index + 1}
                               </span>
+                              <Tooltip title="Edit Selected Box" >
+                                <Button
+                                  type="ghost"
+                                  size="small"
+                                  style={{ marginTop: '0.5rem' }}
+                                  onClick={() => {
+                                    getBoxById(boxContent.id);
+                                    this.setState({ isDimensionsEditable: true, openShipmentBoxModal: true });
+                                  }}
+                                >
+                                  <Icon type="edit" style={{ margin: '0' }} />
+                                </Button>
+                              </Tooltip>
                               <Tooltip title="Delete Selected Box" >
                                 <Button
                                   type="danger"
@@ -275,10 +293,11 @@ class ItemsInBox extends Component {
           {...this.state}
           closeShipmentBoxModal={() => this.setState({ openShipmentBoxModal: false })}
           createNewShipmentBox={(values) => this.newBoxButtonHandler(values)}
+          editableData={current_box_package}
+          isDataEditable={this.state.isDimensionsEditable}
+          updateBoxDimensions={(values) => this.editHandler(values)}
         />
       </div >
-
-
     )
   }
 }

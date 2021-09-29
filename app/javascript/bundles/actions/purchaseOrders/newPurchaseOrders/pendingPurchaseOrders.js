@@ -728,8 +728,8 @@ export const getBoxById = (box_id) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { box, message } = data || {};
     if (box) {
-      const { id, box_items } = box;
-      return dispatch({ type: 'GET_BOX_ITEMS_SUCCESS', payload: { current_box_id: id, current_box_data: box_items } })
+      const { id, box_items, package: current_box_package } = box;
+      return dispatch({ type: 'GET_BOX_ITEMS_SUCCESS', payload: { current_box_id: id, current_box_data: box_items, current_box_package } })
     } else {
       notification.error({
         message: 'BOX ITEMS',
