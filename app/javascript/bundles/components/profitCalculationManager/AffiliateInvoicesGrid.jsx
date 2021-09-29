@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { MonthPicker } = DatePicker;
@@ -34,7 +34,8 @@ const sideBar = {
 class Grid extends React.Component {
   state = {
     exportMonth: moment().subtract(1, 'month').format('MMMM'),
-    exportYear: moment().subtract(1, 'month').year()
+    exportYear: moment().subtract(1, 'month').year(),
+    invoice_type_arr: ['Amazon', 'Walmart']
   }
   componentDidMount() {
     const { getUsers, currentUser, setMonthFilter, setYearFilter, setAffiliateManagerId } = this.props;
@@ -68,7 +69,7 @@ class Grid extends React.Component {
   }
 
   formatAmount = (amount) => {
-    let value = 'N/A';
+    let value = '$0';
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
@@ -91,7 +92,7 @@ class Grid extends React.Component {
       field: 'name',
       width: 200,
       cellRenderer: ({ value }) => value
-    },  {
+    }, {
       headerName: 'Type',
       field: 'invoice_type',
       width: 100,
@@ -104,19 +105,19 @@ class Grid extends React.Component {
           headerName: 'FBM',
           field: "sales_by_fbm",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
           headerName: 'FBA',
           field: "sales_by_fba",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         },
         {
           headerName: 'Refund',
           field: "refund_sales",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         }
       ],
     },
@@ -139,7 +140,7 @@ class Grid extends React.Component {
           headerName: 'Refund',
           field: "refund_cost",
           width: 120,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRenderer: ({ value }) => this.formatAmount(value)
         }
       ]
     },
@@ -396,6 +397,14 @@ class Grid extends React.Component {
     }
   }
 
+  onInvoiceDropDownChange = (value, notify) => {
+    const { getAffiliateInvoices, setPageNumber, setInvoiceTypeFilter, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+    setPageNumber(1);
+    setInvoiceTypeFilter(value);
+    getAffiliateInvoices(selectedUser);
+  }
+
   changeInvoiceStatus = (invoiceStatus) => {
     const { setApprovalStatusFilter, getAffiliateInvoices, affiliateInvoices } = this.props;
     const { selectedUser } = affiliateInvoices;
@@ -442,9 +451,10 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { affiliateInvoices, regeneratePreviousMonthInvoices } = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices, setRegenerateInvoiceType } = this.props;
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
+    const { invoice_type_arr } = this.state;
 
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
@@ -457,6 +467,15 @@ class Grid extends React.Component {
         <div style={{ fontSize: '13px' }}>{email}</div>
       </Option>);
     });
+
+    const invoiceOptions = invoice_type_arr && invoice_type_arr.map((val, index) => {
+      return (
+        <Option key={index} value={val} label={val}>
+          {val}
+        </Option>
+      );
+    });
+
     return (
       <div id='mainDivForProfitCalculationManagerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -505,27 +524,64 @@ class Grid extends React.Component {
               </Tooltip>
               <div style={{ marginTop: '5px' }}>
                 <div style={{ float: 'right' }}>
-                  <Popconfirm
-                    title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
-                    onConfirm={regeneratePreviousMonthInvoices}
-                    placement='left'
-                    okText='yes'
-                    cancelText='No'
-                    disabled={!isRegenerateInvoice}>
+                  <Tooltip key='2' title='Select Invoice Type'>
+                    <Select
+                      placeholder="Select Invoice Type ..."
+                      getPopupContainer={trigger => trigger.parentNode}
+                      showSearch
+                      optionFilterProp="label"
+                      allowClear
+                      style={{ width: '200px', marginRight: 5 }}
+                      onChange={this.onInvoiceDropDownChange}
+                    >
+                      {invoiceOptions}
+                    </Select>
+                  </Tooltip>
+
+                  <Popover
+                    placement="bottom"
+                    trigger={isRegenerateInvoice ? "click" : ""}
+                    content={
+                      <Group>
+                        <Popconfirm
+                          title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
+                          onConfirm={regeneratePreviousMonthInvoices}
+                          placement='left'
+                          okText='yes'
+                          cancelText='No'
+                          disabled={!isRegenerateInvoice}
+                        >
+                          <Button
+                            style={{ marginRight: '0.2rem' }}
+                            size="small"
+                            type="primary"
+                            onClick={() => setRegenerateInvoiceType('Amazon')}
+                          >
+                            Amazon
+                          </Button>
+                          <Button
+                            size="small"
+                            type="primary"
+                            onClick={() => setRegenerateInvoiceType('Walmart')}
+                          >
+                            Walmart
+                          </Button>
+                        </Popconfirm>
+                      </Group>
+                    }>
                     <Button
-                      // disabled={true}
                       disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
-                  </Button>
-                  </Popconfirm>
+                    </Button>
+                  </Popover>
                 </div>
               </div>
-            </div>
+            </div >
           }
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        < Spin tip='Loading...' spinning={fetching} >
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
@@ -550,7 +606,7 @@ class Grid extends React.Component {
               onFilterChanged={this.onFilterChange}
             />
           </div>
-        </Spin>
+        </Spin >
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
           <Row gutter={24}>
             <Col span={22}>
@@ -574,7 +630,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-      </div>
+      </div >
     );
   }
 }
