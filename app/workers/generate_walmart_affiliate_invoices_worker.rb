@@ -16,8 +16,8 @@ class GenerateWalmartAffiliateInvoicesWorker
     affiliates.each do |affiliate|
       payload = {
         email: affiliate.email,
-        month: I18n.l(date, format: "%m").to_i,
-        year: year.to_i
+        month: I18n.l(date, format: "%m"),
+        year: year
       }
       response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/combined-data", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
 
