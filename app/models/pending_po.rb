@@ -132,7 +132,7 @@ class PendingPo < ApplicationRecord
   end
 
   # def update_shipment_invoice_items
-  #   invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item).distinct
+  #   invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item).uniq
   #   invoice_items.each do |invoice_item|
   #     invoice_item.update(cost: cost, quantity_in_case: bundle_quantity)
   #   end
@@ -516,11 +516,11 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_quantity
-    work_orders.by_new_flow.joins(:inbound_shipment_item).distinct.sum("inbound_shipment_items.quantity_received")
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received")
   end
 
   def amz_received_quantity_in_units
-    work_orders.by_new_flow.joins(:inbound_shipment_item).distinct.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
+    work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received * outbound_shipments.ppo_bundle_quantity")
   end
 
   def missing_inventory_from_amz
@@ -602,13 +602,13 @@ class PendingPo < ApplicationRecord
       "Bundles shipped to Amazon" => shipped_to_amz_for_recon,
       "Warehouse Missing Units" => warehouse_received_quantity_in_units - shipped_to_amz_in_units,
       "Warehouse Mising Total Price" => (warehouse_received_quantity_in_units - shipped_to_amz_in_units) * cost,
-      "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").distinct.join(","),
+      "FBA SHIPMENT #" => work_orders_with_shipments.pluck("inbound_shipments.shipment_id").uniq.join(","),
       "Total Units Received to Amazon" => amz_received_quantity_in_units,
       "Bundles Received to Amazon" => amz_received_quantity,
       "Missing at Amazon " => shipped_to_amz_in_units - amz_received_quantity_in_units,
       "Amazon Total Price" => (shipped_to_amz_in_units - amz_received_quantity_in_units) * cost,
       "Corrective action " => amazon_corrective_actions,
-      "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").distinct.join(","),
+      "Shipment Status " => work_orders_with_shipments.pluck("inbound_shipments.shipment_status").uniq.join(","),
       "NOTES" => notes, "Storage Units" => quantity_in_storage,
       "Vendor Credit" => vendor_credit,
       "Amazon Credit" => reimbursed.to_f,
