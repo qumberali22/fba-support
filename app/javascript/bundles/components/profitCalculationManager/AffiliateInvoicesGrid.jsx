@@ -540,9 +540,7 @@ class Grid extends React.Component {
 
                   <Popover
                     placement="bottom"
-                    // trigger={isRegenerateInvoice ? "click" : ""}
-                    trigger={"click"}
-                    // disabled={!isRegenerateInvoice}
+                    trigger={isRegenerateInvoice ? "click" : ""}
                     content={
                       <Group>
                         <Popconfirm
@@ -551,7 +549,7 @@ class Grid extends React.Component {
                           placement='left'
                           okText='yes'
                           cancelText='No'
-                        // disabled={!isRegenerateInvoice}
+                          disabled={!isRegenerateInvoice}
                         >
                           <Button
                             style={{ marginRight: '0.2rem' }}
@@ -572,7 +570,7 @@ class Grid extends React.Component {
                       </Group>
                     }>
                     <Button
-                      // disabled={!isRegenerateInvoice}
+                      disabled={!isRegenerateInvoice}
                       loading={loadingRegenerate}
                       type='primary'>
                       Regenerate Previous Month Invoices
