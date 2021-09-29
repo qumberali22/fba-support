@@ -15,7 +15,6 @@ const ShipmentBoxModal = ({
 
   useEffect(() => {
     if (isDataEditable && editableData) {
-      console.log({ EditableData: editableData });
       const { dimenstion_unit, length, width, height, weight_unit, weight } = editableData;
       setFieldsValue({ dimenstion_unit, length, width, height, weight_unit, weight });
     }

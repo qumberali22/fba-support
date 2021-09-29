@@ -237,8 +237,9 @@ class ItemsInBox extends Component {
                                   size="small"
                                   style={{ marginTop: '0.5rem' }}
                                   onClick={() => {
+                                    this.setState({ isDimensionsEditable: true })
                                     getBoxById(boxContent.id);
-                                    this.setState({ isDimensionsEditable: true, openShipmentBoxModal: true });
+                                    this.setState({ openShipmentBoxModal: true });
                                   }}
                                 >
                                   <Icon type="edit" style={{ margin: '0' }} />
