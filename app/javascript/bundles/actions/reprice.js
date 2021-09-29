@@ -118,7 +118,7 @@ export const updateStrategy = (strategy) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { strategy, error } = data;
     if (error) throw new Error(error);
-    
+
     notification.success({
       message: 'Update Strategy',
       description: 'Strategy has been updated Successfully.',
@@ -177,8 +177,15 @@ export const getRepricerProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Products.pagination;
   const { filters, sortOptions } = getState().Products;
 
-  const { current_User }= getState().currentUser || {};
-  const { id: USER_ID } = current_User;
+  var user_id;
+  const { current_User, id } = getState().currentUser || {};
+  if (!id) {
+    const { id } = current_User;
+    user_id = id;
+  }
+  else {
+    user_id = id;
+  }
 
   dispatch({ type: 'GET_REPRICE_PRODUCTS_REQUEST' });
 
@@ -186,7 +193,7 @@ export const getRepricerProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/repricer/list_products',
     params: {
-      user_id: USER_ID,
+      user_id,
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters: JSON.stringify(filters),
