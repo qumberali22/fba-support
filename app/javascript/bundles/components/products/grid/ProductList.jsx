@@ -1311,7 +1311,7 @@ class Grid extends React.Component {
           </span>
         </h5>
         <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: 'calc(100% + 32px)', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100% - 119px)', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
@@ -1336,7 +1336,7 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '33px', marginBottom: '3px', height: '40px' }}>
+        <div style={{ marginTop: '-116px', marginBottom: '3px', height: '40px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination

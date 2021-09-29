@@ -453,7 +453,7 @@ class Products extends React.Component {
     },
     {
       headerName: 'Strategy',
-      field: 'reprice.strategyId',
+      field: 'reprice?.strategyId',
       width: 170,
       filter: true,
       filterParams: {
@@ -477,7 +477,7 @@ class Products extends React.Component {
     },
     {
       headerName: 'Reprice',
-      field: 'reprice.active',
+      field: 'reprice?.active',
       width: 150,
       filter: true,
       filterParams: {
@@ -745,9 +745,9 @@ class Products extends React.Component {
               </Row>
             ]}
           />
-          <div id='nested-spin' style={{ height: `calc(100% + ${((this.props.Products.selectedItems.length) !== 0 ? 208 : 169) + this.state.isAlertClose}px)` }}>
+          <div id='nested-spin' style={{ height: `${this.props.isProductsRendered ? 'calc(100% - 73px)' : 'calc(100% - 25px)'}` }}>
             <Spin tip='Loading...' spinning={fetching}>
-              <div className='ag-theme-balham' style={{ height: `calc(100% + 228px - ${allExistingProducts === 0 && this.state.isAlertClose === 0 ? 39 : allExistingProducts === 0 && this.state.isAlertClose === 37 ? 37 : 0}px)`, padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
+              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -773,7 +773,7 @@ class Products extends React.Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginTop: `calc(62px - ${allExistingProducts === 0 && this.state.isAlertClose === 0 ? 39 : allExistingProducts === 0 && this.state.isAlertClose === 37 ? 37 : 0}px)`, height: '37px' }}>
+          <div style={{ marginTop: `${this.props.isProductsRendered ? '-17px' : '2px'}` }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination

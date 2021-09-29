@@ -547,8 +547,8 @@ class Grid extends React.Component {
               )
             ]}>
             <TabPane tab="Amazon" key="1">
-              <div style={{ height: 'calc(100vh - 256px)' }}>
-                {isProductsRendered ? <ProductListingContainer {...this.props} /> :
+              <div style={{ height: `${isProductsRendered ? '100%' : 'calc(100vh - 256px)'}` }}>
+                {isProductsRendered ? <ProductListingContainer {...this.props} isProductsRendered={this.state.isProductsRendered} /> :
                   <ProductGrid
                     {...this.props}
                     {...this.state}
