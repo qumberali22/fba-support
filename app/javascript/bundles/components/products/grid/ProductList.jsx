@@ -57,7 +57,7 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setPageNumber } = this.props;
+    const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setInventoryProdPageNumber } = this.props;
     const { allInventory } = this.state;
 
     fetchVendorNames(null, true).then(() => {
@@ -66,7 +66,7 @@ class Grid extends React.Component {
         if (url.searchParams.get("missing-cost") == "active") {
           this.setState({ missingCostText: 'All', missingCostFilter: true });
           setMissingCostFilter(true);
-          setPageNumber(1);
+          setInventoryProdPageNumber(1);
           getProducts(allInventory ? 'Affiliates' : null);
         } else {
           getProducts(allInventory ? 'Affiliates' : null);
@@ -901,28 +901,28 @@ class Grid extends React.Component {
 
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { setInventoryProdPageNumber, setInventoryProdPageSize, getProducts } = this.props;
     const { allInventory } = this.state;
 
-    setPageNumber(1);
-    setPageSize(pageSize);
+    setInventoryProdPageNumber(1);
+    setInventoryProdPageSize(pageSize);
     getProducts(allInventory ? 'Affiliates' : null);
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNumber, getProducts } = this.props;
+    const { setInventoryProdPageNumber, getProducts } = this.props;
     const { allInventory } = this.state;
-    setPageNumber(pageNumber);
+    setInventoryProdPageNumber(pageNumber);
     getProducts(allInventory ? 'Affiliates' : null);
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { setKeywordFilter, setInventoryProdPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     const { allInventory } = this.state;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
-    setPageNumber(1);
+    setInventoryProdPageNumber(1);
     getProducts(allInventory ? 'Affiliates' : null);
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }, 500)
@@ -949,7 +949,7 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
+    const { setInventoryProdPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
     const { allInventory } = this.state;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
@@ -969,7 +969,7 @@ class Grid extends React.Component {
       return filter && filter.value;
     });
     setGridFilters(filters);
-    setPageNumber(1);
+    setInventoryProdPageNumber(1);
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
     getProducts(allInventory ? 'Affiliates' : null);
   }
@@ -999,11 +999,11 @@ class Grid extends React.Component {
   }
 
   renderGridForStranded = () => {
-    const { setStrandedFilter, setPageNumber } = this.props;
+    const { setStrandedFilter, setInventoryProdPageNumber } = this.props;
     const { allInventory } = this.state;
 
     setStrandedFilter(true);
-    setPageNumber(1);
+    setInventoryProdPageNumber(1);
     const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'researching_quantity' || columns.colId === 'reserved_fc_processing' || columns.colId === 'reserved_fc_transfers' || columns.colId === 'reserved_customerorders' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForRestocks);
     this.gridApi.setSortModel([{
@@ -1054,22 +1054,22 @@ class Grid extends React.Component {
   }
 
   selectVendorFilter = (vendorIds) => {
-    const { setVendorNameFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { setVendorNameFilter, setInventoryProdPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     const { allInventory } = this.state;
     vendorIds = vendorIds.map((vendorId) => Number(vendorId));
 
     setVendorNameFilter(vendorIds);
-    setPageNumber(1);
+    setInventoryProdPageNumber(1);
     getProducts(allInventory ? 'Affiliates' : null);
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }
 
   selectSkipFromCalculation = (skip_from_calculation) => {
-    const { setSkipFromCalculationFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { setSkipFromCalculationFilter, setInventoryProdPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     const { allInventory } = this.state;
 
     setSkipFromCalculationFilter(skip_from_calculation);
-    setPageNumber(1);
+    setInventoryProdPageNumber(1);
     getProducts(allInventory ? 'Affiliates' : null);
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);
   }
@@ -1096,18 +1096,18 @@ class Grid extends React.Component {
   }
 
   toggleMissingCost = (missingCost) => {
-    const { getProducts, setPageNumber, setMissingCostFilter } = this.props;
+    const { getProducts, setInventoryProdPageNumber, setMissingCostFilter } = this.props;
     const { allInventory } = this.state;
 
     if (missingCost) {
       this.setState({ missingCostText: 'All', missingCostFilter: true });
       setMissingCostFilter(true);
-      setPageNumber(1);
+      setInventoryProdPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
     } else {
       this.setState({ missingCostText: 'Missing Cost', missingCostFilter: false });
       setMissingCostFilter(false);
-      setPageNumber(1);
+      setInventoryProdPageNumber(1);
       getProducts(allInventory ? 'Affiliates' : null);
     }
   }
@@ -1156,11 +1156,11 @@ class Grid extends React.Component {
   }
 
   setFilterExpireInMonth = ({ target: { checked } }) => {
-    const { getProducts, getAggregateDataForProducts, setExpireInMonthFilter, setPageNumber, fetchVendorNames } = this.props;
+    const { getProducts, getAggregateDataForProducts, setExpireInMonthFilter, setInventoryProdPageNumber, fetchVendorNames } = this.props;
     const { allInventory } = this.state;
 
     setExpireInMonthFilter({ isExpireInMonth: checked });
-    setPageNumber(1);
+    setInventoryProdPageNumber(1);
 
     getProducts(allInventory ? 'Affiliates' : null);
     getAggregateDataForProducts(allInventory ? 'Affiliates' : null);

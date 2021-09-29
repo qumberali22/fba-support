@@ -740,14 +740,14 @@ class Products extends React.Component {
                 <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right' } : { display: 'none' }}>
                   <Button key='btn1' onClick={() => this.assignStrategyToSelectedProducts()}>
                     Assign Strategy
-                </Button>
+                  </Button>
                 </Col>
               </Row>
             ]}
           />
           <div id='nested-spin' style={{ height: `calc(100% + ${((this.props.Products.selectedItems.length) !== 0 ? 208 : 169) + this.state.isAlertClose}px)` }}>
             <Spin tip='Loading...' spinning={fetching}>
-              <div className='ag-theme-balham' style={{ height: 'calc(100% + 186px)', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
+              <div className='ag-theme-balham' style={{ height: `calc(100% + 228px - ${allExistingProducts === 0 && this.state.isAlertClose === 0 ? 39 : allExistingProducts === 0 && this.state.isAlertClose === 37 ? 37 : 0}px)`, padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -773,7 +773,7 @@ class Products extends React.Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginTop: '23px', height: '37px' }}>
+          <div style={{ marginTop: `calc(62px - ${allExistingProducts === 0 && this.state.isAlertClose === 0 ? 39 : allExistingProducts === 0 && this.state.isAlertClose === 37 ? 37 : 0}px)`, height: '37px' }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination
