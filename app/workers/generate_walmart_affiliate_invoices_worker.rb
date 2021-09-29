@@ -11,13 +11,13 @@ class GenerateWalmartAffiliateInvoicesWorker
     year = I18n.l(date, format: "%Y")
 
     user = User.find_by(id: user_id)
-    affiliates = user && user.is_owner? ? User.where.not(affiliate_manager_id: nil) : user.affiliates
+    affiliates = user && !(user&.is_owner?)? user.affiliates : User.where.not(affiliate_manager_id: nil)
 
     affiliates.each do |affiliate|
       payload = {
         email: affiliate.email,
-        startDate: date.beginning_of_month.beginning_of_day,
-        endDate: date.end_of_month.end_of_day
+        month: I18n.l(date, format: "%m").to_i,
+        year: year.to_i
       }
       response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/combined-data", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
 
