@@ -126,10 +126,19 @@ class OrdersGrid extends React.Component {
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'OrderId',
+      headerName: 'Walmart OrderId',
       field: 'order.marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Amazon OrderId',
+      width: 200,
+      cellRendererFramework: (params) => {
+        const { supplierOrder } = params.data;
+        return (
+          <span>{ supplierOrder && supplierOrder.amazonOrderId || 'N/A' }</span>
+        )
+      }
     }, {
       headerName: 'Type',
       field: 'order.shipNode',
@@ -160,6 +169,15 @@ class OrdersGrid extends React.Component {
       field: 'price',
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    }, {
+      headerName: 'Price After Walmart Fees',
+      width: 200,
+      cellRendererFramework: (params) => {
+        const { price, tax, shipping } = params.data;
+        return (
+          <span>{ this.formatAmount(price + tax + shipping) }</span>
+        )
+      }
     }, {
       headerName: 'Ship To',
       children: [{
