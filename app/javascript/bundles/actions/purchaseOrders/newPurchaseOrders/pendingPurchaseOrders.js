@@ -977,31 +977,27 @@ export const clearBoxData = () => (dispatch) => {
 
 export const updateBoxDimensions = (package_id, dimension_obj) => (dispatch) => {
   dispatch({ type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_REQUEST' });
-  
+
   return axios({
     method: 'PUT',
     url: `/api/v2/packages/${package_id}`,
     data: {
       package: {
-       ...dimension_obj
+        ...dimension_obj
       }
     }
   })
     .then(({ data }) => {
-      const { pending_po: pendingPo } = data || {};
-      console.log({Success_Data: data});
-      dispatch({
-        type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_SUCCESS',
-        payload: { pendingPo }
-      });
+      dispatch({ type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_SUCCESS', payload: { current_box_package: dimension_obj } });
 
+      const { success } = data || {};
       notification.success({
         message: 'UPDATE SHIPMENT BOX DIMENSIONS',
         description: 'Shipment box dimensions has been updated successfully.',
         top: 65
       });
 
-      return { pendingPo }
+      return { success };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -1015,7 +1011,6 @@ export const updateBoxDimensions = (package_id, dimension_obj) => (dispatch) => 
       });
 
       dispatch({ type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_FAILED' });
-
       return { error };
     });
 }

@@ -123,7 +123,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     }
 
     case 'ADD_NEW_BUTTON_REQUEST':
-    case 'DELETE_BOX_REQUEST': 
+    case 'DELETE_BOX_REQUEST':
     case 'UPDATE_SHIPMENT_BOX_DIMENSIONS_REQUEST': {
       return {
         ...state,
@@ -136,11 +136,23 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'ADD_NEW_BUTTON_FAILED':
     case 'DELETE_BOX_SUCCESS':
     case 'DELETE_BOX_FAILED':
-    case 'UPDATE_SHIPMENT_BOX_DIMENSIONS_SUCCESS': 
     case 'UPDATE_SHIPMENT_BOX_DIMENSIONS_FAILED': {
       return {
         ...state,
         fetchingForBoxes: false
+      }
+    }
+    case 'UPDATE_SHIPMENT_BOX_DIMENSIONS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForBoxes: false,
+        boxGridData: {
+          ...state.boxGridData,
+          current_box_package: {
+            ...state.boxGridData.current_box_package,
+            ...action.payload.current_box_package,
+          }
+        }
       }
     }
     case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {

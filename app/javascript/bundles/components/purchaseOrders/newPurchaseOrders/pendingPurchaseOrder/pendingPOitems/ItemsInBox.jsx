@@ -185,16 +185,10 @@ class ItemsInBox extends Component {
   }
 
   editHandler = (package_id, dimension_obj) => {
-    const { updateBoxDimensions, shipmentItemId } = this.props;
+    const { updateBoxDimensions, shipmentItemId, getAllBoxes, setBoxId } = this.props;
     updateBoxDimensions(package_id, dimension_obj).then(() => {
-      this.setState({ isDimensionsEditable: false });
-      this.setState({ openShipmentBoxModal: false });
       getAllBoxes(shipmentItemId).then((res) => {
-        const { payload } = res || {};
-        const { boxes } = payload || {};
-        if (payload) {
-          setBoxId(boxes[0]?.id)
-        }
+        this.setState({ isDimensionsEditable: false, openShipmentBoxModal: false });
       })
     });
   }
@@ -242,26 +236,28 @@ class ItemsInBox extends Component {
                               <span style={{ fontWeight: 'bold' }}>
                                 BOX {index + 1}
                               </span>
-                              <Tooltip title="Edit Selected Box" >
-                                <Button
-                                  type="ghost"
-                                  size="small"
-                                  style={{ marginTop: '0.5rem' }}
-                                  onClick={() => this.setState({ isDimensionsEditable: true, openShipmentBoxModal: true })}
-                                >
-                                  <Icon type="edit" style={{ margin: '0' }} />
-                                </Button>
-                              </Tooltip>
-                              <Tooltip title="Delete Selected Box" >
-                                <Button
-                                  type="danger"
-                                  size="small"
-                                  style={{ marginTop: '0.5rem' }}
-                                  onClick={() => this.deleteHandler(boxContent.id)}
-                                >
-                                  <Icon type="delete" style={{ margin: '0' }} />
-                                </Button>
-                              </Tooltip>
+                              <Group style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                <Tooltip title="Edit Selected Box" >
+                                  <Button
+                                    type="ghost"
+                                    size="small"
+                                    style={{ marginTop: '0.5rem' }}
+                                    onClick={() => this.setState({ isDimensionsEditable: true, openShipmentBoxModal: true })}
+                                  >
+                                    <Icon type="edit" style={{ margin: '0' }} />
+                                  </Button>
+                                </Tooltip>
+                                <Tooltip title="Delete Selected Box" >
+                                  <Button
+                                    type="danger"
+                                    size="small"
+                                    style={{ marginTop: '0.5rem' }}
+                                    onClick={() => this.deleteHandler(boxContent.id)}
+                                  >
+                                    <Icon type="delete" style={{ margin: '0' }} />
+                                  </Button>
+                                </Tooltip>
+                              </Group>
                             </div>
                           </Menu.Item>
                         )
