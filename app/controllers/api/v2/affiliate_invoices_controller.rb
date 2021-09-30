@@ -49,7 +49,7 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
                 AffiliateInvoice.where(month: month).last
               end
     invoice.update_column(:updated_at, Time.now) if invoice
-    GenerateAffiliateInvoicesWorker.perform_async([params[:months_ago].to_i, 1].max, current_user.id)
+    GenerateAffiliateInvoicesWorker.perform_async([params[:months_ago].to_i, 1].max, current_user.id, params[:invoice_type])
     render json: {success: true, message: "Affiliates invoices for the month of #{month} are being generated in background. You will be notified by email when it will be completed.", latest_updated_at: invoice&.updated_at}
   end
 

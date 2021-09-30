@@ -96,6 +96,22 @@ export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
 };
 
+export const setInvoiceTypeFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'invoice_type' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'invoice_type',
+      value: status
+    });
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
 export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
   const { filters, sortOptions, affiliate_manager_id: manager_id } = getState().affiliateInvoices;
@@ -182,11 +198,19 @@ export const getUsers = () => (dispatch, getState) => {
   });
 };
 
-export const regeneratePreviousMonthInvoices = () => (dispatch) => {
+export const setRegenerateInvoiceType = (currentRegenerateInvoiceType) => (dispatch) => {
+  dispatch({ type: 'SET_REGENERATE_INVOICE_TYPE', payload: { currentRegenerateInvoiceType } });
+};
+
+export const regeneratePreviousMonthInvoices = () => (dispatch, getState) => {
+  const { currentRegenerateInvoiceType } = getState().affiliateInvoices;
   dispatch({ type: 'REGENERATE_PREVIOUS_MONTH_AFFILIATE_INVOICES_REQUEST' });
   return axios({
     method: 'POST',
     url: '/api/v2/affiliate_invoices/regenerate_invoices',
+    data: {
+      invoice_type: currentRegenerateInvoiceType
+    }
   })
     .then(({ data }) => {
       const { message, latest_updated_at: latestUpdatedAt } = data || {};

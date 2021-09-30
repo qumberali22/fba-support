@@ -26,6 +26,7 @@
 #  tirty_percent_profit_with_cost_by_fma :float(24)
 #  refund_sales                          :float(24)
 #  refund_cost                           :float(24)
+#  invoice_type                          :string(255)
 #
 # Indexes
 #
@@ -34,7 +35,7 @@
 
 class AffiliateInvoice < ApplicationRecord
   belongs_to :user
-  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "aleready have this month invoice."
+  validates_uniqueness_of :user_id, scope:  [:year, :month, :invoice_type], message: "aleready have this month invoice."
 
   def generate_affiliate_invoice_name
     "Affiliate Invoice - #{user.first_name} - #{1.month.ago.month}/#{(1.month.ago).year}"

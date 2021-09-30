@@ -270,6 +270,8 @@ class FiltersService
       str
     elsif column == 'user_id'
       "( #{column} = '#{value}')"
+    elsif column == 'invoice_type'
+      "( #{column} = '#{value}')"
     else
       "( #{column} LIKE '%#{value}%')"
     end
