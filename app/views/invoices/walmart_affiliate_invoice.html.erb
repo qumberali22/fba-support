@@ -1,0 +1,188 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Shipment Invoice</title>
+
+    <style>
+      .invoice-box {
+        max-width: 80%;
+        margin: auto;
+
+        padding: 100px 0 0 0;
+        font-size: 20px!important;
+        line-height: 24px;
+        font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+        color: #555;
+      }
+
+      .invoice-box table {
+        width: 100%;
+        line-height: inherit;
+      }
+
+      .invoice-box table td {
+        padding: 5px;
+        vertical-align: top;
+      }
+
+      .right_text{
+        text-align: right;
+      }
+
+      .invoice-box table tr.top table td {
+        padding-bottom: 20px;
+      }
+
+      .invoice-box table tr.top table td.title {
+        font-size: 45px;
+        line-height: 45px;
+        color: #333;
+      }
+
+      .invoice-box table tr.information table td {
+        padding-bottom: 40px;
+      }
+
+      .invoice-box table tr.heading td {
+        background: #eee;
+        border-bottom: 1px solid #ddd;
+        font-weight: bold;
+      }
+
+      .invoice-box table tr.details td {
+        padding-bottom: 20px;
+      }
+
+      .invoice-box table tr.item td{
+        border-bottom: 1px solid #eee;
+      }
+
+      .invoice-box table tr.item.last td {
+        border-bottom: none;
+      }
+
+      .set_width {
+        width: 30%;
+      }
+
+      .centered_text{
+        text-align: center;
+      }
+
+      .invoice-box table tr.total td:nth-child(2) {
+        border-top: 2px solid #eee;
+        font-weight: bold;
+      }
+
+      @media only screen and (max-width: 600px) {
+        .invoice-box table tr.top table td {
+          width: 100%;
+          display: block;
+        }
+
+        .invoice-box table tr.information table td {
+          width: 100%;
+          display: block;
+        }
+      }
+      /** RTL **/
+      .rtl {
+        direction: rtl;
+        font-family: Tahoma, 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+      }
+
+    </style>
+  </head>
+
+  <body>
+    <div class="invoice-box">
+      <div class="d-flex">
+        <div class="p-2 flex-fill">
+          <img src="<%=Rails.root%>/app/assets/images/sales_supports_logo.png" style="max-width:55%;">
+        </div>
+        <div class="p-2 flex-fill" style="text-align:right;">
+          Invoice: <%= invoice.invoice_number %><br>
+          Date: <%= invoice.month %>, <%= invoice.year %><br><br>
+          <%= affiliate.full_name %><br>
+          <%= affiliate.email %><br><br>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+            <tr class="heading">
+              <td class = "set_width">
+                Description
+              </td>
+
+              <td class = "centered_text set_width">
+                Total
+              </td>
+            </tr>
+        </thead>
+
+        <tbody>
+          <tr class="item">
+            <td class = "set_width">
+              Sales Units
+            </td>
+
+            <td class = "centered_text set_width">
+              <%= sales_data["total_units_sold"].to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Sales Amount
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data["total_sales"].to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Total Pack Cost
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data["total_sale_costs"].to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Fees
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data["total_amazon_fees"].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Profit
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= sales_data["total_net_profit"].round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item last">
+            <td class = "set_width">
+              Sales Support
+            </td>
+
+            <td class = "centered_text set_width">
+              $<%= (sales_data["total_net_profit"] * affiliate.profit_percentage * 0.01).round(2) %>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

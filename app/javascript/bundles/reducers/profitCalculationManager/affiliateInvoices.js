@@ -5,6 +5,7 @@ const initialState = {
   fetchingUsers: false,
   affiliate_manager_id: null,
   selectedUser: null,
+  currentRegenerateInvoiceType: '',
   invoices: [],
   total_records: 0,
   totalInvoices: 0,
@@ -37,7 +38,8 @@ const affiliateInvoices = (state = initialState, action) => {
         }
       };
     }
-    case 'SET_FILTERS_AFFILIATE_INVOICES': {
+    case 'SET_FILTERS_AFFILIATE_INVOICES':
+    case 'SET_REGENERATE_INVOICE_TYPE': {
       return {
         ...state,
         ...action.payload
