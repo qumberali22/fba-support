@@ -38,6 +38,14 @@ const ShipmentBoxModal = ({
     })
   };
 
+  const updateNewShipmentBox = () => {
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        updateBoxDimensions(values);
+      }
+    })
+  };
+  
   const validateUnit = (rule, value, callback) => {
     if (value !== '') {
       callback();
@@ -48,19 +56,19 @@ const ShipmentBoxModal = ({
     <Modal
       visible={openShipmentBoxModal}
       destroyOnClose
-      width='60%'
+      width='50%'
       title='New Shipment Box'
       destroyOnClose={true}
       closable={true}
 
       okText={isDataEditable ? 'Update' : 'Add'}
-      onOk={isDataEditable ? updateBoxDimensions : addNewShipmentBox}
+      onOk={isDataEditable ? updateNewShipmentBox : addNewShipmentBox}
       cancelText='Cancel'
       onCancel={closeShipmentBoxModal}
     >
       <Fragment>
         <Form>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'start' }}>
             <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
               {getFieldDecorator('dimenstion_unit', {
                 rules: [
@@ -114,7 +122,7 @@ const ShipmentBoxModal = ({
               )}
             </Form.Item>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'start' }}>
             <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
               {getFieldDecorator('weight_unit', {
                 rules: [

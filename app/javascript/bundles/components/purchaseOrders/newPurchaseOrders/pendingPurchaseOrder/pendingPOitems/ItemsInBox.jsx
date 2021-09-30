@@ -151,7 +151,7 @@ class ItemsInBox extends Component {
     this.setState({ selectedBox: key })
     const { setBoxId, getBoxById } = this.props;
     setBoxId(key);
-    getBoxById();
+    this.state.isDimensionsEditable ? getBoxById(key) : getBoxById();
   }
 
   onGridReady = (params) => {
@@ -184,14 +184,25 @@ class ItemsInBox extends Component {
     })
   }
 
-  editHandler = (dimension_obj) => {
-    this.setState({ isDimensionsEditable: false });
-    this.setState({ openShipmentBoxModal: false });
+  editHandler = (package_id, dimension_obj) => {
+    const { updateBoxDimensions, shipmentItemId } = this.props;
+    updateBoxDimensions(package_id, dimension_obj).then(() => {
+      this.setState({ isDimensionsEditable: false });
+      this.setState({ openShipmentBoxModal: false });
+      getAllBoxes(shipmentItemId).then((res) => {
+        const { payload } = res || {};
+        const { boxes } = payload || {};
+        if (payload) {
+          setBoxId(boxes[0]?.id)
+        }
+      })
+    });
   }
 
   render() {
     const { boxes, fetching, fetchingForBoxes, fetchingForBoxData, boxGridData, defaultSelectedBox, getBoxById } = this.props || {};
     const { current_box_data, current_box_package } = boxGridData || {};
+    const { id: package_id } = current_box_package;
 
     return (
       <div style={{ marginTop: '1rem' }}>
@@ -236,11 +247,7 @@ class ItemsInBox extends Component {
                                   type="ghost"
                                   size="small"
                                   style={{ marginTop: '0.5rem' }}
-                                  onClick={() => {
-                                    this.setState({ isDimensionsEditable: true })
-                                    getBoxById(boxContent.id);
-                                    this.setState({ openShipmentBoxModal: true });
-                                  }}
+                                  onClick={() => this.setState({ isDimensionsEditable: true, openShipmentBoxModal: true })}
                                 >
                                   <Icon type="edit" style={{ margin: '0' }} />
                                 </Button>
@@ -292,11 +299,11 @@ class ItemsInBox extends Component {
 
         <ShipmentBoxModal
           {...this.state}
-          closeShipmentBoxModal={() => this.setState({ openShipmentBoxModal: false })}
+          closeShipmentBoxModal={() => this.setState({ openShipmentBoxModal: false, isDimensionsEditable: false })}
           createNewShipmentBox={(values) => this.newBoxButtonHandler(values)}
           editableData={current_box_package}
           isDataEditable={this.state.isDimensionsEditable}
-          updateBoxDimensions={(values) => this.editHandler(values)}
+          updateBoxDimensions={(values) => this.editHandler(package_id, values)}
         />
       </div >
     )
