@@ -46,7 +46,8 @@ const initialState = {
   },
   boxGridData: {
     current_box_id: '',
-    current_box_data: []
+    current_box_data: [],
+    current_box_package: {}
   },
   defaultSelectedBox: 0,
   pendingPoItemsHash: {
