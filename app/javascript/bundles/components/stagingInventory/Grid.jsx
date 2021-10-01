@@ -690,9 +690,9 @@ class Grid extends React.Component {
 
     if (labelType?.includes('30 Up Labels')) {
       thirtyUpLabels({
-        fnsku: fnsku || 'ABCD123',
+        fnsku: fnsku,
         title: (item_name || vendortitle),
-        condition: label,
+        condition: (label || 'N/A'),
         expiryDate: expiryDate ? expiryDate : 'N/A',
         packageQuantity: bundle_quantity,
         numberOfLabels: (stickerCount || 1),
