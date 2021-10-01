@@ -12,10 +12,16 @@
 #  transport_content_id :integer
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
+#  s_box_id             :integer
+#
+# Indexes
+#
+#  index_packages_on_s_box_id  (s_box_id)
 #
 
 class Package < ApplicationRecord
   belongs_to :transport_content
+  belongs_to  :s_box
   has_many :package_informations, dependent: :destroy
   has_many :outbound_shipmemt_packages
   has_many :outbound_shipmemts, through: :outbound_shipmemt_packages
