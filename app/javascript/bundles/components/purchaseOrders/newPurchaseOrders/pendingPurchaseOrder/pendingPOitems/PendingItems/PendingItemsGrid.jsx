@@ -1,7 +1,8 @@
 import React, { Component } from 'react'
+import moment from 'moment'
 import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input, Switch, Select } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round } from 'lodash';
+import { round, findKey } from 'lodash';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
@@ -11,6 +12,9 @@ import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
 import ShipmentContent from './ShipmentContent';
 import RecipientFormModal from './RecipientFormModal';
 import { wholeNumber } from '../../../../../../../utils/regex';
+import { CONDITION_TYPE } from '../../../../../../constants/products'
+import thirtyUpLabels from '../../../../../../../utils/utils';
+import zebraLabels from '../../../../../../../utils/zebraLabels';
 
 const { Group } = Input;
 const { Option } = Select
@@ -312,7 +316,7 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 100,
+      width: 120,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
         const { id, quantity_available_for_shipment, inbound_shipment_items, case_quantity } = data || {};
@@ -351,6 +355,7 @@ export default class AddToShipmentModal extends Component {
                 size='small'
               />
             </Tooltip>
+
           </Popconfirm>
         );
 
@@ -367,12 +372,79 @@ export default class AddToShipmentModal extends Component {
                 </Button>
               </Tooltip>
               {(!inbound_shipment_items || inbound_shipment_items.length == 0) && <BtnDelete />}
+              <Popover
+                placement='bottomLeft'
+                trigger="click"
+                content={
+                  <Group>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => this.downloadLabelsHandler({ data, labelType: '30UP' })}
+                    >
+                      30 Up labels
+                    </Button>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => this.downloadLabelsHandler({ data, labelType: 'ZEBRA' })}
+                    >
+                      Zebra Labels
+                    </Button>
+                  </Group>
+                }
+
+              >
+                <Tooltip title="Download 30 Up Labels">
+                  <Button
+                    size="small"
+                    icon="download"
+                  // onClick={this.downloadLabelsHandler}
+                  />
+                </Tooltip>
+              </Popover>
             </Group>
           </div>
         );
       }
     }
   ];
+
+  downloadLabelsHandler = ({ data, labelType }) => {
+    const { vendoritem, order_quantity, bundle_quantity } = data || {};
+    const { seller_sku } = vendoritem || {};
+    const { fnsku, item_name, full_name, company, prepinstruction, item_condition } = seller_sku || {}
+    const { name } = company || {};
+
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition);
+    const { label } = CONDITION_TYPE[conditationKey] || {};
+
+    if (labelType == '30UP') {
+      thirtyUpLabels({
+        fnsku: (fnsku || 'N/A'),
+        title: (item_name || 'N/A'),
+        condition: (label || 'NEW'),
+        expiryDate: moment.now(),
+        packageQuantity: bundle_quantity,
+        numberOfLabels: (order_quantity / bundle_quantity),
+        username: (full_name || 'N/A'),
+        companyName: (name || 'N/A'),
+        prepInstruction: prepinstruction
+      });
+    } else {
+      zebraLabels({
+        fnsku: (fnsku || 'N/A'),
+        title: (item_name || 'N/A'),
+        condition: (label || 'NEW'),
+        expiryDate: moment.now(),
+        packageQuantity: bundle_quantity,
+        numberOfLabels: (order_quantity / bundle_quantity),
+        username: (full_name || 'N/A'),
+        companyName: (name || 'N/A'),
+        prepInstruction: prepinstruction
+      });
+    }
+  }
 
   openShipmentModal = (node, case_quantity) => {
     const { pendingPoItemsHash, setSwitchValue, poItems } = this.props;

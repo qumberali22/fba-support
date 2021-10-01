@@ -676,7 +676,8 @@ class Grid extends React.Component {
     const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
     if (!workOrder) return;
 
-    const { vendoritem, bundle_quantity } = workOrder;
+
+    const { vendoritem, ppo_bundle_quantity: bundle_quantity } = workOrder;
     const { seller_sku, vendortitle } = vendoritem || {};
     const { fnsku, prepinstruction, user, item_name, item_condition } = seller_sku || {};
     const { full_name, company } = user || {};
@@ -689,7 +690,7 @@ class Grid extends React.Component {
 
     if (labelType?.includes('30 Up Labels')) {
       thirtyUpLabels({
-        fnsku: fnsku,
+        fnsku: fnsku || 'ABCD123',
         title: (item_name || vendortitle),
         condition: label,
         expiryDate: expiryDate ? expiryDate : 'N/A',
