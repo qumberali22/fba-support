@@ -39,18 +39,19 @@ class Api::V2::ReportsController < ApplicationController
     render json: { success: false, error: "Unexpected Error, Please try again! #{e}" }, status: 422
   end
 
-
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
     @inventories = current_user.seller_skus.valid.allowed_for_profit.joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
     inventories_count = @inventories.count
-    params[:sortOptions] = JSON.parse(params[:sortOptions]) if params[:sortOptions]
-    unless params[:sortOptions].blank?
-      @inventories = (@inventories.sort_by { |inventory| inventory.method(params[:sortOptions][:column_to_sort]).call(start_date, end_date).to_i }) if params[:sortOptions][:column_to_sort]
-      @inventories.reverse! if params[:sortOptions][:order] == 'desc'
+    if params[:sortOptions]
+      params[:sortOptions] = JSON.parse(params[:sortOptions])
+      unless params[:sortOptions].blank?
+        @inventories = (@inventories.sort_by { |inventory| inventory.method(params[:sortOptions][:column_to_sort]).call(start_date, end_date).to_i }) if params[:sortOptions][:column_to_sort]
+        @inventories.reverse! if params[:sortOptions][:order] == 'desc'
+      end
     end
-      @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
+    @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
 
     render json: {
       products: @inventories.as_json(
