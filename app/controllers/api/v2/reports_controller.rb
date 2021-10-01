@@ -39,7 +39,6 @@ class Api::V2::ReportsController < ApplicationController
     render json: { success: false, error: "Unexpected Error, Please try again! #{e}" }, status: 422
   end
 
-
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
