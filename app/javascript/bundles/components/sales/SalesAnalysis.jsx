@@ -616,37 +616,22 @@ class SalesAnalysis extends React.Component {
 
   setDataFilter = (val) => {
     console.log({ VAl: val });
-    if (val === 'ao') {
-      const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData } = this.props;
-      const { startDate, endDate } = this.state;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames } = this.props;
+    const { startDate, endDate } = this.state;
 
+    if (val === 'ao') {
       getFilteredData(startDate, endDate).then((res) => {
         console.log({ Get_Filtered_Data: res });
       });
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      setPageNumber(1);
-      getProducts(startDate, endDate);
     }
-    else {
-      const { getProducts, getGraphAndAggregateData, fetchVendorNames } = this.props;
-      const startDate = moment().startOf('month').format('DD/MM/YYYY')
-      const endDate = moment().endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      getProducts(startDate, endDate).then(() => {
-        fetchVendorNames();
-      });
-    }
+    getGraphAndAggregateData(startDate, endDate).then(() => {
+      const { graph_data } = this.props;
+      this.saveGraphData(graph_data);
+    });
+    setPageNumber(1);
+    getProducts(startDate, endDate).then(() => {
+      fetchVendorNames();
+    });
   }
 
   getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
