@@ -49,7 +49,7 @@ class Api::V2::ReportsController < ApplicationController
       @inventories = (@inventories.sort_by { |inventory| inventory.method(params[:sortOptions][:column_to_sort]).call(start_date, end_date).to_i }) if params[:sortOptions][:column_to_sort]
       @inventories.reverse! if params[:sortOptions][:order] == 'desc'
     end
-      @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
+    @inventories = Kaminari.paginate_array(@inventories).page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
 
     render json: {
       products: @inventories.as_json(
