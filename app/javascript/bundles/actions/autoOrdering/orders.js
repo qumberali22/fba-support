@@ -219,3 +219,37 @@ export const resetFilters = () => (dispatch) => {
 export const setPerPage = (per_page) => (dispatch) => {
   dispatch({ type: 'SET_ORDERS_PER_PAGE', payload: { per_page } })
 }
+
+export const updateOrderItem = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATING_ORDER_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/update-order-item/${reqData.id}`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      notification.success({
+        message: 'Updating Order',
+        description: 'Successfully Updated Order',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATING_ORDERS_SUCCESS' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    
+    notification.error({
+      message: 'Updating Order FAILED',
+      description: message || 'Updating Order Failed',
+      top: 65
+    });
+    dispatch({ type: 'UPDATING_ORDERS_FAILED' });
+    return { error };
+  });
+};
