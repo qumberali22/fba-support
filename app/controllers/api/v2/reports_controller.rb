@@ -45,7 +45,7 @@ class Api::V2::ReportsController < ApplicationController
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
     @inventories = current_user.seller_skus.valid.allowed_for_profit.joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).distinct
     inventories_count = @inventories.count
-    params[:sortOptions] = JSON.parse(params[:sortOptions])
+    params[:sortOptions] = JSON.parse(params[:sortOptions]) if params[:sortOptions]
     unless params[:sortOptions].blank?
       @inventories = (@inventories.sort_by { |inventory| inventory.method(params[:sortOptions][:column_to_sort]).call(start_date, end_date).to_i }) if params[:sortOptions][:column_to_sort]
       @inventories.reverse! if params[:sortOptions][:order] == 'desc'
