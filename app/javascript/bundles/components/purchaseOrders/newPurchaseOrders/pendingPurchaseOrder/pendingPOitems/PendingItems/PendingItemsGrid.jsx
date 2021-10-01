@@ -421,26 +421,26 @@ export default class AddToShipmentModal extends Component {
 
     if (labelType == '30UP') {
       thirtyUpLabels({
-        fnsku: (fnsku || 'N/A'),
-        title: (item_name || 'N/A'),
-        condition: (label || 'NEW'),
-        expiryDate: 'N/A',
+        fnsku: (fnsku || ''),
+        title: (item_name || ''),
+        condition: (label || ''),
+        expiryDate: '',
         packageQuantity: bundle_quantity,
         numberOfLabels: (order_quantity / bundle_quantity),
-        username: (full_name || 'N/A'),
-        companyName: (name || 'N/A'),
+        username: (full_name || ''),
+        companyName: (name || ''),
         prepInstruction: prepinstruction
       });
     } else {
       zebraLabels({
-        fnsku: (fnsku || 'N/A'),
-        title: (item_name || 'N/A'),
-        condition: (label || 'NEW'),
-        expiryDate: 'N/A',
+        fnsku: (fnsku || ''),
+        title: (item_name || ''),
+        condition: (label || ''),
+        expiryDate: '',
         packageQuantity: bundle_quantity,
         numberOfLabels: (order_quantity / bundle_quantity),
-        username: (full_name || 'N/A'),
-        companyName: (name || 'N/A'),
+        username: (full_name || ''),
+        companyName: (name || ''),
         prepInstruction: prepinstruction
       });
     }
