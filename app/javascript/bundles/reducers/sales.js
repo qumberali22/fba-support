@@ -44,13 +44,15 @@ const sales = (state = initialState, action) => {
         ...state
       };
     }
-    case 'GET_GRAPH_DATA_REQUEST': {
+    case 'GET_GRAPH_DATA_REQUEST': 
+    case 'GET_FILTERED_DATA_REQUEST': {
       return {
         ...state,
         fetchingForGraphData: true
       };
     }
-    case 'GET_GRAPH_DATA_SUCCESS': {
+    case 'GET_GRAPH_DATA_SUCCESS': 
+    case 'GET_FILTERED_DATA_SUCCESS': {
       const { data } = action.payload
       return {
         ...state,
@@ -58,7 +60,8 @@ const sales = (state = initialState, action) => {
         fetchingForGraphData: false
       };
     }
-    case 'GET_GRAPH_DATA_FAILED': {
+    case 'GET_GRAPH_DATA_FAILED': 
+    case 'GET_FILTERED_DATA_FAILED': {
       return {
         ...state,
         fetchingForGraphData: false
@@ -175,6 +178,6 @@ const sales = (state = initialState, action) => {
   }
 };
 
-const salesReducer = combineReducers({ sales });
+const salesReducer = combineReducers({ sales, currentUser: (state = {}) => state });
 
 export default salesReducer;

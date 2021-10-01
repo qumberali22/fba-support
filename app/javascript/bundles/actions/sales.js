@@ -313,3 +313,29 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
     });
 }
 
+export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'GET_FILTERED_DATA_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `${process.env.AO_API_URL}/order/get-graph-data`,
+    params: {
+      startDate,
+      endDate
+    },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    },
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_FILTERED_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get Filtered Data',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_FILTERED_DATA_FAILED' });
+  });
+}

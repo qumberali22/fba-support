@@ -614,6 +614,41 @@ class SalesAnalysis extends React.Component {
     getProducts(startDate, endDate);
   }
 
+  setDataFilter = (val) => {
+    console.log({ VAl: val });
+    if (val === 'ao') {
+      const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData } = this.props;
+      const { startDate, endDate } = this.state;
+
+      getFilteredData(startDate, endDate).then((res) => {
+        console.log({ Get_Filtered_Data: res });
+      });
+      getGraphAndAggregateData(startDate, endDate).then(() => {
+        const { graph_data } = this.props;
+        this.saveGraphData(graph_data);
+      });
+      setPageNumber(1);
+      getProducts(startDate, endDate);
+    }
+    else {
+      const { getProducts, getGraphAndAggregateData, fetchVendorNames } = this.props;
+      const startDate = moment().startOf('month').format('DD/MM/YYYY')
+      const endDate = moment().endOf('month').format('DD/MM/YYYY')
+      this.setState({
+        startDate,
+        endDate
+      });
+
+      getGraphAndAggregateData(startDate, endDate).then(() => {
+        const { graph_data } = this.props;
+        this.saveGraphData(graph_data);
+      });
+      getProducts(startDate, endDate).then(() => {
+        fetchVendorNames();
+      });
+    }
+  }
+
   getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     let startDate;
@@ -1070,6 +1105,12 @@ class SalesAnalysis extends React.Component {
               //   onChange={this.selectVendorFilter}>
               //   {vendorNamesList && vendorNamesList}
               // </Select>,
+              <Tooltip title='Filter Sales By:'>
+                <Select getPopupContainer={trigger => trigger.parentNode} style={{ width: 110, marginRight: 10 }} onChange={this.setDataFilter}>
+                  <Option value="ao">AO</Option>
+                  <Option value="fba">FBA</Option>
+                </Select>
+              </Tooltip>,
               <Tooltip key="filterSalesBy" title='Filter Sales By:'>
                 <Select getPopupContainer={trigger => trigger.parentNode} key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
                   <Option key='8' value="daily">Daily</Option>
