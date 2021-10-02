@@ -563,11 +563,14 @@ class Products extends React.Component {
     }
   }
 
-  handleKeywordFilterChange = (key) => {
-    this.props.setProductsKeywordFilter(key);
+  handleKeywordFilterChange = _.debounce(({target: {value}}) => {
+    
+    this.props.setProductsKeywordFilter(value);
     this.props.setProductsPageNumber(1);
     this.props.getRepricerProducts();
-  }
+  }, 500)
+
+
 
   handleStrategyFilter = (key) => {
     this.props.setStrategyFilter(key);
@@ -734,7 +737,9 @@ class Products extends React.Component {
                     style={{ borderRadius: '8px' }}
                     placeholder='Search'
                     style={{ width: '130px' }}
-                    onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
+                    onChange={(e) => {
+                      e.persist();
+                      this.handleKeywordFilterChange(e)}}
                   />
                 </Col>
                 <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right' } : { display: 'none' }}>
