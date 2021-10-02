@@ -306,14 +306,16 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       ppo_bundle_quantity = pending_po.bundle_quantity
       total_quantity *= ppo_bundle_quantity
 
-      if seller_sku.needed_refresh_prep
-        update_prepinstructions(seller_sku.id)
-        seller_sku.reload
-      end
+      unless seller_sku.nil?
+        if seller_sku.needed_refresh_prep
+          update_prepinstructions(seller_sku.id)
+          seller_sku.reload
+        end
 
-      if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
-        update_shipplaninformation(seller_sku.id)
-        seller_sku.reload
+        if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
+          update_shipplaninformation(seller_sku.id)
+          seller_sku.reload
+        end
       end
 
       location_items = LocationItem.joins(:storeditem).where(user_id: user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC")
@@ -325,7 +327,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
         quantity = total_quantity  <= location_item.sellable_quantity ? total_quantity : location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % ppo_bundle_quantity)
         location_item.update_sellable_quantity(quantity)
-        pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item.id})
+        pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem&.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item&.id})
         pending_po.update(received_quantity: pending_po.received_quantity + quantity)
         total_quantity = total_quantity - quantity
       end
