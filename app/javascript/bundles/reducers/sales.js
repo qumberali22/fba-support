@@ -51,12 +51,21 @@ const sales = (state = initialState, action) => {
         fetchingForGraphData: true
       };
     }
-    case 'GET_GRAPH_DATA_SUCCESS': 
-    case 'GET_FILTERED_DATA_SUCCESS': {
+    case 'GET_GRAPH_DATA_SUCCESS': {
       const { data } = action.payload
       return {
         ...state,
         ...data,
+        fetchingForGraphData: false
+      };
+    }
+    case 'GET_FILTERED_DATA_SUCCESS':{
+      const { data } = action.payload
+      const { combinedData, graphData } = data;
+      return {
+        ...state,
+        combined_data: combinedData,
+        graph_data: graphData,
         fetchingForGraphData: false
       };
     }

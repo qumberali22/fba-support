@@ -249,6 +249,7 @@ class SalesAnalysis extends React.Component {
     yearValueWithQuarter: null,
     startDate: '',
     endDate: '',
+    current_data_filter: ''
   }
 
   isVendorAvailable = false;
@@ -528,6 +529,7 @@ class SalesAnalysis extends React.Component {
 
   setMonthlyPeriod = (monthlyPeriod) => {
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { current_data_filter } = this.state;
 
     const startDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
     const endDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
@@ -537,12 +539,17 @@ class SalesAnalysis extends React.Component {
       groupPeriod: 'day'
     });
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
-      this.saveGraphData(graph_data);
-    });
-    setPageNumber(1);
-    getProducts(startDate, endDate);
+    if (current_data_filter && current_data_filter === 'ao') {
+      this.setDataFilter(current_data_filter);
+    }
+    else {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
+        const { graph_data } = this.props;
+        this.saveGraphData(graph_data);
+      });
+      setPageNumber(1);
+      getProducts(startDate, endDate);
+    }
   }
 
 
@@ -618,19 +625,21 @@ class SalesAnalysis extends React.Component {
     const { getGraphAndAggregateData, getProducts, setPageNumber, graph_data, getFilteredData, fetchVendorNames } = this.props;
     const { startDate, endDate } = this.state;
 
+    this.setState({ current_data_filter: val })
     if (val === 'ao') {
-      getFilteredData(startDate, endDate).then((res) => {
+      getFilteredData(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()).then((res) => {
         console.log({ Get_Filtered_Data: res });
       });
     }
-
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      this.saveGraphData(graph_data);
-    });
-    setPageNumber(1);
-    getProducts(startDate, endDate).then(() => {
-      fetchVendorNames();
-    });
+    else {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
+        this.saveGraphData(graph_data);
+      });
+      setPageNumber(1);
+      getProducts(startDate, endDate).then(() => {
+        fetchVendorNames();
+      });
+    }
   }
 
   getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
@@ -697,7 +706,7 @@ class SalesAnalysis extends React.Component {
 
   setCustomPeriod = (customPeriod) => {
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
-    const { groupPeriod } = this.state;
+    const { groupPeriod, current_data_filter } = this.state;
     const startDate = moment(customPeriod[0]).format('DD/MM/YYYY');
     const endDate = moment(customPeriod[1]).format('DD/MM/YYYY');
     this.setState({
@@ -705,12 +714,17 @@ class SalesAnalysis extends React.Component {
       endDate
     });
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
-      this.saveGraphData(graph_data);
-    });
-    setPageNumber(1);
-    getProducts(startDate, endDate);
+    if (current_data_filter && current_data_filter === 'ao') {
+      this.setDataFilter(current_data_filter);
+    }
+    else {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
+        const { graph_data } = this.props;
+        this.saveGraphData(graph_data);
+      });
+      setPageNumber(1);
+      getProducts(startDate, endDate);
+    }
   }
 
   setKeywordFilter = (event) => {
