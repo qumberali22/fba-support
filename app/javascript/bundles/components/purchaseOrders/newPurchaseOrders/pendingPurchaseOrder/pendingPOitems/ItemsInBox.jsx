@@ -129,7 +129,7 @@ class ItemsInBox extends Component {
   ]
 
   newBoxButtonHandler = (dimension_obj) => {
-    const { createNewBox, getAllBoxes, setBoxId, shipmentItemId, shipmentItems } = this.props;
+    const { createNewBox, getAllBoxes, setBoxId, shipmentItemId, shipmentItems, getBoxById } = this.props;
     const { inboundShipmentItems } = shipmentItems || {};
     const { inbound_shipment } = inboundShipmentItems[0] || {};
     const { transport_plan_id } = inbound_shipment;
@@ -141,7 +141,8 @@ class ItemsInBox extends Component {
         const { payload } = res || {}
         const { boxes } = payload || {}
         if (payload) {
-          setBoxId(boxes[0]?.id)
+          setBoxId(boxes[0]?.id);
+          getBoxById();
         }
       })
     })
@@ -185,7 +186,7 @@ class ItemsInBox extends Component {
   }
 
   editHandler = (package_id, dimension_obj) => {
-    const { updateBoxDimensions, shipmentItemId, getAllBoxes, setBoxId } = this.props;
+    const { updateBoxDimensions, shipmentItemId, getAllBoxes } = this.props;
     updateBoxDimensions(package_id, dimension_obj).then(() => {
       getAllBoxes(shipmentItemId).then((res) => {
         this.setState({ isDimensionsEditable: false, openShipmentBoxModal: false });
@@ -196,7 +197,7 @@ class ItemsInBox extends Component {
   render() {
     const { boxes, fetching, fetchingForBoxes, fetchingForBoxData, boxGridData, defaultSelectedBox, getBoxById } = this.props || {};
     const { current_box_data, current_box_package } = boxGridData || {};
-    const { id: package_id } = current_box_package;
+    const { id: package_id } = current_box_package || {};
 
     return (
       <div style={{ marginTop: '1rem' }}>
