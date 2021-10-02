@@ -162,7 +162,7 @@ export const products = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_PAGINATION_PRODUCTS': {
+    case 'SET_PAGINATION_INVENTORY_PRODUCTS': {
       return {
         ...state,
         pagination: {

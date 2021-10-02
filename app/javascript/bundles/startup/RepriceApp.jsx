@@ -9,6 +9,7 @@ import SettingsContainer from '../containers/reprice/SettingsContainer';
 import PriceHistoryContainer from '../containers/reprice/PriceHistoryContainer';
 import DashboardContainer from '../containers/reprice/DashboardContainer';
 import UserGuideContainer from '../containers/reprice/UserGuideContainer';
+import ProductListingContainer from '../containers/reprice/ProductListingContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -36,6 +37,7 @@ const RepriceApp = (props) => {
           <ContainerRoute exact path="/react/reprice/strategies" component={StrategyListingContainer} />
           <ContainerRoute exact path="/react/reprice/price-history" component={PriceHistoryContainer} />
           <ContainerRoute exact path="/react/reprice/settings" component={SettingsContainer} />
+          <ContainerRoute exact path="/react/reprice/products" component={ProductListingContainer} />
         </Switch>
       </BrowserRouter>
     </Provider>
