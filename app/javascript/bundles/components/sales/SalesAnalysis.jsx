@@ -615,8 +615,7 @@ class SalesAnalysis extends React.Component {
   }
 
   setDataFilter = (val) => {
-    console.log({ VAl: val });
-    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, graph_data, getFilteredData, fetchVendorNames } = this.props;
     const { startDate, endDate } = this.state;
 
     if (val === 'ao') {
@@ -624,8 +623,8 @@ class SalesAnalysis extends React.Component {
         console.log({ Get_Filtered_Data: res });
       });
     }
+
     getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
       this.saveGraphData(graph_data);
     });
     setPageNumber(1);
