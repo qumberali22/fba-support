@@ -792,20 +792,11 @@ const handleDeleteOrder = (data, props) => {
     okType: 'danger',
     cancelText: 'No',
     onOk() {
-      const { deletePurhcaseOrder, getCombinedOrders } = props;
+      const { deletePurhcaseOrder, getRemainingReApprovedInvoices, getStatsByOrderId } = props;
       deletePurhcaseOrder(pending_po_index_id).then(({ payload }) => {
-        const { updatedPendingPoStats, orderData } = payload;
-        parentGridNodeReference.successCallback(updatedPendingPoStats);
-
-        if (isEmpty(orderData)) {
-          getCombinedOrders();
-        } else {
-          const { node } = parentGridNodeReference;
-          extend(node.data, {
-            ...orderData
-          });
-          gridApi.refreshCells();
-        }
+        getStatsByOrderId().then(() => {
+          getRemainingReApprovedInvoices();
+        })
       });
     }
   });
@@ -943,10 +934,11 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
-  const { attachMultiplePo, getStatsByOrderId } = props;
+  const { attachMultiplePo, getStatsByOrderId, getRemainingReApprovedInvoices } = props;
   attachMultiplePo(poList).then(() => {
     setIsAttachPoModalOpen(false);
-    getStatsByOrderId()
+    getStatsByOrderId();
+    getRemainingReApprovedInvoices();
   }).catch(() => {
     setIsAttachPoModalOpen(false);
   });
