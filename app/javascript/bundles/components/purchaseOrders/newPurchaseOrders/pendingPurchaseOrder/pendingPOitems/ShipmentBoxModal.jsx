@@ -45,7 +45,7 @@ const ShipmentBoxModal = ({
       }
     })
   };
-  
+
   const validateUnit = (rule, value, callback) => {
     if (value !== '') {
       callback();
@@ -67,92 +67,123 @@ const ShipmentBoxModal = ({
       onCancel={closeShipmentBoxModal}
     >
       <Fragment>
-        <Form>
-          <div style={{ display: 'flex', justifyContent: 'start' }}>
-            <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
-              {getFieldDecorator('dimenstion_unit', {
-                rules: [
-                  { required: true, message: 'Select Dimension Unit' },
-                  { validator: validateUnit }
-                ],
-              })(
-                <Select style={{ width: '20rem' }} placeholder="Select Dimension Unit">
-                  <Option value="inches">inches</Option>
-                  <Option value="centimeters">centimeters</Option>
-                </Select>
-              )}
-            </Form.Item>
-            <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
-              {getFieldDecorator('length', {
-                rules: [
-                  { required: true, message: 'Enter Length' },
-                  { validator: validateAmount }
-                ],
-              })(
-                <Input
-                  style={{ width: '15rem' }}
-                  placeholder='Enter Length ...'
-                  type='number' />
-              )}
-            </Form.Item>
-            <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
-              {getFieldDecorator('width', {
-                rules: [
-                  { required: true, message: 'Enter Width' },
-                  { validator: validateAmount }
-                ],
-              })(
-                <Input
-                  style={{ width: '15rem' }}
-                  placeholder='Enter Width ...'
-                  type='number' />
-              )}
-            </Form.Item>
-            <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
-              {getFieldDecorator('height', {
-                rules: [
-                  { required: true, message: 'Enter Height' },
-                  { validator: validateAmount }
-                ],
-              })(
-                <Input
-                  style={{ width: '15rem' }}
-                  placeholder='Enter Height ...'
-                  type='number' />
-              )}
-            </Form.Item>
+        <Form
+          layout="vertical"
+        >
+          <div
+            style={{ display: 'flex', justifyContent: 'space-between' }}
+          >
+            <div
+              style={{ width: '25%', marginRight: '0.4rem' }}
+            >
+              <Form.Item >
+                {getFieldDecorator('dimenstion_unit', {
+                  rules: [
+                    { required: true, message: 'Select Dimension Unit' },
+                    { validator: validateUnit }
+                  ],
+                })(
+                  <Select placeholder="Select Dimension Unit">
+                    <Option value="inches">inches</Option>
+                    <Option value="centimeters">centimeters</Option>
+                  </Select>
+                )}
+              </Form.Item>
+            </div>
+
+            <div
+              style={{ width: '25%', marginRight: '0.4rem' }}
+            >
+              <Form.Item >
+                {getFieldDecorator('length', {
+                  rules: [
+                    { required: true, message: 'Enter Length' },
+                    { validator: validateAmount }
+                  ],
+                })(
+                  <Input
+                    placeholder='Enter Length ...'
+                    type='number' />
+                )}
+              </Form.Item>
+            </div>
+
+            <div
+              style={{ width: '25%', marginRight: '0.4rem' }}
+            >
+              <Form.Item >
+                {getFieldDecorator('width', {
+                  rules: [
+                    { required: true, message: 'Enter Width' },
+                    { validator: validateAmount }
+                  ],
+                })(
+                  <Input
+                    placeholder='Enter Width ...'
+                    type='number' />
+                )}
+              </Form.Item>
+            </div>
+
+            <div
+              style={{ width: '25%', marginRight: '0.4rem' }}
+            >
+              <Form.Item >
+                {getFieldDecorator('height', {
+                  rules: [
+                    { required: true, message: 'Enter Height' },
+                    { validator: validateAmount }
+                  ],
+                })(
+                  <Input
+                    placeholder='Enter Height ...'
+                    type='number' />
+                )}
+              </Form.Item>
+            </div>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'start' }}>
-            <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
-              {getFieldDecorator('weight_unit', {
-                rules: [
-                  { required: true, message: 'Select Weight Unit' },
-                  { validator: validateUnit }
-                ],
-              })(
-                <Select style={{ width: '20rem' }} placeholder="Select Weight Unit">
-                  <Option value="pounds">pounds</Option>
-                  <Option value="kilograms">kilograms</Option>
-                </Select>
-              )}
-            </Form.Item>
-            <Form.Item style={{ margin: '0 5px 3rem 0', display: 'inline' }}>
-              {getFieldDecorator('weight', {
-                rules: [
-                  { required: true, message: 'Enter Weight' },
-                  { validator: validateAmount }
-                ],
-              })(
-                <Input
-                  style={{ width: '15rem' }}
-                  placeholder='Enter Weight ...'
-                  type='number' />
-              )}
-            </Form.Item>
+
+          <div
+            style={{ display: 'flex', justifyContent: 'space-between' }}
+          >
+            <div
+              style={{ width: '30%', marginRight: '0.4rem' }}
+            >
+              <Form.Item >
+                {getFieldDecorator('weight_unit', {
+                  rules: [
+                    { required: true, message: 'Select Weight Unit' },
+                    { validator: validateUnit }
+                  ],
+                })(
+                  <Select placeholder="Select Weight Unit">
+                    <Option value="pounds">pounds</Option>
+                    <Option value="kilograms">kilograms</Option>
+                  </Select>
+                )}
+              </Form.Item>
+            </div>
+
+            <div
+              style={{ width: '30%', marginRight: 'auto' }}
+            >
+              <Form.Item >
+                {getFieldDecorator('weight', {
+                  rules: [
+                    { required: true, message: 'Enter Weight' },
+                    { validator: validateAmount }
+                  ],
+                })(
+                  <Input
+                    placeholder='Enter Weight ...'
+                    type='number' />
+                )}
+              </Form.Item>
+            </div>
           </div>
         </Form>
       </Fragment>
-    </Modal>
+    </Modal >
   )
 }
 
