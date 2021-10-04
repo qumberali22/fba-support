@@ -77,10 +77,21 @@ const sales = (state = initialState, action) => {
       };
     }
     case 'GET_EXPORT_SALES_REQUEST':
-    case 'GET_SALES_REQUEST': {
+    case 'GET_SALES_REQUEST': 
+    case 'GET_FILTERED_PROD_REQUEST': {
       return {
         ...state,
         fetchingForGrid: true
+      };
+    }
+    case 'GET_FILTERED_PROD_SUCCESS': {
+      const { data } = action.payload
+      const { products, count } = data;
+      return {
+        ...state,
+        products,
+        total_records: count,
+        fetchingForGrid: false
       };
     }
     case 'GET_SALES_SUCCESS': {
@@ -94,7 +105,8 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_EXPORT_SALES_SUCCESS':
     case 'GET_EXPORT_SALES_FAILED':
-    case 'GET_SALES_FAILED': {
+    case 'GET_SALES_FAILED': 
+    case 'GET_FILTERED_PROD_FAILED': {
       return {
         ...state,
         fetchingForGrid: false

@@ -392,20 +392,92 @@ class SalesAnalysis extends React.Component {
     }
   ];
 
+  walmartColumnDefinitions = [
+    {
+      headerName: 'Amazon Cost',
+      field: 'amazonCost',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Amazon Fees',
+      field: 'amazonFees',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Seller SKU',
+      field: 'sku',
+      width: 140,
+      sortable: false,
+    },
+    {
+      headerName: 'Amazon Tax',
+      field: 'amazonTax',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Cost',
+      field: 'cost',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Date',
+      field: 'date',
+      width: 140,
+      sortable: false,
+      cellRenderer: ({ value }) => {
+        return moment(value).format('DD/MM/YYYY');
+      }
+    },
+    {
+      headerName: 'Fees',
+      field: 'fees',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Profit',
+      field: 'profit',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Sale',
+      field: 'sale',
+      width: 130,
+      sortable: false,
+    },
+    {
+      headerName: 'Sold',
+      field: 'sold',
+      width: 130,
+      sortable: false
+    },
+    {
+      headerName: 'Tax',
+      field: 'tax',
+      width: 130,
+      sortable: false
+    }
+  ];
+
   onPageSizeChange = (current, pageSize) => {
-    const { startDate, endDate } = this.state;
-    const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { startDate, endDate, current_data_filter } = this.state;
+    const { setPageNumber, setPageSize, getProducts, getFilteredProducts } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getProducts(startDate, endDate);
+    current_data_filter === 'walmart' ? getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()) : getProducts(startDate, endDate);
   }
 
   onPageChange = (pageNumber) => {
-    const { startDate, endDate } = this.state;
-    const { setPageNumber, getProducts } = this.props;
+    const { startDate, endDate, current_data_filter } = this.state;
+    const { setPageNumber, getProducts, getFilteredProducts } = this.props;
     setPageNumber(pageNumber);
-    getProducts(startDate, endDate);
+    current_data_filter === 'walmart' ? getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()) : getProducts(startDate, endDate);
   }
 
   onSortChange = (params) => {
@@ -447,9 +519,9 @@ class SalesAnalysis extends React.Component {
   }
 
   refreshGrid = () => {
-    const { startDate, endDate } = this.state;
-    const { getProducts } = this.props;
-    getProducts(startDate, endDate);
+    const { startDate, endDate, current_data_filter } = this.state;
+    const { getProducts, getFilteredProducts } = this.props;
+    current_data_filter === 'walmart' ? getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()) : getProducts(startDate, endDate);
   }
 
   defaultColDef = {
@@ -654,7 +726,7 @@ class SalesAnalysis extends React.Component {
   }
 
   setDataFilter = (val) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames, getFilteredProducts } = this.props;
     const { startDate, endDate, current_data_filter } = this.state;
     if (current_data_filter !== val && (val === 'walmart' || val === 'amazon')) {
       this.setState({ current_data_filter: val })
@@ -666,6 +738,9 @@ class SalesAnalysis extends React.Component {
         const { payload: { data: { graphData } } } = res;
         console.log({ Get_Graph_Data: graphData });
         this.saveGraphData(graphData);
+        getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()).then((res) => {
+          console.log({ Get_Filtered_Products: res });
+        });
       });
     }
     else if (val === 'amazon') {
@@ -777,63 +852,63 @@ class SalesAnalysis extends React.Component {
     let salesList = [
       {
         name: 'Units Sold',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Sale',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Cost Price',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Amazon',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Promotions',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Others',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Miscellaneous Charges',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Prep Fee',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Gross Profit',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
       {
         name: 'Net Profit',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 'N/A',
+        by_fba: 'N/A',
+        by_fbm: 'N/A'
       },
     ];
 
@@ -1231,6 +1306,7 @@ class SalesAnalysis extends React.Component {
             <Row style={{ margin: "20px 10px" }}>
               <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
             </Row>
+
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>
@@ -1241,7 +1317,7 @@ class SalesAnalysis extends React.Component {
                       rowSelection='multiple'
                       deltaRowDataMode={false}
                       animateRows={true}
-                      columnDefs={this.columnDefinitions}
+                      columnDefs={current_data_filter === 'walmart' ? this.walmartColumnDefinitions : this.columnDefinitions}
                       rowData={products}
                       rowHeight={30}
                       enableCellTextSelection={true}

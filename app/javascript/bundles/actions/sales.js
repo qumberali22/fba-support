@@ -314,7 +314,7 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
 }
 
 export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
-  const { currentUser: { authToken }, sales: { pagination } } = getState();
+  const { currentUser: { authToken } } = getState();
   dispatch({ type: 'GET_FILTERED_DATA_REQUEST' });
 
   return axios({
@@ -323,7 +323,6 @@ export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
     params: {
       startDate,
       endDate,
-      pagination: JSON.stringify(pagination)
     },
     headers: {
       'Authorization': `Bearer ${authToken}`
@@ -340,3 +339,36 @@ export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
     return dispatch({ type: 'GET_FILTERED_DATA_FAILED' });
   });
 }
+
+export const getFilteredProducts = (startDate, endDate) => (dispatch, getState) => {
+  const { currentUser: { authToken }, sales: { pagination } } = getState();
+  dispatch({ type: 'GET_FILTERED_PROD_REQUEST' });
+  const { pageNumber, pageSize } = pagination;
+
+  return axios({
+    method: 'get',
+    url: `${process.env.AO_API_URL}/order/get-combined-data`,
+    params: {
+      startDate,
+      endDate,
+      pagination: JSON.stringify({
+        pagenum: pageNumber,
+        perpage: pageSize
+      })
+    },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    },
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_FILTERED_PROD_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get Filtered Products',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_FILTERED_PROD_FAILED' });
+  });
+}
+
