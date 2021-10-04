@@ -943,10 +943,10 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
-  const { attachMultiplePo, getCombinedOrders } = props;
+  const { attachMultiplePo, getStatsByOrderId } = props;
   attachMultiplePo(poList).then(() => {
     setIsAttachPoModalOpen(false);
-    getCombinedOrders();
+    getStatsByOrderId()
   }).catch(() => {
     setIsAttachPoModalOpen(false);
   });
@@ -1119,8 +1119,17 @@ const Grid = (props) => {
         title='Distro POs'
         extra={[
           <Tooltip>
-            <Badge count={re_approved_invoice_count} showZero >
-              <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />
+            <Badge
+              count={re_approved_invoice_count}
+              showZero
+              overflowCount={999999}
+            >
+              <Switch
+                key="switch"
+                checkedChildren="Invoices to Re-approve"
+                unCheckedChildren="Invoices to Re-approve"
+                onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)}
+              />
             </Badge>
           </Tooltip>,
           // <Button
