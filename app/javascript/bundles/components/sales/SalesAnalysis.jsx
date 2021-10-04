@@ -249,7 +249,7 @@ class SalesAnalysis extends React.Component {
     yearValueWithQuarter: null,
     startDate: '',
     endDate: '',
-    current_data_filter: ''
+    current_data_filter: 'amazon'
   }
 
   isVendorAvailable = false;
@@ -481,12 +481,13 @@ class SalesAnalysis extends React.Component {
       monthlyValue: null
     })
   }
+
   selectQuarterPeriod = (quarterPeriod) => {
     this.setState({ quarterPeriod });
   }
 
   setDailyOrWeeklyPeriod = (periodDate) => {
-    const { selectedPeriod, groupPeriod } = this.state;
+    const { selectedPeriod, groupPeriod, current_data_filter } = this.state;
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     let startDate;
     let endDate;
@@ -495,32 +496,30 @@ class SalesAnalysis extends React.Component {
       this.setState({ dailyValue: periodDate });
       startDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
       endDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'day'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-    } else if (selectedPeriod === 'weekly') {
+    }
+    else if (selectedPeriod === 'weekly') {
       this.setState({ weeklyValue: periodDate });
       startDate = moment(periodDate).format('DD/MM/YYYY');
       endDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'day'
-      });
+    }
+
+    this.setState({
+      startDate,
+      endDate,
+      groupPeriod: 'day'
+    });
+
+    if (current_data_filter === 'walmart') {
+      this.setDataFilter(current_data_filter);
+    }
+    else {
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
+      setPageNumber(1);
+      getProducts(startDate, endDate);
     }
-    setPageNumber(1);
-    getProducts(startDate, endDate);
   }
 
   setWeeklyPeriod = (weeklyPeriod) => {
@@ -539,7 +538,7 @@ class SalesAnalysis extends React.Component {
       groupPeriod: 'day'
     });
 
-    if (current_data_filter && current_data_filter === 'ao') {
+    if (current_data_filter === 'walmart') {
       this.setDataFilter(current_data_filter);
     }
     else {
@@ -552,11 +551,9 @@ class SalesAnalysis extends React.Component {
     }
   }
 
-
   setQuarterlyPeriod = (quarterlyPeriod) => {
     this.setState({ yearValueWithQuarter: quarterlyPeriod, isOpenForQuarter: false });
     const { quarterValue, groupPeriod } = this.state;
-
     this.getGraphDataForYear(quarterValue, quarterlyPeriod);
   }
 
@@ -576,23 +573,52 @@ class SalesAnalysis extends React.Component {
         total_promotions,
         total_orders,
         total_other_finances,
-        total_units_sold
+        total_units_sold,
+
+        amazon_fee,
+        gross_profit,
+        net_profit,
+        orders,
+        sale_amount,
+        sale_cost_price,
+        taxes,
+        units_sold
       } = graphData;
 
-      this.setState({
-        chartOptions: {
-          series: [
-            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_other_finances, name: 'Others', color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } }
-          ]
-        }
-      });
+      const { current_data_filter } = this.state;
+
+      if (current_data_filter === 'amazon') {
+        this.setState({
+          chartOptions: {
+            series: [
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_other_finances, name: 'Others', color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } }
+            ]
+          }
+        });
+      }
+      else if (current_data_filter === 'walmart') {
+        this.setState({
+          chartOptions: {
+            series: [
+              { data: sale_cost_price, name: 'Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: amazon_fee, name: 'Amazon Fee', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: gross_profit, name: 'Gross Profit', color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: taxes, name: 'Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: sale_amount, name: 'Sale Amount', color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: orders, name: 'Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+              { data: units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } }
+            ]
+          }
+        });
+      }
     } else {
       this.setState({
         chartOptions: {
@@ -605,6 +631,7 @@ class SalesAnalysis extends React.Component {
   setYearlyPeriod = (yearlyPeriod) => {
     this.setState({ yearValue: yearlyPeriod, isOpenForYear: false, groupPeriod: 'month' });
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { current_data_filter } = this.state;
 
     const startDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
     const endDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
@@ -613,26 +640,39 @@ class SalesAnalysis extends React.Component {
       endDate
     });
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
-      this.saveGraphData(graph_data);
-    });
-    setPageNumber(1);
-    getProducts(startDate, endDate);
-  }
-
-  setDataFilter = (val) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, graph_data, getFilteredData, fetchVendorNames } = this.props;
-    const { startDate, endDate } = this.state;
-
-    this.setState({ current_data_filter: val })
-    if (val === 'ao') {
-      getFilteredData(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()).then((res) => {
-        console.log({ Get_Filtered_Data: res });
-      });
+    if (current_data_filter === 'walmart') {
+      this.setDataFilter(current_data_filter);
     }
     else {
       getGraphAndAggregateData(startDate, endDate).then(() => {
+        const { graph_data } = this.props;
+        this.saveGraphData(graph_data);
+      });
+      setPageNumber(1);
+      getProducts(startDate, endDate);
+    }
+  }
+
+  setDataFilter = (val) => {
+    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames } = this.props;
+    const { startDate, endDate, current_data_filter } = this.state;
+    if (current_data_filter !== val && (val === 'walmart' || val === 'amazon')) {
+      this.setState({ current_data_filter: val })
+    }
+
+    if (val === 'walmart') {
+      getFilteredData(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()).then((res) => {
+        console.log({ Get_Filtered_Data: res });
+        const { payload: { data: { graphData } } } = res;
+        console.log({ Get_Graph_Data: graphData });
+        this.saveGraphData(graphData);
+      });
+    }
+    else if (val === 'amazon') {
+      getGraphAndAggregateData(startDate, endDate).then((res) => {
+        const { graph_data } = this.props
+        console.log({ Get_Graph_AND_Aggregate_Data: res });
+        console.log({ Amazon_Graph_Data: graph_data });
         this.saveGraphData(graph_data);
       });
       setPageNumber(1);
@@ -649,59 +689,35 @@ class SalesAnalysis extends React.Component {
     if (quarterValue === 'q1') {
       startDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
     } else if (quarterValue === 'q2') {
       startDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
     } else if (quarterValue === 'q3') {
       startDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
     } else if (quarterValue === 'q4') {
       startDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
+    }
 
+    this.setState({
+      startDate,
+      endDate,
+      groupPeriod: 'month'
+    });
+
+    const { current_data_filter } = this.state;
+    if (current_data_filter === 'walmart') {
+      this.setDataFilter(current_data_filter);
+    }
+    else {
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
+      setPageNumber(1);
+      getProducts(startDate, endDate);
     }
-
-    setPageNumber(1);
-    getProducts(startDate, endDate);
   }
 
   setCustomPeriod = (customPeriod) => {
@@ -714,7 +730,7 @@ class SalesAnalysis extends React.Component {
       endDate
     });
 
-    if (current_data_filter && current_data_filter === 'ao') {
+    if (current_data_filter === 'walmart') {
       this.setDataFilter(current_data_filter);
     }
     else {
@@ -1084,7 +1100,7 @@ class SalesAnalysis extends React.Component {
       });
     });
 
-    const { chartOptions, groupPeriod, dailyValue, weeklyValue, selectedPeriod, defaultValueForMonth, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
+    const { chartOptions, groupPeriod, dailyValue, weeklyValue, selectedPeriod, defaultValueForMonth, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter, current_data_filter } = this.state;
     return (
       <Fragment>
         <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-5px', marginRight: '-5px' }}>
@@ -1104,9 +1120,9 @@ class SalesAnalysis extends React.Component {
               //   {vendorNamesList && vendorNamesList}
               // </Select>,
               <Tooltip title='Filter Sales By:'>
-                <Select getPopupContainer={trigger => trigger.parentNode} style={{ width: 110, marginRight: 10 }} onChange={this.setDataFilter}>
-                  <Option value="ao">AO</Option>
-                  <Option value="fba">FBA</Option>
+                <Select getPopupContainer={trigger => trigger.parentNode} defaultValue={current_data_filter} style={{ width: 110, marginRight: 10 }} onChange={this.setDataFilter}>
+                  <Option value="walmart">Walmart</Option>
+                  <Option value="amazon">Amazon</Option>
                 </Select>
               </Tooltip>,
               <Tooltip key="filterSalesBy" title='Filter Sales By:'>

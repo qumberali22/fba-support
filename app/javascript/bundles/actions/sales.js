@@ -314,7 +314,7 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
 }
 
 export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
-  const { currentUser: { authToken } } = getState();
+  const { currentUser: { authToken }, sales: { pagination } } = getState();
   dispatch({ type: 'GET_FILTERED_DATA_REQUEST' });
 
   return axios({
@@ -322,7 +322,8 @@ export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
     url: `${process.env.AO_API_URL}/order/get-graph-data`,
     params: {
       startDate,
-      endDate
+      endDate,
+      pagination: JSON.stringify(pagination)
     },
     headers: {
       'Authorization': `Bearer ${authToken}`
