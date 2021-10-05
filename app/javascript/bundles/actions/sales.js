@@ -317,8 +317,6 @@ export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'GET_FILTERED_DATA_REQUEST' });
 
-  console.log({ Dates: { startDate, endDate } });
-
   return axios({
     method: 'get',
     url: `${process.env.AO_API_URL}/order/get-graph-data`,
