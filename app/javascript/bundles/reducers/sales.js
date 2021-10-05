@@ -47,7 +47,7 @@ const sales = (state = initialState, action) => {
       };
     }
     case 'GET_GRAPH_DATA_REQUEST': 
-    case 'GET_FILTERED_DATA_REQUEST': {
+    case 'GET_FILTERED_MARKET_PLACE_DATA_REQUEST': {
       return {
         ...state,
         fetchingForGraphData: true
@@ -61,7 +61,7 @@ const sales = (state = initialState, action) => {
         fetchingForGraphData: false
       };
     }
-    case 'GET_FILTERED_DATA_SUCCESS':{
+    case 'GET_FILTERED_MARKET_PLACE_DATA_SUCCESS':{
       const { data } = action.payload
       const { combinedData, graphData } = data;
       return {
@@ -72,7 +72,7 @@ const sales = (state = initialState, action) => {
       };
     }
     case 'GET_GRAPH_DATA_FAILED': 
-    case 'GET_FILTERED_DATA_FAILED': {
+    case 'GET_FILTERED_MARKET_PLACE_DATA_FAILED': {
       return {
         ...state,
         fetchingForGraphData: false
@@ -80,13 +80,13 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_EXPORT_SALES_REQUEST':
     case 'GET_SALES_REQUEST': 
-    case 'GET_FILTERED_PROD_REQUEST': {
+    case 'GET_FILTERED_MARKET_PLACE_PROD_REQUEST': {
       return {
         ...state,
         fetchingForGrid: true
       };
     }
-    case 'GET_FILTERED_PROD_SUCCESS': {
+    case 'GET_FILTERED_MARKET_PLACE_PROD_SUCCESS': {
       const { data } = action.payload
       const { products, count } = data;
       return {
@@ -108,7 +108,7 @@ const sales = (state = initialState, action) => {
     case 'GET_EXPORT_SALES_SUCCESS':
     case 'GET_EXPORT_SALES_FAILED':
     case 'GET_SALES_FAILED': 
-    case 'GET_FILTERED_PROD_FAILED': {
+    case 'GET_FILTERED_MARKET_PLACE_PROD_FAILED': {
       return {
         ...state,
         fetchingForGrid: false

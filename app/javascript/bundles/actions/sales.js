@@ -313,9 +313,9 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
     });
 }
 
-export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
+export const getFilteredMarketPlaceData = (startDate, endDate) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
-  dispatch({ type: 'GET_FILTERED_DATA_REQUEST' });
+  dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_REQUEST' });
 
   return axios({
     method: 'get',
@@ -328,21 +328,21 @@ export const getFilteredData = (startDate, endDate) => (dispatch, getState) => {
       'Authorization': `Bearer ${authToken}`
     },
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_FILTERED_DATA_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_SUCCESS', payload: data });
   }).catch((error) => {
     notification['error']({
-      message: 'Get Filtered Data',
+      message: 'Get Filtered Market Place Data',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_FILTERED_DATA_FAILED' });
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_FAILED' });
   });
 }
 
-export const getFilteredProducts = (startDate, endDate) => (dispatch, getState) => {
+export const getFilteredMarketPlaceProducts = (startDate, endDate) => (dispatch, getState) => {
   const { currentUser: { authToken }, sales: { pagination } } = getState();
-  dispatch({ type: 'GET_FILTERED_PROD_REQUEST' });
+  dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_REQUEST' });
   const { pageNumber, pageSize } = pagination;
 
   return axios({
@@ -360,15 +360,15 @@ export const getFilteredProducts = (startDate, endDate) => (dispatch, getState) 
       'Authorization': `Bearer ${authToken}`
     },
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_FILTERED_PROD_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_SUCCESS', payload: data });
   }).catch((error) => {
     notification['error']({
-      message: 'Get Filtered Products',
+      message: 'Get Filtered Market Place Products',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_FILTERED_PROD_FAILED' });
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_FAILED' });
   });
 }
 
