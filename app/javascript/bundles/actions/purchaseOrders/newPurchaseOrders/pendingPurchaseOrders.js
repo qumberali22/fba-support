@@ -264,7 +264,7 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
       const { invalid_items, status, message } = data || {};
       let invalidItemsWithReason = [];
       let sampleTestError = '';
-      if (status) {
+      if (status && invalid_items.length > 0) {
         sampleTestError = invalid_items[0]?.reason;
         invalid_items.length > 0 && invalid_items.forEach(({ seller_sku, reason }) => {
           invalidItemsWithReason = [...invalidItemsWithReason, `${seller_sku}: ${reason}`]
