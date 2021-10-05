@@ -24,6 +24,8 @@ const initialState = {
     miscellaneous_charges_data: [],
     miscellaneous_charges_count: 0,
   },
+  startDate: '',
+  endDate: ''
 };
 
 const sales = (state = initialState, action) => {
@@ -133,7 +135,8 @@ const sales = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_SALES': {
+    case 'SET_SORT_OPTIONS_SALES': 
+    case 'SET_DATES': {
       return {
         ...state,
         ...action.payload
@@ -192,7 +195,6 @@ const sales = (state = initialState, action) => {
         }
       }
     }
-
 
     default:
       return state;

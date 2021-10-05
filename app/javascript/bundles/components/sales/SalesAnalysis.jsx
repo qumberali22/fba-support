@@ -103,14 +103,12 @@ let graphDataColumns = [
 class SalesAnalysis extends React.Component {
   componentDidMount() {
     const { groupPeriod } = this.state;
-    const { getProducts, getGraphAndAggregateData, fetchVendorNames } = this.props;
-    const startDate = moment().startOf('month').format('DD/MM/YYYY')
-    const endDate = moment().endOf('month').format('DD/MM/YYYY')
-    this.setState({
-      startDate,
-      endDate
-    });
+    const { getProducts, getGraphAndAggregateData, fetchVendorNames, setDates } = this.props;
+    const sDate = moment().startOf('month').format('DD/MM/YYYY')
+    const eDate = moment().endOf('month').format('DD/MM/YYYY')
+    setDates(sDate, eDate);
 
+    const { startDate, endDate } = this.props;
     getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
       this.saveGraphData(graph_data);
@@ -247,8 +245,6 @@ class SalesAnalysis extends React.Component {
     defaultValueForMonth: moment(),
     isOpenForQuarter: false,
     yearValueWithQuarter: null,
-    startDate: '',
-    endDate: '',
     current_data_filter: 'amazon'
   }
 
@@ -465,8 +461,8 @@ class SalesAnalysis extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { startDate, endDate, current_data_filter } = this.state;
-    const { setPageNumber, setPageSize, getProducts, getFilteredProducts } = this.props;
+    const { current_data_filter } = this.state;
+    const { setPageNumber, setPageSize, getProducts, getFilteredProducts, startDate, endDate } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
@@ -474,15 +470,14 @@ class SalesAnalysis extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { startDate, endDate, current_data_filter } = this.state;
-    const { setPageNumber, getProducts, getFilteredProducts } = this.props;
+    const { current_data_filter } = this.state;
+    const { setPageNumber, getProducts, getFilteredProducts, startDate, endDate } = this.props;
     setPageNumber(pageNumber);
     current_data_filter === 'walmart' ? getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()) : getProducts(startDate, endDate);
   }
 
   onSortChange = (params) => {
-    const { startDate, endDate } = this.state;
-    const { setSortOptions, getProducts } = this.props;
+    const { setSortOptions, getProducts, startDate, endDate } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -497,8 +492,7 @@ class SalesAnalysis extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { startDate, endDate } = this.state;
-    const { setPageNumber, setGridFilters, getProducts } = this.props;
+    const { setPageNumber, setGridFilters, getProducts, startDate, endDate } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -519,8 +513,8 @@ class SalesAnalysis extends React.Component {
   }
 
   refreshGrid = () => {
-    const { startDate, endDate, current_data_filter } = this.state;
-    const { getProducts, getFilteredProducts } = this.props;
+    const { current_data_filter } = this.state;
+    const { getProducts, getFilteredProducts, startDate, endDate } = this.props;
     current_data_filter === 'walmart' ? getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()) : getProducts(startDate, endDate);
   }
 
@@ -560,24 +554,22 @@ class SalesAnalysis extends React.Component {
 
   setDailyOrWeeklyPeriod = (periodDate) => {
     const { selectedPeriod, groupPeriod, current_data_filter } = this.state;
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
-    let startDate;
-    let endDate;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
+    let sDate, eDate;
 
     if (selectedPeriod === 'daily') {
       this.setState({ dailyValue: periodDate });
-      startDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
-      endDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
+      sDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
+      eDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
     }
     else if (selectedPeriod === 'weekly') {
       this.setState({ weeklyValue: periodDate });
-      startDate = moment(periodDate).format('DD/MM/YYYY');
-      endDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
+      sDate = moment(periodDate).format('DD/MM/YYYY');
+      eDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
     }
 
+    setDates(sDate, eDate);
     this.setState({
-      startDate,
-      endDate,
       groupPeriod: 'day'
     });
 
@@ -585,6 +577,7 @@ class SalesAnalysis extends React.Component {
       this.setDataFilter(current_data_filter);
     }
     else {
+      const { startDate, endDate } = this.props;
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
@@ -599,14 +592,14 @@ class SalesAnalysis extends React.Component {
   }
 
   setMonthlyPeriod = (monthlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
     const { current_data_filter } = this.state;
 
-    const startDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
-    const endDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
+    let sDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
+    let eDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
+
+    setDates(sDate, eDate);
     this.setState({
-      startDate,
-      endDate,
       groupPeriod: 'day'
     });
 
@@ -614,6 +607,7 @@ class SalesAnalysis extends React.Component {
       this.setDataFilter(current_data_filter);
     }
     else {
+      const { startDate, endDate } = this.props;
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
@@ -702,20 +696,18 @@ class SalesAnalysis extends React.Component {
 
   setYearlyPeriod = (yearlyPeriod) => {
     this.setState({ yearValue: yearlyPeriod, isOpenForYear: false, groupPeriod: 'month' });
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
     const { current_data_filter } = this.state;
 
-    const startDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
-    const endDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
-    this.setState({
-      startDate,
-      endDate
-    });
+    const sDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
+    const eDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
+    setDates(sDate, eDate);
 
     if (current_data_filter === 'walmart') {
       this.setDataFilter(current_data_filter);
     }
     else {
+      const { startDate, endDate } = this.props;
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
@@ -726,11 +718,14 @@ class SalesAnalysis extends React.Component {
   }
 
   setDataFilter = (val) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames, getFilteredProducts } = this.props;
-    const { startDate, endDate, current_data_filter } = this.state;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames, getFilteredProducts, startDate, endDate } = this.props;
+    const { current_data_filter } = this.state;
     if (current_data_filter !== val && (val === 'walmart' || val === 'amazon')) {
       this.setState({ current_data_filter: val })
     }
+    alert(startDate);
+    alert(endDate);
+
     if (val === 'walmart') {
       getFilteredData(moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString()).then(({ payload: { data: { graphData } } }) => {
         this.saveGraphData(graphData);
@@ -750,26 +745,24 @@ class SalesAnalysis extends React.Component {
   }
 
   getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
-    let startDate;
-    let endDate;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
+    let sDate, eDate;
     if (quarterValue === 'q1') {
-      startDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
+      sDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
+      eDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
     } else if (quarterValue === 'q2') {
-      startDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
+      sDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
+      eDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
     } else if (quarterValue === 'q3') {
-      startDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
+      sDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
+      eDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
     } else if (quarterValue === 'q4') {
-      startDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
+      sDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
+      eDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
     }
 
+    setDates(sDate, eDate);
     this.setState({
-      startDate,
-      endDate,
       groupPeriod: 'month'
     });
 
@@ -778,6 +771,7 @@ class SalesAnalysis extends React.Component {
       this.setDataFilter(current_data_filter);
     }
     else {
+      const { startDate, endDate } = this.props;
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
@@ -788,19 +782,17 @@ class SalesAnalysis extends React.Component {
   }
 
   setCustomPeriod = (customPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
     const { groupPeriod, current_data_filter } = this.state;
-    const startDate = moment(customPeriod[0]).format('DD/MM/YYYY');
-    const endDate = moment(customPeriod[1]).format('DD/MM/YYYY');
-    this.setState({
-      startDate,
-      endDate
-    });
+    const sDate = moment(customPeriod[0]).format('DD/MM/YYYY');
+    const eDate = moment(customPeriod[1]).format('DD/MM/YYYY');
+    setDates(sDate, eDate);
 
     if (current_data_filter === 'walmart') {
       this.setDataFilter(current_data_filter);
     }
     else {
+      const { startDate, endDate } = this.props;
       getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
@@ -811,8 +803,7 @@ class SalesAnalysis extends React.Component {
   }
 
   setKeywordFilter = (event) => {
-    const { startDate, endDate } = this.state;
-    const { setKeywordFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
+    const { setKeywordFilter, setPageNumber, getProducts, getGraphAndAggregateData, startDate, endDate } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
@@ -1052,8 +1043,7 @@ class SalesAnalysis extends React.Component {
   }
 
   selectVendorFilter = (vendorId) => {
-    const { startDate, endDate } = this.state;
-    const { setVendorNameFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
+    const { setVendorNameFilter, setPageNumber, getProducts, getGraphAndAggregateData, startDate, endDate } = this.props;
 
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
@@ -1082,8 +1072,7 @@ class SalesAnalysis extends React.Component {
   }
 
   handleExportAsXslx = () => {
-    const { getExportSales } = this.props;
-    const { startDate, endDate } = this.state;
+    const { getExportSales, startDate, endDate } = this.props;
 
     getExportSales({
       startDate,
