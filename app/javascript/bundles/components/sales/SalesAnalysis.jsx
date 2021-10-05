@@ -595,6 +595,8 @@ class SalesAnalysis extends React.Component {
     const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
     const { current_data_filter } = this.state;
 
+    console.log('current_data_filter: ', { current_data_filter })
+
     let sDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
     let eDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
 
@@ -603,12 +605,17 @@ class SalesAnalysis extends React.Component {
       groupPeriod: 'day'
     });
 
+    console.log
+
     if (current_data_filter === 'walmart') {
-      this.setDataFilter(current_data_filter);
+      this.setDataFilter({ current_data_filter, sDate, eDate });
     }
     else {
       const { startDate, endDate } = this.props;
-      getGraphAndAggregateData(startDate, endDate).then(() => {
+      // getGraphAndAggregateData(startDate, endDate).then(() => {
+
+      console.log({ sDate, eDate })
+      getGraphAndAggregateData(sDate, eDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
@@ -717,17 +724,19 @@ class SalesAnalysis extends React.Component {
     }
   }
 
-  setDataFilter = (val) => {
+  setDataFilter = ({ current_data_filter: val, sDate, eDate }) => {
     const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredData, fetchVendorNames, getFilteredProducts, startDate, endDate } = this.props;
     const { current_data_filter } = this.state;
+    console.log('this is the value: ', { val, sDate, eDate })
     if (current_data_filter !== val && (val === 'walmart' || val === 'amazon')) {
       this.setState({ current_data_filter: val })
     }
-    alert(startDate);
-    alert(endDate);
+    // alert(startDate);
+    // alert(endDate);
 
     if (val === 'walmart') {
-      getFilteredData(moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString()).then(({ payload: { data: { graphData } } }) => {
+      // getFilteredData(moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString()).then(({ payload: { data: { graphData } } }) => {
+      getFilteredData(moment(sDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(eDate, 'DD-MM-YYYY').add(1, 'days').toISOString()).then(({ payload: { data: { graphData } } }) => {
         this.saveGraphData(graphData);
         getFilteredProducts(moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString());
       });
@@ -1176,7 +1185,7 @@ class SalesAnalysis extends React.Component {
               //   {vendorNamesList && vendorNamesList}
               // </Select>,
               <Tooltip title='Filter Sales By:'>
-                <Select getPopupContainer={trigger => trigger.parentNode} defaultValue={current_data_filter} style={{ width: 110, marginRight: 10 }} onChange={this.setDataFilter}>
+                <Select getPopupContainer={trigger => trigger.parentNode} defaultValue={current_data_filter} style={{ width: 110, marginRight: 10 }} onChange={(current_data_filter) => this.setDataFilter({ current_data_filter })}>
                   <Option value="walmart">Walmart</Option>
                   <Option value="amazon">Amazon</Option>
                 </Select>
