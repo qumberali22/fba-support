@@ -731,23 +731,15 @@ class SalesAnalysis extends React.Component {
     if (current_data_filter !== val && (val === 'walmart' || val === 'amazon')) {
       this.setState({ current_data_filter: val })
     }
-
     if (val === 'walmart') {
-      getFilteredData(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()).then((res) => {
-        console.log({ Get_Filtered_Data: res });
-        const { payload: { data: { graphData } } } = res;
-        console.log({ Get_Graph_Data: graphData });
+      getFilteredData(moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString()).then(({ payload: { data: { graphData } } }) => {
         this.saveGraphData(graphData);
-        getFilteredProducts(moment(startDate, 'DD-MM-YYYY').toISOString(), moment(endDate, 'DD-MM-YYYY').toISOString()).then((res) => {
-          console.log({ Get_Filtered_Products: res });
-        });
+        getFilteredProducts(moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString(), moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString());
       });
     }
     else if (val === 'amazon') {
-      getGraphAndAggregateData(startDate, endDate).then((res) => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props
-        console.log({ Get_Graph_AND_Aggregate_Data: res });
-        console.log({ Amazon_Graph_Data: graph_data });
         this.saveGraphData(graph_data);
       });
       setPageNumber(1);
