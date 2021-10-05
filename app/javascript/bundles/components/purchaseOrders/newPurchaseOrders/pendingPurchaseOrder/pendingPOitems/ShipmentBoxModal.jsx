@@ -21,9 +21,36 @@ const ShipmentBoxModal = ({
   }, [isDataEditable, editableData])
 
 
-  const validateAmount = (rule, value, callback) => {
+  const validateLength = (rule, value, callback) => {
     if (value && value <= 0) {
-      callback('Invalid Amount');
+      callback('Invalid Length');
+    }
+    else {
+      callback();
+    }
+  }
+
+  const validateWidth = (rule, value, callback) => {
+    if (value && value <= 0) {
+      callback('Invalid Width');
+    }
+    else {
+      callback();
+    }
+  }
+
+  const validateHeight = (rule, value, callback) => {
+    if (value && value <= 0) {
+      callback('Invalid Height');
+    }
+    else {
+      callback();
+    }
+  }
+
+  const validateWeight = (rule, value, callback) => {
+    if (value && value <= 0) {
+      callback('Invalid Weight');
     }
     else {
       callback();
@@ -98,7 +125,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('length', {
                   rules: [
                     { required: true, message: 'Enter Length' },
-                    { validator: validateAmount }
+                    { validator: validateLength }
                   ],
                 })(
                   <Input
@@ -115,7 +142,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('width', {
                   rules: [
                     { required: true, message: 'Enter Width' },
-                    { validator: validateAmount }
+                    { validator: validateWidth }
                   ],
                 })(
                   <Input
@@ -132,7 +159,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('height', {
                   rules: [
                     { required: true, message: 'Enter Height' },
-                    { validator: validateAmount }
+                    { validator: validateHeight }
                   ],
                 })(
                   <Input
@@ -144,7 +171,7 @@ const ShipmentBoxModal = ({
           </div>
 
           <div
-            style={{ display: 'flex', justifyContent: 'space-between' }}
+            style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2rem' }}
           >
             <div
               style={{ width: '30%', marginRight: '0.4rem' }}
@@ -171,7 +198,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('weight', {
                   rules: [
                     { required: true, message: 'Enter Weight' },
-                    { validator: validateAmount }
+                    { validator: validateWeight }
                   ],
                 })(
                   <Input
