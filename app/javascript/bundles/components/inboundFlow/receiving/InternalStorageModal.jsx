@@ -135,6 +135,7 @@ const InternalStorageModal = ({
                 getPopupContainer={trigger => trigger.parentNode}
               >
                 {usersList}
+                {/* {[]} */}
               </Select>
             )}
           </Form.Item>

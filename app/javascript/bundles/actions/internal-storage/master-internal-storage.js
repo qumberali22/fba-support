@@ -206,7 +206,7 @@ export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch)
   });
 };
 
-export const lookupExistingListing = (asin , id) => (dispatch) => {
+export const lookupExistingListing = (asin, id) => (dispatch) => {
   dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
 
   return axios({
@@ -376,29 +376,29 @@ export const saveItemForStorage = ({
       }]
     }
   })
-  .then(() => {
-    notification.success({
-      message: 'SAVE STORAGE',
-      description: 'Item has been added successfully into internal storage',
-      top: 65
-    });
+    .then(() => {
+      notification.success({
+        message: 'SAVE STORAGE',
+        description: 'Item has been added successfully into internal storage',
+        top: 65
+      });
 
-    dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
-    return { isAdded: true };
-  })
-  .catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    const { message } = data || {};
+      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
 
-    notification.error({
-      message: 'SAVE STORAGE',
-      description: message || error.message,
-      top: 65
+      notification.error({
+        message: 'SAVE STORAGE',
+        description: message || error.message,
+        top: 65
+      });
+      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+      return { error };
     });
-    dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
-    return { error };
-  });
 };
 
 export const getAllLocationsForUser = (id, locationWithItems) => (dispatch) => {
@@ -571,26 +571,26 @@ export const setFilter = ({ field, operator, value }) => (dispatch, getState) =>
 };
 
 export const getExportProducts = () => (dispatch, getState) => {
-  const {filters} = getState().masterInternalStorage;
+  const { filters } = getState().masterInternalStorage;
 
-  dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER'}); 
+  dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST_FOR_MASTER' });
 
   return axios({
     method: 'get',
     url: '/api/v2/locations/stored_items',
-    params:{
-      filters_hash:{
+    params: {
+      filters_hash: {
         filters: (filters || [])
       }
     }
-  }).then(({data})=>{
-    const {locations} = data || {};
-    dispatch({type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS'});
+  }).then(({ data }) => {
+    const { locations } = data || {};
+    dispatch({ type: 'GET_INTERNAL_EXPORT_PRODUCTS_FOR_MASTER_SUCCESS' });
 
-    return({products: locations})
+    return ({ products: locations })
   }).catch((error) => {
     if (axios.isCancel(error)) return;
-    
+
     const { response } = error || {};
     const { data } = response || {};
     const { message } = data || {};
@@ -690,38 +690,58 @@ export const reverifyGated = (locationItemId) => (dispatch) => {
     method: 'GET',
     url: `/api/v2/location_items/${locationItemId}/check_sku`
   })
-  .then(({ data }) => {
-    const { message, success } = data;
+    .then(({ data }) => {
+      const { message, success } = data;
 
-    if(success === true) {
-      notification.success({
-        message: 'RE-VERIFY GATED SUCCESS',
-        description: message,
-        top: 65
-      });
-      return dispatch({ type: 'RE-VERIFY_GATED_SUCCESS', payload: data });
+      if (success === true) {
+        notification.success({
+          message: 'RE-VERIFY GATED SUCCESS',
+          description: message,
+          top: 65
+        });
+        return dispatch({ type: 'RE-VERIFY_GATED_SUCCESS', payload: data });
 
-    } else {
+      } else {
+        notification.error({
+          message: 'RE-VERIFY GATED FAILED',
+          description: message,
+          top: 65
+        });
+        return dispatch({ type: 'RE-VERIFY_GATED_FAILED' });
+      }
+
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data;
+
       notification.error({
         message: 'RE-VERIFY GATED FAILED',
-        description: message ,
+        description: message || error.message,
+        top: 65
+      })
+      return dispatch({ type: 'RE-VERIFY_GATED_FAILED' })
+    })
+
+}
+
+
+export const getUsersForInternalStorage = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/users'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS', payload: { usersForInternalStorage: data } }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET USERS FOR INTERNAL STORAGE',
+        description: error.message,
         top: 65
       });
-      return dispatch({ type: 'RE-VERIFY_GATED_FAILED' });
-    }
 
-  })
-  .catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    const { message } = data;
-
-    notification.error({
-      message: 'RE-VERIFY GATED FAILED',
-      description: message || error.message,
-      top: 65
-    })
-    return dispatch({ type: 'RE-VERIFY_GATED_FAILED' })
-  })
-
+      return dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_FAILED' });
+    });
 }
