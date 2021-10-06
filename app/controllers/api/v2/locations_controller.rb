@@ -129,7 +129,9 @@ class Api::V2::LocationsController < ActionController::API
   def users
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     @users = if user.is_affiliate_manager?
-              user.affiliates.to_a.unshift(user) if user.mws_key_valid
+              users  = user.affiliates
+              users.to_a.unshift(user) if user.mws_key_valid
+              users
              elsif user.is_owner?
               User.all
              else
