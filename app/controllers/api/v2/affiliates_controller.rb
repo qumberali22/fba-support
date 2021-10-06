@@ -7,11 +7,13 @@ class Api::V2::AffiliatesController < ActionController::API
     @users = if user.present?
                 users = User.where(affiliate_manager_id: user.id)
                 users = users.or(User.where(id: user.id)) if user.mws_key_valid
+                users
              elsif current_user.is_owner?
                 User.all
              else
                 users = User.where(affiliate_manager_id: current_user.id)
                 users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
+                users
              end
 
     filter_records
@@ -44,11 +46,13 @@ class Api::V2::AffiliatesController < ActionController::API
     @users = if user.present?
                 users = User.where(affiliate_manager_id: user.id)
                 users = users.or(User.where(id: user.id)) if user.mws_key_valid
+                users
              elsif current_user.is_owner?
                 User.all
              else
                 users = User.where(affiliate_manager_id: current_user.id)
                 users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
+                users
              end
 
     total_records = @users.count
