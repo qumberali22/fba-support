@@ -41,6 +41,25 @@ export const getUsers = () => (dispatch) => {
     });
 };
 
+export const getUsersForInternalStorage = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/users'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS', payload: { usersForInternalStorage: data } }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET USERS FOR INTERNAL STORAGE',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_FAILED' });
+    });
+};
+
 export const getReceivings = () => (dispatch, getState) => {
   const { filters, pagination } = getState().inboundFlow;
   const { pageNumber, pageSize } = pagination;

@@ -12,6 +12,7 @@ class GenerateWalmartAffiliateInvoicesWorker
 
     user = User.find_by(id: user_id)
     affiliates = user && !(user&.is_owner?)? user.affiliates : User.where.not(affiliate_manager_id: nil)
+    affiliates = affiliates.to_a << user if user&.mws_key_valid
 
     affiliates.each do |affiliate|
       payload = {

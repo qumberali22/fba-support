@@ -127,9 +127,15 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def users
-    locations = User.joins(:locations)
-    locations = locations.where(locations: {warehouse_id: params[:warehouse_id]}) if params[:warehouse_id].present?
-    render json: locations.distinct.as_json, status: 200
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    @users = if user.is_affiliate_manager?
+              user.affiliates.to_a.unshift(user) if user.mws_key_valid
+             elsif user.is_owner?
+              User.all
+             else
+              [user]
+            end
+    render json: @users, status: 200
   end
 
   def warehouses_by_user

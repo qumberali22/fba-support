@@ -20,11 +20,27 @@ const initialState = {
   addToWorkOrder: {
     fetching: false,
     locationItem: {}
-  }
+  },
+  usersForInternalStorage: []
 };
 
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
+
+    case 'GET_USERS_FOR_INTERNAL_STORAGE_REQUEST': {
+      return {
+        ...state
+      }
+    }
+
+    case 'GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS':
+    case 'GET_USERS_FOR_INTERNAL_STORAGE_FAILED': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_REQUEST':
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
