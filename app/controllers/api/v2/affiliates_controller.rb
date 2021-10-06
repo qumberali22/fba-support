@@ -5,18 +5,20 @@ class Api::V2::AffiliatesController < ActionController::API
   def index
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-               user.affiliates.to_a.unshift(user) if user.mws_key_valid
+                users = User.where(affiliate_manager_id: user.id)
+                users = users.or(User.where(id: user.id)) if user.mws_key_valid
              elsif current_user.is_owner?
-               User.all
+                User.all
              else
-              current_user.affiliates.to_a.unshift(current_user) if current_user.mws_key_valid
+                users = User.where(affiliate_manager_id: current_user.id)
+                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
              end
 
     filter_records
     sort_records
     total_records = @users.count
     render json: {
-      users: Kaminari.paginate_array(@users).page(params[:page] || 1).per(params[:per_page] || 10).as_json({affiliates: true, start_date: params[:start_date], end_date: params[:end_date]}),
+      users: @users.page(params[:page] || 1).per(params[:per_page] || 10).as_json({affiliates: true, start_date: params[:start_date], end_date: params[:end_date]}),
       roles: Role.all,
       affiliate_managers: User.affiliate_manager_information,
       total_records: total_records
@@ -40,11 +42,13 @@ class Api::V2::AffiliatesController < ActionController::API
   def all_users_of_affiliate
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-               user.affiliates.to_a.unshift(user) if user.mws_key_valid
+                users = User.where(affiliate_manager_id: user.id)
+                users = users.or(User.where(id: user.id)) if user.mws_key_valid
              elsif current_user.is_owner?
-               User.all
+                User.all
              else
-              current_user.affiliates.to_a.unshift(current_user) if current_user.mws_key_valid
+                users = User.where(affiliate_manager_id: current_user.id)
+                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
              end
 
     total_records = @users.count
