@@ -11,14 +11,14 @@ class FeedCreateWorker
     if po_items.count == 0
       feed.update(error_message: 'Selected items are invalid', status: "errored")
       po_items.update_all(feed_id: nil)
-      UserMailer.feed_processing_error(feed).deliver_now
+      # UserMailer.feed_processing_error(feed).deliver_now
       return
     end
     user = po_items.first.vendoritem.vendor.user
     unless user.mws_key_valid
       feed.update(error_message: 'User does not have valid MWS keys!', status: "errored")
       po_items.update_all(feed_id: nil)
-      UserMailer.feed_processing_error(feed).deliver_now
+      # UserMailer.feed_processing_error(feed).deliver_now
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
@@ -35,8 +35,8 @@ class FeedCreateWorker
     if po_items.count == 0
       feed.update(error_message: error_sku_create.to_s.first(250).presence || po_errors, status: "errored")
       po_items.update_all(feed_id: nil)
-      UserMailer.feed_processing_error(feed).deliver_now
-      UserMailer.feed_error_to_developers(feed, error_sku_create, result).deliver_now
+      # UserMailer.feed_processing_error(feed).deliver_now
+      # UserMailer.feed_error_to_developers(feed, error_sku_create, result).deliver_now
       return
     end
     vendor_id = po_items.first.vendoritem.vendor_id
@@ -55,7 +55,7 @@ class FeedCreateWorker
         errored_shipment_items << po_item
       end
     end
-    UserMailer.feed_completion(feed).deliver_now if feed.pos.joins(vendoritem: :seller_sku).present?
+    # UserMailer.feed_completion(feed).deliver_now if feed.pos.joins(vendoritem: :seller_sku).present?
     feed.update(error_message: error_sku_create.to_s.first(100), status: "processed")
   end
 

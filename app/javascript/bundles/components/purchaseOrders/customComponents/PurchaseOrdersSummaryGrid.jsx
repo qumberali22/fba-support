@@ -101,7 +101,7 @@ class Grid extends React.Component {
           <div style={{ textAlign: 'center' }}>
             <Checkbox
               checked={value || false}
-              disabled={showDownloadPDFButton ? true : (status === 'OK') || (!status)} 
+              disabled={showDownloadPDFButton ? true : (status === 'OK') || (!status)}
               onChange={({ target }) => {
                 createIgnoredItemIdsList(itemId, node, target.checked);
               }} />
@@ -129,7 +129,7 @@ class Grid extends React.Component {
         }
         if (disabled) {
           return (
-            <div style={{textAlign: 'center'}}>
+            <div style={{ textAlign: 'center' }}>
               <Tooltip title={tooltip}>
                 <Checkbox disabled={true} />
               </Tooltip>
@@ -156,7 +156,7 @@ class Grid extends React.Component {
         }
         return "N/A";
       }
-    },{
+    }, {
       headerName: "Order Cost",
       field: "cost",
       width: 107,
@@ -175,7 +175,11 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-  };
+    if (this.props.isForStoragePO) {
+      this.columnApi.setColumnVisible('add_gated_to_po', false);
+      this.columnApi.setColumnVisible('hold_for_pictures', false);
+    }
+  }
 
   sortOrdersBySkuStatuses = (tableData) => {
     return sortBy(tableData, ({ status }) => {
@@ -197,23 +201,23 @@ class Grid extends React.Component {
           className="ag-theme-balham"
           style={{ height: '100%', paddingBottom: '10px', paddingTop: '10px' }}
         >
-        <AgGridReact
-          reactNext={true}
-          onGridReady={this.gridReady}
-          rowSelection="multiple"
-          deltaRowDataMode={false}
-          animateRows={true}
-          columnDefs={this.columnDefinitions}
-          rowData={sortedOrdersData}
-          rowHeight={30}
-          enableCellTextSelection={true}
-          getRowNodeId={({ id }) => id}
-          pagination={false}
-          suppressRowClickSelection={true}
-          suppressPaginationPanel={true}
-          sideBar={sideBar}
-          defaultColDef={this.defaultColDef}
-        />
+          <AgGridReact
+            reactNext={true}
+            onGridReady={this.gridReady}
+            rowSelection="multiple"
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={this.columnDefinitions}
+            rowData={sortedOrdersData}
+            rowHeight={30}
+            enableCellTextSelection={true}
+            getRowNodeId={({ id }) => id}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            sideBar={sideBar}
+            defaultColDef={this.defaultColDef}
+          />
         </div>
       </div>
     );

@@ -120,7 +120,7 @@ class IncommingPosComponent extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id, received_at, po_code, po_name, vendor } = data || {};
+        const { id, received_at, po_code, po_name, vendor, storage_status } = data || {};
         const { user } = vendor || {};
         const { email } = user || {};
         let value = po_code || po_name;
@@ -153,6 +153,7 @@ class IncommingPosComponent extends Component {
                 icon="unordered-list"
                 size="small"
                 onClick={() => this.openAddToInternalStorageModal(data)}
+                disabled={!(storage_status === 'Storage Po')}
               >
               </Button>
             </Tooltip>

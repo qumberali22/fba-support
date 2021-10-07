@@ -28,7 +28,8 @@ const initialState = {
   },
   vendor: null,
   po_name: '',
-  invoice_number: ''
+  invoice_number: '',
+  storagePurchaseOrders: [],
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -131,7 +132,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
     }
     case 'SET_VENDOR_ID':
     case 'SET_PO_NAME':
-    case 'SET_INVOICE_NAME': {
+    case 'SET_INVOICE_NAME': 
+    case 'SET_STORAGE_PURCHASE_ORDERS': {
       return {
         ...state,
         ...action.payload
@@ -228,6 +230,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         processedFeedItems: []
+      };
+    }
+    case 'CLEAR_STORAGE_PO_ITEMS': {
+      return {
+        ...state,
+        storagePurchaseOrders: []
       };
     }
     case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {
