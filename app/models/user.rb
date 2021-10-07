@@ -765,8 +765,18 @@ class User < ApplicationRecord
       if !(CheckValidCredentialsWorker.new.keys_valid?(seller_id, mws_access_token))
         self.seller_id = "#{seller_id_was}-error" unless seller_id_was&.include?("error")
         self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token_was&.include?("error")
+      else
+        begin
+          payload = { set: {
+              'mws.sellerId': seller_id,
+              'mws.authToken': mws_access_token }
+          }
+          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}}local/user/#{id}", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+        rescue => e
+          puts e
+        end
+        true
       end
-      true
     else
       return true
     end
