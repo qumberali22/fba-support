@@ -676,7 +676,7 @@ class User < ApplicationRecord
   end
 
   def pending_pos_for_work_orders
-    total_pos = PendingPo.joins(pending_po_index: {vendor: :user}, vendoritem: [:seller_sku, :vendorasin])
+    total_pos = PendingPo.normal_pos.joins(pending_po_index: {vendor: :user}, vendoritem: [:seller_sku, :vendorasin])
     pending_pos = total_pos.where(users: {id: id})
     pending_pos = pending_pos.or(total_pos.where(users: {id: affiliates.ids})) if is_affiliate_manager?
 

@@ -669,7 +669,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def work_orders_json(search:, page:, per_page:, user_id: nil)
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
-    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos_for_work_orders
+    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.normal_pos : user.pending_pos_for_work_orders
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
     final_work_orders_ids = user_work_orders.where(by_new_flow: true, workable_id: warehouse_po_ids).ids
     if current_user.is_owner?

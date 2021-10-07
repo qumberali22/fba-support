@@ -19,6 +19,7 @@
 #  item_status          :string(255)
 #  outbound_shipment_id :integer
 #  warehouse_id         :integer
+#  distro_cost          :integer
 #  pending_po_id        :integer
 #
 # Indexes

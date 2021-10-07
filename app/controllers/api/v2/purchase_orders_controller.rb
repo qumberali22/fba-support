@@ -182,6 +182,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     po_code = params[:po_code] || vendor.file_as_po_name
     pending_po_index = vendor.pending_po_indices.find_by_po_code(params[:po_code]) || vendor.pending_po_indices.find_by_po_name(params[:po_code])
     pending_po_index = vendor.pending_po_indices.create(po_code: params[:po_code]) if pending_po_index.nil?
+    pending_po_index.update(storage_status: "Storage Po") if params[:for_storage]
     pending_po_index.generate_customer_code(po_code)
     if pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], invoice_number: params[:invoice_number])
       pending_po_index.update(order_id: params[:order_id]) if params[:order_id]
@@ -336,9 +337,19 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: {success: true, message: 'Added to Work Orders successfully! '}
   end
 
+  def carry_distro_cost_from_storage(pending_po_indices)
+    user_id = current_user.is_owner? ? 8 : current_user.id
+    pending_po_indices.each do |pending_po_index|
+      pending_po_index.pending_pos.each do |pending_po|  
+        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id), user_id: user_id)
+        pending_po.update(distro_cost: location_items.last.distro_cost) if location_items.count > 0
+      end
+    end
+  end
+
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:po_names]].any?(&:blank?)
-    pending_po_indices = PendingPoIndex.where(po_code: params[:po_names]).or(PendingPoIndex.where(po_name: params[:po_names]))
+    pending_po_indices = (PendingPoIndex.where(po_code: params[:po_names], storage_status: nil).or(PendingPoIndex.where(po_name: params[:po_names], storage_status: nil)))
     ((render json: {success: false, message: 'PO Not Found !'}, status: 404);return) if pending_po_indices.blank?
     # pending_po_indices.each do |ppoi|
     #   next if ppoi.order_id == params[:order_id]
@@ -346,6 +357,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     # end
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
     pending_po_indices.update_all(po_for_distro: true, distro_user_id: current_user.id)
+    carry_distro_cost_from_storage(pending_po_indices)
     render json: {success: true, message: "Attached successfully!"}, status: 200
   end
 

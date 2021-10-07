@@ -579,11 +579,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
     pending_po_indices =  if current_user.admin? || current_user.owner_worker?
-                            PendingPoIndex.where(query).joins(vendor: :user)
+                            PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user)
                           elsif current_user.warehouse_worker?
-                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
+                            current_user.warehouse_manager.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
                           else
-                            current_user.pending_po_indices.where(query).joins(vendor: :user)
+                            current_user.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
                           end
     pending_po_indices = pending_po_indices.includes(:pending_pos).where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices
