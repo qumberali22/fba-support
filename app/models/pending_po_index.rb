@@ -108,7 +108,6 @@ class PendingPoIndex < ApplicationRecord
                                             OR lower(users.first_name) LIKE lower(:search)
                                             OR lower(users.email) LIKE lower(:search)
                                             OR lower(tracking_number) LIKE lower(:search)
-                                            OR lower(storage_status) LIKE lower(:search)
                                             OR pending_pos.invoice_number Like lower(:search)",
                                             search: "%#{keyword}%").distinct
                                   }

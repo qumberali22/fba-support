@@ -341,7 +341,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     user_id = current_user.is_owner? ? 8 : current_user.id
     pending_po_indices.each do |pending_po_index|
       pending_po_index.pending_pos.each do |pending_po|  
-        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id), user_id: user_id)
+        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: user_id)
         pending_po.update(distro_cost: location_items.last.distro_cost) if location_items.count > 0
       end
     end
