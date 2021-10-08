@@ -453,7 +453,7 @@ class Products extends React.Component {
     },
     {
       headerName: 'Strategy',
-      field: 'reprice?.strategyId',
+      field: 'reprice.strategyId',
       width: 170,
       filter: true,
       filterParams: {
@@ -477,7 +477,7 @@ class Products extends React.Component {
     },
     {
       headerName: 'Reprice',
-      field: 'reprice?.active',
+      field: 'reprice.active',
       width: 150,
       filter: true,
       filterParams: {
