@@ -237,6 +237,12 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
+      headerName: 'PO #',
+      field: 'po_name',
+      width: 170,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Vendor',
       field: 'stored_item.vendor_obj.name',
       width: 120,
@@ -280,6 +286,12 @@ class Grid extends React.Component {
       field: 'stored_item.seller_sku.sku_status',
       width: 170,
       cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'Distro Cost',
+      field: 'distro_cost',
+      width: 170,
+      cellRenderer: ({ value }) => value ? value : '0'
     },
     {
       headerName: 'Quantity',
