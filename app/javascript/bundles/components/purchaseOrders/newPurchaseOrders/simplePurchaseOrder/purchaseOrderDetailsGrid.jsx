@@ -1779,7 +1779,7 @@ class Grid extends React.Component {
                 disabled={!(selectedItems.length)}
                 style={{ marginRight: 10 }}
                 onClick={() => this.handleSelectedCreateStorage()}>
-                Create Storage
+                Create Storage Po
               </Button>,
               <Input
                 key='6'
