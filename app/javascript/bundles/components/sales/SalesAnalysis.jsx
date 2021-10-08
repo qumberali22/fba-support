@@ -726,7 +726,10 @@ class SalesAnalysis extends React.Component {
     if (currentMarketPlace === 'walmart') {
       const s_date = moment(sDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
       const e_date = moment(eDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
-      getFilteredMarketPlaceData(s_date, e_date).then(({ payload: { data: { graphData } } }) => {
+      getFilteredMarketPlaceData(s_date, e_date).then((res) => {
+        const { payload } = res || {};
+        const { data } = payload || {};
+        const { graphData } = data || {};
         this.saveGraphData(graphData);
         getFilteredMarketPlaceProducts(s_date, e_date);
       });
