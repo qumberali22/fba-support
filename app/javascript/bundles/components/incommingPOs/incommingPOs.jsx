@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic } from 'antd';
+import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -55,6 +55,12 @@ class IncommingPosComponent extends Component {
         const { po_code, po_name } = data;
         return (po_code || po_name || 'N/A');
       }
+    },
+    {
+      headerName: 'PO Type',
+      field: 'storage_status',
+      width: 120,
+      cellRenderer: ({ value }) => (value === 'Storage Po' ? value : 'Po')
     },
     {
       headerName: 'Invoice #',
@@ -264,6 +270,12 @@ class IncommingPosComponent extends Component {
     getAddresses();
   }
 
+  handleStoragePO = ({ target: { checked } }) => {
+    const { setFilter, getAddresses } = this.props;
+    setFilter('storage_status', checked ? 'Storage Po' : null);
+    getAddresses();
+  }
+
   render() {
     const { addresses, pending_po_indices, pagination, fetching, total, allusers } = this.props;
     const { openArrivalModal, modalData } = this.state || {};
@@ -290,6 +302,11 @@ class IncommingPosComponent extends Component {
           title="Incomming POS"
           extra={
             [
+              <Checkbox
+                onChange={this.handleStoragePO}
+                style={{ marginRight: 1 }}>
+                Storage PO
+              </Checkbox>,
               <Tooltip title="Add to Arrival" >
                 <Button
                   type="primary"
