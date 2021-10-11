@@ -72,7 +72,7 @@ class AddToInternalStorageGrid extends Component {
       headerName: 'Distro Cost',
       field: 'distro_cost',
       width: 120,
-      cellRenderer: ({ value }) => value ? value : '0'
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Quantity',
