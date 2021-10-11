@@ -412,7 +412,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'Profit',
           field: 'warehouse_received_profit',
           width: 120,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+          cellRenderer: ({ value }) => (value && (value > 0)) ? `$${value}` : '$0'
         },
       ]
     },
@@ -435,7 +435,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'Profit',
           field: 'warehouse_shipped_profit',
           width: 120,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+          cellRenderer: ({ value }) => (value && (value > 0)) ? `$${value}` : '$0'
         },
       ]
     },
@@ -458,7 +458,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           headerName: 'Profit',
           field: 'amz_received_profit',
           width: 120,
-          cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+          cellRenderer: ({ value }) => (value && (value > 0)) ? `$${value}` : '$0'
         },
       ]
     },
