@@ -64,7 +64,7 @@ class LocationItem < ApplicationRecord
       exist_in_work_order: work_orders.present?,
       created_at: created_at,
       updated_at: updated_at,
-      po_name: pending_po.nil? ? nil : pending_po.pending_po_index.po_name,
+      po_name: pending_po.nil? ? nil : pending_po.pending_po_index.formatted_po_name,
       distro_cost: distro_cost
     }
   end
