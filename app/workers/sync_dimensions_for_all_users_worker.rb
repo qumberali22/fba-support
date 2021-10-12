@@ -11,6 +11,3 @@ class SyncDimensionsForAllUsersWorker
   end
 
 end
-
-
-

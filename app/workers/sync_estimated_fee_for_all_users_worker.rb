@@ -11,6 +11,3 @@ class SyncEstimatedFeeForAllUsersWorker
   end
 
 end
-
-
-
