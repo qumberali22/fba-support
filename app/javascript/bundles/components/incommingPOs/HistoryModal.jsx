@@ -83,7 +83,7 @@ class HistoryModal extends Component {
     const { getFieldDecorator } = form;
 
     const locat = locations && locations.map(({ pallet, row, id, warehouse_id }, index) => {
-      return <Option key={index} value={`${id}`}>{pallet}{row}</Option>
+      return <Option key={index} value={`${id}`}>{row}-{pallet}</Option>
     })
 
     const formValuesHash = form.getFieldsValue();

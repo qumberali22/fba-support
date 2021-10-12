@@ -178,6 +178,7 @@ class Grid extends React.Component {
     if (this.props.isForStoragePO) {
       this.columnApi.setColumnVisible('add_gated_to_po', false);
       this.columnApi.setColumnVisible('hold_for_pictures', false);
+      this.columnApi.setColumnVisible('status', false);
     }
   }
 

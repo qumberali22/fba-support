@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic, Checkbox } from 'antd';
+import { PageHeader, Select, Pagination, Row, Col, Button, Spin, Tooltip, Icon, Modal, Input, Card, Statistic, Checkbox, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -60,7 +60,13 @@ class IncommingPosComponent extends Component {
       headerName: 'PO Type',
       field: 'storage_status',
       width: 120,
-      cellRenderer: ({ value }) => (value === 'Storage Po' ? value : 'Po')
+      cellRendererFramework: ({ value }) => (value === 'Storage Po' ?
+        <div style={{ textAlign: 'center' }}>
+          <Tag color='#10660e'>{value}</Tag>
+        </div> :
+        <div style={{ textAlign: 'center' }}>
+          <Tag color='#126e6e'>Po</Tag>
+        </div>)
     },
     {
       headerName: 'Invoice #',
