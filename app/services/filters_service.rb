@@ -380,4 +380,16 @@ class FiltersService
     "( #{type}.#{column} #{operator} #{value})"
   end
 
+  def self.storage_fees
+    {
+      standard: {
+        jan_sep: 0.75,
+        oct_dec: 2.40
+      },
+      oversize: {
+        jan_sep: 0.48,
+        oct_dec: 1.20
+      }
+    };
+  end
 end
