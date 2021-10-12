@@ -2,7 +2,7 @@ class SyncDimensionsForAllUsersWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: false, backtrace: true, queue: :mws
+  sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform()
     User.joins(:qb_subscriptions).where(mws_key_valid: true).each do |user|

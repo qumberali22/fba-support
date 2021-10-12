@@ -214,6 +214,14 @@ when 'production'
     runner "ChargeSubscription.new.generate_workers", environment: :production
   end
 
+  every 1.day, at: '05:00 pm' do
+    runner "SyncDimensionsForAllUsersWorker.new.perform()", environment: :production
+  end
+
+  every 1.day, at: '06:00 pm' do
+    runner "SyncEstimatedFeeForAllUsersWorker.new.perform()", environment: :production
+  end
+
   every 1.day, at: '11:45 pm' do
     rake "quickbooks:stats_about_qb_charges", environment: :production
   end
