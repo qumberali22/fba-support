@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { notification } from 'antd';
+import { objectEach } from 'highcharts';
 
 export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
   let data;
@@ -107,7 +108,7 @@ export const deleteItem = (listing_sku, userId, reason) => (dispatch) => {
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination, search_term } = getState().upload;
+  const { pagination, search_term, source_type } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
@@ -119,7 +120,8 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
     params: {
       per_page: per_page || 25,
       page: page_num || 1,
-      search_term: search_term || ''
+      search_term: search_term || '',
+      source_type: source_type || ''
     }
   }).then(({ data }) => {
     if (data) {
@@ -216,8 +218,37 @@ export const getListingReport = ({ client_id }) => (dispatch) => {
   })
 }
 
+export const getSuppliers = () => (dispatch) => {
+
+  dispatch({ type: 'GETTING_SUPPLIERS_REQUEST' })
+
+  return axios({
+    method: 'get',
+    url: `${process.env.LISTER_BASE_URL}/api/supplier_platforms`
+  }).then(({ data }) => {
+    return dispatch({ type: 'GETTING_SUPPLIERS_SUCCESS', payload: { suppliers: data } })
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'Getting Suppliers',
+      description: message || error.message || 'Failed to Fetch',
+      top: 65
+    })
+
+    return dispatch({ type: 'GETTING_SUPPLIERS_FAILED' })
+  })
+}
+
 export const keywordFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
+}
+
+export const supplierFilter = (value) => (dispatch) => {
+  dispatch({ type: 'SET_SUPPLIER_FILTER', payload: { source_type: value } })
 }
 
 export const setListingToggleValue = (val) => (dispatch) => {
