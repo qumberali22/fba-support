@@ -342,7 +342,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     pending_po_indices.each do |pending_po_index|
       pending_po_index.pending_pos.each do |pending_po|  
         location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: user_id)
-        pending_po.update(distro_cost: location_items.last.distro_cost) if location_items.count > 0
+        if pending_po.vendorasin == location_items.last&.pending_po&.vendorasin
+          pending_po.update(distro_cost: location_items.last.distro_cost)
+        end
       end
     end
   end
