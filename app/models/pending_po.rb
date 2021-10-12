@@ -478,7 +478,7 @@ class PendingPo < ApplicationRecord
   end
 
   def warehouse_received_distro_cost_in_units
-    work_orders.by_new_flow.sum(&:received_cost_in_units)
+    work_orders.by_new_flow.sum(&:received_distro_cost_in_units)
   end
 
   def warehouse_pending_quantity

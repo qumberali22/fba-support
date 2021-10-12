@@ -620,15 +620,15 @@ class GenerateFileOutputService
     data_set["invoiced_cost"] = data_set["invoiced_cost"].to_f
     data_set["warehouse_received_quantity_in_units"] = pos.sum(&:warehouse_received_quantity_in_units)
     data_set["warehouse_received_cost_in_units"] = pos.sum(&:warehouse_received_cost_in_units).to_f
-    data_set["warehouse_received_profit"] = ((data_set["warehouse_received_cost_in_units"].nil? ? 0 : data_set["warehouse_received_cost_in_units"])  * data_set["warehouse_received_quantity_in_units"]) - (data_set["warehouse_received_quantity_in_units"] * (pos.sum(&:warehouse_received_distro_cost_in_units).nil? ? 0 : pos.sum(&:warehouse_received_distro_cost_in_units).to_f) ).to_f
+    data_set["warehouse_received_profit"] = ((data_set["warehouse_received_cost_in_units"].to_f  * data_set["warehouse_received_quantity_in_units"]) - (data_set["warehouse_received_quantity_in_units"] * pos.sum(&:warehouse_received_distro_cost_in_units).to_f)).round(2) 
     data_set["warehouse_pending_quantity_in_units"] = pos.sum(&:warehouse_pending_quantity_in_units)
     data_set["warehouse_pending_cost_in_units"] = pos.sum(&:warehouse_pending_cost_in_units).to_f
     data_set["shipped_to_amz_in_units"] = pos.sum(&:shipped_to_amz_in_units)
     data_set["shipped_to_amz_cost_in_units"] = pos.sum(&:shipped_to_amz_cost_in_units)
-    data_set["warehouse_shipped_profit"] = ((data_set["shipped_to_amz_in_units"].nil? ? 0 : data_set["shipped_to_amz_in_units"]) * data_set["shipped_to_amz_cost_in_units"]) - (data_set["shipped_to_amz_in_units"] * ( pos.sum(&:shipped_to_amz_distro_cost_in_units).nil? ? 0 : pos.sum(&:shipped_to_amz_distro_cost_in_units).to_f )).to_f
+    data_set["warehouse_shipped_profit"] = ((data_set["shipped_to_amz_in_units"].to_f * data_set["shipped_to_amz_cost_in_units"]) - (data_set["shipped_to_amz_in_units"] * pos.sum(&:shipped_to_amz_distro_cost_in_units).to_f )).round(2)
     data_set["amz_received_quantity_in_units"] = pos.sum(&:amz_received_quantity_in_units)
     data_set["amz_received_cost_in_units"] = pos.sum(&:amz_received_cost_in_units)
-    data_set["amz_received_profit"] = (data_set["amz_received_quantity_in_units"].to_f * data_set["amz_received_cost_in_units"]) - (data_set["amz_received_quantity_in_units"].to_f * pos.sum(&:amz_received_distro_cost_in_units)).to_f
+    data_set["amz_received_profit"] = (data_set["amz_received_quantity_in_units"].to_f * data_set["amz_received_cost_in_units"]) - (data_set["amz_received_quantity_in_units"].to_f * pos.sum(&:amz_received_distro_cost_in_units)).to_f.round(2)
   end
 
   def self.generate_shipments_export(shipments = [])
