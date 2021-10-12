@@ -38,7 +38,6 @@ class RefreshFessService
           end
         end
         Vendorasin.import(columns, vendorasins_records, on_duplicate_key_update: [:commissionpct, :commissiionfee, :variableclosingfee, :fbafee, :last_refresh_date_for_fees])
-        puts "Vendorasins Update Successfully!!!!!!!!!!!!"
       end
     rescue => e
       retries += 1

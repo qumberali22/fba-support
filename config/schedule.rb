@@ -215,11 +215,11 @@ when 'production'
   end
 
   every 1.day, at: '05:00 pm' do
-    runner "SyncDimensionsForAllUsersWorker.new.perform()", environment: :production
+    runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
   end
 
   every 1.day, at: '06:00 pm' do
-    runner "SyncEstimatedFeeForAllUsersWorker.new.perform()", environment: :production
+    runner "SyncEstimatedFeeForAllUsersService.new.sync_dimensions", environment: :production
   end
 
   every 1.day, at: '11:45 pm' do
