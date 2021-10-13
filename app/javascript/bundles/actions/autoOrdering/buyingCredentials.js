@@ -44,9 +44,12 @@ export const addCredential = (values) => (dispatch, getState) => {
       return dispatch({ type: 'ADDING_BUYING_CREDENTIALS_SUCCESS' })
     }
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     notification.error({
       message: 'Adding Buying Credential FAILED',
-      description: error.message || 'Adding Buying Credential Failed',
+      description: message || 'Adding Buying Credential Failed',
       top: 65
     })
     dispatch({ type: 'ADDING_BUYING_CREDENTIALS_FALSE' })

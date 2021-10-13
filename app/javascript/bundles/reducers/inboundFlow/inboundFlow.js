@@ -26,7 +26,8 @@ const initialState = {
     locations: [],
     fetchingNewLocation: false,
     fetchingNewStorage: false
-  }
+  },
+  usersForInternalStorage: []
 };
 
 const inboundFlow = (state = initialState, action) => {
@@ -45,18 +46,21 @@ const inboundFlow = (state = initialState, action) => {
       }
     }
 
-    case 'GET_USERS_FOR_RECEIVING_REQUEST': {
+    case 'GET_USERS_FOR_RECEIVING_REQUEST': 
+    case 'GET_USERS_FOR_INTERNAL_STORAGE_REQUEST': {
       return {
         ...state
       };
     }
-    case 'GET_USERS_FOR_RECEIVING_SUCCESS': {
+    case 'GET_USERS_FOR_RECEIVING_SUCCESS': 
+    case 'GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'GET_USERS_FOR_RECEIVING_FAILED': {
+    case 'GET_USERS_FOR_RECEIVING_FAILED': 
+    case 'GET_USERS_FOR_INTERNAL_STORAGE_FAILED': {
       return {
         ...state
       };

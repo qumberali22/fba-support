@@ -9,6 +9,7 @@ import moment from 'moment';
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
+import CheckCircleOutlineIcon from '@material-ui/icons/CheckCircleOutline';
 import InfoIcon from '@material-ui/icons/Info';
 import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
 import TrendingUpIcon from '@material-ui/icons/TrendingUp';
@@ -61,7 +62,23 @@ class OrdersGrid extends React.Component {
       isVAModalVisible: false,
     })
   }
-
+  setNotes = (params) => {
+    let isValueChanged = false;
+    const { newValue, oldValue } = params;
+    const { updateOrderItem, getOrders } = this.props;
+    const { id } = params.data;
+    if (newValue != oldValue) {
+      if (newValue) {
+        isValueChanged = true;
+        updateOrderItem({id, notes: newValue}).then(() => {
+          getOrders();
+        });
+        return isValueChanged;
+       }
+       return isValueChanged;
+    }
+    return isValueChanged;
+  };
   showVAModal = (data) => {
     const { activeTab } = this.state;
     let modalData = data;
@@ -85,6 +102,20 @@ class OrdersGrid extends React.Component {
       isVAModalVisible: true,
     })
   }
+  handleOrderAdjustedCard = (id) => {
+    const { updateOrderItem, getOrders } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to Adjust this Order?',
+      onOk() {
+        updateOrderItem({ id, adjusted: true }).then(() => {
+          getOrders();
+        });
+      },
+      onCancel() {},
+    });
+  }
   showOrderItemInfo = (data) => {
     this.setState({
       activeType: "Info",
@@ -100,6 +131,9 @@ class OrdersGrid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+    if (this.state.activeTab !== 'All' ) {
+      this.columnApi.setColumnVisible('notes', false);
+    }
   }
 
   defaultColDef = {
@@ -126,10 +160,24 @@ class OrdersGrid extends React.Component {
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'OrderId',
+      headerName: 'PurchaseOrderId',
       field: 'order.marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },{
+      headerName: 'CustomerOrderId',
+      field: 'order.marketplaceCustomerOrderId',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Amazon OrderId',
+      width: 200,
+      cellRendererFramework: (params) => {
+        const { supplierOrder } = params.data;
+        return (
+          <span>{ supplierOrder && supplierOrder.amazonOrderId || 'N/A' }</span>
+        )
+      }
     }, {
       headerName: 'Type',
       field: 'order.shipNode',
@@ -160,6 +208,15 @@ class OrdersGrid extends React.Component {
       field: 'price',
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    }, {
+      headerName: 'Price After Walmart Fees',
+      width: 200,
+      cellRendererFramework: (params) => {
+        const { price, tax, shipping } = params.data;
+        return (
+          <span>{ this.formatAmount(price + tax + shipping) }</span>
+        )
+      }
     }, {
       headerName: 'Ship To',
       children: [{
@@ -251,8 +308,35 @@ class OrdersGrid extends React.Component {
             </div>
             )
           }
+        },{
+          headerName: 'Adjusted',
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { adjusted } = params.data;
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {(adjusted) ? 'Yes' : 'No'}
+            </div>
+            )
+          }
         },
       ]
+    }, {
+      headerName: "Notes",
+      field: "notes",
+      width: 140,
+      editable: true,
+      pinned: 'right',
+      valueSetter: this.setNotes,
+      cellRendererFramework: (params) => {
+        const { notes } = params.data;
+        return (
+          <div>
+            {notes}
+            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+          </div>
+        );
+      },
     },
     {
       headerName: 'Profit',
@@ -290,6 +374,17 @@ class OrdersGrid extends React.Component {
                   <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
           </Tooltip>
+          {this.state.activeTab === "All" &&
+            <Tooltip title='Mark Adjusted'>
+                <Button
+                    style={{ width:35, marginRight: '15px' }}
+                    size='small'
+                    onClick={() => this.handleOrderAdjustedCard(data.id)}
+                    >
+                    <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
+          }
           {/* {this.state.activeTab === "Processed" && */}
             <Tooltip title='Order Item Info'>
               <Button
@@ -312,15 +407,17 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
-          <Tooltip title='Generate Proxy Tracking'>
+          {this.state.activeTab === "All" &&
+            <Tooltip title='Generate Proxy Tracking'>
               <Button
-                  style={{ width:35 }}
-                  size='small'
-                  onClick={() => this.showTrackingInfoModal(data.orderId)}
-                  >
-                  <TrendingUpIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                style={{ width:35 }}
+                size='small'
+                onClick={() => this.showTrackingInfoModal(data.orderId)}
+                >
+                <TrendingUpIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
             </Tooltip>
+          }
         </div>
         )
       }
@@ -502,7 +599,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="Order Id/Title/SKU">
+                <Tooltip title="Amazon OrderId / Walmart OrderId / Title / SKU">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

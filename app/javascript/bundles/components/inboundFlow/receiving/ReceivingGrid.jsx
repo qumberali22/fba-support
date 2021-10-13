@@ -826,7 +826,9 @@ class Grid extends React.Component {
       getLocations,
       internalStorage,
       addIntoInternalStorage,
-      getReceivings
+      getReceivings,
+      getUsersForInternalStorage,
+      usersForInternalStorage
     } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
@@ -1021,7 +1023,6 @@ class Grid extends React.Component {
         <InternalStorageModal
           isVisible={isInternalStorageModalOpen}
           onClose={() => this.setState({ isInternalStorageModalOpen: false })}
-          users={users}
           onChangeUser={(userId) => {
             getVendors({ userId });
             getLocations({ userId });
@@ -1040,6 +1041,8 @@ class Grid extends React.Component {
               this.setState({ isInternalStorageModalOpen: false });
             });
           }}
+          getUsersForInternalStorage={getUsersForInternalStorage}
+          usersForInternalStorage={usersForInternalStorage}
         />
         <DimensionModal {...this.props} {...this.state} onCancel={this.closeDimensionModel} rerender={() => getReceivings()} />
       </div>

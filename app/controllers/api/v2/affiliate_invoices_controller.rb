@@ -5,8 +5,12 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
 
   def index
     if current_user.admin? || current_user.is_affiliate_manager?
-      manager_id = current_user.is_affiliate_manager? ? current_user.id : params[:manager_id]
-      affiliate_invoices = AffiliateInvoice.joins(:user).where(users: {affiliate_manager_id: manager_id})
+      manager = current_user.is_affiliate_manager? ? current_user : User.find_by(id: params[:manager_id])
+      affiliate_invoices = if manager.is_owner?
+                              AffiliateInvoice.joins(:user).where(users: {affiliate_manager_id: manager.id})
+                           else
+                              AffiliateInvoice.joins(:user).where("users.affiliate_manager_id = ? OR user_id = ? ", manager.id, manager.id)
+                           end
       affiliate_invoices = affiliate_invoices.where(@query)
       total_records = affiliate_invoices.count
       affiliate_invoices = affiliate_invoices.page(params[:page] || 1).per(params[:per_page] || 10)

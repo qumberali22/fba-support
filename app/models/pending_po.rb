@@ -258,6 +258,7 @@ class PendingPo < ApplicationRecord
             stranded: vendoritem.try(:seller_sku).stranded,
             fnsku: vendoritem.try(:seller_sku).fnsku,
             prepinstruction: vendoritem.try(:seller_sku).prepinstruction,
+            item_condition: vendoritem.try(:seller_sku).item_condition,
             user_id: vendoritem.try(:seller_sku).user_id,
             user: {full_name: vendoritem.try(:seller_sku).try(:user).try(:full_name) }
           }

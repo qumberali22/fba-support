@@ -547,19 +547,20 @@ class Grid extends React.Component {
               )
             ]}>
             <TabPane tab="Amazon" key="1">
-              <div style={{ height: 'calc(100vh - 256px)' }}>
-                {isProductsRendered ? <ProductListingContainer {...this.props} /> :
+              <div id="something_else" style={{ height: `${isProductsRendered ? '100%' : 'calc(100% - 40px)'}` }}>
+                {isProductsRendered ? <ProductListingContainer {...this.props} isProductsRendered={this.state.isProductsRendered} /> :
                   <ProductGrid
                     {...this.props}
                     {...this.state}
                     ref={(ref) => this.InventoryGrid = ref}
                     onSendToPo={() => this.setState({ isModalVisible: true })}
-                  />}
+                  />
+                }
 
               </div>
             </TabPane>
             <TabPane tab="Local" key="2">
-              <div style={{ height: `calc(100vh - ${!isProductsRendered ? 257 : 115}px)`, margin: '-16px 20px 2px 20px' }}>
+              <div style={{ height: `calc(100% - 40px)`, margin: '-16px 20px 2px 20px' }}>
                 {
                   currentUser?.is_warehouse_owner_admin
                     ? <MasterInternalStorage />

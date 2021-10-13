@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import { Modal, Select, InputNumber, Input, Form, Button, Tooltip } from 'antd';
 
 import { ASIN, UPC } from '../../../../utils/regex';
@@ -34,7 +34,6 @@ const validateIdentity = (rule, value, callback) => {
 const InternalStorageModal = ({
   isVisible,
   onClose,
-  users = [],
   vendors = [],
   locations = [],
   form,
@@ -52,16 +51,23 @@ const InternalStorageModal = ({
   userProps = {},
   sellableProps = {},
   unsellableProps = {},
+  getUsersForInternalStorage,
+  usersForInternalStorage,
   ...rest
 }) => {
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
+  useEffect(() => {
+    if (isVisible) {
+      getUsersForInternalStorage();
+    }
+  }, [isVisible])
 
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
   const { sellable, unsellable, vendor, user, identity, location } = initialValues;
 
   const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
-  const usersList = users.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
+  const usersList = usersForInternalStorage.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
   const vendorList = vendors.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>);
 
   const handleSubmitNewStorage = () => {
@@ -129,6 +135,7 @@ const InternalStorageModal = ({
                 getPopupContainer={trigger => trigger.parentNode}
               >
                 {usersList}
+                {/* {[]} */}
               </Select>
             )}
           </Form.Item>

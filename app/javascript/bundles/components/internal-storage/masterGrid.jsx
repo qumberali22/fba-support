@@ -964,6 +964,8 @@ class Grid extends React.Component {
               getStorageLocationsItems();
             });
           }}
+          {...this.props}
+          {...this.state}
         />
 
         <AddToWorkOrderModal

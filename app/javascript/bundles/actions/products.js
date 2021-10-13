@@ -79,7 +79,6 @@ export const fetchVendorNames = (inventoryOf, for_inventory = false) => (dispatc
   });
 };
 
-
 export const updateProductInformation = (sellerSkuId, productInformation) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_PRODUCT_INFO_REQUEST' });
   let { cost, min_price, max_price, pack_count } = productInformation;
@@ -193,12 +192,12 @@ export const getAggregateDataForProducts = (inventoryOf) => (dispatch, getState)
   });
 };
 
-export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageNumber } });
+export const setInventoryProdPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_INVENTORY_PRODUCTS', payload: { pageNumber } });
 }
 
-export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageSize } });
+export const setInventoryProdPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_INVENTORY_PRODUCTS', payload: { pageSize } });
 }
 
 export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {

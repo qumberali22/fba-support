@@ -143,6 +143,24 @@ const reducer = (state = initialState, action) => {
         }
       }
     }
+    case 'UPDATING_ORDER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'UPDATING_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'UPDATING_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

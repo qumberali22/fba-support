@@ -28,7 +28,8 @@ class GenerateAffiliateInvoicesWorker
      end
 
     affiliate_managers.each do |manager|
-      manager.affiliates.each do |affiliate|
+      affiliates = manager.affiliates.to_a << manager if manager.mws_key_valid
+      affiliates.each do |affiliate|
       pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
       shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum(:shipping_handling_fee)
       sales_data = affiliate.sales_data(date.beginning_of_month, date.end_of_month)

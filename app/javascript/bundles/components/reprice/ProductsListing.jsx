@@ -563,11 +563,14 @@ class Products extends React.Component {
     }
   }
 
-  handleKeywordFilterChange = (key) => {
-    this.props.setProductsKeywordFilter(key);
+  handleKeywordFilterChange = _.debounce(({target: {value}}) => {
+    
+    this.props.setProductsKeywordFilter(value);
     this.props.setProductsPageNumber(1);
     this.props.getRepricerProducts();
-  }
+  }, 500)
+
+
 
   handleStrategyFilter = (key) => {
     this.props.setStrategyFilter(key);
@@ -734,20 +737,22 @@ class Products extends React.Component {
                     style={{ borderRadius: '8px' }}
                     placeholder='Search'
                     style={{ width: '130px' }}
-                    onChange={(e) => this.handleKeywordFilterChange(e.target.value)}
+                    onChange={(e) => {
+                      e.persist();
+                      this.handleKeywordFilterChange(e)}}
                   />
                 </Col>
                 <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right' } : { display: 'none' }}>
                   <Button key='btn1' onClick={() => this.assignStrategyToSelectedProducts()}>
                     Assign Strategy
-                </Button>
+                  </Button>
                 </Col>
               </Row>
             ]}
           />
-          <div id='nested-spin' style={{ height: `calc(100% + ${((this.props.Products.selectedItems.length) !== 0 ? 208 : 169) + this.state.isAlertClose}px)` }}>
+          <div id='nested-spin' style={{ height: `${this.props.isProductsRendered ? 'calc(100% - 73px)' : 'calc(100% - 25px)'}` }}>
             <Spin tip='Loading...' spinning={fetching}>
-              <div className='ag-theme-balham' style={{ height: 'calc(100% + 186px)', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
+              <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px', paddingRight: '15px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -773,7 +778,7 @@ class Products extends React.Component {
               </div>
             </Spin>
           </div>
-          <div style={{ marginTop: '23px', height: '37px' }}>
+          <div style={{ marginTop: `${this.props.isProductsRendered ? '-17px' : '2px'}` }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination

@@ -25,11 +25,11 @@ const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryD
   for (let i = 0; i <= numberOfLabels; i++) {
     if (i > 9 && i < 19 && circle == 1) {
       x += 200;
-      y = 30
+      y = 34
       circle = 2;
     } else if (i >= 20 && i < 29 && circle == 2) {
       x += 200;
-      y = 30
+      y = 34
       circle = 3
     }
 
