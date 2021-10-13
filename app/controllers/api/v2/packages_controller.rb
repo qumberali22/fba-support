@@ -13,7 +13,6 @@ class Api::V2::PackagesController < ActionController::API
   def update_params
     params[:package] = JSON.parse(params[:package]) rescue params[:package]
     params.require(:package).permit(
-      :transport_content_id,
       :dimenstion_unit,
       :length,
       :width,
