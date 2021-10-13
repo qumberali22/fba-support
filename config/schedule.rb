@@ -214,11 +214,11 @@ when 'production'
     runner "ChargeSubscription.new.generate_workers", environment: :production
   end
 
-  every 1.day, at: '05:00 pm' do
+  every 1.day, at: '12:00 am' do
     runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
   end
 
-  every 1.day, at: '06:00 pm' do
+  every 1.day, at: '12:00 am' do
     runner "SyncEstimatedFeeForAllUsersService.new.sync_dimensions", environment: :production
   end
 
