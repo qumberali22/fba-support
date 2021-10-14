@@ -219,7 +219,7 @@ when 'production'
   end
 
   every 1.day, at: '12:00 am' do
-    runner "SyncEstimatedFeeForAllUsersService.new.sync_dimensions", environment: :production
+    runner "SyncEstimatedFeeForAllUsersService.new.sync_fees", environment: :production
   end
 
   every 1.day, at: '11:45 pm' do
