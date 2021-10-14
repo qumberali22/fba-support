@@ -342,10 +342,10 @@ class PendingPo < ApplicationRecord
   end
 
   def available_quantity
-    user_id = pending_po_index.distro_user_id == 5 ? 8 : pending_po_index.distro_user_id
-
-    location_items_join_storeditem_vendorasin = LocationItem.joins(storeditem: :vendorasin)
-    location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?
+    current_user_for_method = pending_po_index.vendor.user
+    user_id = current_user_for_method.id == 5 ? 8 : current_user_for_method.id
+    location_items_join_storeditem_vendorasin = current_user_for_method.location_items.joins(storeditem: :vendorasin)
+    location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0)
     return 0 if location_items.blank?
 
     location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0)
