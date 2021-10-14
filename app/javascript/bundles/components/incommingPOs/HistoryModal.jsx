@@ -177,18 +177,18 @@ class HistoryModal extends Component {
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <div style={{ width: '50%', marginLeft: '0.5rem' }}>
                   <Input
-                    addonBefore="Pallet"
-                    value={locationPallet}
-                    width="100%"
-                    onChange={(e) => this.locationAddHandler(e, 'locationPallet')}
-                  />
-                </div>
-                <div style={{ width: '50%', marginLeft: '0.5rem' }}>
-                  <Input
                     addonBefore="Row"
                     width="100%"
                     value={locationRow}
                     onChange={(e) => this.locationAddHandler(e, 'locationRow')}
+                  />
+                </div>
+                <div style={{ width: '50%', marginLeft: '0.5rem' }}>
+                  <Input
+                    addonBefore="Pallet"
+                    value={locationPallet}
+                    width="100%"
+                    onChange={(e) => this.locationAddHandler(e, 'locationPallet')}
                   />
                 </div>
               </div>

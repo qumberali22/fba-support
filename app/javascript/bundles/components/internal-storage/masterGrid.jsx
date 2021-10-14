@@ -225,7 +225,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         const { pallet, row } = value || {};
         if (pallet && row) {
-          return `${row}${pallet}`;
+          return `${row}-${pallet}`;
         }
         return 'N/A';
       }
@@ -775,7 +775,7 @@ class Grid extends React.Component {
 
     if (locations && locations.length) {
       locationsList = locations.map(({ id, pallet, row }) => {
-        return <Option key={id}>{`${row}${pallet}`}</Option>;
+        return <Option key={id}>{`${row}-${pallet}`}</Option>;
       });
     }
     if (users && users.length) {
