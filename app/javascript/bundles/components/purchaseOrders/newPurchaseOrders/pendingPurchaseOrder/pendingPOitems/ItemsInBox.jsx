@@ -164,24 +164,37 @@ class ItemsInBox extends Component {
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    sortable: false
+    sortable: false,
+    deleteBoxItemId: ''
   }
 
   deleteHandler = (id, item_id) => {
-    const { deleteBoxContent, getAllBoxes, getBoxById, setBoxId, shipmentItemId, getShipmentItems, clearData } = this.props;
 
-    deleteBoxContent(id, item_id ? item_id : null).then(() => {
-      getShipmentItems({ id: shipmentItemId });
-      getAllBoxes(shipmentItemId).then((res) => {
-        const { payload } = res || {};
-        const { boxes } = payload || {};
-        if (boxes.length > 0) {
-          setBoxId(boxes[0]?.id);
-          getBoxById();
-        } else {
-          clearData()
-        }
+    const promiseForSettingState = new Promise((resolve, resject) => {
+      this.setState({ deleteBoxItemId: id });
+      resolve('done')
+    })
+
+    promiseForSettingState.then(() => {
+
+      const { deleteBoxContent, getAllBoxes, getBoxById, setBoxId, shipmentItemId, getShipmentItems, clearData } = this.props;
+
+      deleteBoxContent(id, item_id ? item_id : null).then(() => {
+
+        getShipmentItems({ id: shipmentItemId });
+        getAllBoxes(shipmentItemId).then((res) => {
+          const { payload } = res || {};
+          const { boxes } = payload || {};
+          this.setState({ deleteBoxItemId: '' })
+          if (boxes.length > 0) {
+            setBoxId(boxes[0]?.id);
+            getBoxById();
+          } else {
+            clearData()
+          }
+        })
       })
+
     })
   }
 
