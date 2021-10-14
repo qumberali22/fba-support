@@ -854,60 +854,61 @@ class SalesAnalysis extends React.Component {
       },
       {
         name: 'Sale',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Cost Price',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Amazon',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Promotions',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Others',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Miscellaneous Charges',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Prep Fee',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Gross Profit',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Net Profit',
-        total: 0,
-        by_fba: 0,
-        by_fbm: 0
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
     ];
 
+    const { current_marketPlace_filter } = this.state;
     Object.entries(combined_data).forEach(([key, value]) => {
 
       switch (key) {
@@ -921,6 +922,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -934,6 +938,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -947,6 +954,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -960,6 +970,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value * -1)
           } else {
             something.total = this.formatAmount(value * -1)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value * -1)
+            }
           }
           break;
         }
@@ -973,6 +986,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value * -1)
           } else {
             something.total = this.formatAmount(value * -1)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value * -1)
+            }
           }
           break;
         }
@@ -986,6 +1002,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -999,6 +1018,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -1012,6 +1034,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -1025,6 +1050,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -1038,6 +1066,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = value
           } else {
             something.total = value
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = value
+            }
           }
           break;
         }
