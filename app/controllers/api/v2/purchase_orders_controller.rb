@@ -351,7 +351,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:po_names]].any?(&:blank?)
-    pending_po_indices = (PendingPoIndex.where(po_code: params[:po_names], storage_status: nil).or(PendingPoIndex.where(po_name: params[:po_names], storage_status: nil)))
+    pending_po_indices = (current_user.pending_po_indices.where(po_code: params[:po_names], storage_status: nil).or(current_user.pending_po_indices.where(po_name: params[:po_names], storage_status: nil)))
     ((render json: {success: false, message: 'PO Not Found !'}, status: 404);return) if pending_po_indices.blank?
     # pending_po_indices.each do |ppoi|
     #   next if ppoi.order_id == params[:order_id]
