@@ -345,7 +345,7 @@ class PendingPo < ApplicationRecord
     user_id = pending_po_index.distro_user_id == 5 ? 8 : pending_po_index.distro_user_id
 
     location_items_join_storeditem_vendorasin = LocationItem.joins(storeditem: :vendorasin)
-    location_items = location_items_join_storeditem_vendorasin.where(user_id: 2289, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?
+    location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?
     return 0 if location_items.blank?
 
     location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0)
