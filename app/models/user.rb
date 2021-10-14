@@ -767,11 +767,13 @@ class User < ApplicationRecord
         self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token_was&.include?("error")
       else
         begin
-          payload = { set: {
-              'mws.sellerId': seller_id,
-              'mws.authToken': mws_access_token }
+          payload = {
+            "id": id,
+            "sellerId": seller_id,
+            "mwsAuthToken": mws_access_token
+
           }
-          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}}local/user/#{id}", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
         rescue => e
           puts e
         end
