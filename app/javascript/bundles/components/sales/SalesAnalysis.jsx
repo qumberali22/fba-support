@@ -393,12 +393,14 @@ class SalesAnalysis extends React.Component {
       field: 'amazonCost',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Amazon Fees',
       field: 'amazonFees',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Seller SKU',
@@ -411,12 +413,14 @@ class SalesAnalysis extends React.Component {
       field: 'amazonTax',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Cost',
       field: 'cost',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Date',
@@ -432,18 +436,21 @@ class SalesAnalysis extends React.Component {
       field: 'fees',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Profit',
       field: 'profit',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Sale',
       field: 'sale',
       width: 130,
       sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Sold',
@@ -455,7 +462,8 @@ class SalesAnalysis extends React.Component {
       headerName: 'Tax',
       field: 'tax',
       width: 130,
-      sortable: false
+      sortable: false,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     }
   ];
 
