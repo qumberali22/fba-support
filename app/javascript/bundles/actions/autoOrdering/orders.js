@@ -243,7 +243,6 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
     const { response } = error || {};
     const { data } = response || {};
     const { message } = data || {};
-    
     notification.error({
       message: 'Updating Order FAILED',
       description: message || 'Updating Order Failed',

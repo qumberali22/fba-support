@@ -1,0 +1,342 @@
+import React from 'react';
+import { Input, Space } from 'antd';
+import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { round } from 'lodash'
+import moment from 'moment';
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus';
+import LabelIcon from '@material-ui/icons/Label';
+import CancelIcon from '@material-ui/icons/Cancel';
+import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
+const { Option } = Select;
+const { confirm } = Modal;
+const { TabPane } = Tabs;
+message.config({ top: 60 });
+const { RangePicker } = DatePicker;
+const url = new URL(window.location.href);
+const tab = url.searchParams.get('tab');
+class OrdersGrid extends React.Component {
+  state = {
+    activeOrder: null
+  }
+  componentDidMount() {
+    const { getOrders, resetFilters, addToFilters } = this.props || {};
+    resetFilters();
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: 'All'
+    }
+    addToFilters(data);
+    getOrders();
+  }
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  defaultColDef = {
+    resizable: true
+  }
+
+  generateLabel = (data) => {
+    const { getOrders, generateLabel } = this.props;
+    // console.log('data ', data );
+    const { labelUrl,order: {warehouseId }} = data;
+    // console.log('labelUrl ', labelUrl);
+    // console.log('warehouseId ', warehouseId);
+    if(labelUrl){
+      window.open(labelUrl);
+    }else{
+      confirm({
+        okText: 'Yes',
+        cancelText: 'Cancel',
+        title: 'Are you sure you want to Generate Label?',
+        onOk() {
+          generateLabel(data);
+        },
+        onCancel() {},
+      });
+    }
+  }
+
+  columnDefinitions = [
+    {
+      headerName: 'Title',
+      field: 'title',
+      width: 200,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'SKU',
+      field: 'sku',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'PurchaseOrderId',
+      field: 'order.marketplaceOrderId',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },{
+      headerName: 'CustomerOrderId',
+      field: 'order.marketplaceCustomerOrderId',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Status',
+      field: 'status',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Quantity',
+      field: 'quantity',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Ship To',
+      children: [{
+        headerName: 'Name',
+        field: 'order.sourceOrderAddress.name',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 1',
+        field: 'order.sourceOrderAddress.address1',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 2',
+        field: 'order.sourceOrderAddress.address2',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Zip Code',
+        field: 'order.sourceOrderAddress.postalCode',
+        width: 80,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'City',
+        field: 'order.sourceOrderAddress.city',
+        width: 90,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'State',
+        field: 'order.sourceOrderAddress.state',
+        width: 70,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }]
+    }, {
+      headerName: 'Date',
+      children: [
+        {
+          headerName: 'Purchase',
+          field: 'order.orderDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Estimated Delivery',
+          field: 'order.estimatedDeliveryDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Expected Ship',
+          field: 'order.estimatedShipDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+        }
+      ]
+    }, {
+      headerName: 'Carrier',
+      width: 100,
+      cellRendererFramework: (params) => {
+        // const { labelUrl } = params.data;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {/* {labelUrl} */}
+        </div>
+        )
+      }
+    }, {
+      headerName: 'Tracking Id',
+      width: 100,
+      cellRendererFramework: (params) => {
+        // const { labelUrl } = params.data;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {/* {labelUrl} */}
+        </div>
+        )
+      }
+    }, {
+      headerName: 'Label Url',
+      width: 100,
+      cellRendererFramework: (params) => {
+        const { labelUrl } = params.data;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {labelUrl}
+        </div>
+        )
+      }
+    }, {
+      headerName: 'Actions',
+      width: 160,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
+          <Tooltip title='Generate Label'>
+              <Button
+                  style={{ width:35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.generateLabel(data)}
+                  >
+                  <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+          </Tooltip>
+            <Tooltip title='Void Label'>
+                <Button
+                    style={{ width:35, marginRight: '15px' }}
+                    size='small'
+                    onClick={() => this.handleOrderAdjustedCard(data.id)}
+                    >
+                    <CancelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
+        </div>
+        )
+      }
+    }
+  ]
+
+  onPageSizeChange = (current, per_page) => {
+    const { setPerPage, getOrders } = this.props;
+    setPerPage(per_page);
+    getOrders();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { setPageNum, getOrders } = this.props;
+    setPageNum(pageNumber);
+    getOrders();
+  }
+
+  refreshGrid = () => {
+    const { getOrders, setPageNum } = this.props || {};
+    setPageNum(1);
+    getOrders();
+  }
+
+  searchOrder = _.debounce(function (event) {
+    const { getOrders, addToFilters } = this.props || {};
+    const searchText = event.target.value;
+    const data = {
+      field: "searchText",
+      operator: "contains",
+      value: searchText
+    }
+    addToFilters(data);
+    getOrders();
+  }, 500);
+
+  resetFilters = () => {
+    const { resetFilters, getOrders } = this.props || {};
+    resetFilters();
+    getOrders();
+  }
+  
+  ordersGrid = () => {
+    const { ordersFulfillment } = this.props;
+    const { pagination, total, fulfillments, fetching } = ordersFulfillment;
+    const { per_page, page_num } = pagination || {};
+    return (
+      <>
+       <Spin spinning={fetching}>
+          <div className="ag-theme-balham" style={{ height: 'calc(100% - 50px - 32px)', padding: '10px', paddingTop: 0 }}>
+            <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
+              <div style={{ height: '100%', margin: '0px 0px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  deltaRowDataMode={false}
+                  animateRows={false}
+                  defaultColDef={this.defaultColDef}
+                  columnDefs={this.columnDefinitions}
+                  rowData={fulfillments}
+                  rowHeight={30}
+                  enableCellTextSelection={true}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                />
+              </div>
+            </Spin>
+          </div>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={page_num}
+                  defaultPageSize={per_page ? per_page : 25}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </Spin>
+      </>
+    )
+  }
+
+  render() {
+    const { getOrders } = this.props;
+    const { activeOrder } = this.state;
+    
+    return (
+      <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Row>
+            <Input
+              suffix={
+                <Tooltip title="Amazon OrderId / Walmart OrderId / Title / SKU">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              ref={el => this.searchInput = el}
+              key="2"
+              onChange={(e) => {
+                e.persist();
+                this.searchOrder(e);
+              }}
+              placeholder="Search Order"
+              style={{ width: 200, marginLeft: 5 }}
+            />
+          </Row>
+        </div>
+        {
+            this.ordersGrid()
+        }
+        
+      </div>
+    );
+  }
+}
+
+export default OrdersGrid;

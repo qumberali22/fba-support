@@ -132,6 +132,12 @@
                         <%= link_to 'Invoices', react_purchase_orders_invoices_path %>
                     </li>
                     <% end %>
+
+                    <% if current_user.is_owner_warehouse %>
+                        <li class="<%= 'active' if controller?('react/orders_fulfillment') && action?('index') %>">
+                            <%= link_to 'Order Fulfillment', react_orders_fulfillment_path %>
+                        </li>
+                    <% end %>
                 </ul>
             </li>
 

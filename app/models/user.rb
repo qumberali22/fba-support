@@ -852,6 +852,10 @@ class User < ApplicationRecord
     end
   end
 
+  def is_owner_warehouse
+    company&.addresses&.find_by(owner_address: true)
+  end
+
   def work_orders_recieved_between(start_date, end_date)
     work_orders.where(created_at: (start_date.beginning_of_day)..(end_date.end_of_day))
   end
