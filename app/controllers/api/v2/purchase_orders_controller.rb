@@ -319,8 +319,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         end
       end
 
-      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC")
-      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id).where("vendorasins.asin = ?", pending_po&.vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") if location_items.blank?
+      location_items = current_user.location_items.joins(:storeditem).where(user_id: current_user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") unless pending_po.vendorsku.blank?
+      location_items = current_user.location_items.joins(:storeditem).where(user_id: current_user.id, vendoritems: { asin: pending_po&.vendoritem&.asin}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") if location_items.blank?
       next if location_items.blank?
 
       location_items.each do |location_item|
