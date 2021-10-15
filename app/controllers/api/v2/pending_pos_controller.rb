@@ -454,7 +454,7 @@ class Api::V2::PendingPosController < ActionController::API
       if current_user.worker_of_affiliate?
         current_user.warehouse_manager.pending_pos_for_work_orders
       else
-        PendingPo.where(pending_po_index_id: current_user.pending_po_indices.where(storage_status: nil).ids).joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
+        current_user.warehouse_manager.pending_pos.normal_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
       end
     else
       current_user.pending_pos_for_work_orders

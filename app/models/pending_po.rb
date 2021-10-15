@@ -105,7 +105,7 @@ class PendingPo < ApplicationRecord
 
   scope :search_fnsku, ->(fnsku) {joins(vendoritem: :seller_sku).where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
-  scope :normal_pos, -> { where(pending_po_index_id: PendingPoIndex.where(storage_status: nil).ids) }
+  scope :normal_pos, -> { joins(:pending_po_index).where(pending_po_indices: {storage_status: nil}) }
 
   scope :search_all, -> (vendor, name) { joins(vendoritem: :seller_sku).joins("INNER JOIN vendors on vendors.id = vendoritems.vendor_id").where("vendors.name LIKE ?", "%#{vendor}%").where('vendoritems.vendortitle LIKE ?', "%#{name}%") }
 
