@@ -15,6 +15,7 @@ import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
 import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
+import VerifyMatchForm from './VerifyMatchForm';
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -30,11 +31,13 @@ class OrdersGrid extends React.Component {
     fileData: [],
     columnOptions: [],
     isVAModalVisible: false,
+    isVerifyMatchVisible: false,
     activeOrder: null,
     activeTab: tab == "verify_match" ? "Verify Match" : tab == "fulfilled" ? "Processed" : tab == "issues" ? "Issue" : "All",
     activeType: "Tab",
     isVerifyMatchModalVisible: false,
     isTrackingInfoModalVisible: false,
+    sourceType: "Amazon",
     activeMatchId: null,
     activeTrackingOrderId: null
   }
@@ -60,6 +63,17 @@ class OrdersGrid extends React.Component {
     this.setState({
       activeOrder: null,
       isVAModalVisible: false,
+    })
+  }
+  closeVerifyModal = () => {
+    this.setState({
+      activeOrder: null,
+      isVerifyMatchVisible: false,
+    })
+  }
+  changeSourceType = (value) => {
+    this.setState({
+      sourceType: value,
     })
   }
   setNotes = (params) => {
@@ -101,6 +115,14 @@ class OrdersGrid extends React.Component {
       activeOrder: modalData ,
       isVAModalVisible: true,
     })
+  }
+  showVerifyModal = (id) => {
+    const { getOrderItemInfo } = this.props;
+    getOrderItemInfo(id);
+    this.setState({
+      isVerifyMatchVisible: true,
+      activeMatchId: id
+    });
   }
   handleOrderAdjustedCard = (id) => {
     const { updateOrderItem, getOrders } = this.props;
@@ -401,7 +423,7 @@ class OrdersGrid extends React.Component {
               <Button
                   style={{ width:35 }}
                   size='small'
-                  onClick={() => this.showVerifyMatchModal(data.id)}
+                  onClick={() => this.showVerifyModal(data.id)}
                   >
                   <VerifiedUserIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
@@ -578,9 +600,9 @@ class OrdersGrid extends React.Component {
   };
   handleVerifyMatch = () => {
     const { verifyMatch, getOrders, orders: { infoData } } = this.props;
-    const { activeMatchId } = this.state;
-    this.setState({isVerifyMatchModalVisible : false, });
-    verifyMatch(activeMatchId, infoData.asin).then(() => {
+    const { activeMatchId, sourceType } = this.state;
+    this.setState({isVerifyMatchVisible : false });
+    verifyMatch(activeMatchId, sourceType, infoData.asin).then(() => {
       getOrders();
     });
   };
@@ -592,7 +614,7 @@ class OrdersGrid extends React.Component {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible, isTrackingInfoModalVisible } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible, isTrackingInfoModalVisible, isVerifyMatchVisible, sourceType } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -828,6 +850,16 @@ class OrdersGrid extends React.Component {
          getOrders={getOrders}
          activeTab={activeTab}
          activeOrder={activeOrder}
+        />
+        <VerifyMatchForm
+         isVerifyMatchVisible={isVerifyMatchVisible}
+         fetching={fetching}
+         sourceType={sourceType}
+         closeVerifyModal={this.closeVerifyModal}
+         handleVerifyMatch={this.handleVerifyMatch}
+         changeSourceType={this.changeSourceType}
+         markCompleted={markCompleted}
+         infoData={infoData}
         />
       </div>
     );

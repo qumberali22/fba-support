@@ -124,7 +124,7 @@ class VAModal extends React.Component {
                       required: true,
                       type: 'string',
                       max: 30,
-                      message: 'Invalid Amazon order Id'
+                      message: 'Invalid Source order Id'
                     },
                   ],
                 })(
