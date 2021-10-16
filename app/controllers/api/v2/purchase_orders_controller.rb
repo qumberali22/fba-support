@@ -338,10 +338,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def carry_distro_cost_from_storage(pending_po_indices)
-    user_id = current_user.is_owner? ? 8 : current_user.id
     pending_po_indices.each do |pending_po_index|
       pending_po_index.pending_pos.each do |pending_po|  
-        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: user_id)
+        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: current_user.id)
         if pending_po.vendorasin == location_items.last&.pending_po&.vendorasin
           pending_po.update(distro_cost: location_items.last.distro_cost)
         end
@@ -351,16 +350,28 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:po_names]].any?(&:blank?)
-    pending_po_indices = (current_user.pending_po_indices.where(po_code: params[:po_names], storage_status: nil).or(current_user.pending_po_indices.where(po_name: params[:po_names], storage_status: nil)))
+    pending_po_indices = (PendingPoIndex.where(po_code: params[:po_names], storage_status: nil).or(PendingPoIndex.where(po_name: params[:po_names], storage_status: nil)))
     ((render json: {success: false, message: 'PO Not Found !'}, status: 404);return) if pending_po_indices.blank?
     # pending_po_indices.each do |ppoi|
     #   next if ppoi.order_id == params[:order_id]
     #   ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     # end
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
-    pending_po_indices.update_all(po_for_distro: true, distro_user_id: current_user.id)
+    other_user_po_count = 0
+    pending_po_indices.each do |pending_po_index|
+      if pending_po_index.po_for_distro.present? and pending_po_index.distro_user_id.present?
+        other_user_po_count = 1
+      else
+        pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id)
+      end
+    end
     carry_distro_cost_from_storage(pending_po_indices)
-    render json: {success: true, message: "Attached successfully!"}, status: 200
+    if other_user_po_count == 1
+      ((render json: {success: false, message: "One or more PO Already attached to other user!"}, status: 422);return)
+      render json: {success: true, message: "Attached successfully!"}, status: 200
+    else
+      render json: {success: true, message: "Attached successfully!"}, status: 200
+    end
   end
 
   def re_approve_invoices_count
