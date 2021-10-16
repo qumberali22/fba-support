@@ -10,6 +10,7 @@
 
 class SBox < ApplicationRecord
   has_many :box_items
+  has_one  :package, dependent: :destroy
   belongs_to :inbound_shipment
   has_many :inbound_shipment_items, through: :box_items
 
@@ -43,6 +44,7 @@ class SBox < ApplicationRecord
   def as_json(options={})
     super.except("created_at", "updated_at").tap do |hash|
       hash[:box_items] = box_items
+      hash[:package] = package
     end
   end
 end

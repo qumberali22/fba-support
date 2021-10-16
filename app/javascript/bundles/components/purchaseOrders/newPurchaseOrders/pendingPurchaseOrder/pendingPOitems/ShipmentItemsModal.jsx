@@ -141,13 +141,11 @@ export default class AddToShipmentModal extends Component {
 
   handleRowSelected = () => {
     const rows = this.gridApi.getSelectedRows();
-
     let deselectedRow = rows.find(row => row.quantity_in_box - row.quantity_shipped == 0)
 
     if (deselectedRow) {
       const node = this.gridApi.getRowNode(deselectedRow?.id);
       node.setSelected(false);
-      return;
     }
 
     let filteredRow = rows.filter((row) => row.quantity_in_box - row.quantity_shipped !== 0);
@@ -165,7 +163,7 @@ export default class AddToShipmentModal extends Component {
       });
 
       this.setState({ box_items })
-    } else {
+    } else if (filteredRow.length === 0 && deselectedRow){
       notification.error({
         message: 'ERROR',
         description: 'Please Select the Valid Shipment Items',
