@@ -21,36 +21,9 @@ const ShipmentBoxModal = ({
   }, [isDataEditable, editableData])
 
 
-  const validateLength = (rule, value, callback) => {
+  const validate = ({ rule, value, callback, validatorType }) => {
     if (value && value <= 0) {
-      callback('Invalid Length');
-    }
-    else {
-      callback();
-    }
-  }
-
-  const validateWidth = (rule, value, callback) => {
-    if (value && value <= 0) {
-      callback('Invalid Width');
-    }
-    else {
-      callback();
-    }
-  }
-
-  const validateHeight = (rule, value, callback) => {
-    if (value && value <= 0) {
-      callback('Invalid Height');
-    }
-    else {
-      callback();
-    }
-  }
-
-  const validateWeight = (rule, value, callback) => {
-    if (value && value <= 0) {
-      callback('Invalid Weight');
+      callback(`Invalid ${validatorType}`);
     }
     else {
       callback();
@@ -125,7 +98,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('length', {
                   rules: [
                     { required: true, message: 'Enter Length' },
-                    { validator: validateLength }
+                    { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Length' }) }
                   ],
                 })(
                   <Input
@@ -142,7 +115,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('width', {
                   rules: [
                     { required: true, message: 'Enter Width' },
-                    { validator: validateWidth }
+                    { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Width' }) }
                   ],
                 })(
                   <Input
@@ -159,7 +132,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('height', {
                   rules: [
                     { required: true, message: 'Enter Height' },
-                    { validator: validateHeight }
+                    { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Height' }) }
                   ],
                 })(
                   <Input
@@ -198,7 +171,7 @@ const ShipmentBoxModal = ({
                 {getFieldDecorator('weight', {
                   rules: [
                     { required: true, message: 'Enter Weight' },
-                    { validator: validateWeight }
+                    { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Weight' }) }
                   ],
                 })(
                   <Input

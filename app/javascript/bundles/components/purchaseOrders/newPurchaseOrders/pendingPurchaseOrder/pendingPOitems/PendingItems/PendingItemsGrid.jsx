@@ -395,7 +395,7 @@ export default class AddToShipmentModal extends Component {
                 }
 
               >
-                <Tooltip title="Download 30 Up Labels">
+                <Tooltip>
                   <Button
                     size="small"
                     icon="download"
