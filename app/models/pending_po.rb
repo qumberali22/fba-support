@@ -105,7 +105,7 @@ class PendingPo < ApplicationRecord
 
   scope :search_fnsku, ->(fnsku) {joins(vendoritem: :seller_sku).where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
-  scope :normal_pos, -> { where(pending_po_index_id: PendingPoIndex.where(storage_status: nil).ids) }
+  scope :normal_pos, -> { joins(:pending_po_index).where(pending_po_indices: {storage_status: nil}) }
 
   scope :search_all, -> (vendor, name) { joins(vendoritem: :seller_sku).joins("INNER JOIN vendors on vendors.id = vendoritems.vendor_id").where("vendors.name LIKE ?", "%#{vendor}%").where('vendoritems.vendortitle LIKE ?', "%#{name}%") }
 
@@ -342,13 +342,12 @@ class PendingPo < ApplicationRecord
   end
 
   def available_quantity
-    user_id = pending_po_index.distro_user_id == 5 ? 8 : pending_po_index.distro_user_id
-
-    location_items_join_storeditem_vendorasin = LocationItem.joins(storeditem: :vendorasin)
-    location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?
+    current_user_for_method = pending_po_index.vendor.user
+    location_items_join_storeditem_vendorasin = current_user_for_method.location_items.joins(storeditem: :vendorasin)
+    location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: ['vendorsku']}).where("sellable_quantity > ?", 0) unless vendorsku.blank?    
+    location_items = location_items_join_storeditem_vendorasin.where(user_id: current_user_for_method.id).where("vendorasins.asin = ?", vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
     return 0 if location_items.blank?
 
-    location_items = location_items_join_storeditem_vendorasin.where(user_id: user_id).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0)
     sellable_quantity = 0
     location_items.each do |location_item|
       quantity = location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % bundle_quantity)

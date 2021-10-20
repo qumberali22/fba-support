@@ -153,6 +153,12 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def authenticate_distro_user
+    unless (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email))
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
+
   def authenticate_daily_distro
     unless current_user && current_user.is_owner_repricer?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"

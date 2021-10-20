@@ -319,8 +319,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         end
       end
 
-      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC")
-      location_items = LocationItem.joins(:storeditem).where(user_id: user.id, warehouse_id: warehouse_id).where("vendorasins.asin = ?", pending_po&.vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") if location_items.blank?
+      location_items = current_user.location_items.joins(:storeditem).where(user_id: current_user.id, vendoritems: {vendorsku: pending_po&.vendoritem&.vendorsku}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") unless pending_po.vendorsku.blank?
+      location_items = current_user.location_items.joins(:storeditem).where(user_id: current_user.id, vendoritems: { asin: pending_po&.vendoritem&.asin}).where("sellable_quantity > ?", 0).order("location_items.sellable_quantity DESC") if location_items.blank?
       next if location_items.blank?
 
       location_items.each do |location_item|
@@ -338,10 +338,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def carry_distro_cost_from_storage(pending_po_indices)
-    user_id = current_user.is_owner? ? 8 : current_user.id
     pending_po_indices.each do |pending_po_index|
       pending_po_index.pending_pos.each do |pending_po|  
-        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: user_id)
+        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: current_user.id)
         if pending_po.vendorasin == location_items.last&.pending_po&.vendorasin
           pending_po.update(distro_cost: location_items.last.distro_cost)
         end
@@ -358,9 +357,21 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     #   ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     # end
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
-    pending_po_indices.update_all(po_for_distro: true, distro_user_id: current_user.id)
+    other_user_po_count = 0
+    pending_po_indices.each do |pending_po_index|
+      if pending_po_index.po_for_distro.present? and pending_po_index.distro_user_id.present?
+        other_user_po_count = 1
+      else
+        pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id)
+      end
+    end
     carry_distro_cost_from_storage(pending_po_indices)
-    render json: {success: true, message: "Attached successfully!"}, status: 200
+    if other_user_po_count == 1
+      ((render json: {success: false, message: "One or more PO Already attached to other user!"}, status: 422);return)
+      render json: {success: true, message: "Attached successfully!"}, status: 200
+    else
+      render json: {success: true, message: "Attached successfully!"}, status: 200
+    end
   end
 
   def re_approve_invoices_count
