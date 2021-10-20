@@ -5,33 +5,29 @@ const { Option } = Select;
 
 class VerifyModal extends React.Component {
   renderVerifyForm = () => {
-    const { fetching, form, infoData, changeSourceType } = this.props;
+    const { fetching, form, infoData } = this.props;
     const { getFieldDecorator } = form;
     return (
       <div style={{ textAlign: 'center' }}>
         <Spin spinning={fetching}>
-          {infoData?.walmart_id && infoData?.asin ?
+          {infoData?.supplier_name && infoData?.item_identifier ?
           <>
-            <p style={{marginBottom: 0, fontSize: 20}}>We have identified following product</p>
-            <p>
+            <p style={{marginBottom: 0, fontSize: 20, textAlign: "left"}}>We have identified following product</p>
+            <p style={{textAlign: "left"}}>
               <b>Note:</b> kindly verify the if the items are same
             </p>
             <Form layout='vertical'>
               <Row gutter={24}>
-                <Col span={12}>
+                <Col span={12} style={{display: "flex", alignItems: "flex-start", justifyContent: "flex-start"}}>
                   <Form.Item label="Source">
-                    <Select defaultValue="Amazon" onChange={changeSourceType}>
-                      <Option value="Amazon">Amazon</Option>
-                      <Option value="Homedepot">Homedepot</Option>
-                    </Select>
+                    {infoData?.supplier_name}
                   </Form.Item>
                 </Col>
               </Row>
               <Row gutter={24}>
                 <div>
                   <a className="verify-link-button" href={`https://www.walmart.com/product/${infoData?.walmart_id}`} target="_blank">Check on Walmart</a>
-                  <a className="verify-link-button" href={`https://www.amazon.com/gp/product/${infoData?.asin}`} target="_blank">Check on Amazon</a>
-                  <a className="verify-link-button" href={`${infoData?.source_link}`} target="_blank">Source Link</a>
+                  <a className="verify-link-button" href={`${infoData?.supplier_link}`} target="_blank">{infoData?.supplier_name} Link</a>
                 </div>
               </Row>
               <Divider />
@@ -62,9 +58,9 @@ class VerifyModal extends React.Component {
         <Modal
           title="Order Match Info"
           visible={isVerifyMatchVisible}
-          style={{ width: '55%' }}
+          style={{ width: '40%' }}
           bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
-          width="55%"
+          width="40%"
           maskClosable={false}
           footer={null}
           destroyOnClose={true}
