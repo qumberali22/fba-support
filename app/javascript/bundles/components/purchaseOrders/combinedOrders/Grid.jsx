@@ -292,7 +292,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         }
         return <div>
           N/A
-              <Icon style={{ float: 'right', fontSize: '14px', marginTop: '5px' }} type="edit" />
+          <Icon style={{ float: 'right', fontSize: '14px', marginTop: '5px' }} type="edit" />
         </div>;
       },
       valueSetter: (params) => poStatusUpdate(params, props),
@@ -407,7 +407,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           field: 'warehouse_received_quantity_in_units',
           width: 120,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
-        }, 
+        },
         {
           headerName: 'Profit',
           field: 'warehouse_received_profit',
@@ -742,17 +742,24 @@ const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getSt
   const { setKeywordFilter } = props;
   const { po_code } = pending_pos_data || {};
 
-
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
   getStatsByOrderId(po_code).then(({ payload }) => {
     const { records } = payload || {}
 
-    nodeToBeUpdated.data = records[0];
-    subGridApi.redrawRows({
-      rowNodes: [nodeToBeUpdated]
-    });
+    if (records.length) {
+      const { data } = nodeToBeUpdated || {};
+      const { pending_po_index_id: id } = data || {};
+
+      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
+      nodeToBeUpdated.data = records[recordIndex];
+
+      subGridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
+
   })
 
 }
@@ -1157,7 +1164,7 @@ const Grid = (props) => {
             type='primary'
             key='1'>
             <Icon type='exclamation-circle' theme='filled' />
-              Attach POs
+            Attach POs
           </Button>,
           <Input
             key="3"
