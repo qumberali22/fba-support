@@ -566,8 +566,8 @@ class SalesAnalysis extends React.Component {
   }
 
   setDailyOrWeeklyPeriod = (periodDate) => {
-    const { selectedPeriod, groupPeriod, current_marketPlace_filter } = this.state;
-    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
+    const { selectedPeriod, current_marketPlace_filter } = this.state;
+    const { setDates } = this.props;
     let sDate, eDate;
 
     if (selectedPeriod === 'daily') {
@@ -586,17 +586,7 @@ class SalesAnalysis extends React.Component {
       groupPeriod: 'day'
     });
 
-    if (current_marketPlace_filter === 'walmart') {
-      this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
-    }
-    else {
-      getGraphAndAggregateData(sDate, eDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      setPageNumber(1);
-      getProducts(sDate, eDate);
-    }
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setWeeklyPeriod = (weeklyPeriod) => {
@@ -604,7 +594,7 @@ class SalesAnalysis extends React.Component {
   }
 
   setMonthlyPeriod = (monthlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
+    const { setDates } = this.props;
     const { current_marketPlace_filter } = this.state;
 
     let sDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
@@ -615,17 +605,7 @@ class SalesAnalysis extends React.Component {
       groupPeriod: 'day'
     });
 
-    if (current_marketPlace_filter === 'walmart') {
-      this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
-    }
-    else {
-      getGraphAndAggregateData(sDate, eDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      setPageNumber(1);
-      getProducts(sDate, eDate);
-    }
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setQuarterlyPeriod = (quarterlyPeriod) => {
@@ -697,28 +677,18 @@ class SalesAnalysis extends React.Component {
 
   setYearlyPeriod = (yearlyPeriod) => {
     this.setState({ yearValue: yearlyPeriod, isOpenForYear: false, groupPeriod: 'month' });
-    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
+    const { setDates } = this.props;
     const { current_marketPlace_filter } = this.state;
 
     const sDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
     const eDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
     setDates(sDate, eDate);
 
-    if (current_marketPlace_filter === 'walmart') {
-      this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
-    }
-    else {
-      getGraphAndAggregateData(sDate, eDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      setPageNumber(1);
-      getProducts(sDate, eDate);
-    }
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setMarketPlaceFilter = ({ current_marketPlace_filter: currentMarketPlace, sDate, eDate }) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredMarketPlaceData, fetchVendorNames, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredMarketPlaceData, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
     const { current_marketPlace_filter } = this.state;
     if (sDate === undefined) {
       sDate = startDate;
@@ -743,19 +713,17 @@ class SalesAnalysis extends React.Component {
       });
     }
     else if (currentMarketPlace === 'amazon') {
-      getGraphAndAggregateData(sDate, sDate).then(() => {
-        const { graph_data } = this.props
+      getGraphAndAggregateData(sDate, eDate).then(() => {
+        const { graph_data } = this.props;
         this.saveGraphData(graph_data);
       });
       setPageNumber(1);
-      getProducts(sDate, sDate).then(() => {
-        fetchVendorNames();
-      });
+      getProducts(sDate, eDate);
     }
   }
 
   getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
+    const { setDates } = this.props;
     let sDate, eDate, sDate_monthInc = 0, eDate_monthInc = 0;
     if (quarterValue === 'q1') {
       sDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
@@ -782,37 +750,17 @@ class SalesAnalysis extends React.Component {
     });
 
     const { current_marketPlace_filter } = this.state;
-    if (current_marketPlace_filter === 'walmart') {
-      this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
-    }
-    else {
-      getGraphAndAggregateData(sDate, eDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      setPageNumber(1);
-      getProducts(sDate, eDate);
-    }
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setCustomPeriod = (customPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber, setDates } = this.props;
-    const { groupPeriod, current_marketPlace_filter } = this.state;
+    const { setDates } = this.props;
+    const { current_marketPlace_filter } = this.state;
     const sDate = moment(customPeriod[0]).format('DD/MM/YYYY');
     const eDate = moment(customPeriod[1]).format('DD/MM/YYYY');
     setDates(sDate, eDate);
 
-    if (current_marketPlace_filter === 'walmart') {
-      this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
-    }
-    else {
-      getGraphAndAggregateData(sDate, eDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-      setPageNumber(1);
-      getProducts(sDate, eDate);
-    }
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setKeywordFilter = (event) => {
