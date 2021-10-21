@@ -190,6 +190,7 @@ const ApproveMatching = (props) => {
 
   const onPageSizeChange = (current, per_page) => {
     setPerPage(per_page);
+    setPageNum(1);
     getDataForApproveMatches();
   }
 
