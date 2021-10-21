@@ -1,6 +1,6 @@
 class React::ListerController < ApplicationController
   before_action :authenticate_user!
-  before_action :check_walmart_credentials
+  before_action :check_walmart_credentials, except: [:approve_matches]
 
   def index
   end
