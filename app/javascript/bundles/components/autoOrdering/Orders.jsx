@@ -15,6 +15,7 @@ import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
 import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
+import VerifyMatchForm from './VerifyMatchForm';
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -30,10 +31,10 @@ class OrdersGrid extends React.Component {
     fileData: [],
     columnOptions: [],
     isVAModalVisible: false,
+    isVerifyMatchVisible: false,
     activeOrder: null,
     activeTab: tab == "verify_match" ? "Verify Match" : tab == "fulfilled" ? "Processed" : tab == "issues" ? "Issue" : "All",
     activeType: "Tab",
-    isVerifyMatchModalVisible: false,
     isTrackingInfoModalVisible: false,
     activeMatchId: null,
     activeTrackingOrderId: null
@@ -60,6 +61,12 @@ class OrdersGrid extends React.Component {
     this.setState({
       activeOrder: null,
       isVAModalVisible: false,
+    })
+  }
+  closeVerifyModal = () => {
+    this.setState({
+      activeOrder: null,
+      isVerifyMatchVisible: false,
     })
   }
   setNotes = (params) => {
@@ -101,6 +108,14 @@ class OrdersGrid extends React.Component {
       activeOrder: modalData ,
       isVAModalVisible: true,
     })
+  }
+  showVerifyModal = (id) => {
+    const { getOrderItemInfo } = this.props;
+    getOrderItemInfo(id);
+    this.setState({
+      isVerifyMatchVisible: true,
+      activeMatchId: id
+    });
   }
   handleOrderAdjustedCard = (id) => {
     const { updateOrderItem, getOrders } = this.props;
@@ -181,6 +196,11 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: 'Type',
       field: 'order.shipNode',
+      width: 110,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Source',
+      field: 'source',
       width: 110,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
@@ -401,7 +421,7 @@ class OrdersGrid extends React.Component {
               <Button
                   style={{ width:35 }}
                   size='small'
-                  onClick={() => this.showVerifyMatchModal(data.id)}
+                  onClick={() => this.showVerifyModal(data.id)}
                   >
                   <VerifiedUserIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
@@ -563,11 +583,6 @@ class OrdersGrid extends React.Component {
       </>
     )
   }
-  showVerifyMatchModal = (id) => {
-    const { getOrderItemInfo } = this.props;
-    getOrderItemInfo(id);
-    this.setState({isVerifyMatchModalVisible : true, activeMatchId: id});
-  };
   showTrackingInfoModal = (orderId) => {
     const { getTrackingInfo } = this.props;
     getTrackingInfo(orderId);
@@ -579,20 +594,16 @@ class OrdersGrid extends React.Component {
   handleVerifyMatch = () => {
     const { verifyMatch, getOrders, orders: { infoData } } = this.props;
     const { activeMatchId } = this.state;
-    this.setState({isVerifyMatchModalVisible : false, });
-    verifyMatch(activeMatchId, infoData.asin).then(() => {
+    this.setState({isVerifyMatchVisible : false });
+    verifyMatch(activeMatchId, infoData.supplier_name).then(() => {
       getOrders();
     });
-  };
-
-  handleCancelMatch = () => {
-    this.setState({isVerifyMatchModalVisible : false, activeMatchId: null});
   };
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isVerifyMatchModalVisible, isTrackingInfoModalVisible } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, sourceType } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -788,25 +799,6 @@ class OrdersGrid extends React.Component {
             }
           </div>
         }
-        <Modal title="Verify Match" visible={isVerifyMatchModalVisible} okButtonProps={infoData?.walmart_id && infoData?.asin ? {} : { disabled: true }} okText={infoData?.walmart_id && infoData?.asin ? "Confirm" :"Ok"} onOk={() => this.handleVerifyMatch()} onCancel={this.handleCancelMatch}>
-          <Spin spinning={fetching}>
-            { infoData?.walmart_id && infoData?.asin ?
-              <>
-                <p style={{marginBottom: 0, fontSize: 20}}>We have identified following product</p>
-                <p><b>Note:</b> kindly verify the if both of the items are same</p>
-                <br />
-                <div>
-                  <a className="verify-link-button" href={`https://www.walmart.com/product/${infoData?.walmart_id}`} target="_blank">Check on Walmart</a>
-                  <a className="verify-link-button" href={`https://www.amazon.com/gp/product/${infoData?.asin}`} target="_blank">Check on Amazon</a>
-                </div>
-              </>
-              :
-              <>
-              <p style={{marginBottom: 0, fontSize: 20}}>Opps, we didn't find any match with this product</p>
-              </>
-            }
-          </Spin>
-        </Modal>
         <Modal title="Tracking Info" visible={isTrackingInfoModalVisible} okText = "Ok" onOk={() => this.handleCancelTrackingInfo()} onCancel={() => this.handleCancelTrackingInfo()}>
           <Spin spinning={fetching}>
             { trackingInfoData?.tracking_number ?
@@ -828,6 +820,14 @@ class OrdersGrid extends React.Component {
          getOrders={getOrders}
          activeTab={activeTab}
          activeOrder={activeOrder}
+        />
+        <VerifyMatchForm
+         isVerifyMatchVisible={isVerifyMatchVisible}
+         fetching={fetching}
+         closeVerifyModal={this.closeVerifyModal}
+         handleVerifyMatch={this.handleVerifyMatch}
+         markCompleted={markCompleted}
+         infoData={infoData}
         />
       </div>
     );
