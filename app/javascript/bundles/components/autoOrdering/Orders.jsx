@@ -90,9 +90,9 @@ class OrdersGrid extends React.Component {
     const { activeTab } = this.state;
     let modalData = data;
     if(activeTab === "Processed") {
-      const { supplierOrder: { amazonOrderId, cost, shippingCost, quantity, tax, promotions, orderTotal }, title, orderId, id } = data;
+      const { supplierOrder: { sourceOrderId, cost, shippingCost, quantity, tax, promotions, orderTotal }, title, orderId, id } = data;
       modalData = {
-        amazonOrderId,
+        sourceOrderId,
         cost,
         shippingCost,
         quantity,
@@ -185,12 +185,12 @@ class OrdersGrid extends React.Component {
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Amazon OrderId',
+      headerName: 'Source OrderId',
       width: 200,
       cellRendererFramework: (params) => {
         const { supplierOrder } = params.data;
         return (
-          <span>{ supplierOrder && supplierOrder.amazonOrderId || 'N/A' }</span>
+          <span>{ supplierOrder && supplierOrder.sourceOrderId || 'N/A' }</span>
         )
       }
     }, {
@@ -202,6 +202,11 @@ class OrdersGrid extends React.Component {
       headerName: 'Source',
       field: 'source',
       width: 110,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Source Link',
+      field: 'sourceLink',
+      width: 200,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Status',
@@ -294,7 +299,7 @@ class OrdersGrid extends React.Component {
       ]
     },
     {
-      headerName: 'Amazon Order',
+      headerName: 'Source Order',
       children: [
         {
           headerName: 'Shipping Cost',
@@ -313,7 +318,7 @@ class OrdersGrid extends React.Component {
             )
           }
         }, {
-          headerName: 'Total Amazon Cost',
+          headerName: 'Total Source Cost',
           width: 120,
           cellRendererFramework: (params) => {
             const data = params.data;
@@ -610,7 +615,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="Amazon OrderId / Walmart OrderId / Title / SKU">
+                <Tooltip title="Source OrderId / Walmart OrderId / Title / SKU">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
@@ -753,7 +758,7 @@ class OrdersGrid extends React.Component {
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Supplier OrderId</h3>
-                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.amazonOrderId || "-"}</p>
+                    <p className="info-item-sub-heading" >{activeOrder.supplierOrder?.sourceOrderId || "-"}</p>
                   </div>
                   <div className="supplier-order-item-container">
                     <h3 className="info-item-heading">Qty</h3>
