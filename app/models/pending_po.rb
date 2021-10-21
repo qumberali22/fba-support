@@ -341,8 +341,13 @@ class PendingPo < ApplicationRecord
     order_quantity - location_items.sum(&:sellable_quantity)
   end
 
+  def get_current_distro_user
+    pending_po_index.distro_user_id.present? ? User.find(pending_po_index.distro_user_id) : pending_po_index.vendor.user
+  end
+
   def available_quantity
-    current_user_for_method = pending_po_index.vendor.user
+    current_user_for_method = get_current_distro_user
+
     location_items_join_storeditem_vendorasin = current_user_for_method.location_items.joins(storeditem: :vendorasin)
     location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: ['vendorsku']}).where("sellable_quantity > ?", 0) unless vendorsku.blank?    
     location_items = location_items_join_storeditem_vendorasin.where(user_id: current_user_for_method.id).where("vendorasins.asin = ?", vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?

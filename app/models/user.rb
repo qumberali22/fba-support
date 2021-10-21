@@ -676,11 +676,10 @@ class User < ApplicationRecord
   end
 
   def pending_pos_for_work_orders
-    total_pos = PendingPo.normal_pos.joins(pending_po_index: {vendor: :user}, vendoritem: [:seller_sku, :vendorasin])
-    pending_pos = total_pos.where(users: {id: id})
-    pending_pos = pending_pos.or(total_pos.where(users: {id: affiliates.ids})) if is_affiliate_manager?
-
-    pending_pos
+    total_pos = PendingPo.normal_pos.joins(pending_po_index: {vendor: :user})
+    pending_pos_ids = (total_pos.where(users: {id: id}).ids + total_pos.where(pending_po_indices: {distro_user_id: id}).ids).uniq - (total_pos.where.not(pending_po_indices: {distro_user_id: [nil, id]}).ids).uniq
+    pending_pos_ids += total_pos.where(users: {id: affiliates.ids}).ids if is_affiliate_manager?
+    total_pos.where(id: pending_pos_ids.uniq)
   end
 
   def work_orders_for_affiliates

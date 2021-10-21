@@ -339,8 +339,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def carry_distro_cost_from_storage(pending_po_indices)
     pending_po_indices.each do |pending_po_index|
-      pending_po_index.pending_pos.each do |pending_po|  
-        location_items = LocationItem.where(pending_po: PendingPo.where(vendoritem_id: pending_po.vendoritem_id, vendorsku: pending_po['vendorsku']), user_id: current_user.id)
+      pending_po_index.pending_pos.each do |pending_po|
+
+        location_items = LocationItem.joins(:pending_po).where(pending_pos: { vendorsku: pending_po['vendorsku'] }, user_id: current_user.id)
         if pending_po.vendorasin == location_items.last&.pending_po&.vendorasin
           pending_po.update(distro_cost: location_items.last.distro_cost)
         end
