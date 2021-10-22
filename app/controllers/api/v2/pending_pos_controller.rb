@@ -127,7 +127,7 @@ class Api::V2::PendingPosController < ActionController::API
     location  = Location.find_by_id(params[:location_id])
     pending_po.location_items.create(
       location_id: location.id,
-      user_id: pending_po&.pending_po_index&.vendor&.user&.id,
+      user_id: current_user.id,
       storeditem_id: pending_po&.vendoritem&.id,
       warehouse_id: location.warehouse_id,
       pending_po_id: pending_po.id,
