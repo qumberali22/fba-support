@@ -5,6 +5,7 @@ class Api::V2::PackagesController < ActionController::API
   def update
     @package = Package.find_by(id: params[:id])
     @package.update(update_params)
+    TransportContentService.new(package.transport_content_id, nil, nil, false).upload_to_amazon if @package.present?
     render json: {success: true, message: "Update Successfully!"}, status: 200
   end
 
