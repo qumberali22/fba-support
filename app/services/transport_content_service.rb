@@ -157,7 +157,7 @@ class TransportContentService
           end
         end
       elsif transport_info["TransportDetails"]["PartneredSmallParcelData"]
-        transport_content.packages.destroy_all
+        # transport_content.packages.destroy_all
         partnered_data = transport_info["TransportDetails"]["PartneredSmallParcelData"]
         void_deadline = partnered_data["PartneredEstimate"]["VoidDeadline"].to_datetime rescue nil
         transport_content.update(uploaded_to_amazon: true, amazon_estimate: (partnered_data["PartneredEstimate"]["Amount"]["Value"] rescue nil), void_deadline: void_deadline)
@@ -169,14 +169,25 @@ class TransportContentService
           end
           package_information.each do |pkg|
             transport_content.update(carrier: pkg["CarrierName"])
-            package = transport_content.packages.create(
-                                                        dimenstion_unit: ((pkg["Dimensions"]["Unit"] == "IN" ? "inches" : pkg["Dimensions"]["Unit"]) rescue nil),
-                                                        length: (pkg["Dimensions"]["Length"] rescue nil),
-                                                        width: (pkg["Dimensions"]["Width"] rescue nil),
-                                                        height: (pkg["Dimensions"]["Height"] rescue nil),
-                                                        weight_unit: (pkg["Weight"]["Unit"] rescue nil),
-                                                        weight: (pkg["Weight"]["Value"] rescue nil)
-                                                      )
+            package = transport_content.packages.find_by(
+              dimenstion_unit: ((pkg["Dimensions"]["Unit"] == "IN" ? "inches" : pkg["Dimensions"]["Unit"]) rescue nil),
+              length: (pkg["Dimensions"]["Length"] rescue nil),
+              width: (pkg["Dimensions"]["Width"] rescue nil),
+              height: (pkg["Dimensions"]["Height"] rescue nil),
+              weight_unit: (pkg["Weight"]["Unit"] rescue nil),
+              weight: (pkg["Weight"]["Value"] rescue nil)
+            )
+
+            unless package
+              package = transport_content.packages.create(
+                dimenstion_unit: ((pkg["Dimensions"]["Unit"] == "IN" ? "inches" : pkg["Dimensions"]["Unit"]) rescue nil),
+                length: (pkg["Dimensions"]["Length"] rescue nil),
+                width: (pkg["Dimensions"]["Width"] rescue nil),
+                height: (pkg["Dimensions"]["Height"] rescue nil),
+                weight_unit: (pkg["Weight"]["Unit"] rescue nil),
+                weight: (pkg["Weight"]["Value"] rescue nil)
+              )
+            end
           end
         end
       elsif transport_info["TransportDetails"]["NonPartneredLtlData"]
