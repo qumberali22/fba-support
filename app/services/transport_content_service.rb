@@ -168,24 +168,23 @@ class TransportContentService
             package_information = partnered_data["PackageList"]["member"]
           end
           package_information.each do |pkg|
+            dimenstion_unit = (pkg["Dimensions"]["Unit"] == "IN" ? "inches" : pkg["Dimensions"]["Unit"]) rescue nil
+            length = pkg["Dimensions"]["Length"] rescue nil
+            width = pkg["Dimensions"]["Width"] rescue nil
+            height = pkg["Dimensions"]["Height"] rescue nil
+            weight_unit = pkg["Weight"]["Unit"] rescue nil
+            weight = pkg["Weight"]["Value"] rescue nil
+
             transport_content.update(carrier: pkg["CarrierName"])
             package = transport_content.packages.find_by(
-              dimenstion_unit: ((pkg["Dimensions"]["Unit"] == "IN" ? "inches" : pkg["Dimensions"]["Unit"]) rescue nil),
-              length: (pkg["Dimensions"]["Length"] rescue nil),
-              width: (pkg["Dimensions"]["Width"] rescue nil),
-              height: (pkg["Dimensions"]["Height"] rescue nil),
-              weight_unit: (pkg["Weight"]["Unit"] rescue nil),
-              weight: (pkg["Weight"]["Value"] rescue nil)
+              dimenstion_unit: dimenstion_unit, length: length, width: width,
+              height: height, weight_unit: weight_unit, weight: weight
             )
 
             unless package
               package = transport_content.packages.create(
-                dimenstion_unit: ((pkg["Dimensions"]["Unit"] == "IN" ? "inches" : pkg["Dimensions"]["Unit"]) rescue nil),
-                length: (pkg["Dimensions"]["Length"] rescue nil),
-                width: (pkg["Dimensions"]["Width"] rescue nil),
-                height: (pkg["Dimensions"]["Height"] rescue nil),
-                weight_unit: (pkg["Weight"]["Unit"] rescue nil),
-                weight: (pkg["Weight"]["Value"] rescue nil)
+                dimenstion_unit: dimenstion_unit, length: length, width: width,
+                height: height, weight_unit: weight_unit, weight: weight
               )
             end
           end
