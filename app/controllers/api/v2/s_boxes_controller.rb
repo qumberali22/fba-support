@@ -30,8 +30,9 @@ class Api::V2::SBoxesController < ActionController::API
       s_item.destroy
     else
       @box.sync_back_item_quantity()
-      TransportContentService.new(@box.package.transport_content_id, nil, nil, false).upload_to_amazon if @box.package.present?
+      transport_content_id = @box.package.transport_content_id
       @box.destroy
+      TransportContentService.new(transport_content_id, nil, nil, false).upload_to_amazon
     end
     render json: {box: @box}, status: 200
   end
