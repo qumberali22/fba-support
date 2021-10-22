@@ -14,7 +14,7 @@ class Api::V2::SBoxesController < ActionController::API
   def create
     @box = SBox.create(s_box_params)
     package = @box.create_package(package_params)
-
+    TransportContentService.new(package.transport_content_id, nil, nil, false).upload_to_amazon if package.present?
     render json: {box: @box, package: package}, status: 200
   end
 

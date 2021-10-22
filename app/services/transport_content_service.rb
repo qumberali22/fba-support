@@ -1,9 +1,10 @@
 class TransportContentService
-  def initialize(transport_content_id = nil, shipment_id = nil, user = nil)
+  def initialize(transport_content_id = nil, shipment_id = nil, user = nil, estimate_required = true)
     @transport_content = TransportContent.find_by(id: transport_content_id)
     @shipment_id = shipment_id.presence || @transport_content.inbound_shipment.shipment_id
     @user = InboundShipment.find_by(shipment_id: @shipment_id).user
     @client = TransportContentService.set_client @user
+    @estimate_required = estimate_required
   end
 
   def upload_to_amazon
@@ -81,7 +82,7 @@ class TransportContentService
       res = @client.put_transport_content(@transport_content.inbound_shipment.shipment_id, @transport_content.delivery_by_amazon, @transport_content.shipment_type, request_hash)
       if (res.data["TransportResult"]["TransportStatus"] rescue false)
         @transport_content.update(status: res.data["TransportResult"]["TransportStatus"])
-        TransportContentService.new(@transport_content.id).get_estimate if @transport_content.delivery_by_amazon
+        TransportContentService.new(@transport_content.id).get_estimate if @transport_content.delivery_by_amazon and @estimate_required
         {success: true}
       else
         {success: false}
