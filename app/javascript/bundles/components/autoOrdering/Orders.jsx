@@ -309,11 +309,7 @@ class OrdersGrid extends React.Component {
             const shippingCost = round(data.supplierOrder?.shippingCost, 2)
             return (
             <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {(this.state.activeTab === "Processed") ?
-                  `$${shippingCost}`
-                  : 
-                  "NA"
-              }
+              {this.formatAmount(shippingCost)}
             </div>
             )
           }
@@ -325,11 +321,7 @@ class OrdersGrid extends React.Component {
             const amazonOrderTotal = round(data.supplierOrder?.orderTotal, 2)
             return (
             <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {(this.state.activeTab === "Processed") ?
-                  `$${amazonOrderTotal}`
-                  : 
-                  "NA"
-              }
+              {this.formatAmount(amazonOrderTotal)}
             </div>
             )
           }
@@ -374,11 +366,7 @@ class OrdersGrid extends React.Component {
         const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {(this.state.activeTab === "Processed") ?
-              `$${profit}`
-              : 
-              "NA"
-          }
+              {this.formatAmount(profit)}
         </div>
         )
       }
@@ -604,6 +592,16 @@ class OrdersGrid extends React.Component {
       getOrders();
     });
   };
+  handleSourceChange = (value) => {
+    const { getOrders, addToFilters } = this.props;
+    const data = {
+      field: "source",
+      operator: "equal",
+      value: value
+    }
+    addToFilters(data);
+    getOrders();
+  };
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
@@ -627,7 +625,16 @@ class OrdersGrid extends React.Component {
               }}
               placeholder="Search Order"
               style={{ width: 200, marginLeft: 5 }}
-            />
+              />
+            <Select
+              style={{ width: 200, marginLeft: 5 }}
+              defaultValue="All"
+              onChange={(value) => this.handleSourceChange(value)}
+            >
+              <Option value='All' key={'All'}>All</Option>
+              <Option value='Amazon' key={'Amazon'}>Amazon</Option>
+              <Option value='Homedepot' key={'Homedepot'}>Homedepot</Option>
+            </Select>
           </Row>
           <Row>
             {activeTab === "Processed" &&
