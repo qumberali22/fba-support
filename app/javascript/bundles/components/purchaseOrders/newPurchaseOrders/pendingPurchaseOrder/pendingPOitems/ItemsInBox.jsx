@@ -239,7 +239,7 @@ class ItemsInBox extends Component {
                   <Menu
                     mode="inline"
                     selectedKeys={`${defaultSelectedBox}`}
-                    onSelect={this.itemChangeHandler}
+                    onClick={this.itemChangeHandler}
                     style={{ overflow: 'scroll', height: 'calc(100vh - 57vh)' }}
                   >
                     {
