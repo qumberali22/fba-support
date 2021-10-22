@@ -309,7 +309,7 @@ class OrdersGrid extends React.Component {
             const shippingCost = round(data.supplierOrder?.shippingCost, 2)
             return (
             <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              { `$${ (shippingCost) }` || "N/A" }
+              {this.formatAmount(shippingCost)}
             </div>
             )
           }
@@ -321,7 +321,7 @@ class OrdersGrid extends React.Component {
             const amazonOrderTotal = round(data.supplierOrder?.orderTotal, 2)
             return (
             <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              { `$${ (amazonOrderTotal) }` || "N/A" }
+              {this.formatAmount(amazonOrderTotal)}
             </div>
             )
           }
@@ -366,7 +366,7 @@ class OrdersGrid extends React.Component {
         const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-            { `$${ (profit) }` || "N/A" }
+              {this.formatAmount(profit)}
         </div>
         )
       }
