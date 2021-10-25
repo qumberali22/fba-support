@@ -353,13 +353,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
   end
 
-  def this_distro_user
-    current_distro_user = false
-    distro_pos = current_user.pending_po_indices.where.not(distro_user_id: [nil, current_user.id]).group(:distro_user_id).count
+  def this_pos_distro_user(pending_po_indices)
+    current_distro_user = true
+    distro_pos = current_user.pending_po_indices.where.not(distro_user_id: nil).group(:distro_user_id).count
     return true if distro_pos.blank?
     distro_pos.each do |distro_user_id, distro_pos_count|
-      if current_user.id != distro_user_id || distro_user_id.blank?
-        current_distro_user = true
+      pending_po_indices.each do |pending_po_index|
+        if pending_po_index.vendor.user_id != distro_user_id || distro_user_id.blank?
+          current_distro_user = false
+        end
       end
     end
     current_distro_user
@@ -375,7 +377,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     # end
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
     
-    ((render json: {success: false, message: "Not this PO's distro user!"}, status: 422);return) unless this_distro_user
+    ((render json: {success: false, message: "Not this PO's distro user!"}, status: 422);return) unless this_pos_distro_user(pending_po_indices)
     already_attached_pos = []
     pending_po_indices.each do |pending_po_index|
       if pending_po_index.po_for_distro.present? and pending_po_index.distro_user_id.present?
@@ -385,7 +387,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       end
     end
     carry_distro_cost_from_storage(pending_po_indices)
-    if already_attached_pos.count >= 0
+    if already_attached_pos.count > 0
       ((render json: {success: true, message: "PO's distro cost updated successfully! POs already attached are " + already_attached_pos.to_s}, status: 200);return)
     else
       render json: {success: true, message: "Attached successfully!"}, status: 200
