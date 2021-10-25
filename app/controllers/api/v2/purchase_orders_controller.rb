@@ -395,7 +395,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def re_approve_invoices_count
-    render json: {success: true, re_approved_invoice_count: PendingPoIndex.where(received_after_approval: true, po_for_distro: true, distro_user_id: current_user.id).count}, status: 200
+    render json: {success: true, re_approved_invoice_count: PendingPoIndex.where(charged: true, po_for_distro: true, distro_user_id: current_user.id).count}, status: 200
   end
 
   private
