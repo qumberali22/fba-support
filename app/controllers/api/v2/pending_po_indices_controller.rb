@@ -500,7 +500,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def amount_adjsutment
     @pending_po_index = PendingPoIndex.find_by_po_code(params[:po_code]) || PendingPoIndex.find_by_po_name(params[:po_code])
-    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) if @pending_po_index.blank? || current_user.id != @pending_po_index&.distro_user_id
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) if @pending_po_index.nil? || current_user.id != @pending_po_index&.distro_user_id
     user = @pending_po_index.vendor.user
     credit_before = user.credit_amount.to_f
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:adjustment_amount].to_f)
