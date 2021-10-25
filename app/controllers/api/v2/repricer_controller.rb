@@ -210,7 +210,6 @@ class Api::V2::RepricerController < ActionController::API
     query_params = request_url.split('/list_products')[1]
 
     url = action_url + "products/" + query_params
-
     begin
       response = HTTParty.get(url)
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, find, set } from 'lodash';
+import { round, find, set, forEach, isEmpty } from 'lodash';
 import queryString from 'query-string';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -9,6 +9,7 @@ import { faArrowCircleUp, faCaretSquareDown, faTimesCircle, faCaretSquareUp, faD
 
 import ProductDetailModal from './ProductListing/ProductDetailModal';
 import { DECIMAL } from '../../../utils/regex';
+import moment from 'moment'
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -43,7 +44,7 @@ class Products extends React.Component {
     strategyToBeAssigned: null,
     isProductDetailModalOpen: false,
     selectedData: {},
-    isAlertClose: 0
+    isAlertClose: 0,
   }
 
   componentDidMount() {
@@ -59,7 +60,7 @@ class Products extends React.Component {
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
-    const { updateProduct } = this.props;
+    const { updateProduct, getRepricerProducts } = this.props;
     const { field } = colDef;
 
     const { data } = node;
@@ -77,22 +78,55 @@ class Products extends React.Component {
         });
         return;
       }
+      getRepricerProducts();
 
-      node.data = payload;
-      this.gridApi.refreshCells({
-        rowNodes: [node],
-        force: true
-      });
+      // node.data = payload;
+      // this.gridApi.refreshCells({
+      //   rowNodes: [node],
+      //   force: true
+      // });
     });
   }
 
-  formatAmount = (amount) => {
+  formatAmount = ({ fee, amount, listPrice, type }) => {
+
+    const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees, feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
+    const { feeColumns } = this.state
+    let referralFee, fullfilmentFee, storageFee, month;
+
     let value = 'N/A';
-    if (amount || amount === 0) {
+    if (fee) {
+      switch (type) {
+        case 'Total': {
+          referralFee = round((listPrice * feePercentage * 0.01), 2);
+          month = 1 + (moment().month())
+          storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
+          fullfilmentFee = round(otherFees, 2)
+          return (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : 'N/A';
+        }
+        case 'Referral': {
+          value = (listPrice && feePercentage) ? `$${round((listPrice * feePercentage * 0.01), 2)}` : '$0'
+          return value || 'N/A'
+        }
+        case 'Fulfillment': {
+          value = `${round(otherFees, 2)}` || 'N/A'
+          return value
+        }
+        case 'Storage': {
+          month = 1 + (moment().month())
+          if (!isEmpty(fee)) {
+            const { monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
+            return month <= 9 ? `$${round(monthlyStorageFeeJan, 2)}` : `$${round(monthlyStorageFeeOct, 2)}`
+          }
+          return 'N/A';
+        }
+      }
+
+    } else if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
+      return value;
     }
-    return value;
   }
 
   formatPercentage = (amount) => {
@@ -133,7 +167,7 @@ class Products extends React.Component {
   }
 
   setBuyboxFilter = ({ target: { checked } }) => {
-    const { setFilter, getRepricerProducts } = this.props;
+    const { setFilter, getRepricerProducts, setProductsPageNumber } = this.props;
 
     setFilter({
       field: 'buybox',
@@ -141,6 +175,7 @@ class Products extends React.Component {
       operator: 'boolen'
     });
 
+    setProductsPageNumber(1)
     getRepricerProducts();
   }
 
@@ -306,7 +341,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -318,7 +353,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -330,7 +365,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -345,7 +380,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -357,7 +392,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -369,7 +404,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatPercentage(value)}
+              {this.formatPercentage({ amount: value })}
             </div>
           )
         }
@@ -381,7 +416,7 @@ class Products extends React.Component {
       filter: false,
       sortable: true,
       cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
+        return this.formatAmount({ amount: value });
       }
     }, {
       headerName: 'Bundle Quantity',
@@ -400,6 +435,71 @@ class Products extends React.Component {
       sortable: false,
       cellRenderer: ({ value }) => value || 'N/A'
     },
+    {
+      headerName: 'Fees',
+      children: [
+        {
+          headerName: 'Total',
+          field: '',
+          width: 100,
+          cellRenderer: ({ data }) => {
+            const { listPrice, fee } = data || {}
+            return this.formatAmount({ fee, listPrice, type: 'Total' })
+            // const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees } = fee || {};
+            // let referralFee, fullfilmentFee, storageFee, month;
+            // referralFee = round((listPrice * feePercentage * 0.01), 2);
+            // month = 1 + (moment().month())
+            // storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
+            // fullfilmentFee = round(otherFees, 2)
+            // return (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : '$0'
+          }
+        },
+        {
+          headerName: 'Referral',
+          field: '',
+          width: 100,
+          cellRenderer: ({ data }) => {
+            const { listPrice, fee } = data || {}
+            const { feePercentage } = fee || {};
+            let value;
+            return this.formatAmount({ fee, listPrice, type: 'Referral' })
+            // value = (listPrice && feePercentage) ? `$${round((listPrice * feePercentage * 0.01), 2)}` : '$0'
+            // return value || '$0'
+          }
+        },
+        {
+          headerName: 'Fulfillment',
+          field: 'fee.otherFees',
+          width: 110,
+          // cellRenderer: ({ value }) => `$${round(value, 2)}` || '$0'
+          cellRenderer: ({ value, data }) => {
+            const { fee, listPrice } = data || {}
+            this.formatAmount({ fee, listPrice, type: 'Fulfillment' })
+          }
+        },
+        {
+          headerName: 'Storage',
+          field: '',
+          width: 100,
+          cellRenderer: ({ data }) => {
+            const { fee } = data || {}
+
+            return this.formatAmount({ fee, type: 'Storage' })
+
+            // let month = 1 + (moment().month())
+            // if (!isEmpty(fee)) {
+            //   const { monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
+            //   return month <= 9 ? `$${round(monthlyStorageFeeJan, 2)}` : `$${round(monthlyStorageFeeOct, 2)}`
+            // }
+            // return '$0';
+          }
+        },
+      ],
+      field: '',
+      width: 160,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+
     {
       headerName: 'Price',
       children: [
@@ -489,14 +589,29 @@ class Products extends React.Component {
       cellRendererFramework: ({ node, value, colDef, data }) => {
 
         const ConditionalWrapper = ({ condition, wrapper, children }) => condition ? wrapper(children) : children
-        const { reprice = {} } = data;
+        const { reprice = {}, costPrice, bundleQuantity, fee } = data;
         const { minimumSellPrice, maximumSellPrice, strategyId } = reprice || {};
         const isActive = !(minimumSellPrice && maximumSellPrice && strategyId);
+        let tooltip;
+
+        if ((!costPrice && !bundleQuantity) && strategyId != '5ff8449e61a8a80cefa1de2d') {
+          tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price and Bundle Quantiy."
+        } else if (!costPrice && strategyId != '5ff8449e61a8a80cefa1de2d') {
+          tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price"
+        } else if (!bundleQuantity && strategyId != '5ff8449e61a8a80cefa1de2d') {
+          tooltip = "We couldn't auto calculate Min and Max because of missing Bundle Quantity"
+        } else if (isEmpty(fee) && strategyId != '5ff8449e61a8a80cefa1de2d') {
+          tooltip = "We couldn't auto calculate Min and Max because of missing Feeses"
+        }
+        else {
+          tooltip = 'Please attach Min, Max and Strategy to Enable Repricer.'
+        }
 
         return (
           <ConditionalWrapper
             condition={isActive}
-            wrapper={children => <Tooltip placement='left' title='Please attach Min, Max and Strategy to Enable Repricer.'>{children}</Tooltip>}>
+            // wrapper={children => <Tooltip placement='left' title='Please attach Min, Max and Strategy to Enable Repricer.'>{children}</Tooltip>}>
+            wrapper={children => <Tooltip placement='left' title={`${tooltip}`}>{children}</Tooltip>}>
             <Select
               size='small'
               style={{ width: '100%' }}
@@ -533,7 +648,7 @@ class Products extends React.Component {
   getOptions = () => {
     const { strategies = [] } = this.props.Products;
     const options = strategies.map(({ _id, name }) => (<Option key={_id} value={_id}>{name}</Option>));
-    options.push(<Option key='' value=''>Not Attached</Option>);
+    options.push(<Option key='s' value='notAttached'>Not Attached</Option>);
     return options;
   }
 
@@ -563,8 +678,8 @@ class Products extends React.Component {
     }
   }
 
-  handleKeywordFilterChange = _.debounce(({target: {value}}) => {
-    
+  handleKeywordFilterChange = _.debounce(({ target: { value } }) => {
+
     this.props.setProductsKeywordFilter(value);
     this.props.setProductsPageNumber(1);
     this.props.getRepricerProducts();
@@ -739,7 +854,8 @@ class Products extends React.Component {
                     style={{ width: '130px' }}
                     onChange={(e) => {
                       e.persist();
-                      this.handleKeywordFilterChange(e)}}
+                      this.handleKeywordFilterChange(e)
+                    }}
                   />
                 </Col>
                 <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right' } : { display: 'none' }}>

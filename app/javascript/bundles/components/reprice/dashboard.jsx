@@ -64,12 +64,12 @@ class Settings extends React.Component {
 
       this.setState({
         aggregateStatList: [
-          { name: 'Total Repriced Products', value: combinedRepricedProducts},
-          { name: 'Total Eligible For Buy Box', value: combinedTotalEligibleBuyBoxWinner},
-          { name: 'Total Buy Box Winners', value: combinedTotalBuyBoxWinner},
-          { name: 'Total Buy Box Winners (<6h/d)', value: combinedLessThan6BuyBoxWinner},
-          { name: 'Total Buy Box Winners (6h-15h/d)', value: combinedBetween6And15BuyBoxWinner},
-          { name: 'Total Buy Box Winners (>15h/d)', value: combinedBetween15And24BuyBoxWinner},
+          { name: 'Total Repriced Products', value: combinedRepricedProducts },
+          { name: 'Total Eligible For Buy Box', value: combinedTotalEligibleBuyBoxWinner },
+          { name: 'Total Buy Box Winners', value: combinedTotalBuyBoxWinner },
+          { name: 'Total Buy Box Winners (<6h/d)', value: combinedLessThan6BuyBoxWinner },
+          { name: 'Total Buy Box Winners (6h-15h/d)', value: combinedBetween6And15BuyBoxWinner },
+          { name: 'Total Buy Box Winners (>15h/d)', value: combinedBetween15And24BuyBoxWinner },
         ]
       });
     });
@@ -86,7 +86,11 @@ class Settings extends React.Component {
     const endDate = moment(customPeriod[1]).format();
     this.setState({ startDate, endDate });
 
-    setTimeout(() => (this.getGraphData()), 0);
+    setTimeout(() => {
+      this.props.getSaleStats()
+      this.getGraphData()
+    }, 0);
+
   }
 
   render() {
@@ -95,14 +99,14 @@ class Settings extends React.Component {
     const { allProductStat, fetching } = this.props.Products;
     const { graphData, saleStats, fetchingSaleGraph } = this.props.Dashboard;
     const { graphResult } = graphData || {};
-    const { totalSkusReprice, totalProducts, minMaxRequired, ...rest }  = allProductStat || {};
+    const { totalSkusReprice, totalProducts, minMaxRequired, ...rest } = allProductStat || {};
 
     const data = Object.keys(rest).map((key) => ({
       key,
       value: allProductStat[key]
     }));
 
-    const extra = { totalProducts,  minMaxRequired, totalSkusReprice };
+    const extra = { totalProducts, minMaxRequired, totalSkusReprice };
     const extraData = Object.keys(extra).map((key) => ({
       key,
       value: extra[key]
@@ -208,23 +212,23 @@ class Settings extends React.Component {
                           />
                         </div>
                         <div style={{ width: '50%' }}>
-                        <ResponsiveContainer width='100%' height='100%'>
-                          <PieChart>
-                            <Legend
-                              formatter={(value, { payload }) => NAME_MAPING.find(x => x.key == payload.key).name}
-                            />
-                            <Tooltip
-                              formatter={(value, name, { payload }) => [`${round((value / totalSkusReprice) * 100, 2).toString().replace('NaN', 0)}%`, NAME_MAPING.find(x => x.key == payload.key).name]}
-                            />
-                            <Pie
-                              data={data}
-                              onClick={({ key }) => (key == 'errors' && window.open('/react/reprice/products?error=true'))}
-                              fill="#8884d8"
-                              dataKey="value">
-                              {data.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} label />)}
-                            </Pie>
-                          </PieChart>
-                        </ResponsiveContainer>
+                          <ResponsiveContainer width='100%' height='100%'>
+                            <PieChart>
+                              <Legend
+                                formatter={(value, { payload }) => NAME_MAPING.find(x => x.key == payload.key).name}
+                              />
+                              <Tooltip
+                                formatter={(value, name, { payload }) => [`${round((value / totalSkusReprice) * 100, 2).toString().replace('NaN', 0)}%`, NAME_MAPING.find(x => x.key == payload.key).name]}
+                              />
+                              <Pie
+                                data={data}
+                                onClick={({ key }) => (key == 'errors' && window.open('/react/reprice/products?error=true'))}
+                                fill="#8884d8"
+                                dataKey="value">
+                                {data.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} label />)}
+                              </Pie>
+                            </PieChart>
+                          </ResponsiveContainer>
                         </div>
                       </div>
                     </Card>

@@ -619,10 +619,7 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        console.log({ values });
         const hashForBackend = this.generateHashForBackend(values);
-        console.log({ hashForBackend });
-
         // this.props.addStrategy(hashForBackend)
         //   .then((move) => {
         //     if (move) {
@@ -668,7 +665,6 @@ class Grid extends React.Component {
   }
 
   updateValueAsPervious = (values) => {
-    console.log({ values });
     return values;
   }
 
