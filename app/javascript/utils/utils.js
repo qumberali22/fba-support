@@ -22,22 +22,25 @@ const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryD
   let y = 30;
   let circle = 1;
 
-  for (let i = 0; i <= numberOfLabels; i++) {
+  for (let i = 0; i < numberOfLabels; i++) {
     if (i > 9 && i < 19 && circle == 1) {
       x += 200;
-      y = 34
+      y = 40
       circle = 2;
     } else if (i >= 20 && i < 29 && circle == 2) {
       x += 200;
-      y = 34
+      y = 40
       circle = 3
     }
 
     if (i == 0 && (pageNumber && pageNumber - 1 == 0)) {
       pdfDoc = instructionLabel(pdfDoc, username, prepInstruction, packageQuantity, title, x, y, totalNumberOfLabels);
-      y += 80
+      y += 78
     } else {
       pdfDoc.setFontSize(8);
+      if (i == 0 && (pageNumber && pageNumber - 1 != 0)) {
+        y += 10
+      }
       pdfDoc.addImage(barcode, 'PNG', x, y, 126, 40);
       pdfDoc.setFontSize(7);
       y += 50;
@@ -57,7 +60,7 @@ const formatpdf = ({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryD
   return pdfDoc;
 };
 
-const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title, xaxis, yaxis, totalNumberOfLabels) => {
+const instructionLabel = (pdfDoc, username, prepInstruction, packageQuantity, title, xaxis, yaxis, totalNumberOfLabels) => {
 
   let y = yaxis;
   const centerX = 81;
@@ -75,7 +78,7 @@ const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, t
   pdfDoc.setFontStyle('bold');
   pdfDoc.text(username, centerX, y, 'center')
 
-  const instructions = pdfDoc.splitTextToSize(`Prep. Instructions: ${prapInstructions ? prapInstructions.toString() : 'N/A'}`, 150);
+  const instructions = pdfDoc.splitTextToSize(`Prep. Instructions: ${prepInstruction ? prepInstruction.toString() : 'N/A'}`, 150);
   y += 10;
   pdfDoc.setFontSize(8);
   pdfDoc.setFontStyle('bold');
@@ -121,10 +124,10 @@ const thirtyUpLabels = ({
   pdfDoc.setFont('times', 'normal');
 
   if (numberOfLabels > 30) {
-    for (let i = 0; i < Math.ceil(numberOfLabels / labelsPerPage); i++) {
+    for (let i = 0; i < (Math.ceil(numberOfLabels / labelsPerPage) + 1); i++) {
       pdfDoc = formatpdf({ pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title, username, prepInstruction, numberOfLabels: (numberOfLabelsPerPage > 30 && numberOfLabelsPerPage > 0) ? labelsPerPage : numberOfLabelsPerPage, pageNumber, totalNumberOfLabels });
       pageNumber++;
-      numberOfLabelsPerPage = numberOfLabelsPerPage - 30;
+      numberOfLabelsPerPage = (i == 0 ? numberOfLabelsPerPage - 29 : numberOfLabelsPerPage - 30);
       if (numberOfLabelsPerPage > 0) pdfDoc.addPage('letter', 'p');
     }
   }
