@@ -342,7 +342,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       pending_po_index.pending_pos.each do |pending_po|
         next if pending_po.vendorsku.blank? and pending_po.vendorasin.blank? 
         location_items = LocationItem.joins(:pending_po).where(pending_pos: { vendorsku: pending_po.vendorsku}, user_id: current_user.id) unless pending_po.vendorsku.blank?
-        byebug
         location_items = LocationItem.joins(pending_po: :vendorasin).where(pending_pos: {vendorasins: {asin: pending_po&.vendorasin&.asin} }, user_id: current_user.id) if location_items.blank?
 
         location_items.each do |location_item|
@@ -356,7 +355,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def this_distro_user
     current_distro_user = false
-    distro_pos = current_user.pending_po_indices.where.not(distro_user_id: nil).group(:distro_user_id).count
+    distro_pos = current_user.pending_po_indices.where.not(distro_user_id: [nil, current_user.id]).group(:distro_user_id).count
     return true if distro_pos.blank?
     distro_pos.each do |distro_user_id, distro_pos_count|
       if current_user.id != distro_user_id || distro_user_id.blank?
@@ -377,17 +376,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
     
     ((render json: {success: false, message: "Not this PO's distro user!"}, status: 422);return) unless this_distro_user
-    other_user_pos = []
+    already_attached_pos = []
     pending_po_indices.each do |pending_po_index|
       if pending_po_index.po_for_distro.present? and pending_po_index.distro_user_id.present?
-        other_user_pos.push(pending_po_index.po_code || pending_po_index.po_name)
+        already_attached_pos.push(pending_po_index.po_code || pending_po_index.po_name)
       else
         pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id)
       end
     end
     carry_distro_cost_from_storage(pending_po_indices)
-    if other_user_pos.count == 1
-      ((render json: {success: true, message: "PO's distro cost updated successfully! POs already attached are " + other_user_pos.to_s}, status: 200);return)
+    if already_attached_pos.count >= 0
+      ((render json: {success: true, message: "PO's distro cost updated successfully! POs already attached are " + already_attached_pos.to_s}, status: 200);return)
     else
       render json: {success: true, message: "Attached successfully!"}, status: 200
     end
