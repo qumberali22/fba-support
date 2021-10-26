@@ -387,86 +387,6 @@ class SalesAnalysis extends React.Component {
     }
   ];
 
-  walmartColumnDefinitions = [
-    {
-      headerName: 'Amazon Cost',
-      field: 'amazonCost',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Amazon Fees',
-      field: 'amazonFees',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Seller SKU',
-      field: 'sku',
-      width: 140,
-      sortable: false,
-    },
-    {
-      headerName: 'Amazon Tax',
-      field: 'amazonTax',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Cost',
-      field: 'cost',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Date',
-      field: 'date',
-      width: 140,
-      sortable: false,
-      cellRenderer: ({ value }) => {
-        return moment(value).format('DD/MM/YYYY');
-      }
-    },
-    {
-      headerName: 'Fees',
-      field: 'fees',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Profit',
-      field: 'profit',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Sale',
-      field: 'sale',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    },
-    {
-      headerName: 'Sold',
-      field: 'sold',
-      width: 130,
-      sortable: false
-    },
-    {
-      headerName: 'Tax',
-      field: 'tax',
-      width: 130,
-      sortable: false,
-      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
-    }
-  ];
-
   onPageSizeChange = (current, pageSize) => {
     const { current_marketPlace_filter } = this.state;
     const { setPageNumber, setPageSize, getProducts, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
@@ -704,6 +624,13 @@ class SalesAnalysis extends React.Component {
     if (currentMarketPlace === 'walmart') {
       const s_date = moment(sDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
       const e_date = moment(eDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+
+      this.columnApi.setColumnVisible('others', false);
+      this.columnApi.setColumnVisible('promotions', false);
+      this.columnApi.setColumnVisible('additional_fee', false);
+      this.columnApi.setColumnVisible('asin', false);
+      this.columnApi.setColumnVisible('fulfillable_quantity', false);
+
       getFilteredMarketPlaceData(s_date, e_date).then((res) => {
         const { payload } = res || {};
         const { data } = payload || {};
@@ -713,6 +640,12 @@ class SalesAnalysis extends React.Component {
       });
     }
     else if (currentMarketPlace === 'amazon') {
+      this.columnApi.setColumnVisible('others', true);
+      this.columnApi.setColumnVisible('promotions', true);
+      this.columnApi.setColumnVisible('additional_fee', true);
+      this.columnApi.setColumnVisible('asin', true);
+      this.columnApi.setColumnVisible('fulfillable_quantity', true);
+
       getGraphAndAggregateData(sDate, eDate).then(() => {
         const { graph_data } = this.props;
         this.saveGraphData(graph_data);
@@ -1290,7 +1223,7 @@ class SalesAnalysis extends React.Component {
                       rowSelection='multiple'
                       deltaRowDataMode={false}
                       animateRows={true}
-                      columnDefs={current_marketPlace_filter === 'walmart' ? this.walmartColumnDefinitions : this.columnDefinitions}
+                      columnDefs={this.columnDefinitions}
                       rowData={products}
                       rowHeight={30}
                       enableCellTextSelection={true}
