@@ -1,6 +1,7 @@
 class Api::V2::FileUploadsController < ActionController::API
-  before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
-  before_action :authenticate_user!
+  include ::FileUploadsHelper
+  # before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
+  # before_action :authenticate_user!
   impersonates :user
 
   def index
@@ -24,17 +25,16 @@ class Api::V2::FileUploadsController < ActionController::API
       retry_limit: 0
     }
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
-    amz_params = {
-      bucket: ENV["AWS_BUCKET_FOR_CATALOG_FILE"],
-      key: params[:file_name],
-      content_type: 'application/json',
-      acl: 'public-read',
-      expires_in: 86400,
-    }
-
-    url = presigner.presigned_url(:put_object, amz_params)
+    url_amazon, url_walmart = [nil, nil]
+    amz_params = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"], params[:file_name])
+    url_amazon = presigner.presigned_url(:put_object, amz_params)
+    if params[:is_walmart_processing_required]
+      url_walmart = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"], params[:file_name])
+      url_walmart = presigner.presigned_url(:put_object, amz_params)
+    end
     render json: {
-      url: url,
+      url_amazon: url_amazon,
+      url_walmart: url_walmart
     }
   end
 
@@ -61,17 +61,36 @@ class Api::V2::FileUploadsController < ActionController::API
     }
   end
 
+  # def initiate_file_processing
+  #   user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+  #   vendor = Vendor.find_by(id: params[:vendor_id])
+  #   file_upload = user.file_uploads.create(
+  #     file_name: params[:original_file_name],
+  #     file_url: "#{ENV['AWS_BUCKET_FOR_CATALOG_FILE']}.s3.amazonaws.com/#{params[:uniqueId]}",
+  #     vendor_id: vendor.id,
+  #     inbound_fee: params[:inbound_fee],
+  #     real_prep_fee: params[:real_prep_fee]
+  #   )
+  #   ProcessFileJsonWorker.new.perform(file_upload.id)
+  #   render json: {
+  #     success: true,
+  #     message: "We have started working on the file!"
+  #   }
+  # end
+
   def initiate_file_processing
+    byebug
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     vendor = Vendor.find_by(id: params[:vendor_id])
     file_upload = user.file_uploads.create(
       file_name: params[:original_file_name],
-      file_url: "#{ENV['AWS_BUCKET_FOR_CATALOG_FILE']}.s3.amazonaws.com/#{params[:uniqueId]}",
+      file_url: "#{ENV['AWS_BUCKET_FOR_CATALOG_FILE_WALMART']}.s3.amazonaws.com/#{params[:uniqueId]}",
       vendor_id: vendor.id,
       inbound_fee: params[:inbound_fee],
-      real_prep_fee: params[:real_prep_fee]
+      real_prep_fee: params[:real_prep_fee],
+      type: "Walmart"
     )
-    ProcessFileJsonWorker.new.perform(file_upload.id)
+    ProcessFileForWalmartService.new.(file_upload).start_process
     render json: {
       success: true,
       message: "We have started working on the file!"

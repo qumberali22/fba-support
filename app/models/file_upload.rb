@@ -27,6 +27,8 @@
 #  real_prep_fee                    :boolean          default(FALSE)
 #  prep_details_last_processed_at   :datetime
 #  ecs_task_id                      :string(255)
+#  file_type                        :string(255)
+#  processing_file_url              :string(255)
 #
 # Indexes
 #
