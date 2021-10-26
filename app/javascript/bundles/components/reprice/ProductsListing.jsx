@@ -88,45 +88,55 @@ class Products extends React.Component {
     });
   }
 
-  formatAmount = ({ fee, amount, listPrice, type }) => {
+  formateAmountForFess = ({ listPrice, type, fee, }) => {
 
-    const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees, feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
-    const { feeColumns } = this.state
-    let referralFee, fullfilmentFee, storageFee, month;
+    let referralFee, fullfilmentFee, storageFee, month, totalCalculated;
 
-    let value = 'N/A';
+    let value;
+
     if (fee) {
+      const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees } = fee || {};
+
       switch (type) {
         case 'Total': {
           referralFee = round((listPrice * feePercentage * 0.01), 2);
           month = 1 + (moment().month())
           storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
           fullfilmentFee = round(otherFees, 2)
-          return (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : 'N/A';
+          totalCalculated = (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : 'N/A'
+          value = totalCalculated
+          return value
         }
         case 'Referral': {
-          value = (listPrice && feePercentage) ? `$${round((listPrice * feePercentage * 0.01), 2)}` : '$0'
-          return value || 'N/A'
+          value = (listPrice && feePercentage) ? `$${round((listPrice * feePercentage * 0.01), 2)}` : 'N/A'
+          return value
         }
         case 'Fulfillment': {
-          value = `${round(otherFees, 2)}` || 'N/A'
+          value = otherFees ? `${round(otherFees, 2)}` : 'N/A'
           return value
         }
         case 'Storage': {
           month = 1 + (moment().month())
           if (!isEmpty(fee)) {
             const { monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
-            return month <= 9 ? `$${round(monthlyStorageFeeJan, 2)}` : `$${round(monthlyStorageFeeOct, 2)}`
+            value = month <= 9 ? `$${round(monthlyStorageFeeJan, 2)}` : `$${round(monthlyStorageFeeOct, 2)}`
           }
-          return 'N/A';
+          return value;
         }
       }
 
-    } else if (amount || amount === 0) {
+    }
+
+  }
+
+  formatAmount = ({ amount }) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
       return value;
     }
+    return value
   }
 
   formatPercentage = (amount) => {
@@ -341,7 +351,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount({ amount: value })}
+              { this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -363,6 +373,7 @@ class Products extends React.Component {
         width: 100,
         sortable: false,
         cellRendererFramework: ({ value }) => {
+
           return (
             <div>
               {this.formatAmount({ amount: value })}
@@ -390,6 +401,7 @@ class Products extends React.Component {
         width: 75,
         sortable: false,
         cellRendererFramework: ({ value }) => {
+
           return (
             <div>
               {this.formatAmount({ amount: value })}
@@ -404,7 +416,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatPercentage({ amount: value })}
+              {this.formatPercentage(value)}
             </div>
           )
         }
@@ -444,14 +456,7 @@ class Products extends React.Component {
           width: 100,
           cellRenderer: ({ data }) => {
             const { listPrice, fee } = data || {}
-            return this.formatAmount({ fee, listPrice, type: 'Total' })
-            // const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees } = fee || {};
-            // let referralFee, fullfilmentFee, storageFee, month;
-            // referralFee = round((listPrice * feePercentage * 0.01), 2);
-            // month = 1 + (moment().month())
-            // storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
-            // fullfilmentFee = round(otherFees, 2)
-            // return (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : '$0'
+            return this.formateAmountForFess({ fee, listPrice, type: 'Total' })
           }
         },
         {
@@ -461,20 +466,16 @@ class Products extends React.Component {
           cellRenderer: ({ data }) => {
             const { listPrice, fee } = data || {}
             const { feePercentage } = fee || {};
-            let value;
-            return this.formatAmount({ fee, listPrice, type: 'Referral' })
-            // value = (listPrice && feePercentage) ? `$${round((listPrice * feePercentage * 0.01), 2)}` : '$0'
-            // return value || '$0'
+            return this.formateAmountForFess({ fee, listPrice, type: 'Referral' })
           }
         },
         {
           headerName: 'Fulfillment',
           field: 'fee.otherFees',
           width: 110,
-          // cellRenderer: ({ value }) => `$${round(value, 2)}` || '$0'
           cellRenderer: ({ value, data }) => {
             const { fee, listPrice } = data || {}
-            this.formatAmount({ fee, listPrice, type: 'Fulfillment' })
+            return this.formateAmountForFess({ fee, listPrice, type: 'Fulfillment' })
           }
         },
         {
@@ -483,15 +484,7 @@ class Products extends React.Component {
           width: 100,
           cellRenderer: ({ data }) => {
             const { fee } = data || {}
-
-            return this.formatAmount({ fee, type: 'Storage' })
-
-            // let month = 1 + (moment().month())
-            // if (!isEmpty(fee)) {
-            //   const { monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
-            //   return month <= 9 ? `$${round(monthlyStorageFeeJan, 2)}` : `$${round(monthlyStorageFeeOct, 2)}`
-            // }
-            // return '$0';
+            return this.formateAmountForFess({ fee, type: 'Storage' })
           }
         },
       ],
@@ -520,7 +513,7 @@ class Products extends React.Component {
             const { strategyId } = reprice || {};
             return (
               <div style={{ float: 'right' }}>
-                {this.formatAmount(value)}
+                {this.formatAmount({ amount: value })}
                 {this.manualPricingChecker(strategyId) && <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />}
               </div>
             );
@@ -543,7 +536,7 @@ class Products extends React.Component {
             const { strategyId } = reprice || {};
             return (
               <div style={{ float: 'right' }}>
-                {this.formatAmount(value)}
+                {this.formatAmount({ amount: value })}
                 {this.manualPricingChecker(strategyId) && <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />}
               </div>
             );
