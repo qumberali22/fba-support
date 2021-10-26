@@ -226,7 +226,7 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
   return axios({
     method: 'PATCH',
     data: reqData,
-    url: `${process.env.AO_API_URL}/order/update-order-item/${reqData.id}`,
+    url: `${process.env.AO_API_URL}/order/update-order-item`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }

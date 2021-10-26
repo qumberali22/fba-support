@@ -6,7 +6,9 @@ const initialState = {
     per_page: 25
   },
   total: 0,
-  fulfillments: []
+  fulfillments: [],
+  shippingRates: {},
+  ratesLoading: false
 };
 
 const reducer = (state = initialState, action) => {
@@ -14,6 +16,7 @@ const reducer = (state = initialState, action) => {
     case 'FETCHING_ORDERS_FULFILLMENT_REQUEST': {
       return {
         ...state,
+        fulfillments: [],
         fetching: true
       };
     }
@@ -63,7 +66,8 @@ const reducer = (state = initialState, action) => {
     case 'GENERATING_LABEL_REQUEST': {
       return {
         ...state,
-        fetching: true
+        fetching: true,
+        fulfillments: []
       };
     }
     case 'GENERATING_LABEL_SUCCESS': {
@@ -76,6 +80,65 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'UPDATING_ORDERS_FULFILLMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fulfillments: []
+      };
+    }
+    case 'UPDATING_ORDERS_FULFILLMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'UPDATING_ORDERS_FULFILLMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'VOIDING_LABEL_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fulfillments: []
+      };
+    }
+    case 'VOIDING_LABE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'VOIDING_LABE_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'FETCHING_SHIPPING_RATE_REQUEST': {
+      return {
+        ...state,
+        ratesLoading: true,
+        shippingRates: {}
+      };
+    }
+    case 'FETCHING_SHIPPING_RATE_SUCCESS': {
+      return {
+        ...state,
+        ratesLoading: false,
+        shippingRates: action.payload
+      };
+    }
+    case 'FETCHING_SHIPPING_RATE_FAILED': {
+      return {
+        ...state,
+        ratesLoading: false,
+        shippingRates: {}
       };
     }
     default:

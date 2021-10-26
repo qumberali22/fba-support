@@ -1,14 +1,14 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
-// import { currentUser } from '../../reducers/purchaseOrders/newPurchaseOrders/uploadPurchaseOrders';
 
 export const getOrders = () => (dispatch, getState) => {
-  const { currentUser: { authToken, id }, ordersFulfillment: { pagination } } = getState();
+  const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'FETCHING_ORDERS_FULFILLMENT_REQUEST' });
   return axios({
     method: 'GET',
     url: `${process.env.AO_API_URL}/order/get-fulfillments/${id}?pagenum=${pagination.page_num}&perpage=${pagination.per_page}`,
+    params: { filters: JSON.stringify(filters || []) },
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -55,11 +55,29 @@ export const setPerPage = (per_page) => (dispatch) => {
   dispatch({ type: 'SET_ORDERS_FULFILLMENT_PER_PAGE', payload: { per_page } });
 };
 
-export const generateLabel = (reqData) => (dispatch, getState) => {
+export const updateOrderItem = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
-  dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  console.log('reqData ', reqData);
+  dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/update-order-item`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_SUCCESS' });
+    }
+  }).catch((error) => {
+    dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_FAILED' });
+    return { error };
+  });
+};
 
+export const generateLabel = (reqData) => (dispatch, getState) => {
+  dispatch({ type: 'GENERATING_LABEL_REQUEST' });
+  const { id, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width } = reqData;
   const {
     name: warehouseName,
     address1: warehouseAddress1,
@@ -80,61 +98,98 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     postalCode: sourcePostalCode,
     country: sourceCountry
   } = reqData.order.sourceOrderAddress;
-
-  const requestData = {
-    carrierCode: 'stamps_com',
-    serviceCode: 'usps_priority_mail',
-    packageCode: 'package',
-    confirmation: 'delivery',
-    shipDate: '2021-10-15',
-    weight: {
-      value: 3,
-      units: 'ounces'
-    },
-    dimensions: {
-      units: 'inches',
-      length: 7,
-      width: 5,
-      height: 6
-    },
-    shipFrom: {
-      name: warehouseName,
-      company: 'Sale Support',
-      street1: warehouseAddress1,
-      street2: warehouseAddress2,
-      street3: null,
-      city: warehouseCity,
-      state: warehouseState,
-      postalCode: warehousePostalCode,
-      country: 'US',
-      phone: null,
-      residential: false
-    },
-    shipTo: {
-      name: sourceName,
-      company: null,
-      street1: sourceAddress1,
-      street2: sourceAddress2,
-      street3: null,
-      city: sourceCity,
-      state: sourceState,
-      postalCode: sourcePostalCode,
-      country: 'US',
-      phone: sourcePhoneNo,
-      residential: sourceAddressType === 'RESIDENTIAL' ? true : false
-    },
-    insuranceOptions: null,
-    internationalOptions: null,
-    advancedOptions: null,
-    testLabel: true
-  };
+  let requestData = {};
+  if (carrier === 'fedex' || carrier === 'ups') {
+    requestData = {
+      carrierCode: carrier,
+      serviceCode: serviceType,
+      packageCode: 'package',
+      confirmation: 'delivery',
+      shipDate: selectedDate,
+      weight: {
+        value: item_weight / 28.34952,
+        units: 'ounces'
+      },
+      dimensions: {
+        units: 'inches',
+        length: item_length / 25.4,
+        width: item_width / 25.4,
+        height: item_height / 25.4
+      },
+      shipFrom: {
+        name: warehouseName,
+        company: null,
+        street1: warehouseAddress1,
+        street2: warehouseAddress2,
+        street3: null,
+        city: warehouseCity,
+        state: warehouseState,
+        postalCode: warehousePostalCode,
+        country: 'US',
+        phone: null,
+        residential: false
+      },
+      shipTo: {
+        name: sourceName,
+        company: null,
+        street1: sourceAddress1,
+        street2: sourceAddress2,
+        street3: null,
+        city: sourceCity,
+        state: sourceState,
+        postalCode: sourcePostalCode,
+        country: 'US',
+        phone: sourcePhoneNo,
+        residential: sourceAddressType === 'RESIDENTIAL' ? true : false
+      },
+      insuranceOptions: null,
+      internationalOptions: null,
+      advancedOptions: null,
+      testLabel: true
+    };
+  } else {
+    requestData = {
+      shipment: {
+        to_location: {
+          first_name: sourceName,
+          address1: sourceAddress1,
+          address2: sourceAddress2,
+          city: sourceCity,
+          state: sourceState,
+          country: 'US',
+          postal_code: sourcePostalCode,
+          phone: sourcePhoneNo
+        },
+        from_location: {
+          company: null,
+          first_name: warehouseName,
+          address1: warehouseAddress1,
+          address2: warehouseAddress2,
+          city: warehouseCity,
+          state: warehouseState,
+          country: 'US',
+          postal_code: warehousePostalCode
+        },
+        parcels: [
+          {
+            length: item_length / 25.4,
+            width: item_width / 25.4,
+            height: item_height / 25.4,
+            weight: item_weight / 28.34952,
+            package_type: 'parcel'
+          }
+        ],
+        service_id: serviceType === 'usps_priority' ? 684 : 683,
+        ship_date: selectedDate,
+        label_size: '4x6',
+        label_format: 'pdf'
+      }
+    };
+  }
   return axios({
     method: 'POST',
     data: requestData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/orders/create-shipment`,
-    headers: {
-      'Authorization': `Bearer ${authToken}`
-    }
+    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`
   }).then(({ data }) => {
     if (data) {
       notification.success({
@@ -142,20 +197,103 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         description: 'Successfully Generated Label',
         top: 65
       });
-      console.log('res after ', data);
-      window.open(data.Location);
-      return dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
+      const { shipmentId, Location, trackingNumber, success } = data;
+      window.open(Location);
+      dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
+      return {
+        payload: {
+          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, success
+        }
+      };
     }
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
-    const { message } = data || {};
+    const { message, success } = data || {};
     notification.error({
       message: 'Generating Label FAILED',
       description: message || 'Generating Label Failed',
       top: 65
     });
     dispatch({ type: 'GENERATING_LABEL_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const deleteLabel = (reqData) => (dispatch, getState) => {
+  dispatch({ type: 'VOIDING_LABEL_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: reqData,
+    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/cancel-shipment`
+  }).then(({ data }) => {
+    if (data) {
+      const { id } = reqData;
+      const { success } = data;
+      dispatch({ type: 'VOIDING_LABE_SUCCESS' });
+      return {
+        payload: {
+          id, trackingId: '', labelUrl: '', shipmentId: 0, carrier: '', success
+        }
+      };
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Voiding Label FAILED',
+      description: message || 'Voiding Label Failed',
+      top: 65
+    });
+    dispatch({ type: 'VOIDING_LABE_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const fetchDimension = (sku) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  return axios({
+    method: 'POST',
+    data: { sku },
+    url: `${process.env.AO_API_URL}/order/get-dimensions`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { dimensions } = data;
+      return { payload: dimensions };
+    }
+  }).catch((error) => error);
+};
+
+export const fetchShippingRates = (data) => (dispatch, getState) => {
+  dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
+  const { postalCode: warehousePostalCode } = data.order.warehouse;
+  const { postalCode: sourcePostalCode } = data.order.sourceOrderAddress;
+  const { item_height, item_length, item_weight, item_width } = data;
+  const reqData = {
+    weight: item_weight,
+    dimensions: {
+      length: item_length,
+      width: item_width,
+      height: item_height
+    },
+    fromPostalCode: warehousePostalCode,
+    toPostalCode: sourcePostalCode
+  };
+  return axios({
+    method: 'POST',
+    data: reqData,
+    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`
+  }).then(({ data }) => {
+    if (data) {
+      const { rateDetails } = data;
+      return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+    }
+  }).catch((error) => {
+    dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
     return { error };
   });
 };

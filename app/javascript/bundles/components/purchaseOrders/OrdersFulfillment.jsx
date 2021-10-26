@@ -7,7 +7,7 @@ import moment from 'moment';
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus';
 import LabelIcon from '@material-ui/icons/Label';
 import CancelIcon from '@material-ui/icons/Cancel';
-import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
+import LabelProcessingForm from './LabelProcessingForm';
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -17,7 +17,8 @@ const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
 class OrdersGrid extends React.Component {
   state = {
-    activeOrder: null
+    activeFulfillment: null,
+    isLabelModalVisible: false
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -40,24 +41,63 @@ class OrdersGrid extends React.Component {
     resizable: true
   }
 
-  generateLabel = (data) => {
-    const { getOrders, generateLabel } = this.props;
-    // console.log('data ', data );
-    const { labelUrl,order: {warehouseId }} = data;
-    // console.log('labelUrl ', labelUrl);
-    // console.log('warehouseId ', warehouseId);
-    if(labelUrl){
+  closeLabelModal = () => {
+    this.setState({
+      activeFulfillment: null,
+      isLabelModalVisible: false,
+    })
+  }
+
+  showLabelModal = (data) => {
+    const { labelUrl } = data;
+    if (labelUrl) {
       window.open(labelUrl);
-    }else{
+    } else {
+      this.setState({
+        activeFulfillment: data,
+        isLabelModalVisible: true,
+      })
+    }
+  }
+
+  generateLabel = (data) => {
+    const { getOrders, generateLabel: createLabel, updateOrderItem } = this.props;
+    createLabel(data).then(({ payload }) => {
+      const { success } = payload;
+      if (!success) {
+        getOrders();
+      } else {
+        updateOrderItem(payload).then(() => {
+          getOrders();
+        });
+      };
+    });
+  }
+
+  voidLabel = (data) => {
+    const { getOrders, deleteLabel, updateOrderItem } = this.props;
+    const { id, shipmentId, trackingId, labelUrl, carrier } = data;
+    if (labelUrl) {
       confirm({
         okText: 'Yes',
         cancelText: 'Cancel',
-        title: 'Are you sure you want to Generate Label?',
+        title: 'Are you sure you want to Void Label?',
         onOk() {
-          generateLabel(data);
+          deleteLabel({ id, shipmentId, trackingNumber: trackingId, labelUrl, carrier }).then(({ payload }) => {
+            const { success } = payload;
+            if (!success) {
+              getOrders();
+            } else {
+              updateOrderItem(payload).then(() => {
+                getOrders();
+              });
+            };
+          });
         },
-        onCancel() {},
+        onCancel() { },
       });
+    } else {
+
     }
   }
 
@@ -77,7 +117,7 @@ class OrdersGrid extends React.Component {
       field: 'order.marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    },{
+    }, {
       headerName: 'CustomerOrderId',
       field: 'order.marketplaceCustomerOrderId',
       width: 150,
@@ -148,36 +188,14 @@ class OrdersGrid extends React.Component {
         }
       ]
     }, {
-      headerName: 'Carrier',
-      width: 100,
-      cellRendererFramework: (params) => {
-        // const { labelUrl } = params.data;
-        return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {/* {labelUrl} */}
-        </div>
-        )
-      }
-    }, {
       headerName: 'Tracking Id',
-      width: 100,
+      width: 160,
       cellRendererFramework: (params) => {
-        // const { labelUrl } = params.data;
+        const { trackingId } = params.data;
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {/* {labelUrl} */}
-        </div>
-        )
-      }
-    }, {
-      headerName: 'Label Url',
-      width: 100,
-      cellRendererFramework: (params) => {
-        const { labelUrl } = params.data;
-        return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {labelUrl}
-        </div>
+          <div >
+            {trackingId}
+          </div>
         )
       }
     }, {
@@ -186,27 +204,31 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { labelUrl } = data;
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
-          <Tooltip title='Generate Label'>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-evenly" }}>
+            <Tooltip title='Generate Label'>
               <Button
-                  style={{ width:35, marginRight: '15px' }}
-                  size='small'
-                  onClick={() => this.generateLabel(data)}
-                  >
-                  <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                style={{ width: 35, marginRight: '15px' }}
+                size='small'
+                onClick={() => this.showLabelModal(data)}
+              >
+                {
+                  labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                }
               </Button>
-          </Tooltip>
-            <Tooltip title='Void Label'>
-                <Button
-                    style={{ width:35, marginRight: '15px' }}
-                    size='small'
-                    onClick={() => this.handleOrderAdjustedCard(data.id)}
-                    >
-                    <CancelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-                </Button>
             </Tooltip>
-        </div>
+            <Tooltip title='Void Label'>
+              <Button
+                style={{ width: 35, marginRight: '15px' }}
+                size='small'
+                onClick={() => this.voidLabel(data)}
+                disabled={!labelUrl && true}
+              >
+                <CancelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+          </div>
         )
       }
     }
@@ -230,7 +252,7 @@ class OrdersGrid extends React.Component {
     getOrders();
   }
 
-  searchOrder = _.debounce(function (event) {
+  searchFulfillments = _.debounce(function (event) {
     const { getOrders, addToFilters } = this.props || {};
     const searchText = event.target.value;
     const data = {
@@ -247,16 +269,16 @@ class OrdersGrid extends React.Component {
     resetFilters();
     getOrders();
   }
-  
+
   ordersGrid = () => {
     const { ordersFulfillment } = this.props;
     const { pagination, total, fulfillments, fetching } = ordersFulfillment;
     const { per_page, page_num } = pagination || {};
     return (
       <>
-       <Spin spinning={fetching}>
+        <Spin spinning={fetching}>
           <div className="ag-theme-balham" style={{ height: 'calc(100% - 50px - 32px)', padding: '10px', paddingTop: 0 }}>
-            <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
+            <Spin style={{ height: '100%' }} tip="Loading ..." spinning={false}>
               <div style={{ height: '100%', margin: '0px 0px' }}>
                 <AgGridReact
                   reactNext={true}
@@ -306,16 +328,17 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { getOrders } = this.props;
-    const { activeOrder } = this.state;
-    
+    const { getOrders, fetchShippingRates, currentUser, fetchDimension } = this.props;
+    const { shippingRates, ratesLoading } = this.props.ordersFulfillment;
+    const { activeFulfillment, isLabelModalVisible } = this.state;
+
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Row>
             <Input
               suffix={
-                <Tooltip title="Amazon OrderId / Walmart OrderId / Title / SKU">
+                <Tooltip title="PurchaseOrderId / CustomerOrderId / Title / SKU">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
@@ -323,7 +346,7 @@ class OrdersGrid extends React.Component {
               key="2"
               onChange={(e) => {
                 e.persist();
-                this.searchOrder(e);
+                this.searchFulfillments(e);
               }}
               placeholder="Search Order"
               style={{ width: 200, marginLeft: 5 }}
@@ -331,9 +354,19 @@ class OrdersGrid extends React.Component {
           </Row>
         </div>
         {
-            this.ordersGrid()
+          this.ordersGrid()
         }
-        
+        <LabelProcessingForm
+          isLabelModalVisible={isLabelModalVisible}
+          closeLabelModal={this.closeLabelModal}
+          generateLabel={this.generateLabel}
+          getOrders={getOrders}
+          fetchShippingRates={fetchShippingRates}
+          activeFulfillment={activeFulfillment}
+          shippingRates={shippingRates}
+          ratesLoading={ratesLoading}
+          fetchDimension={fetchDimension}
+        />
       </div>
     );
   }
