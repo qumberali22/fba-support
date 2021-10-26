@@ -82,60 +82,6 @@ class Products extends React.Component {
     });
   }
 
-  formatStorageAndReferralFee = ({ fee, listPrice, type }) => {
-    const { monthlyStorageFeeJan, monthlyStorageFeeOct, feePercentage } = fee || {};
-    let month = 1 + (moment().month())
-    let storageFee = month <= 9 ? monthlyStorageFeeJan : monthlyStorageFeeOct
-    let referralFee = listPrice * feePercentage * 0.01;
-
-
-    let storageAndReferralFees = {
-      storageFee: 'N/A',
-      referralFee: 'N/A'
-    }
-    switch (type) {
-      case 'both': {
-        storageAndReferralFees['storageFee'] = storageFee;
-        storageAndReferralFees['referralFee'] = referralFee
-      }
-      case 'referral': {
-        storageAndReferralFees['referralFee'] = referralFee
-      }
-      case 'storage': {
-        storageAndReferralFees['storageFee'] = storageFee;
-      }
-      default:
-    }
-    return storageAndReferralFees
-  }
-
-  formatAmountForFees = ({ listPrice, type, fee, }) => {
-
-    if (fee) {
-      const { otherFees } = fee || {};
-
-      switch (type) {
-        case 'Total': {
-          const { storageFee, referralFee } = this.formatStorageAndReferralFee({ fee, listPrice, type: 'both' })
-          return (referralFee && storageFee && otherFees) ? this.formatAmount({ amount: referralFee + storageFee + otherFees }) : 'N/A'
-        }
-        case 'Referral': {
-          const { referralFee } = this.formatStorageAndReferralFee({ fee, listPrice, type: 'referral' })
-          return this.formatAmount({ amount: referralFee })
-        }
-        case 'Fulfillment': {
-          return otherFees ? this.formatAmount({ amount: otherFees }) : 'N/A'
-        }
-        case 'Storage': {
-          const { storageFee } = this.formatStorageAndReferralFee({ fee, listPrice, type: 'storage' })
-          return this.formatAmount({ amount: storageFee })
-        }
-      }
-
-    }
-
-  }
-
   formatAmount = ({ amount }) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -459,40 +405,27 @@ class Products extends React.Component {
       children: [
         {
           headerName: 'Total',
-          field: '',
+          field: 'fee.totalFeeAmount',
           width: 100,
-          cellRenderer: ({ data }) => {
-            const { listPrice, fee } = data || {}
-            return this.formatAmountForFees({ fee, listPrice, type: 'Total' })
-          }
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
         },
         {
           headerName: 'Referral',
-          field: '',
+          field: 'fee.referralAmount',
           width: 100,
-          cellRenderer: ({ data }) => {
-            const { listPrice, fee } = data || {}
-            const { feePercentage } = fee || {};
-            return this.formatAmountForFees({ fee, listPrice, type: 'Referral' })
-          }
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
         },
         {
           headerName: 'Fulfillment',
           field: 'fee.otherFees',
           width: 110,
-          cellRenderer: ({ value, data }) => {
-            const { fee, listPrice } = data || {}
-            return this.formatAmountForFees({ fee, listPrice, type: 'Fulfillment' })
-          }
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
         },
         {
           headerName: 'Storage',
-          field: '',
+          field: 'fee.storageAmount',
           width: 100,
-          cellRenderer: ({ data }) => {
-            const { fee } = data || {}
-            return this.formatAmountForFees({ fee, type: 'Storage' })
-          }
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
         },
       ],
       field: '',
