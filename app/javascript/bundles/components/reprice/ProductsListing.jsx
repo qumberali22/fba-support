@@ -583,17 +583,26 @@ class Products extends React.Component {
 
         const ConditionalWrapper = ({ condition, wrapper, children }) => condition ? wrapper(children) : children
         const { reprice = {}, costPrice, bundleQuantity, fee } = data;
+        const { Products } = this.props || {}
+        const { strategies } = Products || {}
         const { minimumSellPrice, maximumSellPrice, strategyId } = reprice || {};
         const isActive = !(minimumSellPrice && maximumSellPrice && strategyId);
         let tooltip;
 
-        if ((!costPrice && !bundleQuantity) && strategyId != '5ff8449e61a8a80cefa1de2d') {
+        let currentProductStrategy = find(strategies, {
+          _id: strategyId
+        })
+
+        const { minMaxPricing } = currentProductStrategy || {}
+        const { profitType } = minMaxPricing || {}
+
+        if ((!costPrice && !bundleQuantity) && (profitType && profitType != 'manualPricing')) {
           tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price and Bundle Quantiy."
-        } else if (!costPrice && strategyId != '5ff8449e61a8a80cefa1de2d') {
+        } else if (!costPrice && (profitType && profitType != 'manualPricing')) {
           tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price"
-        } else if (!bundleQuantity && strategyId != '5ff8449e61a8a80cefa1de2d') {
+        } else if (!bundleQuantity && (profitType && profitType != 'manualPricing')) {
           tooltip = "We couldn't auto calculate Min and Max because of missing Bundle Quantity"
-        } else if (isEmpty(fee) && strategyId != '5ff8449e61a8a80cefa1de2d') {
+        } else if (isEmpty(fee) && (profitType && profitType != 'manualPricing')) {
           tooltip = "We couldn't auto calculate Min and Max because of missing Feeses"
         }
         else {
