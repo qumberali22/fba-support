@@ -238,7 +238,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{filter["value"]}%", "%#{filter["value"]}%") if filter["field"] == "keyword"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
-      filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "re_approved_invoices"
+      filtered_records = filtered_records.where(pending_po_indices: {charged: filter["value"]}) if filter["field"] == "re_approved_invoices"
     end
 
     final_data = filtered_records.page(params[:page]).per(params[:per])
@@ -328,7 +328,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
         quantity = total_quantity  <= location_item.sellable_quantity ? total_quantity : location_item.sellable_quantity.to_i - (location_item.sellable_quantity.to_i % ppo_bundle_quantity)
         location_item.update_sellable_quantity(quantity)
-        pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem&.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item&.id})
+        pending_po.work_orders.create({working_quantity: quantity/ppo_bundle_quantity, vendoritem_id: vendoritem&.id, receiver_id: location_item.warehouse_id, loose_box: true, po_name: po_name, by_new_flow: true, cost: (quantity * vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, location_item_id: location_item&.id}) if quantity/ppo_bundle_quantity > 0
         pending_po.update(received_quantity: pending_po.received_quantity + quantity)
         total_quantity = total_quantity - quantity
       end
@@ -355,12 +355,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def this_pos_distro_user(pending_po_indices)
     current_distro_user = true
-    distro_pos = current_user.pending_po_indices.where.not(distro_user_id: nil).group(:distro_user_id).count
+    distro_pos = PendingPoIndex.where.not(distro_user_id: nil)
     return true if distro_pos.blank?
-    distro_pos.each do |distro_user_id, distro_pos_count|
+    distro_pos.each do |distro_po|
       pending_po_indices.each do |pending_po_index|
-        if pending_po_index.vendor.user_id != distro_user_id || distro_user_id.blank?
-          current_distro_user = false
+        if pending_po_index.vendor.user_id == distro_po.vendor.user_id
+          unless current_user.id == distro_po.distro_user_id
+            current_distro_user = false 
+          end
         end
       end
     end

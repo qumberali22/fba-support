@@ -111,9 +111,9 @@ class Api::V2::UsersController < ActionController::API
     ((render json: {status: false, message: 'Invalid User!'}, status: 422);return) if user.nil?
     summary_data = []
     user.pending_po_indices.where(charged: true).order("charged_at asc").each do |ppoi|
-      summary_data << {po_code: ppoi.po_code || ppoi.po_name, charged: ppoi.charged, charged_amount: ppoi.charged_amount, charged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at, charged_by_card: ppoi.charged_by_card, credit_used: ppoi.credit_used, warehouse_received_amount: ppoi.warehouse_received_amount.to_f}
+      summary_data << {order_id: ppoi.order_id,po_code: ppoi.po_code || ppoi.po_name, charged: ppoi.charged, charged_amount: ppoi.charged_amount, charged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at, charged_by_card: ppoi.charged_by_card, credit_used: ppoi.credit_used, warehouse_received_amount: ppoi.warehouse_received_amount.to_f}
     end
-    render json: {status: true, summary_data: summary_data}, status: 200
+    render json: {status: true, summary_data: summary_data, remaining_balance: user.credit_amount.to_i}, status: 200
   end
 
   def quickbooks_auth

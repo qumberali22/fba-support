@@ -227,7 +227,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def remove_ppoi_from_order_id
     ppoi = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
-    ppoi.update(po_for_distro: false)
+    ppoi.update(po_for_distro: false, distro_user_id: nil)
     render json: {success: true, message: "Removed Successfully!"}
   end
 
