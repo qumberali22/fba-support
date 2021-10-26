@@ -96,12 +96,12 @@ class Products extends React.Component {
 
     if (fee) {
       const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees } = fee || {};
+      storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
 
       switch (type) {
         case 'Total': {
           referralFee = round((listPrice * feePercentage * 0.01), 2);
           month = 1 + (moment().month())
-          storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
           fullfilmentFee = round(otherFees, 2)
           totalCalculated = (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : 'N/A'
           value = totalCalculated
@@ -118,8 +118,7 @@ class Products extends React.Component {
         case 'Storage': {
           month = 1 + (moment().month())
           if (!isEmpty(fee)) {
-            const { monthlyStorageFeeJan, monthlyStorageFeeOct } = fee || {};
-            value = month <= 9 ? `$${round(monthlyStorageFeeJan, 2)}` : `$${round(monthlyStorageFeeOct, 2)}`
+            value = `$${storageFee}`
           }
           return value;
         }
