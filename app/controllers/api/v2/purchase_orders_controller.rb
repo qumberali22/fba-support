@@ -238,7 +238,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{filter["value"]}%", "%#{filter["value"]}%") if filter["field"] == "keyword"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
-      filtered_records = filtered_records.where(pending_po_indices: {charged: filter["value"]}) if filter["field"] == "re_approved_invoices"
+      filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: true, charged: filter["value"]}) if filter["field"] == "re_approved_invoices"
     end
 
     final_data = filtered_records.page(params[:page]).per(params[:per])
@@ -397,7 +397,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def re_approve_invoices_count
-    render json: {success: true, re_approved_invoice_count: PendingPoIndex.where(charged: true, po_for_distro: true, distro_user_id: current_user.id).count}, status: 200
+    render json: {success: true, re_approved_invoice_count: PendingPoIndex.where(received_after_approval: true, charged: true, po_for_distro: true, distro_user_id: current_user.id).count}, status: 200
   end
 
   private
