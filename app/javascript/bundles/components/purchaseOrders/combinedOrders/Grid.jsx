@@ -480,9 +480,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
             {
               !isEmpty(data) &&
               <div>
-                <Tooltip title='View Credit Summary'>
-                  <Button onClick={() => openCreditSummary(props, data, setCreditSummaryDrawerVisible, setDrawerExtras)} style={{ marginRight: 5 }} size='small' icon='unordered-list' />
-                </Tooltip>
                 <Tooltip title="Edit Distro Cost">
                   <Button size="small" onClick={() => openPendingPoDrawer(props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node)}>
                     <Icon type="edit" />
@@ -925,27 +922,34 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   const { setKeywordFilter, getStatsByOrderId } = props;
   const { drawerTitle } = drawerExtras || {}
 
-  setKeywordFilter(drawerTitle);
   setIsPendingPoDrawerOpen(false);
   getStatsByOrderId(drawerTitle).then(({ payload }) => {
     const { records } = payload || {};
-    if (records.length > 0) {
-      nodeToBeUpdated.data = records[0];
+
+    if (records.length) {
+      const { data } = nodeToBeUpdated || {};
+      const { pending_po_index_id: id } = data || {};
+
+      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
+      nodeToBeUpdated.data = records[recordIndex];
+
       subGridApi.redrawRows({
         rowNodes: [nodeToBeUpdated]
       });
     }
+
     setDrawerExtras({});
   })
 };
 
 const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras) => {
-  const { setKeywordFilter, revertDisAbledButton } = props || {}
+  const { setKeywordFilter, revertDisAbledButton, getRemainingReApprovedInvoices } = props || {}
   const { po_name } = drawerExtras || {};
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
   getStatsByOrderId(po_name).then(({ payload }) => {
+    getRemainingReApprovedInvoices();
     revertDisAbledButton();
     const { records } = payload || {}
 
