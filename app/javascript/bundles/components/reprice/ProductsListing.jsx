@@ -79,48 +79,56 @@ class Products extends React.Component {
         return;
       }
       getRepricerProducts();
-
-      // node.data = payload;
-      // this.gridApi.refreshCells({
-      //   rowNodes: [node],
-      //   force: true
-      // });
     });
   }
 
-  formateAmountForFess = ({ listPrice, type, fee, }) => {
+  formatStorageAndReferralFee = ({ fee, listPrice, type }) => {
+    const { monthlyStorageFeeJan, monthlyStorageFeeOct, feePercentage } = fee || {};
+    let month = 1 + (moment().month())
+    let storageFee = month <= 9 ? monthlyStorageFeeJan : monthlyStorageFeeOct
+    let referralFee = listPrice * feePercentage * 0.01;
 
-    let referralFee, fullfilmentFee, storageFee, month, totalCalculated;
 
-    let value;
+    let storageAndReferralFees = {
+      storageFee: 'N/A',
+      referralFee: 'N/A'
+    }
+    switch (type) {
+      case 'both': {
+        storageAndReferralFees['storageFee'] = storageFee;
+        storageAndReferralFees['referralFee'] = referralFee
+      }
+      case 'referral': {
+        storageAndReferralFees['referralFee'] = referralFee
+      }
+      case 'storage': {
+        storageAndReferralFees['storageFee'] = storageFee;
+      }
+      default:
+    }
+    return storageAndReferralFees
+  }
+
+  formatAmountForFees = ({ listPrice, type, fee, }) => {
 
     if (fee) {
-      const { feePercentage, monthlyStorageFeeJan, monthlyStorageFeeOct, otherFees } = fee || {};
-      storageFee = month <= 9 ? round(monthlyStorageFeeJan, 2) : round(monthlyStorageFeeOct, 2)
+      const { otherFees } = fee || {};
 
       switch (type) {
         case 'Total': {
-          referralFee = round((listPrice * feePercentage * 0.01), 2);
-          month = 1 + (moment().month())
-          fullfilmentFee = round(otherFees, 2)
-          totalCalculated = (referralFee && storageFee && fullfilmentFee) ? `$${round((referralFee + storageFee + fullfilmentFee), 2)}` : 'N/A'
-          value = totalCalculated
-          return value
+          const { storageFee, referralFee } = this.formatStorageAndReferralFee({ fee, listPrice, type: 'both' })
+          return (referralFee && storageFee && otherFees) ? this.formatAmount({ amount: referralFee + storageFee + otherFees }) : 'N/A'
         }
         case 'Referral': {
-          value = (listPrice && feePercentage) ? `$${round((listPrice * feePercentage * 0.01), 2)}` : 'N/A'
-          return value
+          const { referralFee } = this.formatStorageAndReferralFee({ fee, listPrice, type: 'referral' })
+          return this.formatAmount({ amount: referralFee })
         }
         case 'Fulfillment': {
-          value = otherFees ? `${round(otherFees, 2)}` : 'N/A'
-          return value
+          return otherFees ? this.formatAmount({ amount: otherFees }) : 'N/A'
         }
         case 'Storage': {
-          month = 1 + (moment().month())
-          if (!isEmpty(fee)) {
-            value = `$${storageFee}`
-          }
-          return value;
+          const { storageFee } = this.formatStorageAndReferralFee({ fee, listPrice, type: 'storage' })
+          return this.formatAmount({ amount: storageFee })
         }
       }
 
@@ -455,7 +463,7 @@ class Products extends React.Component {
           width: 100,
           cellRenderer: ({ data }) => {
             const { listPrice, fee } = data || {}
-            return this.formateAmountForFess({ fee, listPrice, type: 'Total' })
+            return this.formatAmountForFees({ fee, listPrice, type: 'Total' })
           }
         },
         {
@@ -465,7 +473,7 @@ class Products extends React.Component {
           cellRenderer: ({ data }) => {
             const { listPrice, fee } = data || {}
             const { feePercentage } = fee || {};
-            return this.formateAmountForFess({ fee, listPrice, type: 'Referral' })
+            return this.formatAmountForFees({ fee, listPrice, type: 'Referral' })
           }
         },
         {
@@ -474,7 +482,7 @@ class Products extends React.Component {
           width: 110,
           cellRenderer: ({ value, data }) => {
             const { fee, listPrice } = data || {}
-            return this.formateAmountForFess({ fee, listPrice, type: 'Fulfillment' })
+            return this.formatAmountForFees({ fee, listPrice, type: 'Fulfillment' })
           }
         },
         {
@@ -483,7 +491,7 @@ class Products extends React.Component {
           width: 100,
           cellRenderer: ({ data }) => {
             const { fee } = data || {}
-            return this.formateAmountForFess({ fee, type: 'Storage' })
+            return this.formatAmountForFees({ fee, type: 'Storage' })
           }
         },
       ],
@@ -595,23 +603,23 @@ class Products extends React.Component {
         const { minMaxPricing } = currentProductStrategy || {}
         const { profitType } = minMaxPricing || {}
 
-        if ((!costPrice && !bundleQuantity) && (profitType && profitType != 'manualPricing')) {
-          tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price and Bundle Quantiy."
-        } else if (!costPrice && (profitType && profitType != 'manualPricing')) {
-          tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price"
-        } else if (!bundleQuantity && (profitType && profitType != 'manualPricing')) {
-          tooltip = "We couldn't auto calculate Min and Max because of missing Bundle Quantity"
-        } else if (isEmpty(fee) && (profitType && profitType != 'manualPricing')) {
-          tooltip = "We couldn't auto calculate Min and Max because of missing Feeses"
-        }
-        else {
+        if (profitType && profitType != 'manualPricing') {
           tooltip = 'Please attach Min, Max and Strategy to Enable Repricer.'
+        } else {
+          if (!costPrice && !bundleQuantity) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price and Bundle Quantiy."
+          } else if (!costPrice) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price"
+          } else if (!bundleQuantity) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Bundle Quantity"
+          } else if (isEmpty(fee)) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Fees"
+          }
         }
 
         return (
           <ConditionalWrapper
             condition={isActive}
-            // wrapper={children => <Tooltip placement='left' title='Please attach Min, Max and Strategy to Enable Repricer.'>{children}</Tooltip>}>
             wrapper={children => <Tooltip placement='left' title={`${tooltip}`}>{children}</Tooltip>}>
             <Select
               size='small'
