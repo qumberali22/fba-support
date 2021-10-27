@@ -528,7 +528,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz_distro_cost_in_units
-    shipped_to_amz_in_units.to_i * (distro_cost.nil? ? 0 : distro_cost)
+    shipped_to_amz_in_units.to_i * distro_cost.to_f
   end
 
   def amz_received_quantity
@@ -568,7 +568,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_received_distro_cost_in_units
-    amz_received_quantity_in_units.to_i * (distro_cost.nil? ? 0 : distro_cost)
+    amz_received_quantity_in_units.to_i * distro_cost.to_f
   end
 
   def self.stats(ids)
