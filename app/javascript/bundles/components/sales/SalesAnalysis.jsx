@@ -163,11 +163,11 @@ class SalesAnalysis extends React.Component {
             const seriesType = point.series.type;
             const value = point.y;
             if (seriesType === 'line') {
-              formatedString = `${formatedString} ${seriesName}: <b> $${value} </b> <br/>`;
+              formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
             } else {
               totalSale += value;
               if (seriesName === 'Units Sold' || seriesName === 'Total Orders') {
-                formatedString = `${formatedString} ${seriesName}: <b> ${value.toFixed(2)} </b> <br/>`;
+                formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
               }
               else {
                 formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
@@ -176,11 +176,11 @@ class SalesAnalysis extends React.Component {
           });
 
           const unit = $('input[name=frequency]:checked').val();
-          const dateString = `<br/> <hr/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
+          const dateString = `<br/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
           const saleString = `Total Sale: <b> $${totalSale.toFixed(2)} </b> <br/> <br/>`;
 
-          return `${saleString} ${formatedString}  ${dateString}`;
+          return `${saleString} ${formatedString} ${dateString}`;
         },
         borderColor: 'black',
         borderRadius: 10,
