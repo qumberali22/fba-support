@@ -227,7 +227,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def remove_ppoi_from_order_id
     ppoi = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Invalid pending po index id."}, status: 404);return) unless ppoi
-    ppoi.update(po_for_distro: false)
+    ppoi.update(po_for_distro: false, distro_user_id: nil)
     render json: {success: true, message: "Removed Successfully!"}
   end
 
@@ -310,6 +310,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       pending_po_indices = pending_po_indices.incomplete(filter[:value]) if filter[:field] == "address" && filter[:value]
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
       pending_po_indices = pending_po_indices.where(vendors: {users: { id: filter[:value] }}) if filter[:field] == "user_id" && filter[:value]
+      pending_po_indices = pending_po_indices.where(storage_status: filter[:value]) if filter[:field] == 'storage_status'
     end
     pending_po_indices = pending_po_indices.order(:expected_delivery_at).sort_by { |p| p.expected_delivery_at.nil?  ? 1 : 0 }
 
@@ -499,7 +500,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def amount_adjsutment
     @pending_po_index = PendingPoIndex.find_by_po_code(params[:po_code]) || PendingPoIndex.find_by_po_name(params[:po_code])
-    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless @pending_po_index
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) if @pending_po_index.present? || current_user.id != @pending_po_index&.distro_user_id
     user = @pending_po_index.vendor.user
     credit_before = user.credit_amount.to_f
     user.update_attributes(credit_amount: user.credit_amount.to_f + params[:adjustment_amount].to_f)
@@ -579,11 +580,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
     pending_po_indices =  if current_user.admin? || current_user.owner_worker?
-                            PendingPoIndex.where(query).joins(vendor: :user)
+                            PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user)
                           elsif current_user.warehouse_worker?
-                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
+                            current_user.warehouse_manager.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
                           else
-                            current_user.pending_po_indices.where(query).joins(vendor: :user)
+                            current_user.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
                           end
     pending_po_indices = pending_po_indices.includes(:pending_pos).where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices

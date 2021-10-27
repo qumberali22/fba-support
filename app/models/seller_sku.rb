@@ -608,7 +608,7 @@ class SellerSku < ApplicationRecord
       if prepinstruction.downcase.include? "Taping".downcase
         fee += TAPING_CHARGES
       end
-      if pack_count > 1
+      if pack_count.to_i > 1
         fee += QUANTITY_IN_CASE_CHARGES
       end
     end

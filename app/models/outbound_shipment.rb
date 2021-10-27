@@ -106,7 +106,11 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_cost_in_units## pick cost from pending_po, this is only for pending_pos_stats, otherwise cost should be from work_orders(this model)
-      received_quantity * bundle_quantity * workable.cost
+      received_quantity_in_units * workable.cost
+    end
+
+    def received_distro_cost_in_units## pick distro cost from pending_po, this is only for pending_pos_stats, otherwise cost should be from work_orders(this model)
+      received_quantity_in_units * (workable.distro_cost.to_f)
     end
 
     def workable_quantity

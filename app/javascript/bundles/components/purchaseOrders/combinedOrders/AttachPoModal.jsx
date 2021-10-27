@@ -36,7 +36,6 @@ const AttachPoModal = (props) => {
         onCancel={() => closeModal(false)}
       >
 
-        <h5 style={{ marginBottom: '6px' }}>POs (separated by commas)</h5>
         <Input onChange={({ target }) => setPos(target.value.trim())} />
       </Modal>
     </div>

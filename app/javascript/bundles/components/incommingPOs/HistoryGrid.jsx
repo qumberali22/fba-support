@@ -111,7 +111,7 @@ class HistoryGrid extends Component {
         const { location, id, outbound_shipment_id } = data || {};
 
         const { pallet, row } = location || {};
-        const locationToShow = pallet || row ? `${pallet}${row}` : '';
+        const locationToShow = pallet || row ? `${row}-${pallet}` : '';
 
         if (outbound_shipment_id == null) {
           return (

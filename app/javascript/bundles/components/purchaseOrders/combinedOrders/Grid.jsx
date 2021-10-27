@@ -292,7 +292,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         }
         return <div>
           N/A
-              <Icon style={{ float: 'right', fontSize: '14px', marginTop: '5px' }} type="edit" />
+          <Icon style={{ float: 'right', fontSize: '14px', marginTop: '5px' }} type="edit" />
         </div>;
       },
       valueSetter: (params) => poStatusUpdate(params, props),
@@ -408,6 +408,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           width: 120,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
         },
+        {
+          headerName: 'Profit',
+          field: 'warehouse_received_profit',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
+        },
       ]
     },
     {
@@ -425,6 +431,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           width: 120,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
         },
+        {
+          headerName: 'Profit',
+          field: 'warehouse_shipped_profit',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
+        },
       ]
     },
     {
@@ -441,6 +453,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
           field: 'amz_received_quantity_in_units',
           width: 120,
           cellRenderer: ({ value }) => (value && (value > 0)) ? value : '0'
+        },
+        {
+          headerName: 'Profit',
+          field: 'amz_received_profit',
+          width: 120,
+          cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
         },
       ]
     },
@@ -462,9 +480,6 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
             {
               !isEmpty(data) &&
               <div>
-                <Tooltip title='View Credit Summary'>
-                  <Button onClick={() => openCreditSummary(props, data, setCreditSummaryDrawerVisible, setDrawerExtras)} style={{ marginRight: 5 }} size='small' icon='unordered-list' />
-                </Tooltip>
                 <Tooltip title="Edit Distro Cost">
                   <Button size="small" onClick={() => openPendingPoDrawer(props, data, setDrawerExtras, setIsPendingPoDrawerOpen, node)}>
                     <Icon type="edit" />
@@ -724,17 +739,24 @@ const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getSt
   const { setKeywordFilter } = props;
   const { po_code } = pending_pos_data || {};
 
-
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
   getStatsByOrderId(po_code).then(({ payload }) => {
     const { records } = payload || {}
 
-    nodeToBeUpdated.data = records[0];
-    subGridApi.redrawRows({
-      rowNodes: [nodeToBeUpdated]
-    });
+    if (records.length) {
+      const { data } = nodeToBeUpdated || {};
+      const { pending_po_index_id: id } = data || {};
+
+      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
+      nodeToBeUpdated.data = records[recordIndex];
+
+      subGridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
+
   })
 
 }
@@ -792,20 +814,11 @@ const handleDeleteOrder = (data, props) => {
     okType: 'danger',
     cancelText: 'No',
     onOk() {
-      const { deletePurhcaseOrder, getCombinedOrders } = props;
+      const { deletePurhcaseOrder, getRemainingReApprovedInvoices, getStatsByOrderId } = props;
       deletePurhcaseOrder(pending_po_index_id).then(({ payload }) => {
-        const { updatedPendingPoStats, orderData } = payload;
-        parentGridNodeReference.successCallback(updatedPendingPoStats);
-
-        if (isEmpty(orderData)) {
-          getCombinedOrders();
-        } else {
-          const { node } = parentGridNodeReference;
-          extend(node.data, {
-            ...orderData
-          });
-          gridApi.refreshCells();
-        }
+        getStatsByOrderId().then(() => {
+          getRemainingReApprovedInvoices();
+        })
       });
     }
   });
@@ -909,27 +922,34 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   const { setKeywordFilter, getStatsByOrderId } = props;
   const { drawerTitle } = drawerExtras || {}
 
-  setKeywordFilter(drawerTitle);
   setIsPendingPoDrawerOpen(false);
   getStatsByOrderId(drawerTitle).then(({ payload }) => {
     const { records } = payload || {};
-    if (records.length > 0) {
-      nodeToBeUpdated.data = records[0];
+
+    if (records.length) {
+      const { data } = nodeToBeUpdated || {};
+      const { pending_po_index_id: id } = data || {};
+
+      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
+      nodeToBeUpdated.data = records[recordIndex];
+
       subGridApi.redrawRows({
         rowNodes: [nodeToBeUpdated]
       });
     }
+
     setDrawerExtras({});
   })
 };
 
 const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras) => {
-  const { setKeywordFilter, revertDisAbledButton } = props || {}
+  const { setKeywordFilter, revertDisAbledButton, getRemainingReApprovedInvoices } = props || {}
   const { po_name } = drawerExtras || {};
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
   getStatsByOrderId(po_name).then(({ payload }) => {
+    getRemainingReApprovedInvoices();
     revertDisAbledButton();
     const { records } = payload || {}
 
@@ -943,10 +963,11 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
-  const { attachMultiplePo, getCombinedOrders } = props;
+  const { attachMultiplePo, getStatsByOrderId, getRemainingReApprovedInvoices } = props;
   attachMultiplePo(poList).then(() => {
     setIsAttachPoModalOpen(false);
-    getCombinedOrders();
+    getStatsByOrderId();
+    getRemainingReApprovedInvoices();
   }).catch(() => {
     setIsAttachPoModalOpen(false);
   });
@@ -1119,8 +1140,17 @@ const Grid = (props) => {
         title='Distro POs'
         extra={[
           <Tooltip>
-            <Badge count={re_approved_invoice_count} showZero >
-              <Switch key="switch" checkedChildren="Invoices to Re-approve" unCheckedChildren="Invoices to Re-approve" onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)} />
+            <Badge
+              count={re_approved_invoice_count}
+              showZero
+              overflowCount={999999}
+            >
+              <Switch
+                key="switch"
+                checkedChildren="Invoices to Re-approve"
+                unCheckedChildren="Invoices to Re-approve"
+                onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)}
+              />
             </Badge>
           </Tooltip>,
           // <Button
@@ -1138,7 +1168,7 @@ const Grid = (props) => {
             type='primary'
             key='1'>
             <Icon type='exclamation-circle' theme='filled' />
-              Attach POs
+            Attach POs
           </Button>,
           <Input
             key="3"
