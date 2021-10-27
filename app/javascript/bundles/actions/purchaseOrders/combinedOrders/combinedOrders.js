@@ -638,14 +638,14 @@ export const attachMultiplePo = (poNames) => (dispatch) => {
     const { success, message } = data;
     if (success) {
       notification.success({
-        message: 'ATTACH MULTIPLE POS',
+        message: 'ATTACH PO',
         description: message,
         top: 65
       });
       return dispatch({ type: 'ATTACH_MULTIPLE_POS_SUCCESS' });
     }
     notification.warning({
-      message: 'ATTACH MULTIPLE POS',
+      message: 'ATTACH PO',
       description: message,
       top: 65
     });
@@ -656,7 +656,7 @@ export const attachMultiplePo = (poNames) => (dispatch) => {
 
     if (!(isEmpty(data)) && (data.message)) {
       notification.error({
-        message: 'ATTACH MULTIPLE POS',
+        message: 'ATTACH PO',
         description: data.message,
         top: 65
       });
@@ -664,13 +664,13 @@ export const attachMultiplePo = (poNames) => (dispatch) => {
     }
 
     notification.error({
-      message: 'ATTACH MULTIPLE POS',
+      message: 'ATTACH PO',
       description: error.message,
       top: 65
     });
 
     notification.error({
-      message: 'ATTACH MULTIPLE POS',
+      message: 'ATTACH PO',
       description: error.message,
       top: 65
     });
