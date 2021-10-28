@@ -221,32 +221,32 @@ class OrdersGrid extends React.Component {
       headerName: 'Ship To',
       children: [{
         headerName: 'Name',
-        field: 'order.sourceOrderAddress.name',
+        field: 'order.warehouse.name',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'Line 1',
-        field: 'order.sourceOrderAddress.address1',
+        field: 'order.warehouse.address1',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'Line 2',
-        field: 'order.sourceOrderAddress.address2',
+        field: 'order.warehouse.address2',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'Zip Code',
-        field: 'order.sourceOrderAddress.postalCode',
+        field: 'order.warehouse.postalCode',
         width: 80,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'City',
-        field: 'order.sourceOrderAddress.city',
+        field: 'order.warehouse.city',
         width: 90,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'State',
-        field: 'order.sourceOrderAddress.state',
+        field: 'order.warehouse.state',
         width: 70,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }]

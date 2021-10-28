@@ -42,10 +42,12 @@ class OrdersGrid extends React.Component {
   }
 
   closeLabelModal = () => {
+    const { clearShippingRates } = this.props;
     this.setState({
       activeFulfillment: null,
-      isLabelModalVisible: false,
-    })
+      isLabelModalVisible: false
+    });
+    clearShippingRates();
   }
 
   showLabelModal = (data) => {
@@ -172,24 +174,25 @@ class OrdersGrid extends React.Component {
           headerName: 'Purchase',
           field: 'order.orderDate',
           width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         },
         {
           headerName: 'Estimated Delivery',
           field: 'order.estimatedDeliveryDate',
           width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         },
         {
           headerName: 'Expected Ship',
           field: 'order.estimatedShipDate',
           width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).utc().format('YYYY-MM-DD hh:mm:ss') : 'N/A'
+          cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         }
       ]
     }, {
       headerName: 'Tracking Id',
       width: 160,
+      pinned: 'right',
       cellRendererFramework: (params) => {
         const { trackingId } = params.data;
         return (
@@ -276,10 +279,8 @@ class OrdersGrid extends React.Component {
     const { per_page, page_num } = pagination || {};
     return (
       <>
-        <Spin spinning={fetching}>
+        <Spin style={{ height: '100%' }} tip="Loading ..." spinning={fetching}>
           <div className="ag-theme-balham" style={{ height: 'calc(100% - 50px - 32px)', padding: '10px', paddingTop: 0 }}>
-            <Spin style={{ height: '100%' }} tip="Loading ..." spinning={false}>
-              <div style={{ height: '100%', margin: '0px 0px' }}>
                 <AgGridReact
                   reactNext={true}
                   onGridReady={this.gridReady}
@@ -296,8 +297,6 @@ class OrdersGrid extends React.Component {
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
                 />
-              </div>
-            </Spin>
           </div>
           <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
             <Row gutter={24}>
@@ -328,8 +327,8 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { getOrders, fetchShippingRates, currentUser, fetchDimension } = this.props;
-    const { shippingRates, ratesLoading } = this.props.ordersFulfillment;
+    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions } = this.props;
+    const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
     const { activeFulfillment, isLabelModalVisible } = this.state;
 
     return (
@@ -364,8 +363,11 @@ class OrdersGrid extends React.Component {
           fetchShippingRates={fetchShippingRates}
           activeFulfillment={activeFulfillment}
           shippingRates={shippingRates}
+          dimensions={dimensions}
           ratesLoading={ratesLoading}
-          fetchDimension={fetchDimension}
+          fetching={fetching}
+          fetchDimensions={fetchDimensions}
+          updateDimensions={updateDimensions}
         />
       </div>
     );

@@ -8,7 +8,8 @@ const initialState = {
   total: 0,
   fulfillments: [],
   shippingRates: {},
-  ratesLoading: false
+  ratesLoading: false,
+  dimensions: {}
 };
 
 const reducer = (state = initialState, action) => {
@@ -138,6 +139,48 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         ratesLoading: false,
+        shippingRates: {}
+      };
+    }
+    case 'FETCHING_DIMENSIONS_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        dimensions: {}
+      };
+    }
+    case 'FETCHING_DIMENSIONS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        dimensions: action.payload
+      };
+    }
+    case 'FETCHING_DIMENSIONS_FAILED': {
+      return {
+        ...state,
+        fetching: false,
+        dimensions: {}
+      };
+    }
+    case 'UPDATING_DIMENSIONS_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_DIMENSIONS_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_DIMENSIONS_FAILED': {
+      return {
+        ...state
+      };
+    }
+    case 'CLEAR_SHIPPING_RATES': {
+      return {
+        ...state,
         shippingRates: {}
       };
     }

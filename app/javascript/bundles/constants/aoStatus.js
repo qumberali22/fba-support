@@ -65,3 +65,16 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   29: "Multiple quantity found",
   30: "Some error occured in verification"
 };
+
+export const CARRIERS = {
+  'fedex':'FedEx',
+  'ups':'UPS',
+  'usps':'USPS',
+}
+
+export const SERVICES = {
+  'fedex_ground':'Ground',
+  'ups_ground':'Ground',
+  'usps_priority':'Priority',
+  'usps_first_class':'First Class',
+}

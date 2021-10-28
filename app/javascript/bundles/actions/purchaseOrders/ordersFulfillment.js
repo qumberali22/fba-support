@@ -251,8 +251,9 @@ export const deleteLabel = (reqData) => (dispatch, getState) => {
   });
 };
 
-export const fetchDimension = (sku) => (dispatch, getState) => {
+export const fetchDimensions = (sku) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'FETCHING_DIMENSIONS_REQUEST' });
   return axios({
     method: 'POST',
     data: { sku },
@@ -263,10 +264,33 @@ export const fetchDimension = (sku) => (dispatch, getState) => {
   }).then(({ data }) => {
     if (data) {
       const { dimensions } = data;
-      return { payload: dimensions };
+      return dispatch({ type: 'FETCHING_DIMENSIONS_SUCCESS', payload: dimensions });
     }
-  }).catch((error) => error);
+  }).catch((error) => {
+    dispatch({ type: 'FETCHING_DIMENSIONS_FAILED' });
+    return {error}
+  });
 };
+
+export const updateDimensions = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATING_DIMENSIONS_REQUEST' });
+  return axios({
+    method: 'POST',
+    data,
+    url: `${process.env.AO_API_URL}/order/update-dimensions`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'UPDATING_DIMENSIONS_SUCCESS' });
+    }
+  }).catch((error) => {
+    dispatch({ type: 'UPDATING_DIMENSIONS_FAILED' });
+    return {error}
+  });
+}
 
 export const fetchShippingRates = (data) => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
@@ -296,4 +320,8 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
     dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
     return { error };
   });
+};
+
+export const clearShippingRates = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_SHIPPING_RATES' });
 };
