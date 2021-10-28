@@ -3,7 +3,7 @@ class Api::V2::TransportPlansController < ActionController::API
   impersonates :user
 
   def index
-    @inbound_shipments = current_user.admin? ? InboundShipment.all : current_user.inbound_shipments
+    @inbound_shipments = current_user.warehouse_worker? ? current_user.warehouse_manager.inbound_shipments.all : (current_user.admin? ? InboundShipment.all : current_user.inbound_shipments)
     @inbound_shipments = @inbound_shipments.joins(:user).includes(:transport_contents).uniq
     filter_records
     sort_records
