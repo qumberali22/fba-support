@@ -368,7 +368,6 @@ class Grid extends React.Component {
   }
 
   saveProductIdentifier = (productIdentifier) => {
-    console.log('this is the product identifier: ', {productIdentifier});
     if(productIdentifier == 'UPC'){
       this.setState({upcSelected: true})
     }
@@ -541,6 +540,7 @@ class Grid extends React.Component {
               })(
                 <Group >
                   <Switch
+                    checked={this.state.is_walmart_processing_required}
                     checkedChildren="Walmart"
                     unCheckedChildren="Walmart"
                     style={{marginRight: '1rem'}}
@@ -550,9 +550,9 @@ class Grid extends React.Component {
                   <Switch
                     checkedChildren="Amazon"
                     unCheckedChildren="Amazon"
-                    // disabled= {!this.state.upcSelected}
                     onChange={(checkedValue) => this.setState({is_amazon_processing_required: checkedValue})}
                     defaultChecked={this.state.is_amazon_processing_required}
+                    checked={this.state.is_amazon_processing_required}
                   />
                 </Group>
 
@@ -735,13 +735,10 @@ class Grid extends React.Component {
       is_walmart_processing_required
     };
 
-    console.log('in the main api function: ', {products, importedAt, fileName, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required})
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
     promise.then(() => {
       const { result } = this.props;
-      console.log('where is this ')
-      return 
       if (!result.status) {
         notification.error({
           message: 'File Upload:',
@@ -756,11 +753,11 @@ class Grid extends React.Component {
           description: `${result.message}`,
           top: 60
         });
-        this.setState({ fileUploading: false });
+        this.setState({ fileUploading: false, });
         this.clearFieldsAndFileData();
-
-
-        saveFileNameAndVendorId(fileName, uniqueId, vendorId, real_prep_fee, inbound_fee).then(() => {
+        return 
+        saveFileNameAndVendorId({original_file_name: fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required}).then(() => {
+          this.setState({is_amazon_processing_required: false, is_walmart_processing_required: false})
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles, 30000);
             this.setState({ intervalId });
@@ -784,9 +781,6 @@ class Grid extends React.Component {
     const {is_amazon_processing_required, is_walmart_processing_required} = this.state
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        console.log('these are the values: ', {values})
-        console.log('this is the walmart and amazon switch: ', {walmart: this.state.is_walmart_processing_required, amazon: this.state.is_amazon_processing_required})
-        // return 
         const { data, mappedFields, fileList } = this.state;
         const fileData = data;
 

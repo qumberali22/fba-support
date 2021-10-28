@@ -68,7 +68,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
   });
 };
 
-export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId, real_prep_fee, inbound_fee) => (dispatch, getState) => {
+export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
   return axios({
     method: 'post',
@@ -78,7 +78,9 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId,
       uniqueId,
       vendor_id: vendorId,
       real_prep_fee,
-      inbound_fee
+      inbound_fee,
+      is_amazon_processing_required,
+      is_walmart_processing_required
     }
   }).then(({ data }) => {
     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_SUCCESS' });
@@ -88,7 +90,6 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId,
 }
 
 export const importProducts = products => (dispatch, getState) => {
-  console.log('these are the products object in actions of presigned urls: ', products)
   dispatch({ type: 'IMPORT_PRODUCTS_REQUEST' });
 
   const { data, uniqueId, is_amazon_processing_required, is_walmart_processing_required } = products;
@@ -102,15 +103,10 @@ export const importProducts = products => (dispatch, getState) => {
       is_walmart_processing_required
     }
   }).then(({ data }) => {
-    console.log('this the data in response: ', {data});
-    const { url, file_id, url_amazon, url_walmart } = data;
+    const { url_amazon, url_walmart } = data;
     let arr = [{url: url_amazon}, {url: url_walmart}]
-    const signedRequest = url;
-    
-    console.log('in this is ', {arr})
+    let signedRequest;
     if(is_amazon_processing_required && is_walmart_processing_required){
-
-
       const uploadingResults = arr?.map(({url}) => {
         return (
           axios({
@@ -124,13 +120,13 @@ export const importProducts = products => (dispatch, getState) => {
         )
       });
       Promise.all([uploadingResults]).then((res) => {
-        console.log('these are the promise.all results: ', res)
+        return dispatch({type: 'IMPORT_PRODUCTS_SUCCESS'})
       }).catch((err) => {
-        console.log('this is the error: ', {err})
         return dispatch({type: 'IMPORT_PRODUCTS_FAILED'})
       })
 
     }else {
+      signedRequest = is_amazon_processing_required ? url_amazon : url_walmart;
       const options = {
         headers: {
           'Content-Type': 'application/json'
@@ -138,6 +134,7 @@ export const importProducts = products => (dispatch, getState) => {
       };
   
       return axios.put(signedRequest,json,options)
+      // return axios.put(url_amazon,json,options)
       .then(result => {
         return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
       })
