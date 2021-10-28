@@ -585,7 +585,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         shipment_item.save
         shipment_item.destroy if new_qty <= 0
       else
-        ((render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, status: 422);return)
+        ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
       end
     end
     @work_order.sync_back_workable_quantity
