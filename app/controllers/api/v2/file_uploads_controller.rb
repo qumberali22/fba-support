@@ -26,11 +26,15 @@ class Api::V2::FileUploadsController < ActionController::API
     }
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
     url_amazon, url_walmart = [nil, nil]
-    amz_params = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"], params[:file_name])
-    url_amazon = presigner.presigned_url(:put_object, amz_params)
+
     if params[:is_walmart_processing_required]
       url_walmart = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"], params[:file_name])
       url_walmart = presigner.presigned_url(:put_object, amz_params)
+    end
+
+    if params[:is_amazon_processing_required]
+      amz_params = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"], params[:file_name])
+      url_amazon = presigner.presigned_url(:put_object, amz_params)
     end
     render json: {
       url_amazon: url_amazon,
