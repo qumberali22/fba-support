@@ -755,7 +755,6 @@ class Grid extends React.Component {
         });
         this.setState({ fileUploading: false, });
         this.clearFieldsAndFileData();
-        return 
         saveFileNameAndVendorId({original_file_name: fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required}).then(() => {
           this.setState({is_amazon_processing_required: false, is_walmart_processing_required: false})
           getUploadedFiles().then(() => {
