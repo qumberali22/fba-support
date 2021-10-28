@@ -2,19 +2,21 @@
 #
 # Table name: financial_events
 #
-#  id               :integer          not null, primary key
-#  amazon_order_id  :string(255)
-#  amount_type      :string(255)
-#  posted_date      :datetime
-#  seller_sku_id    :bigint
-#  transaction_type :string(255)
-#  quantity         :integer
-#  amount           :float(24)
-#  currency_code    :string(255)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  reconcile_status :string(255)      default("pending")
-#  user_id          :integer
+#  id                 :integer          not null, primary key
+#  amazon_order_id    :string(255)
+#  amount_type        :string(255)
+#  posted_date        :datetime
+#  seller_sku_id      :bigint
+#  transaction_type   :string(255)
+#  quantity           :integer
+#  amount             :float(24)
+#  currency_code      :string(255)
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  reconcile_status   :string(255)      default("pending")
+#  user_id            :integer
+#  is_quantity_synced :boolean          default(FALSE)
+#  synced_quantity    :integer          default(0)
 #
 # Indexes
 #

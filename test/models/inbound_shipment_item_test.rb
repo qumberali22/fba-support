@@ -19,6 +19,7 @@
 #  done_synced_quantity               :integer          default(0)
 #  sold_quantity_added_to_work_orders :integer
 #  quantity_in_box                    :integer          default(0)
+#  seller_sku_id                      :bigint
 #
 # Indexes
 #
@@ -26,6 +27,7 @@
 #  index_inbound_shipment_items_on_outbound_shipment_id  (outbound_shipment_id)
 #  index_inbound_shipment_items_on_pending_po_id         (pending_po_id)
 #  index_inbound_shipment_items_on_seller_sku            (seller_sku)
+#  index_inbound_shipment_items_on_seller_sku_id         (seller_sku_id)
 #
 
 require 'test_helper'

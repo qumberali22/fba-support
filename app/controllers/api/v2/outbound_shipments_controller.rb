@@ -579,11 +579,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
 
-      result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
+      result = updateshipment(shipment.id, @work_order.id, 0)
       if result[:status]
-        shipment_item.quantity_shipped = new_qty
-        shipment_item.save
-        shipment_item.destroy if new_qty <= 0
+        result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
+        if result[:status]
+          shipment_item.quantity_shipped = new_qty
+          shipment_item.save
+          shipment_item.destroy if new_qty <= 0
+        else
+          ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
+        end
       else
         ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
       end

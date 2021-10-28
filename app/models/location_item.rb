@@ -19,11 +19,14 @@
 #  item_status          :string(255)
 #  outbound_shipment_id :integer
 #  warehouse_id         :integer
-#  distro_cost          :integer
 #  pending_po_id        :integer
+#  note                 :text(65535)
+#  deleted_at           :datetime
+#  distro_cost          :float(24)
 #
 # Indexes
 #
+#  index_location_items_on_deleted_at     (deleted_at)
 #  index_location_items_on_location_id    (location_id)
 #  index_location_items_on_pending_po_id  (pending_po_id)
 #  index_location_items_on_storeditem_id  (storeditem_id)
