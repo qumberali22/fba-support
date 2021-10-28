@@ -49,6 +49,8 @@
 #  credit_charge              :float(24)        default(0.0)
 #  cpo_invoice_urls           :text(65535)
 #  case_packed                :boolean
+#  distro_user_id             :integer
+#  storage_status             :string(255)
 #
 # Indexes
 #

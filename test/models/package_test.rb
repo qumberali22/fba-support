@@ -12,6 +12,11 @@
 #  transport_content_id :integer
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
+#  s_box_id             :integer
+#
+# Indexes
+#
+#  index_packages_on_s_box_id  (s_box_id)
 #
 
 require 'test_helper'

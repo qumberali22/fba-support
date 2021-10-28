@@ -29,6 +29,7 @@
 #  refund_total_taxes          :float(24)
 #  refund_total_promotions     :float(24)
 #  refund_total_other_finances :float(24)
+#  fulfillment_channel         :string(255)
 #
 # Indexes
 #
