@@ -8,6 +8,7 @@ import { AgGridReact } from 'ag-grid-react';
 
 const { Dragger } = Upload;
 const { Option } = Select;
+const {Group} = Input;
 
 const sideBar = {
   toolPanels: [{
@@ -104,7 +105,11 @@ class Grid extends React.Component {
     data: null,
     fileUploading: false,
     ListForFileIssues: [],
-    fileList: []
+    fileList: [],
+    is_sku_required: false,
+    upcSelected: false,
+    is_walmart_processing_required: false,
+    is_amazon_processing_required: true
   }
 
   renderProcessedCatalogsListings = (fileId) => {
@@ -363,6 +368,10 @@ class Grid extends React.Component {
   }
 
   saveProductIdentifier = (productIdentifier) => {
+    console.log('this is the product identifier: ', {productIdentifier});
+    if(productIdentifier == 'UPC'){
+      this.setState({upcSelected: true})
+    }
     this.setState({ productIdentifier });
   }
   getFields() {
@@ -514,7 +523,7 @@ class Grid extends React.Component {
           </Form.Item>
         </Col>
 
-        <Col key='11' span={12}>
+        <Col key='11' span={12} >
           <Form.Item labelCol={{lg: { span: 14 }, md: { span: 12 }}} labelAlign="left" label='Include Actual Prep Fees'>
             {getFieldDecorator(`real_prep_fee`, {
               initialValue: false
@@ -524,10 +533,36 @@ class Grid extends React.Component {
           </Form.Item>
         </Col>
 
-        <Col key='8' span={6}>
+        <Col key='8' span={12}>
+          <Form.Item labelCol={{lg: {span: 9}, md: {span: 7}}} style={{paddingLeft: '2rem'}} labelAlign="left" label="Run Analyzer For">
+            {
+              getFieldDecorator('is_walmart_processing_required', {
+                initialValue: false
+              })(
+                <Group >
+                  <Switch
+                    checkedChildren="Walmart"
+                    unCheckedChildren="Walmart"
+                    style={{marginRight: '1rem'}}
+                    disabled= {!this.state.upcSelected}
+                    onChange={(checkedValue) => this.setState({is_walmart_processing_required: checkedValue})}
+                  />
+                  <Switch
+                    checkedChildren="Amazon"
+                    unCheckedChildren="Amazon"
+                    // disabled= {!this.state.upcSelected}
+                    onChange={(checkedValue) => this.setState({is_amazon_processing_required: checkedValue})}
+                    defaultChecked={this.state.is_amazon_processing_required}
+                  />
+                </Group>
+
+                // <Switch  disabled= {!this.state.upcSelected} onChange={this.walmartProcessingRequired}/>
+              )
+            }
+          </Form.Item>
         </Col>
-        <Col key='9' span={16}>
-          <Form.Item style={{ marginBottom: '-1px' }} label='Product Description '>
+        <Col key='9' span={12}>
+          <Form.Item labelCol={{lg: {span: 10}, md: {span: 8}}} style={{ marginBottom: '-1px', }} label='Product Description '>
             {getFieldDecorator(`descriptionField`, {
               rules: [
                 {
@@ -546,6 +581,10 @@ class Grid extends React.Component {
     );
     return children;
   }
+
+  // walmartProcessingRequired = (checkedValue) => {
+  //   this.setState({is_walmart_processing_required: checkedValue})
+  // }
 
   validateFileProducts = (fileProducts) => {
     const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
@@ -685,18 +724,24 @@ class Grid extends React.Component {
   }
 
 
-  addDataToProducts = (products, importedAt, fileName, real_prep_fee, inbound_fee) => {
+  addDataToProducts = ({products, importedAt, fileName, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required}) => {
     const { vendorId } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
       data: products,
       importedAt,
-      uniqueId
+      uniqueId,
+      is_amazon_processing_required,
+      is_walmart_processing_required
     };
+
+    console.log('in the main api function: ', {products, importedAt, fileName, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required})
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
     promise.then(() => {
       const { result } = this.props;
+      console.log('where is this ')
+      return 
       if (!result.status) {
         notification.error({
           message: 'File Upload:',
@@ -736,8 +781,12 @@ class Grid extends React.Component {
   handleSubmit = (e) => {
     e.preventDefault();
     const { form } = this.props;
+    const {is_amazon_processing_required, is_walmart_processing_required} = this.state
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
+        console.log('these are the values: ', {values})
+        console.log('this is the walmart and amazon switch: ', {walmart: this.state.is_walmart_processing_required, amazon: this.state.is_amazon_processing_required})
+        // return 
         const { data, mappedFields, fileList } = this.state;
         const fileData = data;
 
@@ -760,7 +809,7 @@ class Grid extends React.Component {
                   validatedFileProducts: validatedProducts
                 });
               } else {
-                this.addDataToProducts(validatedProducts, importedAt, name, real_prep_fee, inbound_fee);
+                this.addDataToProducts({products:validatedProducts, importedAt, fileName: name, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required});
               }
             } else {
               notification.error({
@@ -948,7 +997,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
+    const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen, is_walmart_processing_required, is_amazon_processing_required } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records,form } = this.props;
 
     const columnDefinitions = [
@@ -1074,7 +1123,8 @@ class Grid extends React.Component {
               {this.getFields()}
               <Row style={{ height: '60px' }}>
                 <Col span={24} style={{ textAlign: 'center' }}>
-                  <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined    ) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit">
+                  <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined && (is_amazon_processing_required || is_walmart_processing_required)) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit">
+                  {/* <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined    ) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit"> */}
                     Finish Uploading
                     </Button>
                 </Col>

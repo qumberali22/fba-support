@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
+import { CompassCalibrationOutlined } from '@material-ui/icons';
 
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
@@ -87,29 +88,61 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId,
 }
 
 export const importProducts = products => (dispatch, getState) => {
+  console.log('these are the products object in actions of presigned urls: ', products)
   dispatch({ type: 'IMPORT_PRODUCTS_REQUEST' });
 
-  const { data, uniqueId } = products;
+  const { data, uniqueId, is_amazon_processing_required, is_walmart_processing_required } = products;
   const json = JSON.stringify(data);
   return axios({
     method: 'get',
     url: '/api/v2/file_uploads/presiged_url',
     params: {
-      file_name: uniqueId
+      file_name: uniqueId,
+      is_amazon_processing_required,
+      is_walmart_processing_required
     }
   }).then(({ data }) => {
-    const { url, file_id } = data;
+    console.log('this the data in response: ', {data});
+    const { url, file_id, url_amazon, url_walmart } = data;
+    let arr = [{url: url_amazon}, {url: url_walmart}]
     const signedRequest = url;
-    const options = {
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    };
+    
+    console.log('in this is ', {arr})
+    if(is_amazon_processing_required && is_walmart_processing_required){
 
-    return axios.put(signedRequest,json,options)
-    .then(result => {
-      return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
-    })
+
+      const uploadingResults = arr?.map(({url}) => {
+        return (
+          axios({
+            method: 'PUT',
+            url,
+            data: json,
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          })
+        )
+      });
+      Promise.all([uploadingResults]).then((res) => {
+        console.log('these are the promise.all results: ', res)
+      }).catch((err) => {
+        console.log('this is the error: ', {err})
+        return dispatch({type: 'IMPORT_PRODUCTS_FAILED'})
+      })
+
+    }else {
+      const options = {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      };
+  
+      return axios.put(signedRequest,json,options)
+      .then(result => {
+        return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
+      })
+    }
+
   }).catch((error) => {
     return dispatch({ type: 'IMPORT_PRODUCTS_FAILED' });
   });
