@@ -398,18 +398,25 @@ class SalesAnalysis extends React.Component {
 
     setPageNumber(1);
     setPageSize(pageSize);
-    const sDate = moment(startDate, 'DD-MM-YYYY').toISOString();
-    const eDate = moment(endDate, 'DD-MM-YYYY').toISOString();
-    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(sDate, eDate) : getProducts(startDate, endDate);
+    let s_date = moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+    e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+
+    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
   onPageChange = (pageNumber) => {
     const { current_marketPlace_filter } = this.state;
     const { setPageNumber, getProducts, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
     setPageNumber(pageNumber);
-    const sDate = moment(startDate, 'DD-MM-YYYY').toISOString();
-    const eDate = moment(endDate, 'DD-MM-YYYY').toISOString();
-    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(sDate, eDate) : getProducts(startDate, endDate);
+
+    let s_date = moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+    e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+    
+    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
   onSortChange = (params) => {
@@ -629,10 +636,10 @@ class SalesAnalysis extends React.Component {
 
     if (currentMarketPlace === 'walmart') {
       let s_date = moment(sDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
-      let e_date = moment(eDate, 'DD-MM-YYYY').add(1, 'days').toISOString()
+      let e_date = moment(eDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
 
-      s_date = s_date.split('T')[0] + 'T00:00:00.000Z'
-      e_date = e_date.split('T')[0] + 'T00:00:00.000Z'
+      s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+      e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
 
       this.columnApi.setColumnVisible('others', false);
       this.columnApi.setColumnVisible('promotions', false);
