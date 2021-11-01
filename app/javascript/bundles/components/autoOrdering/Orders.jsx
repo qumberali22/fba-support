@@ -234,6 +234,16 @@ class OrdersGrid extends React.Component {
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
+      headerName: 'Lister Price',
+      field: 'listerPrice',
+      width: 100,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    }, {
+      headerName: 'Lister Stock',
+      field: 'listerStock',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : "N/A"
+    }, {
       headerName: 'Price After Walmart Fees',
       width: 200,
       cellRendererFramework: (params) => {
