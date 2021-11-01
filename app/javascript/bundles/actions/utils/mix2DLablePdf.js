@@ -43,12 +43,12 @@ const generateMix2DLabelPdf = ({
 
   y += 22;
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(shipmentId, centerX, y, 'center');
+  pdfDoc.text(shipmentId || 'N/A', centerX, y, 'center');
 
   y += 6;
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(shipmentName, centerX, y, 'center');
+  pdfDoc.text(shipmentName || 'N/A', centerX, y, 'center');
 
 
   if (is2D) {
@@ -92,18 +92,17 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, heigh
     pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
     pdfDoc.setFontSize(25);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text(`${locations || 'N/A'}`, x + 86, y + 15, 'right');
-
+    pdfDoc.text(`${locations || 'N/A'}`, x + 116, y + 15, 'right');
   } else {
     pdfDoc.text(list, x + 1, y);
-
     pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
     pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
     pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
     pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
     pdfDoc.setFontSize(25);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text(`${locations || 'N/A'}`, x + 86, y + 15, 'right');
+    x = locations.length > 3 ? x + 93 : x + 86;
+    pdfDoc.text(`${locations || 'N/A'}`, x , y + 15, 'right');
   }
 
   return pdfDoc;

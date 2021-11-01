@@ -568,7 +568,6 @@ class Grid extends React.Component {
   get2DLabel = ({ work_order, userBoxQty, printLocation, getStagings }) => {
 
     const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
-
     if (work_order) {
       const {
         id,
@@ -589,8 +588,9 @@ class Grid extends React.Component {
 
 
 
-      const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
+      const { seller_sku, vendorasin, vendortitle } = vendoritem || {};
       const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+      const {full_name: userName,} = user || {}
       const hasDetails = work_order_detail != null;
       const { name } = vendorasin || {};
 
@@ -750,7 +750,6 @@ class Grid extends React.Component {
 
   handleMix2DLabel = ({ shipmentId, selectedshipment }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
-
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();

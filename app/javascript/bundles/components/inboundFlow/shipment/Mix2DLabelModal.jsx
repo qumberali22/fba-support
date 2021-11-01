@@ -172,11 +172,12 @@ class Mix2DLabelModal extends Component {
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
         const { user } = seller_sku || {};
+        const {full_name: userFullName} = user || {};
         const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id, shipment_name, locations, created_at } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
         shipmentId = shipment_id;
-        userName = full_name;
+        userName = full_name || userFullName;
         inboundShipmentId = inbound_shipment_id;
         shipmentName = shipment_name;
         location = locations;
@@ -308,7 +309,7 @@ class Mix2DLabelModal extends Component {
                 Print Location on Label
               </Checkbox>,
               <Input
-                key='2' x
+                key='2'
                 onChange={(e) => {
                   e.persist();
                   this.setKeywordFilter(e)
