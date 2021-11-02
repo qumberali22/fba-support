@@ -132,7 +132,7 @@ export const importProducts = products => (dispatch, getState) => {
           'Content-Type': 'application/json'
         }
       };
-  
+
       return axios.put(signedRequest,json,options)
       // return axios.put(url_amazon,json,options)
       .then(result => {
@@ -151,7 +151,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().catalogJobs;
-  
+
   const filterIndex = findIndex(filters, { field: 'search_term'  });
   if (filterIndex === -1) {
     if (keyword) {

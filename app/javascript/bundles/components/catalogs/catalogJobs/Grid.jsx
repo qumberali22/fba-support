@@ -755,7 +755,7 @@ class Grid extends React.Component {
         });
         this.setState({ fileUploading: false, });
         this.clearFieldsAndFileData();
-        saveFileNameAndVendorId({original_file_name: fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required}).then(() => {
+        saveFileNameAndVendorId(fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required).then(() => {
           this.setState({is_amazon_processing_required: false, is_walmart_processing_required: false})
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles, 30000);
@@ -998,7 +998,11 @@ class Grid extends React.Component {
         headerName: 'FileName',
         field: 'file_name',
         width: 230
-      }, {
+      },{
+        headerName: 'Type',
+        field: 'file_type',
+        width: 100
+      },{
         headerName: 'Vendor',
         field: 'vendor.name',
         width: 250,
