@@ -20,6 +20,7 @@ import { CONDITION_TYPE } from '../../constants/products';
 import thirtyUpLabels from '../../../utils/utils';
 import zebraLabels from '../../../utils/zebraLabels';
 import { exportAsXlsx } from '../../actions/utils/export';
+import { CompassCalibrationOutlined } from '@material-ui/icons';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -566,7 +567,6 @@ class Grid extends React.Component {
 
 
   get2DLabel = ({ work_order, userBoxQty, printLocation, getStagings }) => {
-
     const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
     if (work_order) {
       const {
@@ -628,7 +628,7 @@ class Grid extends React.Component {
         title: name || item_name || vendortitle,
         locations: location,
         dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-        printLocation: true,
+        printLocation,
         exp,
       });
 

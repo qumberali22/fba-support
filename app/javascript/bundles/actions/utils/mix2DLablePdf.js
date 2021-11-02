@@ -19,7 +19,6 @@ const generateMix2DLabelPdf = ({
 }) => {
   let y = 0;
   const x = 1;
-
   const width = pdfDoc.internal.pageSize.getWidth();
   const height = pdfDoc.internal.pageSize.getHeight();
   const centerX = width / 2;
@@ -50,11 +49,10 @@ const generateMix2DLabelPdf = ({
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(shipmentName || 'N/A', centerX, y, 'center');
 
-
   if (is2D) {
-    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width, locations, height });
+    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width, locations, height, printLocation });
   } else {
-    pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX, width, locations, height });
+    pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX, width, locations, height, printLocation });
   }
 
   pdfDoc.setFontSize(10);
@@ -69,7 +67,7 @@ const generateMix2DLabelPdf = ({
   return pdfDoc;
 };
 
-const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, height }) => {
+const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, height, printLocation }) => {
   y += 5;
   pdfDoc.setFontSize(10);
   let count = list.length;
@@ -86,34 +84,42 @@ const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX, width, locations, heigh
     } else {
       pdfDoc.text(list, centerX, y);
     }
-    pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
-    pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
-    pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
-    pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
-    pdfDoc.setFontSize(25);
-    pdfDoc.setFontStyle('bold');
-    pdfDoc.text(`${locations || 'N/A'}`, x + 116, y + 15, 'right');
+    if(printLocation){
+      pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
+      pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
+      pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
+      pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
+      pdfDoc.setFontSize(25);
+      pdfDoc.setFontStyle('bold');
+      x = locations.length > 3 ? x + 93 : x + 86;
+      pdfDoc.text(`${locations || 'N/A'}`, x , y + 15, 'right');
+    }
+    // pdfDoc.text(`${locations || 'N/A'}`, x + 116, y + 15, 'right');
   } else {
-    pdfDoc.text(list, x + 1, y);
-    pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
-    pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
-    pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
-    pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
-    pdfDoc.setFontSize(25);
-    pdfDoc.setFontStyle('bold');
-    x = locations.length > 3 ? x + 93 : x + 86;
-    pdfDoc.text(`${locations || 'N/A'}`, x , y + 15, 'right');
+    if(printLocation){
+      pdfDoc.text(list, x + 1, y);
+      pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
+      pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
+      pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
+      pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
+      pdfDoc.setFontSize(25);
+      pdfDoc.setFontStyle('bold');
+      x = locations.length > 3 ? x + 93 : x + 86;
+      pdfDoc.text(`${locations || 'N/A'}`, x , y + 15, 'right');
+
+    }
   }
 
   return pdfDoc;
 }
 
-const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) => {
+const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height, printLocation }) => {
   y += 6;
 
-  let titleLines = pdfDoc.splitTextToSize(title, width - 10);
-  titleLines = titleLines.slice(0, 2);
+  console.log({locations})
 
+  let titleLines = printLocation ?  pdfDoc.splitTextToSize(title, width - 10) : pdfDoc.splitTextToSize(title, width - 7) ;
+  titleLines = titleLines.slice(0, 2);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(titleLines, x + 1, y);
   y += (pdfDoc.getTextDimensions(title).h + 0.4) * titleLines.length;
@@ -122,16 +128,19 @@ const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, locations, height }) 
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
 
-  pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
-  pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
-  pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
-  pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
-  pdfDoc.setFontSize(25);
-  pdfDoc.setFontStyle('bold');
-  if (titleLines.length > 1) {
-    pdfDoc.text(`${locations || 'N/A'}`, x + 85, y + 3, 'right');
-  } else {
-    pdfDoc.text(`${locations || 'N/A'}`, x + 85, y + 8, 'right');
+  if(printLocation){
+    pdfDoc.line(x + 70, height - 9, width - 3, height - 9);
+    pdfDoc.line(x + 70, height - 1, width - 3, height - 1);
+    pdfDoc.line(x + 70, height - 9, width - 30.6, height - 1);
+    pdfDoc.line(x + 97.6, height - 9, width - 3.2, height - 1);
+    pdfDoc.setFontSize(25);
+    pdfDoc.setFontStyle('bold');
+    x = locations.length > 3 ? x + 93 : x + 86;
+    if (titleLines.length > 1) {
+      pdfDoc.text(`${locations || 'N/A'}`, x , y + 3, 'right');
+    } else {
+      pdfDoc.text(`${locations || 'N/A'}`, x , y + 8, 'right');
+    }
   }
 
   return pdfDoc;
@@ -150,7 +159,6 @@ export default ({
   printLocation,
   // isEmailValid
 }) => {
-
   const width = 202;
   const height = printLocation ? 288 : 227;
 
@@ -197,6 +205,7 @@ export default ({
     }
   }
 
+  pdfDoc = pdfDoc.save('datauristring');
   pdfDoc = pdfDoc.output('datauristring');
   return pdfDoc;
 };
