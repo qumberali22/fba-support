@@ -44,12 +44,12 @@ const generateMix2DLabelPdf = ({
 
     y += 21;
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text(shipmentId, centerX, y, 'center');
+    pdfDoc.text(shipmentId || 'N/A', centerX, y, 'center');
 
     y += 4;
     pdfDoc.setFontSize(9);
     pdfDoc.setFontStyle('normal');
-    pdfDoc.text(shipmentName, centerX, y, 'center');
+    pdfDoc.text(shipmentName || 'N/A', centerX, y, 'center');
 
     if (is2D) {
         pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width });
