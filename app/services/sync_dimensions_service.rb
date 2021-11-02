@@ -52,6 +52,10 @@ class SyncDimensionsService
         puts e.message
         sleep(2)
         retry if retries <= 3
+      elsif e.message.include?("many request")
+        puts e.message
+        sleep(4)
+        retry if retries <= 2
       end
     end
   end
