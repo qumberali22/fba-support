@@ -38,21 +38,9 @@ const sideBar = {
 let graphDataColumns = [
   {
     type: 'column',
-    name: 'Net Profit',
-    color: '#16AA3A',
-    data: [],
-    stack: 'sale'
-  }, {
-    type: 'column',
     name: 'Total Cost Price',
     data: [],
     color: '#1679C1',
-    stack: 'sale'
-  }, {
-    type: 'column',
-    name: 'Total Promotions Amount',
-    color: '#FA870C',
-    data: [],
     stack: 'sale'
   }, {
     type: 'column',
@@ -62,44 +50,68 @@ let graphDataColumns = [
     stack: 'sale'
   }, {
     type: 'column',
+    name: 'Net Profit',
+    color: '#16AA3A',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
     name: 'Total Taxes',
     data: [],
     color: '#D837FF',
     stack: 'sale'
-  },
-  {
+  }, {
     type: 'column',
-    name: 'Others',
+    name: 'Total Promotions Amount' || 'Gross Profit',
+    color: '#FA870C',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Others' || 'Sale Amount',
     data: [],
     color: '#965B33',
     stack: 'sale'
-  },
-  {
-    type: 'line',
+  }, {
+    type: 'column',
     name: 'Total Orders',
     data: [],
     color: '#E9AD02',
-    marker: {
-      lineWidth: 2,
-      lineColor: Highcharts.getOptions().colors[2],
-      fillColor: 'white'
-    },
-    yAxis: 1
-  },
-  {
-    type: 'line',
-    name: 'Units Sold',
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Sold',
     data: [],
     color: '#26292A',
+    stack: 'sale'
+  }, {
+    type: 'line',
+    name: 'Orders',
+    data: [],
+    color: '#E9AD02',
+    stack: 'sale',
     marker: {
       lineWidth: 2,
       lineColor: Highcharts.getOptions().colors[2],
       fillColor: 'white'
     },
     yAxis: 1
-  },
+  }, {
+    type: 'line',
+    name: 'Sold',
+    data: [],
+    color: '#26292A',
+    stack: 'sale',
+    marker: {
+      lineWidth: 2,
+      lineColor: Highcharts.getOptions().colors[2],
+      fillColor: 'white'
+    },
+    yAxis: 1
+  }
 ]
 
+let market_filter = 'amazon';
 class SalesAnalysis extends React.Component {
   componentDidMount() {
     const { groupPeriod } = this.state;
@@ -115,6 +127,10 @@ class SalesAnalysis extends React.Component {
     getProducts(sDate, eDate).then(() => {
       fetchVendorNames();
     });
+  }
+
+  componentDidUpdate() {
+    market_filter = this.state.current_marketPlace_filter;
   }
 
   formatAmount = (amount) => {
@@ -156,28 +172,32 @@ class SalesAnalysis extends React.Component {
             year: '%Y'
           };
 
-          let totalSale = 0;
+          let totalSale_amazon = 0, totalSale_walmart = 0, totalSale = 0;
           let formatedString = '';
           $.each(this.points, (index, point) => {
             const seriesName = point.series.name;
-            const seriesType = point.series.type;
             const value = point.y;
-            if (seriesType === 'line') {
-              formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
-            } else {
-              totalSale += value;
+
+            if (market_filter === "walmart" && seriesName === "Sale Amount") {
+              totalSale_walmart = value;
+            }
+            else {
               if (seriesName === 'Units Sold' || seriesName === 'Total Orders') {
                 formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
               }
+              else if (seriesName === 'Sold' || seriesName === 'Orders') {
+                //do nothing because we don't to show these columns in graph
+              }
               else {
+                totalSale_amazon += value;
                 formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
               }
             }
           });
-
           const unit = $('input[name=frequency]:checked').val();
           const dateString = `<br/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
+          market_filter === "walmart" ? totalSale = totalSale_walmart : totalSale = totalSale_amazon;
           const saleString = `Total Sale: <b> $${totalSale.toFixed(2)} </b> <br/> <br/>`;
 
           return `${saleString} ${formatedString} ${dateString}`;
@@ -415,7 +435,7 @@ class SalesAnalysis extends React.Component {
     let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
     s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
     e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
-    
+
     current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
@@ -458,9 +478,13 @@ class SalesAnalysis extends React.Component {
   refreshGrid = () => {
     const { current_marketPlace_filter } = this.state;
     const { getProducts, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
-    const sDate = moment(startDate, 'DD-MM-YYYY').toISOString();
-    const eDate = moment(endDate, 'DD-MM-YYYY').toISOString();
-    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(sDate, eDate) : getProducts(startDate, endDate);
+
+    let s_date = moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+    e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+
+    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
   defaultColDef = {
@@ -477,7 +501,35 @@ class SalesAnalysis extends React.Component {
   selectGroupPeriod = (groupPeriod) => {
     this.setState({ groupPeriod });
     const { graph_data } = this.props;
-    this.saveGraphData(graph_data, groupPeriod);
+    const { current_marketPlace_filter } = this.state;
+
+    if (current_marketPlace_filter === 'walmart') {
+      const {
+        amazon_fee,
+        gross_profit,
+        net_profit,
+        orders,
+        sale_amount,
+        sale_cost_price,
+        taxes,
+        units_sold
+      } = graph_data;
+
+      const mapped_graph_data = {
+        total_sale_cost_price: sale_cost_price,
+        total_net_profit: net_profit,
+        total_amazon_fee: amazon_fee,
+        total_taxes: taxes,
+        total_promotions: gross_profit,
+        total_orders: orders,
+        total_other_finances: sale_amount,
+        total_units_sold: units_sold,
+      }
+      this.saveGraphData(mapped_graph_data, groupPeriod);
+    }
+    else {
+      this.saveGraphData(graph_data, groupPeriod);
+    }
   }
 
   selectPeriod = (selectedPeriod) => {
@@ -563,15 +615,6 @@ class SalesAnalysis extends React.Component {
         total_orders,
         total_other_finances,
         total_units_sold,
-
-        amazon_fee,
-        gross_profit,
-        net_profit,
-        orders,
-        sale_amount,
-        sale_cost_price,
-        taxes,
-        units_sold
       } = graphData;
 
       const { current_marketPlace_filter } = this.state;
@@ -579,22 +622,24 @@ class SalesAnalysis extends React.Component {
       this.setState({
         chartOptions: {
           series: [
-            { data: total_sale_cost_price || sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_amazon_fee || amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_net_profit || net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_taxes || taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_orders || orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_units_sold || units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             {
-              data: total_promotions || gross_profit,
+              data: total_promotions,
               name: current_marketPlace_filter === 'amazon' ? 'Total Promotions Amount' : 'Gross Profit',
               color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] }
             },
             {
-              data: total_other_finances || sale_amount,
+              data: total_other_finances,
               name: current_marketPlace_filter === 'amazon' ? 'Others' : 'Sale Amount',
               color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] }
             },
+            { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_orders, name: 'Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_units_sold, name: 'Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
           ]
         }
       });
@@ -651,7 +696,28 @@ class SalesAnalysis extends React.Component {
         const { payload } = res || {};
         const { data } = payload || {};
         const { graphData } = data || {};
-        this.saveGraphData(graphData);
+        const {
+          amazon_fee,
+          gross_profit,
+          net_profit,
+          orders,
+          sale_amount,
+          sale_cost_price,
+          taxes,
+          units_sold
+        } = graphData;
+
+        const mapped_graph_data = {
+          total_sale_cost_price: sale_cost_price,
+          total_net_profit: net_profit,
+          total_amazon_fee: amazon_fee,
+          total_taxes: taxes,
+          total_promotions: gross_profit,
+          total_orders: orders,
+          total_other_finances: sale_amount,
+          total_units_sold: units_sold,
+        }
+        this.saveGraphData(mapped_graph_data);
         getFilteredMarketPlaceProducts(s_date, e_date);
       });
     }
