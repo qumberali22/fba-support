@@ -33,7 +33,7 @@ class Api::V2::FileUploadsController < ActionController::API
     end
 
     if params[:is_amazon_processing_required] == 'true'
-      amz_params = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"], params[:file_name])
+      amz_params = aws_params(ENV["AWS_BUCKET_FOR_CATALOG_FILE"], params[:file_name])
       url_amazon = presigner.presigned_url(:put_object, amz_params)
     end
     render json: {
@@ -74,7 +74,8 @@ class Api::V2::FileUploadsController < ActionController::API
         file_url: "#{ENV['AWS_BUCKET_FOR_CATALOG_FILE']}.s3.amazonaws.com/#{params[:uniqueId]}",
         vendor_id: vendor.id,
         inbound_fee: params[:inbound_fee],
-        real_prep_fee: params[:real_prep_fee]
+        real_prep_fee: params[:real_prep_fee],
+        file_type: "Amazon"
       )
     end
 
