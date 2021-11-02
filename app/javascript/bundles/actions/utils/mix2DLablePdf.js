@@ -204,8 +204,6 @@ export default ({
       pdfDoc.addPage([width, height], 'l');
     }
   }
-
-  pdfDoc = pdfDoc.save('datauristring');
   pdfDoc = pdfDoc.output('datauristring');
   return pdfDoc;
 };
