@@ -117,7 +117,8 @@ class Grid extends React.Component {
     isFeedModalVisible: false,
     childNodeToBeRefreshed: {},
     isChildNodeCheckboxChecked: false,
-    is_invoice_number: false
+    is_invoice_number: false,
+    isDrawerVisibleForStoragePO: false
   }
 
   formatAmount = (amount) => {
@@ -400,7 +401,7 @@ class Grid extends React.Component {
               <Tag color='#23C220'>{value}</Tag>
             </div>
           );
-        } else if (value && value === "TO BE CREATED"){
+        } else if (value && value === "TO BE CREATED") {
           return (
             <div>
               <Tooltip placement="leftBottom" title={value}>
@@ -810,7 +811,7 @@ class Grid extends React.Component {
   }
 
   handleDownloadPDF = () => {
-    const { allowGatedProductList } = this.state;
+    const { allowGatedProductList, isDrawerVisibleForStoragePO } = this.state;
     const { getPurchaseOrderDetails, getFeedJobs, vendorId, pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
@@ -835,23 +836,45 @@ class Grid extends React.Component {
         imageUrl: base64Image
       };
 
-      let purchaseOrderItems = [];
-      if (allowGatedProductList && allowGatedProductList.length) {
-        purchaseOrderItems = processedFeedItems.filter(({ id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK');
-      } else {
-        purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
+      if (isDrawerVisibleForStoragePO) {
+        const { storagePurchaseOrders } = this.props;
+        let storagePOItems = storagePurchaseOrders;
+        storagePOItems = storagePOItems.map(({ poItem }) => {
+          return poItem;
+        });
+        mappedList = this.mapListForDownloading(storagePOItems);
       }
-      mappedList = this.mapListForDownloading(purchaseOrderItems);
+      else {
+        let purchaseOrderItems = [];
+        if (allowGatedProductList && allowGatedProductList.length) {
+          purchaseOrderItems = processedFeedItems.filter(({ id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK');
+        } else {
+          purchaseOrderItems = processedFeedItems.filter(({ sku_status }) => (sku_status === 'OK'));
+        }
+        mappedList = this.mapListForDownloading(purchaseOrderItems);
+      }
 
       downloadPurchaseOrderPDF({
         orderInformation,
         orderLineItems: mappedList
       });
-      this.clearLocalState();
-      clearValidatedOrderItems();
-      clearPendingPoIndex();
 
-      getFeedJobs(vendorId);
+      if (isDrawerVisibleForStoragePO) {
+        const { clearStoragePOItems } = this.props;
+        this.setState({
+          isDrawerVisibleForStoragePO: false,
+          showDownloadPDFButton: false
+        })
+        this.gridApi.deselectAll();
+        clearStoragePOItems();
+      }
+      else {
+        this.clearLocalState();
+        clearValidatedOrderItems();
+        getFeedJobs(vendorId);
+      }
+
+      clearPendingPoIndex();
       getPurchaseOrderDetails();
     }
 
@@ -861,11 +884,22 @@ class Grid extends React.Component {
 
         sendToDownloadPOPDF();
       }).catch((error) => {
-        this.clearLocalState();
-        clearValidatedOrderItems();
-        clearPendingPoIndex();
+        if (isDrawerVisibleForStoragePO) {
+          const { clearStoragePOItems } = this.props;
+          this.setState({
+            isDrawerVisibleForStoragePO: false,
+            showDownloadPDFButton: false
+          })
+          this.gridApi.deselectAll();
+          clearStoragePOItems();
+        }
+        else {
+          this.clearLocalState();
+          clearValidatedOrderItems();
+          getFeedJobs(vendorId);
+        }
 
-        getFeedJobs(vendorId);
+        clearPendingPoIndex();
         getPurchaseOrderDetails();
         notification.error({
           top: 65,
@@ -982,6 +1016,44 @@ class Grid extends React.Component {
       getPurchaseOrderDetails().then(() => {
         this.clearLocalState();
         clearValidatedOrderItems();
+      });
+    });
+  }
+
+  handleCreateStorageConfirm = () => {
+    const { defaultCompanyAddress, defaultVendorAddress } = this.state;
+    const { createStoragePurchaseOrder, getPurchaseOrderDetails, clearStoragePOItems, vendorId, storagePurchaseOrders } = this.props;
+    let storagePOItems = storagePurchaseOrders;
+    storagePOItems = storagePOItems.map(({ poItem: { id } }) => {
+      return { id };
+    });
+
+    createStoragePurchaseOrder(storagePOItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({ payload }) => {
+      const { success } = payload;
+      if (success) {
+        this.setState({
+          showDownloadPDFButton: true
+        });
+
+        if (this.state.sendEmail) this.sendPurchaseOrderEmailPDF();
+      } else {
+        getPurchaseOrderDetails().then(() => {
+          this.setState({
+            isDrawerVisibleForStoragePO: false,
+            showDownloadPDFButton: false
+          });
+          this.gridApi.deselectAll();
+          clearStoragePOItems();
+        });
+      }
+    }).catch(() => {
+      getPurchaseOrderDetails().then(() => {
+        this.setState({
+          isDrawerVisibleForStoragePO: false,
+          showDownloadPDFButton: false
+        });
+        this.gridApi.deselectAll();
+        clearStoragePOItems();
       });
     });
   }
@@ -1135,8 +1207,8 @@ class Grid extends React.Component {
   }
 
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor, form } = this.props;
+    const { isDrawerVisibleForConfirmation, isChildNodeCheckboxChecked, childNodeToBeRefreshed, allowGatedProductList, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses, isDrawerVisibleForStoragePO } = this.state;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, processedFeedItems, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex, vendorId, vendor, form, storagePurchaseOrders, clearStoragePOItems } = this.props;
     const { file_as_po_name: po_name } = vendor || {};
 
     const tableData = processedFeedItems && processedFeedItems.map(({ asin, vendortitle, order_quantity, order_cost, id, sku_status }) => {
@@ -1149,6 +1221,19 @@ class Grid extends React.Component {
         status: sku_status
       };
     });
+
+    const StoragePOTableData = storagePurchaseOrders && storagePurchaseOrders.map(({ poItem }) => {
+      const { asin, vendortitle, order_quantity, order_cost, id, sku_status } = poItem
+      return {
+        key: id,
+        asin,
+        name: (vendortitle && vendortitle.length) ? ((vendortitle.length > 30) ? `${vendortitle.substring(0, 30)} ...` : vendortitle) : 'N/A',
+        quantity: order_quantity,
+        cost: this.formatAmount(order_cost),
+        status: sku_status
+      };
+    });
+
     let companyAddressList = [];
     let vendorAddressList = [];
     if (companyAddresses && companyAddresses.length) {
@@ -1197,19 +1282,32 @@ class Grid extends React.Component {
           style={{ marginTop: '55px' }}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
-            this.setState({ tag: 'New PO', poNameErrorMessage: '' })
-            this.clearLocalState();
-            clearValidatedOrderItems();
-            clearSelectedItems();
-            if (processedFeedItems && processedFeedItems.length) {
-              (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
+            if (isDrawerVisibleForStoragePO) {
+              this.setState({
+                isDrawerVisibleForStoragePO: false,
+                showDownloadPDFButton: false
+              })
+              this.gridApi.deselectAll();
+              clearStoragePOItems();
+              if (storagePurchaseOrders && storagePurchaseOrders.length) {
+                (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
+              }
             }
-            getFeedJobs(vendorId);
+            else {
+              this.setState({ tag: 'New PO', poNameErrorMessage: '' })
+              this.clearLocalState();
+              clearValidatedOrderItems();
+              if (processedFeedItems && processedFeedItems.length) {
+                (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
+              }
+              getFeedJobs(vendorId);
+            }
+            clearSelectedItems();
             getPurchaseOrderDetails(false);
           }}
           maskClosable={false}
           destroyOnClose={true}
-          visible={isDrawerVisibleForConfirmation}>
+          visible={isDrawerVisibleForConfirmation || isDrawerVisibleForStoragePO}>
           <div id='divForDrawer' style={{ height: '100%' }}>
             <Spin tip='Loading...' spinning={fetchingForDrawer}>
               <div style={{ height: 'calc(100% - 90px)' }}>
@@ -1301,7 +1399,8 @@ class Grid extends React.Component {
                       allowGatedProductList={allowGatedProductList}
                       showDownloadPDFButton={showDownloadPDFButton}
                       isChildNodeCheckboxChecked={isChildNodeCheckboxChecked}
-                      tableData={tableData}
+                      tableData={isDrawerVisibleForStoragePO ? StoragePOTableData : tableData}
+                      isForStoragePO={isDrawerVisibleForStoragePO}
                     />
                   </div>
                 </div>
@@ -1325,23 +1424,32 @@ class Grid extends React.Component {
                     onClick={this.handleDownloadPDF}
                     style={{ marginRight: '10px' }}>
                     Download Order PDF
-                    </Button>
+                  </Button>
                 }
                 {showDownloadPDFButton &&
                   <Button
                     type='primary'
                     onClick={() => {
-                      const { vendorId, getFeedJobs, getPurchaseOrderDetails, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
-                      this.clearLocalState();
-                      clearValidatedOrderItems();
+                      const { getPurchaseOrderDetails, clearPendingPoIndex, clearStoragePOItems, vendorId, getFeedJobs, clearValidatedOrderItems } = this.props;
+                      if (isDrawerVisibleForStoragePO) {
+                        this.setState({
+                          isDrawerVisibleForStoragePO: false,
+                          showDownloadPDFButton: false
+                        })
+                        this.gridApi.deselectAll();
+                        clearStoragePOItems();
+                      }
+                      else {
+                        this.clearLocalState();
+                        clearValidatedOrderItems();
+                        getFeedJobs(vendorId);
+                      }
                       clearPendingPoIndex();
-
-                      getFeedJobs(vendorId);
                       getPurchaseOrderDetails();
                     }}
                     style={{ marginRight: '10px' }}>
                     Close without downloading PDF
-                    </Button>
+                  </Button>
                 }
                 {(!showDownloadPDFButton) &&
                   this.showConfirmButton()
@@ -1367,7 +1475,7 @@ class Grid extends React.Component {
   }
 
   showConfirmButton = () => {
-    const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList, is_invoice_number } = this.state;
+    const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList, is_invoice_number, isDrawerVisibleForStoragePO } = this.state;
     const { processedFeedItems, invoice_number, form } = this.props;
     let validator = false;
     if (processedFeedItems.length) {
@@ -1404,7 +1512,7 @@ class Grid extends React.Component {
                     type='primary'
                     disabled>
                     Confirm
-                </Button>
+                  </Button>
                 </Tooltip>
               </div> :
               <div>
@@ -1415,7 +1523,7 @@ class Grid extends React.Component {
                     disabled={this.state.poNameErrorMessage}
                     type='primary'
                     loading={fetching}
-                    onClick={this.handleConfirm}>
+                    onClick={isDrawerVisibleForStoragePO ? this.handleCreateStorageConfirm : this.handleConfirm}>
                     {fetching ? 'Confirming' : 'Confirm'}
                   </Button>
                 </Tooltip>
@@ -1432,7 +1540,17 @@ class Grid extends React.Component {
       const { refreshPurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
         getPurchaseOrderDetails(false).then(() => {
-          this.clearLocalState();
+          const { isDrawerVisibleForStoragePO } = this.props;
+          if (isDrawerVisibleForStoragePO) {
+            this.setState({
+              isDrawerVisibleForStoragePO: false,
+              showDownloadPDFButton: false
+            })
+            this.gridApi.deselectAll();
+          }
+          else {
+            this.clearLocalState();
+          }
           clearSelectedItems();
         });
       });
@@ -1442,7 +1560,17 @@ class Grid extends React.Component {
         message: 'REFRESH PO ITEMS',
         description: 'PO items does not exist'
       });
-      this.clearLocalState();
+      const { isDrawerVisibleForStoragePO } = this.props;
+      if (isDrawerVisibleForStoragePO) {
+        this.setState({
+          isDrawerVisibleForStoragePO: false,
+          showDownloadPDFButton: false
+        })
+        this.gridApi.deselectAll();
+      }
+      else {
+        this.clearLocalState();
+      }
       clearSelectedItems();
     }
   }
@@ -1454,7 +1582,17 @@ class Grid extends React.Component {
       const { deletePurchaseOrderItems, getPurchaseOrderDetails } = this.props;
       deletePurchaseOrderItems(purchaseOrderItemIds).then(() => {
         getPurchaseOrderDetails().then(() => {
-          this.clearLocalState();
+          const { isDrawerVisibleForStoragePO } = this.props;
+          if (isDrawerVisibleForStoragePO) {
+            this.setState({
+              isDrawerVisibleForStoragePO: false,
+              showDownloadPDFButton: false
+            })
+            this.gridApi.deselectAll();
+          }
+          else {
+            this.clearLocalState();
+          }
           clearSelectedItems();
         });
       });
@@ -1464,7 +1602,17 @@ class Grid extends React.Component {
         message: 'DELETE PO ITEMS',
         description: 'PO items does not exist'
       });
-      this.clearLocalState();
+      const { isDrawerVisibleForStoragePO } = this.props;
+      if (isDrawerVisibleForStoragePO) {
+        this.setState({
+          isDrawerVisibleForStoragePO: false,
+          showDownloadPDFButton: false
+        })
+        this.gridApi.deselectAll();
+      }
+      else {
+        this.clearLocalState();
+      }
       clearSelectedItems();
     }
   }
@@ -1491,6 +1639,29 @@ class Grid extends React.Component {
     this.setState({
       isFeedModalVisible: true
     });
+  }
+
+  handleSelectedCreateStorage = () => {
+    const { selectedItems, setStoragePurchaseOrders } = this.props;
+
+    const isInvalid = selectedItems.filter(({ poItem }) => {
+      if (!poItem.order_quantity || poItem.order_quantity <= 0 || (!poItem.buyboxprice && !poItem.list_price)) {
+        return true;
+      }
+      return false;
+    });
+
+    if (isInvalid.length) {
+      notification.error({
+        message: 'Please enter valid Order Quantity and Sell Price for selected Products !',
+        duration: 10,
+        top: 60
+      });
+    }
+    else {
+      setStoragePurchaseOrders(selectedItems);
+      this.setState({ isDrawerVisibleForStoragePO: true });
+    }
   }
 
   handleExportAsXslx = () => {
@@ -1598,10 +1769,17 @@ class Grid extends React.Component {
                 key='5'
                 type='primary'
                 disabled={!(selectedItems.length)}
-                style={{ marginRight: 10 }}
                 onClick={() => this.handleSelectedConfirm()}
                 icon='login'>
                 Confirm
+              </Button>,
+              <Button
+                key='8'
+                type='primary'
+                disabled={!(selectedItems.length)}
+                style={{ marginRight: 10 }}
+                onClick={() => this.handleSelectedCreateStorage()}>
+                Create Storage Po
               </Button>,
               <Input
                 key='6'

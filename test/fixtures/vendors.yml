@@ -45,6 +45,7 @@
 #  auto_po_order_costs_info  :float(24)
 #  po_order_profit_info      :float(24)
 #  auto_po_order_profit_info :float(24)
+#  account_status            :string(255)
 #
 # Indexes
 #

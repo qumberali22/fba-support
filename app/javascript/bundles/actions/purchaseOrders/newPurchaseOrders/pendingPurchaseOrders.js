@@ -264,7 +264,7 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
       const { invalid_items, status, message } = data || {};
       let invalidItemsWithReason = [];
       let sampleTestError = '';
-      if (status) {
+      if (status && invalid_items.length > 0) {
         sampleTestError = invalid_items[0]?.reason;
         invalid_items.length > 0 && invalid_items.forEach(({ seller_sku, reason }) => {
           invalidItemsWithReason = [...invalidItemsWithReason, `${seller_sku}: ${reason}`]
@@ -728,8 +728,8 @@ export const getBoxById = (box_id) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { box, message } = data || {};
     if (box) {
-      const { id, box_items } = box;
-      return dispatch({ type: 'GET_BOX_ITEMS_SUCCESS', payload: { current_box_id: id, current_box_data: box_items } })
+      const { id, box_items, package: current_box_package } = box;
+      return dispatch({ type: 'GET_BOX_ITEMS_SUCCESS', payload: { current_box_id: id, current_box_data: box_items, current_box_package } })
     } else {
       notification.error({
         message: 'BOX ITEMS',
@@ -752,7 +752,7 @@ export const getBoxById = (box_id) => (dispatch, getState) => {
   })
 }
 
-export const createNewBox = (inbound_shipment_id) => (dispatch) => {
+export const createNewBox = (inbound_shipment_id, dimension_obj) => (dispatch) => {
 
   dispatch({ type: 'ADD_NEW_BUTTON_REQUEST' })
 
@@ -762,6 +762,9 @@ export const createNewBox = (inbound_shipment_id) => (dispatch) => {
     data: {
       s_box: {
         inbound_shipment_id: inbound_shipment_id ? inbound_shipment_id : null
+      },
+      package: {
+        ...dimension_obj
       }
     }
   }).then(({ data }) => {
@@ -970,4 +973,44 @@ export const clearBoxData = () => (dispatch) => {
   dispatch({
     type: 'CLEAR_BOX_DATA'
   })
+}
+
+export const updateBoxDimensions = (package_id, dimension_obj) => (dispatch) => {
+  dispatch({ type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_REQUEST' });
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/packages/${package_id}`,
+    data: {
+      package: {
+        ...dimension_obj
+      }
+    }
+  })
+    .then(({ data }) => {
+      dispatch({ type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_SUCCESS', payload: { current_box_package: dimension_obj } });
+
+      const { success } = data || {};
+      notification.success({
+        message: 'UPDATE SHIPMENT BOX DIMENSIONS',
+        description: 'Shipment box dimensions has been updated successfully.',
+        top: 65
+      });
+
+      return { success };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE SHIPMENT BOX DIMENSIONS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'UPDATE_SHIPMENT_BOX_DIMENSIONS_FAILED' });
+      return { error };
+    });
 }

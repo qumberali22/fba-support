@@ -20,9 +20,13 @@
 #  outbound_shipment_id :integer
 #  warehouse_id         :integer
 #  pending_po_id        :integer
+#  note                 :text(65535)
+#  deleted_at           :datetime
+#  distro_cost          :float(24)
 #
 # Indexes
 #
+#  index_location_items_on_deleted_at     (deleted_at)
 #  index_location_items_on_location_id    (location_id)
 #  index_location_items_on_pending_po_id  (pending_po_id)
 #  index_location_items_on_storeditem_id  (storeditem_id)
@@ -62,7 +66,9 @@ class LocationItem < ApplicationRecord
       user: user,
       exist_in_work_order: work_orders.present?,
       created_at: created_at,
-      updated_at: updated_at
+      updated_at: updated_at,
+      po_name: pending_po.nil? ? nil : pending_po.pending_po_index.formatted_po_name,
+      distro_cost: distro_cost
     }
   end
 

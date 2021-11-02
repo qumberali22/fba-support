@@ -20,6 +20,7 @@ import { CONDITION_TYPE } from '../../constants/products';
 import thirtyUpLabels from '../../../utils/utils';
 import zebraLabels from '../../../utils/zebraLabels';
 import { exportAsXlsx } from '../../actions/utils/export';
+import { CompassCalibrationOutlined } from '@material-ui/icons';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -566,9 +567,7 @@ class Grid extends React.Component {
 
 
   get2DLabel = ({ work_order, userBoxQty, printLocation, getStagings }) => {
-
     const { selectedWorkOrder, GetFBALabelForApi, getStagingInventory } = this.props;
-
     if (work_order) {
       const {
         id,
@@ -589,8 +588,9 @@ class Grid extends React.Component {
 
 
 
-      const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
+      const { seller_sku, vendorasin, vendortitle } = vendoritem || {};
       const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
+      const {full_name: userName,} = user || {}
       const hasDetails = work_order_detail != null;
       const { name } = vendorasin || {};
 
@@ -628,7 +628,7 @@ class Grid extends React.Component {
         title: name || item_name || vendortitle,
         locations: location,
         dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
-        printLocation: true,
+        printLocation,
         exp,
       });
 
@@ -676,7 +676,8 @@ class Grid extends React.Component {
     const workOrder = workOrders.find((pending_po) => pending_po.id === id) || {};
     if (!workOrder) return;
 
-    const { vendoritem, bundle_quantity } = workOrder;
+
+    const { vendoritem, ppo_bundle_quantity: bundle_quantity } = workOrder;
     const { seller_sku, vendortitle } = vendoritem || {};
     const { fnsku, prepinstruction, user, item_name, item_condition } = seller_sku || {};
     const { full_name, company } = user || {};
@@ -691,7 +692,7 @@ class Grid extends React.Component {
       thirtyUpLabels({
         fnsku: fnsku,
         title: (item_name || vendortitle),
-        condition: label,
+        condition: (label || 'N/A'),
         expiryDate: expiryDate ? expiryDate : 'N/A',
         packageQuantity: bundle_quantity,
         numberOfLabels: (stickerCount || 1),
@@ -749,7 +750,6 @@ class Grid extends React.Component {
 
   handleMix2DLabel = ({ shipmentId, selectedshipment }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
-
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();

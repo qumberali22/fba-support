@@ -8,6 +8,7 @@ import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/a
 import LabelIcon from '@material-ui/icons/Label';
 import CancelIcon from '@material-ui/icons/Cancel';
 import LabelProcessingForm from './LabelProcessingForm';
+import OrderItemsGrid from './OrderItems';
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -18,7 +19,9 @@ const tab = url.searchParams.get('tab');
 class OrdersGrid extends React.Component {
   state = {
     activeFulfillment: null,
-    isLabelModalVisible: false
+    isLabelModalVisible: false,
+    isOrderItemsDrawerVisible: false,
+    selectedOrder: null
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -60,6 +63,19 @@ class OrdersGrid extends React.Component {
         isLabelModalVisible: true,
       })
     }
+  }
+
+  showOrderItemsDrawer = (data) => {
+    this.setState({
+      isOrderItemsDrawerVisible: true,
+      selectedOrder: data
+    })
+  }
+
+  closeOrderItemsDrawer = () => {
+    this.setState({
+      isOrderItemsDrawerVisible: false
+    });
   }
 
   generateLabel = (data) => {
@@ -105,65 +121,50 @@ class OrdersGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Title',
-      field: 'title',
-      width: 200,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
-      headerName: 'SKU',
-      field: 'sku',
-      width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
       headerName: 'PurchaseOrderId',
-      field: 'order.marketplaceOrderId',
+      field: 'marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'CustomerOrderId',
-      field: 'order.marketplaceCustomerOrderId',
+      field: 'marketplaceCustomerOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'Status',
-      field: 'status',
-      width: 100,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    }, {
       headerName: 'Quantity',
-      field: 'quantity',
+      field: 'orderItems.length',
       width: 100,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Ship To',
       children: [{
         headerName: 'Name',
-        field: 'order.sourceOrderAddress.name',
+        field: 'sourceOrderAddress.name',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'Line 1',
-        field: 'order.sourceOrderAddress.address1',
+        field: 'sourceOrderAddress.address1',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'Line 2',
-        field: 'order.sourceOrderAddress.address2',
+        field: 'sourceOrderAddress.address2',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'Zip Code',
-        field: 'order.sourceOrderAddress.postalCode',
+        field: 'sourceOrderAddress.postalCode',
         width: 80,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'City',
-        field: 'order.sourceOrderAddress.city',
+        field: 'sourceOrderAddress.city',
         width: 90,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }, {
         headerName: 'State',
-        field: 'order.sourceOrderAddress.state',
+        field: 'sourceOrderAddress.state',
         width: 70,
         cellRenderer: ({ value }) => value ? value : 'N/A'
       }]
@@ -172,19 +173,19 @@ class OrdersGrid extends React.Component {
       children: [
         {
           headerName: 'Purchase',
-          field: 'order.orderDate',
+          field: 'orderDate',
           width: 190,
           cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         },
         {
           headerName: 'Estimated Delivery',
-          field: 'order.estimatedDeliveryDate',
+          field: 'estimatedDeliveryDate',
           width: 190,
           cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         },
         {
           headerName: 'Expected Ship',
-          field: 'order.estimatedShipDate',
+          field: 'estimatedShipDate',
           width: 190,
           cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         }
@@ -210,6 +211,15 @@ class OrdersGrid extends React.Component {
         const { labelUrl } = data;
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-evenly" }}>
+            <Tooltip title='Order Details'>
+              <Button
+                style={{ width: 35, marginRight: '15px' }}
+                icon="unordered-list"
+                size='small'
+                onClick={() => this.showOrderItemsDrawer(data)}
+              >
+              </Button>
+            </Tooltip>
             <Tooltip title='Generate Label'>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
@@ -329,7 +339,7 @@ class OrdersGrid extends React.Component {
   render() {
     const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
-    const { activeFulfillment, isLabelModalVisible } = this.state;
+    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder } = this.state;
 
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -368,6 +378,11 @@ class OrdersGrid extends React.Component {
           fetching={fetching}
           fetchDimensions={fetchDimensions}
           updateDimensions={updateDimensions}
+        />
+        <OrderItemsGrid
+          isOrderItemsDrawerVisible= {isOrderItemsDrawerVisible}
+          selectedOrder= {selectedOrder}
+          closeOrderItemsDrawer={this.closeOrderItemsDrawer}
         />
       </div>
     );

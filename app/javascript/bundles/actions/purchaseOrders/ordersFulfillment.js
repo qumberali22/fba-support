@@ -86,7 +86,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     state: warehouseState,
     postalCode: warehousePostalCode,
     country: warehouseCountry
-  } = reqData.order.warehouse;
+  } = reqData.warehouse;
   const {
     name: sourceName,
     address1: sourceAddress1,
@@ -97,7 +97,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     state: sourceState,
     postalCode: sourcePostalCode,
     country: sourceCountry
-  } = reqData.order.sourceOrderAddress;
+  } = reqData.sourceOrderAddress;
   let requestData = {};
   if (carrier === 'fedex' || carrier === 'ups') {
     requestData = {
@@ -233,7 +233,7 @@ export const deleteLabel = (reqData) => (dispatch, getState) => {
       dispatch({ type: 'VOIDING_LABE_SUCCESS' });
       return {
         payload: {
-          id, trackingId: '', labelUrl: '', shipmentId: 0, carrier: '', success
+          id, trackingId: '', labelUrl: '', shipmentId: null, carrier: '', success
         }
       };
     }
@@ -267,8 +267,16 @@ export const fetchDimensions = (sku) => (dispatch, getState) => {
       return dispatch({ type: 'FETCHING_DIMENSIONS_SUCCESS', payload: dimensions });
     }
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Fetching Dimensions FAILED',
+      description: message || 'Fetching Dimensions Failed',
+      top: 65
+    });
     dispatch({ type: 'FETCHING_DIMENSIONS_FAILED' });
-    return {error}
+    return { payload: { message, success } };
   });
 };
 
@@ -294,8 +302,8 @@ export const updateDimensions = (data) => (dispatch, getState) => {
 
 export const fetchShippingRates = (data) => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
-  const { postalCode: warehousePostalCode } = data.order.warehouse;
-  const { postalCode: sourcePostalCode } = data.order.sourceOrderAddress;
+  const { postalCode: warehousePostalCode } = data.warehouse;
+  const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
   const { item_height, item_length, item_weight, item_width } = data;
   const reqData = {
     weight: item_weight,
@@ -317,8 +325,16 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
       return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
     }
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Fetching Shipping Rates FAILED',
+      description: message || 'Fetching Shipping Rates Failed',
+      top: 65
+    });
     dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
-    return { error };
+    return { payload: { message, success } };
   });
 };
 

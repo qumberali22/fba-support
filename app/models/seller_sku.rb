@@ -100,6 +100,7 @@
 #  ship_fee                                 :float(24)        default(0.0)
 #  quanity_to_be_expired_in_month           :integer
 #  stranded_reason                          :string(255)
+#  last_refresh_date_for_status             :datetime
 #  researching_quantity                     :integer          default(0)
 #  prep_fee                                 :float(24)
 #
@@ -608,7 +609,7 @@ class SellerSku < ApplicationRecord
       if prepinstruction.downcase.include? "Taping".downcase
         fee += TAPING_CHARGES
       end
-      if pack_count > 1
+      if pack_count.to_i > 1
         fee += QUANTITY_IN_CASE_CHARGES
       end
     end

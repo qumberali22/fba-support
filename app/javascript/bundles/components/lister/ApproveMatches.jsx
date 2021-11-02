@@ -190,6 +190,7 @@ const ApproveMatching = (props) => {
 
   const onPageSizeChange = (current, per_page) => {
     setPerPage(per_page);
+    setPageNum(1);
     getDataForApproveMatches();
   }
 
@@ -208,36 +209,6 @@ const ApproveMatching = (props) => {
       <PageHeader
         title="Approve Matches"
         style={{ height: '54px' }}
-        extra={[
-          // <Select
-          //   key='4'
-          //   style={{ width: '20rem' }}
-          //   placeholder='Select Status'
-          //   optionFilterProp="label"
-          //   onChange={statusChangeHandler}
-          //   // defaultValue={statuses[0]?.showName}
-          //   defaultValue={statuses.filter(({ value }) => value == 'PENDING')[0].value}
-          // >
-          //   {
-          //     statuses?.map(({ showName, value }) => {
-          //       return <Option key={value} value={value} label={showName} >{showName}</Option>
-          //     })
-          //   }
-          // </Select>,
-          <Input
-            placeholder="Search UPC"
-            style={{ width: '20rem', marginRight: 20 }}
-            suffix={
-              <Tooltip title="UPC">
-                <Icon type="question-circle" />
-              </Tooltip>
-            }
-            onChange={(e) => {
-              e.persist();
-              setUPCFilter(e)
-            }}
-          />
-        ]}
       />
 
       <div style={{ height: 'calc(100% - 75px)', padding: '0 0.2rem' }}>

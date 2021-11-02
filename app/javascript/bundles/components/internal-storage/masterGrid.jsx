@@ -225,7 +225,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         const { pallet, row } = value || {};
         if (pallet && row) {
-          return `${row}${pallet}`;
+          return `${row}-${pallet}`;
         }
         return 'N/A';
       }
@@ -235,6 +235,12 @@ class Grid extends React.Component {
       field: 'user.full_name',
       width: 120,
       cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'PO #',
+      field: 'po_name',
+      width: 170,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Vendor',
@@ -280,6 +286,12 @@ class Grid extends React.Component {
       field: 'stored_item.seller_sku.sku_status',
       width: 170,
       cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'Distro Cost',
+      field: 'distro_cost',
+      width: 170,
+      cellRenderer: ({ value }) => (value && (value >= 0)) ? `$${value}` : '$0'
     },
     {
       headerName: 'Quantity',
@@ -763,7 +775,7 @@ class Grid extends React.Component {
 
     if (locations && locations.length) {
       locationsList = locations.map(({ id, pallet, row }) => {
-        return <Option key={id}>{`${row}${pallet}`}</Option>;
+        return <Option key={id}>{`${row}-${pallet}`}</Option>;
       });
     }
     if (users && users.length) {

@@ -116,6 +116,7 @@ class InboundShipment < ApplicationRecord
         shipment_status: shipment_status,
         label_prep_type: label_prep_type,
         transport_plan: latest_transport_plan,
+        transport_plan_id: latest_transport_plan&.id,
         created_at: created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,
         postal_code: postal_code,

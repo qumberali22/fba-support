@@ -124,17 +124,17 @@ class Api::V2::PendingPosController < ActionController::API
   def add_items_to_internal_storage
     pending_po = PendingPo.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
-
     location  = Location.find_by_id(params[:location_id])
     pending_po.location_items.create(
       location_id: location.id,
-      user_id: pending_po&.vendoritem&.vendor&.user&.id,
+      user_id: current_user.id,
       storeditem_id: pending_po&.vendoritem&.id,
       warehouse_id: location.warehouse_id,
       pending_po_id: pending_po.id,
       item_status: "Excessive",
       sellable_quantity: params[:sellable_quantity],
-      unsellable_quantity: params[:unsellable_quantity]
+      unsellable_quantity: params[:unsellable_quantity],
+      distro_cost: pending_po.cost.to_f
     )
     render json: {success: true, message: "Location Item Added Successfully!"}
   end
@@ -449,12 +449,12 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_pending_pos
     if current_user.admin? || current_user.owner_worker?
-      PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
+      PendingPo.normal_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
     elsif current_user.warehouse_worker?
       if current_user.worker_of_affiliate?
         current_user.warehouse_manager.pending_pos_for_work_orders
       else
-        current_user.warehouse_manager.pending_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
+        current_user.warehouse_manager.pending_pos.normal_pos.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor, :vendorasin])
       end
     else
       current_user.pending_pos_for_work_orders

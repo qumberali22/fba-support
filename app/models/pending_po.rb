@@ -105,6 +105,8 @@ class PendingPo < ApplicationRecord
 
   scope :search_fnsku, ->(fnsku) {joins(vendoritem: :seller_sku).where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
+  scope :normal_pos, -> { joins(:pending_po_index).where(pending_po_indices: {storage_status: nil}) }
+
   scope :search_all, -> (vendor, name) { joins(vendoritem: :seller_sku).joins("INNER JOIN vendors on vendors.id = vendoritems.vendor_id").where("vendors.name LIKE ?", "%#{vendor}%").where('vendoritems.vendortitle LIKE ?', "%#{name}%") }
 
   scope :per_status, ->(status) {
@@ -340,11 +342,17 @@ class PendingPo < ApplicationRecord
     order_quantity - location_items.sum(&:sellable_quantity)
   end
 
-  def available_quantity
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8, vendoritems: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0)
-    return 0 if location_items.blank?
+  def get_current_distro_user
+    pending_po_index.distro_user_id.present? ? User.find(pending_po_index.distro_user_id) : pending_po_index.vendor.user
+  end
 
-    location_items = LocationItem.joins(storeditem: :vendorasin).where(user_id: 8).where("vendorasins.asin = ?", vendoritem&.vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+  def available_quantity
+    current_user_for_method = get_current_distro_user
+
+    location_items_join_storeditem_vendorasin = current_user_for_method.location_items.joins(storeditem: :vendorasin)
+    location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?    
+    location_items = location_items_join_storeditem_vendorasin.where(user_id: current_user_for_method.id).where("vendorasins.asin = ?", vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
+    return 0 if location_items.blank?
 
     sellable_quantity = 0
     location_items.each do |location_item|
@@ -474,6 +482,10 @@ class PendingPo < ApplicationRecord
     work_orders.by_new_flow.sum(&:received_cost_in_units)
   end
 
+  def warehouse_received_distro_cost_in_units
+    work_orders.by_new_flow.sum(&:received_distro_cost_in_units)
+  end
+
   def warehouse_pending_quantity
     in_shipment_quantity = work_orders.by_new_flow.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::WORKING_SHIPMENT_STATUSES).sum("in_shipment_quantity")
     workable_quantity = work_orders.by_new_flow.sum(&:workable_quantity)
@@ -516,6 +528,10 @@ class PendingPo < ApplicationRecord
     shipped_to_amz_in_units.to_i * cost
   end
 
+  def shipped_to_amz_distro_cost_in_units
+    shipped_to_amz_in_units.to_i * distro_cost.to_f
+  end
+
   def amz_received_quantity
     work_orders.by_new_flow.joins(:inbound_shipment_item).uniq.sum("inbound_shipment_items.quantity_received")
   end
@@ -550,6 +566,10 @@ class PendingPo < ApplicationRecord
 
   def amz_received_cost_in_units
     amz_received_quantity_in_units.to_i * cost
+  end
+
+  def amz_received_distro_cost_in_units
+    amz_received_quantity_in_units.to_i * distro_cost.to_f
   end
 
   def self.stats(ids)

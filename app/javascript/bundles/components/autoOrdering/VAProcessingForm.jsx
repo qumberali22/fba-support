@@ -96,15 +96,35 @@ class VAModal extends React.Component {
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
           <Row gutter={24}>
-            <Col span={24}>
-              <Form.Item label="Amazon order Id">
-                {getFieldDecorator('amazonOrderId', {
+            <Col span={12}>
+              <Form.Item label="Source">
+              {getFieldDecorator('source', {
+                    initialValue: "amazon",
                     rules: [
                     {
                       required: true,
                       type: 'string',
                       max: 30,
-                      message: 'Invalid Amazon order Id'
+                      message: 'Invalid Source'
+                    },
+                  ],
+                })(
+                <Select>
+                  <Option value="amazon">Amazon</Option>
+                  <Option value="homedepot">Homedepot</Option>
+                </Select>
+              )}
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="Source order Id">
+                {getFieldDecorator('sourceOrderId', {
+                    rules: [
+                    {
+                      required: true,
+                      type: 'string',
+                      max: 30,
+                      message: 'Invalid Source order Id'
                     },
                   ],
                 })(

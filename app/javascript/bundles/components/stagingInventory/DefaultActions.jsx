@@ -126,7 +126,8 @@ export default ({
               </Button>
             </Tooltip>
           )
-          : popover2D()
+          : 
+          popover2D()
       }
 
       <Tooltip title='Mix 2D Label'>

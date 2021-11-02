@@ -12,7 +12,10 @@ class Api::V2::SBoxesController < ActionController::API
   end
 
   def create
-    render json: {box: SBox.create(s_box_params())}, status: 200
+    @box = SBox.create(s_box_params)
+    package = @box.create_package(package_params)
+    TransportContentService.new(package.transport_content_id, nil, nil, false).upload_to_amazon if package.present?
+    render json: {box: @box, package: package}, status: 200
   end
 
   def add_items_into_box
@@ -27,7 +30,9 @@ class Api::V2::SBoxesController < ActionController::API
       s_item.destroy
     else
       @box.sync_back_item_quantity()
+      transport_content_id = @box.package&.transport_content_id
       @box.destroy
+      TransportContentService.new(transport_content_id, nil, nil, false).upload_to_amazon if transport_content_id
     end
     render json: {box: @box}, status: 200
   end
@@ -87,6 +92,18 @@ class Api::V2::SBoxesController < ActionController::API
   def s_box_params
     params[:s_box] = JSON.parse(params[:s_box]) rescue params[:s_box]
     params.require(:s_box).permit(:inbound_shipment_id)
+  end
+
+  def package_params
+    params[:package] = JSON.parse(params[:package]) rescue params[:package]
+    params.require(:package).permit(
+      :transport_content_id,
+      :dimenstion_unit,
+      :length,
+      :width,
+      :height,
+      :weight_unit,
+      :weight)
   end
 
 end

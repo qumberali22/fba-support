@@ -28,7 +28,7 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def map_filters(filters_hash)
-    distro_histories = DistroHistory.left_outer_joins(pending_po_index: [vendor: :user])
+    distro_histories = DistroHistory.where(pending_po_index_id: PendingPoIndex.where(distro_user_id: current_user.id).pluck(:id)).left_outer_joins(pending_po_index: [vendor: :user])
     return distro_histories if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
       case filter[:field]

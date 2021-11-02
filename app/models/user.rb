@@ -676,11 +676,10 @@ class User < ApplicationRecord
   end
 
   def pending_pos_for_work_orders
-    total_pos = PendingPo.joins(pending_po_index: {vendor: :user}, vendoritem: [:seller_sku, :vendorasin])
-    pending_pos = total_pos.where(users: {id: id})
-    pending_pos = pending_pos.or(total_pos.where(users: {id: affiliates.ids})) if is_affiliate_manager?
-
-    pending_pos
+    total_pos = PendingPo.normal_pos.joins(pending_po_index: {vendor: :user})
+    pending_pos_ids = (total_pos.where(users: {id: id}).ids + total_pos.where(pending_po_indices: {distro_user_id: id}).ids).uniq - (total_pos.where.not(pending_po_indices: {distro_user_id: [nil, id]}).ids).uniq
+    pending_pos_ids += total_pos.where(users: {id: affiliates.ids}).ids if is_affiliate_manager?
+    total_pos.where(id: pending_pos_ids.uniq)
   end
 
   def work_orders_for_affiliates
@@ -765,8 +764,20 @@ class User < ApplicationRecord
       if !(CheckValidCredentialsWorker.new.keys_valid?(seller_id, mws_access_token))
         self.seller_id = "#{seller_id_was}-error" unless seller_id_was&.include?("error")
         self.mws_access_token = "#{mws_access_token_was}-error" unless mws_access_token_was&.include?("error")
+      else
+        begin
+          payload = {
+            "id": id,
+            "sellerId": seller_id,
+            "mwsAuthToken": mws_access_token
+
+          }
+          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+        rescue => e
+          puts e
+        end
+        true
       end
-      true
     else
       return true
     end
