@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -23,7 +23,8 @@ class UploadForm extends React.Component {
     source_type: ['Walmart', 'Amazon'],
     openRemoveModal: false,
     selectedListingSku: '',
-    selectedUserId: ''
+    selectedUserId: '',
+    twoLevelDropshippingRows: []
   }
   componentDidMount() {
     const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
@@ -239,6 +240,15 @@ class UploadForm extends React.Component {
 
   columnDefinitions = [
     {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      sortable: false,
+    },
+    {
       headerName: 'Id',
       field: 'id',
       width: 120,
@@ -309,6 +319,12 @@ class UploadForm extends React.Component {
       field: 'brand',
       width: 140,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Two Level Dropshipping',
+      field: 'two_level_dropshipping',
+      width: 180,
+      cellRenderer: ({value}) => value
     },
     {
       headerName: 'Actions',
@@ -397,11 +413,25 @@ class UploadForm extends React.Component {
     getDataForGrid(id)
   }
 
+  handleRowSelected = () => {
+    const rows = this.gridApi.getSelectedRows();
+    this.setState({twoLevelDropshippingRows: rows})
+  }
+
+  twoLevelDropShippingHandler = ({actionValue}) => {
+    const {dropShippingVerificationHandler, currentUser, getDataForGrid} = this.props || {};
+    const {cunsumer_key, id} = currentUser || {}
+    const {twoLevelDropshippingRows} = this.state
+    dropShippingVerificationHandler({matching_ids_arr: twoLevelDropshippingRows, actionValue, client_id: cunsumer_key}).then(() => {
+      getDataForGrid(id)
+    })
+  }  
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    const { fileList, fileColumns, source_type } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
@@ -548,6 +578,40 @@ class UploadForm extends React.Component {
           </div>
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Popover
+            placement="bottomLeft"
+            title="Enable or Disable ?"
+            trigger="click"
+            content={
+              <div>
+                <div>
+                  <Button
+                    type="primary"
+                    onClick={() => this.twoLevelDropShippingHandler({actionValue: true})}
+                    >
+                    Enable
+                  </Button>
+                  <Button
+                    type="primary"
+                    onClick={() => this.twoLevelDropShippingHandler({actionValue: false})}
+                  >
+                    Disable
+                  </Button>
+                </div>
+              </div>
+            }
+          >
+            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+              <Button
+                type="primary"
+                style={{marginRight: '0.4rem'}}
+                disabled={!twoLevelDropshippingRows.length}
+                loading={fetching}
+              >
+                Submit Two Level DropShipping
+              </Button>
+            </Tooltip>
+          </Popover>
           <Select
             key="supplier"
             getPopupContainer={trigger => trigger.parentNode}
@@ -576,7 +640,6 @@ class UploadForm extends React.Component {
             <Button
               type="primary"
               style={{ marginRight: '11px' }}
-              // icon="export"
               loading={loadingExportButton}
               onClick={() => this.exportRecordsHandler()}
             >
@@ -592,17 +655,21 @@ class UploadForm extends React.Component {
                 reactNext={true}
                 onGridReady={this.gridReady}
                 deltaRowDataMode={false}
-                animateRows={false}
+                animateRows={true}
+                rowSelection='multiple'
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
                 rowData={profitableProducts}
                 rowHeight={30}
-                enableCellTextSelection={true}
+                // enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
-                suppressRowClickSelection={true}
+                suppressRowClickSelection={false}
+                suppressRowDeselection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
+                rowMultiSelectWithClick={true}
+                onRowSelected={this.handleRowSelected}
               />
             </div>
           </Spin>

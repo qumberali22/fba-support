@@ -49,7 +49,8 @@ const reducer = (state = initialState, action) => {
     }
     case 'GET_LIST_MATCHES_REQUEST':
     case 'DELETE_ITEM_REQUEST':
-    case 'GET_REMOVAL_SUGGESTIONS_REQUEST': {
+    case 'GET_REMOVAL_SUGGESTIONS_REQUEST':
+    case 'DROPSHIPPING_VERIFICATION_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -67,7 +68,9 @@ const reducer = (state = initialState, action) => {
     case 'DELETE_ITEM_SUCCESS':
     case 'DELETE_ITEM_FAILED':
     case 'GET_REMOVAL_SUGGESTIONS_FAILED':
-    case 'GET_REMOVAL_SUGGESTIONS_SUCCESS': {
+    case 'GET_REMOVAL_SUGGESTIONS_SUCCESS':
+    case 'DROPSHIPPING_VERIFICATION_SUCCESS':
+    case 'DROPSHIPPING_VERIFICATION_FAILED':{
       return {
         ...state,
         fetching: false,

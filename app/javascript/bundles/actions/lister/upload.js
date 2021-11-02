@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { notification } from 'antd';
-import { objectEach } from 'highcharts';
 
 export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
   let data;
@@ -253,4 +252,32 @@ export const supplierFilter = (value) => (dispatch) => {
 
 export const setListingToggleValue = (val) => (dispatch) => {
   dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
+}
+
+export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, client_id}) => (dispatch) => {
+  let matching_ids = matching_ids_arr?.map(({listing_id}) => listing_id);
+
+  dispatch({type: 'DROPSHIPPING_VERIFICATION_REQUEST'})
+  return axios({
+    url: `${process.env.LISTER_BASE_URL}/api/shipping_analyzer/update_two_steps_verification`,
+    method: 'POST',
+    data: {
+      client_id,
+      matches_array: matching_ids,
+      status: actionValue
+    }
+  }).then(({data}) => dispatch({type: 'DROPSHIPPING_VERIFICATION_SUCCESS'}))
+  .catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'VERIFYING DROPSHIPPING',
+      description: message || error.message || 'Failed to Verify!',
+      top: 65
+    })
+
+    return dispatch({type: "DROPSHIPPING_VERIFICATION_FAILED"})
+  })
 }
