@@ -1,7 +1,7 @@
 class Api::V2::FileUploadsController < ActionController::API
   include ::FileUploadsHelper
-  # before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
-  # before_action :authenticate_user!
+  before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
+  before_action :authenticate_user!
   impersonates :user
 
   def index
