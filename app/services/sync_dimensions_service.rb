@@ -26,7 +26,7 @@ class SyncDimensionsService
           package_width = dimensions["Width"]["__content__"] rescue 0
           storage_fee_from_jan_to_sep, storage_fee_from_oct_to_dec, size_tier = [0, 0, nil]
 
-          unless package_weight.zero? and package_height.zero? and package_length.zero? and package_width.zero?
+          unless package_weight.to_f.zero? and package_height.to_f.zero? and package_length.to_f.zero? and package_width.to_f.zero?
             cubit_feet = (package_height.to_f *  package_width.to_f * package_length.to_f) / 1728
             size_tier = product_size_tier(package_length.to_f, package_width.to_f, package_height.to_f, package_weight.to_f)
 
