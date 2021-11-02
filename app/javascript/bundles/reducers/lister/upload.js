@@ -10,15 +10,26 @@ const initialState = {
   search_term: '',
   switchToggle: false,
   is_listing: true,
-  loadingExportButton: false
+  loadingExportButton: false,
+  suppliers: [],
+  source_type: ''
 };
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_FILTER': {
+    case 'SET_FILTER':
+    case 'SET_SUPPLIER_FILTER': {
       return {
         ...state,
         fetching: true,
+        ...action.payload
+      }
+    }
+
+    case 'GETTING_SUPPLIERS_SUCCESS':
+    case 'GETTING_SUPPLIERS_FAILED': {
+      return {
+        ...state,
         ...action.payload
       }
     }

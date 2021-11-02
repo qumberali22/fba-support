@@ -26,9 +26,10 @@ class UploadForm extends React.Component {
     selectedUserId: ''
   }
   componentDidMount() {
-    const { getDataForGrid, currentUser } = this.props || {};
+    const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
     const { id } = currentUser || {};
     getDataForGrid(id);
+    getSuppliers()
   }
 
   checkMultipleFileSelection = (file) => {
@@ -388,8 +389,16 @@ class UploadForm extends React.Component {
     getListingReport({ client_id: cunsumer_key })
   }
 
+  supplierChangeHandler = (value) => {
+    const { supplierFilter, setPageNum, getDataForGrid, currentUser } = this.props || {}
+    const { id } = currentUser || {}
+    supplierFilter(value)
+    setPageNum(1)
+    getDataForGrid(id)
+  }
+
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type } = this.state;
@@ -399,8 +408,8 @@ class UploadForm extends React.Component {
       return <Option value={column} key={index}>{column}</Option>;
     });
 
-    const source_type_columns = source_type.map((column, index) => {
-      return <Option value={column} key={index}>{column}</Option>
+    const suppliers_data = suppliers?.map(({ name }, index) => {
+      return <Option value={name} key={index}>{name}</Option>
     })
 
     return (
@@ -539,6 +548,17 @@ class UploadForm extends React.Component {
           </div>
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Select
+            key="supplier"
+            getPopupContainer={trigger => trigger.parentNode}
+            placeholder="Select Supplier"
+            style={{ width: '20rem', paddingRight: '5px' }}
+            allowClear
+            showSearch
+            onChange={this.supplierChangeHandler}
+          >
+            {suppliers_data}
+          </Select>
           <Input
             suffix={
               <Tooltip title="Sku/Source Identifier/Destination Identifier">
