@@ -313,3 +313,73 @@ export const updateMiscellaneousExpense = ({ description, amount, charged_at, ch
     });
 }
 
+export const getFilteredMarketPlaceData = (startDate, endDate) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `${process.env.AO_API_URL}/order/get-graph-data`,
+    params: {
+      startDate,
+      endDate,
+    },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    },
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification['error']({
+      message: 'Get Filtered Market Place Data',
+      description: message || error.message || 'Something went wrong !!',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_FAILED' });
+  });
+}
+
+export const getFilteredMarketPlaceProducts = (startDate, endDate) => (dispatch, getState) => {
+  const { currentUser: { authToken }, sales: { pagination } } = getState();
+  dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_REQUEST' });
+  const { pageNumber, pageSize } = pagination;
+
+  return axios({
+    method: 'get',
+    url: `${process.env.AO_API_URL}/order/get-combined-data`,
+    params: {
+      startDate,
+      endDate,
+      pagination: JSON.stringify({
+        pagenum: pageNumber,
+        perpage: pageSize
+      })
+    },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    },
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_SUCCESS', payload: data });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification['error']({
+      message: 'Get Filtered Market Place Products',
+      description: message || error.message || 'Something went wrong !!',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_FAILED' });
+  });
+}
+
+export const setDates = (startDate, endDate) => (dispatch, getState) => {
+  return dispatch({ type: 'SET_DATES', payload: { startDate, endDate } });
+}

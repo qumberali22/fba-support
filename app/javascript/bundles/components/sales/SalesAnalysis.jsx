@@ -38,21 +38,9 @@ const sideBar = {
 let graphDataColumns = [
   {
     type: 'column',
-    name: 'Net Profit',
-    color: '#16AA3A',
-    data: [],
-    stack: 'sale'
-  }, {
-    type: 'column',
     name: 'Total Cost Price',
     data: [],
     color: '#1679C1',
-    stack: 'sale'
-  }, {
-    type: 'column',
-    name: 'Total Promotions Amount',
-    color: '#FA870C',
-    data: [],
     stack: 'sale'
   }, {
     type: 'column',
@@ -62,62 +50,87 @@ let graphDataColumns = [
     stack: 'sale'
   }, {
     type: 'column',
+    name: 'Net Profit',
+    color: '#16AA3A',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
     name: 'Total Taxes',
     data: [],
     color: '#D837FF',
     stack: 'sale'
-  },
-  {
+  }, {
     type: 'column',
-    name: 'Others',
+    name: 'Total Promotions Amount' || 'Gross Profit',
+    color: '#FA870C',
+    data: [],
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Others' || 'Sale Amount',
     data: [],
     color: '#965B33',
     stack: 'sale'
-  },
-  {
-    type: 'line',
+  }, {
+    type: 'column',
     name: 'Total Orders',
     data: [],
     color: '#E9AD02',
-    marker: {
-      lineWidth: 2,
-      lineColor: Highcharts.getOptions().colors[2],
-      fillColor: 'white'
-    },
-    yAxis: 1
-  },
-  {
-    type: 'line',
-    name: 'Units Sold',
+    stack: 'sale'
+  }, {
+    type: 'column',
+    name: 'Total Sold',
     data: [],
     color: '#26292A',
+    stack: 'sale'
+  }, {
+    type: 'line',
+    name: 'Orders',
+    data: [],
+    color: '#E9AD02',
+    stack: 'sale',
     marker: {
       lineWidth: 2,
       lineColor: Highcharts.getOptions().colors[2],
       fillColor: 'white'
     },
     yAxis: 1
-  },
+  }, {
+    type: 'line',
+    name: 'Sold',
+    data: [],
+    color: '#26292A',
+    stack: 'sale',
+    marker: {
+      lineWidth: 2,
+      lineColor: Highcharts.getOptions().colors[2],
+      fillColor: 'white'
+    },
+    yAxis: 1
+  }
 ]
 
+let market_filter = 'amazon';
 class SalesAnalysis extends React.Component {
   componentDidMount() {
     const { groupPeriod } = this.state;
-    const { getProducts, getGraphAndAggregateData, fetchVendorNames } = this.props;
-    const startDate = moment().startOf('month').format('DD/MM/YYYY')
-    const endDate = moment().endOf('month').format('DD/MM/YYYY')
-    this.setState({
-      startDate,
-      endDate
-    });
+    const { getProducts, getGraphAndAggregateData, fetchVendorNames, setDates } = this.props;
+    const sDate = moment().startOf('month').format('DD/MM/YYYY')
+    const eDate = moment().endOf('month').format('DD/MM/YYYY')
+    setDates(sDate, eDate);
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
+    getGraphAndAggregateData(sDate, eDate).then(() => {
       const { graph_data } = this.props;
       this.saveGraphData(graph_data);
     });
-    getProducts(startDate, endDate).then(() => {
+    getProducts(sDate, eDate).then(() => {
       fetchVendorNames();
     });
+  }
+
+  componentDidUpdate() {
+    market_filter = this.state.current_marketPlace_filter;
   }
 
   formatAmount = (amount) => {
@@ -159,26 +172,35 @@ class SalesAnalysis extends React.Component {
             year: '%Y'
           };
 
-          let totalSale = 0;
+          let totalSale_amazon = 0, totalSale_walmart = 0, totalSale = 0;
           let formatedString = '';
           $.each(this.points, (index, point) => {
             const seriesName = point.series.name;
-            const seriesType = point.series.type;
             const value = point.y;
-            if (seriesType === 'line') {
-              formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
-            } else {
-              totalSale += value;
-              formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
+
+            if (market_filter === "walmart" && seriesName === "Sale Amount") {
+              totalSale_walmart = value;
+            }
+            else {
+              if (seriesName === 'Units Sold' || seriesName === 'Total Orders') {
+                formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
+              }
+              else if (seriesName === 'Sold' || seriesName === 'Orders') {
+                //do nothing because we don't to show these columns in graph
+              }
+              else {
+                totalSale_amazon += value;
+                formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
+              }
             }
           });
-
           const unit = $('input[name=frequency]:checked').val();
-          const dateString = `<br/> <hr/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
+          const dateString = `<br/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
+          market_filter === "walmart" ? totalSale = totalSale_walmart : totalSale = totalSale_amazon;
           const saleString = `Total Sale: <b> $${totalSale.toFixed(2)} </b> <br/> <br/>`;
 
-          return `${saleString} ${formatedString}  ${dateString}`;
+          return `${saleString} ${formatedString} ${dateString}`;
         },
         borderColor: 'black',
         borderRadius: 10,
@@ -247,8 +269,7 @@ class SalesAnalysis extends React.Component {
     defaultValueForMonth: moment(),
     isOpenForQuarter: false,
     yearValueWithQuarter: null,
-    startDate: '',
-    endDate: '',
+    current_marketPlace_filter: 'amazon'
   }
 
   isVendorAvailable = false;
@@ -392,24 +413,34 @@ class SalesAnalysis extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { startDate, endDate } = this.state;
-    const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { current_marketPlace_filter } = this.state;
+    const { setPageNumber, setPageSize, getProducts, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getProducts(startDate, endDate);
+    let s_date = moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+    e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+
+    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
   onPageChange = (pageNumber) => {
-    const { startDate, endDate } = this.state;
-    const { setPageNumber, getProducts } = this.props;
+    const { current_marketPlace_filter } = this.state;
+    const { setPageNumber, getProducts, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
     setPageNumber(pageNumber);
-    getProducts(startDate, endDate);
+
+    let s_date = moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+    e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+
+    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
   onSortChange = (params) => {
-    const { startDate, endDate } = this.state;
-    const { setSortOptions, getProducts } = this.props;
+    const { setSortOptions, getProducts, startDate, endDate } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -424,8 +455,7 @@ class SalesAnalysis extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { startDate, endDate } = this.state;
-    const { setPageNumber, setGridFilters, getProducts } = this.props;
+    const { setPageNumber, setGridFilters, getProducts, startDate, endDate } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -446,9 +476,15 @@ class SalesAnalysis extends React.Component {
   }
 
   refreshGrid = () => {
-    const { startDate, endDate } = this.state;
-    const { getProducts } = this.props;
-    getProducts(startDate, endDate);
+    const { current_marketPlace_filter } = this.state;
+    const { getProducts, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
+
+    let s_date = moment(startDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    let e_date = moment(endDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+    s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+    e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+
+    current_marketPlace_filter === 'walmart' ? getFilteredMarketPlaceProducts(s_date, e_date) : getProducts(startDate, endDate);
   }
 
   defaultColDef = {
@@ -465,7 +501,35 @@ class SalesAnalysis extends React.Component {
   selectGroupPeriod = (groupPeriod) => {
     this.setState({ groupPeriod });
     const { graph_data } = this.props;
-    this.saveGraphData(graph_data, groupPeriod);
+    const { current_marketPlace_filter } = this.state;
+
+    if (current_marketPlace_filter === 'walmart') {
+      const {
+        amazon_fee,
+        gross_profit,
+        net_profit,
+        orders,
+        sale_amount,
+        sale_cost_price,
+        taxes,
+        units_sold
+      } = graph_data;
+
+      const mapped_graph_data = {
+        total_sale_cost_price: sale_cost_price,
+        total_net_profit: net_profit,
+        total_amazon_fee: amazon_fee,
+        total_taxes: taxes,
+        total_promotions: gross_profit,
+        total_orders: orders,
+        total_other_finances: sale_amount,
+        total_units_sold: units_sold,
+      }
+      this.saveGraphData(mapped_graph_data, groupPeriod);
+    }
+    else {
+      this.saveGraphData(graph_data, groupPeriod);
+    }
   }
 
   selectPeriod = (selectedPeriod) => {
@@ -480,46 +544,33 @@ class SalesAnalysis extends React.Component {
       monthlyValue: null
     })
   }
+
   selectQuarterPeriod = (quarterPeriod) => {
     this.setState({ quarterPeriod });
   }
 
   setDailyOrWeeklyPeriod = (periodDate) => {
-    const { selectedPeriod, groupPeriod } = this.state;
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
-    let startDate;
-    let endDate;
+    const { selectedPeriod, current_marketPlace_filter } = this.state;
+    const { setDates } = this.props;
+    let sDate, eDate;
 
     if (selectedPeriod === 'daily') {
       this.setState({ dailyValue: periodDate });
-      startDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
-      endDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'day'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
-    } else if (selectedPeriod === 'weekly') {
-      this.setState({ weeklyValue: periodDate });
-      startDate = moment(periodDate).format('DD/MM/YYYY');
-      endDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'day'
-      });
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
+      sDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
+      eDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
     }
-    setPageNumber(1);
-    getProducts(startDate, endDate);
+    else if (selectedPeriod === 'weekly') {
+      this.setState({ weeklyValue: periodDate });
+      sDate = moment(periodDate).format('DD/MM/YYYY');
+      eDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
+    }
+
+    setDates(sDate, eDate);
+    this.setState({
+      groupPeriod: 'day'
+    });
+
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setWeeklyPeriod = (weeklyPeriod) => {
@@ -527,29 +578,23 @@ class SalesAnalysis extends React.Component {
   }
 
   setMonthlyPeriod = (monthlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { setDates } = this.props;
+    const { current_marketPlace_filter } = this.state;
 
-    const startDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
-    const endDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
+    let sDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
+    let eDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
+
+    setDates(sDate, eDate);
     this.setState({
-      startDate,
-      endDate,
       groupPeriod: 'day'
     });
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
-      this.saveGraphData(graph_data);
-    });
-    setPageNumber(1);
-    getProducts(startDate, endDate);
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
-
 
   setQuarterlyPeriod = (quarterlyPeriod) => {
     this.setState({ yearValueWithQuarter: quarterlyPeriod, isOpenForQuarter: false });
     const { quarterValue, groupPeriod } = this.state;
-
     this.getGraphDataForYear(quarterValue, quarterlyPeriod);
   }
 
@@ -569,20 +614,32 @@ class SalesAnalysis extends React.Component {
         total_promotions,
         total_orders,
         total_other_finances,
-        total_units_sold
+        total_units_sold,
       } = graphData;
+
+      const { current_marketPlace_filter } = this.state;
 
       this.setState({
         chartOptions: {
           series: [
             { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_other_finances, name: 'Others', color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            {
+              data: total_promotions,
+              name: current_marketPlace_filter === 'amazon' ? 'Total Promotions Amount' : 'Gross Profit',
+              color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] }
+            },
+            {
+              data: total_other_finances,
+              name: current_marketPlace_filter === 'amazon' ? 'Others' : 'Sale Amount',
+              color: '#965B33', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] }
+            },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } }
+            { data: total_units_sold, name: 'Units Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_orders, name: 'Orders', color: '#E9AD02', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
+            { data: total_units_sold, name: 'Sold', color: '#26292A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
           ]
         }
       });
@@ -597,106 +654,131 @@ class SalesAnalysis extends React.Component {
 
   setYearlyPeriod = (yearlyPeriod) => {
     this.setState({ yearValue: yearlyPeriod, isOpenForYear: false, groupPeriod: 'month' });
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
+    const { setDates } = this.props;
+    const { current_marketPlace_filter } = this.state;
 
-    const startDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
-    const endDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
-    this.setState({
-      startDate,
-      endDate
-    });
+    const sDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
+    const eDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
+    setDates(sDate, eDate);
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
-      this.saveGraphData(graph_data);
-    });
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
+  }
+
+  setMarketPlaceFilter = ({ current_marketPlace_filter: currentMarketPlace, sDate, eDate }) => {
+    const { getGraphAndAggregateData, getProducts, setPageNumber, getFilteredMarketPlaceData, getFilteredMarketPlaceProducts, startDate, endDate } = this.props;
+    const { current_marketPlace_filter } = this.state;
     setPageNumber(1);
-    getProducts(startDate, endDate);
+    if (sDate === undefined) {
+      sDate = startDate;
+    }
+    if (eDate === undefined) {
+      eDate = endDate;
+    }
+
+    if (current_marketPlace_filter !== currentMarketPlace && (currentMarketPlace === 'walmart' || currentMarketPlace === 'amazon')) {
+      this.setState({ current_marketPlace_filter: currentMarketPlace })
+    }
+
+    if (currentMarketPlace === 'walmart') {
+      let s_date = moment(sDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+      let e_date = moment(eDate, 'DD-MM-YYYY').add(1, 'days').toISOString();
+
+      s_date = s_date.split('T')[0] + 'T00:00:00.000Z';
+      e_date = e_date.split('T')[0] + 'T00:00:00.000Z';
+
+      this.columnApi.setColumnVisible('others', false);
+      this.columnApi.setColumnVisible('promotions', false);
+      this.columnApi.setColumnVisible('additional_fee', false);
+      this.columnApi.setColumnVisible('asin', false);
+      this.columnApi.setColumnVisible('fulfillable_quantity', false);
+
+      getFilteredMarketPlaceData(s_date, e_date).then((res) => {
+        const { payload } = res || {};
+        const { data } = payload || {};
+        const { graphData } = data || {};
+        const {
+          amazon_fee,
+          gross_profit,
+          net_profit,
+          orders,
+          sale_amount,
+          sale_cost_price,
+          taxes,
+          units_sold
+        } = graphData;
+
+        const mapped_graph_data = {
+          total_sale_cost_price: sale_cost_price,
+          total_net_profit: net_profit,
+          total_amazon_fee: amazon_fee,
+          total_taxes: taxes,
+          total_promotions: gross_profit,
+          total_orders: orders,
+          total_other_finances: sale_amount,
+          total_units_sold: units_sold,
+        }
+        this.saveGraphData(mapped_graph_data);
+        getFilteredMarketPlaceProducts(s_date, e_date);
+      });
+    }
+    else if (currentMarketPlace === 'amazon') {
+      this.columnApi.setColumnVisible('others', true);
+      this.columnApi.setColumnVisible('promotions', true);
+      this.columnApi.setColumnVisible('additional_fee', true);
+      this.columnApi.setColumnVisible('asin', true);
+      this.columnApi.setColumnVisible('fulfillable_quantity', true);
+
+      getGraphAndAggregateData(sDate, eDate).then(() => {
+        const { graph_data } = this.props;
+        this.saveGraphData(graph_data);
+      });
+      getProducts(sDate, eDate);
+    }
   }
 
   getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
-    let startDate;
-    let endDate;
+    const { setDates } = this.props;
+    let sDate, eDate, sDate_monthInc = 0, eDate_monthInc = 0;
     if (quarterValue === 'q1') {
-      startDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
+      sDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
+      eDate_monthInc = 2;
     } else if (quarterValue === 'q2') {
-      startDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
+      sDate_monthInc = 3;
+      eDate_monthInc = 5;
     } else if (quarterValue === 'q3') {
-      startDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
+      sDate_monthInc = 6;
+      eDate_monthInc = 8;
     } else if (quarterValue === 'q4') {
-      startDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate,
-        groupPeriod: 'month'
-      });
-
-      getGraphAndAggregateData(startDate, endDate).then(() => {
-        const { graph_data } = this.props;
-        this.saveGraphData(graph_data);
-      });
+      sDate_monthInc = 9;
+      eDate_monthInc = 11;
     }
 
-    setPageNumber(1);
-    getProducts(startDate, endDate);
+    if (sDate_monthInc !== 0) {
+      sDate = moment(quarterlyPeriod).startOf('year').add(sDate_monthInc, 'months').startOf('month').format('DD/MM/YYYY')
+    }
+    eDate = moment(quarterlyPeriod).startOf('year').add(eDate_monthInc, 'months').endOf('month').format('DD/MM/YYYY')
+
+    setDates(sDate, eDate);
+    this.setState({
+      groupPeriod: 'month'
+    });
+
+    const { current_marketPlace_filter } = this.state;
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setCustomPeriod = (customPeriod) => {
-    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
-    const { groupPeriod } = this.state;
-    const startDate = moment(customPeriod[0]).format('DD/MM/YYYY');
-    const endDate = moment(customPeriod[1]).format('DD/MM/YYYY');
-    this.setState({
-      startDate,
-      endDate
-    });
+    const { setDates } = this.props;
+    const { current_marketPlace_filter } = this.state;
+    const sDate = moment(customPeriod[0]).format('DD/MM/YYYY');
+    const eDate = moment(customPeriod[1]).format('DD/MM/YYYY');
+    setDates(sDate, eDate);
 
-    getGraphAndAggregateData(startDate, endDate).then(() => {
-      const { graph_data } = this.props;
-      this.saveGraphData(graph_data);
-    });
-    setPageNumber(1);
-    getProducts(startDate, endDate);
+    this.setMarketPlaceFilter({ current_marketPlace_filter, sDate, eDate });
   }
 
   setKeywordFilter = (event) => {
-    const { startDate, endDate } = this.state;
-    const { setKeywordFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
+    const { setKeywordFilter, setPageNumber, getProducts, getGraphAndAggregateData, startDate, endDate } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
@@ -728,66 +810,67 @@ class SalesAnalysis extends React.Component {
     let salesList = [
       {
         name: 'Units Sold',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: 0,
+        by_fba: 0,
+        by_fbm: 0
       },
       {
         name: 'Sale',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Cost Price',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Amazon',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Promotions',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Others',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Miscellaneous Charges',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Prep Fee',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Gross Profit',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
       {
         name: 'Net Profit',
-        total: '',
-        by_fba: '',
-        by_fbm: ''
+        total: '$0',
+        by_fba: '$0',
+        by_fbm: '$0'
       },
     ];
 
+    const { current_marketPlace_filter } = this.state;
     Object.entries(combined_data).forEach(([key, value]) => {
 
       switch (key) {
@@ -801,6 +884,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -814,6 +900,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -827,6 +916,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -840,6 +932,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value * -1)
           } else {
             something.total = this.formatAmount(value * -1)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value * -1)
+            }
           }
           break;
         }
@@ -853,6 +948,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value * -1)
           } else {
             something.total = this.formatAmount(value * -1)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value * -1)
+            }
           }
           break;
         }
@@ -866,6 +964,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -879,6 +980,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -892,6 +996,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -905,6 +1012,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = this.formatAmount(value)
           } else {
             something.total = this.formatAmount(value)
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = this.formatAmount(value)
+            }
           }
           break;
         }
@@ -918,6 +1028,9 @@ class SalesAnalysis extends React.Component {
             something.by_fbm = value
           } else {
             something.total = value
+            if (current_marketPlace_filter === 'walmart') {
+              something.by_fbm = value
+            }
           }
           break;
         }
@@ -936,8 +1049,7 @@ class SalesAnalysis extends React.Component {
   }
 
   selectVendorFilter = (vendorId) => {
-    const { startDate, endDate } = this.state;
-    const { setVendorNameFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
+    const { setVendorNameFilter, setPageNumber, getProducts, getGraphAndAggregateData, startDate, endDate } = this.props;
 
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
@@ -966,8 +1078,7 @@ class SalesAnalysis extends React.Component {
   }
 
   handleExportAsXslx = () => {
-    const { getExportSales } = this.props;
-    const { startDate, endDate } = this.state;
+    const { getExportSales, startDate, endDate } = this.props;
 
     getExportSales({
       startDate,
@@ -1051,7 +1162,7 @@ class SalesAnalysis extends React.Component {
       });
     });
 
-    const { chartOptions, groupPeriod, dailyValue, weeklyValue, selectedPeriod, defaultValueForMonth, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
+    const { chartOptions, groupPeriod, dailyValue, weeklyValue, selectedPeriod, defaultValueForMonth, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter, current_marketPlace_filter } = this.state;
     return (
       <Fragment>
         <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-5px', marginRight: '-5px' }}>
@@ -1070,6 +1181,12 @@ class SalesAnalysis extends React.Component {
               //   onChange={this.selectVendorFilter}>
               //   {vendorNamesList && vendorNamesList}
               // </Select>,
+              <Tooltip title='Filter Sales By:'>
+                <Select getPopupContainer={trigger => trigger.parentNode} defaultValue={current_marketPlace_filter} style={{ width: 110, marginRight: 10 }} onChange={(current_marketPlace_filter) => this.setMarketPlaceFilter({ current_marketPlace_filter })}>
+                  <Option value="walmart">Walmart</Option>
+                  <Option value="amazon">Amazon</Option>
+                </Select>
+              </Tooltip>,
               <Tooltip key="filterSalesBy" title='Filter Sales By:'>
                 <Select getPopupContainer={trigger => trigger.parentNode} key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
                   <Option key='8' value="daily">Daily</Option>
@@ -1176,6 +1293,7 @@ class SalesAnalysis extends React.Component {
             <Row style={{ margin: "20px 10px" }}>
               <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
             </Row>
+
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>

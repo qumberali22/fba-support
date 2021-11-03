@@ -85,7 +85,6 @@ export default class AddToNewShipmentDrawer extends Component {
   handleOnChange = ({ fileList = [] }) => {
     const { urls } = this.state;
     const newUrls = [];
-    debugger
     fileList.forEach(({ response }) => {
       if (response && !urls.some(({ id, name }) => !id && name == response.name)) newUrls.push({ ...response });
     });
