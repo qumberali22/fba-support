@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popover } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -321,10 +321,16 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Two Level Dropshipping',
+      headerName: 'Warehouse Shipping',
       field: 'two_level_dropshipping',
       width: 180,
-      cellRenderer: ({value}) => value
+      cellRenderer: ({value}) => {
+        if(value){
+          return 'Enable'
+        }else {
+          return 'Disable'
+        }
+      }
     },
     {
       headerName: 'Actions',
@@ -418,14 +424,16 @@ class UploadForm extends React.Component {
     this.setState({twoLevelDropshippingRows: rows})
   }
 
-  twoLevelDropShippingHandler = ({actionValue}) => {
+  twoLevelDropShippingHandler = ({actionValue}) => { 
     const {dropShippingVerificationHandler, currentUser, getDataForGrid} = this.props || {};
     const {cunsumer_key, id} = currentUser || {}
     const {twoLevelDropshippingRows} = this.state
     dropShippingVerificationHandler({matching_ids_arr: twoLevelDropshippingRows, actionValue, client_id: cunsumer_key}).then(() => {
-      getDataForGrid(id)
+      getDataForGrid(id);
     })
-  }  
+    this.setState({twoLevelDropshippingRows: []})
+    this.gridApi.deselectAll();
+  }
 
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
@@ -578,40 +586,44 @@ class UploadForm extends React.Component {
           </div>
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
-          <Popover
+          <Popconfirm
+            disabled={!twoLevelDropshippingRows.length || fetching}
             placement="bottomLeft"
-            title="Enable or Disable ?"
-            trigger="click"
-            content={
-              <div>
-                <div>
-                  <Button
-                    type="primary"
-                    onClick={() => this.twoLevelDropShippingHandler({actionValue: true})}
-                    >
-                    Enable
-                  </Button>
-                  <Button
-                    type="primary"
-                    onClick={() => this.twoLevelDropShippingHandler({actionValue: false})}
-                  >
-                    Disable
-                  </Button>
-                </div>
-              </div>
-            }
+            title = "Are You Sure you want to enable warehouse Shipping"
+            okText='Yes'
+            cancelText='No'
+            onConfirm={() => this.twoLevelDropShippingHandler({actionValue: true})}
           >
             <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
               <Button
                 type="primary"
                 style={{marginRight: '0.4rem'}}
-                disabled={!twoLevelDropshippingRows.length}
-                loading={fetching}
+                disabled={!twoLevelDropshippingRows.length || fetching}
               >
-                Submit Two Level DropShipping
+                Enable Warehouse Shipping
               </Button>
             </Tooltip>
-          </Popover>
+          </Popconfirm>
+
+          <Popconfirm
+            disabled={!twoLevelDropshippingRows.length || fetching}
+            placement="bottomLeft"
+            title = "Are You Sure you want to disable warehouse Shipping"
+            okText='Yes'
+            cancelText='No'
+            onConfirm={() => this.twoLevelDropShippingHandler({actionValue: false})}
+          >
+            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+              <Button
+                type="primary"
+                style={{marginRight: '0.4rem'}}
+                disabled={!twoLevelDropshippingRows.length || fetching}
+              >
+                Disable Warehouse Shipping
+              </Button>
+            </Tooltip>
+          </Popconfirm>
+
           <Select
             key="supplier"
             getPopupContainer={trigger => trigger.parentNode}
