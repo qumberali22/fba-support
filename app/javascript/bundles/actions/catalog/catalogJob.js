@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
+import { CompassCalibrationOutlined } from '@material-ui/icons';
 
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
@@ -67,7 +68,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
   });
 };
 
-export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId, real_prep_fee, inbound_fee) => (dispatch, getState) => {
+export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
   return axios({
     method: 'post',
@@ -77,7 +78,9 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId,
       uniqueId,
       vendor_id: vendorId,
       real_prep_fee,
-      inbound_fee
+      inbound_fee,
+      is_amazon_processing_required,
+      is_walmart_processing_required
     }
   }).then(({ data }) => {
     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_SUCCESS' });
@@ -89,27 +92,54 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId,
 export const importProducts = products => (dispatch, getState) => {
   dispatch({ type: 'IMPORT_PRODUCTS_REQUEST' });
 
-  const { data, uniqueId } = products;
+  const { data, uniqueId, is_amazon_processing_required, is_walmart_processing_required } = products;
   const json = JSON.stringify(data);
   return axios({
     method: 'get',
     url: '/api/v2/file_uploads/presiged_url',
     params: {
-      file_name: uniqueId
+      file_name: uniqueId,
+      is_amazon_processing_required,
+      is_walmart_processing_required
     }
   }).then(({ data }) => {
-    const { url, file_id } = data;
-    const signedRequest = url;
-    const options = {
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    };
+    const { url_amazon, url_walmart } = data;
+    let arr = [{url: url_amazon}, {url: url_walmart}]
+    let signedRequest;
+    if(is_amazon_processing_required && is_walmart_processing_required){
+      const uploadingResults = arr?.map(({url}) => {
+        return (
+          axios({
+            method: 'PUT',
+            url,
+            data: json,
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          })
+        )
+      });
+      Promise.all([uploadingResults]).then((res) => {
+        return dispatch({type: 'IMPORT_PRODUCTS_SUCCESS'})
+      }).catch((err) => {
+        return dispatch({type: 'IMPORT_PRODUCTS_FAILED'})
+      })
 
-    return axios.put(signedRequest,json,options)
-    .then(result => {
-      return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
-    })
+    }else {
+      signedRequest = is_amazon_processing_required ? url_amazon : url_walmart;
+      const options = {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      };
+
+      return axios.put(signedRequest,json,options)
+      // return axios.put(url_amazon,json,options)
+      .then(result => {
+        return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
+      })
+    }
+
   }).catch((error) => {
     return dispatch({ type: 'IMPORT_PRODUCTS_FAILED' });
   });
@@ -121,7 +151,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().catalogJobs;
-  
+
   const filterIndex = findIndex(filters, { field: 'search_term'  });
   if (filterIndex === -1) {
     if (keyword) {

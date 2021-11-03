@@ -725,6 +725,12 @@ Rails.application.routes.draw do
           patch :update_ecs_task_id
         end
       end
+      resources :walmart_files do
+        member do
+          put :update_output_url
+          put :update_file_progress
+        end
+      end
     end
   end
 

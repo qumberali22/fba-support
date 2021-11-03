@@ -1,0 +1,23 @@
+# == Schema Information
+#
+# Table name: walmart_products
+#
+#  id          :integer          not null, primary key
+#  upc         :string(255)
+#  item_id     :string(255)
+#  description :string(255)
+#  price       :float(24)
+#  offer_count :integer
+#  currency    :string(255)
+#  brand       :string(255)
+#  categories  :text(65535)
+#  length      :float(24)
+#  width       :float(24)
+#  height      :float(24)
+#  weight      :float(24)
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#
+
+class WalmartProduct < ApplicationRecord
+end
