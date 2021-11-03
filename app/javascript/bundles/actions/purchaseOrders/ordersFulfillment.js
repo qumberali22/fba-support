@@ -67,15 +67,20 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     if (data) {
-      return dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_SUCCESS' });
+      const { success } = data;
+      return dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_SUCCESS', payload: success });
     }
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
     dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_FAILED' });
-    return { error };
+    return { payload: { message, success } };
   });
 };
 
 export const generateLabel = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
   const { id, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width } = reqData;
   const {
@@ -189,7 +194,10 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   return axios({
     method: 'POST',
     data: requestData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`
+    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
   }).then(({ data }) => {
     if (data) {
       notification.success({
@@ -221,11 +229,15 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
 };
 
 export const deleteLabel = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'VOIDING_LABEL_REQUEST' });
   return axios({
     method: 'POST',
     data: reqData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/cancel-shipment`
+    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/cancel-shipment`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
   }).then(({ data }) => {
     if (data) {
       const { id } = reqData;
@@ -301,6 +313,7 @@ export const updateDimensions = (data) => (dispatch, getState) => {
 }
 
 export const fetchShippingRates = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
   const { postalCode: warehousePostalCode } = data.warehouse;
   const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
@@ -318,7 +331,10 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   return axios({
     method: 'POST',
     data: reqData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`
+    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
   }).then(({ data }) => {
     if (data) {
       const { rateDetails } = data;
@@ -341,3 +357,31 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
 export const clearShippingRates = () => (dispatch) => {
   dispatch({ type: 'CLEAR_SHIPPING_RATES' });
 };
+
+export const markAsShipped = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARK_AS_SHIPPED_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-shipped`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'MARK_AS_SHIPPED_SUCCESS'});
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Mark as Shipped FAILED',
+      description: message || 'Mark as Shipped Failed',
+      top: 65
+    });
+    dispatch({ type: 'MARK_AS_SHIPPED_FAILED' });
+    return { payload: { message, success } };
+  });
+}

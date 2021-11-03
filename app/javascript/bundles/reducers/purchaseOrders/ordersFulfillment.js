@@ -184,6 +184,21 @@ const reducer = (state = initialState, action) => {
         shippingRates: {}
       };
     }
+    case 'MARK_AS_SHIPPED_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'MARK_AS_SHIPPED_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'MARK_AS_SHIPPED_FAILED': {
+      return {
+        ...state
+      };
+    }
     default:
       return state;
   }

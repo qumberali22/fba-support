@@ -2,9 +2,7 @@ import React from 'react';
 import { Input, Space } from 'antd';
 import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round } from 'lodash'
 import moment from 'moment';
-import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus';
 import LabelIcon from '@material-ui/icons/Label';
 import CancelIcon from '@material-ui/icons/Cancel';
 import LabelProcessingForm from './LabelProcessingForm';
@@ -79,14 +77,25 @@ class OrdersGrid extends React.Component {
   }
 
   generateLabel = (data) => {
-    const { getOrders, generateLabel: createLabel, updateOrderItem } = this.props;
+    const { getOrders, generateLabel: createLabel, updateOrderItem, markAsShipped } = this.props;
     createLabel(data).then(({ payload }) => {
       const { success } = payload;
       if (!success) {
         getOrders();
       } else {
-        updateOrderItem(payload).then(() => {
-          getOrders();
+        updateOrderItem(payload).then(({ payload: success }) => {
+          if (success) {
+            const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
+            const { postalCode } = data.warehouse;
+            const { trackingId: trackingNumber, carrier } = payload;
+            const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
+            const shipDateTime = new Date(selectedDate).getTime();
+            markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+              getOrders();
+            })
+          } else {
+            getOrders();
+          }
         });
       };
     });
@@ -213,7 +222,7 @@ class OrdersGrid extends React.Component {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-evenly" }}>
             <Tooltip title='Order Details'>
               <Button
-                style={{ width: 35, marginRight: '15px' }}
+                style={{ width: 35, marginRight: '15px',color: "green" }}
                 icon="unordered-list"
                 size='small'
                 onClick={() => this.showOrderItemsDrawer(data)}
