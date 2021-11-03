@@ -330,9 +330,13 @@ export const getFilteredMarketPlaceData = (startDate, endDate) => (dispatch, get
   }).then(({ data }) => {
     return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_DATA_SUCCESS', payload: data });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
     notification['error']({
       message: 'Get Filtered Market Place Data',
-      description: error.message,
+      description: message || error.message || 'Something went wrong !!',
       top: 65
     });
 
@@ -362,9 +366,13 @@ export const getFilteredMarketPlaceProducts = (startDate, endDate) => (dispatch,
   }).then(({ data }) => {
     return dispatch({ type: 'GET_FILTERED_MARKET_PLACE_PROD_SUCCESS', payload: data });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
     notification['error']({
       message: 'Get Filtered Market Place Products',
-      description: error.message,
+      description: message || error.message || 'Something went wrong !!',
       top: 65
     });
 
