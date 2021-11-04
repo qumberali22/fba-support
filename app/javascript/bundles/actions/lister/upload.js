@@ -268,19 +268,18 @@ export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, 
       status: actionValue
     }
   }).then(({data}) => {
-    let b = '';
+    let original_skus= '';
     const {data: missing_weight_items_ids} = data || {}
     if(missing_weight_items_ids.length){
-      for(let i = 0; i < missing_weight_items_ids.length; i++){
-        find(matching_ids_arr, function (n) {
-          // missing_weight_items_ids[i] == n.listing_id ? s.push(n.listing_sku) : null
-          missing_weight_items_ids[i] == n.listing_id ? b+=`${n.listing_sku},` : null
-        }, 0)
-      }
+
+      missing_weight_items_ids.forEach((item) => {=
+        const match = find(matching_ids_arr, (n) => item == n.listing_id);
+        original_skus += match?.listing_sku || ''
+      })
 
       notification.warning({
         message: 'DropShipping',
-        description: `We could not enable Dropshipping for Skus ${b} because of Missing Dimensions`,
+        description: `We could not enable 2-STEP Shipping for Skus ${original_skus} because of Missing Dimensions`,
         top: 65
       })
     }

@@ -321,7 +321,7 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Warehouse Shipping',
+      headerName: '2-STEP Shipping',
       field: 'two_level_dropshipping',
       width: 180,
       cellRenderer: ({value}) => {
@@ -600,7 +600,7 @@ class UploadForm extends React.Component {
                 style={{marginRight: '0.4rem'}}
                 disabled={!twoLevelDropshippingRows.length || fetching}
               >
-                Enable Warehouse Shipping
+                Enable 2-STEP Shipping
               </Button>
             </Tooltip>
           </Popconfirm>
@@ -619,7 +619,7 @@ class UploadForm extends React.Component {
                 style={{marginRight: '0.4rem'}}
                 disabled={!twoLevelDropshippingRows.length || fetching}
               >
-                Disable Warehouse Shipping
+                Disable 2-STEP Shipping
               </Button>
             </Tooltip>
           </Popconfirm>
