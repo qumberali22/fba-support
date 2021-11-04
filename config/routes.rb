@@ -902,6 +902,7 @@ Rails.application.routes.draw do
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
   get '/react/lister/approve_matches' => 'react/lister#approve_matches'
   get '/react/auto_ordering' => 'react/auto_ordering#index'
+  get '/react/orders_fulfillment' => 'react/orders_fulfillment#index'
 
   get '/react/lister/restricted_brands' => 'react/lister#restricted_brands'
   get '/react/referal_users' => 'react/referal_users#index'

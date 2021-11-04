@@ -135,6 +135,15 @@
                 </ul>
             </li>
 
+            <% if current_user.is_owner_warehouse %>
+                <li class="<%= 'active' if controller?('react/orders_fulfillment') && action?('index') %>">
+                    <%= link_to react_orders_fulfillment_path do  %>
+                    <em class="fa fa-tags"></em>
+                    <span>Order Fulfillment</span>
+                    <% end %>
+                </li>
+            <% end %>
+
             <% if (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email)) %>
             <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
                 <a href='#distro-tabs' data-toggle="collapse">
