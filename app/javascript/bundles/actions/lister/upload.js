@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { notification } from 'antd';
+import {find} from 'lodash'
 
 export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
   let data;
@@ -254,7 +255,7 @@ export const setListingToggleValue = (val) => (dispatch) => {
   dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
 }
 
-export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, client_id}) => (dispatch) => {
+export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, client_id}) => (dispatch, getState) => {
   let matching_ids = matching_ids_arr?.map(({listing_id}) => listing_id);
 
   dispatch({type: 'DROPSHIPPING_VERIFICATION_REQUEST'})
@@ -266,7 +267,25 @@ export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, 
       matches_array: matching_ids,
       status: actionValue
     }
-  }).then(({data}) => dispatch({type: 'DROPSHIPPING_VERIFICATION_SUCCESS'}))
+  }).then(({data}) => {
+    let b = '';
+    const {data: missing_weight_items_ids} = data || {}
+    if(missing_weight_items_ids.length){
+      for(let i = 0; i < missing_weight_items_ids.length; i++){
+        find(matching_ids_arr, function (n) {
+          // missing_weight_items_ids[i] == n.listing_id ? s.push(n.listing_sku) : null
+          missing_weight_items_ids[i] == n.listing_id ? b+=`${n.listing_sku},` : null
+        }, 0)
+      }
+
+      notification.warning({
+        message: 'DropShipping',
+        description: `We could not enable Dropshipping for Skus ${b} because of Missing Dimensions`,
+        top: 65
+      })
+    }
+    return dispatch({type: 'DROPSHIPPING_VERIFICATION_SUCCESS'})
+  })
   .catch((error) => {
     const { response } = error;
     const { data } = response || {};
