@@ -272,7 +272,7 @@ export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, 
     const {data: missing_weight_items_ids} = data || {}
     if(missing_weight_items_ids.length){
 
-      missing_weight_items_ids.forEach((item) => {=
+      missing_weight_items_ids.forEach((item) => {
         const match = find(matching_ids_arr, (n) => item == n.listing_id);
         original_skus += match?.listing_sku || ''
       })
