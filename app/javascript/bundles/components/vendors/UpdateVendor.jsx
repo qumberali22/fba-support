@@ -28,6 +28,87 @@ import { createVendor } from "../../actions/vendors";
 import AddressForm from './AddressForm';
 
 const { Panel } = Collapse;
+
+const amazon_categories = ['Adhesive Bandages',
+    'Amazon Devices & Accessories',
+    'Amazon Launchpad',
+    'Amazon Pantry',
+    'Appliances',
+    'Arts, Crafts & Sewg',
+    'Arts, Crafts & Sewing',
+    'Automotive',
+    'Baby',
+    'Baby Bubble Bath#6, 865 Baby Bathg Products',
+    'Baby Products',
+    'Beauty & Personal Care',
+    'Bird Food',
+    'Books',
+    'Burn Care Products',
+    'Camera & Photo',
+    'Car & Vehicle Electronics',
+    'CDs & Vinyl',
+    'CDs & Vyl',
+    'Cell Phones & Accessories',
+    'Clothg, Shoes & Jewelry',
+    'Clothing, Shoes & Jewelry',
+    'Collectibles & Fine Art',
+    'Computer Cleang & Repair#1, 123 Tool Sets',
+    'Computer Cleang & Repair#336 Tool Sets',
+    'Computer Networkg',
+    'Computers & Accessories',
+    'Digital Music',
+    'Educational Courses',
+    'Electronics',
+    'Entertament Collectibles',
+    'Ethernet Cables#11, 867 Computer Networkg',
+    'Everything Else',
+    'First Aid Kits',
+    'Food Service Equipment & Supplies',
+    'Fuse Blocks',
+    'Gift Cards',
+    'Grills & Outdoor Cooking',
+    'Grocery & Gourmet Food',
+    'Health & Household',
+    'Hobbies',
+    'Home & Business Services',
+    'Home & Kitchen',
+    'Hunting & Fishing',
+    'Industrial & Scientific',
+    'Janitorial & Sanitation Supplies',
+    'Kdle Store',
+    'Kindle Store',
+    'Kitchen & Dining',
+    'Lights & Lighting Accessories',
+    'Magazine Subscriptions',
+    'Medical Supplies & Equipment',
+    'Mobility & Daily Living Aids',
+    'Movies & TV',
+    'Musical Instruments',
+    'Office Electronics',
+    'Office Products',
+    'Patio, Lawn & Garden',
+    'Pet Supplies',
+    'Pipe Fittgs',
+    'Pot - of - Sale',
+    'Power & Hand Tools',
+    'Power Tool Parts & Accessories',
+    'Prime Pantry',
+    'Restaurant Appliances & Equipment',
+    'Safety & Security',
+    'Sgle Board Computers',
+    'Shoe, Jewelry & Watch Accessories',
+    'Small Appliance Parts & Accessories',
+    'Software',
+    'Spine',
+    'Sports & Fitness',
+    'Sports & Outdoors',
+    'Sports Collectibles',
+    'Tool Sets',
+    'Tools & Home Improvement',
+    'Toys & Games',
+    'Umbrella Racks#939, 044 Home Storage & Organization',
+    'Video Games'];
+
 class UpdateVendorForm extends React.Component {
     state = {
         visible: true,
@@ -172,6 +253,26 @@ class UpdateVendorForm extends React.Component {
     onClose = () => {
         this.props.clearLocalState();
     };
+
+    validatePhoneNumber = (rule, value, callback) => {
+        if (value) {
+            let isValidPhoneNumber = true;
+            [...value].forEach((letter) => {
+                if (letter !== '-' && !/[0-9]/.test(letter)) {
+                    isValidPhoneNumber = false;
+                }
+            })
+
+            if (isValidPhoneNumber) {
+                callback();
+            }
+            else {
+                callback('Invalid Phone Number');
+            }
+        } else {
+            callback();
+        }
+    }
 
     updateOrCreateVendor = () => {
         const { form, updateVendor, createVendor, selectedVendor, clearLocalState, getVendors } = this.props;
@@ -341,16 +442,31 @@ class UpdateVendorForm extends React.Component {
                                 </Form.Item>
                             </Col>
                             <Col span={6}>
-                                <Form.Item label="Category: ">
+                                <Form.Item label="User Category: ">
                                     {getFieldDecorator('vendor_category_id', { initialValue: 1 })(
                                         <Select
                                             key='6'
                                             getPopupContainer={trigger => trigger.parentNode}
-                                            style={{ width: '200px', marginRight: 10 }}
                                             placeholder='Select Vendor Category'>
                                             {
                                                 categories.map(({ id, name }) => {
                                                     return (<Option key={id} value={id}>{name}</Option>)
+                                                })
+                                            }
+                                        </Select>
+                                    )}
+                                </Form.Item>
+                            </Col>
+                            <Col span={6}>
+                                <Form.Item label="Amazon Category: ">
+                                    {getFieldDecorator('amazon_category')(
+                                        <Select
+                                            key='7'
+                                            getPopupContainer={trigger => trigger.parentNode}
+                                            placeholder='Select Amazon Category'>
+                                            {
+                                                amazon_categories.map((element) => {
+                                                    return (<Option key={element} value={element}>{element}</Option>)
                                                 })
                                             }
                                         </Select>
@@ -366,20 +482,20 @@ class UpdateVendorForm extends React.Component {
                             </Col>
                             <Col span={6}>
                                 <Form.Item label="Lead Time: ">
-                                    {getFieldDecorator('leadtime')(
-                                        <InputNumber style={{ width: '100%' }} placeholder="Please enter Lead Time" />
+                                    {getFieldDecorator('leadtime_min')(
+                                        <InputNumber style={{ width: '45%', marginRight: 5 }} min={1} placeholder="Min Lead Time" />
+                                    )} -
+                                    {getFieldDecorator('leadtime_max')(
+                                        <InputNumber style={{ width: '45%', marginLeft: 8 }} placeholder="Max Lead Time" />
                                     )}
                                 </Form.Item>
                             </Col>
                             <Col span={8}>
                                 <Form.Item label="Phone #: ">
                                     {getFieldDecorator('phone', {
-                                        rules: [{
-                                            type: 'number',
-                                            message: 'Invalid Phone Number!',
-                                        }]
+                                        rules: [{ message: 'Invalid Phone Number!' }, { validator: this.validatePhoneNumber }]
                                     })(
-                                        <InputNumber style={{ width: '100%' }} placeholder="Please enter Phone #" />
+                                        <Input style={{ width: '100%' }} placeholder="Please enter phone #" />
                                     )}
                                 </Form.Item>
                             </Col>
@@ -401,7 +517,6 @@ class UpdateVendorForm extends React.Component {
                                         <Select
                                             key='account_status'
                                             getPopupContainer={trigger => trigger.parentNode}
-                                            style={{ width: '200px', marginRight: 10 }}
                                             placeholder='Select account status'>
                                             <Option key="Lead Prospect" value="Lead Prospect">Lead Prospect</Option>
                                             <Option key="Application sent" value="Application sent">Application sent</Option>
@@ -409,6 +524,13 @@ class UpdateVendorForm extends React.Component {
                                             <Option key="Account Closed" value="Account Closed">Account Closed</Option>
                                             <Option key="Account inactive" value="Account inactive">Account inactive</Option>
                                         </Select>
+                                    )}
+                                </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                                <Form.Item label="Note: ">
+                                    {getFieldDecorator('vendor_note')(
+                                        <Input placeholder="Please enter note for vendor" />
                                     )}
                                 </Form.Item>
                             </Col>
@@ -529,10 +651,10 @@ class UpdateVendorForm extends React.Component {
                 >
                     <Button onClick={this.onClose} style={{ marginRight: 8 }}>
                         Cancel
-            </Button>
+                    </Button>
                     <Button onClick={this.updateOrCreateVendor} type="primary">
                         Submit
-            </Button>
+                    </Button>
                 </div>
 
                 <AddressForm
