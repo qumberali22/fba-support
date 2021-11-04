@@ -245,7 +245,7 @@ export const deleteLabel = (reqData) => (dispatch, getState) => {
       dispatch({ type: 'VOIDING_LABE_SUCCESS' });
       return {
         payload: {
-          id, trackingId: '', labelUrl: '', shipmentId: null, carrier: '', success
+          id, trackingId: '', labelUrl: '', shipmentId: 0, carrier: '', success
         }
       };
     }
@@ -276,7 +276,7 @@ export const fetchDimensions = (sku) => (dispatch, getState) => {
   }).then(({ data }) => {
     if (data) {
       const { dimensions } = data;
-      return dispatch({ type: 'FETCHING_DIMENSIONS_SUCCESS', payload: dimensions });
+      return dispatch({ type: 'FETCHING_DIMENSIONS_SUCCESS', payload: {dimensions, success: true} });
     }
   }).catch((error) => {
     const { response } = error || {};

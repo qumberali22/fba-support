@@ -240,7 +240,7 @@ class OrdersGrid extends React.Component {
                 }
               </Button>
             </Tooltip>
-            <Tooltip title='Void Label'>
+            {/* <Tooltip title='Void Label'>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
                 size='small'
@@ -249,7 +249,7 @@ class OrdersGrid extends React.Component {
               >
                 <CancelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
-            </Tooltip>
+            </Tooltip> */}
           </div>
         )
       }

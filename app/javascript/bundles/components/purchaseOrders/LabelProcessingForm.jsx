@@ -32,9 +32,9 @@ class LabelModal extends React.Component {
       if (orderItems.length === 1) {
         const { sku } = orderItems[0];
         fetchDimensions(sku).then(({ payload }) => {
-          const { success } = payload;
+          const { success, dimensions } = payload;
           if (success) {
-            this.setState({ localDimensions: payload, haveDimensions: true});
+            this.setState({ localDimensions: dimensions, haveDimensions: true});
           } else {
             this.setState({ haveDimensions: false});
           }

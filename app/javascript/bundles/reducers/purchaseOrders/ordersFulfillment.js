@@ -153,7 +153,7 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
-        dimensions: action.payload
+        dimensions: action.payload.dimensions
       };
     }
     case 'FETCHING_DIMENSIONS_FAILED': {
