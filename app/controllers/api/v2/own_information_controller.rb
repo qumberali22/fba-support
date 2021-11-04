@@ -1,4 +1,4 @@
-class OwnInformationController < ApplicationController
+class Api::V2::OwnInformationController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
 
