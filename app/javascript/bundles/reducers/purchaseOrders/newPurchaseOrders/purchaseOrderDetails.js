@@ -208,13 +208,15 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'SAVE_COMPANY_ADDRESSES_REQUEST':
     case 'GET_COMPANY_ADDRESSES_REQUEST':
     case 'GET_PURCHASE_ORDER_DETAILS_REQUEST': 
-    case 'GET_IPI_STORAGE_INFORMATION_REQUEST': {
+    case 'GET_IPI_STORAGE_INFORMATION_REQUEST': 
+    case 'UPDATE_IPI_LIMITS_FOR_STORAGE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS': {
+    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS': 
+    case 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS': {
       return {
         ...state,
         fetching: false,
@@ -340,7 +342,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'SAVE_COMPANY_ADDRESSES_FAILED':
     case 'GET_COMPANY_ADDRESSES_FAILED':
     case 'GET_PURCHASE_ORDER_DETAILS_FAILED':
-    case 'GET_IPI_STORAGE_INFORMATION_FAILED': {
+    case 'GET_IPI_STORAGE_INFORMATION_FAILED': 
+    case 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false

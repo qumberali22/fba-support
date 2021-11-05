@@ -6,8 +6,7 @@ const IpiStorageInfoModal = ({
   closeIpiStorageModal,
   form,
   updateIpiLimitsForStorage,
-  getIpiStorageInformation,
-  ipiStorageLimits: {
+  ipiStorageInformation: {
     total_standard_storage,
     total_oversize_storage,
     total_clothing_storage,
@@ -16,9 +15,9 @@ const IpiStorageInfoModal = ({
 }) => {
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
 
-  const validateIpiLimit = (rule, value, callback) => {
+  const validateIpiLimit = (rule, value, callback, error_field) => {
     if (value && value <= 0) {
-      callback('Invalid IPI Storage Limit');
+      callback(`Invalid ${error_field} Storage Limit`);
     } else {
       callback();
     }
@@ -34,12 +33,9 @@ const IpiStorageInfoModal = ({
           total_oversize_storage,
           total_clothing_storage,
           total_footwear_storage
-        })
-          .then((res) => {
-            console.log(res);
-            getIpiStorageInformation();
-            closeIpiStorageModal();
-          });
+        }).then(() => {
+          closeIpiStorageModal();
+        });
       }
     })
   };
@@ -48,12 +44,12 @@ const IpiStorageInfoModal = ({
     <Modal
       visible={openIpiStorageModal}
       destroyOnClose
-      width='35%'
+      width='40%'
       title='IPI Storage Limits'
       destroyOnClose={true}
       closable={true}
 
-      okText='Create/Update'
+      okText='Edit'
       onOk={updateIpiStorageLimitsInfo}
       cancelText='Cancel'
       onCancel={closeIpiStorageModal}
@@ -62,46 +58,46 @@ const IpiStorageInfoModal = ({
         <Form>
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_standard_storage', {
-              rules: [{ validator: validateIpiLimit }],
+              rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Standard') }],
               initialValue: total_standard_storage
             })(
               <Input
                 style={{ width: '100%' }}
                 placeholder='Enter Total Standard Storage Limit ...'
-                type='number' />
+                type='number' addonBefore='Total Standard Storage Limit: ' />
             )}
           </Form.Item>
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_oversize_storage', {
-              rules: [{ validator: validateIpiLimit }],
+              rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Oversize') }],
               initialValue: total_oversize_storage
             })(
               <Input
                 style={{ width: '100%' }}
                 placeholder='Enter Total Oversize Storage Limit ...'
-                type='number' />
+                type='number' addonBefore='Total Oversize Storage Limit: ' />
             )}
           </Form.Item>
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_clothing_storage', {
-              rules: [{ validator: validateIpiLimit }],
+              rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Clothing') }],
               initialValue: total_clothing_storage
             })(
               <Input
                 style={{ width: '100%' }}
                 placeholder='Enter Total Clothing Storage Limit ...'
-                type='number' />
+                type='number' addonBefore='Total Clothing Storage Limit: ' />
             )}
           </Form.Item>
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_footwear_storage', {
-              rules: [{ validator: validateIpiLimit }],
+              rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Footwear') }],
               initialValue: total_footwear_storage
             })(
               <Input
                 style={{ width: '100%' }}
                 placeholder='Enter Total Footwear Storage Limit ...'
-                type='number' />
+                type='number' addonBefore='Total Footwear Storage Limit: ' />
             )}
           </Form.Item>
         </Form>

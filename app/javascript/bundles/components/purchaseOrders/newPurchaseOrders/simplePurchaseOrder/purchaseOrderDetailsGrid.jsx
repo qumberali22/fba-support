@@ -1740,7 +1740,7 @@ class Grid extends React.Component {
             {...this.props}
           />
         </div>
-        <div style={{ height: 'calc(100% - 143px)' }}>
+        <div style={{ height: 'calc(100% - 152px)' }}>
           <PageHeader
             style={{ height: '54px' }}
             title={vendorName}
@@ -1827,7 +1827,7 @@ class Grid extends React.Component {
             TO CONFIRM YOUR PURCHASE ORDER,
             PLEASE SELECT THE SKUS BELOW AND CLICK CONFIRM.
           </p>
-          <div style={{ height: 'calc(100% - 54px - 96px)' }}>
+          <div style={{ height: 'calc(100% - 54px - 100px)' }}>
             <Spin tip='Loading...' spinning={fetching}>
               <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact
@@ -1854,7 +1854,7 @@ class Grid extends React.Component {
                 />
               </div>
             </Spin>
-            <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+            <div style={{ marginTop: '5px', marginBottom: '1px', height: '23px' }}>
               <Row gutter={24}>
                 <Col span={22}>
                   <Pagination
@@ -1877,30 +1877,46 @@ class Grid extends React.Component {
                 </Col>
               </Row>
             </div>
-            <Spin tip='Loading...' spinning={fetching}>
-              <div style={{ margin: '15px 8px 3px', padding: '8px 12px', height: '75px' }}>
-                <Row>
-                  <Col span={4}>
-                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Standard Storage</div>} prefix={used_standard_storage || 0} value=' / ' suffix={total_standard_storage} />
-                  </Col>
-                  <Col span={4}>
-                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Oversize Storage</div>} prefix={used_oversize_storage || 0} value=' / ' suffix={total_oversize_storage} />
-                  </Col>
-                  <Col span={4}>
-                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Clothing Storage</div>} prefix={used_clothing_storage || 0} value=' / ' suffix={total_clothing_storage} />
-                  </Col>
-                  <Col span={4}>
-                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Footwear Storage</div>} prefix={used_footwear_storage || 0} value=' / ' suffix={total_footwear_storage} />
-                  </Col>
-                  <Col span={6}>
-                    <Statistic title={<div style={{ color: 'crimson' }}>Last Updated At</div>} prefix={<div style={{ color: 'crimson' }}>{moment(updated_at).format('YYYY-MM-DD, hh:mm:ss')}</div>} />
-                  </Col>
-                  <Col span={2}>
-                    <Button icon='edit' onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Create / Update</Button>
-                  </Col>
-                </Row>
-              </div>
-            </Spin>
+            <hr />
+            <div style={{ margin: '-11px 8px 3px', padding: '2px 12px', height: '75px' }}>
+              <Row>
+                <Col span={4}>
+                  <Statistic
+                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Standard Storage</div>}
+                    prefix={<div style={{ fontSize: 'medium' }}> {used_standard_storage || 0} / {total_standard_storage || 0}</div>}
+                    value=' ' loading={fetching} />
+                </Col>
+                <Col span={4}>
+                  <Statistic
+                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Oversize Storage</div>}
+                    prefix={<div style={{ fontSize: 'medium' }}> {used_oversize_storage || 0} / {total_oversize_storage || 0}</div>}
+                    value=' ' loading={fetching} />
+                </Col>
+                <Col span={4}>
+                  <Statistic
+                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Clothing Storage</div>}
+                    prefix={<div style={{ fontSize: 'medium' }}> {used_clothing_storage || 0} / {total_clothing_storage || 0}</div>}
+                    value=' ' loading={fetching} />
+                </Col>
+                <Col span={4}>
+                  <Statistic
+                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Footwear Storage</div>}
+                    prefix={<div style={{ fontSize: 'medium' }}> {used_footwear_storage || 0} / {total_footwear_storage || 0}</div>}
+                    value=' ' loading={fetching} />
+                </Col>
+                <Col span={4}>
+                  <Statistic
+                    title={<div style={{ color: 'crimson', fontSize: 'medium' }}>Last Updated At</div>}
+                    prefix={<div style={{ fontSize: 'medium' }}>{updated_at ? moment(updated_at).format('YYYY-MM-DD, hh:mm:ss') : 'N/A'}</div>}
+                    value=' ' loading={fetching} />
+                </Col>
+                <Col span={2}>
+                  <Tooltip title="Edit IPI Storage Limits">
+                    <Button icon='edit' type='primary' onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Edit</Button>
+                  </Tooltip>
+                </Col>
+              </Row>
+            </div>
 
             {this.renderDrawerForOrderConfirmation()}
             {this.renderFeedJobModal()}

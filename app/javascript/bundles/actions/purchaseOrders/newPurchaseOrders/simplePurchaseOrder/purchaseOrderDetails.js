@@ -938,8 +938,31 @@ export const updateIpiLimitsForStorage = (ipiStorageInfo) => (dispatch) => {
       ...ipiStorageInfo
     }
   }).then(({ data }) => {
-    dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS' });
+    const { own_information } = data || {};
+    const {
+      total_standard_storage,
+      total_oversize_storage,
+      total_clothing_storage,
+      total_footwear_storage,
+      used_standard_storage,
+      used_oversize_storage,
+      used_clothing_storage,
+      used_footwear_storage,
+      updated_at
+    } = own_information;
 
+    const ipiStorageInformation = {
+      total_standard_storage,
+      total_oversize_storage,
+      total_clothing_storage,
+      total_footwear_storage,
+      used_standard_storage,
+      used_oversize_storage,
+      used_clothing_storage,
+      used_footwear_storage,
+      updated_at
+    };
+    dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS', payload: { ipiStorageInformation } });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -953,4 +976,3 @@ export const updateIpiLimitsForStorage = (ipiStorageInfo) => (dispatch) => {
     dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED' });
   })
 }
-
