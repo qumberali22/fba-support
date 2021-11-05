@@ -30,6 +30,17 @@ const initialState = {
   po_name: '',
   invoice_number: '',
   storagePurchaseOrders: [],
+  ipiStorageInformation: {
+    total_standard_storage: '',
+    total_oversize_storage: '',
+    total_clothing_storage: '',
+    total_footwear_storage: '',
+    used_standard_storage: '',
+    used_oversize_storage: '',
+    used_clothing_storage: '',
+    used_footwear_storage: '',
+    updated_at: ''
+  }
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -132,7 +143,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
     }
     case 'SET_VENDOR_ID':
     case 'SET_PO_NAME':
-    case 'SET_INVOICE_NAME': 
+    case 'SET_INVOICE_NAME':
     case 'SET_STORAGE_PURCHASE_ORDERS': {
       return {
         ...state,
@@ -196,10 +207,18 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'GET_VENDOR_ADDRESSES_REQUEST':
     case 'SAVE_COMPANY_ADDRESSES_REQUEST':
     case 'GET_COMPANY_ADDRESSES_REQUEST':
-    case 'GET_PURCHASE_ORDER_DETAILS_REQUEST': {
+    case 'GET_PURCHASE_ORDER_DETAILS_REQUEST': 
+    case 'GET_IPI_STORAGE_INFORMATION_REQUEST': {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
       };
     }
     case 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE': {
@@ -320,7 +339,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'SAVE_COMPANY_ADDRESSES_SUCCESS':
     case 'SAVE_COMPANY_ADDRESSES_FAILED':
     case 'GET_COMPANY_ADDRESSES_FAILED':
-    case 'GET_PURCHASE_ORDER_DETAILS_FAILED': {
+    case 'GET_PURCHASE_ORDER_DETAILS_FAILED':
+    case 'GET_IPI_STORAGE_INFORMATION_FAILED': {
       return {
         ...state,
         fetching: false

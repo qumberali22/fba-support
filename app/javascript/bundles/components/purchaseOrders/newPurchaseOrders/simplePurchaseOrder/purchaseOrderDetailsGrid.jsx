@@ -1,5 +1,5 @@
 import React from "react";
-import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch, Form } from 'antd';
+import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch, Form, Statistic } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
 
@@ -8,9 +8,11 @@ import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/com
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
 import ScheduledFeedJob from './ScheduledFeedJob.jsx';
 import FeedJobModal from './FeedJobModal.jsx';
+import IpiStorageInfoModal from './IpiStorageInfoModal.jsx';
 
 import { exportAsXlsx } from '../../../../actions/utils/export';
 import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
+import moment from "moment";
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -56,6 +58,7 @@ class Grid extends React.Component {
   state = {
     tag: '',
     poNameErrorMessage: '',
+    isIpiStorageModalVisible: false
   }
 
   componentDidMount() {
@@ -63,7 +66,7 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId, validatePoCode } = this.props;
+    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId, validatePoCode, getIpiStorageInformation } = this.props;
     setVendorId(vendorId);
 
     getFeedJobs(vendorId);
@@ -93,6 +96,9 @@ class Grid extends React.Component {
           }
         }
       });
+
+      getIpiStorageInformation();
+
     });
   }
 
@@ -1710,8 +1716,22 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { selectedItems } = this.props;
+    const { selectedItems, ipiStorageInformation:
+      {
+        total_standard_storage,
+        total_oversize_storage,
+        total_clothing_storage,
+        total_footwear_storage,
+        used_standard_storage,
+        used_oversize_storage,
+        used_clothing_storage,
+        used_footwear_storage,
+        updated_at
+      } = {}
+    } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays } = this.props;
+    const { isIpiStorageModalVisible } = this.state;
+
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div style={{ height: '143px', padding: '10px' }}>
@@ -1807,7 +1827,7 @@ class Grid extends React.Component {
             TO CONFIRM YOUR PURCHASE ORDER,
             PLEASE SELECT THE SKUS BELOW AND CLICK CONFIRM.
           </p>
-          <div style={{ height: 'calc(100% - 54px - 21px)' }}>
+          <div style={{ height: 'calc(100% - 54px - 96px)' }}>
             <Spin tip='Loading...' spinning={fetching}>
               <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact
@@ -1857,8 +1877,39 @@ class Grid extends React.Component {
                 </Col>
               </Row>
             </div>
+            <Spin tip='Loading...' spinning={fetching}>
+              <div style={{ margin: '15px 8px 3px', padding: '8px 12px', height: '75px' }}>
+                <Row>
+                  <Col span={4}>
+                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Standard Storage</div>} prefix={used_standard_storage || 0} value=' / ' suffix={total_standard_storage} />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Oversize Storage</div>} prefix={used_oversize_storage || 0} value=' / ' suffix={total_oversize_storage} />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Clothing Storage</div>} prefix={used_clothing_storage || 0} value=' / ' suffix={total_clothing_storage} />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic title={<div style={{ color: 'turquoise' }}>Total Footwear Storage</div>} prefix={used_footwear_storage || 0} value=' / ' suffix={total_footwear_storage} />
+                  </Col>
+                  <Col span={6}>
+                    <Statistic title={<div style={{ color: 'crimson' }}>Last Updated At</div>} prefix={<div style={{ color: 'crimson' }}>{moment(updated_at).format('YYYY-MM-DD, hh:mm:ss')}</div>} />
+                  </Col>
+                  <Col span={2}>
+                    <Button icon='edit' onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Create / Update</Button>
+                  </Col>
+                </Row>
+              </div>
+            </Spin>
+
             {this.renderDrawerForOrderConfirmation()}
             {this.renderFeedJobModal()}
+
+            <IpiStorageInfoModal
+              openIpiStorageModal={isIpiStorageModalVisible}
+              closeIpiStorageModal={() => this.setState({ isIpiStorageModalVisible: false })}
+              {...this.props}
+            />
           </div>
         </div>
       </div>
