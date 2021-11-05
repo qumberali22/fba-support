@@ -263,12 +263,12 @@ export const deleteLabel = (reqData) => (dispatch, getState) => {
   });
 };
 
-export const fetchDimensions = (sku) => (dispatch, getState) => {
+export const fetchDimensions = (sku, userId) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'FETCHING_DIMENSIONS_REQUEST' });
   return axios({
     method: 'POST',
-    data: { sku },
+    data: { sku, userId },
     url: `${process.env.AO_API_URL}/order/get-dimensions`,
     headers: {
       'Authorization': `Bearer ${authToken}`
