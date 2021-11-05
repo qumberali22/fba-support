@@ -5,10 +5,13 @@ import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload, Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import ListDrawer from './SelectList'
 
 const { Dragger } = Upload;
 const { Option } = Select;
 const {Group} = Input;
+
+const warPandeWch = console.log.bind(console, "Catalog Jobs: ")
 
 const sideBar = {
   toolPanels: [{
@@ -109,7 +112,8 @@ class Grid extends React.Component {
     is_sku_required: false,
     upcSelected: false,
     is_walmart_processing_required: false,
-    is_amazon_processing_required: true
+    is_amazon_processing_required: true,
+    openListDrawer: false
   }
 
   renderProcessedCatalogsListings = (fileId) => {
@@ -989,6 +993,15 @@ class Grid extends React.Component {
     );
   }
 
+  openListDrawerHandler = () => {
+    warPandeWch('Open List Drawer should be open')
+    this.setState({openListDrawer: true})
+  }
+  closeListDrawerHandler = () => {
+    warPandeWch('Open List Drawer should be closed')
+    this.setState({openListDrawer: false})
+  }
+
   render() {
     const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen, is_walmart_processing_required, is_amazon_processing_required } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records,form } = this.props;
@@ -1084,6 +1097,16 @@ class Grid extends React.Component {
                   </Button>
                 </Tooltip>
               }
+              <Tooltip title="Open Drawer">
+                <Button
+                  type="primary"
+                  icon="inbox"
+                  size="small"
+                  style={{width: 50, marginRight: 2}}
+                  // onClick={() => warPandeWch('Open Drawer is cliked')}
+                  onClick={this.openListDrawerHandler}
+                />
+              </Tooltip>
             </div>
           );
         }
@@ -1179,6 +1202,11 @@ class Grid extends React.Component {
         </div>
         {this.openModalForVendorCreation()}
         {this.openModalForInvalidProducts()}
+        <ListDrawer 
+          close={this.closeListDrawerHandler}
+          {...this.state}
+          {...this.props}
+        />
       </div>
     );
   }
