@@ -196,7 +196,7 @@ class LabelModal extends React.Component {
         <h4>Ship Date</h4>
         <DatePicker defaultValue={moment()} format='YYYY/MM/DD' disabled={ratesLoading} onChange={(selectedDate) => { this.setState({ selectedDate: moment(selectedDate).format("YYYY/MM/DD") }) }} />
         <Divider style={{ margin: '15px 0' }} />
-        <Button icon='save' size='large' htmlType='submit' onClick={this.handleOk} disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
+        <Button icon='save' size='large' htmlType='submit' onClick={() => selectedRate ? this.handleOk() : "" } disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
       </div>
 
     )

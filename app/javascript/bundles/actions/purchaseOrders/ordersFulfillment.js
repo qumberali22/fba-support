@@ -338,7 +338,16 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   }).then(({ data }) => {
     if (data) {
       const { rateDetails } = data;
-      return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+      if(rateDetails.rateList.length){
+        return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+      } else{
+        notification.error({
+          message: 'Fetching Shipping Rates FAILED',
+          description: 'Fetching Shipping Rates Failed',
+          top: 65
+        });
+        dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+      }
     }
   }).catch((error) => {
     const { response } = error || {};
