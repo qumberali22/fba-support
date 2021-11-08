@@ -181,6 +181,7 @@ class User < ApplicationRecord
   scope :invalid_users, -> { where('mws_key_valid = ? OR valid_subscription = ?', false, false) }
   scope :warehouse_workers, -> { where.not(warehouse_manager_id: nil) }
   scope :warehouse_managers, -> { where(id: warehouse_workers.pluck(:warehouse_manager_id)) }
+  scope :walmart_users, -> {where.not(walmart_consumer_key: [nil,""], walmart_secret_key: [nil,""])}
 
   after_save :validate_mws_credentials
   # after_destroy :cancel_subscription
@@ -191,6 +192,7 @@ class User < ApplicationRecord
   before_update :update_auto_ordering_auth_token
   before_update :manage_walmart_credentials_for_auto_ordering, if: %i[walmart_consumer_key_changed?
                                                                       walmart_secret_key_changed?]
+  before_update :update_email_over_auto_ordering
 
   def qb_credentials
     if with_new_qb_account
@@ -812,6 +814,26 @@ class User < ApplicationRecord
         'Authorization' => "Bearer #{auto_ordering_auth_token}"
       }
       HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
+    end
+  end
+
+  def update_email_over_auto_ordering
+    if auto_ordering_auth_token.present? && email_changed?
+      payload = {
+        email: email
+      }
+      headers = {
+        'Content-Type' => 'application/json',
+        'Authorization' => "Bearer #{auto_ordering_auth_token}"
+      }
+      response = HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
+      if response.parsed_response["success"]
+        update_columns(auto_ordering_auth_token: response.parsed_response["authToken"])
+        return true
+      else
+        errors.add(:base, response.parsed_response["message"])
+        return false
+      end
     end
   end
 

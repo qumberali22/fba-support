@@ -28,7 +28,8 @@ class GenerateAffiliateInvoicesWorker
      end
 
     affiliate_managers.each do |manager|
-      affiliates = manager.affiliates.to_a << manager if manager.mws_key_valid
+      affiliates = manager.affiliates
+      affiliates = manager.mws_key_valid? ? affiliates.to_a << manager : affiliates
       affiliates.each do |affiliate|
       pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
       shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum(:shipping_handling_fee)
@@ -55,7 +56,7 @@ class GenerateAffiliateInvoicesWorker
                   tirty_percent_profit_with_cost_by_fma: final_sales_price_profit_fulfilled_by_amazon.to_f * (affiliate.profit_percentage * 0.01),
                   pdf_url: s3_pdf.try(:public_url),
                   csv_url: s3_csv.try(:public_url))
-    end
+      end
       AffiliateInvoiceService.new.upload_zip(month, year, manager)
     end
   end
