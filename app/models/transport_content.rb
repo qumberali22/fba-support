@@ -64,6 +64,15 @@ class TransportContent < ApplicationRecord
 
   CARRIER_FOR_NON_PARTNERED_LTL_PACKAGE = ["DHL_EXPRESS_USA_INC", "FEDERAL_EXPRESS_CORP", "UNITED_STATES_POSTAL_SERVICE", "UNITED_PARCEL_SERVICE_INC", "OTHER"]
 
+  PAGE_TYPES = [ "PackageLabel_Thermal", "PackageLabel_Thermal_Unified",
+    "PackageLabel_Thermal_NonPCP", "PackageLabel_Thermal_No_Carrier_Rotation",
+    "PackageLabel_Plain_Paper", "PackageLabel_Plain_Paper_Unified",
+    "PackageLabel_Plain_Paper_Default", "PackageLabel_Plain_Paper_CarrierBottom",
+    "PackageLabel_A4_2", "PackageLabel_A4_2_Horizontal",
+    "PackageLabel_A4_2_GIFT", "PackageLabel_A4_2_YAMATO",
+    "PackageLabel_A4_4", "PackageLabel_Letter_2", "PackageLabel_Letter_2_Horizontal",
+    "PackageLabel_Letter_6", "PackageLabel_Letter_6_Unified", "PackageLabel_Letter_6_CarrierLeft" ]
+
   STATUS_ARRAY = ["WORKING", "ESTIMATING", "ERROR_ON_ESTIMATING", "ESTIMATED", "ERROR_ON_CONFIRMING", "CONFIRMING", "CONFIRMED"]
   SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "ERROR"]
 
