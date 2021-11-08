@@ -11,9 +11,22 @@ class GenerateWalmartAffiliateInvoicesWorker
     year = I18n.l(date, format: "%Y")
 
     user = User.find_by(id: user_id)
-    affiliates = user && !(user&.is_owner?)? user.affiliates : User.where.not(affiliate_manager_id: nil)
-    affiliates = affiliates.to_a << user if user&.mws_key_valid
 
+    affiliate_managers = if user && !(user.is_owner?)
+      User.affiliate_managers.where(id: user_id).includes(:affiliates).walmart_users
+     else
+      User.affiliate_managers.includes(:affiliates).walmart_users
+    end
+
+    affiliate_managers.each do |manager|
+      affiliates = manager.affiliates
+      affiliates = manager.mws_key_valid? ? affiliates.to_a << manager : affiliates
+      generate_invoices(affiliates)
+    end
+
+  end
+
+  def generate_invoices(affiliates)
     affiliates.each do |affiliate|
       payload = {
         email: affiliate.email,
