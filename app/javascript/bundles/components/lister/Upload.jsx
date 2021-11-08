@@ -6,6 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
 import RemoveItemModal from './RemoveItemModal';
+import DimensionsModal from './DimensionsModal';
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -24,7 +25,9 @@ class UploadForm extends React.Component {
     openRemoveModal: false,
     selectedListingSku: '',
     selectedUserId: '',
-    twoLevelDropshippingRows: []
+    twoLevelDropshippingRows: [],
+    openDimensionModal: false,
+    selectedNode: {},
   }
   componentDidMount() {
     const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
@@ -213,7 +216,8 @@ class UploadForm extends React.Component {
     this.columnApi = params.columnApi;
   }
   defaultColDef = {
-    resizable: true
+    resizable: true,
+    singleClickEdit: true,
   }
 
   formatAmount = (amount) => {
@@ -241,12 +245,21 @@ class UploadForm extends React.Component {
   columnDefinitions = [
     {
       headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
+      width: 35,
+      headerCheckboxSelection: false,
       checkboxSelection: true,
-      sortable: false,
+      // cellRendererFramework: ({ data }) => {
+      //   const { fetch_dimension } = data || {}
+      //   const { itemHeight, itemLength, itemWidth, itemWeight } = fetch_dimension || {};
+      //   if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+      //     return (<Tooltip title="something else">
+      //       <Button
+      //         type="primary"
+      //       />
+      //     </Tooltip>)
+      //   }
+      //   return <div>""</div>
+      // }
     },
     {
       headerName: 'Id',
@@ -324,13 +337,42 @@ class UploadForm extends React.Component {
       headerName: '2-STEP Shipping',
       field: 'two_level_dropshipping',
       width: 180,
-      cellRenderer: ({value}) => {
-        if(value){
+      cellRenderer: ({ value }) => {
+        if (value) {
           return 'Enable'
-        }else {
+        } else {
           return 'Disable'
         }
       }
+    },
+    {
+      headerName: 'Dimensions',
+      children: [
+        {
+          headerName: 'Length',
+          field: 'fetch_dimension.itemLength',
+          width: 110,
+          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+        },
+        {
+          headerName: 'Width',
+          field: 'fetch_dimension.itemWidth',
+          width: 110,
+          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+        },
+        {
+          headerName: 'Height',
+          field: 'fetch_dimension.itemHeight',
+          width: 110,
+          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+        },
+        {
+          headerName: 'Weight',
+          field: 'fetch_dimension.itemWeight',
+          width: 110,
+          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+        },
+      ]
     },
     {
       headerName: 'Actions',
@@ -355,12 +397,27 @@ class UploadForm extends React.Component {
                   </Button>
                 </Tooltip> : null
             }
+            <Tooltip title="Edit Dimensions">
+              <Button
+                size="small"
+                icon="edit"
+                onClick={() => this.openDimensionsModal(node)}
+              />
+            </Tooltip>
           </Group>
         )
       }
 
     }
   ]
+
+  openDimensionsModal = (node) => {
+    this.setState({ openDimensionModal: true, selectedNode: node });
+  }
+
+  closeDimensionsModal = () => {
+    this.setState({ openDimensionModal: false, selectedNode: {}, twoLevelDropshippingRows: [] });
+  }
 
   onPageSizeChange = (current, per_page) => {
     const { setPerPage, getDataForGrid, currentUser } = this.props;
@@ -420,19 +477,64 @@ class UploadForm extends React.Component {
   }
 
   handleRowSelected = () => {
-    const rows = this.gridApi.getSelectedRows();
-    this.setState({twoLevelDropshippingRows: rows})
+    const selectedUserIdList = [];
+    this.gridApi.forEachNodeAfterFilter((node) => {
+      if (node.selected) {
+        const { data } = node;
+        const { fetch_dimension } = data || {};
+        const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {}
+
+        if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+          node.setSelected(false)
+        } else {
+          selectedUserIdList.push(node.data)
+        }
+      }
+    });
+
+    this.setState({ twoLevelDropshippingRows: selectedUserIdList });
+
+    // const rows = this.gridApi.getSelectedRows();
+    // const { fetch_dimension } = rows[0] || {}
+    // const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {}
+    // if (!rows.length) {
+    //   this.setState({ twoLevelDropshippingRows: [] })
+    // } else {
+    //   if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+    //     const node = this.gridApi.getRowNode(rows[0].id);
+    //     if (!this.state.openDimensionModal) {
+    //       notification.error({
+    //         message: '2-STEP SHIPPING',
+    //         description: 'Please Add Dimensions to enable!',
+    //         top: 65
+    //       })
+    //     }
+    //     node.setSelected(false);
+    //   } else {
+    //     this.setState({ twoLevelDropshippingRows: rows })
+    //   }
+    // }
   }
 
-  twoLevelDropShippingHandler = ({actionValue}) => { 
-    const {dropShippingVerificationHandler, currentUser, getDataForGrid} = this.props || {};
-    const {cunsumer_key, id} = currentUser || {}
-    const {twoLevelDropshippingRows} = this.state
-    dropShippingVerificationHandler({matching_ids_arr: twoLevelDropshippingRows, actionValue, client_id: cunsumer_key}).then(() => {
+  twoLevelDropShippingHandler = ({ actionValue }) => {
+    const { dropShippingVerificationHandler, currentUser, getDataForGrid } = this.props || {};
+    const { cunsumer_key, id } = currentUser || {}
+    const { twoLevelDropshippingRows } = this.state
+    dropShippingVerificationHandler({ matching_ids_arr: twoLevelDropshippingRows, actionValue, client_id: cunsumer_key }).then(() => {
       getDataForGrid(id);
     })
-    this.setState({twoLevelDropshippingRows: []})
+    this.setState({ twoLevelDropshippingRows: [] })
     this.gridApi.deselectAll();
+  }
+
+
+  rowClassRules = ({ data }) => {
+    const { fetch_dimension } = data || {}
+    const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {};
+    if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+      return 'affiliated-row';
+    }
+    return '';
   }
 
   render() {
@@ -589,15 +691,15 @@ class UploadForm extends React.Component {
           <Popconfirm
             disabled={!twoLevelDropshippingRows.length || fetching}
             placement="bottomLeft"
-            title = "Are You Sure you want to enable warehouse Shipping"
+            title="Are You Sure you want to enable warehouse Shipping"
             okText='Yes'
             cancelText='No'
-            onConfirm={() => this.twoLevelDropShippingHandler({actionValue: true})}
+            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: true })}
           >
             <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
               <Button
                 type="primary"
-                style={{marginRight: '0.4rem'}}
+                style={{ marginRight: '0.4rem' }}
                 disabled={!twoLevelDropshippingRows.length || fetching}
               >
                 Enable 2-STEP Shipping
@@ -608,15 +710,15 @@ class UploadForm extends React.Component {
           <Popconfirm
             disabled={!twoLevelDropshippingRows.length || fetching}
             placement="bottomLeft"
-            title = "Are You Sure you want to disable warehouse Shipping"
+            title="Are You Sure you want to disable warehouse Shipping"
             okText='Yes'
             cancelText='No'
-            onConfirm={() => this.twoLevelDropShippingHandler({actionValue: false})}
+            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: false })}
           >
             <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
               <Button
                 type="primary"
-                style={{marginRight: '0.4rem'}}
+                style={{ marginRight: '0.4rem' }}
                 disabled={!twoLevelDropshippingRows.length || fetching}
               >
                 Disable 2-STEP Shipping
@@ -673,15 +775,14 @@ class UploadForm extends React.Component {
                 columnDefs={this.columnDefinitions}
                 rowData={profitableProducts}
                 rowHeight={30}
-                // enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
-                suppressRowClickSelection={false}
-                suppressRowDeselection={true}
+                suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
                 rowMultiSelectWithClick={true}
-                onRowSelected={this.handleRowSelected}
+                onSelectionChanged={this.handleRowSelected}
+                getRowClass={this.rowClassRules}
               />
             </div>
           </Spin>
@@ -713,6 +814,15 @@ class UploadForm extends React.Component {
           {...this.props}
           {...this.state}
           onClose={this.closeModal}
+        />
+        <DimensionsModal
+          getDataForGrid={this.props.getDataForGrid}
+          currentUser={this.props.currentUser}
+          profitableProducts={this.props.profitableProducts}
+          dimensionsHandler={this.props.dimensionsHandler}
+          dimension_loading={this.props.dimension_loading}
+          {...this.state}
+          close={this.closeDimensionsModal}
         />
       </div>
     );
