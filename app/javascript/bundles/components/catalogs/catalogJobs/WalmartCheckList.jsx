@@ -1,13 +1,15 @@
-import React, { useState } from 'react'
+import React, { useState, Fragment } from 'react'
 import { Checkbox, Row, Col, Button } from 'antd';
 import { walamartCheckList } from '../../../constants/walmartCheckList';
+// import { CallReceived } from '@material-ui/icons';
 
 const warPandeWch = console.log.bind(console.Console, 'Walmart CheckList: ');
 
 
 const WalmartCheckList = (props) => {
+  const { close, tabChange, setWalmartValues } = props || {};
 
-  const [unCheckedArray, setUnCheckedArray] = useState([]);
+  const [unCheckedWalmartElements, setUnCheckedWalmartElements] = useState([]);
 
   warPandeWch({ props })
 
@@ -23,34 +25,57 @@ const WalmartCheckList = (props) => {
       }
     })
 
-    warPandeWch('Unchecked Array: ', { unCheckedArray })
+    // warPandeWch('Unchecked Array: ', { unCheckedArray })
+    // tabChange({key})
+    setWalmartValues(unCheckedArray)
+    setUnCheckedWalmartElements(unCheckedArray)
   }
 
   return (
-    <Checkbox.Group style={{ width: '100%' }} defaultValue={walamartCheckList} onChange={walamartCheckListHandler}>
-      <Row>
-        {
-          walamartCheckList?.map((item, index) => {
-            return (
-              <Col key={index} span={8}>
-                <Checkbox value={item} defaultChecked={true}>
-                  {item}
-                </Checkbox>
-              </Col>
-            )
-          })
-        }
-      </Row>
-      <div style={{ textAlign: 'center' }}>
+    <Fragment>
+      <Checkbox.Group style={{ width: '100%' }} defaultValue={walamartCheckList} onChange={walamartCheckListHandler}>
+        <Row>
+          {
+            walamartCheckList?.map((item, index) => {
+              return (
+                <Col key={index} span={8}>
+                  <Checkbox value={item} defaultChecked={true}>
+                    {item}
+                  </Checkbox>
+                </Col>
+              )
+            })
+          }
+        </Row>
+      </Checkbox.Group>
+      <div
+        style={{
+          height: 'calc(100% - 44rem)',
+          display: 'flex',
+          justifyContent: 'flex-end',
+          // marginTop: '42rem',
+          marginTop: '12rem',
+        }}
+      >
         <Button
           type="primary"
-          onClick={() => warPandeWch('the walmart file is clicked')}
+          onClick={close}
+          style={{ marginRight: '1rem' }}
         >
-          Download Walmart File
+          Cancel
+        </Button>
+
+        <Button
+          type="primary"
+          // onClick={() => warPandeWch('the walmart file is clicked: ', { unCheckedWalmartElements })}
+          onClick={() => {
+            tabChange({ key: "amazon", unCheckedWalmartElements, closeDrawer: true })
+          }}
+        >
+          Save And Close
         </Button>
       </div>
-    </Checkbox.Group>
-
+    </Fragment>
   )
 
 }

@@ -13,11 +13,20 @@ const initialState = {
   uploaded_file_id: -1,
   files: [],
   result: {},
-  vendors: []
+  vendors: [],
+  amazonExtractedValues: [],
+  walmartExtractedValues: []
 };
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_AMAZON_EXTRATCED_VALUES':
+    case 'SET_WALMART_EXTRATCED_VALUES': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
     case 'ADD_VENDOR_REQUEST': {
       return {
         ...state,
@@ -104,14 +113,14 @@ const catalogJobs = (state = initialState, action) => {
         ...state,
         fetchingForFileUploading: false,
         ...action.payload,
-        result: {status: true, message: 'File imported successfully!!!'}
+        result: { status: true, message: 'File imported successfully!!!' }
       };
     }
     case 'IMPORT_PRODUCTS_FAILED': {
       return {
         ...state,
         fetchingForFileUploading: false,
-        result: {status: false, message: 'upload custom logic failed'}
+        result: { status: false, message: 'upload custom logic failed' }
       };
     }
     case 'GET_VENDOR_NAMES_REQUEST_FOR_CATALOG_JOBS': {
