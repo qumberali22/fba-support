@@ -176,6 +176,7 @@ class Listing extends React.Component {
   }
 
   handleDeleteStrategy = (data) => {
+    const { strategies } = this.props || {}
     const { name, _id } = data;
     confirm({
       title: 'Delete Strategy',
