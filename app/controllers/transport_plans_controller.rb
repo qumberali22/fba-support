@@ -114,21 +114,13 @@ class TransportPlansController < ApplicationController
   def print_box_labels
     begin
       @transport_content = TransportContent.find_by(id: params[:id])
-      response = TransportContentService.new(@transport_content.id).get_package_labels
+      response = BoxLabelsService.new(@transport_content, params[:page_type]).get_package_labels
       if response[:success]
-        decoded_string = Base64.decode64(response[:base64_pdf])
-        zip_file = File.open("Output.zip", "wb") do |f|
-          f.write(decoded_string)
-        end
-        Zip::File.open("Output.zip") do |zipfile|
-          zipfile.each do |file|
-            send_data(
-              file.get_input_stream.read,
-              file_name: "box_labels.pdf",
-              type: "application/pdf"
-            )
-          end
-        end
+        send_data(
+          open(response[:pdf_url]).read,
+          file_name: "box_labels.pdf",
+          type: "application/pdf"
+        )
       else
         redirect_to request.referer, notice: response[:error].to_s
       end
