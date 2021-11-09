@@ -9,6 +9,7 @@ import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vend
 import ScheduledFeedJob from './ScheduledFeedJob.jsx';
 import FeedJobModal from './FeedJobModal.jsx';
 import IpiStorageInfoModal from './IpiStorageInfoModal.jsx';
+import ShippedQuantityErrorModal from './ShippedQuantityErrorModal.jsx';
 
 import { exportAsXlsx } from '../../../../actions/utils/export';
 import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
@@ -56,9 +57,29 @@ let nodeToBeUpdated;
 class Grid extends React.Component {
 
   state = {
+    pagination: {},
+    allowGatedProductList: [],
+    holdForPictureIdList: [],
+    showDownloadPDFButton: false,
+    showIgnoreGatedButton: false,
+    isModalForVendorAddressVisible: false,
+    isDrawerVisibleForConfirmation: false,
+    defaultVendorAddress: -1,
+    defaultCompanyAddress: -1,
+    isModalForCompanyAddressVisible: false,
+    appWarehouses: true,
+    sendEmail: true,
+    isFeedModalVisible: false,
+    childNodeToBeRefreshed: {},
+    isChildNodeCheckboxChecked: false,
+    is_invoice_number: false,
+    isDrawerVisibleForStoragePO: false,
+
     tag: '',
     poNameErrorMessage: '',
-    isIpiStorageModalVisible: false
+    isIpiStorageModalVisible: false,
+    isShippedQuantityErrorModalVisible: false,
+    shippedQuantityErrors: []
   }
 
   componentDidMount() {
@@ -70,6 +91,7 @@ class Grid extends React.Component {
     setVendorId(vendorId);
 
     getFeedJobs(vendorId);
+    getIpiStorageInformation();
     getPurchaseOrderDetails().then(({ payload }) => {
       const { vendor_addresses, company, vendor } = payload || {};
       const { id, file_as_po_name } = vendor || {};
@@ -96,35 +118,12 @@ class Grid extends React.Component {
           }
         }
       });
-
-      getIpiStorageInformation();
-
     });
   }
 
   componentWillUnmount() {
     const { clearReducerState } = this.props;
     clearReducerState();
-  }
-
-  state = {
-    pagination: {},
-    allowGatedProductList: [],
-    holdForPictureIdList: [],
-    showDownloadPDFButton: false,
-    showIgnoreGatedButton: false,
-    isModalForVendorAddressVisible: false,
-    isDrawerVisibleForConfirmation: false,
-    defaultVendorAddress: -1,
-    defaultCompanyAddress: -1,
-    isModalForCompanyAddressVisible: false,
-    appWarehouses: true,
-    sendEmail: true,
-    isFeedModalVisible: false,
-    childNodeToBeRefreshed: {},
-    isChildNodeCheckboxChecked: false,
-    is_invoice_number: false,
-    isDrawerVisibleForStoragePO: false
   }
 
   formatAmount = (amount) => {
@@ -1624,7 +1623,14 @@ class Grid extends React.Component {
   }
 
   handleSelectedConfirm = () => {
-    const { selectedItems } = this.props;
+    const { selectedItems, ipiStorageInformation:
+      {
+        total_standard_storage, used_standard_storage,
+        total_oversize_storage, used_oversize_storage,
+        total_clothing_storage, used_clothing_storage,
+        total_footwear_storage, used_footwear_storage
+      }
+    } = this.props;
 
     const isInvalid = selectedItems.filter(({ poItem }) => {
       if (!poItem.order_quantity || poItem.order_quantity <= 0 || (!poItem.buyboxprice && !poItem.list_price)) {
@@ -1642,9 +1648,56 @@ class Grid extends React.Component {
 
       return;
     }
-    this.setState({
-      isFeedModalVisible: true
+
+    let orderedStandardQuantity = 0, orderedOversizeQuantity = 0, orderedClothingQuantity = 0, orderedFootwearQuantity = 0;
+    selectedItems.forEach(({ poItem: { order_quantity, size_tier } }) => {
+      size_tier?.toLowerCase()?.includes('standard') && (orderedStandardQuantity += order_quantity);
+      size_tier?.toLowerCase()?.includes('oversize') && (orderedOversizeQuantity += order_quantity);
+      size_tier?.toLowerCase()?.includes('clothing') && (orderedClothingQuantity += order_quantity);
+      size_tier?.toLowerCase()?.includes('footwear') && (orderedFootwearQuantity += order_quantity);
     });
+
+    let isStandardQuantityExceeds = false, isOversizeQuantityExceeds = false, isClothingQuantityExceeds = false, isFootwearQuantityExceeds = false;
+    (total_standard_storage - used_standard_storage < orderedStandardQuantity) && (isStandardQuantityExceeds = true);
+    (total_oversize_storage - used_oversize_storage < orderedOversizeQuantity) && (isOversizeQuantityExceeds = true);
+    (total_clothing_storage - used_clothing_storage < orderedClothingQuantity) && (isClothingQuantityExceeds = true);
+    (total_footwear_storage - used_footwear_storage < orderedFootwearQuantity) && (isFootwearQuantityExceeds = true);
+
+    if (isStandardQuantityExceeds || isOversizeQuantityExceeds || isClothingQuantityExceeds || isFootwearQuantityExceeds) {
+      const { shippedQuantityErrors } = this.state;
+
+      this.setState(
+        {
+          shippedQuantityErrors: [...shippedQuantityErrors,
+          isStandardQuantityExceeds && {
+            storageType: 'Standard',
+            orderQuantity: orderedStandardQuantity,
+            availableStorage: total_standard_storage - used_standard_storage
+          },
+          isOversizeQuantityExceeds && {
+            storageType: 'Oversize',
+            orderQuantity: orderedOversizeQuantity,
+            availableStorage: total_oversize_storage - used_oversize_storage
+          },
+          isClothingQuantityExceeds && {
+            storageType: 'Clothing',
+            orderQuantity: orderedClothingQuantity,
+            availableStorage: total_clothing_storage - used_clothing_storage
+          },
+          isFootwearQuantityExceeds && {
+            storageType: 'Footwear',
+            orderQuantity: orderedFootwearQuantity,
+            availableStorage: total_footwear_storage - used_footwear_storage
+          }]
+        });
+
+      this.setState({ isShippedQuantityErrorModalVisible: true });
+    }
+    else {
+      this.setState({
+        isFeedModalVisible: true
+      });
+    }
   }
 
   handleSelectedCreateStorage = () => {
@@ -1729,8 +1782,8 @@ class Grid extends React.Component {
         updated_at
       } = {}
     } = this.props;
-    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays } = this.props;
-    const { isIpiStorageModalVisible } = this.state;
+    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays, fetchingIpiStorageInformation } = this.props;
+    const { isIpiStorageModalVisible, isShippedQuantityErrorModalVisible, shippedQuantityErrors } = this.state;
 
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -1884,35 +1937,35 @@ class Grid extends React.Component {
                   <Statistic
                     title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Standard Storage</div>}
                     prefix={<div style={{ fontSize: 'medium' }}> {used_standard_storage || 0} / {total_standard_storage || 0}</div>}
-                    value=' ' loading={fetching} />
+                    value=' ' loading={fetchingIpiStorageInformation} />
                 </Col>
                 <Col span={4}>
                   <Statistic
                     title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Oversize Storage</div>}
                     prefix={<div style={{ fontSize: 'medium' }}> {used_oversize_storage || 0} / {total_oversize_storage || 0}</div>}
-                    value=' ' loading={fetching} />
+                    value=' ' loading={fetchingIpiStorageInformation} />
                 </Col>
                 <Col span={4}>
                   <Statistic
                     title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Clothing Storage</div>}
                     prefix={<div style={{ fontSize: 'medium' }}> {used_clothing_storage || 0} / {total_clothing_storage || 0}</div>}
-                    value=' ' loading={fetching} />
+                    value=' ' loading={fetchingIpiStorageInformation} />
                 </Col>
                 <Col span={4}>
                   <Statistic
                     title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Footwear Storage</div>}
                     prefix={<div style={{ fontSize: 'medium' }}> {used_footwear_storage || 0} / {total_footwear_storage || 0}</div>}
-                    value=' ' loading={fetching} />
+                    value=' ' loading={fetchingIpiStorageInformation} />
                 </Col>
                 <Col span={4}>
                   <Statistic
                     title={<div style={{ color: 'crimson', fontSize: 'medium' }}>Last Updated At</div>}
                     prefix={<div style={{ fontSize: 'medium' }}>{updated_at ? moment(updated_at).format('YYYY-MM-DD, hh:mm:ss') : 'N/A'}</div>}
-                    value=' ' loading={fetching} />
+                    value=' ' loading={fetchingIpiStorageInformation} />
                 </Col>
                 <Col span={2}>
                   <Tooltip title="Edit IPI Storage Limits">
-                    <Button icon='edit' type='primary' onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Edit</Button>
+                    <Button icon='edit' type='primary' disabled={fetchingIpiStorageInformation} onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Edit</Button>
                   </Tooltip>
                 </Col>
               </Row>
@@ -1924,6 +1977,13 @@ class Grid extends React.Component {
             <IpiStorageInfoModal
               openIpiStorageModal={isIpiStorageModalVisible}
               closeIpiStorageModal={() => this.setState({ isIpiStorageModalVisible: false })}
+              {...this.props}
+            />
+
+            <ShippedQuantityErrorModal
+              openShippedQuantityErrorModal={isShippedQuantityErrorModalVisible}
+              closeShippedQuantityErrorModal={() => this.setState({ isShippedQuantityErrorModalVisible: false })}
+              errorList={shippedQuantityErrors}
               {...this.props}
             />
           </div>

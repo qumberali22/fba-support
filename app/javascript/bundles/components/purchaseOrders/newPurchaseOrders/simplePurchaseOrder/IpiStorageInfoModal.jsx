@@ -1,5 +1,5 @@
 import { Modal, Input, Form } from 'antd';
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 
 const IpiStorageInfoModal = ({
   openIpiStorageModal,
@@ -7,13 +7,18 @@ const IpiStorageInfoModal = ({
   form,
   updateIpiLimitsForStorage,
   ipiStorageInformation: {
-    total_standard_storage,
-    total_oversize_storage,
-    total_clothing_storage,
-    total_footwear_storage
+    total_standard_storage: prev_total_standard_storage,
+    total_oversize_storage: prev_total_oversize_storage,
+    total_clothing_storage: prev_total_clothing_storage,
+    total_footwear_storage: prev_total_footwear_storage
   } = {}
 }) => {
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
+
+  const [isTotalStandardStorageUpdated, setIsTotalStandardStorageUpdated] = useState(false);
+  const [isTotalOversizeStorageUpdated, setIsTotalOversizeStorageUpdated] = useState(false);
+  const [isTotalClothingStorageUpdated, setIsTotalClothingStorageUpdated] = useState(false);
+  const [isTotalFootwearStorageUpdated, setIsTotalFootwearStorageUpdated] = useState(false);
 
   const validateIpiLimit = (rule, value, callback, error_field) => {
     if (value && value <= 0) {
@@ -34,6 +39,10 @@ const IpiStorageInfoModal = ({
           total_clothing_storage,
           total_footwear_storage
         }).then(() => {
+          setIsTotalStandardStorageUpdated(false);
+          setIsTotalOversizeStorageUpdated(false);
+          setIsTotalClothingStorageUpdated(false);
+          setIsTotalFootwearStorageUpdated(false);
           closeIpiStorageModal();
         });
       }
@@ -51,6 +60,7 @@ const IpiStorageInfoModal = ({
 
       okText='Edit'
       onOk={updateIpiStorageLimitsInfo}
+      okButtonProps={{ disabled: !(isTotalStandardStorageUpdated || isTotalOversizeStorageUpdated || isTotalClothingStorageUpdated || isTotalFootwearStorageUpdated) }}
       cancelText='Cancel'
       onCancel={closeIpiStorageModal}
     >
@@ -59,10 +69,11 @@ const IpiStorageInfoModal = ({
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_standard_storage', {
               rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Standard') }],
-              initialValue: total_standard_storage
+              initialValue: prev_total_standard_storage
             })(
               <Input
                 style={{ width: '100%' }}
+                onChange={(e) => e.target.value != (prev_total_standard_storage || '') ? setIsTotalStandardStorageUpdated(true) : setIsTotalStandardStorageUpdated(false)}
                 placeholder='Enter Total Standard Storage Limit ...'
                 type='number' addonBefore='Total Standard Storage Limit: ' />
             )}
@@ -70,10 +81,11 @@ const IpiStorageInfoModal = ({
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_oversize_storage', {
               rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Oversize') }],
-              initialValue: total_oversize_storage
+              initialValue: prev_total_oversize_storage
             })(
               <Input
                 style={{ width: '100%' }}
+                onChange={(e) => e.target.value != (prev_total_oversize_storage || '') ? setIsTotalOversizeStorageUpdated(true) : setIsTotalOversizeStorageUpdated(false)}
                 placeholder='Enter Total Oversize Storage Limit ...'
                 type='number' addonBefore='Total Oversize Storage Limit: ' />
             )}
@@ -81,10 +93,11 @@ const IpiStorageInfoModal = ({
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_clothing_storage', {
               rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Clothing') }],
-              initialValue: total_clothing_storage
+              initialValue: prev_total_clothing_storage
             })(
               <Input
                 style={{ width: '100%' }}
+                onChange={(e) => e.target.value != (prev_total_clothing_storage || '') ? setIsTotalClothingStorageUpdated(true) : setIsTotalClothingStorageUpdated(false)}
                 placeholder='Enter Total Clothing Storage Limit ...'
                 type='number' addonBefore='Total Clothing Storage Limit: ' />
             )}
@@ -92,10 +105,11 @@ const IpiStorageInfoModal = ({
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_footwear_storage', {
               rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Footwear') }],
-              initialValue: total_footwear_storage
+              initialValue: prev_total_footwear_storage
             })(
               <Input
                 style={{ width: '100%' }}
+                onChange={(e) => e.target.value != (prev_total_footwear_storage || '') ? setIsTotalFootwearStorageUpdated(true) : setIsTotalFootwearStorageUpdated(false)}
                 placeholder='Enter Total Footwear Storage Limit ...'
                 type='number' addonBefore='Total Footwear Storage Limit: ' />
             )}
