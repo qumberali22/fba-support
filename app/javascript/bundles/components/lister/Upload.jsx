@@ -350,28 +350,56 @@ class UploadForm extends React.Component {
       children: [
         {
           headerName: 'Length',
-          field: 'fetch_dimension.itemLength',
+          field: 'fetch_dimension.item_length',
           width: 110,
-          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { length_unit } = fetch_dimension || {}
+            if (value || value == 0) {
+              return `${value}${length_unit}`
+            }
+            return '0mm'
+          }
         },
         {
           headerName: 'Width',
-          field: 'fetch_dimension.itemWidth',
+          field: 'fetch_dimension.item_width',
           width: 110,
-          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { width_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${width_unit}`
+            }
+            return '0mm'
+          },
         },
         {
           headerName: 'Height',
-          field: 'fetch_dimension.itemHeight',
+          field: 'fetch_dimension.item_height',
           width: 110,
-          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { height_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${height_unit}`
+            }
+            return '0mm'
+          }
         },
         {
           headerName: 'Weight',
-          field: 'fetch_dimension.itemWeight',
+          field: 'fetch_dimension.item_weight',
           width: 110,
-          cellRenderer: ({ value }) => value || value == 0 ? value : '0'
-        },
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { weight_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${weight_unit}`
+            }
+            return '0g'
+          },
+        }
       ]
     },
     {
