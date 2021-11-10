@@ -12,7 +12,7 @@ const initialState = {
   is_listing: true,
   loadingExportButton: false,
   suppliers: [],
-  source_type: '',
+  source_type: 'Amazon',
   dimension_loading: false
 };
 

@@ -9,7 +9,7 @@ const DimensionsModal = (props) => {
   const { cunsumer_key, id } = currentUser || {}
   const { data } = selectedNode || {}
   const { fetch_dimension, listing_sku, } = data || {};
-  const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {}
+  const { item_width, item_length, item_height, item_weight } = fetch_dimension || {}
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
 
   const validate = ({ rule, value, callback, validatorType }) => {
@@ -91,7 +91,7 @@ const DimensionsModal = (props) => {
                       { required: true, message: 'Enter Length' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Length' }) }
                     ],
-                    initialValue: itemLength ? itemLength : null,
+                    initialValue: item_length ? item_length : null,
                   })(
                     <Input
                       placeholder='Enter Length ...'
@@ -109,7 +109,7 @@ const DimensionsModal = (props) => {
                       { required: true, message: 'Enter Width' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Width' }) }
                     ],
-                    initialValue: itemWidth ? itemWidth : null,
+                    initialValue: item_width ? item_width : null,
                   })(
                     <Input
                       placeholder='Enter Width ...'
@@ -127,7 +127,7 @@ const DimensionsModal = (props) => {
                       { required: true, message: 'Enter Height' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Height' }) }
                     ],
-                    initialValue: itemHeight ? itemHeight : null,
+                    initialValue: item_height ? item_height : null,
                   })(
                     <Input
                       placeholder='Enter Height ...'
@@ -170,7 +170,7 @@ const DimensionsModal = (props) => {
                       { required: true, message: 'Enter Weight' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Weight' }) }
                     ],
-                    initialValue: itemWeight ? itemWeight : null,
+                    initialValue: item_weight ? item_weight : null,
                   })(
                     <Input
                       placeholder='Enter Weight ...'

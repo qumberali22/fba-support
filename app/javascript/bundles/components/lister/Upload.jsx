@@ -510,9 +510,9 @@ class UploadForm extends React.Component {
       if (node.selected) {
         const { data } = node;
         const { fetch_dimension } = data || {};
-        const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {}
+        const { item_weight, item_height, item_width, item_length } = fetch_dimension || {}
 
-        if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+        if ((!item_length && !item_width && !item_height) || !(item_weight)) {
           node.setSelected(false)
         } else {
           selectedUserIdList.push(node.data)
@@ -558,8 +558,8 @@ class UploadForm extends React.Component {
 
   rowClassRules = ({ data }) => {
     const { fetch_dimension } = data || {}
-    const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {};
-    if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+    const { item_weight, item_height, item_width, item_length } = fetch_dimension || {};
+    if ((!item_height && !item_width && !item_length) || !(item_weight)) {
       return 'affiliated-row';
     }
     return '';
@@ -575,6 +575,8 @@ class UploadForm extends React.Component {
     const columnOptions = fileColumns?.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
     });
+
+    console.log({ suppliers })
 
     const suppliers_data = suppliers?.map(({ name }, index) => {
       return <Option value={name} key={index}>{name}</Option>
@@ -761,6 +763,7 @@ class UploadForm extends React.Component {
             style={{ width: '20rem', paddingRight: '5px' }}
             allowClear
             showSearch
+            defaultValue="Amazon"
             onChange={this.supplierChangeHandler}
           >
             {suppliers_data}
