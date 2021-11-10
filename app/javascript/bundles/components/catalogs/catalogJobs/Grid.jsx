@@ -371,6 +371,9 @@ class Grid extends React.Component {
     if(productIdentifier == 'UPC'){
       this.setState({upcSelected: true})
     }
+    else{
+      this.setState({upcSelected: false, is_walmart_processing_required: false})
+    }
     this.setState({ productIdentifier });
   }
   getFields() {
@@ -756,7 +759,7 @@ class Grid extends React.Component {
         this.setState({ fileUploading: false, });
         this.clearFieldsAndFileData();
         saveFileNameAndVendorId(fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required).then(() => {
-          this.setState({is_amazon_processing_required: false, is_walmart_processing_required: false})
+          this.setState({is_amazon_processing_required: false, is_walmart_processing_required: false, upcSelected: false})
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles, 30000);
             this.setState({ intervalId });
@@ -843,7 +846,9 @@ class Grid extends React.Component {
       fieldsToMap: [],
       mappedFields: {},
       data: null,
-      fileUploading: false
+      fileUploading: false,
+      is_walmart_processing_required: false,
+      upcSelected: false
     });
 
   }
