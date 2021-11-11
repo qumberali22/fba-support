@@ -135,6 +135,8 @@ class UpdateVendorForm extends React.Component {
             setFieldsValue({
                 ...selectedVendor
             });
+            const { leadtime_min, leadtime_max } = selectedVendor;
+            this.setState({ min_leadtime: leadtime_min, max_leadtime: leadtime_max })
 
             this.setState({ formFilled: true, addressList: (selectedVendor.addresses || []) });
         }
@@ -440,7 +442,7 @@ class UpdateVendorForm extends React.Component {
         if (type === 'MIN') {
             if (value !== '' && value !== null) {
                 if (value <= 0) {
-                    this.setState({ minLeadtimeErrorMsg: 'Min Lead Time must be greater than 0 !' });
+                    this.setState({ min_leadtime: value, minLeadtimeErrorMsg: 'Min Lead Time must be greater than 0 !' });
                 }
                 else {
                     const { max_leadtime } = this.state;
@@ -459,7 +461,7 @@ class UpdateVendorForm extends React.Component {
         else {
             if (value !== '' && value !== null) {
                 if (value <= 0) {
-                    this.setState({ maxLeadtimeErrorMsg: 'Max Lead Time must be greater than 0 !' });
+                    this.setState({ max_leadtime: value, maxLeadtimeErrorMsg: 'Max Lead Time must be greater than 0 !' });
                 }
                 else {
                     const { min_leadtime } = this.state;
@@ -480,7 +482,7 @@ class UpdateVendorForm extends React.Component {
     render() {
         const { getFieldDecorator } = this.props.form;
         let { categories } = this.props;
-        const { isAddressModalVisible, selectedAddress, addressList, minLeadtimeErrorMsg, maxLeadtimeErrorMsg, leadtimeErrorMsg } = this.state;
+        const { isAddressModalVisible, selectedAddress, addressList, minLeadtimeErrorMsg, maxLeadtimeErrorMsg, leadtimeErrorMsg, min_leadtime, max_leadtime } = this.state;
 
         return (
             <div style={{ height: '100%' }}>
@@ -536,10 +538,10 @@ class UpdateVendorForm extends React.Component {
                             <Col span={8} style={{ height: 112 }}>
                                 <Form.Item label="Lead Time: " style={{ margin: 0 }}>
                                     <div style={{ marginRight: 5, display: 'inline-block', width: '12vw' }}>
-                                        <InputNumber style={{ width: '100%', border: (minLeadtimeErrorMsg || leadtimeErrorMsg?.substring(0, 3) === 'Min') && '1px solid red' }} placeholder="Min Lead Time" onChange={(value) => this.handleLeadTime(value, 'MIN')} />
+                                        <InputNumber style={{ width: '100%', border: (minLeadtimeErrorMsg || leadtimeErrorMsg?.substring(0, 3) === 'Min') && '1px solid red' }} placeholder="Min Lead Time" value={min_leadtime} onChange={(value) => this.handleLeadTime(value, 'MIN')} />
                                     </div> -
                                     <div style={{ marginLeft: 8, display: 'inline-block', width: '12vw' }}>
-                                        <InputNumber style={{ width: '100%', border: (maxLeadtimeErrorMsg || leadtimeErrorMsg?.substring(0, 3) === 'Max') && '1px solid red' }} placeholder="Max Lead Time" onChange={(value) => this.handleLeadTime(value, 'MAX')} />
+                                        <InputNumber style={{ width: '100%', border: (maxLeadtimeErrorMsg || leadtimeErrorMsg?.substring(0, 3) === 'Max') && '1px solid red' }} placeholder="Max Lead Time" value={max_leadtime} onChange={(value) => this.handleLeadTime(value, 'MAX')} />
                                     </div>
 
                                     <div style={{ color: 'red', padding: '2px 7px' }}>{minLeadtimeErrorMsg}</div>
