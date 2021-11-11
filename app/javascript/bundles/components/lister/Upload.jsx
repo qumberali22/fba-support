@@ -444,7 +444,7 @@ class UploadForm extends React.Component {
   }
 
   closeDimensionsModal = () => {
-    this.setState({ openDimensionModal: false, selectedNode: {}, twoLevelDropshippingRows: [] });
+    this.setState({ openDimensionModal: false });
   }
 
   onPageSizeChange = (current, per_page) => {
@@ -506,42 +506,12 @@ class UploadForm extends React.Component {
 
   handleRowSelected = () => {
     const selectedUserIdList = [];
-    this.gridApi.forEachNodeAfterFilter((node) => {
-      if (node.selected) {
-        const { data } = node;
-        const { fetch_dimension } = data || {};
-        const { item_weight, item_height, item_width, item_length } = fetch_dimension || {}
-
-        if ((!item_length && !item_width && !item_height) || !(item_weight)) {
-          node.setSelected(false)
-        } else {
-          selectedUserIdList.push(node.data)
-        }
-      }
+    const rows = this.gridApi.getSelectedRows();
+    rows.length > 0 && rows.forEach((data) => {
+      selectedUserIdList.push(data)
     });
 
     this.setState({ twoLevelDropshippingRows: selectedUserIdList });
-
-    // const rows = this.gridApi.getSelectedRows();
-    // const { fetch_dimension } = rows[0] || {}
-    // const { itemHeight, itemLength, itemWeight, itemWidth } = fetch_dimension || {}
-    // if (!rows.length) {
-    //   this.setState({ twoLevelDropshippingRows: [] })
-    // } else {
-    //   if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
-    //     const node = this.gridApi.getRowNode(rows[0].id);
-    //     if (!this.state.openDimensionModal) {
-    //       notification.error({
-    //         message: '2-STEP SHIPPING',
-    //         description: 'Please Add Dimensions to enable!',
-    //         top: 65
-    //       })
-    //     }
-    //     node.setSelected(false);
-    //   } else {
-    //     this.setState({ twoLevelDropshippingRows: rows })
-    //   }
-    // }
   }
 
   twoLevelDropShippingHandler = ({ actionValue }) => {
@@ -559,8 +529,14 @@ class UploadForm extends React.Component {
   rowClassRules = ({ data }) => {
     const { fetch_dimension } = data || {}
     const { item_weight, item_height, item_width, item_length } = fetch_dimension || {};
-    if ((!item_height && !item_width && !item_length) || !(item_weight)) {
-      return 'affiliated-row';
+    if (!item_height && !item_width && !item_length) {
+      if (item_weight) {
+        return '';
+      } else {
+        return 'affiliated-row';
+      }
+    } else if (!item_weight) {
+      return 'affiliated-row'
     }
     return '';
   }
@@ -575,8 +551,6 @@ class UploadForm extends React.Component {
     const columnOptions = fileColumns?.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
     });
-
-    console.log({ suppliers })
 
     const suppliers_data = suppliers?.map(({ name }, index) => {
       return <Option value={name} key={index}>{name}</Option>
