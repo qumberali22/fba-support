@@ -115,7 +115,12 @@ class UpdateVendorForm extends React.Component {
         formFilled: false,
         addressList: [],
         selectedAddress: null,
-        isAddressModalVisible: false
+        isAddressModalVisible: false,
+        min_leadtime: undefined,
+        max_leadtime: undefined,
+        maxLeadtimeErrorMsg: '',
+        minLeadtimeErrorMsg: '',
+        leadtimeErrorMsg: ''
     }
 
     componentDidMount() {
@@ -275,29 +280,36 @@ class UpdateVendorForm extends React.Component {
     }
 
     updateOrCreateVendor = () => {
-        const { form, updateVendor, createVendor, selectedVendor, clearLocalState, getVendors } = this.props;
+        const { form: { validateFieldsAndScroll }, updateVendor, createVendor, selectedVendor, clearLocalState, getVendors } = this.props;
+        const { min_leadtime, max_leadtime, maxLeadtimeErrorMsg, minLeadtimeErrorMsg, leadtimeErrorMsg } = this.state;
 
-        form.validateFieldsAndScroll((err, values) => {
+        validateFieldsAndScroll((err, values) => {
             if (!err) {
-                const { addressList } = this.state;
 
-                if (addressList.length) {
-                    values.addresses_attributes = addressList;
-                }
-                if (!selectedVendor) {
-                    createVendor(values).then(() => {
-                        clearLocalState();
-                        getVendors();
-                    });
-                } else {
-                    const { id } = selectedVendor;
-                    updateVendor(id, values).then(() => {
-                        clearLocalState();
-                        getVendors();
-                    });
-                }
+                if (!minLeadtimeErrorMsg && !maxLeadtimeErrorMsg && !leadtimeErrorMsg) {
+                    values.leadtime_min = min_leadtime || max_leadtime;
+                    values.leadtime_max = max_leadtime || min_leadtime;
 
+                    const { addressList } = this.state;
+
+                    if (addressList.length) {
+                        values.addresses_attributes = addressList;
+                    }
+                    if (!selectedVendor) {
+                        createVendor(values).then(() => {
+                            clearLocalState();
+                            getVendors();
+                        });
+                    } else {
+                        const { id } = selectedVendor;
+                        updateVendor(id, values).then(() => {
+                            clearLocalState();
+                            getVendors();
+                        });
+                    }
+                }
             }
+
         })
     };
 
@@ -424,10 +436,51 @@ class UpdateVendorForm extends React.Component {
         this.columnApi = params.columnApi;
     };
 
+    handleLeadTime(value, type) {
+        if (type === 'MIN') {
+            if (value !== '' && value !== null) {
+                if (value <= 0) {
+                    this.setState({ minLeadtimeErrorMsg: 'Min Lead Time must be greater than 0 !' });
+                }
+                else {
+                    const { max_leadtime } = this.state;
+                    if (value > max_leadtime) {
+                        this.setState({ min_leadtime: value, leadtimeErrorMsg: 'Min Lead Time must be less than Max Lead Time !' });
+                    }
+                    else {
+                        this.setState({ min_leadtime: value, minLeadtimeErrorMsg: '', leadtimeErrorMsg: '' })
+                    }
+                }
+            }
+            else {
+                this.setState({ min_leadtime: undefined, minLeadtimeErrorMsg: '', leadtimeErrorMsg: '' })
+            }
+        }
+        else {
+            if (value !== '' && value !== null) {
+                if (value <= 0) {
+                    this.setState({ maxLeadtimeErrorMsg: 'Max Lead Time must be greater than 0 !' });
+                }
+                else {
+                    const { min_leadtime } = this.state;
+                    if (value < min_leadtime) {
+                        this.setState({ max_leadtime: value, leadtimeErrorMsg: 'Min Lead Time must be less than Max Lead Time !' });
+                    }
+                    else {
+                        this.setState({ max_leadtime: value, maxLeadtimeErrorMsg: '', leadtimeErrorMsg: '' })
+                    }
+                }
+            }
+            else {
+                this.setState({ max_leadtime: undefined, maxLeadtimeErrorMsg: '', leadtimeErrorMsg: '' })
+            }
+        }
+    }
+
     render() {
         const { getFieldDecorator } = this.props.form;
         let { categories } = this.props;
-        const { isAddressModalVisible, selectedAddress, addressList } = this.state;
+        const { isAddressModalVisible, selectedAddress, addressList, minLeadtimeErrorMsg, maxLeadtimeErrorMsg, leadtimeErrorMsg } = this.state;
 
         return (
             <div style={{ height: '100%' }}>
@@ -480,17 +533,21 @@ class UpdateVendorForm extends React.Component {
                                     )}
                                 </Form.Item>
                             </Col>
-                            <Col span={6}>
-                                <Form.Item label="Lead Time: ">
-                                    {getFieldDecorator('leadtime_min')(
-                                        <InputNumber style={{ width: '45%', marginRight: 5 }} min={1} placeholder="Min Lead Time" />
-                                    )} -
-                                    {getFieldDecorator('leadtime_max')(
-                                        <InputNumber style={{ width: '45%', marginLeft: 8 }} placeholder="Max Lead Time" />
-                                    )}
+                            <Col span={8} style={{ height: 112 }}>
+                                <Form.Item label="Lead Time: " style={{ margin: 0 }}>
+                                    <div style={{ marginRight: 5, display: 'inline-block', width: 170 }}>
+                                        <InputNumber style={{ width: '100%', border: (minLeadtimeErrorMsg || leadtimeErrorMsg) && '1px solid red' }} placeholder="Min Lead Time" onChange={(value) => this.handleLeadTime(value, 'MIN')} />
+                                    </div> -
+                                    <div style={{ marginLeft: 8, display: 'inline-block', width: 170 }}>
+                                        <InputNumber style={{ width: '100%', border: maxLeadtimeErrorMsg && '1px solid red' }} placeholder="Max Lead Time" onChange={(value) => this.handleLeadTime(value, 'MAX')} />
+                                    </div>
+
+                                    <div style={{ color: 'red', padding: '2px 7px' }}>{minLeadtimeErrorMsg}</div>
+                                    <div style={{ color: 'red', padding: '2px 7px' }}>{maxLeadtimeErrorMsg}</div>
+                                    <div style={{ color: 'red', padding: '2px 7px' }}>{leadtimeErrorMsg}</div>
                                 </Form.Item>
                             </Col>
-                            <Col span={8}>
+                            <Col span={8} style={{ paddingBottom: 15 }}>
                                 <Form.Item label="Phone #: ">
                                     {getFieldDecorator('phone', {
                                         rules: [{ message: 'Invalid Phone Number!' }, { validator: this.validatePhoneNumber }]
@@ -499,7 +556,7 @@ class UpdateVendorForm extends React.Component {
                                     )}
                                 </Form.Item>
                             </Col>
-                            <Col span={8}>
+                            <Col span={8} style={{ paddingBottom: 15 }}>
                                 <Form.Item label="Email: ">
                                     {getFieldDecorator('email', {
                                         rules: [{
@@ -606,12 +663,9 @@ class UpdateVendorForm extends React.Component {
                             <Col span={8}>
                                 <Form.Item label="Phone: ">
                                     {getFieldDecorator('ref_phone', {
-                                        rules: [{
-                                            type: 'number',
-                                            message: 'Invalid Phone Number!',
-                                        }]
+                                        rules: [{ message: 'Invalid Phone Number!' }, { validator: this.validatePhoneNumber }]
                                     })(
-                                        <InputNumber style={{ width: '100%' }} placeholder="Please enter Reference Phone" />
+                                        <Input style={{ width: '100%' }} placeholder="Please enter Reference Phone #" />
                                     )}
                                 </Form.Item>
                             </Col>
