@@ -464,7 +464,7 @@ class UpdateVendorForm extends React.Component {
                 else {
                     const { min_leadtime } = this.state;
                     if (value < min_leadtime) {
-                        this.setState({ max_leadtime: value, leadtimeErrorMsg: 'Min Lead Time must be less than Max Lead Time !' });
+                        this.setState({ max_leadtime: value, leadtimeErrorMsg: 'Max Lead Time must be greater than Min Lead Time !' });
                     }
                     else {
                         this.setState({ max_leadtime: value, maxLeadtimeErrorMsg: '', leadtimeErrorMsg: '' })
@@ -536,10 +536,10 @@ class UpdateVendorForm extends React.Component {
                             <Col span={8} style={{ height: 112 }}>
                                 <Form.Item label="Lead Time: " style={{ margin: 0 }}>
                                     <div style={{ marginRight: 5, display: 'inline-block', width: '12vw' }}>
-                                        <InputNumber style={{ width: '100%', border: (minLeadtimeErrorMsg || leadtimeErrorMsg) && '1px solid red' }} placeholder="Min Lead Time" onChange={(value) => this.handleLeadTime(value, 'MIN')} />
+                                        <InputNumber style={{ width: '100%', border: (minLeadtimeErrorMsg || leadtimeErrorMsg?.substring(0, 3) === 'Min') && '1px solid red' }} placeholder="Min Lead Time" onChange={(value) => this.handleLeadTime(value, 'MIN')} />
                                     </div> -
                                     <div style={{ marginLeft: 8, display: 'inline-block', width: '12vw' }}>
-                                        <InputNumber style={{ width: '100%', border: maxLeadtimeErrorMsg && '1px solid red' }} placeholder="Max Lead Time" onChange={(value) => this.handleLeadTime(value, 'MAX')} />
+                                        <InputNumber style={{ width: '100%', border: (maxLeadtimeErrorMsg || leadtimeErrorMsg?.substring(0, 3) === 'Max') && '1px solid red' }} placeholder="Max Lead Time" onChange={(value) => this.handleLeadTime(value, 'MAX')} />
                                     </div>
 
                                     <div style={{ color: 'red', padding: '2px 7px' }}>{minLeadtimeErrorMsg}</div>
