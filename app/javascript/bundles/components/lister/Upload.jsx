@@ -735,7 +735,6 @@ class UploadForm extends React.Component {
             getPopupContainer={trigger => trigger.parentNode}
             placeholder="Select Supplier"
             style={{ width: '20rem', paddingRight: '5px' }}
-            allowClear
             showSearch
             defaultValue="Amazon"
             onChange={this.supplierChangeHandler}
