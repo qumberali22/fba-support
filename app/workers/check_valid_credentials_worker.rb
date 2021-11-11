@@ -30,9 +30,9 @@ class CheckValidCredentialsWorker
         aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
         auth_token: mws_access_token)
       response = client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], "ASIN", "B008PN57K2").parse
-      return true
+      ["", true]
     rescue => e
-      return false
+      [e.message, false]
     end
   end
 end
