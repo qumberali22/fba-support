@@ -535,10 +535,10 @@ class UpdateVendorForm extends React.Component {
                             </Col>
                             <Col span={8} style={{ height: 112 }}>
                                 <Form.Item label="Lead Time: " style={{ margin: 0 }}>
-                                    <div style={{ marginRight: 5, display: 'inline-block', width: 170 }}>
+                                    <div style={{ marginRight: 5, display: 'inline-block', width: '12vw' }}>
                                         <InputNumber style={{ width: '100%', border: (minLeadtimeErrorMsg || leadtimeErrorMsg) && '1px solid red' }} placeholder="Min Lead Time" onChange={(value) => this.handleLeadTime(value, 'MIN')} />
                                     </div> -
-                                    <div style={{ marginLeft: 8, display: 'inline-block', width: 170 }}>
+                                    <div style={{ marginLeft: 8, display: 'inline-block', width: '12vw' }}>
                                         <InputNumber style={{ width: '100%', border: maxLeadtimeErrorMsg && '1px solid red' }} placeholder="Max Lead Time" onChange={(value) => this.handleLeadTime(value, 'MAX')} />
                                     </div>
 
