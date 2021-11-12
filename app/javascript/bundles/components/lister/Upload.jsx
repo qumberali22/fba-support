@@ -535,6 +535,8 @@ class UploadForm extends React.Component {
       } else {
         return 'affiliated-row';
       }
+    } else if (item_height && item_width && item_length) {
+      return ''
     } else if (!item_weight) {
       return 'affiliated-row'
     }
