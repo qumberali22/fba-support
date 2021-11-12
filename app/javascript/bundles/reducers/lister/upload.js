@@ -12,7 +12,8 @@ const initialState = {
   is_listing: true,
   loadingExportButton: false,
   suppliers: [],
-  source_type: ''
+  source_type: 'Amazon',
+  dimension_loading: false
 };
 
 const reducer = (state = initialState, action) => {
@@ -56,6 +57,21 @@ const reducer = (state = initialState, action) => {
         fetching: true
       }
     }
+
+    case 'EDIT_DIMENSIONS_REQUEST': {
+      return {
+        ...state,
+        dimension_loading: true
+      }
+    }
+    case 'EDIT_DIMENSIONS_FAILED':
+    case 'EDIT_DIMENSIONS_SUCCESS': {
+      return {
+        ...state,
+        dimension_loading: false
+      }
+    }
+
     case 'GET_LIST_MATCHES_SUCCESSFULL': {
       return {
         ...state,
@@ -70,7 +86,7 @@ const reducer = (state = initialState, action) => {
     case 'GET_REMOVAL_SUGGESTIONS_FAILED':
     case 'GET_REMOVAL_SUGGESTIONS_SUCCESS':
     case 'DROPSHIPPING_VERIFICATION_SUCCESS':
-    case 'DROPSHIPPING_VERIFICATION_FAILED':{
+    case 'DROPSHIPPING_VERIFICATION_FAILED': {
       return {
         ...state,
         fetching: false,

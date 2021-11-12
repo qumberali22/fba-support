@@ -30,8 +30,8 @@ class LabelModal extends React.Component {
     if (this.props.isLabelModalVisible !== prevProps.isLabelModalVisible && this.props.isLabelModalVisible) {
       const { orderItems } = activeFulfillment;
       if (orderItems.length === 1) {
-        const { sku } = orderItems[0];
-        fetchDimensions(sku).then(({ payload }) => {
+        const { sku, userId } = orderItems[0];
+        fetchDimensions(sku, userId).then(({ payload }) => {
           const { success, dimensions } = payload;
           if (success) {
             this.setState({ localDimensions: dimensions, haveDimensions: true});
@@ -49,8 +49,8 @@ class LabelModal extends React.Component {
     const { orderItems } = activeFulfillment;
     const { localDimensions, haveDimensions } = this.state;
     if (!isEqual(localDimensions, dimensions) && orderItems.length === 1 && haveDimensions) {
-      const { sku } = orderItems[0];
-      updateDimensions({ ...localDimensions, sku });
+      const { sku, userId } = orderItems[0];
+      updateDimensions({ ...localDimensions, sku, userId });
     }
     fetchShippingRates({ ...activeFulfillment, ...localDimensions });
   }
@@ -94,6 +94,7 @@ class LabelModal extends React.Component {
   showDimensions = () => {
     const { localDimensions, haveDimensions } = this.state;
     const { fetching } = this.props;
+    const { item_length, item_width, item_height, item_weight } = localDimensions;
     return (
       <Spin style={{ height: '100%' }} tip="Loading ..." spinning={fetching}>
         <div>
@@ -107,7 +108,7 @@ class LabelModal extends React.Component {
                   rules={[{ required: true }]}
                   style={{ width: '65px', marginBottom: '0px' }}
                 >
-                  <InputNumber value={localDimensions.item_length} onChange={(value) => this.handleDimentionsChange('item_length', 'length_unit', value, 'mm')} />
+                  <InputNumber value={ item_length > 0 ? item_length : '' } onChange={(value) => this.handleDimentionsChange('item_length', 'length_unit', value, 'mm')} />
                 </Form.Item>
               </div>
               <div style={{ display: 'flex', marginRight: '35px' }}>
@@ -117,7 +118,7 @@ class LabelModal extends React.Component {
                   rules={[{ required: true }]}
                   style={{ width: '65px', marginBottom: '0px' }}
                 >
-                  <InputNumber value={localDimensions.item_width} onChange={(value) => this.handleDimentionsChange('item_width', 'width_unit', value, 'mm')} />
+                  <InputNumber value={ item_width > 0 ? item_width : '' } onChange={(value) => this.handleDimentionsChange('item_width', 'width_unit', value, 'mm')} />
                 </Form.Item>
               </div>
               <div style={{ display: 'flex', marginRight: '35px' }}>
@@ -127,7 +128,7 @@ class LabelModal extends React.Component {
                   rules={[{ required: true }]}
                   style={{ width: '65px', marginBottom: '0px' }}
                 >
-                  <InputNumber value={localDimensions.item_height} onChange={(value) => this.handleDimentionsChange('item_height', 'height_unit', value, 'mm')} />
+                  <InputNumber value={ item_height > 0 ? item_height : ''} onChange={(value) => this.handleDimentionsChange('item_height', 'height_unit', value, 'mm')} />
                 </Form.Item>
               </div>
             </Form.Item>
@@ -138,7 +139,7 @@ class LabelModal extends React.Component {
                   rules={[{ required: true }]}
                   style={{ display: 'inline-block', width: '60px' }}
                 >
-                  <InputNumber value={localDimensions.item_weight} onChange={(value) => this.handleDimentionsChange('item_weight', 'weight_unit', value, 'g')} />
+                  <InputNumber value={ item_weight > 0 ? item_weight : ''} onChange={(value) => this.handleDimentionsChange('item_weight', 'weight_unit', value, 'g')} />
                 </Form.Item>
               </div>
             </Form.Item>
@@ -182,20 +183,21 @@ class LabelModal extends React.Component {
           loading={ratesLoading}
           itemLayout='horizontal'
         >
-          {selectedRate &&
+          { rateList && rateList.length ?
             <List.Item >
               <List.Item.Meta
                 title={`${CARRIERS[selectedRate.carrier]} (${SERVICES[selectedRate.serviceType]})`}
               />
               <div>${selectedRate.rate}</div>
             </List.Item>
+            : ""
           }
         </List>
         <Divider style={{ margin: '15px 0' }} />
         <h4>Ship Date</h4>
         <DatePicker defaultValue={moment()} format='YYYY/MM/DD' disabled={ratesLoading} onChange={(selectedDate) => { this.setState({ selectedDate: moment(selectedDate).format("YYYY/MM/DD") }) }} />
         <Divider style={{ margin: '15px 0' }} />
-        <Button icon='save' size='large' htmlType='submit' onClick={this.handleOk} disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
+        <Button icon='save' size='large' htmlType='submit' onClick={() => rateList && rateList.length ? this.handleOk() : "" } disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
       </div>
 
     )

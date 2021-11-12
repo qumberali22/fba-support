@@ -23,6 +23,22 @@
 
       gtag('config', 'AW-935748330');
     </script>
+    <!-- =============== AG-GRID FIX SCROLL-BARS ===============-->
+    <style>
+      .ag-body-viewport {
+        overflow-x: scroll !important;
+      }
+      ::-webkit-scrollbar {
+        -webkit-appearance: none;
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        border-radius: 4px;
+        background-color: rgba(0,0,0,.5);
+        box-shadow: 0 0 1px rgba(255,255,255,.5);
+      }
+    </style>
     <!-- =============== VENDOR STYLES ===============-->
     <%= stylesheet_link_tag 'base' %>
     <!-- =============== VIEW VENDOR STYLES ===============-->

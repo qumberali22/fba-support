@@ -375,6 +375,9 @@ class Grid extends React.Component {
     if (productIdentifier == 'UPC') {
       this.setState({ upcSelected: true })
     }
+    else {
+      this.setState({ upcSelected: false, is_walmart_processing_required: false })
+    }
     this.setState({ productIdentifier });
   }
   getFields() {
@@ -543,14 +546,16 @@ class Grid extends React.Component {
                 initialValue: false
               })(
                 <Group >
-                  <Switch
-                    checked={this.state.is_walmart_processing_required}
-                    checkedChildren="Walmart"
-                    unCheckedChildren="Walmart"
-                    style={{ marginRight: '1rem' }}
-                    disabled={!this.state.upcSelected}
-                    onChange={(checkedValue) => this.setState({ is_walmart_processing_required: checkedValue })}
-                  />
+                  <Tooltip title={!this.state.upcSelected && 'Please select UPC from "Search by" to enable'}>
+                    <Switch
+                      checked={this.state.is_walmart_processing_required}
+                      checkedChildren="Walmart"
+                      unCheckedChildren="Walmart"
+                      style={{ marginRight: '1rem' }}
+                      disabled={!this.state.upcSelected}
+                      onChange={(checkedValue) => this.setState({ is_walmart_processing_required: checkedValue })}
+                    />
+                  </Tooltip>
                   <Switch
                     checkedChildren="Amazon"
                     unCheckedChildren="Amazon"
@@ -560,11 +565,11 @@ class Grid extends React.Component {
                   />
                 </Group>
 
-                // <Switch  disabled= {!this.state.upcSelected} onChange={this.walmartProcessingRequired}/>
+                // <Switch disabled={!this.state.upcSelected} onChange={this.walmartProcessingRequired} />
               )
             }
           </Form.Item>
-        </Col>
+        </Col >
         <Col key='9' span={12}>
           <Form.Item labelCol={{ lg: { span: 10 }, md: { span: 8 } }} style={{ marginBottom: '-1px', }} label='Product Description '>
             {getFieldDecorator(`descriptionField`, {
@@ -581,7 +586,7 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-      </Row>
+      </Row >
     );
     return children;
   }
@@ -760,7 +765,7 @@ class Grid extends React.Component {
         this.setState({ fileUploading: false, });
         this.clearFieldsAndFileData();
         saveFileNameAndVendorId(fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required).then(() => {
-          this.setState({ is_amazon_processing_required: false, is_walmart_processing_required: false })
+          this.setState({ is_amazon_processing_required: false, is_walmart_processing_required: false, upcSelected: false })
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles, 30000);
             this.setState({ intervalId });
@@ -847,7 +852,9 @@ class Grid extends React.Component {
       fieldsToMap: [],
       mappedFields: {},
       data: null,
-      fileUploading: false
+      fileUploading: false,
+      is_walmart_processing_required: false,
+      upcSelected: false
     });
 
   }
@@ -1140,7 +1147,7 @@ class Grid extends React.Component {
               <p style={{ marginTop: '-25px' }} className="ant-upload-text">Drag CSV file to upload or click here</p>
               <p className="ant-upload-hint">
                 Only CSV and Tab-Separated files are supported
-                </p>
+              </p>
             </Dragger>
           </div>
           <div style={{ height: '100%', width: '65%', float: 'right', border: '1px solid', borderRadius: 10 }}>
@@ -1152,7 +1159,7 @@ class Grid extends React.Component {
                   <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined && (is_amazon_processing_required || is_walmart_processing_required)) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit">
                     {/* <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined    ) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit"> */}
                     Finish Uploading
-                    </Button>
+                  </Button>
                 </Col>
               </Row>
             </Form>

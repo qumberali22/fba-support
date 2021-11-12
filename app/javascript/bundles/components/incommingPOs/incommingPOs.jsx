@@ -115,7 +115,7 @@ class IncommingPosComponent extends Component {
       cellRenderer: ({ value }) => (value || 'N/A')
     },
     {
-      headerName: 'Expected Deleivery Date',
+      headerName: 'Expected Delivery Date',
       field: 'expected_delivery_at',
       width: 150,
       cellRenderer: ({ value }) => value ? moment(value).format('LL') : 'N/A'

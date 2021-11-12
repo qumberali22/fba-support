@@ -1,25 +1,43 @@
 <hr>
 <h2 class="text-center">Download Links</h2>
 <div class="clear20"></div>
-<% if @transport_plan.small_package_and_partnered? or @transport_plan.truck_and_partnered? %>
-  <div class="col-md-4">
-    <span>BOX LABELS</span>
-    <%= link_to "<i class='fa fa-archive'></i> Download Box Labels".html_safe, print_box_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
-  </div>
-<% end %>
+<div class="row">
+  <div class="col-md-12">
+    <% if @transport_plan.small_package_and_partnered? or @transport_plan.truck_and_partnered? %>
+      <%= form_for("", url: print_box_labels_transport_plans_path(@transport_plan.id), method: :get) do |f| %>
+        <div class="col-md-3" style="width: 10%">
+          <span>BOX LABELS</span>
+          <%= hidden_field_tag "id", "#{@transport_plan.id}" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.select :page_type, options_for_select(TransportContent::PAGE_TYPES, "PackageLabel_Thermal"), {}, class: "form-control required package-dimension-unit", required: true %>
+        </div>
 
-<% if @transport_plan.truck_and_partnered? %>
-  <div class="col-md-4">
-    <span>PALLETE LABELS</span>
-    <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+        <div class="actions col-md-2">
+          <%= f.submit "Download Box Lables", class: "btn btn-success btn-md", data: { disable_with: false } %>
+        </div>
+      <% end %>
+    <% end %>
   </div>
-<% end %>
-<% if @transport_plan.bill_of_lading_enabled %>
-  <div class="col-md-4">
-    <span>BILL OF LADING</span>
-    <%= link_to "<i class='fa fa-tags'></i> Download Bill of Lading".html_safe, print_bill_of_lading_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+
+  <div class="col-md-4" style="margin-top:10px">
+    <% if @transport_plan.truck_and_partnered? || true %>
+      <div>
+        <span>PALLETE LABELS</span>
+        <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+      </div>
+    <% end %>
   </div>
-<% end %>
+
+  <div class="col-md-6" style="margin-top:10px">
+    <% if @transport_plan.bill_of_lading_enabled || true %>
+      <div>
+        <span>BILL OF LADING</span>
+        <%= link_to "<i class='fa fa-tags'></i> Download Bill of Lading".html_safe, print_bill_of_lading_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+      </div>
+    <% end %>
+  </div>
+<div>
 <div class="clear20"></div>
 <hr>
 
