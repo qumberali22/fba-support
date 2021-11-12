@@ -30,7 +30,8 @@ export const ORDER_ITEM_STATES = {
   MISSING_PURCHASING_ACCOUNT: 28, //purchasing account is blocked/not-available
   MULTIPLE_QUANTITY: 29, // multiple quantity found
   ERROR_IN_MATCH_VERIFICATION: 30, //some error occured in verification
-  ALREADY_FULFILLED: 31, //order is already fulfilled
+  ALREADY_FULFILLED: 31, //order is already fulfilled,
+  ORDER_STATUS_NOT_ACKNOWLEDGED : 32 //order status is not acknowledged
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -65,7 +66,8 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   28: "Purchasing account is blocked/not-available",
   29: "Multiple quantity found",
   30: "Some error occured in verification",
-  31: "Order already fulfilled"
+  31: "Order already fulfilled",
+  32: "Order status is not acknowledged"
 };
 
 export const CARRIERS = {
