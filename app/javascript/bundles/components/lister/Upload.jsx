@@ -355,10 +355,10 @@ class UploadForm extends React.Component {
           cellRenderer: ({ value, data }) => {
             const { fetch_dimension } = data || {}
             const { length_unit } = fetch_dimension || {}
-            if (value || value == 0) {
+            if (value) {
               return `${value}${length_unit}`
             }
-            return '0mm'
+            return ''
           }
         },
         {
@@ -371,7 +371,7 @@ class UploadForm extends React.Component {
             if (value) {
               return `${value}${width_unit}`
             }
-            return '0mm'
+            return ''
           },
         },
         {
@@ -384,7 +384,7 @@ class UploadForm extends React.Component {
             if (value) {
               return `${value}${height_unit}`
             }
-            return '0mm'
+            return ''
           }
         },
         {
@@ -397,7 +397,7 @@ class UploadForm extends React.Component {
             if (value) {
               return `${value}${weight_unit}`
             }
-            return '0g'
+            return ''
           },
         }
       ]
