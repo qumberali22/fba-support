@@ -10,11 +10,11 @@ const ApproveMatching = (props) => {
   let gridApi
   let columnApi;
 
-  const { pagination, total, statuses, fetching, approve_matches, getDataForApproveMatches, setPageNum, setPerPage, setStatus, changeStatusMatches, setKeywordFilter } = props || {};
-
+  const { pagination, total, statuses, fetching, approve_matches, getDataForApproveMatches, setPageNum, setPerPage, setStatus, changeStatusMatches, setKeywordFilter, getApprovedMatchesCount, approved_matches_count } = props || {};
 
   useEffect(() => {
-    getDataForApproveMatches()
+    getDataForApproveMatches();
+    getApprovedMatchesCount();
   }, [])
 
   const gridReady = (params) => {
@@ -134,7 +134,7 @@ const ApproveMatching = (props) => {
                   size="small"
                 >
                   Approve
-              </Button>
+                </Button>
               </Tooltip>
               <Tooltip title="Disapprove">
                 <Button
@@ -145,7 +145,7 @@ const ApproveMatching = (props) => {
                   onClick={() => makeApproveHandler({ id, is_approved: 'DISAPPROVED_BY_USER' })}
                 >
                   DisApprove
-              </Button>
+                </Button>
               </Tooltip>
             </Group> : status == 'DISAPPROVED_BY_USER' ?
               <Group>
@@ -209,6 +209,11 @@ const ApproveMatching = (props) => {
       <PageHeader
         title="Approve Matches"
         style={{ height: '54px' }}
+        extra={
+          <div style={{ backgroundColor: '#1890ff', padding: '3px 20px', color: 'white', borderRadius: 8 }}>
+            <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches Approved In Last 24 Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
+          </div>
+        }
       />
 
       <div style={{ height: 'calc(100% - 75px)', padding: '0 0.2rem' }}>

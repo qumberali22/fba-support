@@ -24,6 +24,7 @@ const inittialState = {
   applied_status: 'PENDING',
   approve_matches: [],
   total: 0,
+  approved_matches_count: 0
 };
 
 
@@ -62,7 +63,8 @@ const appproveMatchesReducer = (state = inittialState, action) => {
     }
 
     case 'SET_STATUS':
-    case 'SET_KEYWORD_FILTER': {
+    case 'SET_KEYWORD_FILTER': 
+    case 'GET_APPROVED_MATCHES_COUNT_SUCCESS': {
       return {
         ...state,
         ...action.payload
