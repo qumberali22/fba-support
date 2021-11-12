@@ -65,7 +65,6 @@ export const uploadListingSKUs = (obj) => (dispatch) => {
       ...obj
     }
   }).then(({ data }) => {
-    console.log(data);
     dispatch({ type: 'UPLOAD_LISTING_SKU_SUCCESS' });
   }).catch((error) => {
     const { response } = error;
