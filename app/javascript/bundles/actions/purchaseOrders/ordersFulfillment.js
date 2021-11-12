@@ -150,7 +150,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       insuranceOptions: null,
       internationalOptions: null,
       advancedOptions: null,
-      testLabel: true
+      testLabel: false
     };
   } else {
     requestData = {
