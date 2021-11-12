@@ -211,7 +211,7 @@ const ApproveMatching = (props) => {
         style={{ height: '54px' }}
         extra={
           <div style={{ backgroundColor: '#1890ff', padding: '3px 20px', color: 'white', borderRadius: 8 }}>
-            <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches approved by user in 24-Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
+            <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches Approved In Last 24 Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
           </div>
         }
       />
