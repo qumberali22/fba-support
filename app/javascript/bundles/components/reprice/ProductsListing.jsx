@@ -536,8 +536,10 @@ class Products extends React.Component {
         const { minMaxPricing } = currentProductStrategy || {}
         const { profitType } = minMaxPricing || {}
 
-        if (profitType && profitType != 'manualPricing') {
-          tooltip = 'Please attach Min, Max and Strategy to Enable Repricer.'
+        if (!strategyId) {
+          tooltip = "Please Attach Strategy to enable Repricer."
+        } else if (profitType && profitType == 'manualPricing') {
+          tooltip = 'Please attach Min, Max to Enable Repricer.'
         } else {
           if (!costPrice && !bundleQuantity) {
             tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price and Bundle Quantiy."
@@ -752,7 +754,8 @@ class Products extends React.Component {
                   <Select
                     key='strategy'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '145px', padding: '0px 3px' }}
+                    // style={{ width: '145px', padding: '0px 3px' }}
+                    style={{ width: '195px', padding: '0px 3px' }}
                     placeholder='Select Strategy'
                     bordered={false}
                     allowClear={true}
