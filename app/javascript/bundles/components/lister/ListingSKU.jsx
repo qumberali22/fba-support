@@ -21,7 +21,9 @@ const ListingSKU = ({ form, getSuppliers, suppliersList, getEmailsList, emailsLi
   const upload_listing_SKUs = () => {
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        uploadListingSKUs(values);
+        uploadListingSKUs(values).then(() => {
+          resetFields();
+        });
       }
     })
   };
