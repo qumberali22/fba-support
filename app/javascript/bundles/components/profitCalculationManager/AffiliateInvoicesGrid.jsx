@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message, Popover } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message, Popover, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { MonthPicker } = DatePicker;
@@ -35,7 +35,8 @@ class Grid extends React.Component {
   state = {
     exportMonth: moment().subtract(1, 'month').format('MMMM'),
     exportYear: moment().subtract(1, 'month').year(),
-    invoice_type_arr: ['Amazon', 'Walmart']
+    invoice_type_arr: ['Amazon', 'Walmart'],
+    fileList: []
   }
   componentDidMount() {
     const { getUsers, currentUser, setMonthFilter, setYearFilter, setAffiliateManagerId } = this.props;
@@ -450,11 +451,23 @@ class Grid extends React.Component {
     return 'Export All Invoices';
   }
 
+  handleFileChange = ({ fileList }) => {
+    console.log({ fileList });
+    const index = fileList.length - 1;
+    const currentFile = fileList[index];
+
+    if (currentFile && currentFile.originFileObj) {
+      const file = currentFile.originFileObj;
+      const imageUrl = URL.createObjectURL(file);
+      console.log(imageUrl);
+    }
+  }
+
   render() {
     const { affiliateInvoices, regeneratePreviousMonthInvoices, setRegenerateInvoiceType } = this.props;
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
-    const { invoice_type_arr } = this.state;
+    const { invoice_type_arr, fileList } = this.state;
 
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
@@ -483,6 +496,23 @@ class Grid extends React.Component {
           title='Invoices'
           extra={
             <div style={{ marginRight: '-13px' }}>
+              <Upload
+                listType='picture'
+                accept='image/*'
+                className="upload-list-inline"
+                fileList={fileList}
+                onChange={this.handleFileChange}
+                beforeUpload={() => (false)}
+                showUploadList={false}
+                maxCount={1}
+                multiple={false}
+              >
+                <Tooltip key='3' title='Upload Logo for PDF:'>
+                  <Button style={{ marginRight: 5 }}>
+                    <Icon type="upload" /> Upload Image
+                  </Button>
+                </Tooltip>
+              </Upload>
               {this.showAffiliateManagerDropdown()}
               <Tooltip key='2' title='Select User:'>
                 <Select
