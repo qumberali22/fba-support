@@ -158,7 +158,9 @@ class Api::V2::UsersController < ActionController::API
 
   def user_params
     params.require(:user).permit(
-      :is_walmart_plus_account
+      :is_walmart_plus_account,
+      :columns_not_required_for_amazon_file,
+      :columns_not_required_for_walmart_file
     )
   end
 end
