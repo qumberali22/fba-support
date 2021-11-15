@@ -1,40 +1,93 @@
 const initialState = {
+  requestingSKUs: false,
+  fetchingSKUs: false,
   fetching: false,
   suppliersList: [],
-  emailsList: []
+  emailsList: [],
+  listingSKUsData: [],
+  pagination: {
+    page_num: 1,
+    per_page: 25
+  },
+  total: 0,
 };
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
-    case 'GETTING_SUPPLIERS_SUCCESS':
-    case 'GETTING_SUPPLIERS_FAILED': {
-      return {
-        ...state,
-        ...action.payload
-      }
-    }
-    case 'GET_EMAILS_LIST_REQUEST':
-    case 'UPLOAD_LISTING_SKU_REQUEST': {
+    case 'GETTING_SUPPLIERS_REQUEST':
+    case 'GET_EMAILS_LIST_REQUEST': {
       return {
         ...state,
         fetching: true
       }
     }
-    case 'GET_EMAILS_LIST_FAILED':
-    case 'UPLOAD_LISTING_SKU_SUCCESS':
-    case 'UPLOAD_LISTING_SKU_FAILED': {
+    case 'GETTING_SUPPLIERS_SUCCESS':
+    case 'GET_EMAILS_LIST_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      }
+    }
+    case 'GETTING_SUPPLIERS_FAILED':
+    case 'GET_EMAILS_LIST_FAILED': {
       return {
         ...state,
         fetching: false
       }
     }
-    case 'GET_EMAILS_LIST_SUCCESS': {
+    case 'UPLOAD_LISTING_SKU_REQUEST': {
       return {
         ...state,
-        fetching: false,
+        requestingSKUs: true
+      }
+    }
+    case 'UPLOAD_LISTING_SKU_SUCCESS':
+    case 'UPLOAD_LISTING_SKU_FAILED': {
+      return {
+        ...state,
+        requestingSKUs: false
+      }
+    }
+    case 'GET_LISTER_SKUS_DATA_REQUEST': {
+      return {
+        ...state,
+        fetchingSKUs: true
+      }
+    }
+    case 'GET_LISTER_SKUS_DATA_FAILED': {
+      return {
+        ...state,
+        fetchingSKUs: false
+      }
+    }
+    case 'GET_LISTER_SKUS_DATA_SUCCESS': {
+      return {
+        ...state,
+        fetchingSKUs: false,
         ...action.payload
       }
     }
+    
+    case 'SET_PAGE_NUMBER': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+    case 'SET_PER_PAGE': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
+    }
+
     default:
       return state;
   }
