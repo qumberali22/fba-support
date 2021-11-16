@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
-import { Drawer, Tabs, PageHeader, Button, Tooltip } from 'antd'
+import { Drawer, PageHeader, Button, Spin } from 'antd'
 import AmazonListFile from './AmazonList';
 import WalmartFile from './WalmartCheckList';
 
 const SelectList = (props) => {
-  const { openListDrawer, close, setExtractedValues, saveUserSetting, startProcess } = props || {}
+  const {
+    openListDrawer,
+    close,
+    setExtractedValues,
+    saveUserSetting,
+    startProcess,
+    savingUserSetting,
+    is_amazon_processing_required,
+    is_walmart_processing_required
+  } = props || {}
   const [unCheckedAmazonElements, setUnCheckedAmazonElements] = useState([]);
   const [unCheckedWalmartElements, setUnCheckedWalmartElements] = useState([]);
 
@@ -16,14 +25,18 @@ const SelectList = (props) => {
     }
   }
 
-  const saveUserSettings = () => {
+  const saveUserSettings = (e) => {
     setExtractedValues({ walmartExtractedValues: unCheckedWalmartElements, amazonExtractedValues: unCheckedAmazonElements })
-    saveUserSetting();
+    saveUserSetting().then(() => {
+      startProcess(e)
+    })
   }
+
+
 
   return (
     <Drawer
-      title="Select Fields For File"
+      title="Select Output Fields"
       id="list_drawer"
       closable={true}
       style={{ marginTop: 55 }}
@@ -34,57 +47,75 @@ const SelectList = (props) => {
       visible={openListDrawer}
       destroyOnClose={true}
     >
-      <PageHeader
-        title="Amazon Fields: "
-        style={{ marginTop: '-2.4rem', marginLeft: '-3rem' }}
-      />
-      <AmazonListFile
-        setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
-      />
-      <PageHeader
-        title="Walmart Files: "
-        style={{ marginLeft: '-3rem' }}
-      />
-      <WalmartFile
-        setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
-      />
-      <div
-        style={{ marginTop: '3.5rem', textAlign: 'end' }}
-      >
-        <Button
-          type="primary"
-          style={{ marginRight: '0.5rem' }}
+      <Spin spinning={savingUserSetting} tip="Loading ...">
+        {
+          is_amazon_processing_required && is_walmart_processing_required ? (
+            <div>
+              <PageHeader
+                title="Amazon Fields: "
+                style={{ marginTop: '-2.4rem', marginLeft: '-3rem' }}
+              />
+              <AmazonListFile
+                setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
+                {...props}
+              />
+              <PageHeader
+                title="Walmart Fields: "
+                style={{ marginLeft: '-3rem' }}
+              />
+              <WalmartFile
+                setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
+                {...props}
+              />
+
+            </div>
+          )
+            : is_walmart_processing_required ? (
+              <div>
+                <PageHeader
+                  title="Walmart Fields: "
+                  style={{ marginLeft: '-3rem' }}
+                />
+                <WalmartFile
+                  setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
+                  {...props}
+                />
+              </div>
+            ) : is_amazon_processing_required ? (
+              <div>
+                <PageHeader
+                  title="Amazon Fields: "
+                  style={{ marginTop: '-2.4rem', marginLeft: '-3rem' }}
+                />
+                <AmazonListFile
+                  setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
+                  {...props}
+                />
+              </div>
+
+            ) : null
+        }
+        <div
+          style={{ marginTop: '3.5rem', textAlign: 'end' }}
         >
-          Close
-        </Button>
-        <Tooltip title="Save File Setting">
           <Button
             type="primary"
             style={{ marginRight: '0.5rem' }}
-            onClick={saveUserSettings}
+            onClick={close}
           >
-            Save
+            Close
           </Button>
-        </Tooltip>
 
-        <Button
-          type="primary"
-          style={{ marginRight: '5rem' }}
-          onClick={(event) => startProcess(event)}
-        >
-          Start Processing
-        </Button>
-      </div>
-
-
-      {/* <Tabs defaultActiveKey={"amazon"} style={{ marginTop: "-2.5rem", height: '100%' }} >
-        <TabPane tab="Amazon" key="amazon" style={{ height: '100%' }} className="amazon_listing">
-          <AmazonListFile {...props} />
-        </TabPane>
-        <TabPane tab="Walmart" key="walmart" style={{ height: '100%' }} className="walmart_listing">
-          <WalmartFile {...props} />
-        </TabPane>
-      </Tabs> */}
+          <Button
+            type="primary"
+            style={{ marginRight: '5rem' }}
+            disabled={!is_amazon_processing_required && !is_walmart_processing_required}
+            onClick={(e) => saveUserSettings(e)}
+          >
+            Save and Start Processing
+          </Button>
+        </div>
+      </Spin>
     </Drawer>
   )
 }

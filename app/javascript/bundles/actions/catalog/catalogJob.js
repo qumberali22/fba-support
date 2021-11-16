@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
-
-const warPandeWch = console.log.bind(console, "Catalog Jobs Actions: ")
+import { amazonCheckList } from '../../constants/amazonCheckList'
+import { walamartCheckList } from '../../constants/walmartCheckList'
 
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
@@ -224,6 +224,8 @@ export const saveUserSetting = () => (dispatch, getState) => {
   user["columns_not_required_for_amazon_file"] = amazon_keys;
   user["columns_not_required_for_walmart_file"] = walmart_keys
 
+  dispatch({ type: 'SAVE_USER_SETTING_REQUETS' })
+
   return axios({
     method: 'put',
     url: `/api/v2/users/${id}`,
@@ -231,7 +233,18 @@ export const saveUserSetting = () => (dispatch, getState) => {
       user
     }
   }).then(({ data }) => {
-    warPandeWch({ data })
+    const { status, message, user } = data || {};
+    if (status) {
+      return dispatch({ type: 'SAVE_USER_SETTING_SUCCESS', payload: { user } })
+    } else {
+      notification.error({
+        message: 'UPDATE USER',
+        description: message || 'Failed to Update',
+        top: 65
+      })
+
+      return dispatch({ type: 'SAVE_USER_SETTING_FAILED' })
+    }
   }).catch((error) => {
 
     const { response } = error;
@@ -240,12 +253,61 @@ export const saveUserSetting = () => (dispatch, getState) => {
 
     notification.error({
       message: 'UPDATE USER',
-      description: message || error.message || 'Failed to Upload',
+      description: message || error.message || 'Failed to Update',
       top: 65
     })
 
+    return dispatch({ type: 'SAVE_USER_SETTING_FAILED' })
   })
+}
 
+export const getUserSettingForFile = () => (dispatch) => {
+  dispatch({ type: 'GET_USER_SETTINGS_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/file_uploads/get_user'
+  }).then(({ data }) => {
+    const { user, success, message } = data || {};
+    if (success) {
+      const { columns_not_required_for_amazon_file, columns_not_required_for_walmart_file } = user || {}
+
+      let checkedAmazonFields = amazonCheckList.filter((item) => {
+        if (!columns_not_required_for_amazon_file?.split(',').includes(item)) {
+          return item;
+        }
+      })
+
+      let checkedWalmartFields = walamartCheckList.filter((item) => {
+        if (!columns_not_required_for_walmart_file?.split(',').includes(item)) {
+          return item;
+        }
+      })
+      dispatch({ type: 'GET_USER_SETTINGS_SUCCESS', payload: { user, checkedAmazonFields, checkedWalmartFields } })
+      return
+    } else {
+      notification.error({
+        message: 'GET USER SETTINGS',
+        description: message || 'Failed to get!',
+        top: 65
+      })
+
+      return dispatch({ type: 'GET_USER_SETTINGS_FAILED' })
+    }
+  }).catch(() => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET USER SETTINGS',
+      description: message || error.message || 'Failed to get!',
+      top: 65
+    })
+
+    return dispatch({ type: 'GET_USER_SETTINGS_FAILED' })
+
+  })
 }
 
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {

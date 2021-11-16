@@ -589,10 +589,6 @@ class Grid extends React.Component {
     return children;
   }
 
-  // walmartProcessingRequired = (checkedValue) => {
-  //   this.setState({is_walmart_processing_required: checkedValue})
-  // }
-
   validateFileProducts = (fileProducts) => {
     const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
     const validatedProducts = [];
@@ -783,7 +779,10 @@ class Grid extends React.Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    this.setState({ openListDrawer: true });
+    const { getUserSettingForFile } = this.props
+    getUserSettingForFile().then(() => {
+      this.setState({ openListDrawer: true });
+    })
   }
 
   startProcessingHandler = (e) => {
@@ -1106,16 +1105,6 @@ class Grid extends React.Component {
                   </Button>
                 </Tooltip>
               }
-              {/* <Tooltip title="Open Drawer">
-                <Button
-                  type="primary"
-                  icon="inbox"
-                  size="small"
-                  style={{width: 50, marginRight: 2}}
-                  // onClick={() => warPandeWch('Open Drawer is cliked')}
-                  onClick={this.openListDrawerHandler}
-                />
-              </Tooltip> */}
             </div>
           );
         }
@@ -1129,12 +1118,6 @@ class Grid extends React.Component {
           style={{ height: '54px', marginTop: '-10px' }}
           title='CSV Catalogs Uploader'
           extra={[
-            // <Button
-            //   type="primary"
-            //   onClick={this.openListDrawerHandler}
-            // >
-            //   Edit Files
-            // </Button>,
             <Button type='primary' icon='info-circle' style={{ marginRight: 10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
