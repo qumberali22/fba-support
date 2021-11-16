@@ -231,14 +231,15 @@ export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) =>
       purchase_order_ids: purchaseOrderItemIds
     }
   }).then(({ data }) => {
-    const { success, message } = data;
+    const { success, message, purchase_orders } = data || {};
     if (success) {
       notification.success({
         message: 'REFRESH PURCHASE ORDER ITEMS',
         description: 'PO items refreshed successfully',
         top: 65
       });
-      return dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS' });
+      dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS' });
+      return purchase_orders;
     }
     notification.warning({
       message: 'REFRESH PURCHASE ORDER ITEMS',
