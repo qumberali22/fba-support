@@ -118,8 +118,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       render json: {success: false, message: message}
       return
     end
-
-    render json: {success: true, purchase_orders: purchase_orders}
+    render json: {success: true, purchase_orders: purchase_orders.reload}
   end
 
   def check_purchase_order
