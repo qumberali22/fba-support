@@ -1538,7 +1538,23 @@ class Grid extends React.Component {
     const purchaseOrderItemIds = selectedItems.map(({ poItem }) => poItem.id);
     if (purchaseOrderItemIds && purchaseOrderItemIds.length) {
       const { refreshPurchaseOrderItems } = this.props;
-      refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
+      refreshPurchaseOrderItems(purchaseOrderItemIds).then((purchase_orders) => {
+        let updatedData = [];
+        const selectedNodes = this.gridApi.getSelectedNodes();
+
+        purchase_orders?.forEach((item) => {
+          selectedNodes?.map((row) => {
+            if (item.id === row.data.id) {
+              row.data = item;
+              updatedData.push(row);
+            }
+          })
+        })
+
+        this.gridApi.redrawRows({
+          rowNodes: updatedData
+        });
+
         const { isDrawerVisibleForStoragePO } = this.props;
         if (isDrawerVisibleForStoragePO) {
           this.setState({
