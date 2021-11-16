@@ -480,19 +480,19 @@ class Grid extends React.Component {
       headerName: 'Restock',
       children: [{
         headerName: 'Unit Sold(90 Days)',
-        field: 'seller_sku.sold_units',
+        field: 'sold_units',
         width: 140
       }, {
         headerName: 'In Stock Days',
-        field: 'seller_sku.days_of_sale',
+        field: 'days_of_sale',
         width: 130
       }, {
         headerName: 'Available Units',
-        field: 'seller_sku.fulfillable_quantity',
+        field: 'fulfillable_quantity',
         width: 130
       }, {
         headerName: 'Sale Velocity',
-        field: 'seller_sku.sales_velocity_for',
+        field: 'sales_velocity_for',
         width: 130
       }, {
         headerName: 'Suggested Order(Singles)',
