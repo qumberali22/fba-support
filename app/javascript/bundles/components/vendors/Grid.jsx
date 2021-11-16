@@ -74,7 +74,7 @@ class Grid extends React.Component {
       sortable: true
     },
     {
-      headerName: "Category",
+      headerName: "User Category",
       field: "vendor_category_id",
       width: 150,
       filter: false,
@@ -89,10 +89,30 @@ class Grid extends React.Component {
       },
     },
     {
+      headerName: "Amazon Category",
+      field: "amazon_category",
+      width: 150,
+      filter: false,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
       headerName: "Lead Time",
-      field: "leadtime",
-      width: 100,
-      filter: false
+      width: 160,
+      filter: false,
+      children: [
+        {
+          headerName: 'Min',
+          field: "leadtime_min",
+          width: 80,
+          cellRenderer: ({ value }) => value || 'N/A'
+        },
+        {
+          headerName: 'Max',
+          field: "leadtime_max",
+          width: 80,
+          cellRenderer: ({ value }) => value || 'N/A'
+        },
+      ]
     },
     {
       headerName: "Phone NO.",
@@ -133,6 +153,13 @@ class Grid extends React.Component {
         let { value } = params;
         return (value || 'N/A');
       },
+    },
+    {
+      headerName: "Vendor Note",
+      field: "vendor_note",
+      width: 220,
+      filter: false,
+      cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'Default Address',
@@ -201,20 +228,20 @@ class Grid extends React.Component {
           <div>
             <Tooltip title='Edit Vendor'>
               <Button
-                style={{ width:35, marginRight: '5px' }}
+                style={{ width: 35, marginRight: '5px' }}
                 size='small'
                 onClick={() => this.showVendorCreateOrUpdateDrawer(id)}
-                >
-                <Icon type='edit'/>
+              >
+                <Icon type='edit' />
               </Button>
             </Tooltip>
             <Tooltip title='Delete Vendor'>
               <Button
-                style={{ width:35 }}
+                style={{ width: 35 }}
                 size='small'
                 onClick={() => this.showVendorDeleteConfirm(id)}
-                >
-                <Icon type='delete'/>
+              >
+                <Icon type='delete' />
               </Button>
             </Tooltip>
           </div>
@@ -356,8 +383,8 @@ class Grid extends React.Component {
       <Drawer
         title={selectedVendor ? `Edit Vendor -> ${vendorObj.name}` : 'Create Vendor'}
         width='85%'
-        bodyStyle={{height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5', margin: '-15px'}}
-        style={{ marginTop:'55px' }}
+        bodyStyle={{ height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5', margin: '-15px' }}
+        style={{ marginTop: '55px' }}
         placement='right'
         closable={true}
         mask={false}
@@ -365,14 +392,14 @@ class Grid extends React.Component {
         maskClosable={false}
         destroyOnClose={true}
         visible={isDrawerVisible}>
-          <UpdateVendor
-            selectedVendor={vendorObj}
-            clearLocalState={this.clearLocalState}
-            {...this.props}
-          />
+        <UpdateVendor
+          selectedVendor={vendorObj}
+          clearLocalState={this.clearLocalState}
+          {...this.props}
+        />
       </Drawer>
     )
-  } 
+  }
   onStatusChange = value => {
     const {
       setPageNumber,
@@ -397,16 +424,16 @@ class Grid extends React.Component {
           title="Vendors"
           extra={[
             <Select
-                key='account_status'
-                style={{ width: '200px', marginRight: 10 }}
-                onChange={(key) => this.onStatusChange(key)}
-                allowClear
-                placeholder='Select account status'>
-                <Option key="Lead Prospect" value="Lead Prospect">Lead Prospect</Option>
-                <Option key="Application sent" value="Application sent">Application sent</Option>
-                <Option key="Account open" value="Account open">Account open</Option>
-                <Option key="Account Closed" value="Account Closed">Account Closed</Option>
-                <Option key="Account inactive" value="Account inactive">Account inactive</Option>
+              key='account_status'
+              style={{ width: '200px', marginRight: 10 }}
+              onChange={(key) => this.onStatusChange(key)}
+              allowClear
+              placeholder='Select account status'>
+              <Option key="Lead Prospect" value="Lead Prospect">Lead Prospect</Option>
+              <Option key="Application sent" value="Application sent">Application sent</Option>
+              <Option key="Account open" value="Account open">Account open</Option>
+              <Option key="Account Closed" value="Account Closed">Account Closed</Option>
+              <Option key="Account inactive" value="Account inactive">Account inactive</Option>
             </Select>,
             <Input
               key="1"
@@ -419,13 +446,13 @@ class Grid extends React.Component {
               type="primary"
               icon="plus-circle"
               onClick={() => this.showVendorCreateOrUpdateDrawer(null)}
-              >
-                New Vendor
+            >
+              New Vendor
             </Button>
           ]}
         />
         <Spin tip="Loading..." spinning={fetching} style={{ height: "100%" }}>
-         <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
