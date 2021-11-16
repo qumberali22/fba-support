@@ -1537,22 +1537,20 @@ class Grid extends React.Component {
     const { selectedItems, clearSelectedItems } = this.props;
     const purchaseOrderItemIds = selectedItems.map(({ poItem }) => poItem.id);
     if (purchaseOrderItemIds && purchaseOrderItemIds.length) {
-      const { refreshPurchaseOrderItems, getPurchaseOrderDetails } = this.props;
+      const { refreshPurchaseOrderItems } = this.props;
       refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
-        getPurchaseOrderDetails(false).then(() => {
-          const { isDrawerVisibleForStoragePO } = this.props;
-          if (isDrawerVisibleForStoragePO) {
-            this.setState({
-              isDrawerVisibleForStoragePO: false,
-              showDownloadPDFButton: false
-            })
-            this.gridApi.deselectAll();
-          }
-          else {
-            this.clearLocalState();
-          }
-          clearSelectedItems();
-        });
+        const { isDrawerVisibleForStoragePO } = this.props;
+        if (isDrawerVisibleForStoragePO) {
+          this.setState({
+            isDrawerVisibleForStoragePO: false,
+            showDownloadPDFButton: false
+          })
+          this.gridApi.deselectAll();
+        }
+        else {
+          this.clearLocalState();
+        }
+        clearSelectedItems();
       });
     } else {
       notification.warning({
