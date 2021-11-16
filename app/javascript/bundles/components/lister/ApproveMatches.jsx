@@ -10,7 +10,7 @@ const ApproveMatching = (props) => {
   let gridApi
   let columnApi;
 
-  const { pagination, total, statuses, fetching, approve_matches, getDataForApproveMatches, setPageNum, setPerPage, setStatus, changeStatusMatches, setKeywordFilter, getApprovedMatchesCount, approved_matches_count } = props || {};
+  const { pagination, total, statuses, fetching, fetchingApprovedCount, approve_matches, getDataForApproveMatches, setPageNum, setPerPage, setStatus, changeStatusMatches, setKeywordFilter, getApprovedMatchesCount, approved_matches_count } = props || {};
 
   useEffect(() => {
     getDataForApproveMatches();
@@ -174,7 +174,8 @@ const ApproveMatching = (props) => {
       title: is_approved == 'APPROVED_BY_USER' ? 'Are You Sure You want to Approve this match' : 'Are You Sure You want to Disapprove this match',
       onOk() {
         changeStatusMatches({ match_id: id, is_approved }).then(() => {
-          getDataForApproveMatches()
+          getDataForApproveMatches();
+          is_approved == 'APPROVED_BY_USER' && getApprovedMatchesCount();
         })
       },
       onCancel() {
@@ -210,9 +211,11 @@ const ApproveMatching = (props) => {
         title="Approve Matches"
         style={{ height: '54px' }}
         extra={
-          <div style={{ backgroundColor: '#1890ff', padding: '3px 20px', color: 'white', borderRadius: 8 }}>
-            <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches Approved In Last 24 Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
-          </div>
+          <Spin size='small' spinning={fetchingApprovedCount}>
+            <div style={{ backgroundColor: '#1890ff', padding: '3px 20px', color: 'white', borderRadius: 8 }}>
+              <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches Approved In Last 24 Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
+            </div>
+          </Spin>
         }
       />
 

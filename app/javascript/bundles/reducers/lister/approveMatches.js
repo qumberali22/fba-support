@@ -2,6 +2,7 @@
 
 const inittialState = {
   fetching: false,
+  fetchingApprovedCount: false,
   pagination: {
     page_num: 1,
     per_page: 25
@@ -61,10 +62,28 @@ const appproveMatchesReducer = (state = inittialState, action) => {
         }
       }
     }
+    case 'GET_APPROVED_MATCHES_COUNT_REQUEST': {
+      return {
+        ...state,
+        fetchingApprovedCount: true
+      }
+    }
+    case 'GET_APPROVED_MATCHES_COUNT_SUCCESS': {
+      return {
+        ...state,
+        fetchingApprovedCount: false,
+        ...action.payload
+      }
+    }
+    case 'GET_APPROVED_MATCHES_COUNT_FAILED': {
+      return {
+        ...state,
+        fetchingApprovedCount: false
+      }
+    }
 
     case 'SET_STATUS':
-    case 'SET_KEYWORD_FILTER': 
-    case 'GET_APPROVED_MATCHES_COUNT_SUCCESS': {
+    case 'SET_KEYWORD_FILTER': {
       return {
         ...state,
         ...action.payload
