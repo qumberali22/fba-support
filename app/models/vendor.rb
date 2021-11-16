@@ -35,7 +35,6 @@
 #  vendor_category_id        :integer
 #  inactive                  :boolean          default(FALSE)
 #  supplier_prefix           :string(255)      default("")
-#  po_refresh_at             :datetime
 #  file_as_po_name           :string(255)
 #  po_order_skus_info        :integer
 #  auto_po_order_skus_info   :integer
@@ -132,9 +131,5 @@ class Vendor < ApplicationRecord
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
     file_as_po_name || random_str
-  end
-
-  def po_refresh_needed?
-    po_refresh_at.nil? || po_refresh_at < Time.now - 30.minutes
   end
 end
