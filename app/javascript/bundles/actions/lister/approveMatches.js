@@ -83,6 +83,8 @@ export const setKeywordFilter = (keyword) => (dispatch) => {
 }
 
 export const getApprovedMatchesCount = () => (dispatch) => {
+  dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_REQUEST' });
+
   return axios({
     method: 'GET',
     url: 'https://lister.sales.support/api/get_approved_statistics'
@@ -91,7 +93,10 @@ export const getApprovedMatchesCount = () => (dispatch) => {
     if (success) {
       dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_SUCCESS', payload: { approved_matches_count: id__count } });
     }
+    else {
+      dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_FAILED' });
+    }
   }).catch((error) => {
-    console.log(error);
+    dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_FAILED' });
   });
 }
