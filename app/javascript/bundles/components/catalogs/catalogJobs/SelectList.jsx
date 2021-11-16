@@ -1,43 +1,25 @@
 import React, { useState } from 'react';
-import { Drawer, Tabs } from 'antd'
+import { Drawer, Tabs, PageHeader, Button, Tooltip } from 'antd'
 import AmazonListFile from './AmazonList';
 import WalmartFile from './WalmartCheckList';
 
-const { TabPane } = Tabs
-
-const warPandeWch = console.log.bind(console, 'Select List: ')
-
 const SelectList = (props) => {
-  const { openListDrawer, close, setExtractedValues } = props || {}
+  const { openListDrawer, close, setExtractedValues, saveUserSetting, startProcess } = props || {}
+  const [unCheckedAmazonElements, setUnCheckedAmazonElements] = useState([]);
+  const [unCheckedWalmartElements, setUnCheckedWalmartElements] = useState([]);
 
-  const [activeKey, setActiveKey] = useState("amazon")
-  const [amazonExtractedKeys, setAmazonExtractedKeys] = useState([])
-  const [walmartExtractedKeys, setWlamartExtractedKeys] = useState([])
-
-  const tabChangeHandler = ({ key, unCheckedAmazonElements = [], unCheckedWalmartElements = [], closeDrawer }) => {
-    if (key == 'amazon') {
-      // setWlamartExtractedKeys(unCheckedWalmartElements)
-      setExtractedValues({ extractedValues: unCheckedWalmartElements.length ? unCheckedWalmartElements : walmartExtractedKeys, type: "walmart" })
-      // setWlamartExtractedKeys(unCheckedWalmartElements)
-      if (!closeDrawer) {
-        setActiveKey(key);
-      } else {
-        setActiveKey("amazon");
-        close();
-      }
+  const setUncheckedFields = ({ unCheckedLists, type }) => {
+    if (type == 'amazon') {
+      setUnCheckedAmazonElements(unCheckedLists)
     } else {
-      setActiveKey(key);
-      // setAmazonExtractedKeys(unCheckedAmazonElements)
-      setExtractedValues({ extractedValues: unCheckedAmazonElements.length ? unCheckedAmazonElements : amazonExtractedKeys, type: "amazon" })
-      if (closeDrawer) {
-        close()
-      }
+      setUnCheckedWalmartElements(unCheckedLists)
     }
   }
 
-  const setAmazonValuesHandler = (values) => setAmazonExtractedKeys(values)
-  const setWalmartValuesHandler = (values) => setWlamartExtractedKeys(values)
-
+  const saveUserSettings = () => {
+    setExtractedValues({ walmartExtractedValues: unCheckedWalmartElements, amazonExtractedValues: unCheckedAmazonElements })
+    saveUserSetting();
+  }
 
   return (
     <Drawer
@@ -52,14 +34,57 @@ const SelectList = (props) => {
       visible={openListDrawer}
       destroyOnClose={true}
     >
-      <Tabs activeKey={activeKey} style={{ marginTop: "-2.5rem", height: '100%' }} onChange={(key) => tabChangeHandler({ key })}>
+      <PageHeader
+        title="Amazon Fields: "
+        style={{ marginTop: '-2.4rem', marginLeft: '-3rem' }}
+      />
+      <AmazonListFile
+        setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
+      />
+      <PageHeader
+        title="Walmart Files: "
+        style={{ marginLeft: '-3rem' }}
+      />
+      <WalmartFile
+        setUncheckedLists={({ list, type }) => setUncheckedFields({ unCheckedLists: list, type })}
+      />
+      <div
+        style={{ marginTop: '3.5rem', textAlign: 'end' }}
+      >
+        <Button
+          type="primary"
+          style={{ marginRight: '0.5rem' }}
+        >
+          Close
+        </Button>
+        <Tooltip title="Save File Setting">
+          <Button
+            type="primary"
+            style={{ marginRight: '0.5rem' }}
+            onClick={saveUserSettings}
+          >
+            Save
+          </Button>
+        </Tooltip>
+
+        <Button
+          type="primary"
+          style={{ marginRight: '5rem' }}
+          onClick={(event) => startProcess(event)}
+        >
+          Start Processing
+        </Button>
+      </div>
+
+
+      {/* <Tabs defaultActiveKey={"amazon"} style={{ marginTop: "-2.5rem", height: '100%' }} >
         <TabPane tab="Amazon" key="amazon" style={{ height: '100%' }} className="amazon_listing">
-          <AmazonListFile {...props} setAmazonValues={(values) => setAmazonValuesHandler(values)} tabChange={({ key, unCheckedAmazonElements, closeDrawer }) => tabChangeHandler({ key, unCheckedAmazonElements, closeDrawer })} />
+          <AmazonListFile {...props} />
         </TabPane>
         <TabPane tab="Walmart" key="walmart" style={{ height: '100%' }} className="walmart_listing">
-          <WalmartFile {...props} setWalmartValues={(values) => setWalmartValuesHandler(values)} tabChange={({ key, unCheckedWalmartElements, closeDrawer }) => tabChangeHandler({ key, unCheckedWalmartElements, closeDrawer })} />
+          <WalmartFile {...props} />
         </TabPane>
-      </Tabs>
+      </Tabs> */}
     </Drawer>
   )
 }

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { notification } from 'antd';
-import {find} from 'lodash'
+import { find } from 'lodash'
 
 export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
   let data;
@@ -255,10 +255,10 @@ export const setListingToggleValue = (val) => (dispatch) => {
   dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
 }
 
-export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, client_id}) => (dispatch, getState) => {
-  let matching_ids = matching_ids_arr?.map(({listing_id}) => listing_id);
+export const dropShippingVerificationHandler = ({ matching_ids_arr, actionValue, client_id }) => (dispatch, getState) => {
+  let matching_ids = matching_ids_arr?.map(({ listing_id }) => listing_id);
 
-  dispatch({type: 'DROPSHIPPING_VERIFICATION_REQUEST'})
+  dispatch({ type: 'DROPSHIPPING_VERIFICATION_REQUEST' })
   return axios({
     url: `${process.env.LISTER_BASE_URL}/api/shipping_analyzer/update_two_steps_verification`,
     method: 'POST',
@@ -267,10 +267,10 @@ export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, 
       matches_array: matching_ids,
       status: actionValue
     }
-  }).then(({data}) => {
-    let original_skus= '';
-    const {data: missing_weight_items_ids} = data || {}
-    if(missing_weight_items_ids.length){
+  }).then(({ data }) => {
+    let original_skus = '';
+    const { data: missing_weight_items_ids } = data || {}
+    if (missing_weight_items_ids.length) {
 
       missing_weight_items_ids.forEach((item) => {
         const match = find(matching_ids_arr, (n) => item == n.listing_id);
@@ -283,19 +283,63 @@ export const dropShippingVerificationHandler = ({matching_ids_arr, actionValue, 
         top: 65
       })
     }
-    return dispatch({type: 'DROPSHIPPING_VERIFICATION_SUCCESS'})
+    return dispatch({ type: 'DROPSHIPPING_VERIFICATION_SUCCESS' })
   })
-  .catch((error) => {
+    .catch((error) => {
+      const { response } = error;
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'VERIFYING DROPSHIPPING',
+        description: message || error.message || 'Failed to Verify!',
+        top: 65
+      })
+
+      return dispatch({ type: "DROPSHIPPING_VERIFICATION_FAILED" })
+    })
+}
+
+
+export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) => {
+  const { height, dimenstion_unit, length, weight, weight_unit, width } = dimensions || {};
+
+  dispatch({ type: 'EDIT_DIMENSIONS_REQUEST' })
+
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/shipping_analyzer/update_dimensions`,
+    data: {
+
+      sku,
+      client_id,
+      dimensions: {
+        item_length: length,
+        length_unit: "mm",
+        item_width: width,
+        width_unit: "mm",
+        item_height: height,
+        height_unit: "mm",
+        item_weight: weight,
+        weight_unit: "g"
+      }
+
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'EDIT_DIMENSIONS_SUCCESS' })
+
+  }).catch((error) => {
     const { response } = error;
     const { data } = response || {};
     const { message } = data || {};
 
     notification.error({
-      message: 'VERIFYING DROPSHIPPING',
-      description: message || error.message || 'Failed to Verify!',
+      message: 'EDIT DIMENSIONS',
+      description: message || error.message || 'Failed to Update!',
       top: 65
     })
 
-    return dispatch({type: "DROPSHIPPING_VERIFICATION_FAILED"})
+    return dispatch({ type: 'EDIT_DIMENSIONS_FAILED' })
   })
 }

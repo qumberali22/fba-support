@@ -2,7 +2,7 @@ module FileUploadsHelper
 
   def aws_params(bucket, file_name)
     {
-      bucket: ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"],
+      bucket: bucket,
       key: file_name,
       content_type: 'application/json',
       acl: 'public-read',

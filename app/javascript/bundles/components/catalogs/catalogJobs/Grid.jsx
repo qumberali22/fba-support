@@ -1,6 +1,6 @@
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
+import { isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload, Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
@@ -10,8 +10,6 @@ import ListDrawer from './SelectList'
 const { Dragger } = Upload;
 const { Option } = Select;
 const { Group } = Input;
-
-const warPandeWch = console.log.bind(console, "Catalog Jobs: ")
 
 const sideBar = {
   toolPanels: [{
@@ -375,6 +373,9 @@ class Grid extends React.Component {
     if (productIdentifier == 'UPC') {
       this.setState({ upcSelected: true })
     }
+    else {
+      this.setState({ upcSelected: false, is_walmart_processing_required: false })
+    }
     this.setState({ productIdentifier });
   }
   getFields() {
@@ -543,14 +544,16 @@ class Grid extends React.Component {
                 initialValue: false
               })(
                 <Group >
-                  <Switch
-                    checked={this.state.is_walmart_processing_required}
-                    checkedChildren="Walmart"
-                    unCheckedChildren="Walmart"
-                    style={{ marginRight: '1rem' }}
-                    disabled={!this.state.upcSelected}
-                    onChange={(checkedValue) => this.setState({ is_walmart_processing_required: checkedValue })}
-                  />
+                  <Tooltip title={!this.state.upcSelected && 'Please select UPC from "Search by" to enable'}>
+                    <Switch
+                      checked={this.state.is_walmart_processing_required}
+                      checkedChildren="Walmart"
+                      unCheckedChildren="Walmart"
+                      style={{ marginRight: '1rem' }}
+                      disabled={!this.state.upcSelected}
+                      onChange={(checkedValue) => this.setState({ is_walmart_processing_required: checkedValue })}
+                    />
+                  </Tooltip>
                   <Switch
                     checkedChildren="Amazon"
                     unCheckedChildren="Amazon"
@@ -560,11 +563,11 @@ class Grid extends React.Component {
                   />
                 </Group>
 
-                // <Switch  disabled= {!this.state.upcSelected} onChange={this.walmartProcessingRequired}/>
+                // <Switch disabled={!this.state.upcSelected} onChange={this.walmartProcessingRequired} />
               )
             }
           </Form.Item>
-        </Col>
+        </Col >
         <Col key='9' span={12}>
           <Form.Item labelCol={{ lg: { span: 10 }, md: { span: 8 } }} style={{ marginBottom: '-1px', }} label='Product Description '>
             {getFieldDecorator(`descriptionField`, {
@@ -581,7 +584,7 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-      </Row>
+      </Row >
     );
     return children;
   }
@@ -760,7 +763,7 @@ class Grid extends React.Component {
         this.setState({ fileUploading: false, });
         this.clearFieldsAndFileData();
         saveFileNameAndVendorId(fileName, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required).then(() => {
-          this.setState({ is_amazon_processing_required: false, is_walmart_processing_required: false })
+          this.setState({ is_amazon_processing_required: false, is_walmart_processing_required: false, upcSelected: false })
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles, 30000);
             this.setState({ intervalId });
@@ -779,6 +782,12 @@ class Grid extends React.Component {
   }
 
   handleSubmit = (e) => {
+    e.preventDefault();
+    this.setState({ openListDrawer: true });
+  }
+
+  startProcessingHandler = (e) => {
+    this.setState({ openListDrawer: false });
     e.preventDefault();
     const { form } = this.props;
     const { is_amazon_processing_required, is_walmart_processing_required } = this.state
@@ -847,7 +856,9 @@ class Grid extends React.Component {
       fieldsToMap: [],
       mappedFields: {},
       data: null,
-      fileUploading: false
+      fileUploading: false,
+      is_walmart_processing_required: false,
+      upcSelected: false
     });
 
   }
@@ -994,11 +1005,9 @@ class Grid extends React.Component {
   }
 
   openListDrawerHandler = () => {
-    warPandeWch('Open List Drawer should be open')
     this.setState({ openListDrawer: true })
   }
   closeListDrawerHandler = () => {
-    warPandeWch('Open List Drawer should be closed')
     this.setState({ openListDrawer: false })
   }
 
@@ -1120,12 +1129,12 @@ class Grid extends React.Component {
           style={{ height: '54px', marginTop: '-10px' }}
           title='CSV Catalogs Uploader'
           extra={[
-            <Button
-              type="primary"
-              onClick={this.openListDrawerHandler}
-            >
-              Edit Files
-            </Button>,
+            // <Button
+            //   type="primary"
+            //   onClick={this.openListDrawerHandler}
+            // >
+            //   Edit Files
+            // </Button>,
             <Button type='primary' icon='info-circle' style={{ marginRight: 10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
@@ -1140,7 +1149,7 @@ class Grid extends React.Component {
               <p style={{ marginTop: '-25px' }} className="ant-upload-text">Drag CSV file to upload or click here</p>
               <p className="ant-upload-hint">
                 Only CSV and Tab-Separated files are supported
-                </p>
+              </p>
             </Dragger>
           </div>
           <div style={{ height: '100%', width: '65%', float: 'right', border: '1px solid', borderRadius: 10 }}>
@@ -1152,7 +1161,7 @@ class Grid extends React.Component {
                   <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined && (is_amazon_processing_required || is_walmart_processing_required)) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit">
                     {/* <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) && (vendorName !== undefined && searchby !== undefined && costField !== undefined && identifierField !== undefined && skuField !== undefined && inbound_fee !== undefined    ) ? false : true} style={{ width: '70%' }} type="primary" htmlType="submit"> */}
                     Finish Uploading
-                    </Button>
+                  </Button>
                 </Col>
               </Row>
             </Form>
@@ -1212,6 +1221,7 @@ class Grid extends React.Component {
           close={this.closeListDrawerHandler}
           {...this.state}
           {...this.props}
+          startProcess={(e) => this.startProcessingHandler(e)}
         />
       </div>
     );

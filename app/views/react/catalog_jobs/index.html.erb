@@ -73,4 +73,4 @@
         display: block
     }
 </style>
-<%= react_component("CatalogsApp", prerender: false, id: "catalogJobsApp-parent-component") %>
+<%= react_component("CatalogsApp", props: { currentUser: { id: current_user.id } }, prerender: false, id: "catalogJobsApp-parent-component") %>

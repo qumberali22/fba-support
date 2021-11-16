@@ -218,9 +218,9 @@ when 'production'
     runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
   end
 
-  # every 1.day, at: '12:00 am' do
-  #   runner "SyncEstimatedFeeForAllUsersService.new.sync_fees", environment: :production
-  # end
+  every 7.hour do
+    runner "SyncEstimatedFeeForAllUsersService.new.sync_fees", environment: :production
+  end
 
   every 1.day, at: '11:45 pm' do
     rake "quickbooks:stats_about_qb_charges", environment: :production

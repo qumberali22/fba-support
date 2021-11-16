@@ -18,6 +18,9 @@ export const getStrategies = () => (dispatch, getState) => {
       user_id: USER_ID,
       filters: (filters || {}),
       sortOptions: (sortOptions || {})
+    },
+    headers: {
+      'Cache-Control': 'no-cache'
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_STRATEGIES_SUCCESS', payload: data });

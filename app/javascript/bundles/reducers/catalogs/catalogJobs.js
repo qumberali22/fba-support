@@ -21,7 +21,8 @@ const initialState = {
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
     case 'SET_AMAZON_EXTRATCED_VALUES':
-    case 'SET_WALMART_EXTRATCED_VALUES': {
+    case 'SET_WALMART_EXTRATCED_VALUES':
+    case 'SET_EXTRATCED_VALUES': {
       return {
         ...state,
         ...action.payload

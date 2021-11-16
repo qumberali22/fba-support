@@ -67,7 +67,8 @@ export const Strategies = (state = initialState, action) => {
     case 'GET_STRATEGY_SUCCESS': case 'GET_PRODUCT_SUCCESS': {
       return {
         ...state,
-        ...action.payload
+        fetching: false,
+        ...action.payload,
       };
     }
     case 'ADD_STRATEGY_REQUEST': {
@@ -128,7 +129,7 @@ export const Strategies = (state = initialState, action) => {
     case 'DELETE_STRATEGY_SUCCESS': {
       const { id } = action.payload;
       let { strategies } = state;
-      strategies = strategies.filter((strtgy) => (strtgy._id !== id));
+      strategies = strategies.filter((strtgy) => (strtgy._id != id));
       return {
         ...state,
         fetching: false,
