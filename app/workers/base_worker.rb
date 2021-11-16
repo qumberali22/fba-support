@@ -4,11 +4,6 @@ class BaseWorker
 
   def refresh_fee_by_asin(ids)
     count = ids.length
-    client = MWS.products(marketplace: ENV['MARKETPLACE_ID'],
-      merchant_id: ENV['MERCHANT_ID'],
-      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
-      auth_token: ENV['MWSAuthToken'],
-      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
     start = 0
     i = 0
     while start < count
@@ -38,7 +33,8 @@ class BaseWorker
         fee_params << fee_param
         i += 1
       end
-      result = client.get_my_fees_estimate(fee_params).parse
+      hash = User.set_client_and_user
+      result = hash[:client].get_my_fees_estimate(fee_params).parse
       if result['FeesEstimateResultList']['FeesEstimateResult']
         fees_estimates = [result['FeesEstimateResultList']['FeesEstimateResult']].flatten
         fees_estimates.each do |fee_estimate|
@@ -75,11 +71,6 @@ class BaseWorker
       return
     end
 
-    client = MWS.products(marketplace: ENV['MARKETPLACE_ID'],
-      merchant_id: ENV['MERCHANT_ID'],
-      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
-      auth_token: ENV['MWSAuthToken'],
-      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
     start = 0
     missing_asin_list = []
     while start < count
@@ -89,7 +80,8 @@ class BaseWorker
       asins.each do |asin|
         asin_list << asin.asin
       end
-      result = client.get_competitive_pricing_for_asin(ENV['MARKETPLACE_ID'], asin_list).parse
+      hash = User.set_client_and_user
+      result = hash[:client].get_competitive_pricing_for_asin(ENV['MARKETPLACE_ID'], asin_list).parse
       if result.kind_of?(Array)
         competive_prices = result
       else
@@ -224,6 +216,10 @@ class BaseWorker
       end
       start += 20
     end
+  end
+
+  def refres_estimated_sales_sequentially(ids)
+    EstimatedSaleService.new(ids, true).sync_estimated_sale
   end
 
   def refres_estimated_sales(ids)

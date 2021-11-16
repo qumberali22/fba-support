@@ -4,7 +4,7 @@ class PoRefreshService
   end
 
   def refresh_current_po
-    pos = @vendor.pos.not_refresh_first_time.where(auto_generated: false).joins(vendoritem: :vendorasin).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    pos = @vendor.pos.not_refresh_first_time.where(automatic_generated: false).joins(vendoritem: :vendorasin).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     return if pos.blank?
 
     asin_list = pos.map{|po| po.vendoritem.vendorasin.asin}
@@ -16,7 +16,7 @@ class PoRefreshService
       base_worker.refresh_bbp_by_asin(vendor_asin_ids)
       base_worker.refresh_fee_by_asin(vendor_asin_ids)
       base_worker.refresh_asin_product_adv(vendor_asin_ids)
-      base_worker.refres_estimated_sales(vendor_asin_ids)
+      base_worker.refres_estimated_sales_sequentially(vendor_asin_ids)
       pos.each do |po_item|
         next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
