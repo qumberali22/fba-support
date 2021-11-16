@@ -1,6 +1,6 @@
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
+import { isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload, Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
@@ -10,8 +10,6 @@ import ListDrawer from './SelectList'
 const { Dragger } = Upload;
 const { Option } = Select;
 const { Group } = Input;
-
-const warPandeWch = console.log.bind(console, "Catalog Jobs: ")
 
 const sideBar = {
   toolPanels: [{
@@ -785,6 +783,12 @@ class Grid extends React.Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
+    this.setState({ openListDrawer: true });
+  }
+
+  startProcessingHandler = (e) => {
+    this.setState({ openListDrawer: false });
+    e.preventDefault();
     const { form } = this.props;
     const { is_amazon_processing_required, is_walmart_processing_required } = this.state
     form.validateFieldsAndScroll((err, values) => {
@@ -1001,11 +1005,9 @@ class Grid extends React.Component {
   }
 
   openListDrawerHandler = () => {
-    warPandeWch('Open List Drawer should be open')
     this.setState({ openListDrawer: true })
   }
   closeListDrawerHandler = () => {
-    warPandeWch('Open List Drawer should be closed')
     this.setState({ openListDrawer: false })
   }
 
@@ -1127,12 +1129,12 @@ class Grid extends React.Component {
           style={{ height: '54px', marginTop: '-10px' }}
           title='CSV Catalogs Uploader'
           extra={[
-            <Button
-              type="primary"
-              onClick={this.openListDrawerHandler}
-            >
-              Edit Files
-            </Button>,
+            // <Button
+            //   type="primary"
+            //   onClick={this.openListDrawerHandler}
+            // >
+            //   Edit Files
+            // </Button>,
             <Button type='primary' icon='info-circle' style={{ marginRight: 10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
@@ -1219,6 +1221,7 @@ class Grid extends React.Component {
           close={this.closeListDrawerHandler}
           {...this.state}
           {...this.props}
+          startProcess={(e) => this.startProcessingHandler(e)}
         />
       </div>
     );

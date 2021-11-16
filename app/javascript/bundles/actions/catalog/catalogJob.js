@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
-import { CompassCalibrationOutlined } from '@material-ui/icons';
+
+const warPandeWch = console.log.bind(console, "Catalog Jobs Actions: ")
 
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
@@ -211,6 +212,42 @@ export const saveNewVendor = (vendorName) => (dispatch, getState) => {
   });
 }
 
+export const saveUserSetting = () => (dispatch, getState) => {
+  const { catalogJobs, currentUser } = getState();
+  const { amazonExtractedValues, walmartExtractedValues, } = catalogJobs || {}
+  const { id } = currentUser || {}
+  let user = {};
+
+  let amazon_keys = amazonExtractedValues.join(",");
+  let walmart_keys = walmartExtractedValues.join(",")
+
+  user["columns_not_required_for_amazon_file"] = amazon_keys;
+  user["columns_not_required_for_walmart_file"] = walmart_keys
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/users/${id}`,
+    params: {
+      user
+    }
+  }).then(({ data }) => {
+    warPandeWch({ data })
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE USER',
+      description: message || error.message || 'Failed to Upload',
+      top: 65
+    })
+
+  })
+
+}
+
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   const { filters } = getState();
   const keywordFilter = find(filters, { field: 'keyword' });
@@ -224,13 +261,6 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_CATALOG_JOBS', payload: { sortOptions } });
 }
 
-export const setExtractedValues = ({ extractedValues, type }) => (dispatch) => {
-
-  console.log('Catalog Jobs Actions: ', { extractedValues, type })
-
-  if (type == "amazon") {
-    dispatch({ type: "SET_AMAZON_EXTRATCED_VALUES", payload: { amazonExtractedValues: extractedValues } })
-  } else {
-    dispatch({ type: "SET_WALMART_EXTRATCED_VALUES", payload: { walmartExtractedValues: extractedValues } })
-  }
+export const setExtractedValues = ({ amazonExtractedValues, walmartExtractedValues }) => (dispatch) => {
+  dispatch({ type: "SET_EXTRATCED_VALUES", payload: { amazonExtractedValues, walmartExtractedValues } })
 }

@@ -1,39 +1,27 @@
 import React, { useState, Fragment } from 'react'
-import { Checkbox, Row, Col, Button } from 'antd';
+import { Checkbox, Row, Col } from 'antd';
 import { walamartCheckList } from '../../../constants/walmartCheckList';
-// import { CallReceived } from '@material-ui/icons';
-
-const warPandeWch = console.log.bind(console.Console, 'Walmart CheckList: ');
-
 
 const WalmartCheckList = (props) => {
-  const { close, tabChange, setWalmartValues } = props || {};
+  const { close, setExtractedValues, setUncheckedLists } = props || {};
 
   const [unCheckedWalmartElements, setUnCheckedWalmartElements] = useState([]);
-
-  warPandeWch({ props })
+  const [popoverVissible, setPopOverVisible] = useState(false)
 
   const walamartCheckListHandler = (checkedValues) => {
     let unCheckedArray = []
-
-    warPandeWch({ checkedValues })
-
     walamartCheckList.forEach((item) => {
       if (!checkedValues.includes(item)) {
-        warPandeWch({ item })
         unCheckedArray.push(item)
       }
     })
 
-    // warPandeWch('Unchecked Array: ', { unCheckedArray })
-    // tabChange({key})
-    setWalmartValues(unCheckedArray)
-    setUnCheckedWalmartElements(unCheckedArray)
+    setUncheckedLists({ list: unCheckedArray, type: "walmart" })
   }
 
   return (
     <Fragment>
-      <Checkbox.Group style={{ width: '100%' }} defaultValue={walamartCheckList} onChange={walamartCheckListHandler}>
+      <Checkbox.Group style={{ width: '100%', marginLeft: '1.7rem' }} defaultValue={walamartCheckList} onChange={walamartCheckListHandler}>
         <Row>
           {
             walamartCheckList?.map((item, index) => {
@@ -48,12 +36,11 @@ const WalmartCheckList = (props) => {
           }
         </Row>
       </Checkbox.Group>
-      <div
+      {/* <div
         style={{
           height: 'calc(100% - 44rem)',
           display: 'flex',
           justifyContent: 'flex-end',
-          // marginTop: '42rem',
           marginTop: '12rem',
         }}
       >
@@ -67,14 +54,46 @@ const WalmartCheckList = (props) => {
 
         <Button
           type="primary"
-          // onClick={() => warPandeWch('the walmart file is clicked: ', { unCheckedWalmartElements })}
-          onClick={() => {
-            tabChange({ key: "amazon", unCheckedWalmartElements, closeDrawer: true })
-          }}
+          onClick={saveExtractedValues}
+          style={{ marginRight: '1rem' }}
         >
-          Save And Close
+          Save
         </Button>
-      </div>
+
+        <Popover
+          placement="bottomLeft"
+          trigger="click"
+          title="Do you want to save file changes and start Walmart file processing?"
+          visible={popoverVissible}
+          onVisibleChange={(visible) => setPopOverVisible(visible)}
+          content={
+            <Group style={{ textAlign: 'end' }}>
+              <Button
+                size="small"
+                type="primary"
+                style={{ marginRight: '0.5rem' }}
+                onClick={() => warPandeWch('Walmart File Processing Should Start')}
+              >
+                Yes
+              </Button>
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => setPopOverVisible(false)}
+              >
+                No
+              </Button>
+            </Group>
+          }
+        >
+          <Button
+            type="primary"
+          >
+            Save Changes And Close
+          </Button>
+        </Popover>
+
+      </div> */}
     </Fragment>
   )
 

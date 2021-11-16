@@ -1,34 +1,26 @@
 import React, { Fragment, useState } from 'react';
-import { Checkbox, Row, Col, Button } from 'antd'
+import { Checkbox, Row, Col } from 'antd'
 import { amazonCheckList, amazonCheckListWithIndex } from '../../../constants/amazonCheckList'
 
-const warPandeWch = console.log.bind(console, "Amazon List File: ")
 const AmazonListFile = (props) => {
   const [unCheckedAmazonElements, setUnCheckedAmazonElements] = useState([])
-  const { close, tabChange, setAmazonValues } = props || {}
+  const [popoverVissible, setPopOverVisible] = useState(false)
+  const { close, setExtractedValues, setUncheckedLists } = props || {}
 
   const listFileHandler = (checkedValue) => {
-    warPandeWch({ checkedValue })
-
     let unCheckedArray = []
-
-    warPandeWch({ checkedValue })
-
     amazonCheckList.forEach((item) => {
       if (!checkedValue.includes(item)) {
-        warPandeWch({ item })
         unCheckedArray.push(item)
       }
     })
+    setUncheckedLists({ list: unCheckedArray, type: "amazon" })
 
-    warPandeWch('Unchecked Array: ', { unCheckedArray })
-    setUnCheckedAmazonElements(unCheckedArray)
-    setAmazonValues(unCheckedArray)
   }
 
   return (
     <Fragment>
-      <Checkbox.Group style={{ width: '100%' }} defaultValue={amazonCheckList} onChange={listFileHandler}>
+      <Checkbox.Group style={{ width: '100%', marginLeft: '1.7rem' }} defaultValue={amazonCheckList} onChange={listFileHandler}>
         <Row>
           {
             amazonCheckListWithIndex?.map((item) => {
@@ -46,13 +38,12 @@ const AmazonListFile = (props) => {
 
       </Checkbox.Group>
 
-      <div
+      {/* <div
         style={{
 
           height: 'calc(100% - 44rem)',
           display: 'flex',
           justifyContent: 'flex-end',
-          // marginTop: '23rem',
           marginTop: '13rem',
 
         }}
@@ -66,14 +57,55 @@ const AmazonListFile = (props) => {
         >
           Cancel
         </Button>
+
         <Button
           type="primary"
-          // onClick={() => warPandeWch('the submit button was clicked: ', { unCheckedAmazonElements })}
-          onClick={() => tabChange({ key: "walmart", unCheckedAmazonElements, closeDrawer: false })}
+          // onClick={() => warPandeWch("Save Button is clicked")}
+          onClick={saveExtractedValues}
+          style={{
+            marginRight: '1rem'
+          }}
         >
-          Save Amazon File
+          Save
         </Button>
-      </div>
+
+        <Popover
+          placement="bottomLeft"
+          visible={popoverVissible}
+          trigger="click"
+          title="Do you want to save file changes and start Amazon file processing?"
+          onVisibleChange={() => setPopOverVisible(!popoverVissible)}
+          content={
+            <Group style={{ textAlign: 'end' }}>
+              <Button
+                size="small"
+                type="primary"
+                style={{ marginRight: '0.5rem' }}
+                onClick={() => warPandeWch("File Processing Should Start")}
+              >
+                Yes
+              </Button>
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => setPopOverVisible(false)}
+              >
+                No
+              </Button>
+            </Group>
+          }
+
+        >
+          <Button
+            type="primary"
+          // disabled={!unCheckedAmazonElements.length}
+
+          >
+            Save Changes And Close
+          </Button>
+
+        </Popover>
+      </div> */}
     </Fragment>
   )
 }

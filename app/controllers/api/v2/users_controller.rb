@@ -157,6 +157,7 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def user_params
+    params[:user] = JSON.parse(params[:user])
     params.require(:user).permit(
       :is_walmart_plus_account,
       :columns_not_required_for_amazon_file,
