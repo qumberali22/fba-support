@@ -160,12 +160,12 @@ class IncommingPosComponent extends Component {
               </Tooltip>
             }
 
-            <Tooltip title="Add To Internal Storage">
+            <Tooltip  title={storage_status === 'Storage Po' ? "Add to Internal Storage" : 'Only Storage Po can be added to internal storage'}>
               <Button
                 icon="unordered-list"
                 size="small"
                 onClick={() => this.openAddToInternalStorageModal(data)}
-                disabled={!(storage_status === 'Storage Po')}
+                disabled={storage_status !== 'Storage Po'}
               >
               </Button>
             </Tooltip>

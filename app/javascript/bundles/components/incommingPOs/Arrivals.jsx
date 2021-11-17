@@ -93,16 +93,17 @@ class Arrivals extends Component {
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
         const { pending_po_index } = data || {};
-        const { po_code, po_name } = pending_po_index || {};
+        const { po_code, po_name, storage_status } = pending_po_index || {};
         return (
           <Group>
             {
               po_code ?
-                <Tooltip title="Add to Internal Storage">
+                <Tooltip title={storage_status === 'Storage Po' ? "Add to Internal Storage" : 'Only Storage Po can be added to internal storage'}>
                   <Button
                     icon="unordered-list"
                     size="small"
                     onClick={() => this.openPendingPoDrawer(data)}
+                    disabled={storage_status !== 'Storage Po'}
                   />
                 </Tooltip> : null
             }
@@ -115,9 +116,9 @@ class Arrivals extends Component {
 
   openPendingPoDrawer = (data) => {
     const { getLocations, getPendingPoIndexes } = this.props
-    const { pending_pos, user, id, } = data || {};
-    this.setState({ pending_po_index_id: id })
-    getPendingPoIndexes(id)
+    const { pending_pos, user, id, pending_po_index_id } = data || {};
+    this.setState({ pending_po_index_id })
+    getPendingPoIndexes(pending_po_index_id)
     getLocations(user.id).then((res) => {
       const { payload } = res || {};
       const { locations } = payload || {};
