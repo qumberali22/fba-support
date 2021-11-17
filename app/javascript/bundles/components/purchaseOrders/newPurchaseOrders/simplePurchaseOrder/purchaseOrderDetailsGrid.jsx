@@ -462,7 +462,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Show Reorders',
+      headerName: 'Reorders',
       field: 'automatic_generated',
       width: 130,
       cellRendererFramework: ({ value }) => {
