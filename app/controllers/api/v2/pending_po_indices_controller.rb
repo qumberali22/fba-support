@@ -298,6 +298,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {success: true, users: users}
   end
 
+  def companies
+    address_ids = current_user.company.addresses.ids
+    companies = PendingPoIndex.incomplete(address_ids).where(marked_as_hide: false).joins(vendor: [user: :company]).select("companies.id as id, companies.name AS name").map{|c| {id: c["id"], name: c["name"]}}
+    render json: {
+      status: 200,
+      companies: companies,
+    }
+  end
+
   def incomplete
     address_ids = current_user.company.addresses.ids
     addresses = Address.where(id: address_ids)
