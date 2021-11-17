@@ -65,7 +65,8 @@ class Api::V3::FilesController < ActionController::API
 
   def file_object
     file = FileUpload.where("file_url LIKE :search", search: "%#{params[:key]}%")
-    render json: {file: file}
+    columns_not_required_for_amazon_file = file.last.user.columns_not_required_for_amazon_file
+    render json: {file: file, columns_not_required_for_amazon_file: columns_not_required_for_amazon_file}
   end
 
   def update_service_time

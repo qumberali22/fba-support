@@ -21,12 +21,11 @@ const AmazonListFile = (props) => {
       <Checkbox.Group style={{ width: '100%', marginLeft: '1.7rem' }} defaultValue={checkedAmazonFields} onChange={listFileHandler}>
         <Row>
           {
-            amazonCheckListWithIndex?.map((item) => {
-              const { name, index } = item
+            amazonCheckList?.map((item, index) => {
               return (
                 <Col key={index} span={8}>
-                  <Checkbox value={name} defaultChecked={true}>
-                    {name}
+                  <Checkbox value={item} defaultChecked={true}>
+                    {item}
                   </Checkbox>
                 </Col>
               )
