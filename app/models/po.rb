@@ -2,21 +2,22 @@
 #
 # Table name: pos
 #
-#  id                  :integer          not null, primary key
-#  order_quantity      :integer
-#  vendoritem_id       :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  received_qty        :integer          default(0)
-#  po_status_id        :integer          default(0)
-#  location_item_id    :integer
-#  bundle_quantity     :integer
-#  case_quantity       :integer
-#  sku_status          :string(255)
-#  automatic_generated :boolean          default(FALSE)
-#  ship_fee            :float(24)        default(0.0)
-#  list_price          :float(24)
-#  feed_id             :integer
+#  id                    :integer          not null, primary key
+#  order_quantity        :integer
+#  vendoritem_id         :integer
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  received_qty          :integer          default(0)
+#  po_status_id          :integer          default(0)
+#  location_item_id      :integer
+#  bundle_quantity       :integer
+#  case_quantity         :integer
+#  sku_status            :string(255)
+#  automatic_generated   :boolean          default(FALSE)
+#  ship_fee              :float(24)        default(0.0)
+#  list_price            :float(24)
+#  feed_id               :integer
+#  is_refresh_first_time :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -37,6 +38,7 @@ class Po < ApplicationRecord
   scope :vendor_pos, -> {where(automatic_generated: false)}
   scope :auto_generated, -> {where(automatic_generated: true)}
   scope :with_feed, -> {where(feed_id: nil)}
+  scope :not_refresh_first_time, -> {where(is_refresh_first_time: false)}
 
   def update_vendoritem_and_ssku
     if vendoritem && !(automatic_generated)
@@ -116,7 +118,7 @@ class Po < ApplicationRecord
       start_date = Date.current - days_of_sale.days
       end_date = Date.current
       days_of_data = seller_sku&.item_available_in_inventory_for(days_of_sale)
-      days_of_data = 0 if days_of_data < 0
+      days_of_data = 0 if days_of_data.to_i <= 0
       hash.merge!({sold_units: seller_sku&.quantity_sold_between(start_date, end_date),
         days_of_sale: days_of_data,
         fulfillable_quantity: seller_sku&.quantity_for_restocking,

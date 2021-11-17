@@ -42,7 +42,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     # PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
-    pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
+    if params[:uploaded_or_reorders] == "Only Uploaded"
+      pos = pos.where(automatic_generated: false)
+    elsif params[:uploaded_or_reorders] == "Only Reorders"
+      pos = pos.where(automatic_generated: true)
+    end
+
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
@@ -118,8 +123,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       render json: {success: false, message: message}
       return
     end
-
-    render json: {success: true, purchase_orders: purchase_orders}
+    render json: {success: true, purchase_orders: purchase_orders.reload}
   end
 
   def check_purchase_order

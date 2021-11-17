@@ -4,9 +4,9 @@ class PoRefreshService
   end
 
   def refresh_current_po
-    return unless @vendor.po_refresh_needed?
+    pos = @vendor.pos.not_refresh_first_time.where(automatic_generated: false).joins(vendoritem: :vendorasin).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    return if pos.blank?
 
-    pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     asin_list = pos.map{|po| po.vendoritem.vendorasin.asin}
     data_set = FetchMatchingProductDataService.new(@vendor.user, "ASIN", asin_list, true).get_data
     SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data_set.flatten}).map_data
@@ -16,7 +16,7 @@ class PoRefreshService
       base_worker.refresh_bbp_by_asin(vendor_asin_ids)
       base_worker.refresh_fee_by_asin(vendor_asin_ids)
       base_worker.refresh_asin_product_adv(vendor_asin_ids)
-      base_worker.refres_estimated_sales(vendor_asin_ids)
+      base_worker.refres_estimated_sales_sequentially(vendor_asin_ids)
       pos.each do |po_item|
         next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
@@ -25,7 +25,7 @@ class PoRefreshService
 
         GenerateTestShipmentPlanService.new(user, sku, po_item.order_bundles).generate_shipment_plan
       end
-      @vendor.update(po_refresh_at: Time.now)
+      pos.update_all(is_refresh_first_time: true)
     rescue Exception => error
       message = if error.to_s.downcase.include?("valid marketplace")
                   "Please click on settings and authorize your marketplace to begin."
