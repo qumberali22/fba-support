@@ -28,6 +28,37 @@ export const getAddresses = () => (dispatch, getState) => {
   });
 };
 
+export const getCompanies = () => (dispatch, getState) => {
+  const { filters } = getState().incommingPOs;
+  const { page, perPage } = getState().incommingPOs.pagination;
+  dispatch({ type: "GET_COMPANIES_REQUEST" });
+  axios({
+    method: "GET",
+    url: "/api/v2/pending_po_indices/companies",
+    params: {
+      page: (page || 1),
+      per_page: (perPage || 10),
+      filters_hash: {
+        filters: (filters || []),
+      },
+    },
+  }).then(({ data }) => {
+    const { companies } = data;
+    dispatch({ type: "GET_COMPANIES_SUCCESS", payload: { companies } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: "GET COMPANIES",
+      description: message || error.message || 'Something went wrong !',
+      top: 65,
+    });
+    return dispatch({ type: 'GET_COMPANIES_FAILED' })
+  });
+};
+
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_USERS_REQUEST' });
 

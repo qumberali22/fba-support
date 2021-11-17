@@ -28,7 +28,8 @@ const initialState = {
   totalArrivedRecords: 0,
   disableAddToInternalStorage: true,
   units_record: [],
-  total_units_records: 0
+  total_units_records: 0,
+  companies: []
 };
 
 const incommingPOs = (state = initialState, action) => {
@@ -73,6 +74,7 @@ const incommingPOs = (state = initialState, action) => {
         disableAddToInternalStorage: false
       }
     }
+    case 'GET_COMPANIES_REQUEST':
     case "FETCHING_INCOMING_POS":
     case "MARKED_AS_RECEIVED_SUCCEED":
     case "MARKED_AS_RECEIVED_FAILED":
@@ -83,6 +85,19 @@ const incommingPOs = (state = initialState, action) => {
         ...state,
         fetching: true,
       };
+    }
+    case 'GET_COMPANIES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'GET_COMPANIES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
     }
     case 'GET_RECEIVING_STATS_REQUEST':
     case 'GET_UNITS_RECORD_REQUEST': {
