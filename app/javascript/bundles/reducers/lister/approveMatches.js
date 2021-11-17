@@ -2,6 +2,7 @@
 
 const inittialState = {
   fetching: false,
+  fetchingApprovedCount: false,
   pagination: {
     page_num: 1,
     per_page: 25
@@ -24,6 +25,7 @@ const inittialState = {
   applied_status: 'PENDING',
   approve_matches: [],
   total: 0,
+  approved_matches_count: 0
 };
 
 
@@ -58,6 +60,25 @@ const appproveMatchesReducer = (state = inittialState, action) => {
           ...state.pagination,
           ...action.payload
         }
+      }
+    }
+    case 'GET_APPROVED_MATCHES_COUNT_REQUEST': {
+      return {
+        ...state,
+        fetchingApprovedCount: true
+      }
+    }
+    case 'GET_APPROVED_MATCHES_COUNT_SUCCESS': {
+      return {
+        ...state,
+        fetchingApprovedCount: false,
+        ...action.payload
+      }
+    }
+    case 'GET_APPROVED_MATCHES_COUNT_FAILED': {
+      return {
+        ...state,
+        fetchingApprovedCount: false
       }
     }
 

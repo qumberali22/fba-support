@@ -39,7 +39,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
-    PoRefreshService.new(@vendor.id).refresh_current_po
+    # PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = pos.where(automatic_generated: false) if params[:hide_auto_generated] == "true"
@@ -47,7 +47,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
     render json: {
-      purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale}),
+      purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
@@ -340,7 +340,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def carry_distro_cost_from_storage(pending_po_indices)
     pending_po_indices.each do |pending_po_index|
       pending_po_index.pending_pos.each do |pending_po|
-        next if pending_po.vendorsku.blank? and pending_po.vendorasin.blank? 
+        next if pending_po.vendorsku.blank? and pending_po.vendorasin.blank?
         location_items = LocationItem.joins(:pending_po).where(pending_pos: { vendorsku: pending_po.vendorsku}, user_id: current_user.id) unless pending_po.vendorsku.blank?
         location_items = LocationItem.joins(pending_po: :vendorasin).where(pending_pos: {vendorasins: {asin: pending_po&.vendorasin&.asin} }, user_id: current_user.id) if location_items.blank?
 
@@ -361,7 +361,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       pending_po_indices.each do |pending_po_index|
         if pending_po_index.vendor.user_id == distro_po.vendor.user_id
           unless current_user.id == distro_po.distro_user_id
-            current_distro_user = false 
+            current_distro_user = false
           end
         end
       end
@@ -378,7 +378,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     #   ppoi.vendorasins.map { |vendorasin| vendorasin.asin_with_costs.where(order_id: params[:order_id]).destroy_all }
     # end
     # OrderInvoice.where(order_id: params[:order_id]).first_or_create
-    
+
     ((render json: {success: false, message: "Not this PO's distro user!"}, status: 422);return) unless this_pos_distro_user(pending_po_indices)
     already_attached_pos = []
     pending_po_indices.each do |pending_po_index|

@@ -81,3 +81,22 @@ export const setStatus = (status) => (dispatch) => {
 export const setKeywordFilter = (keyword) => (dispatch) => {
   dispatch({ type: 'SET_KEYWORD_FILTER', payload: { search_term: keyword } })
 }
+
+export const getApprovedMatchesCount = () => (dispatch) => {
+  dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `${process.env.LISTER_BASE_URL}/api/get_approved_statistics`
+  }).then(({ data: d }) => {
+    const { success, data: { id__count } = {} } = d || {};
+    if (success) {
+      dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_SUCCESS', payload: { approved_matches_count: id__count } });
+    }
+    else {
+      dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_FAILED' });
+    }
+  }).catch((error) => {
+    dispatch({ type: 'GET_APPROVED_MATCHES_COUNT_FAILED' });
+  });
+}
