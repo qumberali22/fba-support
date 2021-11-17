@@ -788,7 +788,6 @@ class Grid extends React.Component {
   startProcessingHandler = (e) => {
     this.setState({ openListDrawer: false });
     e.preventDefault();
-    return
     const { form } = this.props;
     const { is_amazon_processing_required, is_walmart_processing_required } = this.state
     form.validateFieldsAndScroll((err, values) => {
