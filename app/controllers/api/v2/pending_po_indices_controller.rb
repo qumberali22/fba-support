@@ -320,6 +320,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       pending_po_indices = pending_po_indices.by_keyword(filter[:value]) if filter[:field] == "keyword" && filter[:value]
       pending_po_indices = pending_po_indices.where(vendors: {users: { id: filter[:value] }}) if filter[:field] == "user_id" && filter[:value]
       pending_po_indices = pending_po_indices.where(storage_status: filter[:value]) if filter[:field] == 'storage_status'
+      pending_po_indices = pending_po_indices.where(vendors: {users: {companies: { id: filter[:value] }}}) if filter[:field] == "company_id" && filter[:value]
     end
     pending_po_indices = pending_po_indices.order(:expected_delivery_at).sort_by { |p| p.expected_delivery_at.nil?  ? 1 : 0 }
 
