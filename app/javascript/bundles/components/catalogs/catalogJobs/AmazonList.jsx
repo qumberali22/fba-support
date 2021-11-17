@@ -3,7 +3,7 @@ import { Checkbox, Row, Col } from 'antd'
 import { amazonCheckList, amazonCheckListWithIndex } from '../../../constants/amazonCheckList'
 
 const AmazonListFile = (props) => {
-  const { setUncheckedLists, checkedAmazonFields } = props || {}
+  const { setUncheckedLists, checkedAmazonFields, setExtractedValues } = props || {}
 
   const listFileHandler = (checkedValue) => {
     let unCheckedArray = []
@@ -12,7 +12,7 @@ const AmazonListFile = (props) => {
         unCheckedArray.push(item)
       }
     })
-    setUncheckedLists({ list: unCheckedArray, type: "amazon" })
+    setExtractedValues({ amazonExtractedValues: unCheckedArray })
 
   }
 

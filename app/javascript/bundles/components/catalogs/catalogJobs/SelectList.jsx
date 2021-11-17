@@ -12,7 +12,7 @@ const SelectList = (props) => {
     startProcess,
     savingUserSetting,
     is_amazon_processing_required,
-    is_walmart_processing_required
+    is_walmart_processing_required,
   } = props || {}
   const [unCheckedAmazonElements, setUnCheckedAmazonElements] = useState([]);
   const [unCheckedWalmartElements, setUnCheckedWalmartElements] = useState([]);
@@ -26,7 +26,7 @@ const SelectList = (props) => {
   }
 
   const saveUserSettings = (e) => {
-    setExtractedValues({ walmartExtractedValues: unCheckedWalmartElements, amazonExtractedValues: unCheckedAmazonElements })
+    // setExtractedValues({ walmartExtractedValues: unCheckedWalmartElements, amazonExtractedValues: unCheckedAmazonElements })
     saveUserSetting().then(() => {
       startProcess(e)
     })

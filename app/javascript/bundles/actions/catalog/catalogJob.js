@@ -225,7 +225,6 @@ export const saveUserSetting = () => (dispatch, getState) => {
   user["columns_not_required_for_walmart_file"] = walmart_keys
 
   dispatch({ type: 'SAVE_USER_SETTING_REQUETS' })
-
   return axios({
     method: 'put',
     url: `/api/v2/users/${id}`,
@@ -272,18 +271,27 @@ export const getUserSettingForFile = () => (dispatch) => {
     if (success) {
       const { columns_not_required_for_amazon_file, columns_not_required_for_walmart_file } = user || {}
 
-      let checkedAmazonFields = amazonCheckList.filter((item) => {
+      let checkedAmazonFields = [];
+      let checkedWalmartFields = [];
+      let amazonExtractedValues = [];
+      let walmartExtractedValues = [];
+
+      amazonCheckList.forEach((item) => {
         if (!columns_not_required_for_amazon_file?.split(',').includes(item)) {
-          return item;
+          checkedAmazonFields.push(item);
+        } else {
+          amazonExtractedValues.push(item)
         }
       })
 
-      let checkedWalmartFields = walamartCheckList.filter((item) => {
+      walamartCheckList.forEach((item) => {
         if (!columns_not_required_for_walmart_file?.split(',').includes(item)) {
-          return item;
+          checkedWalmartFields.push(item);
+        } else {
+          walmartExtractedValues.push(item)
         }
       })
-      dispatch({ type: 'GET_USER_SETTINGS_SUCCESS', payload: { user, checkedAmazonFields, checkedWalmartFields } })
+      dispatch({ type: 'GET_USER_SETTINGS_SUCCESS', payload: { user, checkedAmazonFields, checkedWalmartFields, amazonExtractedValues, walmartExtractedValues } })
       return
     } else {
       notification.error({
@@ -324,5 +332,12 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
 }
 
 export const setExtractedValues = ({ amazonExtractedValues, walmartExtractedValues }) => (dispatch) => {
-  dispatch({ type: "SET_EXTRATCED_VALUES", payload: { amazonExtractedValues, walmartExtractedValues } })
+  if (amazonExtractedValues) {
+    dispatch({ type: "SET_EXTRATCED_VALUES", payload: { amazonExtractedValues } })
+  } else if (walmartExtractedValues) {
+    dispatch({ type: "SET_EXTRATCED_VALUES", payload: { walmartExtractedValues } })
+  } else {
+
+    dispatch({ type: "SET_EXTRATCED_VALUES", payload: { amazonExtractedValues, walmartExtractedValues } })
+  }
 }

@@ -3,7 +3,7 @@ import { Checkbox, Row, Col } from 'antd';
 import { walamartCheckList } from '../../../constants/walmartCheckList';
 
 const WalmartCheckList = (props) => {
-  const { setUncheckedLists, checkedWalmartFields } = props || {};
+  const { setUncheckedLists, checkedWalmartFields, setExtractedValues } = props || {};
 
   const walamartCheckListHandler = (checkedValues) => {
     let unCheckedArray = []
@@ -12,8 +12,7 @@ const WalmartCheckList = (props) => {
         unCheckedArray.push(item)
       }
     })
-
-    setUncheckedLists({ list: unCheckedArray, type: "walmart" })
+    setExtractedValues({ walmartExtractedValues: unCheckedArray })
   }
 
   return (
