@@ -118,7 +118,7 @@ class Po < ApplicationRecord
       start_date = Date.current - days_of_sale.days
       end_date = Date.current
       days_of_data = seller_sku&.item_available_in_inventory_for(days_of_sale)
-      days_of_data = 0 if days_of_data < 0
+      days_of_data = 0 if days_of_data.to_i <= 0
       hash.merge!({sold_units: seller_sku&.quantity_sold_between(start_date, end_date),
         days_of_sale: days_of_data,
         fulfillable_quantity: seller_sku&.quantity_for_restocking,
