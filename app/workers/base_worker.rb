@@ -125,7 +125,7 @@ class BaseWorker
     if missing_asin_list.size > 0
       missing_asin_list.each_slice (20) do |asin_list|
         lowest_offers = []
-        result = client.get_lowest_offer_listings_for_asin(ENV['MARKETPLACE_ID'], asin_list, {:item_condition => "New"}).parse
+        result = hash[:client].get_lowest_offer_listings_for_asin(ENV['MARKETPLACE_ID'], asin_list, {:item_condition => "New"}).parse
         lowest_offers = [result].flatten(1)
 
         lowest_offers.each do |lowest_offer|
