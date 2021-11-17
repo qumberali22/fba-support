@@ -130,15 +130,41 @@ class OrdersGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'PurchaseOrderId',
+      headerName: 'Purchase Order Id',
       field: 'marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'CustomerOrderId',
+      headerName: 'Customer Order Id',
       field: 'marketplaceCustomerOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Source',
+      field: 'marketplaceCustomerOrderId',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { orderItems } = params.data;
+        const data = orderItems.map(item => item.source)
+        return (
+            <div >
+              {data.join(",")}
+            </div>
+        )
+      }
+    }, {
+      headerName: 'Source Order Id',
+      field: 'marketplaceCustomerOrderId',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { orderItems } = params.data;
+        const data = orderItems.map(item => item.supplierOrder.sourceOrderId)
+        return (
+          <div>
+            {data.join(",")}
+          </div>
+        )
+      }
     }, {
       headerName: 'Quantity',
       field: 'orderItems.length',
@@ -356,7 +382,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="PurchaseOrderId / CustomerOrderId">
+                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
