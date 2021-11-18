@@ -1,14 +1,20 @@
 import React, { Component } from 'react';
-import { Modal, Input, Tooltip, Icon } from 'antd'
-
-
+import { Modal, Input, Tooltip, Icon, Button } from 'antd'
 
 class MissingProductsModal extends Component {
 
-  searchSkuItemIdHandler = _.debounce(({ target: { value } }) => {
+  state = {
+    keyword: ''
+  }
+
+  setKeyword = ({ target: { value } }) => {
+    this.setState({ keyword: value })
+  }
+
+  searchSkuItemIdHandler = () => {
     const { searchSkuItemId } = this.props
-    searchSkuItemId(value)
-  }, 1000)
+    searchSkuItemId(this.state.keyword)
+  }
 
   render() {
 
@@ -39,9 +45,23 @@ class MissingProductsModal extends Component {
           placeholder="Search Keyword"
           onChange={(e) => {
             e.persist();
-            this.searchSkuItemIdHandler(e)
+            this.setKeyword(e)
           }}
         />
+
+        <div
+          style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}
+        >
+          <Button
+            type="primary"
+            onClick={this.searchSkuItemIdHandler}
+          >
+            Get Product
+          </Button>
+        </div>
+
+
+
         {source_item_identifier ?
           <div style={{ marginTop: '2rem' }}>
             Product : <a href={source_url} target='_blank' >{source_item_identifier}</a>
