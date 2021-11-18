@@ -26,6 +26,11 @@ class IncommingPosComponent extends Component {
     pending_po_index_id: ''
   }
 
+  componentDidMount() {
+    const { getCompanies } = this.props;
+    getCompanies();
+  }
+
   markAsReceiveHandler = (poId, po_code, data) => {
     const { vendor, tracking_number } = data || {};
     const { user } = vendor || {};
@@ -72,6 +77,17 @@ class IncommingPosComponent extends Component {
       headerName: 'Invoice #',
       field: 'invoice_numbers',
       cellRenderer: ({ value }) => (value || 'N/A')
+    },
+    {
+      headerName: 'Company Name',
+      cellRenderer: ({ data }) => {
+        const { vendor } = data || {};
+        const { user } = vendor || {};
+        const { company } = user || {};
+        const { name } = company || {};
+
+        return (name || 'N/A');
+      }
     },
     {
       headerName: 'Vendor',
@@ -160,7 +176,7 @@ class IncommingPosComponent extends Component {
               </Tooltip>
             }
 
-            <Tooltip  title={storage_status === 'Storage Po' ? "Add to Internal Storage" : 'Only Storage Po can be added to internal storage'}>
+            <Tooltip title={storage_status === 'Storage Po' ? "Add to Internal Storage" : 'Only Storage Po can be added to internal storage'}>
               <Button
                 icon="unordered-list"
                 size="small"
@@ -282,8 +298,14 @@ class IncommingPosComponent extends Component {
     getAddresses();
   }
 
+  handleCompanyNameFilter = (value) => {
+    const { setFilter, getAddresses } = this.props;
+    setFilter('company_id', value);
+    getAddresses();
+  }
+
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total, allusers } = this.props;
+    const { addresses, pending_po_indices, pagination, fetching, total, allusers, companies } = this.props;
     const { openArrivalModal, modalData } = this.state || {};
 
 
@@ -339,6 +361,15 @@ class IncommingPosComponent extends Component {
                     );
                   })
                 }
+              </Select>,
+              <Select
+                key='4'
+                style={{ width: '23rem', marginRight: 5 }}
+                placeholder='Search By Company Name'
+                onChange={this.handleCompanyNameFilter}
+                allowClear
+              >
+                {companies?.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>)}
               </Select>,
               <Select
                 key="3"
