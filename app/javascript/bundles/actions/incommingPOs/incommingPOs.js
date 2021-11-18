@@ -29,8 +29,8 @@ export const getAddresses = () => (dispatch, getState) => {
 };
 
 export const getCompanies = () => (dispatch, getState) => {
-  const { filters } = getState().incommingPOs;
-  const { page, perPage } = getState().incommingPOs.pagination;
+  const { filters, pagination } = getState().incommingPOs;
+  const { page, perPage } = pagination || {};
   dispatch({ type: "GET_COMPANIES_REQUEST" });
   axios({
     method: "GET",
@@ -43,7 +43,7 @@ export const getCompanies = () => (dispatch, getState) => {
       },
     },
   }).then(({ data }) => {
-    const { companies } = data;
+    const { companies } = data || {};
     dispatch({ type: "GET_COMPANIES_SUCCESS", payload: { companies } });
   }).catch((error) => {
     const { response } = error || {};
