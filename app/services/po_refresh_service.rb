@@ -16,7 +16,7 @@ class PoRefreshService
       base_worker.refresh_bbp_by_asin(vendor_asin_ids)
       base_worker.refresh_fee_by_asin(vendor_asin_ids)
       base_worker.refresh_asin_product_adv(vendor_asin_ids)
-      base_worker.refres_estimated_sales_sequentially(vendor_asin_ids)
+      base_worker.refresh_estimated_sales_sequentially(vendor_asin_ids)
       pos.each do |po_item|
         next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
