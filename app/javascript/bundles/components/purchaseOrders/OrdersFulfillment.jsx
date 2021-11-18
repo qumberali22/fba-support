@@ -90,9 +90,11 @@ class OrdersGrid extends React.Component {
             const { trackingId: trackingNumber, carrier } = payload;
             const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
             const shipDateTime = new Date(selectedDate).getTime();
-            markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
-              getOrders();
-            })
+            // markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+            //   getOrders();
+            // })
+            getOrders();
+
           } else {
             getOrders();
           }

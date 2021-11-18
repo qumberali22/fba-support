@@ -2,7 +2,8 @@ import React from 'react';
 import XLSX from 'xlsx';
 import { Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
+const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import { round, invert, isNull } from 'lodash'
 import moment from 'moment';
@@ -36,6 +37,10 @@ class OrdersGrid extends React.Component {
     activeTab: tab == "verify_match" ? "Verify Match" : tab == "fulfilled" ? "Processed" : tab == "issues" ? "Issue" : "All",
     activeType: "Tab",
     isTrackingInfoModalVisible: false,
+    isOrderStatusModalVisible: false,
+    activeOrderStatusOrderId: null,
+    orderStatus: "None",
+    notes: "",
     activeMatchId: null,
     activeTrackingOrderId: null
   }
@@ -69,23 +74,6 @@ class OrdersGrid extends React.Component {
       isVerifyMatchVisible: false,
     })
   }
-  setNotes = (params) => {
-    let isValueChanged = false;
-    const { newValue, oldValue } = params;
-    const { updateOrderItem, getOrders } = this.props;
-    const { id } = params.data;
-    if (newValue != oldValue) {
-      if (newValue) {
-        isValueChanged = true;
-        updateOrderItem({id, notes: newValue}).then(() => {
-          getOrders();
-        });
-        return isValueChanged;
-       }
-       return isValueChanged;
-    }
-    return isValueChanged;
-  };
   showVAModal = (data) => {
     const { activeTab } = this.state;
     let modalData = data;
@@ -131,6 +119,26 @@ class OrdersGrid extends React.Component {
       onCancel() {},
     });
   }
+  showUserStatusModal = (orderId) => {
+    this.setState({isOrderStatusModalVisible : true, activeOrderStatusOrderId: orderId});
+  }
+  handleCancelOrderStatusModal = () => {
+    this.setState({isOrderStatusModalVisible : false, activeOrderStatusOrderId: null, notes: "", orderStatus: "None"});
+  };
+  handleOkOrderStatusModal = () => {
+    const { notes, orderStatus, activeOrderStatusOrderId } = this.state;
+    const { updateOrderItem, getOrders } = this.props;
+    updateOrderItem({ id: activeOrderStatusOrderId, orderStatus, notes }).then(() => {
+      getOrders();
+    });
+    this.setState({isOrderStatusModalVisible : false, activeOrderStatusOrderId: null, notes: "", orderStatus: "None"});
+  };
+  handleOrderStatusChange = (orderStatus) => {
+    this.setState({orderStatus});
+  }
+  handleNotesChange = (notes) => {
+    this.setState({notes});
+  }
   showOrderItemInfo = (data) => {
     this.setState({
       activeType: "Info",
@@ -146,9 +154,6 @@ class OrdersGrid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-    if (this.state.activeTab !== 'All' ) {
-      this.columnApi.setColumnVisible('notes', false);
-    }
   }
 
   defaultColDef = {
@@ -360,14 +365,14 @@ class OrdersGrid extends React.Component {
             )
           }
         },{
-          headerName: 'Adjusted',
-          width: 100,
+          headerName: 'Order Status',
+          width: 150,
           cellRendererFramework: (params) => {
-            const { adjusted } = params.data;
+            const { orderStatus } = params.data;
             return (
-            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {(adjusted) ? 'Yes' : 'No'}
-            </div>
+              <div style={{ display: "flex", alignItems: "center" }}>
+                {orderStatus ? orderStatus : "None"}
+              </div>
             )
           }
         },
@@ -375,16 +380,12 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: "Notes",
       field: "notes",
-      width: 140,
-      editable: true,
-      pinned: 'right',
-      valueSetter: this.setNotes,
+      width: 150,
       cellRendererFramework: (params) => {
         const { notes } = params.data;
         return (
-          <div>
+          <div style={{display: "flex", alignItems: "center" }}>
             {notes}
-            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
           </div>
         );
       },
@@ -422,13 +423,13 @@ class OrdersGrid extends React.Component {
               </Button>
           </Tooltip>
           {this.state.activeTab === "All" &&
-            <Tooltip title='Mark Adjusted'>
+            <Tooltip title='Order Status'>
                 <Button
                     style={{ width:35, marginRight: '15px' }}
                     size='small'
-                    onClick={() => this.handleOrderAdjustedCard(data.id)}
+                    onClick={() => this.showUserStatusModal(data.id)}
                     >
-                    <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                    <Icon type="edit" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
                 </Button>
             </Tooltip>
           }
@@ -640,7 +641,7 @@ class OrdersGrid extends React.Component {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, sourceType } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -858,6 +859,34 @@ class OrdersGrid extends React.Component {
               </>
             }
           </Spin>
+        </Modal>
+        <Modal title="Order Status" visible={isOrderStatusModalVisible} okText = "Ok" onOk={() => this.handleOkOrderStatusModal()} onCancel={() => this.handleCancelOrderStatusModal()}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div>
+              <Text style={{ width: '100px' }}>Select Status:</Text>
+              <Select defaultValue="None" value={orderStatus} style={{ width: 200 }} onChange={ (value) => this.handleOrderStatusChange(value)} >
+                <Option value="None">None</Option>
+                <Option value="Adjusted">Adjusted</Option>
+                <Option value="Cancelled by walmart">Cancelled by walmart</Option>
+                <Option value="Cannot be ordered">Cannot be ordered (CBO)</Option>
+                <Option value="Out of stock">Out of stock (OOS)</Option>
+                <Option value="Not yet ordered">Not yet ordered (NYO)</Option>
+                <Option value="Not yet refunded">Not yet refunded (NYR)</Option>
+              </Select>
+            </div>
+            <div>
+              <Text style={{ width: '100px' }}>Enter Note:</Text>
+              <Input 
+              placeholder="Notes"
+              style={{ width: 200 }}
+              value={notes}
+              onChange={(e) => {
+                e.persist();
+                this.handleNotesChange(e.target.value);
+              }}
+              />
+            </div>
+          </div>
         </Modal>
         <VAProcessingForm
          isVAModalVisible={isVAModalVisible}
