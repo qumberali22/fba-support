@@ -449,6 +449,7 @@ Rails.application.routes.draw do
           get :export_for_expiry_dates
           get :combined_data_of_pos
           get :incomplete
+          get :companies
           post :marked_as_arrived
           get :pos
           get :items_after_approval
