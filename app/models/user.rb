@@ -163,6 +163,7 @@ class User < ApplicationRecord
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   validates :walmart_consumer_key, uniqueness: true, allow_nil: true, allow_blank: true
   validates :walmart_secret_key,   uniqueness: true, allow_nil: true, allow_blank: true
+  validate :password_complexity
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: %i[create update]
@@ -975,5 +976,12 @@ class User < ApplicationRecord
 
   def initals
     "#{first_name.to_s.first.presence or 's'}#{last_name.to_s.first.presence or 's'}".upcase
+  end
+
+  private
+
+  def password_complexity
+    return if password.blank? || password =~ /(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,70}$/
+    errors.add :password, 'must contain atleast one uppercase letter, one number, one special character and must be of 12 characters minimum'
   end
 end
