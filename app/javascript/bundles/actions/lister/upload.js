@@ -362,7 +362,7 @@ export const searchSkuItemId = (keyword) => (dispatch) => {
     } else {
       notification.error({
         message: 'SOURCE ITEM IDENTIFIER',
-        description: message || 'Failed to Get!',
+        description: message || 'Record Not Found!',
         top: 65
       })
       return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_FAILED' })
@@ -375,7 +375,7 @@ export const searchSkuItemId = (keyword) => (dispatch) => {
 
     notification.error({
       message: 'SOURCE ITEM IDENTIFIER',
-      description: message || error.message || 'Failed to Get!',
+      description: message || error.message || 'Record Not Found!',
       top: 65
     })
 

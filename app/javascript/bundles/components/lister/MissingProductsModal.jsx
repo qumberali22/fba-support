@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Modal, Input, Tooltip, Icon, Button } from 'antd'
+import { Modal, Input, Tooltip, Icon, Button, Spin } from 'antd'
 
 class MissingProductsModal extends Component {
 
@@ -35,41 +35,44 @@ class MissingProductsModal extends Component {
         footer={null}
         bodyStyle={{ height: '18rem' }}
       >
-        <Input
-          style={{ width: '100%' }}
-          suffix={
-            <Tooltip title="Sku/Item id">
-              <Icon type="question-circle" />
-            </Tooltip>
-          }
-          placeholder="Search Keyword"
-          onChange={(e) => {
-            e.persist();
-            this.setKeyword(e)
-          }}
-        />
+        <Spin tip="Loading ..." spinning={fetchingSourceItemIdentifier}>
 
-        <div
-          style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}
-        >
-          <Button
-            type="primary"
-            onClick={this.searchSkuItemIdHandler}
+          <Input
+            style={{ width: '100%' }}
+            suffix={
+              <Tooltip title="Sku/Item id">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
+            placeholder="Search Keyword"
+            onChange={(e) => {
+              e.persist();
+              this.setKeyword(e)
+            }}
+          />
+
+          <div
+            style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}
           >
-            Get Product
+            <Button
+              type="primary"
+              onClick={this.searchSkuItemIdHandler}
+            >
+              Get Product
           </Button>
-        </div>
-
-
-
-        {source_item_identifier ?
-          <div style={{ marginTop: '2rem' }}>
-            Product : <a href={source_url} target='_blank' >{source_item_identifier}</a>
-            <div style={{ display: 'flex' }}>
-              Platform:<span style={{ fontWeight: 'bold', paddingTop: '0.3rem', paddingLeft: '0.3rem' }}><h5>{` ${platform}`}</h5></span>
-            </div>
           </div>
-          : null}
+
+
+
+          {source_item_identifier ?
+            <div style={{ marginTop: '2rem' }}>
+              Product : <a href={source_url} target='_blank' >{source_item_identifier}</a>
+              <div style={{ display: 'flex' }}>
+                Platform:<span style={{ fontWeight: 'bold', paddingTop: '0.3rem', paddingLeft: '0.3rem' }}><h5>{` ${platform}`}</h5></span>
+              </div>
+            </div>
+            : null}
+        </Spin>
       </Modal>
     )
   }

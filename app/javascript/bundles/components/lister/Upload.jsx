@@ -553,9 +553,8 @@ class UploadForm extends React.Component {
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, source_item_identifier_obj, fetchingSourceItemIdentifier } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
     const { per_page, page_num } = pagination || {};
-    const { source_item_identifier, source_url } = source_item_identifier_obj || {}
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
     const { getFieldDecorator } = form;
