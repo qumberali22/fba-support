@@ -8,9 +8,9 @@ class EstimatedSaleService < BaseService
 
   def sync_estimated_sale
     @_cached_records.each do |vendor_asin|
-      agent = agent_object()
+      # agent = agent_object()
       return nil if process_outer_category_query(vendor_asin).nil?
-      process_estimate_sale_query(agent, vendor_asin)
+      # process_estimate_sale_query(agent, vendor_asin) Stopped for the time being
     end
   end
 
@@ -19,7 +19,6 @@ class EstimatedSaleService < BaseService
     outer_category = vendor_asin.outer_category.to_s.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
     url = "https://wsq14g5lpc.execute-api.us-east-1.amazonaws.com/prod/sales?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"
     result = send_request(agent, url, nil, headers, {max_tries: 3})
-    byebug
     import_sales_rank_for_asin(result, vendor_asin) if result.present?
   end
 
