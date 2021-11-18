@@ -8,7 +8,7 @@ export const amazonCheckList = [
   'Bundle Cost',
   'Case Quantity',
   'ESTIMATED amazon bundle cost',
-  'ESTIMATED Amazon Bundle quantity',
+  'ESTIMATED amazon bundle quantity',
   'ITEM NUMBER',
   'Supplier Product Description',
   'Amazon Product Description',
