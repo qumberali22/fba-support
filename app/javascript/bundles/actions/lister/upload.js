@@ -343,3 +343,47 @@ export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) 
     return dispatch({ type: 'EDIT_DIMENSIONS_FAILED' })
   })
 }
+
+export const searchSkuItemId = (keyword) => (dispatch) => {
+
+  dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/source_info`,
+    data: {
+      search_key: keyword
+    }
+  }).then(({ data }) => {
+    const { source_item_identifier, source_url, message, platform } = data || {}
+
+    if (source_item_identifier) {
+      return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_SUCCESS', payload: { source_item_identifier, source_url, platform } })
+    } else {
+      notification.error({
+        message: 'SOURCE ITEM IDENTIFIER',
+        description: message || 'Failed to Get!',
+        top: 65
+      })
+      return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_FAILED' })
+    }
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'SOURCE ITEM IDENTIFIER',
+      description: message || error.message || 'Failed to Get!',
+      top: 65
+    })
+
+    return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_FAILED' })
+
+  })
+}
+
+export const clearFields = () => (dispatch) => {
+  return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_FAILED' })
+}

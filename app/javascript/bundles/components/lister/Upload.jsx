@@ -7,6 +7,7 @@ import { round } from 'lodash'
 import moment from 'moment';
 import RemoveItemModal from './RemoveItemModal';
 import DimensionsModal from './DimensionsModal';
+import MissingProductsModal from './MissingProductsModal'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -28,6 +29,7 @@ class UploadForm extends React.Component {
     twoLevelDropshippingRows: [],
     openDimensionModal: false,
     selectedNode: {},
+    openMissingProductsModal: false
   }
   componentDidMount() {
     const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
@@ -487,8 +489,7 @@ class UploadForm extends React.Component {
     keywordFilter(value);
     setPageNum(1)
     getDataForGrid(id)
-  }, 500)
-
+  }, 500);
 
   exportRecordsHandler = () => {
     const { getListingReport, currentUser } = this.props || {};
@@ -543,9 +544,18 @@ class UploadForm extends React.Component {
     return '';
   }
 
+  missingProductsModalHandler = ({ value }) => {
+    if (!value) {
+      const { clearFields } = this.props
+      clearFields()
+    }
+    this.setState({ openMissingProductsModal: value })
+  }
+
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, source_item_identifier_obj, fetchingSourceItemIdentifier } = this.props;
     const { per_page, page_num } = pagination || {};
+    const { source_item_identifier, source_url } = source_item_identifier_obj || {}
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
     const { getFieldDecorator } = form;
@@ -563,13 +573,23 @@ class UploadForm extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Lister'
+          extra={[
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button
+                type="primary"
+                onClick={() => this.missingProductsModalHandler({ value: true })}
+              >
+                Missing Products Details
+              </Button>
+            </div>
+          ]}
         />
         <div style={{ padding: '10px' }}>
           <div >
             <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
               <div>
                 <div>
-                  <div style={{ position: 'relative' }}>
+                  <div style={{ position: 'relative', clear: 'both' }}>
                     <div>
                       <Upload
                         fileList={fileList}
@@ -591,9 +611,11 @@ class UploadForm extends React.Component {
                       checkedChildren="Listing"
                       unCheckedChildren="Retire"
                       defaultChecked={is_listing}
-                      style={{ float: 'right', marginTop: '-3rem' }}
+                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
                       onChange={(val) => setListingToggleValue(val)}
                     />
+
+
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
@@ -829,6 +851,12 @@ class UploadForm extends React.Component {
           dimension_loading={this.props.dimension_loading}
           {...this.state}
           close={this.closeDimensionsModal}
+        />
+
+        <MissingProductsModal
+          {...this.state}
+          {...this.props}
+          closeMissingProductsModal={() => this.missingProductsModalHandler({ value: false })}
         />
       </div>
     );
