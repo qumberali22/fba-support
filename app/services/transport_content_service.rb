@@ -157,7 +157,7 @@ class TransportContentService
           end
         end
       elsif transport_info["TransportDetails"]["PartneredSmallParcelData"]
-        # transport_content.packages.destroy_all
+        transport_content.packages.where(s_box_id: nil).destroy_all
         partnered_data = transport_info["TransportDetails"]["PartneredSmallParcelData"]
         void_deadline = partnered_data["PartneredEstimate"]["VoidDeadline"].to_datetime rescue nil
         transport_content.update(uploaded_to_amazon: true, amazon_estimate: (partnered_data["PartneredEstimate"]["Amount"]["Value"] rescue nil), void_deadline: void_deadline)
