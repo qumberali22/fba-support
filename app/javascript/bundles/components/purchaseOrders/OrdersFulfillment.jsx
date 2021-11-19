@@ -90,11 +90,9 @@ class OrdersGrid extends React.Component {
             const { trackingId: trackingNumber, carrier } = payload;
             const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
             const shipDateTime = new Date(selectedDate).getTime();
-            // markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
-            //   getOrders();
-            // })
-            getOrders();
-
+            markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+              getOrders();
+            })
           } else {
             getOrders();
           }
@@ -245,7 +243,11 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl } = data;
+        const { labelUrl, orderItems } = data;
+        const isLabelEnable = orderItems.find( (item) => {
+          if(item.status !== 'Cancelled') return true;
+          else return false;
+        })
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-evenly" }}>
             <Tooltip title='Order Details'>
@@ -262,6 +264,7 @@ class OrdersGrid extends React.Component {
                 style={{ width: 35, marginRight: '15px' }}
                 size='small'
                 onClick={() => this.showLabelModal(data)}
+                disabled={!isLabelEnable}
               >
                 {
                   labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
