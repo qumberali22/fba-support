@@ -33,7 +33,7 @@ export const amazonCheckList = [
   '# FBM Offers',
   'Lowest FBA Offer',
   'Lowest MFN Offer',
-  'IsBuyBox FBA',
+  'IsBuybox FBA',
   'Product Type',
   'Weight',
   'Length',
