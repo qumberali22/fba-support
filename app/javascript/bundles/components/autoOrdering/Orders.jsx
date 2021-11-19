@@ -561,7 +561,7 @@ class OrdersGrid extends React.Component {
     return (
       <>
        <Spin spinning={fetching}>
-          <div className="ag-theme-balham" style={{ height: 'calc(100% - 140px)', padding: '10px', paddingTop: 0 }}>
+          <div className="ag-theme-balham" style={{ height: 'calc(100% - 93px)', padding: '10px', paddingTop: 0 }}>
             <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
               <div style={{ height: '100%', margin: '0px 0px' }}>
                 <AgGridReact
