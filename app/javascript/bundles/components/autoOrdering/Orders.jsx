@@ -642,7 +642,7 @@ class OrdersGrid extends React.Component {
     const dateFilter = filters.find(item => item.field === "processingDate");
     const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, sourceType } = this.state;
     return (
-      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Row>
             <Input

@@ -299,10 +299,9 @@ const Grid = (props) => {
     getDropShips();
   }, []);
   return (
-    <div style={{ height: 'calc(100% )', marginLeft: '-20px', marginRight: '-20px' }}>
+    <div style={{ height: 'calc(100% - -65px )', marginLeft: '-22px', marginRight: '-24px' }}>
       <PageHeader
         style={{ height: '54px' }}
-        title='Drop Ships'
         extra={[
           <Select
             key='statusFilter'

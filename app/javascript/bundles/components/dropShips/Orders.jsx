@@ -309,7 +309,7 @@ class Orders extends Component {
 
     return (
       <Fragment>
-        <div style={{ height: 'calc(100% - 55px)', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ height: 'calc(100% - -8px)', marginLeft: '-20px', marginRight: '-20px' }}>
           <div style={{ padding: '0 23px', marginBottom: '13px' }}>
             <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
               <Row gutter={16}>
@@ -338,7 +338,6 @@ class Orders extends Component {
           </div>
           <PageHeader
             style={{ height: '54px' }}
-            title="Orders"
             extra={[
               <RangePicker
                 style={{ width: '200px', marginRight: '5px' }}
