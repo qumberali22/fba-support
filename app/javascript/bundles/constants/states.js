@@ -8,6 +8,7 @@ const states = [
   { value: 'CO', name: 'Colorado' },
   { value: 'CT', name: 'Connecticut' },
   { value: 'DC', name: 'District Of Columbia' },
+  { value: 'DE', name: 'Delaware' },
   { value: 'FL', name: 'Florida' },
   { value: 'GA', name: 'Georgia' },
   { value: 'HI', name: 'Hawaii' },
