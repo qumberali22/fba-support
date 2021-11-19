@@ -13,7 +13,13 @@ const initialState = {
   loadingExportButton: false,
   suppliers: [],
   source_type: 'Amazon',
-  dimension_loading: false
+  dimension_loading: false,
+  fetchingSourceItemIdentifier: false,
+  source_item_identifier_obj: {
+    source_item_identifier: '',
+    source_url: '',
+    platform: ''
+  }
 };
 
 const reducer = (state = initialState, action) => {
@@ -24,6 +30,35 @@ const reducer = (state = initialState, action) => {
         ...state,
         fetching: true,
         ...action.payload
+      }
+    }
+
+    case 'GET_SOURCE_ITEM_IDENTIFIER_REQUEST': {
+      return {
+        ...state,
+        fetchingSourceItemIdentifier: true
+      }
+    }
+
+    case 'GET_SOURCE_ITEM_IDENTIFIER_SUCCESS': {
+      return {
+        ...state,
+        source_item_identifier_obj: {
+          ...action.payload
+        },
+        fetchingSourceItemIdentifier: false
+      }
+    }
+
+    case 'GET_SOURCE_ITEM_IDENTIFIER_FAILED': {
+      return {
+        ...state,
+        fetchingSourceItemIdentifier: false,
+        source_item_identifier_obj: {
+          source_item_identifier: '',
+          source_url: '',
+          platform: ''
+        }
       }
     }
 
