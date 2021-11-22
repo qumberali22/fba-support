@@ -1,10 +1,18 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import { Checkbox, Row, Col } from 'antd'
-import { amazonCheckList, amazonCheckListWithIndex } from '../../../constants/amazonCheckList'
+import React, { Fragment, useState } from 'react';
+import { Checkbox, Row, Col, Tooltip } from 'antd'
+import { amazonCheckList, } from '../../../constants/amazonCheckList'
 
 const AmazonListFile = (props) => {
   const { setUncheckedLists, checkedAmazonFields, setExtractedValues } = props || {}
-
+  const [fixedLists, setFixedLists] = useState(['BuyBox Price',
+    'Cost',
+    'Bundle Quantity',
+    'FBA Fee',
+    'Comm. Fee',
+    'Comm. Pct',
+    'Storage Fee',
+    'Inbound Shipping',
+    'ESTIMATED amazon bundle quantity'])
   const listFileHandler = (checkedValue) => {
     let unCheckedArray = []
     amazonCheckList.forEach((item) => {
@@ -24,9 +32,11 @@ const AmazonListFile = (props) => {
             amazonCheckList?.map((item, index) => {
               return (
                 <Col key={index} span={8}>
-                  <Checkbox value={item} defaultChecked={true}>
-                    {item}
-                  </Checkbox>
+                  <Tooltip title={fixedLists.includes(item) ? 'It is disabled' : ''}>
+                    <Checkbox value={item} defaultChecked={true} disabled={fixedLists.includes(item)}>
+                      {item}
+                    </Checkbox>
+                  </Tooltip>
                 </Col>
               )
             })
