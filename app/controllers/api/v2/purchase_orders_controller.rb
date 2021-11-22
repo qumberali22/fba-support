@@ -103,7 +103,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       base_worker.refresh_bbp_by_asin(vendorasin_ids)
       base_worker.refresh_fee_by_asin(vendorasin_ids)
       base_worker.refresh_asin_product_adv(vendorasin_ids)
-      base_worker.refres_estimated_sales(vendorasin_ids)
+      base_worker.refresh_estimated_sales(vendorasin_ids)
       purchase_orders.each do |po_item|
         next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
@@ -422,7 +422,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       base_worker.refresh_bbp_by_asin(vendorasin_ids)
       base_worker.refresh_fee_by_asin(vendorasin_ids)
       base_worker.refresh_asin_product_adv(vendorasin_ids)
-      base_worker.refres_estimated_sales(vendorasin_ids)
+      base_worker.refresh_estimated_sales(vendorasin_ids)
     rescue Exception => error
       puts"Refresh pos which have no bbp: #{error}"
     end

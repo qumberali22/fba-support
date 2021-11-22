@@ -1,5 +1,5 @@
 class EstimatedSaleService < BaseService
-  def initialize(ids, proxy_usage = true)
+  def initialize(ids, user, proxy_usage = true)
     @_cached_records = Vendorasin.where(id: ids).to_a
 
     @proxy_usage = proxy_usage
@@ -8,22 +8,38 @@ class EstimatedSaleService < BaseService
 
   def sync_estimated_sale
     @_cached_records.each do |vendor_asin|
-      agent = agent_object()
-      process_outer_category_query(agent, vendor_asin)
-      process_estimate_sale_query(agent, vendor_asin)
+      # agent = agent_object()
+      return nil if process_outer_category_query(vendor_asin).nil?
+      # process_estimate_sale_query(agent, vendor_asin) Stopped for the time being
     end
   end
 
   def process_estimate_sale_query(agent, vendor_asin)
-    headers = {
-      "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36",
-      "Referer"  => "http://www.junglescout.com/estimator/"
-    }
+    headers = headers_hash
     outer_category = vendor_asin.outer_category.to_s.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
-    url = "https://api.junglescout.com/api/v1/sales_estimator?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"
-    result = send_request(agent, url, nil, headers)
+    url = "https://wsq14g5lpc.execute-api.us-east-1.amazonaws.com/prod/sales?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"
+    result = send_request(agent, url, nil, headers, {max_tries: 3})
     import_sales_rank_for_asin(result, vendor_asin) if result.present?
   end
+
+
+  def headers_hash
+    {
+      'authority' => 'wsq14g5lpc.execute-api.us-east-1.amazonaws.com',
+      'method' => 'GET',
+      'scheme' => 'https',
+      'accept' => 'application/json, text/javascript, */*; q=0.01',
+      'accept-encoding' => 'gzip, deflate, br',
+      'accept-language' => 'en-GB,en;q=0.9',
+      'origin' => 'https://www.junglescout.com',
+      'referer' => 'https://www.junglescout.com/',
+      'sec-fetch-dest' => 'blank',
+      'sec-fetch-mode' => 'cors',
+      'sec-fetch-site' => 'cross-site',
+      'Date' => DateTime.now
+    }
+  end
+
 
   def import_sales_rank_for_asin(result, vendor_asin)
     result = JSON.parse(result.body)
@@ -33,28 +49,79 @@ class EstimatedSaleService < BaseService
     end
   end
 
-  def process_outer_category_query(agent, vendor_asin)
-    url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
-    seller_page = send_request(agent, url)
-    parse_detail(agent, seller_page, vendor_asin) if seller_page.present?
+  def process_outer_category_query(vendor_asin)
+    outer_category = get_data(vendor_asin[:asin].squish)
+    vendor_asin.update(outer_category: outer_category)
   end
 
-  def parse_detail(agent, page, vendor_asin)
-    outer_category = ''
-    prime_category_text = page.xpath(".//th[contains(., 'Best Sellers Rank')]/following-sibling::td[1]/span/span").text.strip
-    outer_category = prime_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if prime_category_text.present?
-    main_categ = page.xpath(".//li[@id='SalesRank']/a/..").text.strip.to_s.squish
 
-    outer_category = main_categ[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category.blank?
-    breadcrum = page.xpath(".//div[@id = 'wayfinding-breadcrumbs_feature_div']//a").first
-    outer_category = breadcrum.text.to_s.strip if breadcrum && outer_category.blank?
+  def get_data(asin, retries = 0)
+    hash = User.set_client_and_user
+    @user = hash[:user]
+    client = hash[:client]
+    categories = client.get_product_categories_for_asin(@user['mws_market_place_id'], asin)
+    map_category(asin, check_response(categories))
+  rescue StandardError => e
+    retries += 1
+    exception_printer(e)
+    User.set_client_and_user
+    @user = hash[:user]
+    client = hash[:client]
+    retry if e.message.include?('throttled') || e.message.include?('throttling')
+    retry if retries <= 3
+  end
 
-    outer_category_text = page.xpath(".//td[contains(., 'Best Sellers Rank')]/following-sibling::td[1]").text.strip
-    outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
-    if (outer_category.present?)
-      outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
-      vendor_asin.update(outer_category: outer_category)
+  def check_response(response, response_arr = nil)
+    percentage_remaining = (
+      response.headers['x-mws-quota-remaining'].to_i.to_f / response.headers['x-mws-quota-max'].to_i * 100
+    ).to_i
+    update_user_and_client if percentage_remaining <= 25
+    return response.parse if response_arr.nil?
+
+    response_arr << response.parse
+  end
+
+  def map_category(asin, categories)
+    return if categories.blank?
+
+    return nil if categories['Error'].present?
+
+    categories = [categories['Self']].flatten
+    category = categories.first
+    category_by_asin = {}
+    category_by_asin[:browse_path_by_id], category_by_asin[:browse_path_by_name] = construct_ids_and_names(category)
+    return if category_by_asin[:browse_path_by_name].blank?
+
+    category_by_asin[:browse_path_by_name].split(' > ')[0]
+  end
+
+  def product_category_name(product_category)
+    product_category['ProductCategoryName']
+  end
+
+  def product_category_id(product_category)
+    product_category['ProductCategoryId']
+  end
+
+  def parent_category(category)
+    category['Parent']
+  end
+
+  def construct_ids_and_names(node_object, parents_name_array = [], parents_id_array = [])
+    unless product_category_name(node_object) == 'Categories'
+      parents_id_array.unshift(product_category_id(node_object))
+      parents_name_array.unshift(product_category_name(node_object))
     end
+    if parent_category(node_object).present?
+      return construct_ids_and_names(parent_category(node_object), parents_name_array, parents_id_array)
+    end
+
+    [parents_id_array.join(' > '), parents_name_array.join(' > ')]
   end
 
+  def exception_printer(error)
+    puts error.message
+    puts error.backtrace.join("\n")
+    puts '*********** Crashed ************'
+  end
 end

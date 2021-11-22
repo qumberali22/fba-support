@@ -16,9 +16,10 @@ class BaseService
     agent
   end
 
-  def send_request(agent, uri, params = nil, headers = {}, optoins = {})
+  def send_request(agent, uri, params = nil, headers = {}, options = {})
     tries = 0
     max_tries = 10
+    max_tries = options[:max_tries] if options[:max_tries].present?
     page = nil?
 
     begin

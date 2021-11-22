@@ -17,24 +17,20 @@ class EstimateSale < BaseService
         @threads << Thread.new { do_scrap() }
       end
       @threads.each { |t| t.join }
-    rescue => ex
-      puts ex.message
-      puts ex.backtrace.join("\n")
-      puts "*********** Died ************"
+    rescue => e
+      exception_printer(e)
   end
 
   def do_scrap
-    agent = agent_object()
+    # agent = agent_object()
 
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
       begin
-        process_outer_category_query(agent, vendor_asin)
-        process_estimate_sale_query(agent, vendor_asin)
-      rescue StandardError => ex
-        puts ex
-        puts ex.backtrace.join("\n")
-        puts "*********** Retry ************"
+        return nil if process_outer_category_query(vendor_asin).nil?
+        # process_estimate_sale_query(agent, vendor_asin)
+      rescue StandardError => e
+        exception_printer(e)
       end
     end
 
@@ -61,28 +57,80 @@ class EstimateSale < BaseService
     end
   end
 
-  def process_outer_category_query(agent, vendor_asin)
-    url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
-    seller_page = send_request(agent, url)
-    parse_detail(agent, seller_page, vendor_asin) if seller_page.present?
+  def process_outer_category_query(vendor_asin)
+    outer_category = get_data(vendor_asin[:asin].squish)
+    vendor_asin.update(outer_category: outer_category)
   end
 
-  def parse_detail(agent, page, vendor_asin)
-    outer_category = ''
-    prime_category_text = page.xpath(".//th[contains(., 'Best Sellers Rank')]/following-sibling::td[1]/span/span").text.strip
-    outer_category = prime_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if prime_category_text.present?
-    main_categ = page.xpath(".//li[@id='SalesRank']/a/..").text.strip.to_s.squish
 
-    outer_category = main_categ[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category.blank?
-    breadcrum = page.xpath(".//div[@id = 'wayfinding-breadcrumbs_feature_div']//a").first
-    outer_category = breadcrum.text.to_s.strip if breadcrum && outer_category.blank?
+  def get_data(asin, retries = 0)
+    hash = User.set_client_and_user
+    @user = hash[:user]
+    client = hash[:client]
+    categories = client.get_product_categories_for_asin(@user['mws_market_place_id'], asin)
+    map_category(asin, check_response(categories))
+  rescue StandardError => e
+    retries += 1
+    exception_printer(e)
+    User.set_client_and_user
+    @user = hash[:user]
+    client = hash[:client]
+    retry if e.message.include?('throttled') || e.message.include?('throttling')
+    retry if retries <= 3
+  end
 
-    outer_category_text = page.xpath(".//td[contains(., 'Best Sellers Rank')]/following-sibling::td[1]").text.strip
-    outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
-    if (outer_category.present?)
-      outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
-      vendor_asin.update(outer_category: outer_category)
+  def check_response(response, response_arr = nil)
+    percentage_remaining = (
+      response.headers['x-mws-quota-remaining'].to_i.to_f / response.headers['x-mws-quota-max'].to_i * 100
+    ).to_i
+    update_user_and_client if percentage_remaining <= 25
+    return response.parse if response_arr.nil?
+
+    response_arr << response.parse
+  end
+
+  def map_category(asin, categories)
+    return if categories.blank?
+
+    return nil if categories['Error'].present?
+
+    categories = [categories['Self']].flatten
+    category = categories.first
+    category_by_asin = {}
+    category_by_asin[:browse_path_by_id], category_by_asin[:browse_path_by_name] = construct_ids_and_names(category)
+    return if category_by_asin[:browse_path_by_name].blank?
+
+    category_by_asin[:browse_path_by_name].split(' > ')[0]
+  end
+
+  def product_category_name(product_category)
+    product_category['ProductCategoryName']
+  end
+
+  def product_category_id(product_category)
+    product_category['ProductCategoryId']
+  end
+
+  def parent_category(category)
+    category['Parent']
+  end
+
+  def construct_ids_and_names(node_object, parents_name_array = [], parents_id_array = [])
+    unless product_category_name(node_object) == 'Categories'
+      parents_id_array.unshift(product_category_id(node_object))
+      parents_name_array.unshift(product_category_name(node_object))
     end
+    if parent_category(node_object).present?
+      return construct_ids_and_names(parent_category(node_object), parents_name_array, parents_id_array)
+    end
+
+    [parents_id_array.join(' > '), parents_name_array.join(' > ')]
+  end
+
+  def exception_printer(error)
+    puts error.message
+    puts error.backtrace.join("\n")
+    puts '*********** Crashed ************'
   end
 
   def get_available

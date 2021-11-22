@@ -218,11 +218,11 @@ class BaseWorker
     end
   end
 
-  def refres_estimated_sales_sequentially(ids)
+  def refresh_estimated_sales_sequentially(ids)
     EstimatedSaleService.new(ids, true).sync_estimated_sale
   end
 
-  def refres_estimated_sales(ids)
+  def refresh_estimated_sales(ids)
     asins = Vendorasin.where(id: ids).map(&:asin)
     thread_size = asins.count < 16 ? asins.count : 16
     EstimateSale.new(asins, thread_size, true).start
