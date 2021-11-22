@@ -32,7 +32,7 @@ const AmazonListFile = (props) => {
             amazonCheckList?.map((item, index) => {
               return (
                 <Col key={index} span={8}>
-                  <Tooltip title={fixedLists.includes(item) ? 'It is disabled' : ''}>
+                  <Tooltip title={fixedLists.includes(item) ? 'This column is required for calculations. You cannot unmark it.' : ''}>
                     <Checkbox value={item} defaultChecked={true} disabled={fixedLists.includes(item)}>
                       {item}
                     </Checkbox>
