@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, Button, Divider, List, DatePicker, Form, Typography, Spin, InputNumber } from 'antd';
+import { Modal, Button, Divider, List, DatePicker, Form, Typography, Spin, InputNumber, Select } from 'antd';
+const { Option } = Select;
 const { confirm } = Modal;
 const { Text } = Typography;
 import { isEqual } from 'lodash'
@@ -11,15 +12,16 @@ class LabelModal extends React.Component {
     selectedDate: moment(new Date()).format("YYYY/MM/DD").toString(),
     localDimensions: {
       item_length: 0.0,
-      length_unit: 'mm',
+      length_unit: 'inches',
       item_width: 0.0,
-      width_unit: 'mm',
+      width_unit: 'inches',
       item_height: 0.0,
-      height_unit: 'mm',
+      height_unit: 'inches',
       item_weight: 0.0,
-      weight_unit: 'g'
+      weight_unit: 'oz'
     },
-    haveDimensions: false
+    haveDimensions: false,
+    weightUnit: 'oz'
   }
 
   componentDidMount() {
@@ -69,14 +71,15 @@ class LabelModal extends React.Component {
     this.setState({
       localDimensions: {
         item_length: 0.0,
-        length_unit: 'mm',
+        length_unit: 'inches',
         item_width: 0.0,
-        width_unit: 'mm',
+        width_unit: 'inches',
         item_height: 0.0,
-        height_unit: 'mm',
+        height_unit: 'inches',
         item_weight: 0.0,
-        weight_unit: 'g'
-      }
+        weight_unit: 'oz'
+      },
+      weightUnit: 'oz',
     });
   }
 
@@ -87,14 +90,39 @@ class LabelModal extends React.Component {
         ...localDimensions,
         [itemKey]: itemValue,
         [unitKey]: unitValue
-      }
+      },
     })
   }
 
+  handleUnitChange = (value, oldUnit, newUnit) => {
+    const { localDimensions } = this.state;
+    if(oldUnit === 'oz' && newUnit === 'lb'){
+      this.setState({
+        localDimensions: {
+          ...localDimensions,
+          item_weight: value / 16,
+          weight_unit: 'lb'
+        },
+        weightUnit: 'lb'
+      })
+    } 
+    else if(oldUnit === 'lb' && newUnit === 'oz'){
+      this.setState({
+        localDimensions: {
+          ...localDimensions,
+          item_weight: value * 16,
+          weight_unit: 'oz'
+        },
+        weightUnit: 'oz'
+      })
+    }
+
+  }
+
   showDimensions = () => {
-    const { localDimensions, haveDimensions } = this.state;
+    const { localDimensions, haveDimensions, weightUnit } = this.state;
     const { fetching } = this.props;
-    const { item_length, item_width, item_height, item_weight } = localDimensions;
+    const { item_length, item_width, item_height, item_weight, weight_unit } = localDimensions;
     return (
       <Spin style={{ height: '100%' }} tip="Loading ..." spinning={fetching}>
         <div>
@@ -102,45 +130,50 @@ class LabelModal extends React.Component {
           <Form name="complex-form" onSubmit={this.getshippingRates} >
             <Form.Item className="dimensions-wrapper" label="Dimensions" style={{ marginBottom: 0 }}>
               <div style={{ display: 'flex', marginRight: '35px' }}>
-                <Text style={{ width: '85px' }}>Length (mm):</Text>
+                <Text style={{ width: '110px' }}>Length (inches):</Text>
                 <Form.Item
                   name="length"
                   rules={[{ required: true }]}
                   style={{ width: '65px', marginBottom: '0px' }}
                 >
-                  <InputNumber value={ item_length > 0 ? item_length : '' } onChange={(value) => this.handleDimentionsChange('item_length', 'length_unit', value, 'mm')} />
+                  <InputNumber value={ item_length > 0 ? item_length : '' } onChange={(value) => this.handleDimentionsChange('item_length', 'length_unit', value, 'inches')} />
                 </Form.Item>
               </div>
               <div style={{ display: 'flex', marginRight: '35px' }}>
-                <Text style={{ width: '85px' }}>Width (mm):</Text>
+                <Text style={{ width: '110px' }}>Width (inches):</Text>
                 <Form.Item
                   name="width"
                   rules={[{ required: true }]}
                   style={{ width: '65px', marginBottom: '0px' }}
                 >
-                  <InputNumber value={ item_width > 0 ? item_width : '' } onChange={(value) => this.handleDimentionsChange('item_width', 'width_unit', value, 'mm')} />
+                  <InputNumber value={ item_width > 0 ? item_width : '' } onChange={(value) => this.handleDimentionsChange('item_width', 'width_unit', value, 'inches')} />
                 </Form.Item>
               </div>
               <div style={{ display: 'flex', marginRight: '35px' }}>
-                <Text style={{ width: '85px' }}>Height (mm):</Text>
+                <Text style={{ width: '110px' }}>Height (inches):</Text>
                 <Form.Item
                   name="height"
                   rules={[{ required: true }]}
                   style={{ width: '65px', marginBottom: '0px' }}
                 >
-                  <InputNumber value={ item_height > 0 ? item_height : ''} onChange={(value) => this.handleDimentionsChange('item_height', 'height_unit', value, 'mm')} />
+                  <InputNumber value={ item_height > 0 ? item_height : ''} onChange={(value) => this.handleDimentionsChange('item_height', 'height_unit', value, 'inches')} />
                 </Form.Item>
               </div>
             </Form.Item>
-            <Form.Item label="Weight (g)" style={{ marginBottom: 0 }}>
+            <Form.Item label="Weight" style={{ marginBottom: 0 }}>
               <div style={{ display: 'flex' }}>
                 <Form.Item
                   name="weight"
                   rules={[{ required: true }]}
-                  style={{ display: 'inline-block', width: '60px' }}
+                  style={{ display: 'inline-block', width: '100px' }}
                 >
-                  <InputNumber value={ item_weight > 0 ? item_weight : ''} onChange={(value) => this.handleDimentionsChange('item_weight', 'weight_unit', value, 'g')} />
+                  <InputNumber value={ item_weight > 0 ? item_weight : ''} onChange={(value) => this.handleDimentionsChange('item_weight', 'weight_unit', value, weightUnit)} />
                 </Form.Item>
+                <Text style={{ width: '35px' }}>Unit:</Text>
+                <Select defaultValue="oz" value={weightUnit} style={{ width: 70, paddingTop: '2px' }} onChange={ (unit) => this.handleUnitChange(item_weight, weight_unit, unit)} >
+                  <Option value="lb">Lb</Option>
+                  <Option value="oz">Oz</Option>
+                </Select>
               </div>
             </Form.Item>
             <Form.Item colon={false}>
@@ -209,9 +242,9 @@ class LabelModal extends React.Component {
         <Modal
           title='Generate Label'
           visible={isLabelModalVisible}
-          style={{ width: '45%' }}
+          style={{ width: '50%' }}
           bodyStyle={{ backgroundColor: 'rgb(240, 242, 245)' }}
-          width='45%'
+          width='50%'
           maskClosable={false}
           footer={null}
           destroyOnClose={true}

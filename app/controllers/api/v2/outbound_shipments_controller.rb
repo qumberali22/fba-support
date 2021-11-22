@@ -573,24 +573,26 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def destroy
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
-      ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless shipment.shipment_status == "WORKING"
+      ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless shipment.shipment_status == "WORKING" or shipment.shipment_status == "DELETED"
       ((render json: {status: false, message: 'You can remove item from your warehouse shipment only!'}, status: 422);return) if shipment.disabled_for?(current_user)
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
 
-      result = updateshipment(shipment.id, @work_order.id, 0)
-      if result[:status]
-        result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
+      unless shipment.shipment_status == "DELETED"
+        result = updateshipment(shipment.id, @work_order.id, 0)
         if result[:status]
-          shipment_item.quantity_shipped = new_qty
-          shipment_item.save
-          shipment_item.destroy if new_qty <= 0
+          result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
+          if result[:status]
+            shipment_item.quantity_shipped = new_qty
+            shipment_item.save
+            shipment_item.destroy if new_qty <= 0
+          else
+            ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
+          end
         else
           ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
         end
-      else
-        ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
       end
     end
     @work_order.sync_back_workable_quantity

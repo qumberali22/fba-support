@@ -130,15 +130,41 @@ class OrdersGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'PurchaseOrderId',
+      headerName: 'Purchase Order Id',
       field: 'marketplaceOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
-      headerName: 'CustomerOrderId',
+      headerName: 'Customer Order Id',
       field: 'marketplaceCustomerOrderId',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Source',
+      field: 'marketplaceCustomerOrderId',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { orderItems } = params.data;
+        const data = orderItems.map(item => item.source)
+        return (
+            <div >
+              {data.join(",")}
+            </div>
+        )
+      }
+    }, {
+      headerName: 'Source Order Id',
+      field: 'marketplaceCustomerOrderId',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { orderItems } = params.data;
+        const data = orderItems.map(item => item.supplierOrder.sourceOrderId)
+        return (
+          <div>
+            {data.join(",")}
+          </div>
+        )
+      }
     }, {
       headerName: 'Quantity',
       field: 'orderItems.length',
@@ -217,7 +243,11 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl } = data;
+        const { labelUrl, orderItems } = data;
+        const isLabelEnable = orderItems.find( (item) => {
+          if(item.status !== 'Cancelled') return true;
+          else return false;
+        })
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-evenly" }}>
             <Tooltip title='Order Details'>
@@ -234,6 +264,7 @@ class OrdersGrid extends React.Component {
                 style={{ width: 35, marginRight: '15px' }}
                 size='small'
                 onClick={() => this.showLabelModal(data)}
+                disabled={!isLabelEnable}
               >
                 {
                   labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
@@ -356,7 +387,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="PurchaseOrderId / CustomerOrderId">
+                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

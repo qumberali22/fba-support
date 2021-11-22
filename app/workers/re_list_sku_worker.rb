@@ -33,6 +33,6 @@ class ReListSkuWorker < BaseWorker
     refresh_bbp_by_asin(vendorasin_ids)
     refresh_fee_by_asin(vendorasin_ids)
     # refresh_asin_product_adv(vendorasin_ids)
-    # refres_estimated_sales(vendorasin_ids)
+    # refresh_estimated_sales(vendorasin_ids)
   end
 end

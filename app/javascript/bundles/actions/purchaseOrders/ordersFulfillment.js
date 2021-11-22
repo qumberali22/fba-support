@@ -61,7 +61,7 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
   return axios({
     method: 'PATCH',
     data: reqData,
-    url: `${process.env.AO_API_URL}/order/update-order-item`,
+    url: `${process.env.AO_API_URL}/order/update-order`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
@@ -82,7 +82,7 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  const { id, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width } = reqData;
+  const { id, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const {
     name: warehouseName,
     address1: warehouseAddress1,
@@ -112,14 +112,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       confirmation: 'delivery',
       shipDate: selectedDate,
       weight: {
-        value: item_weight / 28.34952,
+        value: weight_unit === 'oz' ? item_weight : item_weight * 16,
         units: 'ounces'
       },
       dimensions: {
         units: 'inches',
-        length: item_length / 25.4,
-        width: item_width / 25.4,
-        height: item_height / 25.4
+        length: item_length,
+        width: item_width,
+        height: item_height
       },
       shipFrom: {
         name: warehouseName,
@@ -177,10 +177,10 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         },
         parcels: [
           {
-            length: item_length / 25.4,
-            width: item_width / 25.4,
-            height: item_height / 25.4,
-            weight: item_weight / 28.34952,
+            length: item_length,
+            width: item_width,
+            height: item_height,
+            weight: weight_unit === 'oz' ? item_weight : item_weight * 16,
             package_type: 'parcel'
           }
         ],
@@ -317,13 +317,13 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
   const { postalCode: warehousePostalCode } = data.warehouse;
   const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
-  const { item_height, item_length, item_weight, item_width } = data;
+  const { item_height, item_length, item_weight, item_width, weight_unit } = data;
   const reqData = {
-    weight: item_weight,
+    weight: weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592,
     dimensions: {
-      length: item_length,
-      width: item_width,
-      height: item_height
+      length: item_length * 25.4,
+      width: item_width * 25.4,
+      height: item_height * 25.4
     },
     fromPostalCode: warehousePostalCode,
     toPostalCode: sourcePostalCode

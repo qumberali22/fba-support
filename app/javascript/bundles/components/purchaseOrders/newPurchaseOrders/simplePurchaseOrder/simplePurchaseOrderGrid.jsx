@@ -173,7 +173,7 @@ class Grid extends React.Component {
             return 'N/A';
           }
         }, {
-          headerName: 'Auto Generated',
+          headerName: 'Reorders',
           field: 'auto_po_order_skus_info',
           width: 135,
           cellRenderer: ({ value }) => {
@@ -198,7 +198,7 @@ class Grid extends React.Component {
             return 'N/A';
           }
         }, {
-          headerName: 'Auto Generated',
+          headerName: 'Reorders',
           field: 'auto_po_order_qty_info',
           width: 135,
           cellRenderer: ({ value }) => {
@@ -218,7 +218,7 @@ class Grid extends React.Component {
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
-          headerName: 'Auto Generated',
+          headerName: 'Reorders',
           field: 'auto_po_order_costs_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
@@ -233,7 +233,7 @@ class Grid extends React.Component {
           width: 100,
           cellRenderer: ({ value }) => this.formatAmount(value)
         }, {
-          headerName: 'Auto Generated',
+          headerName: 'Reorders',
           field: 'auto_po_order_profit_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)

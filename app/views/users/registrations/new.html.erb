@@ -24,6 +24,7 @@
       <div class="form-group">
         <%= f.password_field :password, autocomplete: "off", placeholder: "Password", required: true, class: "form-control" %>
       </div>
+      <span style="color:red">Password must contain atleast one uppercase letter, one number, one special character and must be of 12 characters minimum</span>
       <div class="form-group">
         <%= f.password_field :password_confirmation, autocomplete: "off", placeholder: "Confirm", required: true, class: "form-control" %>
       </div>
