@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { PageHeader, Spin, Row, Col, Button, Pagination, Input, Tooltip, Icon, Select, Tag, Modal } from 'antd';
+import { PageHeader, Spin, Row, Col, Button, Pagination, Input, Tooltip, Icon, Select, Tag, Modal, } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -10,11 +10,12 @@ const ApproveMatching = (props) => {
   let gridApi
   let columnApi;
 
-  const { pagination, total, statuses, fetching, fetchingApprovedCount, approve_matches, getDataForApproveMatches, setPageNum, setPerPage, setStatus, changeStatusMatches, setKeywordFilter, getApprovedMatchesCount, approved_matches_count } = props || {};
+  const { pagination, total, statuses, fetching, fetchingApprovedCount, approve_matches, getDataForApproveMatches, setPageNum, setPerPage, setStatus, changeStatusMatches, setKeywordFilter, getApprovedMatchesCount, approved_matches_count, getSuppliers, suppliers, setSupplierFilter } = props || {};
 
   useEffect(() => {
     getDataForApproveMatches();
     getApprovedMatchesCount();
+    getSuppliers();
   }, [])
 
   const gridReady = (params) => {
@@ -200,10 +201,11 @@ const ApproveMatching = (props) => {
     getDataForApproveMatches()
   }
 
-  // const statusChangeHandler = (value) => {
-  //   setStatus(value);
-  //   getDataForApproveMatches();
-  // }
+  const supplierChangeHandler = (value) => {
+    setSupplierFilter(value)
+    setPageNum(1)
+    getDataForApproveMatches();
+  }
 
   return (
     <div id="approve-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -211,11 +213,31 @@ const ApproveMatching = (props) => {
         title="Approve Matches"
         style={{ height: '54px' }}
         extra={
-          <Spin size='small' spinning={fetchingApprovedCount}>
-            <div style={{ backgroundColor: '#1890ff', padding: '3px 20px', color: 'white', borderRadius: 8 }}>
-              <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches Approved In Last 24 Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
-            </div>
-          </Spin>
+          <div
+            style={{ display: 'flex', justifyContent: 'center' }}
+          >
+            <Select
+              key="supplier"
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder="Select Supplier"
+              style={{ width: '20rem', paddingRight: '5px' }}
+              showSearch
+              defaultValue="Homedepot"
+              onChange={supplierChangeHandler}
+
+            >
+              {
+                suppliers?.map(({ name }, index) => {
+                  return <Option value={name} key={index}>{name}</Option>
+                })
+              }
+            </Select>
+            <Spin size='small' spinning={fetchingApprovedCount}>
+              <div style={{ backgroundColor: '#1890ff', padding: '3px 20px', color: 'white', borderRadius: 8 }}>
+                <span style={{ fontWeight: 'bold', fontSize: 'medium' }}>Total Matches Approved In Last 24 Hours: </span><span style={{ fontWeight: 'bolder', fontSize: 'large' }}>{approved_matches_count}</span>
+              </div>
+            </Spin>
+          </div>
         }
       />
 
