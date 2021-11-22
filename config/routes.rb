@@ -433,6 +433,7 @@ Rails.application.routes.draw do
           get :all_users_of_affiliate
           patch :update_profit_percentage
           get :list_all_users
+          get :presiged_url
         end
         member do
           get :by_user

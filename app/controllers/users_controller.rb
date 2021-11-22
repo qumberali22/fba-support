@@ -159,7 +159,7 @@ class UsersController < ApplicationController
     page = params[:page]
     if page.nil? && page != 'profile'
       params.require(:user).permit(:email, :role_id, :walmart_consumer_key,
-                                   :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag, :informed_marketplace_key)
+                                   :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag, :informed_marketplace_key, :pdf_image_url)
     else
       params.require(:user).permit(:email, :seller_id, :mws_access_token,
                                    :first_name, :last_name,
