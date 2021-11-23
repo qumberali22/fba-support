@@ -7,6 +7,7 @@ import LabelIcon from '@material-ui/icons/Label';
 import AWS from "aws-sdk";
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
+import { CARRIERS } from '../../constants/aoStatus';
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -152,7 +153,7 @@ class OrdersGrid extends React.Component {
             const { trackingId: trackingNumber, carrier } = payload;
             const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
             const shipDateTime = new Date(selectedDate).getTime();
-            markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+            markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
               getOrders();
             })
           } else {
