@@ -408,7 +408,7 @@ class UploadForm extends React.Component {
       headerName: 'Stock',
       field: 'active_stock',
       width: 110,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value }) => value
     },
     {
       headerName: 'Actions',
