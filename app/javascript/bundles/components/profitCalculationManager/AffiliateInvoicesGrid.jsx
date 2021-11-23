@@ -4,6 +4,7 @@ import { round, find } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message, Popover, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import axios from 'axios';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;
@@ -451,16 +452,48 @@ class Grid extends React.Component {
     return 'Export All Invoices';
   }
 
-  handleFileChange = ({ fileList }) => {
-    console.log({ fileList });
-    const index = fileList.length - 1;
-    const currentFile = fileList[index];
+  uploadToS3 = ({ url }) => {
+    return axios({
+      method: 'PUT',
+      url: '/users',
+      data: {
+        user: {
+          pdf_image_url: url
+        }
+      }
+    })
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((error) => console.log(error));
+  };
 
-    if (currentFile && currentFile.originFileObj) {
-      const file = currentFile.originFileObj;
-      const imageUrl = URL.createObjectURL(file);
-      console.log(imageUrl);
-    }
+  getPresignedURL = ({ name }) => {
+    return axios({
+      method: 'GET',
+      url: '/api/v2/affiliates/presiged_url',
+      params: {
+        file_name: name,
+      }
+    })
+      .then(({ data }) => {
+        const { url } = data || {};
+
+        if (!url || !url.length) {
+          throw new Error('Presigned URL not found');
+        }
+        return { presignedUrl: url };
+      });
+  };
+
+  handleUploadLogo = ({ file }) => {
+    const { name } = file || {};
+
+    this.getPresignedURL({ name })
+      .then(({ presignedUrl }) => {
+        this.uploadToS3({ url: presignedUrl || {} });
+      })
+      .catch((error) => console.log(error));
   }
 
   render() {
@@ -501,7 +534,7 @@ class Grid extends React.Component {
                 accept='image/*'
                 className="upload-list-inline"
                 fileList={fileList}
-                onChange={this.handleFileChange}
+                onChange={this.handleUploadLogo}
                 beforeUpload={() => (false)}
                 showUploadList={false}
                 maxCount={1}
@@ -509,7 +542,7 @@ class Grid extends React.Component {
               >
                 <Tooltip key='3' title='Upload Logo for PDF:'>
                   <Button style={{ marginRight: 5 }}>
-                    <Icon type="upload" /> Upload Image
+                    <Icon type="upload" /> Upload Logo
                   </Button>
                 </Tooltip>
               </Upload>
