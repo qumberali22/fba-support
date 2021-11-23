@@ -56,7 +56,6 @@ export const setPerPage = (per_page) => (dispatch) => {
 };
 
 export const updateOrderItem = (reqData) => (dispatch, getState) => {
-console.log("🚀 ~ file: ordersFulfillment.js ~ line 59 ~ updateOrderItem ~ reqData", reqData)
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_REQUEST' });
   return axios({
@@ -67,7 +66,6 @@ console.log("🚀 ~ file: ordersFulfillment.js ~ line 59 ~ updateOrderItem ~ req
       'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
-    console.log("🚀 ~ file: ordersFulfillment.js ~ line 70 ~ updateOrderItem ~ data", data)
     if (data) {
       const { success } = data;
       return dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_SUCCESS', payload: success });
