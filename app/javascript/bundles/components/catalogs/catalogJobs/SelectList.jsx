@@ -96,7 +96,7 @@ const SelectList = (props) => {
             ) : null
         }
         <div
-          style={{ marginTop: '3.5rem', textAlign: 'end' }}
+          style={{ marginTop: '3rem', textAlign: 'end' }}
         >
           <Button
             type="primary"
