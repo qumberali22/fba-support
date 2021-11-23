@@ -321,31 +321,40 @@ class OrdersGrid extends React.Component {
               >
               </Button>
             </Tooltip>
-            <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
-              <Button
-                style={{ width: 35, marginRight: '15px' }}
-                size='small'
-                onClick={() => this.showLabelModal(data)}
-                disabled={!isLabelEnable && !labelUrl}
-              >
-                {
-                  labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-                }
-              </Button>
-            </Tooltip>
-            <Tooltip title='Upload Label'>
+            { isLabelEnable || labelUrl ? 
+              <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
+                <Button
+                  style={{ width: 35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.showLabelModal(data)}
+                >
+                  {
+                    labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                  }
+                </Button>
+              </Tooltip> 
+              : ""
+            }
+            {!isLabelEnable ?
               <Upload
-                disabled={isLabelEnable ? true : false}
                 fileList={[]}
-                onChange={(e) => this.uploadFile(e,id)}
+                onChange={(e) => this.uploadFile(e, id)}
                 beforeUpload={() => {
                   return false;
                 }}
                 {...this.uploadFileProps}
-                >
-                <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+              >
+                <Tooltip title='Upload Amazon Return Label'>
+                  <Button
+                    style={{ width: 35, marginRight: '15px' }}
+                    size='small'
+                  >
+                    <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                  </Button>
+                </Tooltip>
               </Upload>
-            </Tooltip>
+              : ""
+            }
             {/* <Tooltip title='Void Label'>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
