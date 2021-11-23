@@ -16,6 +16,9 @@ class React::ListerController < ApplicationController
 
   def approve_matches
   end
+  
+  def listing_sku
+  end
 
   private
 
