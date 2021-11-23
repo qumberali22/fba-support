@@ -897,13 +897,8 @@ Rails.application.routes.draw do
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
   get '/react/reprice/user-guide' => 'react/reprice#user_guide'
   get '/react/reprice/walk-through' => 'react/reprice#walk_through'
-  get '/react/lister/upload' => 'react/lister#index'
-  get '/react/lister/inventory' => 'react/lister#inventory'
-  get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
-  get '/react/lister/approve_matches' => 'react/lister#approve_matches'
   get '/react/orders_fulfillment' => 'react/orders_fulfillment#index'
 
-  get '/react/lister/restricted_brands' => 'react/lister#restricted_brands'
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'

@@ -3,6 +3,7 @@ import { Tabs } from 'antd';
 
 import DropShipApp from './DropShipApp.jsx';
 import AutoOrderingApp from './AutoOrderingApp.jsx';
+import ListerApp from './ListerApp.jsx';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -34,6 +35,9 @@ class DropShipAndAOCombinedApp extends Component {
           </TabPane>
           <TabPane tab="Walmart" key="Walmart" id='walmart' style={{ height: (this.state.currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
             {this.state.currentComponent === 'Walmart' ? <AutoOrderingApp {...this.props} /> : null}
+          </TabPane>
+          <TabPane tab="Lister" key="Lister" id='lister' style={{ height: (this.state.currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
+            {this.state.currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
           </TabPane>
         </Tabs>
       </div>

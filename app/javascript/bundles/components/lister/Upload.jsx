@@ -559,11 +559,7 @@ class UploadForm extends React.Component {
     })
 
     return (
-      <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Lister'
-        />
+      <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div style={{ padding: '10px' }}>
           <div >
             <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>

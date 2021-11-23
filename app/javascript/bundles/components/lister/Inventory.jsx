@@ -102,12 +102,8 @@ class InventoryGrid extends Component {
     const { fetching, pagination } = this.props || {};
     const { total, page_num, per_page } = pagination || {};
     return <>
-      <div id='inventory-grid' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '56px' }}
-          title="Lister Inventory"
-        />
-        <div style={{ height: 'calc(100% - 50px - 30px)' }}>
+      <div id='inventory-grid' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
+        <div style={{ height: 'calc(100% - 37px)' }}>
           <Spin tip="Loading ..." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact

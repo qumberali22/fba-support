@@ -276,11 +276,80 @@
     height: 600px;
   }
 
+
+
+
+  #approve-matches .ant-spin-nested-loading {
+    height: calc(100%);
+  }
+  #approve-matches .ant-spin-nested-loading .ant-spin-container {
+    height: 100%
+  }
+  #ListerApp-parent-component {
+    height: 100%
+  }
+
+
+  #main-div-lister-upload {
+    height: 100%;
+  }
+  #main-div-lister-upload .ant-spin-nested-loading {
+    height: calc(100%);
+  }
+  #main-div-lister-upload .ant-spin-nested-loading .ant-spin-container {
+    height: 100%
+  }
+  #main-div-lister-upload .ant-form-item-control-wrapper {
+    width: 100% !important;
+  }
+  .affiliated-row .ag-icon-checkbox-unchecked {
+    pointer-events: none;
+    color: #dedede;
+  }
+
+
+  #inventory-grid {
+		height: 100%;
+	}
+	#inventory-grid .ant-spin-nested-loading {
+		height: calc(100%);
+	}
+	#inventory-grid .ant-spin-nested-loading .ant-spin-container {
+		height: 100%
+	}
+
+
+  #profit-able-matches {
+    height: 100%;
+  }
+  #profit-able-matches .ant-spin-nested-loading {
+    height: calc(100%);
+  }
+  #profit-able-matches .ant-spin-nested-loading .ant-spin-container {
+    height: 100%
+  }
+
+
+  #profit-able-matches {
+    height: 100%;
+  }
+  #profit-able-matches .ant-spin-nested-loading {
+    height: calc(100%);
+    width: 100%;
+  }
+  #profit-able-matches .ant-spin-nested-loading .ant-spin-container {
+    height: 100%;
+  }
+  #profit-able-matches .ant-form-item-control-wrapper {
+    width: 100%;
+  }
 </style> 
 <%= react_component("DropShipAndAOCombinedApp", props: {
   currentUser: {
       id: current_user.id,
       is_walmart_plus_account: current_user.is_walmart_plus_account,
-      authToken: current_user.auto_ordering_auth_token
+      authToken: current_user.auto_ordering_auth_token,
+      cunsumer_key: current_user.walmart_consumer_key,
+      is_owner: current_user.is_owner?
   }
 }, prerender: false, id: "DropShipAndAOCombinedApp-parent-component") %>
