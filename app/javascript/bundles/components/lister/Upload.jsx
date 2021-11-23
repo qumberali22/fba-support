@@ -578,16 +578,16 @@ class UploadForm extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Lister'
-          extra={[
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                type="primary"
-                onClick={() => this.missingProductsModalHandler({ value: true })}
-              >
-                Missing Products Details
-              </Button>
-            </div>
-          ]}
+        // extra={[
+        //   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        //     <Button
+        //       type="primary"
+        //       onClick={() => this.missingProductsModalHandler({ value: true })}
+        //     >
+        //       Missing Products Details
+        //     </Button>
+        //   </div>
+        // ]}
         />
         <div style={{ padding: '10px' }}>
           <div >
