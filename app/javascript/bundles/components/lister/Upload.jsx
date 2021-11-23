@@ -419,7 +419,7 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku, listing_status, is_match_valid } = data || {};
+        const { listing_sku, listing_status, is_match_valid, dimensions_exist } = data || {};
         return (
           <Group>
             {
@@ -433,10 +433,11 @@ class UploadForm extends React.Component {
                   </Button>
                 </Tooltip> : null
             }
-            <Tooltip title="Edit Dimensions">
+            <Tooltip title={!dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions"}>
               <Button
                 size="small"
                 icon="edit"
+                type={!dimensions_exist && 'danger'}
                 onClick={() => this.openDimensionsModal(node)}
               />
             </Tooltip>
