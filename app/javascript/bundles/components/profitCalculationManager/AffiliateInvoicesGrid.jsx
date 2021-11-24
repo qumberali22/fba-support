@@ -455,7 +455,7 @@ class Grid extends React.Component {
   uploadToS3 = ({ url }) => {
     return axios({
       method: 'PUT',
-      url: `/users/${this.props?.currentUser?.id}`,
+      url: `/api/v2/users/${this.props?.currentUser?.id}`,
       data: {
         user: {
           pdf_image_url: url
