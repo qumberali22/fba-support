@@ -99,6 +99,7 @@ const IpiStorageInfoModal = ({
                 style={{ width: '100%' }}
                 onChange={(e) => e.target.value != (prev_total_clothing_storage || '') ? setIsTotalClothingStorageUpdated(true) : setIsTotalClothingStorageUpdated(false)}
                 placeholder='Enter Total Clothing Storage Limit ...'
+                disabled={true}
                 type='number' addonBefore='Total Clothing Storage Limit: ' />
             )}
           </Form.Item>
@@ -111,6 +112,7 @@ const IpiStorageInfoModal = ({
                 style={{ width: '100%' }}
                 onChange={(e) => e.target.value != (prev_total_footwear_storage || '') ? setIsTotalFootwearStorageUpdated(true) : setIsTotalFootwearStorageUpdated(false)}
                 placeholder='Enter Total Footwear Storage Limit ...'
+                disabled={true}
                 type='number' addonBefore='Total Footwear Storage Limit: ' />
             )}
           </Form.Item>
