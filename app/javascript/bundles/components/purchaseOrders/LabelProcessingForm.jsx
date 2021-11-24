@@ -245,7 +245,7 @@ class LabelModal extends React.Component {
     if(isSame) {
       const Quantity = orderItems.length;
       return (
-        <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', height: '90px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div style={{width: '85%'}}>
             <h4 >SKU: {orderItems[0].sku}</h4>
             <h4 >Title: {orderItems[0].title}</h4>
@@ -261,7 +261,7 @@ class LabelModal extends React.Component {
     } else {
       return (
         orderItems.map( (item) => (
-          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', height: '90px', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
             <div style={{width: '85%'}}>
               <h4 >SKU: {item.sku}</h4>
               <h4 >Title: {item.title}</h4>

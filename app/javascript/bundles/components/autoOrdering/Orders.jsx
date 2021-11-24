@@ -7,6 +7,7 @@ const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import { round, invert, isNull } from 'lodash'
 import moment from 'moment';
+import AWS from "aws-sdk";
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
@@ -168,6 +169,73 @@ class OrdersGrid extends React.Component {
     }
     return value;
   }
+
+  uploadFileProps = {
+    name: "file",
+    accept: "image/*,.pdf",
+    action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
+    headers: {
+      authorization: "authorization-text",
+    },
+  };
+
+  getBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  convertBase64toBuffer = (file) => {
+    const lts = file.split(',')[1];
+    const buffer = Buffer.from(lts, 'base64')
+    return buffer;
+  }
+
+  uploadFile = (event, id) => {
+    const { updateOrder, getOrders } = this.props;
+    const file = event.file;
+    Promise.all([
+      this.getBase64(file)
+    ]).then(([buffer]) => {
+      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
+      const s3Bucket = new AWS.S3({
+        region: "us-west-2",
+        accessKeyId: "AKIAJX3R3YWN6LGJMASQ",
+        secretAccessKey: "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"
+      });
+      const params = {
+        Key: file.name,
+        Body: bufferToUploadonS3,
+        Bucket: 'shipping-calculator-labels',
+        ContentType: file.type,
+        ACL: "public-read",
+      };
+      s3Bucket.putObject(params)
+        .send((err) => {
+          if (err) {
+            notification.error({
+              message: 'Uploading Label FAILED',
+              description: 'Uploading Label Failed',
+              top: 65
+            });
+          } else {
+            notification.success({
+              message: 'Label Upload Successfully',
+              description: 'Label Upload Successfully',
+              top: 65
+            });
+            const fileUrl = `https://shipping-calculator-labels.s3.us-west-2.amazonaws.com/` + file.name;
+            updateOrder({id, returnLabelUrl: fileUrl}).then(() => {
+              getOrders();
+            });
+          }
+        });
+    })
+  };
+
   columnDefinitions = [
     {
       headerName: 'Title',
@@ -407,15 +475,17 @@ class OrdersGrid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 160,
+      width: 250,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { order :{ returnLabelUrl }, orderId, status } = data;
+        const isUploadEnable = status === 'Cancelled' ? true : false;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
           <Tooltip title='Mark Fulfilled By VA'>
               <Button
-                  style={{ width:35, marginRight: '15px' }}
+                  style={{ width:35, marginRight: '5px' }}
                   size='small'
                   onClick={() => this.showVAModal(data)}
                   >
@@ -425,7 +495,7 @@ class OrdersGrid extends React.Component {
           {this.state.activeTab === "All" &&
             <Tooltip title='Order Status'>
                 <Button
-                    style={{ width:35, marginRight: '15px' }}
+                    style={{ width:35, marginRight: '5px' }}
                     size='small'
                     onClick={() => this.showUserStatusModal(data.id)}
                     >
@@ -433,10 +503,42 @@ class OrdersGrid extends React.Component {
                 </Button>
             </Tooltip>
           }
+          {returnLabelUrl ?
+            <Tooltip title='Download Label'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => window.open(returnLabelUrl)}
+              >
+                <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> 
+              </Button>
+            </Tooltip>
+            : ""
+          }
+          {isUploadEnable ?
+            <Upload
+              fileList={[]}
+              onChange={(e) => this.uploadFile(e, orderId)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...this.uploadFileProps}
+            >
+              <Tooltip title='Upload Amazon Return Label'>
+                <Button
+                  style={{ width: 35, marginRight: '5px' }}
+                  size='small'
+                >
+                  <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                </Button>
+              </Tooltip>
+            </Upload>
+            : ""
+          }
           {/* {this.state.activeTab === "Processed" && */}
             <Tooltip title='Order Item Info'>
               <Button
-                  style={{ width:35 }}
+                  style={{ width:35, marginRight: '5px' }}
                   size='small'
                   onClick={() => this.showOrderItemInfo(data)}
                   >
@@ -447,7 +549,7 @@ class OrdersGrid extends React.Component {
           {this.state.activeTab === "Verify Match" &&
             <Tooltip title='Verify Match'>
               <Button
-                  style={{ width:35 }}
+                  style={{ width:35, marginRight: '5px' }}
                   size='small'
                   onClick={() => this.showVerifyModal(data.id)}
                   >
@@ -458,7 +560,7 @@ class OrdersGrid extends React.Component {
           {this.state.activeTab === "All" &&
             <Tooltip title='Generate Proxy Tracking'>
               <Button
-                style={{ width:35 }}
+                style={{ width:35, marginRight: '5px' }}
                 size='small'
                 onClick={() => this.showTrackingInfoModal(data.orderId)}
                 >

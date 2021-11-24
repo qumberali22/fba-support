@@ -1,10 +1,9 @@
 import React from 'react';
 import { Input, Space } from 'antd';
-import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Upload } from 'antd';
+import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import LabelIcon from '@material-ui/icons/Label';
-import AWS from "aws-sdk";
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
@@ -43,67 +42,6 @@ class OrdersGrid extends React.Component {
   defaultColDef = {
     resizable: true
   }
-
-  uploadFileProps = {
-    name: "file",
-    accept: "*",
-    action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
-    headers: {
-      authorization: "authorization-text",
-    },
-  };
-
-  getBase64 = (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
-    });
-  };
-
-  convertBase64toBuffer = (file) => {
-    const lts = file.split(',')[1];
-    const buffer = Buffer.from(lts, 'base64')
-    return buffer;
-  }
-
-  uploadFile = (event, id) => {
-    const { updateOrderItem, getOrders } = this.props;
-    const file = event.file;
-    Promise.all([
-      this.getBase64(file)
-    ]).then(([buffer]) => {
-      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
-      const s3Bucket = new AWS.S3({
-        region: "us-west-2",
-        accessKeyId: "AKIAJX3R3YWN6LGJMASQ",
-        secretAccessKey: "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"
-      });
-      const params = {
-        Key: file.name,
-        Body: bufferToUploadonS3,
-        Bucket: 'shipping-calculator-labels',
-        ContentType: file.type,
-        ACL: "public-read",
-      };
-      s3Bucket.putObject(params)
-        .send((err) => {
-          if (err) {
-            notification.error({
-              message: 'Uploading Label FAILED',
-              description: 'Uploading Label Failed',
-              top: 65
-            });
-          } else {
-            const imageUrl = `https://shipping-calculator-labels.s3.us-west-2.amazonaws.com/` + file.name;
-            updateOrderItem({id, labelUrl: imageUrl}).then(() => {
-              getOrders();
-            });
-          }
-        });
-    })
-  };
 
   closeLabelModal = () => {
     const { clearShippingRates } = this.props;
@@ -322,40 +260,17 @@ class OrdersGrid extends React.Component {
               >
               </Button>
             </Tooltip>
-            { isLabelEnable || labelUrl ? 
-              <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
-                <Button
-                  style={{ width: 35, marginRight: '15px' }}
-                  size='small'
-                  onClick={() => this.showLabelModal(data)}
-                >
-                  {
-                    labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-                  }
-                </Button>
-              </Tooltip> 
-              : ""
-            }
-            {!isLabelEnable ?
-              <Upload
-                fileList={[]}
-                onChange={(e) => this.uploadFile(e, id)}
-                beforeUpload={() => {
-                  return false;
-                }}
-                {...this.uploadFileProps}
+            <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
+              <Button
+                style={{ width: 35, marginRight: '15px' }}
+                size='small'
+                onClick={() => this.showLabelModal(data)}
               >
-                <Tooltip title='Upload Amazon Return Label'>
-                  <Button
-                    style={{ width: 35, marginRight: '15px' }}
-                    size='small'
-                  >
-                    <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
-                  </Button>
-                </Tooltip>
-              </Upload>
-              : ""
-            }
+                {
+                  labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                }
+              </Button>
+            </Tooltip> 
             {/* <Tooltip title='Void Label'>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
