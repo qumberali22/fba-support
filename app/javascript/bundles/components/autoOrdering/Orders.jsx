@@ -43,7 +43,8 @@ class OrdersGrid extends React.Component {
     orderStatus: "None",
     notes: "",
     activeMatchId: null,
-    activeTrackingOrderId: null
+    activeTrackingOrderId: null,
+    activeSource: 'All'
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -655,6 +656,7 @@ class OrdersGrid extends React.Component {
       operator: "equal",
       value: key
     }
+    if (key === 'All') this.setState({activeSource: key});
     setPageNum(1);
     resetFilters();
     const searchValue = this.searchInput.state.value;
@@ -741,11 +743,13 @@ class OrdersGrid extends React.Component {
   };
   handleSourceChange = (value) => {
     const { getOrders, addToFilters } = this.props;
+    const { activeSource } = this.state;
     const data = {
       field: "source",
       operator: "equal",
       value: value
     }
+    this.setState({activeSource: value})
     addToFilters(data);
     getOrders();
   };
@@ -753,7 +757,7 @@ class OrdersGrid extends React.Component {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -776,6 +780,7 @@ class OrdersGrid extends React.Component {
             <Select
               style={{ width: 200, marginLeft: 5 }}
               defaultValue="All"
+              value={activeSource}
               onChange={(value) => this.handleSourceChange(value)}
             >
               <Option value='All' key={'All'}>All</Option>
