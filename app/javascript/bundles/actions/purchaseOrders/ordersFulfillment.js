@@ -82,7 +82,8 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  const { id, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
+  const { id, marketplaceOrderId, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
+  const { id: orderItemId, sku } = reqData.orderItems[0];
   const {
     name: warehouseName,
     address1: warehouseAddress1,
@@ -90,7 +91,8 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     city: warehouseCity,
     state: warehouseState,
     postalCode: warehousePostalCode,
-    country: warehouseCountry
+    country: warehouseCountry,
+    phoneNo: warehousePhoneNo
   } = reqData.warehouse;
   const {
     name: sourceName,
@@ -106,6 +108,9 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   let requestData = {};
   if (carrier === 'fedex' || carrier === 'ups') {
     requestData = {
+      orderId: marketplaceOrderId,
+      sellerSku: sku,
+      orderItemsIds: [orderItemId],
       carrierCode: carrier,
       serviceCode: serviceType,
       packageCode: 'package',
@@ -131,7 +136,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         state: warehouseState,
         postalCode: warehousePostalCode,
         country: 'US',
-        phone: null,
+        phone: warehousePhoneNo,
         residential: false
       },
       shipTo: {
@@ -154,6 +159,9 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     };
   } else {
     requestData = {
+      orderId: marketplaceOrderId,
+      sellerSku: sku,
+      orderItemsIds: [orderItemId],
       shipment: {
         to_location: {
           first_name: sourceName,
