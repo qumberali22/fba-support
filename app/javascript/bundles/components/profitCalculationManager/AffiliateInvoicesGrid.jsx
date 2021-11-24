@@ -522,7 +522,8 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { affiliateInvoices, regeneratePreviousMonthInvoices, setRegenerateInvoiceType } = this.props;
+    const { affiliateInvoices, regeneratePreviousMonthInvoices, setRegenerateInvoiceType, currentUser } = this.props;
+    const { is_affiliate_manager } = currentUser || {};
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
     const { invoice_type_arr, fileList, uploadingLogo } = this.state;
@@ -555,23 +556,25 @@ class Grid extends React.Component {
           extra={
             <Spin tip='Uploading...' spinning={uploadingLogo} >
               <div style={{ marginRight: '-13px' }}>
-                <Upload
-                  listType='picture'
-                  accept='image/*'
-                  className="upload-list-inline"
-                  fileList={fileList}
-                  onChange={this.handleUploadLogo}
-                  beforeUpload={() => (false)}
-                  showUploadList={false}
-                  maxCount={1}
-                  multiple={false}
-                >
-                  <Tooltip key='3' title='Upload Logo for PDF:'>
-                    <Button style={{ marginRight: 5 }}>
-                      <Icon type="upload" /> Upload Logo
-                    </Button>
-                  </Tooltip>
-                </Upload>
+                {is_affiliate_manager &&
+                  <Upload
+                    listType='picture'
+                    accept='image/*'
+                    className="upload-list-inline"
+                    fileList={fileList}
+                    onChange={this.handleUploadLogo}
+                    beforeUpload={() => (false)}
+                    showUploadList={false}
+                    maxCount={1}
+                    multiple={false}
+                  >
+                    <Tooltip key='3' title='Upload Logo for PDF:'>
+                      <Button style={{ marginRight: 5 }}>
+                        <Icon type="upload" /> Upload Logo
+                      </Button>
+                    </Tooltip>
+                  </Upload>
+                }
                 {this.showAffiliateManagerDropdown()}
                 <Tooltip key='2' title='Select User:'>
                   <Select
