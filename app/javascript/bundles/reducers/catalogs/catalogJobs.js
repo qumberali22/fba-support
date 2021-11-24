@@ -13,11 +13,32 @@ const initialState = {
   uploaded_file_id: -1,
   files: [],
   result: {},
-  vendors: []
+  vendors: [],
+  amazonExtractedValues: [],
+  walmartExtractedValues: [],
+  user: {},
+  checkedAmazonFields: [],
+  checkedWalmartFields: [],
+  savingUserSetting: false
+
 };
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_AMAZON_EXTRATCED_VALUES':
+    case 'SET_WALMART_EXTRATCED_VALUES':
+    case 'SET_EXTRATCED_VALUES': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+    case 'SAVE_USER_SETTING_REQUETS': {
+      return {
+        ...state,
+        savingUserSetting: true
+      }
+    }
     case 'ADD_VENDOR_REQUEST': {
       return {
         ...state,
@@ -36,16 +57,22 @@ const catalogJobs = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'RETRY_FILE_PROCESSING_REQUEST': {
+    case 'RETRY_FILE_PROCESSING_REQUEST':
+    case 'GET_USER_SETTINGS_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'RETRY_FILE_PROCESSING_SUCCESS': {
+    case 'RETRY_FILE_PROCESSING_SUCCESS':
+    case 'GET_USER_SETTINGS_SUCCESS':
+    case 'GET_USER_SETTINGS_FAILED':
+    case 'SAVE_USER_SETTING_FAILED':
+    case 'SAVE_USER_SETTING_SUCCESS': {
       return {
         ...state,
         fetching: false,
+        savingUserSetting: false,
         ...action.payload
       };
     }
@@ -104,14 +131,14 @@ const catalogJobs = (state = initialState, action) => {
         ...state,
         fetchingForFileUploading: false,
         ...action.payload,
-        result: {status: true, message: 'File imported successfully!!!'}
+        result: { status: true, message: 'File imported successfully!!!' }
       };
     }
     case 'IMPORT_PRODUCTS_FAILED': {
       return {
         ...state,
         fetchingForFileUploading: false,
-        result: {status: false, message: 'upload custom logic failed'}
+        result: { status: false, message: 'upload custom logic failed' }
       };
     }
     case 'GET_VENDOR_NAMES_REQUEST_FOR_CATALOG_JOBS': {

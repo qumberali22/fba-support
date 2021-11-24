@@ -52,7 +52,7 @@ class OrderItemsGrid extends Component {
     const { isOrderItemsDrawerVisible, closeOrderItemsDrawer, selectedOrder } = this.props || {};
 
     return (
-      <div style={{ height: '100%' }}>
+      <div style={{ height: isOrderItemsDrawerVisible ? '100%' : '0px' }}>
         <Drawer
           title="Order Items"
           closable={true}

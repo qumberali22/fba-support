@@ -4,6 +4,7 @@ import inventory from './inventory';
 import profitableMatches from './profitableMatches';
 import restrictedBrands from './restrictedBrands';
 import approveMatches from './approveMatches';
+import listingSku from './listingSku';
 
 const rootReducer = combineReducers({
   upload,
@@ -11,6 +12,7 @@ const rootReducer = combineReducers({
   profitableMatches,
   restrictedBrands,
   approveMatches,
+  listingSku,
   currentUser: (state = {}) => state
 });
 

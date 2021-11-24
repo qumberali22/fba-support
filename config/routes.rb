@@ -264,6 +264,8 @@ Rails.application.routes.draw do
           post :initiate_file_processing
           post :submit_walmart_file
           post :potential_matches
+          get :get_user
+          put :update_output_file_columns_in_user
         end
         member do
           get :processing
@@ -903,6 +905,7 @@ Rails.application.routes.draw do
   get '/react/lister/inventory' => 'react/lister#inventory'
   get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
   get '/react/lister/approve_matches' => 'react/lister#approve_matches'
+  get '/react/lister/listing_sku' => 'react/lister#listing_sku'
   get '/react/auto_ordering' => 'react/auto_ordering#index'
   get '/react/orders_fulfillment' => 'react/orders_fulfillment#index'
 
