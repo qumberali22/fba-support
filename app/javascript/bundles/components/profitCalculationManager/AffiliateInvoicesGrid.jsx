@@ -37,7 +37,8 @@ class Grid extends React.Component {
     exportMonth: moment().subtract(1, 'month').format('MMMM'),
     exportYear: moment().subtract(1, 'month').year(),
     invoice_type_arr: ['Amazon', 'Walmart'],
-    fileList: []
+    fileList: [],
+    uploadingLogo: false
   }
   componentDidMount() {
     const { getUsers, currentUser, setMonthFilter, setYearFilter, setAffiliateManagerId } = this.props;
@@ -452,55 +453,79 @@ class Grid extends React.Component {
     return 'Export All Invoices';
   }
 
-  uploadToS3 = ({ url }) => {
+  uploadToS3 = ({ url, buffer, type }) => {
+    return axios({
+      method: 'PUT',
+      url,
+      data: buffer,
+      headers: { 'Content-Type': type }
+    }).catch((error) => console.log(error));
+  };
+
+  uploadLogoLink = ({ url }) => {
+    const onlyImageName = url.split('?');
     return axios({
       method: 'PUT',
       url: `/api/v2/users/${this.props?.currentUser?.id}`,
       data: {
-        user: {
-          pdf_image_url: url
-        }
+        user: { pdf_image_url: onlyImageName?.[0] }
       }
-    })
-      .then((res) => {
-        console.log(res);
-      })
-      .catch((error) => console.log(error));
+    }).catch((error) => console.log(error));
   };
 
-  getPresignedURL = ({ name }) => {
+  getPresignedURL = ({ name, content_type }) => {
     return axios({
       method: 'GET',
       url: '/api/v2/affiliates/presiged_url',
       params: {
         file_name: name,
+        content_type
       }
-    })
-      .then(({ data }) => {
-        const { url } = data || {};
+    }).then(({ data }) => {
+      const { url } = data || {};
 
-        if (!url || !url.length) {
-          throw new Error('Presigned URL not found');
-        }
-        return { presignedUrl: url };
-      });
+      if (!url || !url.length) {
+        throw new Error('Presigned URL not found');
+      }
+      return { presignedUrl: url };
+    }).catch((error) => console.log(error));
   };
 
-  handleUploadLogo = ({ file }) => {
-    const { name } = file || {};
+  handleFileObjectToBuffer = ({ file }) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    })
+  }
 
-    this.getPresignedURL({ name })
-      .then(({ presignedUrl }) => {
-        this.uploadToS3({ url: presignedUrl || {} });
-      })
-      .catch((error) => console.log(error));
+  handleUploadLogo = ({ file }) => {
+    const { name, type } = file || {};
+    this.setState({ uploadingLogo: true })
+
+    Promise.all([
+      this.getPresignedURL({ name, content_type: type }),
+      this.handleFileObjectToBuffer({ file })
+    ]).then(([{ presignedUrl }, buffer]) => {
+      this.uploadLogoLink({ url: presignedUrl })
+      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.setState({ uploadingLogo: false }))
+    }).catch((error) => {
+      this.setState({ uploadingLogo: false })
+      notification.error({
+        top: 65,
+        message: 'UPLOAD LOGO FOR PDF',
+        description: 'Something went wrong!'
+      });
+      console.log(error)
+    });
   }
 
   render() {
     const { affiliateInvoices, regeneratePreviousMonthInvoices, setRegenerateInvoiceType } = this.props;
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id, regenertateInvoices, isRegenerateInvoice } = affiliateInvoices;
     const { fetching: loadingRegenerate } = regenertateInvoices || {};
-    const { invoice_type_arr, fileList } = this.state;
+    const { invoice_type_arr, fileList, uploadingLogo } = this.state;
 
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
@@ -528,120 +553,122 @@ class Grid extends React.Component {
           style={{ height: '86px' }}
           title='Invoices'
           extra={
-            <div style={{ marginRight: '-13px' }}>
-              <Upload
-                listType='picture'
-                accept='image/*'
-                className="upload-list-inline"
-                fileList={fileList}
-                onChange={this.handleUploadLogo}
-                beforeUpload={() => (false)}
-                showUploadList={false}
-                maxCount={1}
-                multiple={false}
-              >
-                <Tooltip key='3' title='Upload Logo for PDF:'>
-                  <Button style={{ marginRight: 5 }}>
-                    <Icon type="upload" /> Upload Logo
+            <Spin tip='Uploading...' spinning={uploadingLogo} >
+              <div style={{ marginRight: '-13px' }}>
+                <Upload
+                  listType='picture'
+                  accept='image/*'
+                  className="upload-list-inline"
+                  fileList={fileList}
+                  onChange={this.handleUploadLogo}
+                  beforeUpload={() => (false)}
+                  showUploadList={false}
+                  maxCount={1}
+                  multiple={false}
+                >
+                  <Tooltip key='3' title='Upload Logo for PDF:'>
+                    <Button style={{ marginRight: 5 }}>
+                      <Icon type="upload" /> Upload Logo
+                    </Button>
+                  </Tooltip>
+                </Upload>
+                {this.showAffiliateManagerDropdown()}
+                <Tooltip key='2' title='Select User:'>
+                  <Select
+                    loading={fetchingUsers}
+                    placeholder="Select a User"
+                    getPopupContainer={trigger => trigger.parentNode}
+                    showSearch
+                    optionFilterProp="label"
+                    allowClear={true}
+                    style={{ width: '200px', marginRight: 5 }}
+                    defaultActiveFirstOption={false}
+                    onChange={this.onUserDropDownChange}
+                    value={selectedUser}>
+                    {userOptions}
+                  </Select>
+                </Tooltip>
+                <MonthPicker
+                  key='4'
+                  format='MMMM/YYYY'
+                  defaultValue={moment().subtract(1, 'month')}
+                  disabledDate={this.disabledDate}
+                  onChange={this.onMonthChange}
+                  style={{
+                    width: 160,
+                    marginRight: 5
+                  }}
+                  placeholder='Select month'
+                />
+                <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
+                <Tooltip key='6' placement='top' title={this.getExportAllToolTipTitle(totalInvoices)}>
+                  <Button
+                    key='exportAll'
+                    style={{ marginLeft: 5 }}
+                    disabled={this.canExportAll(totalInvoices)}
+                    icon='file-pdf'
+                    href={`https://fba-skynets-csvs.s3.amazonaws.com/${this.state.exportMonth}_${this.state.exportYear}_manager_${affiliate_manager_id}_pdfs.zip`}>
+                    Export All
                   </Button>
                 </Tooltip>
-              </Upload>
-              {this.showAffiliateManagerDropdown()}
-              <Tooltip key='2' title='Select User:'>
-                <Select
-                  loading={fetchingUsers}
-                  placeholder="Select a User"
-                  getPopupContainer={trigger => trigger.parentNode}
-                  showSearch
-                  optionFilterProp="label"
-                  allowClear={true}
-                  style={{ width: '200px', marginRight: 5 }}
-                  defaultActiveFirstOption={false}
-                  onChange={this.onUserDropDownChange}
-                  value={selectedUser}>
-                  {userOptions}
-                </Select>
-              </Tooltip>
-              <MonthPicker
-                key='4'
-                format='MMMM/YYYY'
-                defaultValue={moment().subtract(1, 'month')}
-                disabledDate={this.disabledDate}
-                onChange={this.onMonthChange}
-                style={{
-                  width: 160,
-                  marginRight: 5
-                }}
-                placeholder='Select month'
-              />
-              <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
-              <Tooltip key='6' placement='top' title={this.getExportAllToolTipTitle(totalInvoices)}>
-                <Button
-                  key='exportAll'
-                  style={{ marginLeft: 5 }}
-                  disabled={this.canExportAll(totalInvoices)}
-                  icon='file-pdf'
-                  href={`https://fba-skynets-csvs.s3.amazonaws.com/${this.state.exportMonth}_${this.state.exportYear}_manager_${affiliate_manager_id}_pdfs.zip`}>
-                  Export All
-                </Button>
-              </Tooltip>
-              <div style={{ marginTop: '5px' }}>
-                <div style={{ float: 'right' }}>
-                  <Tooltip key='2' title='Select Invoice Type'>
-                    <Select
-                      placeholder="Select Invoice Type ..."
-                      getPopupContainer={trigger => trigger.parentNode}
-                      showSearch
-                      optionFilterProp="label"
-                      allowClear
-                      style={{ width: '200px', marginRight: 5 }}
-                      onChange={this.onInvoiceDropDownChange}
-                    >
-                      {invoiceOptions}
-                    </Select>
-                  </Tooltip>
+                <div style={{ marginTop: '5px' }}>
+                  <div style={{ float: 'right' }}>
+                    <Tooltip key='2' title='Select Invoice Type'>
+                      <Select
+                        placeholder="Select Invoice Type ..."
+                        getPopupContainer={trigger => trigger.parentNode}
+                        showSearch
+                        optionFilterProp="label"
+                        allowClear
+                        style={{ width: '200px', marginRight: 5 }}
+                        onChange={this.onInvoiceDropDownChange}
+                      >
+                        {invoiceOptions}
+                      </Select>
+                    </Tooltip>
 
-                  <Popover
-                    placement="bottom"
-                    trigger={isRegenerateInvoice ? "click" : ""}
-                    content={
-                      <Group>
-                        <Popconfirm
-                          title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
-                          onConfirm={regeneratePreviousMonthInvoices}
-                          placement='left'
-                          okText='yes'
-                          cancelText='No'
-                          disabled={!isRegenerateInvoice}
-                        >
-                          <Button
-                            style={{ marginRight: '0.2rem' }}
-                            size="small"
-                            type="primary"
-                            onClick={() => setRegenerateInvoiceType('Amazon')}
+                    <Popover
+                      placement="bottom"
+                      trigger={isRegenerateInvoice ? "click" : ""}
+                      content={
+                        <Group>
+                          <Popconfirm
+                            title='Are you sure you want to regenerate ? It will take around 25 to 30 minutes.'
+                            onConfirm={regeneratePreviousMonthInvoices}
+                            placement='left'
+                            okText='yes'
+                            cancelText='No'
+                            disabled={!isRegenerateInvoice}
                           >
-                            Amazon
-                          </Button>
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={() => setRegenerateInvoiceType('Walmart')}
-                          >
-                            Walmart
-                          </Button>
-                        </Popconfirm>
-                      </Group>
-                    }>
-                    <Button
-                      disabled={!isRegenerateInvoice}
-                      loading={loadingRegenerate}
-                      type='primary'>
-                      Regenerate Previous Month Invoices
-                    </Button>
-                  </Popover>
+                            <Button
+                              style={{ marginRight: '0.2rem' }}
+                              size="small"
+                              type="primary"
+                              onClick={() => setRegenerateInvoiceType('Amazon')}
+                            >
+                              Amazon
+                            </Button>
+                            <Button
+                              size="small"
+                              type="primary"
+                              onClick={() => setRegenerateInvoiceType('Walmart')}
+                            >
+                              Walmart
+                            </Button>
+                          </Popconfirm>
+                        </Group>
+                      }>
+                      <Button
+                        disabled={!isRegenerateInvoice}
+                        loading={loadingRegenerate}
+                        type='primary'>
+                        Regenerate Previous Month Invoices
+                      </Button>
+                    </Popover>
+                  </div>
                 </div>
-              </div>
-            </div >
+              </div >
+            </Spin>
           }
         />
         < Spin tip='Loading...' spinning={fetching} >
