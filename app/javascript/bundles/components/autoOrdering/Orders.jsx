@@ -328,15 +328,25 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: 'Ship To',
       children: [{
-        headerName: 'Name',
-        field: 'order.warehouse.name',
-        width: 100,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
-          const  name = warehouseId ? warehouse.name : sourceOrderAddress.name;
-          return <span>{name}</span>         
-        }
-      }, {
+          headerName: 'Name',
+          field: 'orders.warehouse.name',
+          width: 130,
+          cellRendererFramework: (params) => {
+            const { ssId } = params.data?.order;
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const  name = warehouseId ? warehouse.name : sourceOrderAddress.name;
+            return (
+              <div >
+                {ssId ? `${ssId}_${name}` : name}
+              </div>
+            )
+          }
+        }, {
+          headerName: 'Sale Support Id',
+          field: 'order.ssId',
+          width: 100,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }, {
         headerName: 'Line 1',
         field: 'order.warehouse.address1',
         width: 100,
