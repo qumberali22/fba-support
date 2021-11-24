@@ -105,6 +105,17 @@ class Api::V2::FileUploadsController < ActionController::API
     }
   end
 
+  def update_output_file_columns_in_user
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    user.update(user_params)
+    render json: { success: true, message: "Update Successfully!" }
+  end
+
+  def get_user
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    render json: {success: true, user: user}
+  end
+
   def processing
     @entries =  @file_upload.entries.processing
     sort_entries
@@ -264,6 +275,14 @@ class Api::V2::FileUploadsController < ActionController::API
     if order_string != ''
       @entries = @entries.order(order_string)
     end
+  end
+
+  def user_params
+    params[:user] = JSON.parse(params[:user]);
+    params.require(:user).permit(
+      :columns_not_required_for_amazon_file,
+      :columns_not_required_for_walmart_file
+    )
   end
 
   def sort_vendor_items

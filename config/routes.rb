@@ -264,6 +264,8 @@ Rails.application.routes.draw do
           post :initiate_file_processing
           post :submit_walmart_file
           post :potential_matches
+          get :get_user
+          put :update_output_file_columns_in_user
         end
         member do
           get :processing

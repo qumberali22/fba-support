@@ -69,7 +69,8 @@ class PreProcessingOfWalmartFileWorker
               {name: 'file_id', value: file_upload.id.to_s},
               {name: 'inbound_fee', value: file_upload.inbound_fee.to_s},
               {name: 'file_name', value: file_upload.file_name},
-              {name: 'pre_processed_file_url', value: file_upload.processing_file_url}
+              {name: 'pre_processed_file_url', value: file_upload.processing_file_url},
+              {name: 'columns_not_required', value: file_upload.user.columns_not_required_for_walmart_file}
             ],
           }
         ]
