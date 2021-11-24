@@ -176,9 +176,22 @@ class OrdersGrid extends React.Component {
       children: [{
         headerName: 'Name',
         field: 'sourceOrderAddress.name',
+        width: 130,
+        cellRendererFramework: (params) => {
+          const { ssId } = params.data;
+          const { name } = params.data?.sourceOrderAddress;
+          return (
+            <div >
+              {ssId ? `${ssId}_${name}` : name}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Sale Support Id',
+        field: 'ssId',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
-      }, {
+      },{
         headerName: 'Line 1',
         field: 'sourceOrderAddress.address1',
         width: 100,
@@ -387,7 +400,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id">
+                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
