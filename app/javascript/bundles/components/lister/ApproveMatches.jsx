@@ -208,9 +208,8 @@ const ApproveMatching = (props) => {
   }
 
   return (
-    <div id="approve-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+    <div id="approve-matches" style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
       <PageHeader
-        title="Approve Matches"
         style={{ height: '54px' }}
         extra={
           <div
@@ -241,7 +240,7 @@ const ApproveMatching = (props) => {
         }
       />
 
-      <div style={{ height: 'calc(100% - 75px)', padding: '0 0.2rem' }}>
+      <div style={{ height: 'calc(100% - 93px)', padding: '0 0.2rem' }}>
         <Spin tip="Loading ..." spinning={fetching}>
           <div className="ag-theme-balham" style={{ height: '100%' }}>
             <AgGridReact

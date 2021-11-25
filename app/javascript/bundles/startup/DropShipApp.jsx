@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
-import { Tabs } from 'antd';
+import { Tabs, PageHeader, Button } from 'antd';
 
 import configureStore from '../store/dropShipStore';
 import UploadDropShipContainer from '../containers/dropShip/uploadDropShipContainer';
@@ -19,34 +19,44 @@ const { TabPane } = Tabs;
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
 // This code here binds your smart component to the redux store.
-
 class DropShipApp extends Component {
 
   state = {
-    componentHeight: 'Upload'
+    activeTab: 'Upload'
   }
 
-  tabChanges = (key) => {
-    this.setState({ componentHeight: key });
+  getContainer = () => {
+    const { activeTab } = this.state;
+    if (activeTab === 'Products') return <DropShipsGridContainer {...this.props} key='1' />;
+    if (activeTab === 'Orders') return <OrdersDropShip {...this.props} key='2' />;
+    if (activeTab === 'Upload') return <UploadDropShipContainer {...this.props} key='3' />;
   }
 
   render() {
+    const { activeTab } = this.state;
+    const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
     return (
       <Provider store={configureStore(this.props)}>
         <BrowserRouter>
           <Switch>
-            <Tabs onChange={this.tabChanges} type="card" defaultActiveKey="Upload">
-              <TabPane tab="LISTINGS" key="Products" forceRender={true} style={{ height: (this.state.componentHeight == 'Products') ? '100%' : '0px' }}>
-                {this.state.componentHeight == 'Products' ? <DropShipsGridContainer {...this.props} /> : null}
-              </TabPane>
-              <TabPane style={{ height: (this.state.componentHeight == 'Orders') ? '100%' : 0 }} tab="ORDERS" key="Orders" forceRender={true} >
-                {this.state.componentHeight == 'Orders' ? <OrdersDropShip {...this.props} /> : null}
-
-              </TabPane>
-              <TabPane tab="PRODUCT RESEARCH" key="Upload" forceRender={true} style={{ height: (this.state.componentHeight == 'Upload') ? '100%' : '0px' }}>
-                {this.state.componentHeight == 'Upload' ? <UploadDropShipContainer {...this.props} /> : null}
-              </TabPane>
-            </Tabs>
+            <div id='dropShip-tabs' style={{ height: '100%' }}>
+              <PageHeader
+                style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
+                title={<div style={{ paddingLeft: 10 }}>Drop Ship</div>}
+                extra={
+                  <div>
+                    <Button.Group onClick={(e) => this.setState({ activeTab: e.target.value })}>
+                      <Button style={activeTab === 'Products' ? activeStyle : {}} value="Products">Listings</Button>
+                      <Button style={activeTab === 'Orders' ? activeStyle : {}} value="Orders">Orders</Button>
+                      <Button style={activeTab === 'Upload' ? activeStyle : {}} value="Upload">Product Research</Button>
+                    </Button.Group>
+                  </div>
+                }
+              />
+              <div style={{ height: "calc(100% - 56px)" }}>
+                {this.getContainer()}
+              </div>
+            </div>
           </Switch>
         </BrowserRouter>
       </Provider>

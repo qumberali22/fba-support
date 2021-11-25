@@ -254,7 +254,7 @@ class BuyingCredentialsGrid extends React.Component {
             </Button>
           ]}
         />
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 54px - 23px)', pading: '10px' }}>
+        <div className="ag-theme-balham" style={{ height: 'calc(100% - 54px - 28px)', pading: '10px' }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
             <div style={{ height: '100%', margin: '0px 20px' }}>
               <AgGridReact
