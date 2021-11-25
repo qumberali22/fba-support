@@ -333,12 +333,11 @@ class OrdersGrid extends React.Component {
           field: 'orders.warehouse.name',
           width: 130,
           cellRendererFramework: (params) => {
-            const { ssId } = params.data?.order;
-            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-            const  name = warehouseId ? warehouse.name : sourceOrderAddress.name;
+            const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
+            const  name = warehouseId ? ssId ? `${ssId}_${warehouse.name}` : warehouse.name : sourceOrderAddress.name;
             return (
               <div >
-                {ssId ? `${ssId}_${name}` : name}
+                {name}
               </div>
             )
           }
@@ -346,7 +345,14 @@ class OrdersGrid extends React.Component {
           headerName: 'Sale Support Id',
           field: 'order.ssId',
           width: 100,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRendererFramework: (params) => {
+            const { warehouseId, ssId } = params.data?.order;
+            return (
+              <div >
+                {warehouseId && ssId ? ssId : "N/A"}
+              </div>
+            )
+          }
         }, {
         headerName: 'Line 1',
         field: 'order.warehouse.address1',
