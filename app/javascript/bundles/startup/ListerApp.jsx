@@ -28,23 +28,24 @@ let urlPath = '';
 const splitUrlTabs = pathname.split('/');
 class InvoicesApp extends React.Component {
   state = {
-    activeTab: splitUrlTabs[2] !== 'lister' || (splitUrlTabs[2] === 'lister' && splitUrlTabs[3] === 'upload') ? 'feed' : splitUrlTabs[3]
+    activeTab: this.props?.currentUser.id == 5 ? 'approve_matches' : splitUrlTabs[2] !== 'lister' || (splitUrlTabs[2] === 'lister' && splitUrlTabs[3] === 'upload') ? 'feed' : splitUrlTabs[3]
   }
 
   getContainer = () => {
     const { activeTab } = this.state;
-    const { walmart_consumer_key, walmart_secret_key } = this.props?.currentUser;
+    const { walmart_consumer_key, walmart_secret_key, id } = this.props?.currentUser;
     // if (activeTab === 'inventory') return <InventoryContainer key='5' />;
-    if (activeTab === 'approve_matches') return <ApproveMatches key='3' />;
-    if (activeTab === 'listing_sku') return <ListingSkuContainer key='6' />;
-
-    if (walmart_consumer_key && walmart_secret_key) {
-      if (activeTab === 'feed') return <InvoicesContainer key='1' />;
-      if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
-      if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
+    if (activeTab === 'approve_matches') {
+      return <ApproveMatches key='3' />
+    }else if(activeTab === 'listing_sku'){
+      return <ListingSkuContainer key='6' />
+    }else if (walmart_consumer_key && walmart_secret_key) {
+        if (activeTab === 'feed') return <InvoicesContainer key='1' />;
+        if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
+        if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
     }
-    else {
-      window.location = "https://sales.support/profile#edit-walmart-credentials"
+    else{
+        window.location = "https://sales.support/profile#edit-walmart-credentials"
       // window.location = "http://localhost:3000/profile#edit-walmart-credentials"
     }
   }
@@ -66,8 +67,8 @@ class InvoicesApp extends React.Component {
                       <Button.Group value='feed' onClick={(e) => this.setState({ activeTab: e.target.value })}>
                         <Button style={activeTab === 'feed' ? activeStyle : {}} value="feed">Feed</Button>
                         <Button style={activeTab === 'profitable_matches' ? activeStyle : {}} value="profitable_matches">Profitable Matches</Button>
-                        {this.props?.currentUser?.is_owner && <Button style={activeTab === 'approve_matches' ? activeStyle : {}} value="approve_matches">Approve Matches</Button>}
-                        {this.props?.currentUser?.is_owner && <Button style={activeTab === 'listing_sku' ? activeStyle : {}} value="listing_sku">Loading SKUs</Button>}
+                        {this.props?.currentUser?.id == 5 && <Button style={activeTab === 'approve_matches' ? activeStyle : {}} value="approve_matches">Approve Matches</Button>}
+                        {this.props?.currentUser?.id == 5 && <Button style={activeTab === 'listing_sku' ? activeStyle : {}} value="listing_sku">Loading SKUs</Button>}
                         {/* <Button style={activeTab === 'inventory' ? activeStyle : {}} value="inventory">Inventory</Button> */}
                         <Button style={activeTab === 'restricted_brands' ? activeStyle : {}} value="restricted_brands">Restricted Brands</Button>
                       </Button.Group>
