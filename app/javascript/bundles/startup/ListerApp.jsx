@@ -18,8 +18,8 @@ const url = new URL(window.location.href);
 const pathname = url.pathname;
 let urlPath = '';
 (
-  pathname === '/react/lister/upload' || pathname === '/react/lister/profitable_matches' || 
-  pathname === '/react/lister/approve_matches' || pathname === '/react/lister/listing_sku' || 
+  pathname === '/react/lister/upload' || pathname === '/react/lister/profitable_matches' ||
+  pathname === '/react/lister/approve_matches' || pathname === '/react/lister/listing_sku' ||
   pathname === '/react/lister/restricted_brands' ||
   pathname === '/react/drop-ships/upload'
   // || pathname === '/react/lister/inventory'
@@ -33,12 +33,20 @@ class InvoicesApp extends React.Component {
 
   getContainer = () => {
     const { activeTab } = this.state;
-    if (activeTab === 'feed') return <InvoicesContainer key='1' />;
-    if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
+    const { walmart_consumer_key, walmart_secret_key } = this.props?.currentUser;
+    // if (activeTab === 'inventory') return <InventoryContainer key='5' />;
     if (activeTab === 'approve_matches') return <ApproveMatches key='3' />;
-    if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
-    if (activeTab === 'inventory') return <InventoryContainer key='5' />;
     if (activeTab === 'listing_sku') return <ListingSkuContainer key='6' />;
+
+    if (walmart_consumer_key && walmart_secret_key) {
+      if (activeTab === 'feed') return <InvoicesContainer key='1' />;
+      if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
+      if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
+    }
+    else {
+      window.location = "https://sales.support/profile#edit-walmart-credentials"
+      // window.location = "http://localhost:3000/profile#edit-walmart-credentials"
+    }
   }
 
   render() {
