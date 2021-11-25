@@ -1291,7 +1291,7 @@ class Grid extends React.Component {
                 justifyContent: 'flex-end'
               }}>
               {filtersContent.map(({ content, isVisble }) => isVisble && content)}
-              <Tooltip title="Export as xlsx">
+              <Tooltip title="Export Products to be Pickup from Internal Storage.">
                 <Button
                   style={{ margin: '0.5rem 0 0 0.5rem' }}
                   type="primary"

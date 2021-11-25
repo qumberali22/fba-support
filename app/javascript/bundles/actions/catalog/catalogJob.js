@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
-import { CompassCalibrationOutlined } from '@material-ui/icons';
+import { amazonCheckList } from '../../constants/amazonCheckList'
+import { walamartCheckList } from '../../constants/walmartCheckList'
 
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
@@ -68,7 +69,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
   });
 };
 
-export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required) => (dispatch, getState) => {
+export const saveFileNameAndVendorId = (original_file_name, uniqueId, vendorId, real_prep_fee, inbound_fee, is_amazon_processing_required, is_walmart_processing_required) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
   return axios({
     method: 'post',
@@ -89,7 +90,7 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId,
   });
 }
 
-export const importProducts = products => (dispatch, getState) => {
+export const importProducts = (products, data) => (dispatch, getState) => {
   dispatch({ type: 'IMPORT_PRODUCTS_REQUEST' });
 
   const { data, uniqueId, is_amazon_processing_required, is_walmart_processing_required } = products;
@@ -104,10 +105,10 @@ export const importProducts = products => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     const { url_amazon, url_walmart } = data;
-    let arr = [{url: url_amazon}, {url: url_walmart}]
+    let arr = [{ url: url_amazon }, { url: url_walmart }]
     let signedRequest;
-    if(is_amazon_processing_required && is_walmart_processing_required){
-      const uploadingResults = arr?.map(({url}) => {
+    if (is_amazon_processing_required && is_walmart_processing_required) {
+      const uploadingResults = arr?.map(({ url }) => {
         return (
           axios({
             method: 'PUT',
@@ -120,12 +121,12 @@ export const importProducts = products => (dispatch, getState) => {
         )
       });
       Promise.all([uploadingResults]).then((res) => {
-        return dispatch({type: 'IMPORT_PRODUCTS_SUCCESS'})
+        return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS' })
       }).catch((err) => {
-        return dispatch({type: 'IMPORT_PRODUCTS_FAILED'})
+        return dispatch({ type: 'IMPORT_PRODUCTS_FAILED' })
       })
 
-    }else {
+    } else {
       signedRequest = is_amazon_processing_required ? url_amazon : url_walmart;
       const options = {
         headers: {
@@ -133,11 +134,11 @@ export const importProducts = products => (dispatch, getState) => {
         }
       };
 
-      return axios.put(signedRequest,json,options)
-      // return axios.put(url_amazon,json,options)
-      .then(result => {
-        return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
-      })
+      return axios.put(signedRequest, json, options)
+        // return axios.put(url_amazon,json,options)
+        .then(result => {
+          return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS' });
+        })
     }
 
   }).catch((error) => {
@@ -152,7 +153,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().catalogJobs;
 
-  const filterIndex = findIndex(filters, { field: 'search_term'  });
+  const filterIndex = findIndex(filters, { field: 'search_term' });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
@@ -186,7 +187,7 @@ export const saveNewVendor = (vendorName) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { status, message, vendor } = data;
     const { name } = vendor;
-    if (status === 200){
+    if (status === 200) {
       notification.success({
         message: 'New Vendor',
         description: `Vendor ${name} added successfully!`,
@@ -211,6 +212,112 @@ export const saveNewVendor = (vendorName) => (dispatch, getState) => {
   });
 }
 
+export const saveUserSetting = () => (dispatch, getState) => {
+  const { catalogJobs, currentUser } = getState();
+  const { amazonExtractedValues, walmartExtractedValues, } = catalogJobs || {}
+  const { id } = currentUser || {}
+  let user = {};
+
+  let amazon_keys = amazonExtractedValues.join(",");
+  let walmart_keys = walmartExtractedValues.join(",")
+
+  user["columns_not_required_for_amazon_file"] = amazon_keys;
+  user["columns_not_required_for_walmart_file"] = walmart_keys
+
+  dispatch({ type: 'SAVE_USER_SETTING_REQUETS' })
+  return axios({
+    method: 'put',
+    url: `/api/v2/users/${id}`,
+    params: {
+      user
+    }
+  }).then(({ data }) => {
+    const { status, message, user } = data || {};
+    if (status) {
+      return dispatch({ type: 'SAVE_USER_SETTING_SUCCESS', payload: { user } })
+    } else {
+      notification.error({
+        message: 'UPDATE USER',
+        description: message || 'Failed to Update',
+        top: 65
+      })
+
+      return dispatch({ type: 'SAVE_USER_SETTING_FAILED' })
+    }
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE USER',
+      description: message || error.message || 'Failed to Update',
+      top: 65
+    })
+
+    return dispatch({ type: 'SAVE_USER_SETTING_FAILED' })
+  })
+}
+
+export const getUserSettingForFile = () => (dispatch) => {
+  dispatch({ type: 'GET_USER_SETTINGS_REQUEST' })
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/file_uploads/get_user'
+  }).then(({ data }) => {
+    const { user, success, message } = data || {};
+    if (success) {
+      const { columns_not_required_for_amazon_file, columns_not_required_for_walmart_file } = user || {}
+
+      let checkedAmazonFields = [];
+      let checkedWalmartFields = [];
+      let amazonExtractedValues = [];
+      let walmartExtractedValues = [];
+
+      amazonCheckList.forEach((item) => {
+        if (!columns_not_required_for_amazon_file?.split(',').includes(item)) {
+          checkedAmazonFields.push(item);
+        } else {
+          amazonExtractedValues.push(item)
+        }
+      })
+
+      walamartCheckList.forEach((item) => {
+        if (!columns_not_required_for_walmart_file?.split(',').includes(item)) {
+          checkedWalmartFields.push(item);
+        } else {
+          walmartExtractedValues.push(item)
+        }
+      })
+      dispatch({ type: 'GET_USER_SETTINGS_SUCCESS', payload: { user, checkedAmazonFields, checkedWalmartFields, amazonExtractedValues, walmartExtractedValues } })
+      return
+    } else {
+      notification.error({
+        message: 'GET USER SETTINGS',
+        description: message || 'Failed to get!',
+        top: 65
+      })
+
+      return dispatch({ type: 'GET_USER_SETTINGS_FAILED' })
+    }
+  }).catch(() => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET USER SETTINGS',
+      description: message || error.message || 'Failed to get!',
+      top: 65
+    })
+
+    return dispatch({ type: 'GET_USER_SETTINGS_FAILED' })
+
+  })
+}
+
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   const { filters } = getState();
   const keywordFilter = find(filters, { field: 'keyword' });
@@ -222,4 +329,15 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_CATALOG_JOBS', payload: { sortOptions } });
+}
+
+export const setExtractedValues = ({ amazonExtractedValues, walmartExtractedValues }) => (dispatch) => {
+  if (amazonExtractedValues) {
+    dispatch({ type: "SET_EXTRATCED_VALUES", payload: { amazonExtractedValues } })
+  } else if (walmartExtractedValues) {
+    dispatch({ type: "SET_EXTRATCED_VALUES", payload: { walmartExtractedValues } })
+  } else {
+
+    dispatch({ type: "SET_EXTRATCED_VALUES", payload: { amazonExtractedValues, walmartExtractedValues } })
+  }
 }

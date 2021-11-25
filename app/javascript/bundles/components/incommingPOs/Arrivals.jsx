@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react';
-import { PageHeader, Spin, Row, Col, Pagination, Button, Icon, Select, Input, Tooltip } from 'antd'
+import { PageHeader, Spin, Row, Col, Pagination, Button, Icon, Select, Input, Tooltip, Tag } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment'
 import AddToInternalStorageGrid from './addToInternalStorage';
@@ -53,6 +53,24 @@ class Arrivals extends Component {
         const { pending_po_index } = data || {};
         const { po_name } = pending_po_index || {};
         return value || po_name || "N/A"
+      }
+    },
+    {
+      headerName: 'PO Type',
+      width: 120,
+      cellRendererFramework: ({ data }) => {
+        const { pending_po_index } = data || {};
+        const { storage_status } = pending_po_index || {};
+
+        return (
+          (pending_po_index === null || storage_status === null) ? <div>N/A</div> : storage_status === 'Storage Po' ?
+            <div style={{ textAlign: 'center' }}>
+              <Tag color='#10660e'>Storage Po</Tag>
+            </div> :
+            <div style={{ textAlign: 'center' }}>
+              <Tag color='#126e6e'>Po</Tag>
+            </div>
+        );
       }
     },
     {

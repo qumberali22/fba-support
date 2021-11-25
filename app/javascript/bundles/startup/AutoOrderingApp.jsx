@@ -18,6 +18,10 @@ const AutoOrderingApp = (props) => (
   </Provider>
 );
 
+const url = new URL(window.location.href);
+const pathname = url.pathname;
+let urlPath = '';
+(pathname === '/react/auto_ordering' || pathname === '/react/drop-ships/upload') && (urlPath = pathname)
 class AO extends React.Component {
   state = {
     activeTab: 'stats'
@@ -38,7 +42,7 @@ class AO extends React.Component {
     return (
       <BrowserRouter>
         <Switch>
-          <Route exact path="/react/drop-ships/upload" render={() =>
+          <Route exact path={urlPath} render={() =>
             <div id='auto-ordering-tabs' style={{ height: '100%' }}>
               <PageHeader
                 style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}

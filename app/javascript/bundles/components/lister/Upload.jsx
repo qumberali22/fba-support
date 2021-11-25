@@ -7,6 +7,7 @@ import { round } from 'lodash'
 import moment from 'moment';
 import RemoveItemModal from './RemoveItemModal';
 import DimensionsModal from './DimensionsModal';
+import MissingProductsModal from './MissingProductsModal'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -28,6 +29,7 @@ class UploadForm extends React.Component {
     twoLevelDropshippingRows: [],
     openDimensionModal: false,
     selectedNode: {},
+    openMissingProductsModal: false
   }
   componentDidMount() {
     const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
@@ -403,6 +405,12 @@ class UploadForm extends React.Component {
       ]
     },
     {
+      headerName: 'Stock',
+      field: 'active_stock',
+      width: 110,
+      cellRenderer: ({ value }) => value
+    },
+    {
       headerName: 'Actions',
       width: 100,
       sortable: false,
@@ -411,7 +419,7 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku, listing_status, is_match_valid } = data || {};
+        const { listing_sku, listing_status, is_match_valid, dimensions_exist } = data || {};
         return (
           <Group>
             {
@@ -425,10 +433,11 @@ class UploadForm extends React.Component {
                   </Button>
                 </Tooltip> : null
             }
-            <Tooltip title="Edit Dimensions">
+            <Tooltip title={!dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions"}>
               <Button
                 size="small"
                 icon="edit"
+                type={!dimensions_exist && 'danger'}
                 onClick={() => this.openDimensionsModal(node)}
               />
             </Tooltip>
@@ -487,8 +496,7 @@ class UploadForm extends React.Component {
     keywordFilter(value);
     setPageNum(1)
     getDataForGrid(id)
-  }, 500)
-
+  }, 500);
 
   exportRecordsHandler = () => {
     const { getListingReport, currentUser } = this.props || {};
@@ -543,6 +551,14 @@ class UploadForm extends React.Component {
     return '';
   }
 
+  missingProductsModalHandler = ({ value }) => {
+    if (!value) {
+      const { clearFields } = this.props
+      clearFields()
+    }
+    this.setState({ openMissingProductsModal: value })
+  }
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
     const { per_page, page_num } = pagination || {};
@@ -565,7 +581,7 @@ class UploadForm extends React.Component {
             <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
               <div>
                 <div>
-                  <div style={{ position: 'relative' }}>
+                  <div style={{ position: 'relative', clear: 'both' }}>
                     <div>
                       <Upload
                         fileList={fileList}
@@ -587,9 +603,11 @@ class UploadForm extends React.Component {
                       checkedChildren="Listing"
                       unCheckedChildren="Retire"
                       defaultChecked={is_listing}
-                      style={{ float: 'right', marginTop: '-3rem' }}
+                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
                       onChange={(val) => setListingToggleValue(val)}
                     />
+
+
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
@@ -825,6 +843,12 @@ class UploadForm extends React.Component {
           dimension_loading={this.props.dimension_loading}
           {...this.state}
           close={this.closeDimensionsModal}
+        />
+
+        <MissingProductsModal
+          {...this.state}
+          {...this.props}
+          closeMissingProductsModal={() => this.missingProductsModalHandler({ value: false })}
         />
       </div>
     );

@@ -16,10 +16,14 @@ const { TabPane } = Tabs;
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
 // This code here binds your smart component to the redux store.
+
+const url = new URL(window.location.href);
+const splitedURL = url.pathname.split('/');
+const currentTab = splitedURL[2] === 'auto_ordering' ? 'Walmart' : splitedURL[2] === 'lister' ? 'Lister' : 'Amazon';
 class DropShipAndAOCombinedApp extends Component {
 
   state = {
-    currentComponent: 'Amazon'
+    currentComponent: currentTab
   }
 
   tabChanges = (tab) => {
@@ -29,7 +33,7 @@ class DropShipAndAOCombinedApp extends Component {
   render() {
     return (
       <div id='DropShipAndAOCombinedApp-parent-component' style={{ height: 'calc(100% + 10px)', marginLeft: '-15px' }}>
-        <Tabs onChange={this.tabChanges} type="card" defaultActiveKey="Amazon" style={{ height: '100%' }}>
+        <Tabs onChange={this.tabChanges} type="card" defaultActiveKey={currentTab} style={{ height: '100%' }}>
           <TabPane tab="Amazon" key="Amazon" id='amazon' style={{ height: (this.state.currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
             {this.state.currentComponent === 'Amazon' ? <DropShipApp {...this.props} /> : null}
           </TabPane>
