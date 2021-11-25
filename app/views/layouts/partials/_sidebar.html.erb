@@ -325,7 +325,9 @@
                     <span>Settings</span>
                 </a>
                 <ul class="nave  sidebar-subnav collapse" id="setting">
-                    <% if current_user.admin? %>
+                    <%
+=begin%>
+ <% if current_user.admin? %>
                     <li class="<%= 'active' if controller?('companies')%>">
                         <a href="#company" title="Layouts" data-toggle="collapse">
                             <em class="icon-people"></em>
@@ -348,23 +350,16 @@
                             </li>
                         </ul>
                     </li>
-                    <% elsif current_user.admin? %>
-                    <li class="link">
-                        <%= link_to companies_path do %>
-                        <em class="icon-people"></em>
-                        <span>Companies</span>
-                        <% end %>
-                    </li>
                     <% end %>
+<%
+=end%>
 
-                    <% unless current_user.admin? %>
                     <li class="<%= 'active' if controller?('react/company') && action?('index') %>">
                         <%= link_to react_companies_path do  %>
                         <em class="fa fa-user"></em>
                         <span>Company</span>
                         <% end %>
                     </li>
-                    <% end %>
 
                     <% unless current_user.worker? %>
                     <li class="<%= 'active' if controller?('react/users') && action?('index') %>">
