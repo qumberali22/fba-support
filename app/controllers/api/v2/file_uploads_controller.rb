@@ -77,6 +77,7 @@ class Api::V2::FileUploadsController < ActionController::API
         real_prep_fee: params[:real_prep_fee],
         file_type: "Amazon"
       )
+      ProcessFileForAmazonService.new(file_upload).start_process
     end
 
     if params[:is_walmart_processing_required] == 'true'
@@ -103,17 +104,6 @@ class Api::V2::FileUploadsController < ActionController::API
     render json: {
       success: true,
     }
-  end
-
-  def update_output_file_columns_in_user
-    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    user.update(user_params)
-    render json: { success: true, message: "Update Successfully!" }
-  end
-
-  def get_user
-    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    render json: {success: true, user: user}
   end
 
   def processing
@@ -275,14 +265,6 @@ class Api::V2::FileUploadsController < ActionController::API
     if order_string != ''
       @entries = @entries.order(order_string)
     end
-  end
-
-  def user_params
-    params[:user] = JSON.parse(params[:user]);
-    params.require(:user).permit(
-      :columns_not_required_for_amazon_file,
-      :columns_not_required_for_walmart_file
-    )
   end
 
   def sort_vendor_items
