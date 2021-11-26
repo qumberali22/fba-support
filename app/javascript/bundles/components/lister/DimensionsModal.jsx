@@ -69,11 +69,11 @@ const DimensionsModal = (props) => {
                       { required: true, message: 'Select Dimension Unit' },
                       { validator: validateUnit },
                     ],
-                    initialValue: 'mm'
+                    initialValue: 'inches'
                   })(
                     <Tooltip title="Dimensions Unit (Length, Width, Height)">
-                      <Select placeholder="Select Dimension Unit" disabled value={"MilliMeter"}>
-                        <Option value="inches">MilliMeter</Option>
+                      <Select placeholder="Select Dimension Unit" disabled value={"Inches"}>
+                        <Option value="inches">Inches</Option>
                         {/* <Option value="centimeters">centimeters</Option> */}
                       </Select>
 
@@ -149,11 +149,11 @@ const DimensionsModal = (props) => {
                       { required: true, message: 'Select Weight Unit' },
                       { validator: validateUnit }
                     ],
-                    initialValue: 'g'
+                    initialValue: 'oz'
                   })(
                     <Tooltip title="Weight Unit">
-                      <Select placeholder="Select Weight Unit" disabled value={"Gram"}>
-                        <Option value="pounds">Gram</Option>
+                      <Select placeholder="Select Weight Unit" disabled value={"OZ"}>
+                        <Option value="pounds">OZ</Option>
                         {/* <Option value="kilograms">kilograms</Option> */}
                       </Select>
                     </Tooltip>

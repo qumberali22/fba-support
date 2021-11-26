@@ -3,7 +3,7 @@ class PreProcessingOfWalmartFileWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: false, backtrace: true, queue: :finalize_files
+  sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform(file_id)
     file_upload = FileUpload.find_by(id: file_id)
@@ -69,7 +69,8 @@ class PreProcessingOfWalmartFileWorker
               {name: 'file_id', value: file_upload.id.to_s},
               {name: 'inbound_fee', value: file_upload.inbound_fee.to_s},
               {name: 'file_name', value: file_upload.file_name},
-              {name: 'pre_processed_file_url', value: file_upload.processing_file_url}
+              {name: 'pre_processed_file_url', value: file_upload.processing_file_url},
+              {name: 'columns_not_required', value: file_upload.user.columns_not_required_for_walmart_file}
             ],
           }
         ]

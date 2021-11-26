@@ -25,7 +25,9 @@ const inittialState = {
   applied_status: 'PENDING',
   approve_matches: [],
   total: 0,
-  approved_matches_count: 0
+  approved_matches_count: 0,
+  suppliers: [],
+  source_type: 'Homedepot'
 };
 
 
@@ -83,7 +85,10 @@ const appproveMatchesReducer = (state = inittialState, action) => {
     }
 
     case 'SET_STATUS':
-    case 'SET_KEYWORD_FILTER': {
+    case 'SET_KEYWORD_FILTER':
+    case 'GETTING_SUPPLIERS_SUCCESS':
+    case 'GETTING_SUPPLIERS_FAILED':
+    case 'SET_SUPPLIER': {
       return {
         ...state,
         ...action.payload

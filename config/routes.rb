@@ -264,6 +264,8 @@ Rails.application.routes.draw do
           post :initiate_file_processing
           post :submit_walmart_file
           post :potential_matches
+          get :get_user
+          put :update_output_file_columns_in_user
         end
         member do
           get :processing
@@ -879,14 +881,17 @@ Rails.application.routes.draw do
   get '/react/reprice/settings' => 'react/reprice#repricing_settings'
   get '/react/reprice/user-guide' => 'react/reprice#user_guide'
   get '/react/reprice/walk-through' => 'react/reprice#walk_through'
-  get '/react/lister/upload' => 'react/lister#index'
-  get '/react/lister/inventory' => 'react/lister#inventory'
-  get '/react/lister/profitable_matches' => 'react/lister#profitable_matches'
-  get '/react/lister/approve_matches' => 'react/lister#approve_matches'
-  get '/react/auto_ordering' => 'react/auto_ordering#index'
+
+  get '/react/lister/upload' => 'react/drop_ships#upload_drop_ship'
+  get '/react/lister/inventory' => 'react/drop_ships#upload_drop_ship'
+  get '/react/lister/profitable_matches' => 'react/drop_ships#upload_drop_ship'
+  get '/react/lister/approve_matches' => 'react/drop_ships#upload_drop_ship'
+  get '/react/lister/listing_sku' => 'react/drop_ships#upload_drop_ship'
+  get '/react/lister/restricted_brands' => 'react/drop_ships#upload_drop_ship'
+  get '/react/auto_ordering' => 'react/drop_ships#upload_drop_ship'
+
   get '/react/orders_fulfillment' => 'react/orders_fulfillment#index'
 
-  get '/react/lister/restricted_brands' => 'react/lister#restricted_brands'
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'

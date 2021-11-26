@@ -1,5 +1,6 @@
 class Api::V2::LocationsController < ActionController::API
   include ::SellerSkusHelper
+  include Api::V2::LocationsHelper
 
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
@@ -137,7 +138,7 @@ class Api::V2::LocationsController < ActionController::API
              else
               [user]
             end
-    render json: @users, status: 200
+    render json: users_hash(@users), status: 200
   end
 
   def warehouses_by_user

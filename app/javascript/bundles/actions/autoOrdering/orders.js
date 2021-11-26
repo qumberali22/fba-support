@@ -222,7 +222,7 @@ export const setPerPage = (per_page) => (dispatch) => {
 
 export const updateOrderItem = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
-  dispatch({ type: 'UPDATING_ORDER_REQUEST' });
+  dispatch({ type: 'UPDATING_ORDERS_REQUEST' });
   return axios({
     method: 'PATCH',
     data: reqData,
@@ -250,5 +250,29 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
     });
     dispatch({ type: 'UPDATING_ORDERS_FAILED' });
     return { error };
+  });
+};
+
+export const updateOrder = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATING_ORDERS_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/update-order`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { success } = data;
+      return dispatch({ type: 'UPDATING_ORDERS_SUCCESS', payload: success });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    dispatch({ type: 'UPDATING_ORDERS_FAILED' });
+    return { payload: { message, success } };
   });
 };

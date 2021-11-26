@@ -1,10 +1,11 @@
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
+import { isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload, Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import ListDrawer from './SelectList'
 
 const { Dragger } = Upload;
 const { Option } = Select;
@@ -109,7 +110,8 @@ class Grid extends React.Component {
     is_sku_required: false,
     upcSelected: false,
     is_walmart_processing_required: false,
-    is_amazon_processing_required: true
+    is_amazon_processing_required: true,
+    openListDrawer: false
   }
 
   renderProcessedCatalogsListings = (fileId) => {
@@ -561,11 +563,11 @@ class Grid extends React.Component {
                   />
                 </Group>
 
-                // <Switch  disabled= {!this.state.upcSelected} onChange={this.walmartProcessingRequired}/>
+                // <Switch disabled={!this.state.upcSelected} onChange={this.walmartProcessingRequired} />
               )
             }
           </Form.Item>
-        </Col>
+        </Col >
         <Col key='9' span={12}>
           <Form.Item labelCol={{ lg: { span: 10 }, md: { span: 8 } }} style={{ marginBottom: '-1px', }} label='Product Description '>
             {getFieldDecorator(`descriptionField`, {
@@ -582,14 +584,10 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-      </Row>
+      </Row >
     );
     return children;
   }
-
-  // walmartProcessingRequired = (checkedValue) => {
-  //   this.setState({is_walmart_processing_required: checkedValue})
-  // }
 
   validateFileProducts = (fileProducts) => {
     const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
@@ -780,6 +778,15 @@ class Grid extends React.Component {
   }
 
   handleSubmit = (e) => {
+    e.preventDefault();
+    const { getUserSettingForFile } = this.props
+    getUserSettingForFile().then(() => {
+      this.setState({ openListDrawer: true });
+    })
+  }
+
+  startProcessingHandler = (e) => {
+    this.setState({ openListDrawer: false });
     e.preventDefault();
     const { form } = this.props;
     const { is_amazon_processing_required, is_walmart_processing_required } = this.state
@@ -996,6 +1003,13 @@ class Grid extends React.Component {
     );
   }
 
+  openListDrawerHandler = () => {
+    this.setState({ openListDrawer: true })
+  }
+  closeListDrawerHandler = () => {
+    this.setState({ openListDrawer: false })
+  }
+
   render() {
     const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen, is_walmart_processing_required, is_amazon_processing_required } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records, form } = this.props;
@@ -1061,7 +1075,7 @@ class Grid extends React.Component {
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 120,
+        width: 100,
         sortable: false,
         pinned: 'right',
         cellRendererFramework: ({ data }) => {
@@ -1186,6 +1200,12 @@ class Grid extends React.Component {
         </div>
         {this.openModalForVendorCreation()}
         {this.openModalForInvalidProducts()}
+        <ListDrawer
+          close={this.closeListDrawerHandler}
+          {...this.state}
+          {...this.props}
+          startProcess={(e) => this.startProcessingHandler(e)}
+        />
       </div>
     );
   }
