@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -20,6 +20,7 @@ import PendingPosDrawer from './PendingPosDrawer';
 
 const { confirm } = Modal;
 const { Option } = Select;
+message.config({ top: 60 });
 
 const sideBar = {
   toolPanels: [{
@@ -168,6 +169,12 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
     });
   }
 };
+
+const handleCopyToClipboard = (text) => {
+  navigator.clipboard.writeText(text)
+    .then(() => message.success('Copied Invoice Link'))
+    .catch((err) => message.error(err.message));
+}
 
 const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
   return [
@@ -537,6 +544,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 }
                 <Tooltip title={downloadDisabled ? "No Invoice Is Approved against this PO" : "Download Approved Invoices"}>
                   <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls)} />
+                </Tooltip>
+                <Tooltip title={downloadDisabled ? "No Link available as No Invoice Is Approved against this PO" : "Copy Invoice Link"}>
+                  <Button size="small" icon="copy" disabled={downloadDisabled} onClick={() => handleCopyToClipboard(invoice_urls[0])} />
                 </Tooltip>
 
                 {/* {
