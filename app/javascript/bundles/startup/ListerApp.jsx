@@ -33,14 +33,24 @@ class InvoicesApp extends React.Component {
 
   getContainer = () => {
     const { activeTab } = this.state;
-    const { walmart_consumer_key, walmart_secret_key } = this.props?.currentUser || {};
+    const { walmart_consumer_key, walmart_secret_key, id } = this.props?.currentUser || {};
     // if (activeTab === 'inventory') return <InventoryContainer key='5' />;
 
     if (activeTab === 'approve_matches') {
-      return <ApproveMatches key='3' />
+      if (id == 5) {
+        return <ApproveMatches key='3' />
+      }
+      else {
+        window.location = "https://www.sales.support/react/catalog_jobs"
+      }
     }
     else if (activeTab === 'listing_sku') {
-      return <ListingSkuContainer key='6' />
+      if (id == 5) {
+        return <ListingSkuContainer key='6' />
+      }
+      else {
+        window.location = "https://www.sales.support/react/catalog_jobs"
+      }
     }
     else if (walmart_consumer_key && walmart_secret_key) {
       if (activeTab === 'feed') return <InvoicesContainer key='1' />;
