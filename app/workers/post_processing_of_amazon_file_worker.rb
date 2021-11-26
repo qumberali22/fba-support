@@ -3,17 +3,20 @@ class PostProcessingOfAmazonFileWorker
   sidekiq_options retry, backtrace: true, queue: :finalize_files
 
   def start
-    # To do get file from s3
-    data_array = data_array.reject { |entry| entry['status'].include?('error') }
-    vendorasin_bulk_import(data_array)
-    vendor_item_bulk_import(data_array)
-
+    files = FileUpload.where.not(progress: 100)
+    files.each do |file|
+      response = Aws::S3::Resource.new.bucket(ENV['AWS_BUCKET_FOR_CATALOG_OUTPUT_FILE']).get_object(file['file_url'].split('/')[1])
+      data_array = JSON.parse(response.body.read)
+      data_array = data_array.reject { |entry| entry['status'].include?('error') }
+      vendorasin_bulk_import(data_array)
+      vendor_item_bulk_import(data_array)
+    end
     render json: { message: 'Imported Successfully!' }
   end
 
   def vendorasin_bulk_import(data_array)
     columns = %i[asin brand_id name salesrank packagequantity buyboxprice referenceoffer referenceoffertype
-                 commissionpct commissiionfee totaloffers fbaoffers product_type_id
+                 commissionpct commissiionfee totaloffers fbaoffers product_type_id variableclosingfee
                  fbmoffers lowestfbaoffer lowestfbmoffer isbuyboxfba ean upc amazon_selling
                  height width length weight packageweight packageheight packagelength packagewidth
                  small_image outer_category reference_offer reference_offer_type isbn prep_instructions size_tier]
@@ -24,8 +27,9 @@ class PostProcessingOfAmazonFileWorker
         data_arr_slice,
         on_duplicate_key_update:
         %i[brand_id name salesrank packagequantity buyboxprice referenceoffer referenceoffertype
-           commissionpct commissiionfee totaloffers fbaoffers
+           commissionpct commissiionfee totaloffers fbaoffers product_type_id variableclosingfee
            fbmoffers lowestfbaoffer lowestfbmoffer isbuyboxfba ean upc amazon_selling
+           height width length weight packageweight packageheight packagelength packagewidth
            small_image outer_category reference_offer reference_offer_type isbn prep_instructions size_tier]
       )
     end
@@ -88,6 +92,7 @@ class PostProcessingOfAmazonFileWorker
           commissiionfee: record['commissionfee'].presence,
           totaloffers: record['totaloffers'].presence,
           fbmoffers: record['fbmoffers'].presence,
+          variableclosingfee: record['variableclosingfee'].presence,
           lowestfbaoffer: record['lowestfbaoffer'].presence,
           lowestfbmoffer: record['lowestfbmoffer'].presence,
           isbuyboxfba: record['isbuyboxfba'].presence,
