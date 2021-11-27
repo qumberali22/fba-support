@@ -108,12 +108,8 @@ class RestrictedBrandsGrid extends Component {
     const { isNewBrandsModalVisible, brandsList } = this.state;
     const { fetching, pagination, total, restrictedBrandsList } = this.props;
     return (
-      <div id="profit-able-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title="Restricted Brands"
-        />
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: "0 10px", backgroundColor: "#fff" }}>
+      <div id="profit-able-matches" style={{ height: '100%', marginLeft: '-2px', marginRight: '-2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', padding: "10px", backgroundColor: "#fff" }}>
           <Input
             placeholder="Search By Brand"
             style={{ width: '20rem', marginRight: 20 }}
@@ -126,7 +122,7 @@ class RestrictedBrandsGrid extends Component {
             <Icon type='plus' /> Add New
           </Button>
         </div>
-        <div style={{ height: 'calc(100% - 110px)' }}>
+        <div style={{ height: 'calc(100% - 91px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact

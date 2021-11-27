@@ -1,6 +1,6 @@
 import ReactOnRails from 'react-on-rails';
-import DropShipApp from '../bundles/startup/DropShipApp.jsx';
+import DropShipAndAOCombinedApp from '../bundles/startup/DropShipAndAOCombinedApp.jsx';
 
 ReactOnRails.register({
-  DropShipApp
+  DropShipAndAOCombinedApp
 });
