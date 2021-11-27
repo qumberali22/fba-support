@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Class to save user credentials to S3 for catalogue analyser
-class SaveFinancialDataService
+class SaveAmazonCredentialService
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
