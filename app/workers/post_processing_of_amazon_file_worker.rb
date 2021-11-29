@@ -12,7 +12,6 @@ class PostProcessingOfAmazonFileWorker
     data_array = data_array.reject { |entry| entry['status'].include?('error') }
     vendorasin_bulk_import(data_array)
     vendor_item_bulk_import(data_array)
-    render json: { message: 'Imported Successfully!' }
   end
 
   def vendorasin_bulk_import(data_array)
