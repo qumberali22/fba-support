@@ -38,7 +38,11 @@ class DropShipAndAOCombinedApp extends Component {
           <TabPane tab="Amazon" key="Amazon" id='amazon' style={{ height: (this.state.currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
             {this.state.currentComponent === 'Amazon' ? <DropShipApp {...this.props} /> : null}
           </TabPane>
-          <TabPane disabled={!(authToken)} tab="Walmart" key="Walmart" id='walmart' style={{ height: (this.state.currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
+          <TabPane disabled={!(authToken)} tab={
+            <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>
+              Walmart
+            </Tooltip>
+          } key="Walmart" id='walmart' style={{ height: (this.state.currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
             {this.state.currentComponent === 'Walmart' ? <AutoOrderingApp {...this.props} /> : null}
           </TabPane>
           <TabPane tab="Lister" key="Lister" id='lister' style={{ height: (this.state.currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
