@@ -17,7 +17,7 @@ class ProcessFileForAmazonService
   task = {
     launch_type: "FARGATE",
     cluster: 'FbaCatalogAnalyzerCluster',
-    task_definition: 'FbaCatalogTask',
+    task_definition: 'AmazonCatalogTask',
     network_configuration: {
       awsvpc_configuration: {
         subnets: ['subnet-b46bb5ef'], # required
