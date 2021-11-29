@@ -55,13 +55,13 @@ class PostProcessingOfAmazonFileWorker
       import_array << {
         vendorasin_id: Vendorasin.find_by(asin: record['asin']),
         asin: record['asin'],
-        catalog_cost: record['catalog_cost'],
-        vendortitle: record['vendortitle'],
-        case_quantity: record['case_quantity'],
-        vendorsku: record['sku'],
-        vendor_id: record['vendor_id'],
-        item_description: record['item_description'],
-        inbound_fee: record['inbound_fee']
+        catalog_cost: record['catalog_cost'].presence,
+        vendortitle: record['vendortitle'].presence,
+        case_quantity: record['case_quantity'].presence,
+        vendorsku: record['sku'].presence,
+        vendor_id: record['vendor_id'].presence,
+        item_description: record['item_description'].presence,
+        inbound_fee: record['inbound_fee'].presence
       }
     end
     import_array
