@@ -6,7 +6,8 @@ class PostProcessingOfAmazonFileWorker
 
   def perform(file_id)
     file = FileUpload.find_by(id: file_id)
-    response = Aws::S3::Resource.new.bucket(ENV['AWS_BUCKET_FOR_CATALOG_OUTPUT_FILE']).get_object(file['file_url'].split('/')[1])
+    s3 = Aws::S3::Client.new(region: 'us-west-1')
+    response = s3.get_object(bucket: ENV['AWS_BUCKET_FOR_CATALOG_OUTPUT_FILE'], key: file['file_url'].split('/')[1])
     data_array = JSON.parse(response.body.read)
     data_array = data_array.reject { |entry| entry['status'].include?('error') }
     vendorasin_bulk_import(data_array)
@@ -35,13 +36,13 @@ class PostProcessingOfAmazonFileWorker
     end
   end
 
-  def vendor_item_bulk_import
+  def vendor_item_bulk_import(data_array)
     columns = %i[vendorasin_id asin catalog_cost vendortitle case_quantity vendorsku
                  vendor_id item_description inbound_fee]
 
     Vendoritem.import(
       columns,
-      process_records_for_vendor_items(@data_array),
+      process_records_for_vendor_items(data_array),
       on_duplicate_key_update: %i[asin catalog_cost vendortitle
                                   upc vendorsku
                                   item_description inbound_fee]
