@@ -2,15 +2,13 @@ class PostProcessingOfAmazonFileWorker
 
   sidekiq_options retry, backtrace: true, queue: :finalize_files
 
-  def start
-    files = FileUpload.where.not(progress: 100)
-    files.each do |file|
-      response = Aws::S3::Resource.new.bucket(ENV['AWS_BUCKET_FOR_CATALOG_OUTPUT_FILE']).get_object(file['file_url'].split('/')[1])
-      data_array = JSON.parse(response.body.read)
-      data_array = data_array.reject { |entry| entry['status'].include?('error') }
-      vendorasin_bulk_import(data_array)
-      vendor_item_bulk_import(data_array)
-    end
+  def perform(file_id)
+    file = FileUpload.find_by(id: file_id)
+    response = Aws::S3::Resource.new.bucket(ENV['AWS_BUCKET_FOR_CATALOG_OUTPUT_FILE']).get_object(file['file_url'].split('/')[1])
+    data_array = JSON.parse(response.body.read)
+    data_array = data_array.reject { |entry| entry['status'].include?('error') }
+    vendorasin_bulk_import(data_array)
+    vendor_item_bulk_import(data_array)
     render json: { message: 'Imported Successfully!' }
   end
 
