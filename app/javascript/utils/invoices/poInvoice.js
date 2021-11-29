@@ -536,9 +536,16 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 
-  pdfDoc.setDrawColor(0);
-  pdfDoc.setFillColor(69, 194, 233);
-  pdfDoc.rect(25, 25, 561, 15, 'F');
+  pdfDoc.setFont('Times');
+  pdfDoc.setFontSize(20);
+  pdfDoc.setFontStyle('bold');
+  // pdfDoc.setFillColor(69, 194, 233);
+  pdfDoc.setFillColor(7, 132, 172);
+  pdfDoc.rect(25, 15, 561, 32, 'F');
+  pdfDoc.setTextColor(255, 255, 255);
+  pdfDoc.text(50, 34, !isPdfSimple ? 'Sales Confirmation' : 'Invoice');
+
+  pdfDoc.setTextColor(0);
 
   pdfDoc.setFillColor(245, 245, 245);
   pdfDoc.rect(25, 40, 561, 100, 'F');

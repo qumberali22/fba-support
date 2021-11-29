@@ -10,7 +10,8 @@ import {
   Row,
   Col,
   Spin,
-  Tooltip
+  Tooltip,
+  Upload
 } from "antd";
 import { AgGridReact } from "ag-grid-react";
 import { find, findIndex } from "lodash";
@@ -26,7 +27,8 @@ class CompanyGrid extends React.Component {
       nameInput: "",
       successVisible: false,
       addresses_attributes: [],
-      isAddressModalVisible: false
+      isAddressModalVisible: false,
+      fileList: []
     };
 
     this.handleNameInputChange = this.handleNameInputChange.bind(this);
@@ -400,12 +402,54 @@ class CompanyGrid extends React.Component {
       }
     });
   };
+
+  uploadToS3 = ({ url }) => {
+    return axios({
+      method: 'PUT',
+      // url: `/users/${this.props?.currentUser?.id}`,
+      data: {
+        user: {
+          pdf_image_url: url
+        }
+      }
+    })
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((error) => console.log(error));
+  };
+  getPresignedURL = ({ name }) => {
+    return axios({
+      method: 'GET',
+      // url: '/api/v2/affiliates/presiged_url',
+      params: {
+        file_name: name,
+      }
+    })
+      .then(({ data }) => {
+        const { url } = data || {};
+        if (!url || !url.length) {
+          throw new Error('Presigned URL not found');
+        }
+        return { presignedUrl: url };
+      });
+  };
+  handleUploadLogo = ({ file }) => {
+    const { name } = file || {};
+    this.getPresignedURL({ name })
+      .then(({ presignedUrl }) => {
+        this.uploadToS3({ url: presignedUrl || {} });
+      })
+      .catch((error) => console.log(error));
+  }
+
+
   render() {
     const { companies } = this.props;
     const { company } = companies || {};
     const { name } = company || {};
     const { selectedAddress, nameInput } = this.state;
-    const { isAddressModalVisible } = this.state;
+    const { isAddressModalVisible, fileList } = this.state;
     // const { getFieldDecorator } = this.props.form;
 
     return (
@@ -415,12 +459,31 @@ class CompanyGrid extends React.Component {
             <Card>
               <h4>My Company</h4>
               <Card name="General Settings">
-                <Form.Item label="Name">
+                <Form.Item label="Name" style={{ margin: 0 }}>
                   <Input
                     placeholder="Name"
                     value={nameInput}
                     onChange={this.handleNameInputChange}
                   />
+                </Form.Item>
+                <Form.Item>
+                  <Upload
+                    listType='picture'
+                    accept='image/*'
+                    className="upload-list-inline"
+                    fileList={fileList}
+                    onChange={this.handleUploadLogo}
+                    beforeUpload={() => (false)}
+                    showUploadList={false}
+                    maxCount={1}
+                    multiple={false}
+                  >
+                    <Tooltip key='3' title='Upload Logo for PDF:'>
+                      <Button style={{ marginRight: 5 }}>
+                        <Icon type="upload" /> Upload Company Logo
+                      </Button>
+                    </Tooltip>
+                  </Upload>
                 </Form.Item>
               </Card>
               <Button

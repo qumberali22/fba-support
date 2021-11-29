@@ -277,7 +277,7 @@ class JournalGrid extends Component {
   }
 
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment, filters } = this.props || {};
     const { getFieldDecorator } = form;
     const { isModalOpen, selectedPendingId } = this.state;
 
@@ -287,6 +287,9 @@ class JournalGrid extends Component {
           style={{ height: '54px' }}
           title="Journals"
           extra={[
+            <Button type="primary" disabled={!(filters.length && filters.find(({ field }) => field === 'user_id'))} style={{ marginRight: '5px' }}>
+              <Icon type="download" /> Download Account Summary
+            </Button>,
             <Button type="primary" onClick={this.setCreditAdjustment} style={{ marginRight: '5px' }}>
               Add Manual Adjustment
             </Button>,
