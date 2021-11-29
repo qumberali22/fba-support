@@ -182,6 +182,12 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def authenticate_user_should_not_be_a_owner
+    if current_user &&current_user.is_owner?
+      redirect_user_to_catalog_page
+    end
+  end
+
   def authenticate_is_owner_warehouse
     unless current_user.is_owner_warehouse
       redirect_user_to_catalog_page

@@ -117,17 +117,17 @@
 								<%= link_to 'All Orders', pending_pos_path %>
 						</li>
 					<% end %> -->
-                    <% if current_user.global_workable? %>
+                    <% if current_user.is_owner? %>
                     <li class="<%= 'active' if controller?('react/all_orders') && action?('index') %>">
                         <%= link_to 'All Orders', react_all_orders_path %>
                     </li>
                     <% end %>
-                    <% if current_user.global_workable? %>
+                    <% if current_user.is_owner? %>
                     <li class="<%= 'active' if controller?('react/purchase_orders') && action?('po_invoices') %>">
                         <%= link_to 'Reconciliation', react_purchase_orders_po_invoices_path %>
                     </li>
                     <% end %>
-                    <% if current_user.global_workable? %>
+                    <% if current_user.is_owner? %>
                     <li class="<%= 'active' if controller?('react/purchase_orders') && action?('invoices') %>">
                         <%= link_to 'Invoices', react_purchase_orders_invoices_path %>
                     </li>
@@ -194,7 +194,7 @@
                         <%= link_to 'Dashboard', react_reprice_dashboard_path %>
                     </li>
 
-                    <% if !(current_user.is_owner?) %>
+                    <% unless current_user.is_owner? %>
                     <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
                         <%= link_to 'Products', react_reprice_products_path %>
                     </li>
