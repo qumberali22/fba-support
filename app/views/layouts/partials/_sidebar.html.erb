@@ -51,7 +51,7 @@
 				</li>
 			<% end %>
 
-			<% if !(current_user.warehouse_worker?) %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
 				<li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
 					<%= link_to react_vendors_path do  %>
 						<em class="fa fa-user"></em>
@@ -177,7 +177,7 @@
 				</li>
 			<% end %>
 
-			<% if !(current_user.warehouse_worker?) %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
 				<li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
 					<%= link_to react_sales_path do  %>
 						<em class="fa fa-line-chart"></em>
@@ -186,7 +186,7 @@
 				</li>
 			<% end %>
 
-			<% if !(current_user.warehouse_worker?) && !@is_repricer_data_synced %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) && !@is_repricer_data_synced %>
 				<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
 					<%= link_to react_reprice_user_guide_path do  %>
 						<em class="fa fa-tags"></em>
@@ -195,7 +195,7 @@
 				</li>
 			<% end %>
 
-			<% if !(current_user.warehouse_worker?) && @is_repricer_data_synced %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) && @is_repricer_data_synced %>
 				<li class="<%= 'active' if controller?('react/reprice') %>">
 					<a href='#react-rp' data-toggle="collapse">
 						<em class="fa fa-tags"></em>
@@ -275,7 +275,7 @@
 				</ul>
 			</li> -->
 
-			<% if !(current_user.warehouse_worker?) %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
 				<li class="<%= 'active' if controller?('fba_removal_shipments') %>">
 					<a href="#reimbursement" title="Layouts" data-toggle="collapse">
 						<em class="fa fa-retweet"></em>
@@ -398,7 +398,7 @@
 				</ul>
 			</li>
 
-			<% if !(current_user.warehouse_worker?) %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
 				<li class="<%= 'active' if controller?('react/invoices') %>">
 					<a href='#customer-invoices' data-toggle="collapse">
 						<em class="fa fa-tags"></em>

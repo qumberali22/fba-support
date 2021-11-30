@@ -176,8 +176,8 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def authenticate_user_should_not_be_a_warehouse_worker
-    if current_user.warehouse_worker?
+  def authenticate_user_should_not_be_a_worker
+    if current_user.warehouse_worker? or current_user.worker?
       redirect_user_to_catalog_page
     end
   end

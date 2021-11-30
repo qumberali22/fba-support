@@ -1,6 +1,6 @@
 class React::SalesController < ApplicationController
   before_action :authenticate_user!
-  before_action :authenticate_user_should_not_be_a_warehouse_worker, only: [:index]
+  before_action :authenticate_user_should_not_be_a_worker, only: [:index]
 
   def index
   end
