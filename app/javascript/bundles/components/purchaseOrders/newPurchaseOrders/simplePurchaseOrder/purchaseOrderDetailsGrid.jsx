@@ -1682,26 +1682,26 @@ class Grid extends React.Component {
 
       this.setState(
         {
-          shippedQuantityErrors: [...shippedQuantityErrors,
+          shippedQuantityErrors: [
           isStandardQuantityExceeds && {
             storageType: 'Standard',
             orderQuantity: orderedStandardQuantity,
-            availableStorage: total_standard_storage - used_standard_storage
+            availableStorage: (total_standard_storage - used_standard_storage) < 0 ? 0 : total_standard_storage - used_standard_storage
           },
           isOversizeQuantityExceeds && {
             storageType: 'Oversize',
             orderQuantity: orderedOversizeQuantity,
-            availableStorage: total_oversize_storage - used_oversize_storage
+            availableStorage: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage
           },
           isClothingQuantityExceeds && {
             storageType: 'Clothing',
             orderQuantity: orderedClothingQuantity,
-            availableStorage: total_clothing_storage - used_clothing_storage
+            availableStorage: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage
           },
           isFootwearQuantityExceeds && {
             storageType: 'Footwear',
             orderQuantity: orderedFootwearQuantity,
-            availableStorage: total_footwear_storage - used_footwear_storage
+            availableStorage: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage
           }]
         });
 
