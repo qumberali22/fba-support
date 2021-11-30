@@ -16,5 +16,9 @@
         #ListerApp-parent-component {
             height: 100%
         }
+        .affiliated-row .ag-icon-checkbox-unchecked {
+            pointer-events: none;
+            color: #dedede;
+        }
 </style>
 <%= react_component("ListerApp", props: { currentUser: { id: current_user.id, cunsumer_key: current_user. walmart_consumer_key } }, prerender: false, id: "ListerApp-parent-component") %>

@@ -14,14 +14,17 @@ import SuppliersContainer from '../containers/autoOrdering/SuppliersContainer';
 // This code here binds your smart component to the redux store.
 const AutoOrderingApp = (props) => (
   <Provider store={configureStore(props)}>
-    <AO />
+    <AO {...props} />
   </Provider>
 );
+
 const url = new URL(window.location.href);
-const tab = url.searchParams.get('tab');
+const pathname = url.pathname;
+let urlPath = '';
+(pathname === '/react/auto_ordering' || pathname === '/react/drop-ships/upload') && (urlPath = pathname)
 class AO extends React.Component {
   state = {
-    activeTab: tab ? "orders" : 'stats',
+    activeTab: 'stats'
   }
 
   getContainer = () => {
@@ -36,17 +39,18 @@ class AO extends React.Component {
   render() {
     const { activeTab } = this.state;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
+    const { authToken } = this.props?.currentUser || {};
     return (
       <BrowserRouter>
         <Switch>
-          <Route exact path="/react/auto_ordering" render={() =>
+          {authToken ? <Route exact path={urlPath} render={() =>
             <div id='auto-ordering-tabs' style={{ height: '100%' }}>
               <PageHeader
-                style={{ height: '56px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
-                title='Auto Ordering'
+                style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
+                title={<div style={{ paddingLeft: 10 }}>Auto Ordering</div>}
                 extra={
                   <div>
-                    <Button.Group value='orders' onClick={(e) => this.setState({ activeTab: e.target.value}) }>
+                    <Button.Group value='orders' onClick={(e) => this.setState({ activeTab: e.target.value })}>
                       <Button style={activeTab === 'stats' ? activeStyle : {}} value="stats">Stats</Button>
                       <Button style={activeTab === 'orders' ? activeStyle : {}} value="orders">Orders</Button>
                       <Button style={activeTab === 'creditCard' ? activeStyle : {}} value="creditCard">Credit Card and Address</Button>
@@ -56,11 +60,11 @@ class AO extends React.Component {
                   </div>
                 }
               />
-              <div style={{ height: "calc(100% - 56px)"}}>
+              <div style={{ height: "calc(100% - 56px)" }}>
                 {this.getContainer()}
               </div>
             </div>
-          } />
+          } /> : window.location = "https://sales.support/profile#edit-walmart-credentials"}
         </Switch>
       </BrowserRouter>
     );

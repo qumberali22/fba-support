@@ -55,6 +55,7 @@ class Grid extends React.Component {
     inputAccuiredBuyBoxError: false,
     minimumSellPrice: 0,
     maximumSellPrice: 0,
+    fetchingStrategy: true
   }
 
   componentDidMount() {
@@ -65,10 +66,12 @@ class Grid extends React.Component {
       this.props.getStrategy(strategyID)
         .then(() => {
           const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
+          this.setState({ fetchingStrategy: false });
           this.props.form.setFieldsValue(generatedFieldsData);
         })
     } else {
       this.setState({ allShown: false });
+      this.setState({ fetchingStrategy: false });
     }
     this.props.isDataSynced()
       .then(() => {
@@ -714,10 +717,10 @@ class Grid extends React.Component {
       if (!err) {
         const modifiedValues = this.prepareValuesForHashGenerator(values);
         const hashForBackend = this.generateHashForBackend(modifiedValues);
+        loading = true;
 
         this.props.addStrategy(hashForBackend)
           .then((move) => {
-            loading = true;
             this.setState({ disableDone: false });
             if (move.type !== 'ADD_STRATEGY_FAILED') {
               window.location.assign('/react/reprice/strategies');
@@ -1037,7 +1040,7 @@ class Grid extends React.Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-    const { currentStep, profitType, strategyType, showSyncSpin, disableDone } = this.state;
+    const { currentStep, profitType, strategyType, showSyncSpin, disableDone, fetchingStrategy } = this.state;
     const activeBoxStyle = { border: '1px solid #39CCFC', boxShadow: '3px 3px 10px #39CCFC' };
 
     return (
@@ -1077,6 +1080,7 @@ class Grid extends React.Component {
                */}
                 </div>
               </Card>
+              <Spin spinning={fetchingStrategy} tip="Loading ...">
               <div style={{ height: 'calc(100% - 138px)', textAlign: 'center' }}>
                 <div id="page-content-wrapper">
                   <div className="main-content">
@@ -1737,7 +1741,7 @@ class Grid extends React.Component {
                       <div className="icon-title">Assign to Products</div>
                       <div className="description">
                         By checking below option, you are going to assign this strategy to all those products which have not been assigned any strategy yet.
-                  </div>
+                        </div>
                       <div className="content-wrapper">
                         <form action="">
                           <div className="grey-section">
@@ -1761,8 +1765,8 @@ class Grid extends React.Component {
                     </div>
                   </div>
                 </div>
-
               </div>
+              </Spin>
             </Spin>
           </div>
         </Spin>

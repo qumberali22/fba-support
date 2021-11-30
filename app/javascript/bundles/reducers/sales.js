@@ -24,6 +24,8 @@ const initialState = {
     miscellaneous_charges_data: [],
     miscellaneous_charges_count: 0,
   },
+  startDate: '',
+  endDate: ''
 };
 
 const sales = (state = initialState, action) => {
@@ -44,7 +46,8 @@ const sales = (state = initialState, action) => {
         ...state
       };
     }
-    case 'GET_GRAPH_DATA_REQUEST': {
+    case 'GET_GRAPH_DATA_REQUEST': 
+    case 'GET_FILTERED_MARKET_PLACE_DATA_REQUEST': {
       return {
         ...state,
         fetchingForGraphData: true
@@ -58,17 +61,39 @@ const sales = (state = initialState, action) => {
         fetchingForGraphData: false
       };
     }
-    case 'GET_GRAPH_DATA_FAILED': {
+    case 'GET_FILTERED_MARKET_PLACE_DATA_SUCCESS':{
+      const { data } = action.payload
+      const { combinedData, graphData } = data;
+      return {
+        ...state,
+        combined_data: combinedData,
+        graph_data: graphData,
+        fetchingForGraphData: false
+      };
+    }
+    case 'GET_GRAPH_DATA_FAILED': 
+    case 'GET_FILTERED_MARKET_PLACE_DATA_FAILED': {
       return {
         ...state,
         fetchingForGraphData: false
       };
     }
     case 'GET_EXPORT_SALES_REQUEST':
-    case 'GET_SALES_REQUEST': {
+    case 'GET_SALES_REQUEST': 
+    case 'GET_FILTERED_MARKET_PLACE_PROD_REQUEST': {
       return {
         ...state,
         fetchingForGrid: true
+      };
+    }
+    case 'GET_FILTERED_MARKET_PLACE_PROD_SUCCESS': {
+      const { data } = action.payload
+      const { products, count } = data;
+      return {
+        ...state,
+        products,
+        total_records: count,
+        fetchingForGrid: false
       };
     }
     case 'GET_SALES_SUCCESS': {
@@ -82,7 +107,8 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_EXPORT_SALES_SUCCESS':
     case 'GET_EXPORT_SALES_FAILED':
-    case 'GET_SALES_FAILED': {
+    case 'GET_SALES_FAILED': 
+    case 'GET_FILTERED_MARKET_PLACE_PROD_FAILED': {
       return {
         ...state,
         fetchingForGrid: false
@@ -109,7 +135,8 @@ const sales = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_SALES': {
+    case 'SET_SORT_OPTIONS_SALES': 
+    case 'SET_DATES': {
       return {
         ...state,
         ...action.payload
@@ -169,12 +196,11 @@ const sales = (state = initialState, action) => {
       }
     }
 
-
     default:
       return state;
   }
 };
 
-const salesReducer = combineReducers({ sales });
+const salesReducer = combineReducers({ sales, currentUser: (state = {}) => state });
 
 export default salesReducer;

@@ -10,5 +10,6 @@ export default combineReducers({
     catalogJobs,
     processingCatalogs,
     processedCatalogs,
-    vendorProcessedCatalogs
+    vendorProcessedCatalogs,
+    currentUser: (state = {}) => state
 });

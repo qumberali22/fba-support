@@ -12,7 +12,14 @@ const initialState = {
   is_listing: true,
   loadingExportButton: false,
   suppliers: [],
-  source_type: ''
+  source_type: 'Amazon',
+  dimension_loading: false,
+  fetchingSourceItemIdentifier: false,
+  source_item_identifier_obj: {
+    source_item_identifier: '',
+    source_url: '',
+    platform: ''
+  }
 };
 
 const reducer = (state = initialState, action) => {
@@ -23,6 +30,35 @@ const reducer = (state = initialState, action) => {
         ...state,
         fetching: true,
         ...action.payload
+      }
+    }
+
+    case 'GET_SOURCE_ITEM_IDENTIFIER_REQUEST': {
+      return {
+        ...state,
+        fetchingSourceItemIdentifier: true
+      }
+    }
+
+    case 'GET_SOURCE_ITEM_IDENTIFIER_SUCCESS': {
+      return {
+        ...state,
+        source_item_identifier_obj: {
+          ...action.payload
+        },
+        fetchingSourceItemIdentifier: false
+      }
+    }
+
+    case 'GET_SOURCE_ITEM_IDENTIFIER_FAILED': {
+      return {
+        ...state,
+        fetchingSourceItemIdentifier: false,
+        source_item_identifier_obj: {
+          source_item_identifier: '',
+          source_url: '',
+          platform: ''
+        }
       }
     }
 
@@ -49,12 +85,28 @@ const reducer = (state = initialState, action) => {
     }
     case 'GET_LIST_MATCHES_REQUEST':
     case 'DELETE_ITEM_REQUEST':
-    case 'GET_REMOVAL_SUGGESTIONS_REQUEST': {
+    case 'GET_REMOVAL_SUGGESTIONS_REQUEST':
+    case 'DROPSHIPPING_VERIFICATION_REQUEST': {
       return {
         ...state,
         fetching: true
       }
     }
+
+    case 'EDIT_DIMENSIONS_REQUEST': {
+      return {
+        ...state,
+        dimension_loading: true
+      }
+    }
+    case 'EDIT_DIMENSIONS_FAILED':
+    case 'EDIT_DIMENSIONS_SUCCESS': {
+      return {
+        ...state,
+        dimension_loading: false
+      }
+    }
+
     case 'GET_LIST_MATCHES_SUCCESSFULL': {
       return {
         ...state,
@@ -67,7 +119,9 @@ const reducer = (state = initialState, action) => {
     case 'DELETE_ITEM_SUCCESS':
     case 'DELETE_ITEM_FAILED':
     case 'GET_REMOVAL_SUGGESTIONS_FAILED':
-    case 'GET_REMOVAL_SUGGESTIONS_SUCCESS': {
+    case 'GET_REMOVAL_SUGGESTIONS_SUCCESS':
+    case 'DROPSHIPPING_VERIFICATION_SUCCESS':
+    case 'DROPSHIPPING_VERIFICATION_FAILED': {
       return {
         ...state,
         fetching: false,

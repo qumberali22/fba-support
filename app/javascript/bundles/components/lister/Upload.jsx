@@ -1,11 +1,13 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
 import RemoveItemModal from './RemoveItemModal';
+import DimensionsModal from './DimensionsModal';
+import MissingProductsModal from './MissingProductsModal'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -23,7 +25,11 @@ class UploadForm extends React.Component {
     source_type: ['Walmart', 'Amazon'],
     openRemoveModal: false,
     selectedListingSku: '',
-    selectedUserId: ''
+    selectedUserId: '',
+    twoLevelDropshippingRows: [],
+    openDimensionModal: false,
+    selectedNode: {},
+    openMissingProductsModal: false
   }
   componentDidMount() {
     const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
@@ -212,7 +218,8 @@ class UploadForm extends React.Component {
     this.columnApi = params.columnApi;
   }
   defaultColDef = {
-    resizable: true
+    resizable: true,
+    singleClickEdit: true,
   }
 
   formatAmount = (amount) => {
@@ -238,6 +245,24 @@ class UploadForm extends React.Component {
   }
 
   columnDefinitions = [
+    {
+      headerName: '',
+      width: 35,
+      headerCheckboxSelection: false,
+      checkboxSelection: true,
+      // cellRendererFramework: ({ data }) => {
+      //   const { fetch_dimension } = data || {}
+      //   const { itemHeight, itemLength, itemWidth, itemWeight } = fetch_dimension || {};
+      //   if ((!itemHeight && !itemLength && !itemWidth) || !(itemWeight)) {
+      //     return (<Tooltip title="something else">
+      //       <Button
+      //         type="primary"
+      //       />
+      //     </Tooltip>)
+      //   }
+      //   return <div>""</div>
+      // }
+    },
     {
       headerName: 'Id',
       field: 'id',
@@ -311,6 +336,81 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
+      headerName: '2-STEP Shipping',
+      field: 'two_level_dropshipping',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Enable'
+        } else {
+          return 'Disable'
+        }
+      }
+    },
+    {
+      headerName: 'Dimensions',
+      children: [
+        {
+          headerName: 'Length',
+          field: 'fetch_dimension.item_length',
+          width: 110,
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { length_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${length_unit}`
+            }
+            return ''
+          }
+        },
+        {
+          headerName: 'Width',
+          field: 'fetch_dimension.item_width',
+          width: 110,
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { width_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${width_unit}`
+            }
+            return ''
+          },
+        },
+        {
+          headerName: 'Height',
+          field: 'fetch_dimension.item_height',
+          width: 110,
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { height_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${height_unit}`
+            }
+            return ''
+          }
+        },
+        {
+          headerName: 'Weight',
+          field: 'fetch_dimension.item_weight',
+          width: 110,
+          cellRenderer: ({ value, data }) => {
+            const { fetch_dimension } = data || {}
+            const { weight_unit } = fetch_dimension || {}
+            if (value) {
+              return `${value}${weight_unit}`
+            }
+            return ''
+          },
+        }
+      ]
+    },
+    {
+      headerName: 'Stock',
+      field: 'active_stock',
+      width: 110,
+      cellRenderer: ({ value }) => value
+    },
+    {
       headerName: 'Actions',
       width: 100,
       sortable: false,
@@ -319,7 +419,7 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku, listing_status, is_match_valid } = data || {};
+        const { listing_sku, listing_status, is_match_valid, dimensions_exist } = data || {};
         return (
           <Group>
             {
@@ -333,12 +433,29 @@ class UploadForm extends React.Component {
                   </Button>
                 </Tooltip> : null
             }
+            <Tooltip title={!dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions"}>
+              <Button
+                size="small"
+                icon="edit"
+                style={!dimensions_exist ? { color: 'red' } : {}}
+                type={!dimensions_exist && 'danger'}
+                onClick={() => this.openDimensionsModal(node)}
+              />
+            </Tooltip>
           </Group>
         )
       }
 
     }
   ]
+
+  openDimensionsModal = (node) => {
+    this.setState({ openDimensionModal: true, selectedNode: node });
+  }
+
+  closeDimensionsModal = () => {
+    this.setState({ openDimensionModal: false });
+  }
 
   onPageSizeChange = (current, per_page) => {
     const { setPerPage, getDataForGrid, currentUser } = this.props;
@@ -380,8 +497,7 @@ class UploadForm extends React.Component {
     keywordFilter(value);
     setPageNum(1)
     getDataForGrid(id)
-  }, 500)
-
+  }, 500);
 
   exportRecordsHandler = () => {
     const { getListingReport, currentUser } = this.props || {};
@@ -397,11 +513,58 @@ class UploadForm extends React.Component {
     getDataForGrid(id)
   }
 
+  handleRowSelected = () => {
+    const selectedUserIdList = [];
+    const rows = this.gridApi.getSelectedRows();
+    rows.length > 0 && rows.forEach((data) => {
+      selectedUserIdList.push(data)
+    });
+
+    this.setState({ twoLevelDropshippingRows: selectedUserIdList });
+  }
+
+  twoLevelDropShippingHandler = ({ actionValue }) => {
+    const { dropShippingVerificationHandler, currentUser, getDataForGrid } = this.props || {};
+    const { cunsumer_key, id } = currentUser || {}
+    const { twoLevelDropshippingRows } = this.state
+    dropShippingVerificationHandler({ matching_ids_arr: twoLevelDropshippingRows, actionValue, client_id: cunsumer_key }).then(() => {
+      getDataForGrid(id);
+    })
+    this.setState({ twoLevelDropshippingRows: [] })
+    this.gridApi.deselectAll();
+  }
+
+
+  rowClassRules = ({ data }) => {
+    const { fetch_dimension } = data || {}
+    const { item_weight, item_height, item_width, item_length } = fetch_dimension || {};
+    if (!item_height && !item_width && !item_length) {
+      if (item_weight) {
+        return '';
+      } else {
+        return 'affiliated-row';
+      }
+    } else if (item_height && item_width && item_length) {
+      return ''
+    } else if (!item_weight) {
+      return 'affiliated-row'
+    }
+    return '';
+  }
+
+  missingProductsModalHandler = ({ value }) => {
+    if (!value) {
+      const { clearFields } = this.props
+      clearFields()
+    }
+    this.setState({ openMissingProductsModal: value })
+  }
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
-    const { fileList, fileColumns, source_type } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
@@ -413,17 +576,13 @@ class UploadForm extends React.Component {
     })
 
     return (
-      <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Lister'
-        />
+      <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div style={{ padding: '10px' }}>
           <div >
             <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
               <div>
                 <div>
-                  <div style={{ position: 'relative' }}>
+                  <div style={{ position: 'relative', clear: 'both' }}>
                     <div>
                       <Upload
                         fileList={fileList}
@@ -445,9 +604,11 @@ class UploadForm extends React.Component {
                       checkedChildren="Listing"
                       unCheckedChildren="Retire"
                       defaultChecked={is_listing}
-                      style={{ float: 'right', marginTop: '-3rem' }}
+                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
                       onChange={(val) => setListingToggleValue(val)}
                     />
+
+
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
@@ -548,13 +709,51 @@ class UploadForm extends React.Component {
           </div>
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Popconfirm
+            disabled={!twoLevelDropshippingRows.length || fetching}
+            placement="bottomLeft"
+            title="Are You Sure you want to enable warehouse Shipping"
+            okText='Yes'
+            cancelText='No'
+            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: true })}
+          >
+            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+              <Button
+                type="primary"
+                style={{ marginRight: '0.4rem' }}
+                disabled={!twoLevelDropshippingRows.length || fetching}
+              >
+                Enable 2-STEP Shipping
+              </Button>
+            </Tooltip>
+          </Popconfirm>
+
+          <Popconfirm
+            disabled={!twoLevelDropshippingRows.length || fetching}
+            placement="bottomLeft"
+            title="Are You Sure you want to disable warehouse Shipping"
+            okText='Yes'
+            cancelText='No'
+            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: false })}
+          >
+            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+              <Button
+                type="primary"
+                style={{ marginRight: '0.4rem' }}
+                disabled={!twoLevelDropshippingRows.length || fetching}
+              >
+                Disable 2-STEP Shipping
+              </Button>
+            </Tooltip>
+          </Popconfirm>
+
           <Select
             key="supplier"
             getPopupContainer={trigger => trigger.parentNode}
             placeholder="Select Supplier"
             style={{ width: '20rem', paddingRight: '5px' }}
-            allowClear
             showSearch
+            defaultValue="Amazon"
             onChange={this.supplierChangeHandler}
           >
             {suppliers_data}
@@ -576,7 +775,6 @@ class UploadForm extends React.Component {
             <Button
               type="primary"
               style={{ marginRight: '11px' }}
-              // icon="export"
               loading={loadingExportButton}
               onClick={() => this.exportRecordsHandler()}
             >
@@ -592,17 +790,20 @@ class UploadForm extends React.Component {
                 reactNext={true}
                 onGridReady={this.gridReady}
                 deltaRowDataMode={false}
-                animateRows={false}
+                animateRows={true}
+                rowSelection='multiple'
                 defaultColDef={this.defaultColDef}
                 columnDefs={this.columnDefinitions}
                 rowData={profitableProducts}
                 rowHeight={30}
-                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
+                rowMultiSelectWithClick={true}
+                onSelectionChanged={this.handleRowSelected}
+                getRowClass={this.rowClassRules}
               />
             </div>
           </Spin>
@@ -634,6 +835,21 @@ class UploadForm extends React.Component {
           {...this.props}
           {...this.state}
           onClose={this.closeModal}
+        />
+        <DimensionsModal
+          getDataForGrid={this.props.getDataForGrid}
+          currentUser={this.props.currentUser}
+          profitableProducts={this.props.profitableProducts}
+          dimensionsHandler={this.props.dimensionsHandler}
+          dimension_loading={this.props.dimension_loading}
+          {...this.state}
+          close={this.closeDimensionsModal}
+        />
+
+        <MissingProductsModal
+          {...this.state}
+          {...this.props}
+          closeMissingProductsModal={() => this.missingProductsModalHandler({ value: false })}
         />
       </div>
     );

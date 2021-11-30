@@ -51,14 +51,14 @@ const InternalStorageModal = ({
   userProps = {},
   sellableProps = {},
   unsellableProps = {},
-  getUsersForInternalStorage,
-  usersForInternalStorage,
+  getUsersForInternalStorage = () => { },
+  usersForInternalStorage = [],
   ...rest
 }) => {
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
   useEffect(() => {
-    if (isVisible) {
+    if (isVisible && !usersForInternalStorage.length) {
       getUsersForInternalStorage();
     }
   }, [isVisible])
@@ -67,7 +67,7 @@ const InternalStorageModal = ({
   const { sellable, unsellable, vendor, user, identity, location } = initialValues;
 
   const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id} value={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
-  const usersList = usersForInternalStorage.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
+  const usersList = usersForInternalStorage?.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
   const vendorList = vendors.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>);
 
   const handleSubmitNewStorage = () => {

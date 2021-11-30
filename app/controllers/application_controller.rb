@@ -47,7 +47,6 @@ class ApplicationController < ActionController::Base
   def is_data_synced
     return unless current_user
     url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
-
     begin
       response = HTTParty.get(url)
 
@@ -149,26 +148,54 @@ class ApplicationController < ActionController::Base
 
   def authenticate_owner
     unless current_user &&current_user.is_owner?
-      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+      redirect_user_to_catalog_page
+    end
+  end
+
+  def authenticate_user_shold_not_be_a_worker
+    if current_user &&current_user.worker?
+      redirect_user_to_catalog_page
     end
   end
 
   def authenticate_distro_user
     unless (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email))
-      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+      redirect_user_to_catalog_page
     end
   end
 
   def authenticate_daily_distro
     unless current_user && current_user.is_owner_repricer?
-      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+      redirect_user_to_catalog_page
     end
   end
 
   def authenticate_affiliate_manager_or_owner
     unless current_user && (current_user.is_affiliate_manager? || current_user.is_owner?)
-      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+      redirect_user_to_catalog_page
     end
+  end
+
+  def authenticate_user_should_not_be_a_worker
+    if current_user.warehouse_worker? or current_user.worker?
+      redirect_user_to_catalog_page
+    end
+  end
+
+  def authenticate_user_should_not_be_a_owner
+    if current_user &&current_user.is_owner?
+      redirect_user_to_catalog_page
+    end
+  end
+
+  def authenticate_is_owner_warehouse
+    unless current_user.is_owner_warehouse
+      redirect_user_to_catalog_page
+    end
+  end
+
+  def redirect_user_to_catalog_page
+    redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
   end
 
   def mobile_device?

@@ -2,10 +2,12 @@ import React from 'react';
 import XLSX from 'xlsx';
 import { Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
+const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import { round, invert, isNull } from 'lodash'
 import moment from 'moment';
+import AWS from "aws-sdk";
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
@@ -36,6 +38,10 @@ class OrdersGrid extends React.Component {
     activeTab: tab == "verify_match" ? "Verify Match" : tab == "fulfilled" ? "Processed" : tab == "issues" ? "Issue" : "All",
     activeType: "Tab",
     isTrackingInfoModalVisible: false,
+    isOrderStatusModalVisible: false,
+    activeOrderStatusOrderId: null,
+    orderStatus: "None",
+    notes: "",
     activeMatchId: null,
     activeTrackingOrderId: null
   }
@@ -69,23 +75,6 @@ class OrdersGrid extends React.Component {
       isVerifyMatchVisible: false,
     })
   }
-  setNotes = (params) => {
-    let isValueChanged = false;
-    const { newValue, oldValue } = params;
-    const { updateOrderItem, getOrders } = this.props;
-    const { id } = params.data;
-    if (newValue != oldValue) {
-      if (newValue) {
-        isValueChanged = true;
-        updateOrderItem({id, notes: newValue}).then(() => {
-          getOrders();
-        });
-        return isValueChanged;
-       }
-       return isValueChanged;
-    }
-    return isValueChanged;
-  };
   showVAModal = (data) => {
     const { activeTab } = this.state;
     let modalData = data;
@@ -131,6 +120,26 @@ class OrdersGrid extends React.Component {
       onCancel() {},
     });
   }
+  showUserStatusModal = (orderId) => {
+    this.setState({isOrderStatusModalVisible : true, activeOrderStatusOrderId: orderId});
+  }
+  handleCancelOrderStatusModal = () => {
+    this.setState({isOrderStatusModalVisible : false, activeOrderStatusOrderId: null, notes: "", orderStatus: "None"});
+  };
+  handleOkOrderStatusModal = () => {
+    const { notes, orderStatus, activeOrderStatusOrderId } = this.state;
+    const { updateOrderItem, getOrders } = this.props;
+    updateOrderItem({ id: activeOrderStatusOrderId, orderStatus, notes }).then(() => {
+      getOrders();
+    });
+    this.setState({isOrderStatusModalVisible : false, activeOrderStatusOrderId: null, notes: "", orderStatus: "None"});
+  };
+  handleOrderStatusChange = (orderStatus) => {
+    this.setState({orderStatus});
+  }
+  handleNotesChange = (notes) => {
+    this.setState({notes});
+  }
   showOrderItemInfo = (data) => {
     this.setState({
       activeType: "Info",
@@ -146,9 +155,6 @@ class OrdersGrid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-    if (this.state.activeTab !== 'All' ) {
-      this.columnApi.setColumnVisible('notes', false);
-    }
   }
 
   defaultColDef = {
@@ -163,6 +169,73 @@ class OrdersGrid extends React.Component {
     }
     return value;
   }
+
+  uploadFileProps = {
+    name: "file",
+    accept: "image/*,.pdf",
+    action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
+    headers: {
+      authorization: "authorization-text",
+    },
+  };
+
+  getBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  convertBase64toBuffer = (file) => {
+    const lts = file.split(',')[1];
+    const buffer = Buffer.from(lts, 'base64')
+    return buffer;
+  }
+
+  uploadFile = (event, id) => {
+    const { updateOrder, getOrders } = this.props;
+    const file = event.file;
+    Promise.all([
+      this.getBase64(file)
+    ]).then(([buffer]) => {
+      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
+      const s3Bucket = new AWS.S3({
+        region: "us-west-2",
+        accessKeyId: "AKIAJX3R3YWN6LGJMASQ",
+        secretAccessKey: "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"
+      });
+      const params = {
+        Key: file.name,
+        Body: bufferToUploadonS3,
+        Bucket: 'shipping-calculator-labels',
+        ContentType: file.type,
+        ACL: "public-read",
+      };
+      s3Bucket.putObject(params)
+        .send((err) => {
+          if (err) {
+            notification.error({
+              message: 'Uploading Label FAILED',
+              description: 'Uploading Label Failed',
+              top: 65
+            });
+          } else {
+            notification.success({
+              message: 'Label Upload Successfully',
+              description: 'Label Upload Successfully',
+              top: 65
+            });
+            const fileUrl = `https://shipping-calculator-labels.s3.us-west-2.amazonaws.com/` + file.name;
+            updateOrder({id, returnLabelUrl: fileUrl}).then(() => {
+              getOrders();
+            });
+          }
+        });
+    })
+  };
+
   columnDefinitions = [
     {
       headerName: 'Title',
@@ -255,35 +328,69 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: 'Ship To',
       children: [{
-        headerName: 'Name',
-        field: 'order.sourceOrderAddress.name',
-        width: 100,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
-      }, {
+          headerName: 'Name',
+          field: 'orders.warehouse.name',
+          width: 130,
+          cellRendererFramework: (params) => {
+            const { ssId } = params.data?.order;
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const  name = warehouseId ? warehouse.name : sourceOrderAddress.name;
+            return (
+              <div >
+                {ssId ? `${ssId}_${name}` : name}
+              </div>
+            )
+          }
+        }, {
+          headerName: 'Sale Support Id',
+          field: 'order.ssId',
+          width: 100,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        }, {
         headerName: 'Line 1',
-        field: 'order.sourceOrderAddress.address1',
+        field: 'order.warehouse.address1',
         width: 100,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+          const  address1 = warehouseId ? warehouse.address1 : sourceOrderAddress.address1;
+          return <span>{address1}</span>         
+        }
       }, {
         headerName: 'Line 2',
-        field: 'order.sourceOrderAddress.address2',
+        field: 'order.warehouse.address2',
         width: 100,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+          const  address2 = warehouseId ? warehouse.address2 : sourceOrderAddress.address2;
+          return <span>{address2 ? address2 : "N/A"}</span>         
+        }
       }, {
         headerName: 'Zip Code',
-        field: 'order.sourceOrderAddress.postalCode',
+        field: 'order.warehouse.postalCode',
         width: 80,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+          const  postalCode = warehouseId ? warehouse.postalCode : sourceOrderAddress.postalCode;
+          return <span>{postalCode}</span>         
+        }
       }, {
         headerName: 'City',
-        field: 'order.sourceOrderAddress.city',
+        field: 'order.warehouse.city',
         width: 90,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+          const  city = warehouseId ? warehouse.city : sourceOrderAddress.city;
+          return <span>{city}</span>         
+        }
       }, {
         headerName: 'State',
-        field: 'order.sourceOrderAddress.state',
+        field: 'order.warehouse.state',
         width: 70,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+          const  state = warehouseId ? warehouse.state : sourceOrderAddress.state;
+          return <span>{state}</span>         
+        }
       }]
     }, {
       headerName: 'Date',
@@ -336,14 +443,14 @@ class OrdersGrid extends React.Component {
             )
           }
         },{
-          headerName: 'Adjusted',
-          width: 100,
+          headerName: 'Order Status',
+          width: 150,
           cellRendererFramework: (params) => {
-            const { adjusted } = params.data;
+            const { orderStatus } = params.data;
             return (
-            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {(adjusted) ? 'Yes' : 'No'}
-            </div>
+              <div style={{ display: "flex", alignItems: "center" }}>
+                {orderStatus ? orderStatus : "None"}
+              </div>
             )
           }
         },
@@ -351,16 +458,12 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: "Notes",
       field: "notes",
-      width: 140,
-      editable: true,
-      pinned: 'right',
-      valueSetter: this.setNotes,
+      width: 150,
       cellRendererFramework: (params) => {
         const { notes } = params.data;
         return (
-          <div>
+          <div style={{display: "flex", alignItems: "center" }}>
             {notes}
-            <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
           </div>
         );
       },
@@ -382,15 +485,17 @@ class OrdersGrid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 160,
+      width: 250,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { order :{ returnLabelUrl }, orderId, status } = data;
+        const isUploadEnable = status === 'Cancelled' ? true : false;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
           <Tooltip title='Mark Fulfilled By VA'>
               <Button
-                  style={{ width:35, marginRight: '15px' }}
+                  style={{ width:35, marginRight: '5px' }}
                   size='small'
                   onClick={() => this.showVAModal(data)}
                   >
@@ -398,20 +503,52 @@ class OrdersGrid extends React.Component {
               </Button>
           </Tooltip>
           {this.state.activeTab === "All" &&
-            <Tooltip title='Mark Adjusted'>
+            <Tooltip title='Order Status'>
                 <Button
-                    style={{ width:35, marginRight: '15px' }}
+                    style={{ width:35, marginRight: '5px' }}
                     size='small'
-                    onClick={() => this.handleOrderAdjustedCard(data.id)}
+                    onClick={() => this.showUserStatusModal(data.id)}
                     >
-                    <CheckCircleOutlineIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                    <Icon type="edit" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
                 </Button>
             </Tooltip>
+          }
+          {returnLabelUrl ?
+            <Tooltip title='Download Label'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => window.open(returnLabelUrl)}
+              >
+                <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> 
+              </Button>
+            </Tooltip>
+            : ""
+          }
+          {isUploadEnable ?
+            <Upload
+              fileList={[]}
+              onChange={(e) => this.uploadFile(e, orderId)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...this.uploadFileProps}
+            >
+              <Tooltip title='Upload Amazon Return Label'>
+                <Button
+                  style={{ width: 35, marginRight: '5px' }}
+                  size='small'
+                >
+                  <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                </Button>
+              </Tooltip>
+            </Upload>
+            : ""
           }
           {/* {this.state.activeTab === "Processed" && */}
             <Tooltip title='Order Item Info'>
               <Button
-                  style={{ width:35 }}
+                  style={{ width:35, marginRight: '5px' }}
                   size='small'
                   onClick={() => this.showOrderItemInfo(data)}
                   >
@@ -422,7 +559,7 @@ class OrdersGrid extends React.Component {
           {this.state.activeTab === "Verify Match" &&
             <Tooltip title='Verify Match'>
               <Button
-                  style={{ width:35 }}
+                  style={{ width:35, marginRight: '5px' }}
                   size='small'
                   onClick={() => this.showVerifyModal(data.id)}
                   >
@@ -433,7 +570,7 @@ class OrdersGrid extends React.Component {
           {this.state.activeTab === "All" &&
             <Tooltip title='Generate Proxy Tracking'>
               <Button
-                style={{ width:35 }}
+                style={{ width:35, marginRight: '5px' }}
                 size='small'
                 onClick={() => this.showTrackingInfoModal(data.orderId)}
                 >
@@ -537,7 +674,7 @@ class OrdersGrid extends React.Component {
     return (
       <>
        <Spin spinning={fetching}>
-          <div className="ag-theme-balham" style={{ height: 'calc(100% - 140px)', padding: '10px', paddingTop: 0 }}>
+          <div className="ag-theme-balham" style={{ height: 'calc(100% - 93px)', padding: '10px', paddingTop: 0 }}>
             <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
               <div style={{ height: '100%', margin: '0px 0px' }}>
                 <AgGridReact
@@ -616,9 +753,9 @@ class OrdersGrid extends React.Component {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, sourceType } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus } = this.state;
     return (
-      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Row>
             <Input
@@ -834,6 +971,34 @@ class OrdersGrid extends React.Component {
               </>
             }
           </Spin>
+        </Modal>
+        <Modal title="Order Status" visible={isOrderStatusModalVisible} okText = "Ok" onOk={() => this.handleOkOrderStatusModal()} onCancel={() => this.handleCancelOrderStatusModal()}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div>
+              <Text style={{ width: '100px' }}>Select Status:</Text>
+              <Select defaultValue="None" value={orderStatus} style={{ width: 200 }} onChange={ (value) => this.handleOrderStatusChange(value)} >
+                <Option value="None">None</Option>
+                <Option value="Adjusted">Adjusted</Option>
+                <Option value="Cancelled by walmart">Cancelled by walmart</Option>
+                <Option value="Cannot be ordered">Cannot be ordered (CBO)</Option>
+                <Option value="Out of stock">Out of stock (OOS)</Option>
+                <Option value="Not yet ordered">Not yet ordered (NYO)</Option>
+                <Option value="Not yet refunded">Not yet refunded (NYR)</Option>
+              </Select>
+            </div>
+            <div>
+              <Text style={{ width: '100px' }}>Enter Note:</Text>
+              <Input 
+              placeholder="Notes"
+              style={{ width: 200 }}
+              value={notes}
+              onChange={(e) => {
+                e.persist();
+                this.handleNotesChange(e.target.value);
+              }}
+              />
+            </div>
+          </div>
         </Modal>
         <VAProcessingForm
          isVAModalVisible={isVAModalVisible}

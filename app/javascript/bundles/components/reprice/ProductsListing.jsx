@@ -1,7 +1,7 @@
 import React from 'react';
 import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, find, set } from 'lodash';
+import { round, find, set, forEach, isEmpty } from 'lodash';
 import queryString from 'query-string';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -9,6 +9,7 @@ import { faArrowCircleUp, faCaretSquareDown, faTimesCircle, faCaretSquareUp, faD
 
 import ProductDetailModal from './ProductListing/ProductDetailModal';
 import { DECIMAL } from '../../../utils/regex';
+import moment from 'moment'
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -43,7 +44,7 @@ class Products extends React.Component {
     strategyToBeAssigned: null,
     isProductDetailModalOpen: false,
     selectedData: {},
-    isAlertClose: 0
+    isAlertClose: 0,
   }
 
   componentDidMount() {
@@ -59,7 +60,7 @@ class Products extends React.Component {
   }
 
   handleOnChangedCell = ({ colDef, newValue, node, oldValue }) => {
-    const { updateProduct } = this.props;
+    const { updateProduct, getRepricerProducts } = this.props;
     const { field } = colDef;
 
     const { data } = node;
@@ -77,22 +78,18 @@ class Products extends React.Component {
         });
         return;
       }
-
-      node.data = payload;
-      this.gridApi.refreshCells({
-        rowNodes: [node],
-        force: true
-      });
+      getRepricerProducts();
     });
   }
 
-  formatAmount = (amount) => {
+  formatAmount = ({ amount }) => {
     let value = 'N/A';
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
       value = `$${value}`;
+      return value;
     }
-    return value;
+    return value
   }
 
   formatPercentage = (amount) => {
@@ -133,7 +130,7 @@ class Products extends React.Component {
   }
 
   setBuyboxFilter = ({ target: { checked } }) => {
-    const { setFilter, getRepricerProducts } = this.props;
+    const { setFilter, getRepricerProducts, setProductsPageNumber } = this.props;
 
     setFilter({
       field: 'buybox',
@@ -141,6 +138,7 @@ class Products extends React.Component {
       operator: 'boolen'
     });
 
+    setProductsPageNumber(1)
     getRepricerProducts();
   }
 
@@ -306,7 +304,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              { this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -318,7 +316,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -328,9 +326,10 @@ class Products extends React.Component {
         width: 100,
         sortable: false,
         cellRendererFramework: ({ value }) => {
+
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -345,7 +344,7 @@ class Products extends React.Component {
         cellRendererFramework: ({ value }) => {
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -355,9 +354,10 @@ class Products extends React.Component {
         width: 75,
         sortable: false,
         cellRendererFramework: ({ value }) => {
+
           return (
             <div>
-              {this.formatAmount(value)}
+              {this.formatAmount({ amount: value })}
             </div>
           )
         }
@@ -381,7 +381,7 @@ class Products extends React.Component {
       filter: false,
       sortable: true,
       cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
+        return this.formatAmount({ amount: value });
       }
     }, {
       headerName: 'Bundle Quantity',
@@ -400,6 +400,39 @@ class Products extends React.Component {
       sortable: false,
       cellRenderer: ({ value }) => value || 'N/A'
     },
+    {
+      headerName: 'Fees',
+      children: [
+        {
+          headerName: 'Total',
+          field: 'fee.totalFeeAmount',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
+        },
+        {
+          headerName: 'Referral',
+          field: 'fee.referralAmount',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
+        },
+        {
+          headerName: 'Fulfillment',
+          field: 'fee.otherFees',
+          width: 110,
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
+        },
+        {
+          headerName: 'Storage',
+          field: 'fee.storageAmount',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount({ amount: value })
+        },
+      ],
+      field: '',
+      width: 160,
+      cellRenderer: ({ value }) => value || 'N/A'
+    },
+
     {
       headerName: 'Price',
       children: [
@@ -420,7 +453,7 @@ class Products extends React.Component {
             const { strategyId } = reprice || {};
             return (
               <div style={{ float: 'right' }}>
-                {this.formatAmount(value)}
+                {this.formatAmount({ amount: value })}
                 {this.manualPricingChecker(strategyId) && <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />}
               </div>
             );
@@ -443,7 +476,7 @@ class Products extends React.Component {
             const { strategyId } = reprice || {};
             return (
               <div style={{ float: 'right' }}>
-                {this.formatAmount(value)}
+                {this.formatAmount({ amount: value })}
                 {this.manualPricingChecker(strategyId) && <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />}
               </div>
             );
@@ -489,14 +522,40 @@ class Products extends React.Component {
       cellRendererFramework: ({ node, value, colDef, data }) => {
 
         const ConditionalWrapper = ({ condition, wrapper, children }) => condition ? wrapper(children) : children
-        const { reprice = {} } = data;
+        const { reprice = {}, costPrice, bundleQuantity, fee } = data;
+        const { Products } = this.props || {}
+        const { strategies } = Products || {}
         const { minimumSellPrice, maximumSellPrice, strategyId } = reprice || {};
         const isActive = !(minimumSellPrice && maximumSellPrice && strategyId);
+        let tooltip;
+
+        let currentProductStrategy = find(strategies, {
+          _id: strategyId
+        })
+
+        const { minMaxPricing } = currentProductStrategy || {}
+        const { profitType } = minMaxPricing || {}
+
+        if (!strategyId) {
+          tooltip = "Please Attach Strategy to enable Repricer."
+        } else if (profitType && profitType == 'manualPricing') {
+          tooltip = 'Please attach Min, Max to Enable Repricer.'
+        } else {
+          if (!costPrice && !bundleQuantity) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price and Bundle Quantiy."
+          } else if (!costPrice) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Cost Price"
+          } else if (!bundleQuantity) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Bundle Quantity"
+          } else if (isEmpty(fee)) {
+            tooltip = "We couldn't auto calculate Min and Max because of missing Fees"
+          }
+        }
 
         return (
           <ConditionalWrapper
             condition={isActive}
-            wrapper={children => <Tooltip placement='left' title='Please attach Min, Max and Strategy to Enable Repricer.'>{children}</Tooltip>}>
+            wrapper={children => <Tooltip placement='left' title={`${tooltip}`}>{children}</Tooltip>}>
             <Select
               size='small'
               style={{ width: '100%' }}
@@ -533,7 +592,7 @@ class Products extends React.Component {
   getOptions = () => {
     const { strategies = [] } = this.props.Products;
     const options = strategies.map(({ _id, name }) => (<Option key={_id} value={_id}>{name}</Option>));
-    options.push(<Option key='' value=''>Not Attached</Option>);
+    options.push(<Option key='s' value='notAttached'>Not Attached</Option>);
     return options;
   }
 
@@ -563,8 +622,8 @@ class Products extends React.Component {
     }
   }
 
-  handleKeywordFilterChange = _.debounce(({target: {value}}) => {
-    
+  handleKeywordFilterChange = _.debounce(({ target: { value } }) => {
+
     this.props.setProductsKeywordFilter(value);
     this.props.setProductsPageNumber(1);
     this.props.getRepricerProducts();
@@ -695,7 +754,8 @@ class Products extends React.Component {
                   <Select
                     key='strategy'
                     getPopupContainer={trigger => trigger.parentNode}
-                    style={{ width: '145px', padding: '0px 3px' }}
+                    // style={{ width: '145px', padding: '0px 3px' }}
+                    style={{ width: '195px', padding: '0px 3px' }}
                     placeholder='Select Strategy'
                     bordered={false}
                     allowClear={true}
@@ -739,7 +799,8 @@ class Products extends React.Component {
                     style={{ width: '130px' }}
                     onChange={(e) => {
                       e.persist();
-                      this.handleKeywordFilterChange(e)}}
+                      this.handleKeywordFilterChange(e)
+                    }}
                   />
                 </Col>
                 <Col key='col2' style={this.props.Products.selectedItems.length !== 0 ? { paddingTop: '5px', float: 'right' } : { display: 'none' }}>

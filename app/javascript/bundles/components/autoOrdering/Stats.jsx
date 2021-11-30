@@ -32,10 +32,10 @@ class Stats extends React.Component {
   render() {
     const { orders: { stats } } = this.props;
     return (
-      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div className="ag-theme-balham" style={{ height: 'calc(100% - 75px)', padding: '10px', paddingTop: 0 }}>
+      <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
+        <div className="ag-theme-balham" style={{ height: 'calc(100% - -1px)', padding: '10px', paddingTop: 0 }}>
           <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
-            <div style={{ height: '100%', paddingTop: '50px' }}>
+            <div style={{ height: '100%', paddingTop: '10px', overflowY: 'auto' }}>
               <RangePicker
                 onChange={this.handleChangeRange}
                 style={{marginBottom: 20}}
