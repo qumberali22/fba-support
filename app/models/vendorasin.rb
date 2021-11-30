@@ -115,7 +115,7 @@ class Vendorasin < ApplicationRecord
 
   scope :needed_updated, -> {where(fetched:  0)}
   def self.updatetotalfee
-    self.update_attribute(:totalfbafee, fbafee + commissiionfee + storagefee + variableclosingfee)
+    self.update_attribute(:totalfbafee, fbafee + commissiionfee + month_wise_storage_fee + variableclosingfee)
   end
 
   def buyboxprice
@@ -312,4 +312,9 @@ class Vendorasin < ApplicationRecord
     end
   end
 
+  def month_wise_storage_fee
+    return 0 unless all_dimensions_present?
+    current_month_index = Date.today.strftime("%m").to_i
+    current_month_index.between?(1, 9) ? storage_fee_from_jan_to_sep.to_f : storage_fee_from_oct_to_dec.to_f
+  end
 end

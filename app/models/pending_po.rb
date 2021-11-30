@@ -303,7 +303,7 @@ class PendingPo < ApplicationRecord
       hash["confirmed_cost"] = confirmed_cost
       hash["confiremd_pack_qty"] = confiremd_pack_qty
       hash["missing"] = missing
-      hash["storage_fee"] = vendoritem.vendorasin&.storagefee
+      hash["storage_fee"] = vendoritem.vendorasin&.month_wise_storage_fee
       hash["variable_closing_fee"] = vendoritem.vendorasin&.variableclosingfee
       hash["lebeling_fee"] = labeling_fee
       hash["bubble_fee"] = bubble_fee
@@ -350,7 +350,7 @@ class PendingPo < ApplicationRecord
     current_user_for_method = get_current_distro_user
 
     location_items_join_storeditem_vendorasin = current_user_for_method.location_items.joins(storeditem: :vendorasin)
-    location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?    
+    location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?
     location_items = location_items_join_storeditem_vendorasin.where(user_id: current_user_for_method.id).where("vendorasins.asin = ?", vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
     return 0 if location_items.blank?
 
@@ -369,7 +369,7 @@ class PendingPo < ApplicationRecord
   end
 
   def profit
-    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - ship_fee.to_f - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
+    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - ship_fee.to_f - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f).to_f.round(2)
   end
 
   def margin
@@ -381,7 +381,7 @@ class PendingPo < ApplicationRecord
   end
 
   def bundle_profit
-    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - storage_fee.to_f).to_f.round(2)
+    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f).to_f.round(2)
   end
 
   def ship_fee_bundle_cost
@@ -666,7 +666,7 @@ class PendingPo < ApplicationRecord
   end
 
   def total_amazon_fee_for_recon
-    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + storage_fee.to_f + commissiionfee.to_f)
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f + commissiionfee.to_f)
   end
 
   def total_shipping_fee_for_recon

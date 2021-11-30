@@ -256,7 +256,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def current_storage_fee
-    try(:vendorasin).try(:current_storage_fee).to_f
+    try(:vendorasin)&.month_wise_storage_fee.to_f
   end
 
   def amazon_pack_cost

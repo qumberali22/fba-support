@@ -373,7 +373,7 @@ class SellerSku < ApplicationRecord
   end
 
   def gross_fba_fee
-    vendorasin.try(:fbafee).to_f + vendorasin.try(:storagefee).to_f + vendorasin.try(:commissiionfee).to_f
+    vendorasin.try(:fbafee).to_f + vendorasin&.month_wise_storage_fee.to_f + vendorasin.try(:commissiionfee).to_f
   end
 
   def lowest_offer_price
