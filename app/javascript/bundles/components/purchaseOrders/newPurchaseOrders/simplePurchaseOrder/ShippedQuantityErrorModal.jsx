@@ -18,7 +18,7 @@ const ShippedQuantityErrorModal = ({
     key: 'orderQuantity',
   },
   {
-    title: 'Max Ship Quantity',
+    title: 'Remaining Ship Quantity',
     dataIndex: 'availableStorage',
     key: 'availableStorage',
   },];
