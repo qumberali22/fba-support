@@ -115,7 +115,11 @@ class Vendorasin < ApplicationRecord
 
   scope :needed_updated, -> {where(fetched:  0)}
   def self.updatetotalfee
-    self.update_attribute(:totalfbafee, fbafee + commissiionfee + month_wise_storage_fee + variableclosingfee)
+    self.update_attribute(:totalfbafee, fbafee + current_commissiionfee(buyboxprice) + month_wise_storage_fee + variableclosingfee)
+  end
+
+  def current_commissiionfee(price)
+    price.to_f * commissionpct * 0.01
   end
 
   def buyboxprice

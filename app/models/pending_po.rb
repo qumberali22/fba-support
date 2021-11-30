@@ -369,7 +369,8 @@ class PendingPo < ApplicationRecord
   end
 
   def profit
-    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - ship_fee.to_f - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f).to_f.round(2)
+    vendorasin = vendoritem&.vendorasin
+    return (buy_box_price.to_f - cost.to_f * bundle_quantity.to_i - ship_fee.to_f - fbafee.to_f - prep_fee.to_f - vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f - vendorasin&.month_wise_storage_fee.to_f).to_f.round(2)
   end
 
   def margin
@@ -381,7 +382,8 @@ class PendingPo < ApplicationRecord
   end
 
   def bundle_profit
-    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - fbafee.to_f - prep_fee.to_f - commissiionfee.to_f - vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f).to_f.round(2)
+    vendorasin = vendoritem&.vendorasin
+    (buy_box_price.to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - fbafee.to_f - prep_fee.to_f - vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f - vendorasin&.month_wise_storage_fee.to_f).to_f.round(2)
   end
 
   def ship_fee_bundle_cost
@@ -666,7 +668,8 @@ class PendingPo < ApplicationRecord
   end
 
   def total_amazon_fee_for_recon
-    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f + commissiionfee.to_f)
+    vendorasin = vendoritem&.vendorasin
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f + vendoritem&.vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f)
   end
 
   def total_shipping_fee_for_recon
