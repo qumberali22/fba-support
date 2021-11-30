@@ -669,7 +669,7 @@ class PendingPo < ApplicationRecord
 
   def total_amazon_fee_for_recon
     vendorasin = vendoritem&.vendorasin
-    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + vendoritem.try(:vendorasin)&.month_wise_storage_fee.to_f + vendoritem&.vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f)
+    work_orders.by_new_flow.sum(&:sold_quantity) * (fbafee.to_f + vendorasin&.month_wise_storage_fee.to_f + vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f)
   end
 
   def total_shipping_fee_for_recon
