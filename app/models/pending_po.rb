@@ -303,7 +303,7 @@ class PendingPo < ApplicationRecord
       hash["confirmed_cost"] = confirmed_cost
       hash["confiremd_pack_qty"] = confiremd_pack_qty
       hash["missing"] = missing
-      hash["storage_fee"] = vendoritem.vendorasin&.storagefee
+      hash["storage_fee"] = vendoritem.vendorasin&.month_wise_storage_fee
       hash["variable_closing_fee"] = vendoritem.vendorasin&.variableclosingfee
       hash["lebeling_fee"] = labeling_fee
       hash["bubble_fee"] = bubble_fee
@@ -350,7 +350,7 @@ class PendingPo < ApplicationRecord
     current_user_for_method = get_current_distro_user
 
     location_items_join_storeditem_vendorasin = current_user_for_method.location_items.joins(storeditem: :vendorasin)
-    location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?    
+    location_items = location_items_join_storeditem_vendorasin.joins(:pending_po).where(user_id: current_user_for_method.id, pending_pos: {vendorsku: vendorsku}).where("sellable_quantity > ?", 0) unless vendorsku.blank?
     location_items = location_items_join_storeditem_vendorasin.where(user_id: current_user_for_method.id).where("vendorasins.asin = ?", vendorasin&.asin).where("sellable_quantity > ?", 0) if location_items.blank?
     return 0 if location_items.blank?
 
