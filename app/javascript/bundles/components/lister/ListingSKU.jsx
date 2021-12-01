@@ -99,11 +99,7 @@ const ListingSKU = (props) => {
   }
 
   return (
-    <div id="listing-sku" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-      <PageHeader
-        title="Listing SKU"
-        style={{ height: '54px' }}
-      />
+    <div id="listing-sku" style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
       <div style={{ padding: 10 }}>
         <Spin tip="Loading ..." spinning={requestingSKUs || fetching}>
           <div style={{ height: '100%', border: '1px solid black', borderRadius: 5, padding: '10px 20px' }}>
@@ -184,7 +180,7 @@ const ListingSKU = (props) => {
         </Spin>
       </div>
 
-      <div style={{ height: 'calc(100% - 54px - 180px)', margin: '10px' }}>
+      <div style={{ height: 'calc(100% - 197px)', margin: '10px' }}>
         <Spin tip="Loading ..." spinning={fetchingSKUs}>
           <div className="ag-theme-balham" style={{ height: '100%', pading: '10px' }}>
             <AgGridReact
