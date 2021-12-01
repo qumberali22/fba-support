@@ -1,6 +1,7 @@
 class React::PurchaseOrdersController < ApplicationController
     before_action :authenticate_user!
-    before_action :authenticate_distro_user, only: [:combined_orders]
+    before_action :authenticate_distro_user, only: [:combined_orders, :journal]
+    before_action :authenticate_owner, only: [:po_invoices, :invoices]
     skip_before_action :check_basic_plan
 
     def pending_po_indices

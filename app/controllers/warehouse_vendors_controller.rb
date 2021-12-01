@@ -1,6 +1,7 @@
 class WarehouseVendorsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_warehouse_vendor, only: [:show, :edit, :update, :destroy]
+  before_action :authenticate_admin, only: [:index]
 
   # GET /warehouse_vendors
   # GET /warehouse_vendors.json
@@ -102,7 +103,7 @@ class WarehouseVendorsController < ApplicationController
         if title == "buyer_name"
           warehouse_vendor.user_id = value
 				else
-					warehouse_vendor[title.to_sym] = value 
+					warehouse_vendor[title.to_sym] = value
         end
 			end
       warehouse_vendor.save

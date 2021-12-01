@@ -174,19 +174,10 @@ class TransportContentService
             height = pkg["Dimensions"]["Height"] rescue nil
             weight_unit = pkg["Weight"]["Unit"] rescue nil
             weight = pkg["Weight"]["Value"] rescue nil
-
+            package_hash = {dimenstion_unit: dimenstion_unit, length: length, width: width,
+              height: height, weight_unit: weight_unit, weight: weight}
             transport_content.update(carrier: pkg["CarrierName"])
-            package = transport_content.packages.find_by(
-              dimenstion_unit: dimenstion_unit, length: length, width: width,
-              height: height, weight_unit: weight_unit, weight: weight
-            )
-
-            unless package
-              package = transport_content.packages.create(
-                dimenstion_unit: dimenstion_unit, length: length, width: width,
-                height: height, weight_unit: weight_unit, weight: weight
-              )
-            end
+            transport_content.packages.create(package_hash)
           end
         end
       elsif transport_info["TransportDetails"]["NonPartneredLtlData"]
