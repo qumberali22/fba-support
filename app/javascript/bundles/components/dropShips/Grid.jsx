@@ -299,10 +299,9 @@ const Grid = (props) => {
     getDropShips();
   }, []);
   return (
-    <div style={{ height: 'calc(100% )', marginLeft: '-20px', marginRight: '-20px' }}>
+    <div style={{ height: '100%', marginLeft: '-22px', marginRight: '-24px' }}>
       <PageHeader
         style={{ height: '54px' }}
-        title='Drop Ships'
         extra={[
           <Select
             key='statusFilter'
@@ -327,7 +326,7 @@ const Grid = (props) => {
           />
         ]}
       />
-      <div style={{ height: 'calc(100% - 113px - 33px)' }}>
+      <div style={{ height: 'calc(100% - 81px)' }}>
         <div id='mainDivForDropShipsGrid' style={{ height: 'calc(100%)' }}>
           <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '0 23px' }}>

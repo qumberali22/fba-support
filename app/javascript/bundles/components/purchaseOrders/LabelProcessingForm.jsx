@@ -5,6 +5,8 @@ const { confirm } = Modal;
 const { Text } = Typography;
 import { isEqual } from 'lodash'
 import { CARRIERS, SERVICES } from '../../constants/aoStatus';
+import { T } from "antd/lib/upload/utils";
+import noImageFound from "../../../../assets/images/no-image-found.png";
 class LabelModal extends React.Component {
   state = {
     visible: false,
@@ -235,10 +237,49 @@ class LabelModal extends React.Component {
 
     )
   }
+
+  showPicture = () => {
+    const { activeFulfillment } = this.props;
+    const { orderItems } = activeFulfillment;
+    const isSame = orderItems.every(item => item.sku === orderItems[0].sku);
+    if(isSame) {
+      const Quantity = orderItems.length;
+      return (
+        <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+          <div style={{width: '85%'}}>
+            <h4 >SKU: {orderItems[0].sku}</h4>
+            <h4 >Title: {orderItems[0].title}</h4>
+            <h4 >Source Order Id: {orderItems[0].supplierOrder?.sourceOrderId}</h4>
+            <h4 >Quantity: {Quantity}</h4>
+          </div>
+          <img
+            style={{width: '15%', height: '90px'}}
+            src={orderItems[0].imageUrl ? orderItems[0].imageUrl : noImageFound}
+          />
+        </div>
+      )
+    } else {
+      return (
+        orderItems.map( (item) => (
+          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+            <div style={{width: '85%'}}>
+              <h4 >SKU: {item.sku}</h4>
+              <h4 >Title: {item.title}</h4>
+              <h4 >Source Order Id: {item.supplierOrder?.sourceOrderId}</h4>
+            </div>
+            <img
+              style={{width: '15%', height: '90px'}}
+              src={item.imageUrl ? item.imageUrl : noImageFound}
+            />
+          </div>
+        ))
+      )
+    }
+  }
   render() {
     const { isLabelModalVisible } = this.props;
     return (
-      <div>
+      <div style={{ height: isLabelModalVisible ? '100%' : '0px'}}>
         <Modal
           title='Generate Label'
           visible={isLabelModalVisible}
@@ -251,8 +292,13 @@ class LabelModal extends React.Component {
           onCancel={this.handleCancel}
         >
           {
+            isLabelModalVisible && this.showPicture()
+          }
+          <Divider style={{ margin: '15px 0' }} />
+          {
             this.showDimensions()
           }
+          <Divider style={{ margin: '15px 0' }} />
           {
             this.showRates()
           }

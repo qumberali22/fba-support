@@ -52,13 +52,13 @@ const InternalStorageModal = ({
   sellableProps = {},
   unsellableProps = {},
   getUsersForInternalStorage = () => { },
-  usersForInternalStorage,
+  usersForInternalStorage = [],
   ...rest
 }) => {
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
   useEffect(() => {
-    if (isVisible) {
+    if (isVisible && !usersForInternalStorage.length) {
       getUsersForInternalStorage();
     }
   }, [isVisible])

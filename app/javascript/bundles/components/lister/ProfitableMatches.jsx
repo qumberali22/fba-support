@@ -394,11 +394,7 @@ class ProfitableMatchesGrid extends Component {
     });
 
     return (
-      <div id="profit-able-matches" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title="Profitable Matches"
-        />
+      <div id="profit-able-matches" style={{ height: '100%', marginLeft: '-9px', marginRight: '-9px' }}>
         <div style={{ padding: '10px' }}>
           <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
             <div style={{ display: "flex", justifyContent: 'flex-end' }}>
@@ -468,7 +464,7 @@ class ProfitableMatchesGrid extends Component {
             }}
           />
         </div>
-        <div style={{ height: 'calc(100% - 250px)' }}>
+        <div style={{ height: 'calc(100% - 219px)' }}>
           <Spin tip="Loading ....." spinning={fetching} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact

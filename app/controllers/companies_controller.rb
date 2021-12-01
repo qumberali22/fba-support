@@ -1,6 +1,7 @@
 class CompaniesController < ApplicationController
   before_action :authenticate_user!, only: [:index, :show, :edit]
   # before_action :back_to_plan_without_subscribe
+  before_action :authenticate_admin, only: [:show]
   layout :resolve_layout
   def new
     if !user_signed_in?
@@ -33,14 +34,14 @@ class CompaniesController < ApplicationController
   def edit
     @company = Company.find(params[:id]);
   end
-   
+
   def update
     @company = Company.find(params[:id])
     if @company.update(company_update_params)
       redirect_to company_path(params[:id])
     else
       flash[:notice] = 'Company data is not updated'
-      redirect_to :back    
+      redirect_to :back
     end
   end
 

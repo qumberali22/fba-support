@@ -143,7 +143,7 @@ const reducer = (state = initialState, action) => {
         }
       }
     }
-    case 'UPDATING_ORDER_REQUEST': {
+    case 'UPDATING_ORDERS_REQUEST': {
       return {
         ...state,
         fetching: true

@@ -405,6 +405,12 @@ class UploadForm extends React.Component {
       ]
     },
     {
+      headerName: 'Stock',
+      field: 'active_stock',
+      width: 110,
+      cellRenderer: ({ value }) => value
+    },
+    {
       headerName: 'Actions',
       width: 100,
       sortable: false,
@@ -413,7 +419,7 @@ class UploadForm extends React.Component {
         const { currentUser } = this.props || {};
         const { id } = currentUser || {};
         const { data } = node || {};
-        const { listing_sku, listing_status, is_match_valid } = data || {};
+        const { listing_sku, listing_status, is_match_valid, dimensions_exist } = data || {};
         return (
           <Group>
             {
@@ -427,10 +433,12 @@ class UploadForm extends React.Component {
                   </Button>
                 </Tooltip> : null
             }
-            <Tooltip title="Edit Dimensions">
+            <Tooltip title={!dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions"}>
               <Button
                 size="small"
                 icon="edit"
+                style={!dimensions_exist ? { color: 'red' } : {}}
+                type={!dimensions_exist && 'danger'}
                 onClick={() => this.openDimensionsModal(node)}
               />
             </Tooltip>
@@ -568,21 +576,7 @@ class UploadForm extends React.Component {
     })
 
     return (
-      <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Lister'
-          extra={[
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                type="primary"
-                onClick={() => this.missingProductsModalHandler({ value: true })}
-              >
-                Missing Products Details
-              </Button>
-            </div>
-          ]}
-        />
+      <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div style={{ padding: '10px' }}>
           <div >
             <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>

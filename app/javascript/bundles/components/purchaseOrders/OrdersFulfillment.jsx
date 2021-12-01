@@ -4,9 +4,10 @@ import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Mod
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import LabelIcon from '@material-ui/icons/Label';
-import CancelIcon from '@material-ui/icons/Cancel';
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
+import { CARRIERS } from '../../constants/aoStatus';
+
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -90,7 +91,7 @@ class OrdersGrid extends React.Component {
             const { trackingId: trackingNumber, carrier } = payload;
             const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
             const shipDateTime = new Date(selectedDate).getTime();
-            markAsShipped({purchaseOrderId,carrier, methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+            markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
               getOrders();
             })
           } else {
@@ -145,11 +146,11 @@ class OrdersGrid extends React.Component {
       width: 150,
       cellRendererFramework: (params) => {
         const { orderItems } = params.data;
-        const data = orderItems.map(item => item.source)
+        const data = orderItems.map(item => item.supplierOrder?.source)
         return (
-            <div >
-              {data.join(",")}
-            </div>
+          <div >
+            {data.join(",")}
+          </div>
         )
       }
     }, {
@@ -158,7 +159,7 @@ class OrdersGrid extends React.Component {
       width: 150,
       cellRendererFramework: (params) => {
         const { orderItems } = params.data;
-        const data = orderItems.map(item => item.supplierOrder.sourceOrderId)
+        const data = orderItems.map(item => item.supplierOrder?.sourceOrderId)
         return (
           <div>
             {data.join(",")}
@@ -175,9 +176,22 @@ class OrdersGrid extends React.Component {
       children: [{
         headerName: 'Name',
         field: 'sourceOrderAddress.name',
+        width: 130,
+        cellRendererFramework: (params) => {
+          const { ssId } = params.data;
+          const { name } = params.data?.sourceOrderAddress;
+          return (
+            <div >
+              {ssId ? `${ssId}_${name}` : name}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Sale Support Id',
+        field: 'ssId',
         width: 100,
         cellRenderer: ({ value }) => value ? value : 'N/A'
-      }, {
+      },{
         headerName: 'Line 1',
         field: 'sourceOrderAddress.address1',
         width: 100,
@@ -233,7 +247,7 @@ class OrdersGrid extends React.Component {
         const { trackingId } = params.data;
         return (
           <div >
-            {trackingId}
+            {trackingId ? trackingId : 'N/A'}
           </div>
         )
       }
@@ -243,7 +257,7 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl, orderItems } = data;
+        const { labelUrl, orderItems, id } = data;
         const isLabelEnable = orderItems.find( (item) => {
           if(item.status !== 'Cancelled') return true;
           else return false;
@@ -259,18 +273,17 @@ class OrdersGrid extends React.Component {
               >
               </Button>
             </Tooltip>
-            <Tooltip title='Generate Label'>
+            <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
                 size='small'
                 onClick={() => this.showLabelModal(data)}
-                disabled={!isLabelEnable}
               >
                 {
                   labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
                 }
               </Button>
-            </Tooltip>
+            </Tooltip> 
             {/* <Tooltip title='Void Label'>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
@@ -387,7 +400,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id">
+                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

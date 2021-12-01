@@ -408,7 +408,6 @@ class UploadForm extends React.Component {
       <div id='mainDivForUploadPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Drop Ship'
           extra={[
             <Tooltip key="1" title="We will ignore 6$(< 35$ price products) shippping fee if walmart Plus account.">
               <Switch
