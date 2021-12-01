@@ -16,6 +16,7 @@ import {
 import { AgGridReact } from "ag-grid-react";
 import { find, findIndex } from "lodash";
 import AddressForm from "./AddressForm";
+import axios from 'axios';
 
 class CompanyGrid extends React.Component {
   constructor() {
@@ -28,7 +29,8 @@ class CompanyGrid extends React.Component {
       successVisible: false,
       addresses_attributes: [],
       isAddressModalVisible: false,
-      fileList: []
+      fileList: [],
+      uploadingLogo: false
     };
 
     this.handleNameInputChange = this.handleNameInputChange.bind(this);
@@ -403,46 +405,74 @@ class CompanyGrid extends React.Component {
     });
   };
 
-  uploadToS3 = ({ url }) => {
+  uploadToS3 = ({ url, buffer, type }) => {
     return axios({
       method: 'PUT',
-      // url: `/users/${this.props?.currentUser?.id}`,
-      data: {
-        user: {
-          pdf_image_url: url
-        }
-      }
-    })
-      .then((res) => {
-        console.log(res);
-      })
-      .catch((error) => console.log(error));
+      url,
+      data: buffer,
+      headers: { 'Content-Type': type }
+    }).catch((error) => console.log(error));
   };
-  getPresignedURL = ({ name }) => {
+
+  uploadLogoLink = ({ url }) => {
+    const onlyImageName = url.split('?');
+    return axios({
+      method: 'PUT',
+      // url: `/api/v2/users/${this.props?.currentUser?.id}`,
+      data: {
+        user: { pdf_image_url: onlyImageName?.[0] }
+      }
+    }).catch((error) => console.log(error));
+  };
+
+  getPresignedURL = ({ name, content_type }) => {
     return axios({
       method: 'GET',
-      // url: '/api/v2/affiliates/presiged_url',
+      url: 'api/v2/companies/presigned_url',
       params: {
         file_name: name,
+        content_type
       }
-    })
-      .then(({ data }) => {
-        const { url } = data || {};
-        if (!url || !url.length) {
-          throw new Error('Presigned URL not found');
-        }
-        return { presignedUrl: url };
-      });
+    }).then(({ data }) => {
+      const { url } = data || {};
+
+      if (!url || !url.length) {
+        throw new Error('Presigned URL not found');
+      }
+      return { presignedUrl: url };
+    }).catch((error) => console.log(error));
   };
-  handleUploadLogo = ({ file }) => {
-    const { name } = file || {};
-    this.getPresignedURL({ name })
-      .then(({ presignedUrl }) => {
-        this.uploadToS3({ url: presignedUrl || {} });
-      })
-      .catch((error) => console.log(error));
+
+  handleFileObjectToBuffer = ({ file }) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    })
   }
 
+  handleUploadCompanyLogo = ({ file }) => {
+    const { name, type } = file || {};
+    this.setState({ uploadingLogo: true })
+
+    Promise.all([
+      this.getPresignedURL({ name, content_type: type }),
+      this.handleFileObjectToBuffer({ file })
+    ]).then(([{ presignedUrl }, buffer]) => {
+      console.log({ presignedUrl });
+      return;
+      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => this.setState({ uploadingLogo: false }))
+    }).catch((error) => {
+      this.setState({ uploadingLogo: false })
+      notification.error({
+        top: 65,
+        message: 'UPLOAD COMPANY LOGO FOR PDF',
+        description: 'Something went wrong!'
+      });
+      console.log(error)
+    });
+  }
 
   render() {
     const { companies } = this.props;
@@ -472,7 +502,7 @@ class CompanyGrid extends React.Component {
                     accept='image/*'
                     className="upload-list-inline"
                     fileList={fileList}
-                    onChange={this.handleUploadLogo}
+                    onChange={this.handleUploadCompanyLogo}
                     beforeUpload={() => (false)}
                     showUploadList={false}
                     maxCount={1}

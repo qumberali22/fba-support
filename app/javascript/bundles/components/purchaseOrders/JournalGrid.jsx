@@ -3,6 +3,7 @@ import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, B
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
+import { downloadAccountSummaryPDF } from '../../../utils/invoices/poInvoice';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -22,7 +23,8 @@ class JournalGrid extends Component {
   state = {
     isModalOpen: false,
     selectedPendingId: "",
-    selectedUserId: ''
+    selectedUserId: '',
+    selectedUserName: ''
   }
 
   componentDidMount() {
@@ -199,10 +201,12 @@ class JournalGrid extends Component {
   }
 
   selectUserFilter = (params) => {
-    const { getJournals, setPage, applyFilter } = this.props
+    const { getJournals, setPage, applyFilter, users } = this.props
     applyFilter(params, 'user_id');
     getJournals();
     setPage(1);
+    const selectedUser = users.find(({ id }) => id === params) || {};
+    this.setState({ selectedUserName: selectedUser.full_name || '' });
   }
 
   refreshGrid = () => {
@@ -276,6 +280,15 @@ class JournalGrid extends Component {
     callback()
   }
 
+  handleDownloadAccountSummary = () => {
+    const { getJournals } = this.props;
+    getJournals(true).then(({ payload }) => {
+      const { payment_history } = payload || {};
+      if (!payment_history || !payment_history.length) return;
+      downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName });
+    })
+  }
+
   render() {
     const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment, filters } = this.props || {};
     const { getFieldDecorator } = form;
@@ -287,9 +300,11 @@ class JournalGrid extends Component {
           style={{ height: '54px' }}
           title="Journals"
           extra={[
-            <Button type="primary" disabled={!(filters.length && filters.find(({ field }) => field === 'user_id'))} style={{ marginRight: '5px' }}>
-              <Icon type="download" /> Download Account Summary
-            </Button>,
+            <Tooltip title={!(filters.length && filters.find(({ field }) => field === 'user_id')) ? 'Please select User to enable this' : !payment_history.length && 'No Account Data Available'}>
+              <Button type="primary" disabled={!(filters.length && filters.find(({ field }) => field === 'user_id')) || !payment_history.length} onClick={this.handleDownloadAccountSummary} style={{ marginRight: '5px' }}>
+                <Icon type="download" /> Download Account Summary
+              </Button>
+            </Tooltip>,
             <Button type="primary" onClick={this.setCreditAdjustment} style={{ marginRight: '5px' }}>
               Add Manual Adjustment
             </Button>,
