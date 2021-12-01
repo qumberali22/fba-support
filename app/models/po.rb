@@ -81,7 +81,7 @@ class Po < ApplicationRecord
       bundle_cost: bundle_cost,
       buyboxprice: vendoritem.vendorasin.buyboxprice,
       fbafee: vendoritem.vendorasin.fbafee,
-      storagefee: vendoritem.vendorasin.storagefee,
+      storagefee: vendoritem.vendorasin.month_wise_storage_fee,
       variableclosingfee: vendoritem.vendorasin.variableclosingfee,
       commissionpct: vendoritem.vendorasin.commissionpct,
       commissiionfee: vendoritem.vendorasin.commissiionfee,

@@ -12,7 +12,7 @@ export const amazonCheckList = [
   'ITEM NUMBER',
   'Supplier Product Description',
   'Amazon Product Description',
-  'ESTIMATED Sales Monthly',
+  'Estimated Sales Monthly',
   'Sales Rank',
   'BuyBox Price',
   'Net Profit $USD',

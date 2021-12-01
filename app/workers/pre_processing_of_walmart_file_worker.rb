@@ -3,7 +3,7 @@ class PreProcessingOfWalmartFileWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: false, backtrace: true, queue: :finalize_files
+  sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform(file_id)
     file_upload = FileUpload.find_by(id: file_id)
