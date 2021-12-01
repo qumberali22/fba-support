@@ -508,8 +508,7 @@ class Grid extends React.Component {
       this.getPresignedURL({ name, content_type: type }),
       this.handleFileObjectToBuffer({ file })
     ]).then(([{ presignedUrl }, buffer]) => {
-      this.uploadLogoLink({ url: presignedUrl })
-      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.setState({ uploadingLogo: false }))
+      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => this.setState({ uploadingLogo: false }))
     }).catch((error) => {
       this.setState({ uploadingLogo: false })
       notification.error({
