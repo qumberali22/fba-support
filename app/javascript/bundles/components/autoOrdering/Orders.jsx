@@ -1,8 +1,8 @@
 import React from 'react';
 import XLSX from 'xlsx';
-import { Input, Space } from 'antd';
+import { Alert, Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Switch, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
 const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import { round, invert, isNull } from 'lodash'
@@ -44,7 +44,7 @@ class OrdersGrid extends React.Component {
     notes: "",
     activeMatchId: null,
     activeTrackingOrderId: null,
-    activeSource: 'All'
+    activeSource: 'All',
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -62,8 +62,18 @@ class OrdersGrid extends React.Component {
       data.value = "Issue";
     }
     addToFilters(data);
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { cancelled } = payload.counts;
+      if (cancelled > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${cancelled || 0} cancelled order, please upload return label`,
+          top: 65
+        });
+      }
+    });
   }
+
   closeVAModal = () => {
     this.setState({
       activeOrder: null,
@@ -496,10 +506,10 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { order :{ returnLabelUrl }, orderId, status } = data;
-        const isUploadEnable = status === 'Cancelled' ? true : false;
+        const { order :{ returnLabelUrl, warehouseId }, orderId, status } = data;
+        const isUploadEnable = status === 'Cancelled' && warehouseId ? true : false;
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
+        <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
           <Tooltip title='Mark Fulfilled By VA'>
               <Button
                   style={{ width:35, marginRight: '5px' }}
@@ -590,6 +600,14 @@ class OrdersGrid extends React.Component {
       }
     }
   ]
+
+  getRowStyle = (params) => {
+    const { status } = params.data;
+    if ( status === 'Cancelled') { // Upgrade
+      return { background: '#ffa39e' };
+    }
+    return { background: 'white' };
+  };
 
   onPageSizeChange = (current, per_page) => {
     const { setPerPage, getOrders } = this.props;
@@ -700,6 +718,7 @@ class OrdersGrid extends React.Component {
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
+                  getRowStyle={this.getRowStyle}  
                 />
               </div>
             </Spin>
@@ -759,6 +778,47 @@ class OrdersGrid extends React.Component {
     addToFilters(data);
     getOrders();
   };
+
+  toggleCancelledOrders = (showCancelled) => {
+    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
+    const { activeTab } = this.state;
+    if(showCancelled) {
+      const data = {
+        field: "aoCancelled",
+        operator: "equal",
+        value: showCancelled
+      }
+      setPageNum(1);
+      resetFilters();
+      const searchValue = this.searchInput.state.value;
+      const searchdata = {
+        field: "searchText",
+        operator: "contains",
+        value: searchValue
+      }
+      addToFilters(searchdata);
+      addToFilters(data);
+    } else {
+      const data = {
+        field: "tab",
+        operator: "equal",
+        value: activeTab
+      }
+      setPageNum(1);
+      resetFilters();
+      const searchValue = this.searchInput.state.value;
+      const searchdata = {
+        field: "searchText",
+        operator: "contains",
+        value: searchValue
+      }
+      addToFilters(searchdata);
+      addToFilters(data);
+
+    }
+    getOrders();
+  }
+
   render() {
     const { orders: redOrder, markCompleted, getOrders } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
@@ -793,9 +853,16 @@ class OrdersGrid extends React.Component {
               <Option value='Amazon' key={'Amazon'}>Amazon</Option>
               <Option value='Homedepot' key={'Homedepot'}>Homedepot</Option>
             </Select>
+            { counts.cancelled > 0 ? 
+              <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+                <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Show Cancelled Order</Text>
+                <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
+              </div>
+              : <></>
+            }
           </Row>
           <Row>
-            {activeTab === "Processed" &&
+            {activeTab === "Processed" ?
               <>
                 <RangePicker
                   onChange={this.handleChangeRange}
@@ -809,7 +876,7 @@ class OrdersGrid extends React.Component {
                     onClick={() => this.handleExportOrders(dateFilter.value)}
                   > Export </Button>
                 </Tooltip>
-              </>
+              </> : <></>
             }
           </Row>
         </div>
