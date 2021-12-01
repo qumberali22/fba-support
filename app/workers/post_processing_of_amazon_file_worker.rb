@@ -16,7 +16,7 @@ class PostProcessingOfAmazonFileWorker
 
   def vendorasin_bulk_import(data_array)
     columns = %i[asin brand_id name salesrank packagequantity buyboxprice referenceoffer referenceoffertype
-                 commissionpct commissiionfee totaloffers fbaoffers product_type_id variableclosingfee
+                 commissionpct commissiionfee totaloffers fbafee fbaoffers product_type_id variableclosingfee
                  fbmoffers lowestfbaoffer lowestfbmoffer isbuyboxfba ean upc amazon_selling
                  height width length weight packageweight packageheight packagelength packagewidth
                  small_image outer_category reference_offer reference_offer_type isbn prep_instructions size_tier]
@@ -27,7 +27,7 @@ class PostProcessingOfAmazonFileWorker
         data_arr_slice,
         on_duplicate_key_update:
         %i[brand_id name salesrank packagequantity buyboxprice referenceoffer referenceoffertype
-           commissionpct commissiionfee totaloffers fbaoffers product_type_id variableclosingfee
+           commissionpct commissiionfee totaloffers fbafee fbaoffers product_type_id variableclosingfee
            fbmoffers lowestfbaoffer lowestfbmoffer isbuyboxfba ean upc amazon_selling
            height width length weight packageweight packageheight packagelength packagewidth
            small_image outer_category reference_offer reference_offer_type isbn prep_instructions size_tier]
@@ -78,6 +78,7 @@ class PostProcessingOfAmazonFileWorker
           salesrank: record['salesrank'].presence,
           packagequantity: record['packagequantity'].presence,
           buyboxprice: record['buyboxprice'].presence,
+          fbafee: record['fba_fee'].presence,
           referenceoffer: record['referenceoffer'].presence,
           referenceoffertype: record['referenceoffer_type'].presence,
           height: record['height'].presence,
@@ -87,9 +88,9 @@ class PostProcessingOfAmazonFileWorker
           packageweight: record['packageweight'].presence,
           packageheight: record['packageheight'].presence,
           packagelength: record['packagelength'].presence,
-          packagewidth: record['packagewidth '].presence,
+          packagewidth: record['packagewidth'].presence,
           commissionpct: record['commissionpct'].presence,
-          commissiionfee: record['commissionfee'].presence,
+          commissiionfee: record['commissiionfee'].presence,
           totaloffers: record['totaloffers'].presence,
           fbmoffers: record['fbmoffers'].presence,
           variableclosingfee: record['variableclosingfee'].presence,
@@ -111,7 +112,4 @@ class PostProcessingOfAmazonFileWorker
     end
     import_array
   end
-
-  
 end
- 
