@@ -56,6 +56,30 @@ class Api::V2::CompaniesController < ActionController::API
     }
   end
 
+  def presigned_url
+    Aws.config[:s3] = {
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+        retry_limit: 0
+      }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_DISTRO_LOGOS"],
+      key: params[:file_name],
+      content_type: 'application/json',
+      acl: 'public-read',
+      expires_in: 86400,
+    }
+
+    url = presigner.presigned_url(:put_object, amz_params)
+    render json: {
+      url: url
+    } 
+  end
+
   def destroy
     @company = Company.find_by(id: params[:id])
     @company.destroy
@@ -70,6 +94,7 @@ class Api::V2::CompaniesController < ActionController::API
         :addressable_type,
         :addressable_id,
         :title,
+        :logo,
         :address_line_1,
         :address_line_2,
         :city,
