@@ -67,7 +67,7 @@ class Api::V2::CompaniesController < ActionController::API
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
 
     amz_params = {
-      bucket: ENV["AWS_BUCKET_DISTRO_LOGOS"],
+      bucket: ENV["AWS_BUCKET_FOR_DISTRO_LOGOS"],
       key: params[:file_name],
       content_type: 'application/json',
       acl: 'public-read',

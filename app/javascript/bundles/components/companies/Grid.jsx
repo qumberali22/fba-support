@@ -428,7 +428,7 @@ class CompanyGrid extends React.Component {
   getPresignedURL = ({ name, content_type }) => {
     return axios({
       method: 'GET',
-      url: 'api/v2/companies/presigned_url',
+      url: '/api/v2/companies/presigned_url',
       params: {
         file_name: name,
         content_type
