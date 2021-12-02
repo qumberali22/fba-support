@@ -63,7 +63,7 @@ class ChargeInvoiceService
       end
       notify_user(user, success_charge, failed_charge, requested_charge, 'storage')
     end
-    send_stats_to_admin(invoices_hash, 'Storage')
+    # send_stats_to_admin(invoices_hash, 'Storage')
   end
 
   def charge_removal_invoices

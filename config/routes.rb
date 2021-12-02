@@ -354,6 +354,7 @@ Rails.application.routes.draw do
       end
       resources :companies do
         collection do
+          get :presigned_url
           get :my_company
         end
       end
