@@ -45,6 +45,7 @@ class OrdersGrid extends React.Component {
     activeMatchId: null,
     activeTrackingOrderId: null,
     activeSource: 'All',
+    uploadLabelSwitch: false
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
@@ -782,6 +783,7 @@ class OrdersGrid extends React.Component {
   };
 
   toggleCancelledOrders = (showCancelled) => {
+    this.setState({uploadLabelSwitch: showCancelled});
     const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
     const { activeTab } = this.state;
     if(showCancelled) {
@@ -825,7 +827,7 @@ class OrdersGrid extends React.Component {
     const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -881,7 +883,7 @@ class OrdersGrid extends React.Component {
         </div>
         { activeType === "Tab" ?
           <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
-            <TabPane tab={`All(${counts.allOrders || 0})`} key="All">
+            <TabPane tab={`All(${ uploadLabelSwitch ? counts.returns || 0 : counts.allOrders || 0})`} key="All">
               {this.ordersGrid()}
             </TabPane>
             <TabPane tab={`New(${counts.new || 0})`} key="New">
