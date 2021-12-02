@@ -14,6 +14,8 @@
 <%= react_component("ProfitCalculationManagersApp", props: {
     currentUser: {
         name: current_user.full_name,
-        isOwner: current_user.is_owner?
+        isOwner: current_user.is_owner?,
+        id: current_user.id,
+        is_affiliate_manager: current_user.is_affiliate_manager
     }
 }, prerender: false, id: "ProfitCalculationManagersApp-parent-component") %>
