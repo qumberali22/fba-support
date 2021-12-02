@@ -37,7 +37,8 @@ class AffiliateInvoiceService
   def create_pdf(month, year, affiliate, sales_data, invoice, invoice_type, sales_support_charges = 0)
     s3_pdf_object = nil
     image_source = "#{Rails.root}/app/assets/images/sales_supports_logo.png"
-    image_source = affiliate.affiliate_manager&.pdf_image_url unless affiliate.affiliate_manager&.pdf_image_url.blank?
+    affiliate_manager = affiliate.is_affiliate_manager? ? affiliate : affiliate.affiliate_manager
+    image_source = affiliate_manager&.pdf_image_url unless affiliate_manager&.pdf_image_url.blank?
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
     if invoice_type == "Amazon"
       pdf = WickedPdf.new.pdf_from_string(
