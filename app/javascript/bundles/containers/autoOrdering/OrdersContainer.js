@@ -1,9 +1,10 @@
 import { connect } from 'react-redux';
 import Orders from '../../components/autoOrdering/Orders.jsx';
 import * as actions from '../../actions/autoOrdering/orders.js';
+import * as supplierActions from '../../actions/autoOrdering/suppliers';
 
-const mapStateToProps = ({ orders, currentUser }) => {
-  return ({ orders, currentUser })
+const mapStateToProps = ({ suppliers, orders, currentUser }) => {
+  return ({ suppliers, orders, currentUser })
 };
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(Orders);
+export default connect(mapStateToProps, {...actions, ...supplierActions}, null, { forwardRef: true })(Orders);

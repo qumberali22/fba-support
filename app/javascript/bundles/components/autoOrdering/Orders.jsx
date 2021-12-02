@@ -47,7 +47,7 @@ class OrdersGrid extends React.Component {
     activeSource: 'All',
   }
   componentDidMount() {
-    const { getOrders, resetFilters, addToFilters } = this.props || {};
+    const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
     resetFilters();
     const data = {
       field: "tab",
@@ -63,15 +63,17 @@ class OrdersGrid extends React.Component {
     }
     addToFilters(data);
     getOrders().then(({ payload }) => {
-      const { cancelled } = payload.counts;
-      if (cancelled > 0) {
+      const { returns } = payload.counts;
+      if (returns > 0) {
         notification.warning({
           message: `Warning`,
-          description: `You have ${cancelled || 0} cancelled order, please upload return label`,
-          top: 65
+          description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
         });
       }
     });
+    getSupplierSetting();
   }
 
   closeVAModal = () => {
@@ -602,8 +604,8 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { status } = params.data;
-    if ( status === 'Cancelled') { // Upgrade
+    const { status, order: { returnLabelUrl, warehouseId } } = params.data;
+    if ( status === 'Cancelled' && !returnLabelUrl && warehouseId ) { // Upgrade
       return { background: '#ffa39e' };
     }
     return { background: 'white' };
@@ -820,7 +822,7 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { orders: redOrder, markCompleted, getOrders } = this.props;
+    const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
     const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource } = this.state;
@@ -853,13 +855,10 @@ class OrdersGrid extends React.Component {
               <Option value='Amazon' key={'Amazon'}>Amazon</Option>
               <Option value='Homedepot' key={'Homedepot'}>Homedepot</Option>
             </Select>
-            { counts.cancelled > 0 ? 
               <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
-                <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Show Cancelled Order</Text>
+                <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
                 <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
               </div>
-              : <></>
-            }
           </Row>
           <Row>
             {activeTab === "Processed" ?
@@ -1085,6 +1084,7 @@ class OrdersGrid extends React.Component {
          getOrders={getOrders}
          activeTab={activeTab}
          activeOrder={activeOrder}
+         suppliers={suppliers}
         />
         <VerifyMatchForm
          isVerifyMatchVisible={isVerifyMatchVisible}

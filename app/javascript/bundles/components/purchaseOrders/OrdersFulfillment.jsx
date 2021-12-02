@@ -1,10 +1,11 @@
 import React from 'react';
 import { Input, Space } from 'antd';
-import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography } from 'antd';
+import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography, notification } from 'antd';
 const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import LabelIcon from '@material-ui/icons/Label';
+import CheckIcon from '@material-ui/icons/Check';
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
@@ -32,7 +33,17 @@ class OrdersGrid extends React.Component {
       value: 'All'
     }
     addToFilters(data);
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { returnCounts } = payload;
+      if (returnCounts > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${returnCounts} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
+        });
+      }
+    });
   }
   gridReady = (params) => {
     window.grid = params;
@@ -167,6 +178,14 @@ class OrdersGrid extends React.Component {
     } else {
 
     }
+  }
+
+  markReturned = (id, returnLabelUrl) => {
+    const { getOrders, updateOrderItem } = this.props;
+    window.open(returnLabelUrl);
+    updateOrderItem({id, isReturned: true}).then(() => {
+      getOrders();
+    });
   }
 
   columnDefinitions = [
@@ -333,7 +352,7 @@ class OrdersGrid extends React.Component {
                 <Button
                   style={{ width: 35, marginRight: '15px' }}
                   size='small'
-                  onClick={() => window.open(returnLabelUrl)}
+                  onClick={() => this.markReturned(id, returnLabelUrl)}
                 >
                 <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
                 </Button>
@@ -358,9 +377,9 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { orderItems } = params.data;
+    const { orderItems, isReturned } = params.data;
     const { status } = orderItems[0];
-    if ( status === 'Cancelled') { // Upgrade
+    if ( status === 'Cancelled' && !isReturned) { // Upgrade
       return { background: '#ffa39e' };
     }
     return { background: 'white' };
@@ -481,7 +500,7 @@ class OrdersGrid extends React.Component {
               style={{ width: 200, marginLeft: 5 }}
             />
             <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
-              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Show Cancelled Order</Text>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
             </div>
           </Row>
