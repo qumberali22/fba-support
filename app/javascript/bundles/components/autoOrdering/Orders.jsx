@@ -18,6 +18,7 @@ import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
 import VerifyMatchForm from './VerifyMatchForm';
+import { PACKAGING_COST } from '../../constants/aoStatus'
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -45,6 +46,7 @@ class OrdersGrid extends React.Component {
     activeMatchId: null,
     activeTrackingOrderId: null,
     activeSource: 'All',
+    uploadLabelSwitch: false
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
@@ -503,6 +505,23 @@ class OrdersGrid extends React.Component {
         )
       }
     }, {
+      headerName: 'Max Price',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { suppliers, suppliers: { setting } } = this.props;
+        const data = params.data;
+        const { price, shipping, tax, shippingFee} = data;
+        const priceWithTax = (price * 1) + shipping + tax;
+        const totalPrice = priceWithTax * 85 * 0.01;
+        const maxPrice = totalPrice + (totalPrice * setting.lossThreshold * 0.01) - shippingFee - PACKAGING_COST;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {round(maxPrice,2)}
+        </div>
+        )
+      }
+    }, {
       headerName: 'Actions',
       width: 250,
       pinned: 'right',
@@ -782,6 +801,7 @@ class OrdersGrid extends React.Component {
   };
 
   toggleCancelledOrders = (showCancelled) => {
+    this.setState({uploadLabelSwitch: showCancelled});
     const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
     const { activeTab } = this.state;
     if(showCancelled) {
@@ -825,7 +845,7 @@ class OrdersGrid extends React.Component {
     const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -881,7 +901,7 @@ class OrdersGrid extends React.Component {
         </div>
         { activeType === "Tab" ?
           <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
-            <TabPane tab={`All(${counts.allOrders || 0})`} key="All">
+            <TabPane tab={`All(${ uploadLabelSwitch ? counts.returns || 0 : counts.allOrders || 0})`} key="All">
               {this.ordersGrid()}
             </TabPane>
             <TabPane tab={`New(${counts.new || 0})`} key="New">
